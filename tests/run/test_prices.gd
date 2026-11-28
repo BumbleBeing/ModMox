@@ -101,5 +101,40 @@ func test_neither_a_power_9_card_nor_a_basic_land_can_be_sold() -> void:
 	assert_true(Prices.can_be_sold(Sample.held(Sample.card("Mythic", MYTHIC))))
 
 
+## Milestone 25: the Workshop sells a Mod at its Rarity's price, Common to Mythic 40, 75, 125
+## and 160, and a Unique Mod, which it never sells, is priced as a Mythic until milestone 27.
+func test_a_mod_costs_its_raritys_price() -> void:
+	var prices: Array[int] = []
+	for rarity: Mod.Rarity in [Mod.Rarity.COMMON, Mod.Rarity.UNCOMMON, Mod.Rarity.RARE, Mod.Rarity.MYTHIC,
+			Mod.Rarity.UNIQUE]:
+		prices.append(Prices.of_mod(Sample.mod("Mod", rarity)))
+
+	assert_eq(prices, [40, 75, 125, 160, 160] as Array[int])
+
+
+## WR6: an Item from the Satchel sells for a third of what a shop asks for it, rounded down: a
+## Rare Mod 125 is 41, a Big Gulp its Potion price's third, an Armor its own price's.
+func test_an_item_sells_for_a_third_of_its_price() -> void:
+	var big_gulp: MmCardDefinition = load(BIG_GULP) as MmCardDefinition
+	var cuirass: Armor = load(SEERS_CUIRASS) as Armor
+
+	assert_eq(Prices.sale_of_item(Sample.mod("Rare Mod", Mod.Rarity.RARE)), 41)
+	assert_eq(Prices.sale_of_item(big_gulp), Prices.of_potion(big_gulp) / 3)
+	assert_eq(Prices.sale_of_item(cuirass), cuirass.price / 3)
+
+
+## WR5: a Duplication costs the card's Store price as it is, and a Power-9 card, a card with a
+## Unique Mod and a plain basic land cannot be duplicated; a basic land with a Mod can.
+func test_what_can_be_duplicated() -> void:
+	var forest: MmCardDefinition = load(FOREST) as MmCardDefinition
+	var unique: Mod = Sample.mod("Unique Mod", Mod.Rarity.UNIQUE)
+
+	assert_false(Prices.can_be_duplicated(Sample.held(load(ANCESTRAL_RECALL) as MmCardDefinition)), "Power-9")
+	assert_false(Prices.can_be_duplicated(Sample.held(Sample.card("Rare", RARE), [unique])), "a Unique Mod")
+	assert_false(Prices.can_be_duplicated(Sample.held(forest)), "a plain basic land")
+	assert_true(Prices.can_be_duplicated(Sample.held(forest, [Sample.land_mod("Land Mod")])), "a Modded basic land")
+	assert_true(Prices.can_be_duplicated(Sample.held(Sample.card("Mythic", MYTHIC), [Sample.hex("Burden")])))
+
+
 func _price_of(rarity: MmCardDefinition.Rarity, mods: Array[Mod]) -> int:
 	return Prices.of_card(Sample.held(Sample.card("Card", rarity), mods))

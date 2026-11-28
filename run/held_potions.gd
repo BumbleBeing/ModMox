@@ -31,6 +31,14 @@ func count_of(potion: MmCardDefinition) -> int:
 	return _potions.count(potion)
 
 
+## Gives up one held [param potion], the last held, as when it is sold. False if none is held.
+func remove(potion: MmCardDefinition) -> bool:
+	if not _potions.has(potion):
+		return false
+	_potions.remove_at(_potions.rfind(potion))
+	return true
+
+
 ## Uses up the Potions at [param places] in all(), as an encounter was handed them.
 func use_up(places: Array) -> void:
 	var used: Array[int] = []

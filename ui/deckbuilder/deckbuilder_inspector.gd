@@ -17,7 +17,10 @@ extends VBoxContainer
 ## buttons at the top and Apply a Mod at the bottom, half each for Card Text and Mods. What
 ## does not fit in one scrolls inside it.
 ##
-## It draws what it is handed and changes nothing: it reports [signal apply_pressed].
+## It draws what it is handed and changes nothing: it reports [signal apply_pressed]. At the
+## Workshop it also lists the shown card's Mods and Hexes to choose one from for a Removal
+## (offer_mod_choice(), milestone 25), the Mods panel then taking the Card Text panel's room,
+## but which one is chosen is the caller's to say.
 
 signal apply_pressed
 
@@ -43,6 +46,10 @@ const HINT_SIZE: int = 18
 ## A bubble in the tray: its sprite at twice its size.
 const BUBBLE_SIZE: float = 2.0 * ModSlotRow.BUBBLE
 const GAP: int = 8
+## The ring round a Mod chosen for a Removal (milestone 25, signed off as prototypes/
+## workshop_screen/ step 3), and how thick it is.
+const CHOSEN_RING: Color = Color("#e8cf8a")
+const CHOSEN_WIDTH: int = 3
 
 var _card: DeckbuilderCard = null
 var _face_height: float = 0.0
@@ -71,6 +78,12 @@ var _mod_list: VBoxContainer = null
 var _mod_none: Label = null
 var _mod_names: Array[String] = []
 var _mod_labels: Array[SymbolLabel] = []
+var _mod_plates: Array[PanelContainer] = []
+## While the shown card's Mods are offered to choose from: the heading over them, the label it is
+## written in, and which one is ringed as chosen, or -1.
+var _choice_heading: String = ""
+var _choice_label: Label = null
+var _chosen: int = -1
 var _apply_button: Button = null
 ## While one card is easing out for another: what to show once it has gone, and the fade.
 var _is_easing_out: bool = false
@@ -194,6 +207,9 @@ func _show_waiting() -> void:
 
 func _apply(card: DeckbuilderCard, face_height: float) -> void:
 	if card != _card:
+		# A choice among one card's Mods ends when another card is shown.
+		_choice_heading = ""
+		_chosen = -1
 		_original_button.set_pressed_no_signal(false)
 		_reminders_button.set_pressed_no_signal(false)
 		_show_panels()
@@ -285,6 +301,46 @@ func mod_labels() -> Array[SymbolLabel]:
 	return _mod_labels
 
 
+## The plate of each Mod and Hex listed, in slot order.
+func mod_plates() -> Array[PanelContainer]:
+	return _mod_plates.duplicate()
+
+
+## Lists the shown card's Mods and Hexes to choose one from, under [param heading], with the
+## Mods panel taking the Card Text panel's room so that a full card's three show; "" ends it.
+## It lasts until another card is shown. The plates' clicks are the caller's (mod_plates()),
+## and ring_choice() rings the one chosen.
+func offer_mod_choice(heading: String) -> void:
+	_choice_heading = heading
+	_chosen = -1
+	_show_panels()
+	if _card != null:
+		_fill_mods()
+
+
+## The heading over the Mods offered to choose from, or "" while none are.
+func choice_heading() -> String:
+	return _choice_label.text if _choice_label != null and is_instance_valid(_choice_label) else ""
+
+
+## Rings the plate of the Mod or Hex in Mod Slot [param index] as chosen, and no other; -1 rings
+## none.
+func ring_choice(index: int) -> void:
+	_chosen = index
+	for at: int in _mod_plates.size():
+		var style: StyleBoxFlat = _mod_plates[at].get_theme_stylebox("panel") as StyleBoxFlat
+		var width: int = CHOSEN_WIDTH if at == index else 1
+		style.border_color = CHOSEN_RING if at == index else _mod_plates[at].get_meta(&"edge") as Color
+		style.border_width_top = width
+		style.border_width_right = width
+		style.border_width_bottom = width
+
+
+## Which Mod Slot's plate is ringed as chosen, or -1.
+func chosen() -> int:
+	return _chosen
+
+
 ## The panels showing now, top to bottom: Card Text and Mods, or Reminders alone.
 func panels() -> Array[PanelContainer]:
 	return _panels.filter(func(panel: PanelContainer) -> bool: return panel.visible)
@@ -318,10 +374,14 @@ func _process(_delta: float) -> void:
 		InspectorParts.set_title_gap(panel, InspectorParts.title_gap(floorf(two_up)))
 
 
-## Shows Card Text and Mods, or the Reminders panel in their place while its button is pressed.
+## Shows Card Text and Mods, or the Reminders panel in their place while its button is pressed,
+## or Mods alone while its Mods are offered to choose from.
 func _show_panels() -> void:
 	for panel: PanelContainer in _panels:
-		panel.visible = (panel == _reminder_panel) == _reminders_button.button_pressed
+		if _choice_heading != "":
+			panel.visible = panel == _mod_panel
+		else:
+			panel.visible = (panel == _reminder_panel) == _reminders_button.button_pressed
 
 
 ## Draws the face of the version shown.
@@ -374,6 +434,12 @@ func _fill_mods() -> void:
 	InspectorParts.clear(_mod_list)
 	_mod_names.clear()
 	_mod_labels.clear()
+	_mod_plates.clear()
+	_choice_label = null
+	if _choice_heading != "" and not _card.mods.is_empty():
+		_choice_label = InspectorParts.label(_choice_heading, BODY_SIZE, DeckbuilderLook.TEXT)
+		_choice_label.add_theme_font_override("font", InspectorParts.italic())
+		_mod_list.add_child(_choice_label)
 	for mod: Mod in _card.mods:
 		var tint: Color = ModSlotRow.color_of(ModSlotRow.Slot.HEX if mod.is_hex else ModSlotRow.Slot.MOD)
 		var plate: PanelContainer = PanelContainer.new()
@@ -391,8 +457,10 @@ func _fill_mods() -> void:
 		var words: VBoxContainer = InspectorParts.words("%s (Hex)" % title if mod.is_hex else title, ModText.of(mod),
 			DeckbuilderLook.inspector_palette(), BODY_SIZE)
 		plate.add_child(words)
+		plate.set_meta(&"edge", tint)
 		_mod_labels.append(words.get_child(1) as SymbolLabel)
 		_mod_list.add_child(plate)
+		_mod_plates.append(plate)
 		_mod_names.append(mod.name)
 	_mod_scroll.visible = not _card.mods.is_empty()
 	_mod_none.visible = _card.mods.is_empty()

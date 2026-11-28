@@ -56,8 +56,8 @@ const UNMODIFIED: String = "unmodified"
 ## The predefined tokens the game has (CR 111.10), by subtype, which is a token's name less
 ## "Token" (CR 111.4). One is created by that word alone, "create a Treasure token", since
 ## the rules give its characteristics, and calls itself "this token", as CR 111.10a words a
-## Treasure's ability. Treasure, Clue, Map, Blood and Food so far (ADR 0001).
-const PREDEFINED_TOKENS: Array[String] = ["Treasure", "Clue", "Map", "Blood", "Food"]
+## Treasure's ability. Treasure, Clue, Map, Blood, Food and Lander so far (ADR 0001).
+const PREDEFINED_TOKENS: Array[String] = ["Treasure", "Clue", "Map", "Blood", "Food", "Lander"]
 
 ## What the ability's source calls itself.
 var _noun: String
@@ -545,6 +545,10 @@ func _ability(ability: MmAbility) -> String:
 		return _draw_replacement(ability as DrawReplacementAbility)
 	if ability is LookAtTopOfLibraryAbility:
 		return "You may look at the top card of your library any time."
+	if ability is RevealTopOfLibraryAbility:
+		return "Play with the top card of your library revealed."
+	if ability is PlayLandsFromTopOfLibraryAbility:
+		return "You may play lands from the top of your library."
 	if ability is InstantSpeedEquipAbility:
 		return "You may activate equip abilities any time you could cast an instant."
 	if ability is CastFromTopOfLibraryAbility:

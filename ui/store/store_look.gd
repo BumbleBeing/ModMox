@@ -45,6 +45,9 @@ const BUY_SLOT: Vector2 = Vector2(96, 50)
 const BUY_HEIGHT: int = 44
 ## The gold counts as the Spoils' does: easing out over this long, at Blazing.
 const COUNT_SECONDS: float = SpoilsReveal.COUNT_SECONDS
+## The meta a price button is told to stay at least this wide in, while what it reads is
+## shorter than what it read.
+const HELD_WIDTH: StringName = &"held_width"
 ## The name a price row's number and the gold panel's count are found by.
 const AMOUNT: String = "Amount"
 const COUNT: String = "Count"
@@ -110,15 +113,15 @@ static func coin() -> TextureRect:
 	return picture(load(COIN) as Texture2D, 2.0)
 
 
-## A price: the Run Bar's coin and [param amount], red when it cannot be afforded. Its number
-## is named Amount.
-static func price(amount: int, can_afford: bool, is_on_paper: bool) -> HBoxContainer:
+## A price: the Run Bar's coin and [param amount], red when it cannot be afforded, written at
+## [param font_size]. Its number is named Amount.
+static func price(amount: int, can_afford: bool, is_on_paper: bool, font_size: int = 24) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 6)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(coin())
-	var number: Label = text(str(amount), 24, price_color(can_afford, is_on_paper), true)
+	var number: Label = text(str(amount), font_size, price_color(can_afford, is_on_paper), true)
 	number.name = AMOUNT
 	row.add_child(number)
 	return row
@@ -179,6 +182,21 @@ static func pane(place: Rect2) -> Panel:
 	if not _plates.has(key):
 		_plates[key] = DitherShading.plate(PANE.lightened(0.06), PANE.darkened(0.3), PANE_EDGE, PANE_RADIUS, 2, 0,
 				int(place.size.y))
+	made.add_theme_stylebox_override("panel", _plates[key])
+	return made
+
+
+## A pane at [param place] as pane() makes one, edged in the Steel Rim, as the Workshop's are
+## (milestone 25, at the user's asking): its fill is the window's own gray, the pane's.
+static func rimmed_pane(place: Rect2) -> Panel:
+	var made: Panel = Panel.new()
+	made.position = place.position
+	made.size = place.size
+	made.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	made.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var key: String = "rimmed pane %d" % int(place.size.y)
+	if not _plates.has(key):
+		_plates[key] = WindowLook.plate(int(place.size.y))
 	made.add_theme_stylebox_override("panel", _plates[key])
 	return made
 
@@ -281,9 +299,10 @@ static func price_button(word: String) -> Button:
 	var amount: Label = text("", BUTTON_FONT_SIZE, Color.WHITE, true)
 	amount.name = AMOUNT
 	row.add_child(amount)
-	# As wide as what it reads, whenever that changes.
+	# As wide as what it reads, whenever that changes, and never narrower than it is told to stay.
 	var fit: Callable = func() -> void:
-		made.custom_minimum_size.x = row.get_combined_minimum_size().x + 2.0 * BUTTON_SIDE + 8.0
+		made.custom_minimum_size.x = maxf(row.get_combined_minimum_size().x + 2.0 * BUTTON_SIDE + 8.0,
+				made.get_meta(HELD_WIDTH, 0.0) as float)
 	row.minimum_size_changed.connect(fit)
 	made.ready.connect(fit)
 	set_button_price(made, -1, true, false)

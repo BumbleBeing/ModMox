@@ -1,11 +1,13 @@
 class_name Prices
 extends RefCounted
-## What everything costs at a Store, and what a Store pays (ADR 0070): one price for each
-## kind of good and Rarity, worked out by one formula and never varied. A card's Store price
+## What everything costs at a shop, a Store or a Workshop, and what a shop pays (ADR 0070):
+## one price for each kind of good and Rarity, worked out by one formula and never varied. A card's Store price
 ## starts from its Rarity's price, each Hex on it takes 40% off what is left, then half of each
 ## Mod's Workshop price is added, rounded to the nearest 5 and never below 5. An Armor has no
 ## Rarity and carries its own price. A Store buys at a third of what it sells for, rounded
-## down. The numbers are placeholders (roadmap, milestone 24) and do not change with the Tier.
+## down, and a Workshop buys every Item that is not a card the same way. A Removal is one flat
+## price, and a Duplication costs the card's Store price as it is. The numbers are
+## placeholders (roadmap, milestones 24 and 25) and do not change with the Tier.
 
 ## From Common to Mythic.
 const CARD: Array[int] = [25, 50, 100, 150]
@@ -17,6 +19,8 @@ const HEX_DISCOUNT: float = 0.4
 const LOWEST: int = 5
 ## What a Store pays is its price divided by this, rounded down.
 const SALE_DIVISOR: int = 3
+## What a Workshop asks for a Removal, whatever it takes off (milestone 25).
+const REMOVAL: int = 60
 
 
 ## What a Store asks for [param card] as it is. A Power-9 card is never for sale and is priced
@@ -42,7 +46,7 @@ static func of_armor(armor: Armor) -> int:
 
 
 ## What the Workshop asks for [param mod]. Later (milestone 27): a Unique Mod, which is never
-## sold, has no price of its own yet and is priced as a Mythic.
+## sold, has no price of its own yet and is priced as a Mythic, as a Workshop pays for one.
 static func of_mod(mod: Mod) -> int:
 	return MOD[mini(mod.rarity, MOD.size() - 1)]
 
@@ -50,6 +54,21 @@ static func of_mod(mod: Mod) -> int:
 ## What a Store pays for what it would sell for [param price].
 static func sale_of(price: int) -> int:
 	return price / SALE_DIVISOR
+
+
+## What a shop asks for [param item], a Mod, a Potion or an Armor.
+static func of_item(item: Resource) -> int:
+	if item is Mod:
+		return of_mod(item as Mod)
+	if item is Armor:
+		return of_armor(item as Armor)
+	return of_potion(item as MmCardDefinition)
+
+
+## What a shop pays for [param item] from the Satchel: a third of what the shop that sells it
+## asks (milestone 25). A Unique Mod is paid for as a Mythic until milestone 27 prices it.
+static func sale_of_item(item: Resource) -> int:
+	return sale_of(of_item(item))
 
 
 ## What a Store pays for [param card] as it is, its Mods going with it.
@@ -61,3 +80,14 @@ static func sale_of_card(card: DeckbuilderCard) -> int:
 ## land, which a Deck counts for free (ADR 0028), with a Mod or without.
 static func can_be_sold(card: DeckbuilderCard) -> bool:
 	return card.run_card.base.rarity != MmCardDefinition.Rarity.POWER_NINE and not card.is_basic_land()
+
+
+## Whether a Workshop duplicates [param card]: never a Power-9 card, a card with a Unique Mod,
+## or a plain basic land, which a Deck counts for free (milestone 25). A basic land with a Mod
+## is duplicated as any card is.
+static func can_be_duplicated(card: DeckbuilderCard) -> bool:
+	if card.run_card.base.rarity == MmCardDefinition.Rarity.POWER_NINE:
+		return false
+	if card.mods.any(func(mod: Mod) -> bool: return mod.rarity == Mod.Rarity.UNIQUE):
+		return false
+	return not (card.is_basic_land() and not card.is_modified())

@@ -28,11 +28,16 @@ var library_sizes: Dictionary[int, int] = {}
 ## Each library top first, by player ID, with one entry for each card: an MmObjectView for
 ## a card this view's player knows, such as one they put on the bottom, and null for any
 ## other. Libraries are hidden (CR 401.2). The viewer's own top card is shown while they
-## may look at it (looks_at_library_top).
+## may look at it (looks_at_library_top), and either player's while it is revealed
+## (library_top_revealed).
 var libraries: Dictionary[int, Array] = {}
 ## Whether this view's player may look at the top card of their own library now, through a
 ## LookAtTopOfLibraryAbility (ADR 0054), so their top entry is that card.
 var looks_at_library_top: bool = false
+## Whether each player plays with the top card of their library revealed now, through a
+## RevealTopOfLibraryAbility (ADR 0054's addendum), by player ID, so that player's top entry
+## is that card in both players' views.
+var library_top_revealed: Dictionary[int, bool] = {}
 ## The cards of each player's hand that this view's player knows, by that player's ID: one
 ## the other player found with a search and revealed, until something hides it again
 ## (ADR 0057). Hands are hidden (CR 402.3); the viewer's own entry is always empty.
@@ -115,6 +120,7 @@ static func build(state: MmGameState, viewing_player_id: int, priority_holder_id
 		view.known_in_hands[player.id] = known
 		if player.id == viewing_player_id:
 			view.library_contents = _contents_of(state, player.library)
+		view.library_top_revealed[player.id] = state.reveals_library_top(player.id)
 		view.life_totals[player.id] = player.life
 		view.mana_pools[player.id] = player.mana_pool()
 		var on_player: Array[ActiveReplacementEffect] = []

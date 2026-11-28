@@ -1,8 +1,9 @@
 extends GutTest
 ## How the AI plays prowess (CR 702.108a), a cost that returns a permanent to its owner's hand
-## (Fear of Isolation's), and an ability that returns its own creature (Dour Port-Mage's).
-## None of them needs anything of its own: the simulation sees the pump, scores each pick and
-## scores the save.
+## (Fear of Isolation's), a cost that taps creatures and/or lands (Fear of Exposure's), and an
+## ability that returns its own creature (Dour Port-Mage's). None of them needs anything of its
+## own: the simulation sees the pump, scores each pick, sees a cast that can't be paid rewind
+## (ADR 0015) and scores the save.
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const AiScenario := preload("res://addons/modmox_ai/tests/support/ai_scenario.gd")
@@ -45,6 +46,32 @@ func test_both_agents_return_their_least_valuable_permanent_to_cast_fear_of_isol
 	assert_eq(cheap, rock_id, "Not the Giant, which could attack this turn.")
 	assert_eq(full, rock_id)
 
+
+func test_a_full_agent_with_three_forests_and_nothing_else_does_not_cast_fear_of_exposure() -> void:
+	# Its mana takes all three Forests, which leaves none to tap for its additional cost. The
+	# cast is offered all the same, since a tap cost and the mana are each checked alone
+	# (TurnProcedure), and it would rewind as stuck (CR 728, ADR 0015).
+	var fear: MmCardDefinition = _card("duskmourn_house_of_horror", "fear_of_exposure")
+	var forest: MmCardDefinition = _card("alpha", "forest")
+	var engine: MmEngine = Scenario.find_engine(Scenario.setup_with(Scenario.deck_of(forest, 20, fear, 20),
+		Scenario.copies(forest, 40)),
+		func(running: MmEngine) -> bool:
+			return Scenario.ready_in_main(running, 5, 3, fear.name) \
+				and Scenario.permanents_named(running, running.hero().id, "Forest").size() == 3)
+	assert_not_null(engine, "No seed gave the needed hand.")
+	var agent: AiAgent = AiAgent.new()
+
+	for _decision: int in 80:
+		if engine.is_over() or engine.game_state().game_turn != 5:
+			break
+		var pending: MmPendingDecision = engine.pending_decision()
+		if pending.player_id == engine.hero().id:
+			assert_eq(AiScenario.let_answer(engine, agent), "")
+		else:
+			assert_eq(engine.submit(Scenario.default_answer(pending)), "")
+
+	assert_eq(engine.game_state().game_turn, 6, "The Agent's turn ends.")
+	assert_ne(Scenario.card_in_hand(engine, engine.hero(), "Fear of Exposure"), -1)
 
 func test_a_full_agent_returns_its_creature_with_dour_port_mage_in_answer_to_removal() -> void:
 	var port_mage: MmCardDefinition = Scenario.free_copy(_card("bloomburrow", "dour_port_mage"))

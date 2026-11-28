@@ -281,13 +281,15 @@ func label_rect() -> Rect2:
 	return _label.get_rect()
 
 
-## A click at [param point]: on a glowing Node, the Hero sets off for it, and on the Store
-## they stand on, it opens again (milestone 24). Says whether it did anything.
+## A click at [param point]: on a glowing Node, the Hero sets off for it, and on the Store or
+## the Workshop they stand on, it opens again (milestones 24 and 25). Says whether it did
+## anything.
 func click_at(point: Vector2) -> bool:
 	var id: int = StageMapLayout.node_at(point, _run.stage_visit, _scroll_row)
-	# Milestone 24: the Store the Hero stands on opens again, as it was left.
-	if id != -1 and id == _run.stage_visit.current and _gliding_to == -1 and _run.store_stock() != null:
-		navigate.call(Screens.scene(RunFlow.open_store()))
+	# Milestones 24 and 25: the shop the Hero stands on opens again, as it was left.
+	var is_shop: bool = _run.store_stock() != null or _run.workshop_stock() != null
+	if id != -1 and id == _run.stage_visit.current and _gliding_to == -1 and is_shop:
+		navigate.call(Screens.scene(RunFlow.open_shop()))
 		return true
 	if id == -1 or not glowing().has(id):
 		return false

@@ -102,9 +102,13 @@ func test_a_known_card_is_drawn_face_up_with_an_eye_on_the_back_at_the_right_end
 	_hand.show_known([7], [plains])
 
 	assert_eq(_hand.known_count(), 1)
-	var face: CardFace = _hand.back(3).get_child(_hand.back(3).get_child_count() - 1) as CardFace
-	assert_not_null(face, "On the last back, so it fans and eases with it.")
+	var face: CardFace = _hand.known_face(0)
+	assert_not_null(face)
 	assert_eq(face.title_text().shown_text(), "Plains")
+	assert_eq(face.position, _hand.back(3).position, "Over the last back,")
+	assert_eq(face.rotation, _hand.back(3).rotation, "turned as it is.")
+	assert_eq(_clipping_above(face), [] as Array[Node],
+		"Beside the backs, not in one: a face clipped inside a clipping back is drawn black.")
 	var eyes: int = 0
 	for child: Node in face.get_children():
 		if child is SeenEye:
@@ -116,11 +120,36 @@ func test_the_same_known_card_is_not_rebuilt_and_one_that_leaves_is_taken_off() 
 	_hand.show_hand(4, _rect, false)
 	var plains: CardLook = CardLook.of_definition(load("res://content/cards/alpha/plains.tres") as MmCardDefinition)
 	_hand.show_known([7], [plains])
-	var face: Node = _hand.back(3).get_child(_hand.back(3).get_child_count() - 1)
+	var face: Node = _hand.known_face(0)
 
 	_hand.show_known([7], [plains])
-	assert_eq(_hand.back(3).get_child(_hand.back(3).get_child_count() - 1), face, "Not rebuilt.")
+	assert_eq(_hand.known_face(0), face, "Not rebuilt.")
 
 	_hand.show_known([], [])
 	assert_eq(_hand.known_count(), 0)
 	assert_true(face.is_queued_for_deletion())
+
+
+func test_a_known_card_eases_with_its_back() -> void:
+	_hand.show_hand(4, _rect, false)
+	var plains: CardLook = CardLook.of_definition(load("res://content/cards/alpha/plains.tres") as MmCardDefinition)
+	_hand.show_known([7], [plains])
+	_hand.show_hand(5, _rect, true)
+	_hand.show_known([7], [plains])
+
+	_hand.frame(1.0 / 60.0)
+
+	var face: CardFace = _hand.known_face(0)
+	assert_eq(face.position, _hand.back(4).position, "On the new last back.")
+	assert_eq(face.rotation, _hand.back(4).rotation)
+
+
+## The nodes above [param node] that clip their children, nearest first.
+func _clipping_above(node: Node) -> Array[Node]:
+	var clipping: Array[Node] = []
+	var above: Node = node.get_parent()
+	while above != null:
+		if above is CanvasItem and (above as CanvasItem).clip_children != CanvasItem.CLIP_CHILDREN_DISABLED:
+			clipping.append(above)
+		above = above.get_parent()
+	return clipping

@@ -668,6 +668,23 @@ func test_the_top_card_of_the_library_is_clicked_in_its_window_and_its_pile_glow
 	assert_eq(clicks.hand_options_of(31).size(), 0, "It is not in the hand.")
 
 
+func test_a_land_on_top_of_the_library_is_played_in_its_window_as_a_card_on_top_is_cast() -> void:
+	# Engine ADR 0054's addendum: Courser of Kruphix's land play, as game ADR 0055's cast.
+	var view: MmPlayerView = _view()
+	view.libraries[HERO] = [_card(31, "Forest"), null, null]
+	view.library_top_revealed[HERO] = true
+	var decision: PriorityDecision = PriorityDecision.new(HERO, [PassAction.new(), PlayLandAction.new(31)] as Array[MmAction])
+
+	var clicks: DecisionClicks = DecisionClicks.of(decision, view)
+
+	assert_eq(clicks.piles(), ["hero_library"] as Array[String])
+	assert_eq(clicks.pile_kind_of("hero_library"), DecisionClicks.Kind.PLAY)
+	assert_eq(clicks.options_of(31).size(), 1)
+	assert_eq(clicks.options_of(31)[0].answer, 1)
+	assert_eq(clicks.options_of(31)[0].text, "Play Forest from the top of your library")
+	assert_eq(clicks.hand_options_of(31).size(), 0, "It is not in the hand.")
+
+
 func test_a_target_in_a_graveyard_still_makes_its_pile_glow_as_a_target() -> void:
 	var view: MmPlayerView = _view()
 	view.graveyards[HERO] = [_card(30, "Bear")]

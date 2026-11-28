@@ -15,6 +15,8 @@ const SPOILS_CARDS: String = "spoils_cards"
 const SCENERY: String = "scenery"
 ## What a Store stocks (milestone 24, ADR 0071).
 const STORE_STOCK: String = "store_stock"
+## What a Workshop stocks (milestone 25).
+const WORKSHOP_STOCK: String = "workshop_stock"
 
 var _run_seed: int
 var _streams: Dictionary[String, RandomNumberGenerator] = {}

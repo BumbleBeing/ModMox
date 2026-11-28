@@ -72,6 +72,9 @@ const SCROLL_WIDTH: int = 14
 ## words pass through as they wrap narrower stalled the game for seconds).
 const ENTRY_WIDTH: float = PAGE_RECT.size.x - PAGE_PADDING * 2.0 - SCROLL_ROOM
 const ENTRY_SEPARATION: int = 16
+## How wide an entry's sell button is at a shop (milestones 24 and 25), "Sell" with its price
+## or "Confirm" alike, so that the second click lands on it too.
+const SELL_WIDTH: float = 176.0
 const CLOSE_RECT: Rect2 = Rect2(1016, 716, 160, 60)
 const CLOSE_FILL: Color = Color("#8a6238")
 ## How an entry that takes a click lightens under the cursor, and how one shown from its
@@ -135,9 +138,11 @@ static func warm() -> void:
 		SteelFrame.roomy_plate(CLOSE_FILL, state, int(CLOSE_RECT.size.y))
 
 
-## How wide an entry's words are: the entry's width less its padding and its picture.
-static func words_width() -> float:
-	return ENTRY_WIDTH - PAPER_PADDING.x * 2.0 - TILE_SIDE - ENTRY_SEPARATION
+## How wide an entry's words are: the entry's width less its padding and its picture, and its
+## sell button when [param has_sell_button].
+static func words_width(has_sell_button: bool = false) -> float:
+	var width: float = ENTRY_WIDTH - PAPER_PADDING.x * 2.0 - TILE_SIDE - ENTRY_SEPARATION
+	return width - SELL_WIDTH - ENTRY_SEPARATION if has_sell_button else width
 
 
 ## Where the window stands: in the middle of the screen.

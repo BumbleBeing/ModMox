@@ -98,6 +98,30 @@ func test_a_top_card_its_viewer_may_look_at_stays_on_top_and_only_for_them() -> 
 	assert_true(redealt_by_the_villain, "The Villain never sees it, so it is re-dealt for them.")
 
 
+func test_a_revealed_top_card_stays_on_top_for_either_player() -> void:
+	var engine: MmEngine = _courser_in_main_phase([])
+	var top: int = engine.hero().library.top().card_id
+
+	for rng_seed: int in range(1, 9):
+		for viewer: MmPlayer in [engine.hero(), engine.villain()]:
+			var copy: MmGameState = engine.simulation_copy(viewer.id, MmRng.new(rng_seed)).game_state()
+			assert_eq(copy.player(0).library.top().card_id, top, "ADR 0054's addendum: both see it. Seed %d" % rng_seed)
+
+
+func test_a_card_drawn_from_a_revealed_top_stays_in_hand_for_the_other_player() -> void:
+	var peek: MmCardDefinition = Scenario.free_draw("Peek", 1)
+	var engine: MmEngine = _courser_in_main_phase([peek])
+	var drawn: int = engine.hero().library.top().card_id
+	assert_eq(Scenario.cast_and_resolve(engine, "Peek", [MmReference.to_player(engine.hero().id)]), "")
+
+	for rng_seed: int in range(1, 9):
+		var theirs: MmGameState = engine.simulation_copy(engine.villain().id, MmRng.new(rng_seed)).game_state()
+		var held: Array[int] = []
+		for card: MmGameObject in theirs.player(0).hand.objects():
+			held.append(card.card_id)
+		assert_has(held, drawn, "ADR 0057: a Known Card is never re-dealt. Seed %d" % rng_seed)
+
+
 func test_a_redealt_card_keeps_its_own_definition() -> void:
 	var engine: MmEngine = _engine_in_main_phase()
 
@@ -195,6 +219,18 @@ func _engine_in_main_phase() -> MmEngine:
 		Scenario.deck_of(Scenario.basic_land("Forest"), 20, Scenario.vanilla("Bear"), 20),
 		Scenario.deck_of(Scenario.basic_land("Forest"), 20, Scenario.vanilla("Bear"), 20), Scenario.Rule.HERO_STARTS, 11))
 	assert_eq(Scenario.play_until_step(engine, 3, Step.PRECOMBAT_MAIN, true), "")
+	return engine
+
+
+## The Hero's first main phase of Game Turn 3, with a Courser cast on Game Turn 1 and
+## [param hand] in hand. The Hero's deck cycles through a Courser, two creatures and
+## [param hand].
+func _courser_in_main_phase(hand: Array[MmCardDefinition]) -> MmEngine:
+	var deck: Array[MmCardDefinition] = [Scenario.courser(), Scenario.creature("Cub", 2, 2), Scenario.creature("Brute", 3, 3)]
+	deck.append_array(hand)
+	var setup: MmEncounterSetup = Scenario.setup_with(Scenario.cycled(deck), Scenario.cycled([]))
+	var engine: MmEngine = Scenario.top_ready(setup, [Scenario.courser()], hand, [])
+	assert_not_null(engine, "No seed gave the needed cards.")
 	return engine
 
 

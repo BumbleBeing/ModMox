@@ -202,11 +202,11 @@ func test_the_store_opens_on_arrival_and_reopens_from_the_map() -> void:
 	run.move_to(run.stage_visit.choices()[0])
 
 	assert_eq(RunFlow.arrive(), RunFlow.Screen.STORE)
-	assert_eq(RunFlow.leave_store(), RunFlow.Screen.STAGE_MAP)
-	assert_eq(RunFlow.open_store(), RunFlow.Screen.STORE)
-	RunFlow.leave_store()
+	assert_eq(RunFlow.leave_shop(), RunFlow.Screen.STAGE_MAP)
+	assert_eq(RunFlow.open_shop(), RunFlow.Screen.STORE)
+	RunFlow.leave_shop()
 	_move_on(run)
-	assert_eq(RunFlow.open_store(), RunFlow.Screen.NONE, "no Store here")
+	assert_eq(RunFlow.open_shop(), RunFlow.Screen.NONE, "no Store here")
 
 
 ## SR10: the Deckbox opened from the Store closes back to it, and after Leave the Run Bar's
@@ -219,7 +219,7 @@ func test_the_deckbox_from_the_store_closes_back_to_it() -> void:
 	assert_eq(RunFlow.open_deckbox(RunFlow.Screen.STORE), RunFlow.Screen.DECKBOX)
 	assert_null(RunFlow.villain)
 	assert_eq(RunFlow.close_deckbox(), RunFlow.Screen.STORE)
-	RunFlow.leave_store()
+	RunFlow.leave_shop()
 	RunFlow.open_deckbox()
 	assert_eq(RunFlow.close_deckbox(), RunFlow.Screen.STAGE_MAP)
 

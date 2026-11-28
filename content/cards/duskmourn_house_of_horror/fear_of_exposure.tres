@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_yqxyl"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_546bp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_fprnc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="3_266ed"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_u1gx6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="4_gu1nh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/any_of_filter.gd" id="5_xvec3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_tapped_filter.gd" id="6_24fio"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/not_filter.gd" id="7_52pdt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/controlled_by_filter.gd" id="8_ybqp8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="9_byai7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/tap_creatures_cost.gd" id="10_uxj5u"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/additional_cost_ability.gd" id="11_cm37x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/trample_ability.gd" id="12_sdexa"]
+
+[sub_resource type="Resource" id="Resource_mswil"]
+script = ExtResource("4_gu1nh")
+
+[sub_resource type="Resource" id="Resource_26nsq"]
+script = ExtResource("4_gu1nh")
+card_type = 4
+
+[sub_resource type="Resource" id="Resource_iog7a"]
+script = ExtResource("5_xvec3")
+filters = Array[ExtResource("3_266ed")]([SubResource("Resource_mswil"), SubResource("Resource_26nsq")])
+
+[sub_resource type="Resource" id="Resource_a4lkk"]
+script = ExtResource("6_24fio")
+
+[sub_resource type="Resource" id="Resource_l8ei4"]
+script = ExtResource("7_52pdt")
+filter = SubResource("Resource_a4lkk")
+
+[sub_resource type="Resource" id="Resource_6t8vy"]
+script = ExtResource("8_ybqp8")
+
+[sub_resource type="Resource" id="Resource_njbgm"]
+script = ExtResource("9_byai7")
+filters = Array[ExtResource("3_266ed")]([SubResource("Resource_iog7a"), SubResource("Resource_l8ei4"), SubResource("Resource_6t8vy")])
+
+[sub_resource type="Resource" id="Resource_bw2ny"]
+script = ExtResource("10_uxj5u")
+count = 2
+filter = SubResource("Resource_njbgm")
+
+[sub_resource type="Resource" id="Resource_b1if1"]
+script = ExtResource("11_cm37x")
+costs = Array[ExtResource("2_fprnc")]([SubResource("Resource_bw2ny")])
+
+[sub_resource type="Resource" id="Resource_1vkev"]
+script = ExtResource("12_sdexa")
+
+[sub_resource type="Resource" id="Resource_8jvoo"]
+script = ExtResource("2_546bp")
+generic = 2
+symbols = Array[int]([4])
+
+[resource]
+script = ExtResource("3_u1gx6")
+name = "Fear of Exposure"
+card_types = Array[int]([2, 1])
+subtypes = Array[String](["Nightmare"])
+mana_cost = SubResource("Resource_8jvoo")
+power = 5
+toughness = 4
+abilities = Array[ExtResource("1_yqxyl")]([SubResource("Resource_b1if1"), SubResource("Resource_1vkev")])
+rarity = 1

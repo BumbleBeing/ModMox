@@ -40,6 +40,14 @@ func count_of(mod: Mod) -> int:
 	return _mods.count(mod)
 
 
+## Gives up one held [param mod], as when it is sold. False if none is held.
+func remove(mod: Mod) -> bool:
+	if not _mods.has(mod):
+		return false
+	_mods.remove_at(_mods.rfind(mod))
+	return true
+
+
 ## Whether any held Mod is applicable to [param card].
 func has_applicable(card: DeckbuilderCard) -> bool:
 	for mod: Mod in kinds():

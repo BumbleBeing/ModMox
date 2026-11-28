@@ -625,7 +625,8 @@ func _targets_spells(world: MmGameState, cast: CastSpellAction) -> bool:
 ## tapped (EntersTappedAbility, or an entry cost it would not pay), an untapped land that
 ## lets a spell in hand be cast this turn comes first, one that costs no life before one
 ## that does, then a land that enters tapped, since its mana is not missed this turn, then
-## the other untapped lands.
+## the other untapped lands. Of two as good, the one on top of the library is played, which
+## keeps the other in hand (ADR 0054's addendum).
 func _best_land(decision: PriorityDecision, world: MmGameState) -> int:
 	var needed: Dictionary[int, int] = AiPaymentPlanner.colors_needed_by_hand(world, decision.player_id)
 	var plays: Array[int] = []
@@ -640,6 +641,7 @@ func _best_land(decision: PriorityDecision, world: MmGameState) -> int:
 	var best: int = -1
 	var best_rank: int = -1
 	var best_need: int = -1
+	var library: MmZone = world.player(decision.player_id).library
 	for index: int in plays:
 		var land: MmGameObject = world.object((decision.actions[index] as PlayLandAction).object_id)
 		var characteristics: MmCharacteristics = world.characteristics_of(land)
@@ -654,7 +656,8 @@ func _best_land(decision: PriorityDecision, world: MmGameState) -> int:
 				rank = 1
 			elif _unlocks_a_spell(world, decision.player_id, made):
 				rank = 2 if paid_for else 3
-		if rank > best_rank or (rank == best_rank and need > best_need):
+		var is_on_top: bool = land.zone() == library
+		if rank > best_rank or (rank == best_rank and (need > best_need or (need == best_need and is_on_top))):
 			best = index
 			best_rank = rank
 			best_need = need

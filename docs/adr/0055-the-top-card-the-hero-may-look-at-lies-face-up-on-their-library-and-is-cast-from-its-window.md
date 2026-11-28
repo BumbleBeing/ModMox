@@ -19,3 +19,13 @@ Left out until a card needs them: a library played with its top card revealed to
 ## Addendum: a permanent whose trigger is Spent this turn is dimmed too (engine ADR 0054's addendum)
 
 A permanent with an ability that triggers only once each turn and has triggered this turn, such as Tocasia's Welcome, is drawn dimmed as one whose cast from the top is Spent: `CardLook.is_dimmed` reads the Object View's `triggered_this_turn` as well. State Information has an entry "Triggered this turn": "Won't trigger again this turn.", the words the user chose.
+
+## Addendum: a top card revealed to both lies face up on its pile with no eye, and a land on top is played from the window
+
+Courser of Kruphix reveals its controller's top card to both players and lets them play lands from there (engine ADR 0054's addendum). A prototype on the real Encounter Screen, with rough engine versions of both abilities (kept on the branch `prototype/courser-of-kruphix`), showed three ways to mark a top card both players see: A, no mark; B, two eyes side by side; C, the eye kept and the pile's label reading "Library (29) · Revealed", which fit its plate only at a smaller size. The user chose A.
+
+**A revealed top card lies face up on its pile, the Hero's and the Villain's alike, with no eye.** It is laid out as the Hero's looked-at top card is, a little down and to the left of the face-down pile, so two backs peek out above and to the right of it, and it can be pinned like any card the Hero may see. The eye stays for a top card only the Hero sees; one revealed to both has none, whoever controls the Courser, an Assemble beside it too. The Villain's pile and its window show their revealed top card, and its Glow, when it has one, goes round the backs as the Hero's does.
+
+**A land on top of the Hero's library is played as a card on top is cast.** The pile glows green, its window holds the library with the land face up and glowing, the Info Panel reads "Play Forest from the top of your library" while the cursor is on it, and one click plays it. A Villain's land played from the top flies from their Library pile, as a card back, as any card leaving a library does.
+
+**A card drawn from a revealed top stays face up in the Villain's hand with the eye**, as a card found with a search does (game ADR 0058). The prototype showed that such a face had always come out solid black: a Card Back and a Card Face each cut what they hold to their rounded shape, and the face was drawn inside the back, a cut inside a cut, which Godot draws black. The Villain Hand now draws each Known Card's face beside its back, at its place and turn, and moves it with the back as the hand eases.

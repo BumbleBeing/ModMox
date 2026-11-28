@@ -221,7 +221,7 @@ A state-based action: a player who controls two or more legendary permanents wit
 _Avoid_: Legendary uniqueness, legend check
 
 **Known Card**:
-A card in a library or a hand that a player knows the identity of, because they saw it put there: one they put on the bottom from their hand, for instance, one they kept on top of their library with a surveil (ADR 0068), or one the other player found with a search and revealed (ADR 0057). A shuffle of that library makes every card in it unknown again. A Known Card in a hand stops being known when it leaves the hand, or when any card leaves a hand of two or more cards for the library without being revealed. A Player View shows Known Cards to the players who know them and nothing of the rest.
+A card in a library or a hand that a player knows the identity of, because they saw it put there: one they put on the bottom from their hand, for instance, one they kept on top of their library with a surveil (ADR 0068), one the other player found with a search and revealed (ADR 0057), or one the other player drew from the top of a library played with its top card revealed (ADR 0054's addendum). A shuffle of that library makes every card in it unknown again. A Known Card in a hand stops being known when it leaves the hand, or when any card leaves a hand of two or more cards for the library without being revealed. A Player View shows Known Cards to the players who know them and nothing of the rest.
 _Avoid_: Revealed card, seen card, tracked card
 
 **Last-Known Information**:

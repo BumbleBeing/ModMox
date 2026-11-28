@@ -52,3 +52,19 @@ Irreverent Gremlin says "Whenever another creature you control with power 2 or l
 
 Left out until a card needs them (ADR 0001): "Do this only once each turn" on a "you may" without a cost (`MayEffect`), on an activated ability, or with a reflexive trigger.
 
+
+## Addendum: a top card revealed to both players, and lands played from the top
+
+Courser of Kruphix says "Play with the top card of your library revealed.", "You may play lands from the top of your library." and "Landfall — Whenever a land you control enters, you gain 1 life." Its landfall trigger was already there. A prototype of how both players' revealed top cards look was signed off first (game ADR 0055's addendum).
+
+**`RevealTopOfLibraryAbility` is a static ability with no fields, and the revealed card is worked out as the view is built, as a looked-at one is.** `MmGameState.reveals_library_top(owner_id)` is true while that player controls a battlefield permanent with it, and `seen_library_ids()` gives that player's top card to every viewer while it is. `MmPlayerView.library_top_revealed` says, for each player, whether their top card is revealed, so the GUI can tell it from Assemble's "only you see it"; `looks_at_library_top` keeps its own meaning. Revealing, like looking, makes no Known Card while the card stays on top, a draw or a shuffle shows the new top card at once, and a Simulation Copy made by either player keeps it in place, since it re-deals only what the view hides. While a spell is being cast from the top of that library, the new top card is not revealed until the spell is cast, as it is not seen by a player who looks, so the cast can still be canceled (ADR 0015).
+
+**A revealed top card that goes to its owner's hand stays known to the other player (the user's choice).** Both saw it, so the `ZoneChangeEvent` that takes the top card of a revealed library into a hand makes it a Known Card to every other player, as a card revealed from a search is (ADR 0057), and it stays known until something hides it. Forgetting it as it was drawn was the other choice, and was turned down: the Hero remembers what they saw, and the Agent then would not. A revealed card put on the bottom of its library, as a scry might, is not made known there.
+
+**`PlayLandsFromTopOfLibraryAbility` is a permission, a static ability with no fields.** While its controller controls a permanent or an Emblem with it, a land on top of their own library is offered as a `PlayLandAction`, after those of the hand and of exile (ADR 0012), with the usual timing and a land play of the turn (CR 305.2), so it is never "once each turn" as a cast from the top is. `_play_land()` already moved a land from wherever it was, so a land that asks to be paid for as it enters asks as it would from the hand. A card leaving a library is an undo barrier (ADR 0015), which is right here: the next card is revealed as it goes. "A land on top is never played", above, now holds only without this permission.
+
+**`AbilityText` words both as printed**; Courser's "Landfall —" is an ability word, never printed, as for every card.
+
+**The AI needed one rule.** Of two lands as good, a land on top of the library is played before one in hand, which keeps that card (`_best_land()`, for a CHEAP and a FULL Agent alike). An Agent sees the other player's revealed top card in its view and its World with no change.
+
+Left out until a card needs them (ADR 0001): playing lands from the top without its top card revealed, revealing only to the other player, and a revealed card put on the bottom becoming known there.

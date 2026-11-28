@@ -612,6 +612,17 @@
 		"toughness": "3",
 		"type_line": "Creature — Spirit Cleric"
 	},
+	"byway_courier": {
+		"mana_cost": "{2}{G}",
+		"name": "Byway Courier",
+		"oracle_id": "e186cc6f-8c11-4475-a704-0b4c3a9eade9",
+		"oracle_text": "When this creature dies, investigate. (Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")",
+		"power": "3",
+		"rarity": "common",
+		"set_name": "Shadows over Innistrad",
+		"toughness": "2",
+		"type_line": "Creature — Human Scout"
+	},
 	"captivating_unicorn": {
 		"mana_cost": "{4}{W}",
 		"name": "Captivating Unicorn",
@@ -710,6 +721,17 @@
 		"set_name": "Aetherdrift",
 		"toughness": "4",
 		"type_line": "Creature — Insect Warrior"
+	},
+	"chomping_changeling": {
+		"mana_cost": "{2}{G}",
+		"name": "Chomping Changeling",
+		"oracle_id": "d740dbd9-8e90-4121-8d53-c6ddf5178d58",
+		"oracle_text": "Changeling (This card is every creature type.)\nWhen this creature enters, destroy up to one target artifact or enchantment.",
+		"power": "1",
+		"rarity": "uncommon",
+		"set_name": "Lorwyn Eclipsed",
+		"toughness": "2",
+		"type_line": "Creature — Shapeshifter"
 	},
 	"clarion_spirit": {
 		"mana_cost": "{1}{W}",
@@ -847,6 +869,17 @@
 		"rarity": "uncommon",
 		"set_name": "Limited Edition Alpha",
 		"type_line": "Instant"
+	},
+	"courser_of_kruphix": {
+		"mana_cost": "{1}{G}{G}",
+		"name": "Courser of Kruphix",
+		"oracle_id": "46779609-4fa7-4fd2-b5b4-7d4d749339e6",
+		"oracle_text": "Play with the top card of your library revealed.\nYou may play lands from the top of your library.\nLandfall — Whenever a land you control enters, you gain 1 life.",
+		"power": "2",
+		"rarity": "rare",
+		"set_name": "Born of the Gods",
+		"toughness": "4",
+		"type_line": "Enchantment Creature — Centaur"
 	},
 	"craw_wurm": {
 		"mana_cost": "{4}{G}{G}",
@@ -1373,6 +1406,17 @@
 		"toughness": "1",
 		"type_line": "Enchantment Creature — Snake Ninja"
 	},
+	"fear_of_exposure": {
+		"mana_cost": "{2}{G}",
+		"name": "Fear of Exposure",
+		"oracle_id": "abec56eb-7b3d-4bd8-93c7-bd7049c859c3",
+		"oracle_text": "As an additional cost to cast this spell, tap two untapped creatures and/or lands you control.\nTrample",
+		"power": "5",
+		"rarity": "uncommon",
+		"set_name": "Duskmourn: House of Horror",
+		"toughness": "4",
+		"type_line": "Enchantment Creature — Nightmare"
+	},
 	"fear_of_isolation": {
 		"mana_cost": "{1}{U}",
 		"name": "Fear of Isolation",
@@ -1584,6 +1628,17 @@
 		"rarity": "common",
 		"set_name": "Planeshift",
 		"type_line": "Instant"
+	},
+	"galactic_wayfarer": {
+		"mana_cost": "{2}{G}",
+		"name": "Galactic Wayfarer",
+		"oracle_id": "86746a84-3e8a-44b4-8494-60cbee9816b5",
+		"oracle_text": "When this creature enters, create a Lander token. (It's an artifact with \"{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.\")",
+		"power": "3",
+		"rarity": "common",
+		"set_name": "Edge of Eternities",
+		"toughness": "3",
+		"type_line": "Creature — Human Scout"
 	},
 	"garrison_cat": {
 		"mana_cost": "{W}",
@@ -2011,6 +2066,40 @@
 		"set_name": "Limited Edition Alpha",
 		"toughness": "3",
 		"type_line": "Creature — Giant"
+	},
+	"hollow_scavenger": {
+		"card_faces": [
+			{
+				"artist": "Michele Giorgi",
+				"artist_id": "60ff7459-c81d-41e6-bec1-4264c2161014",
+				"illustration_id": "2d3c4016-1be2-4448-9539-90f897006c48",
+				"mana_cost": "{2}{G}",
+				"name": "Hollow Scavenger",
+				"object": "card_face",
+				"oracle_text": "{1}, Sacrifice a Food: This creature gets +2/+2 until end of turn. Activate only once each turn.",
+				"power": "3",
+				"toughness": "2",
+				"type_line": "Creature — Wolf"
+			},
+			{
+				"artist": "Michele Giorgi",
+				"artist_id": "60ff7459-c81d-41e6-bec1-4264c2161014",
+				"mana_cost": "{G}",
+				"name": "Bakery Raid",
+				"object": "card_face",
+				"oracle_text": "Create a Food token. (Then exile this card. You may cast the creature later from exile.)",
+				"type_line": "Sorcery — Adventure"
+			}
+		],
+		"layout": "adventure",
+		"mana_cost": "{2}{G} // {G}",
+		"name": "Hollow Scavenger // Bakery Raid",
+		"oracle_id": "4fad3816-41af-4fa4-85b4-ba37614ec848",
+		"power": "3",
+		"rarity": "common",
+		"set_name": "Wilds of Eldraine",
+		"toughness": "2",
+		"type_line": "Creature — Wolf // Sorcery — Adventure"
 	},
 	"homicide_investigator": {
 		"mana_cost": "{1}{B}",
@@ -2594,6 +2683,17 @@
 		"toughness": "1",
 		"type_line": "Artifact Creature — Robot Pilot"
 	},
+	"meltstrider_eulogist": {
+		"mana_cost": "{2}{G}",
+		"name": "Meltstrider Eulogist",
+		"oracle_id": "046b60da-0a14-40b0-a36c-5328f6b8972b",
+		"oracle_text": "Whenever a creature you control with a +1/+1 counter on it dies, draw a card.",
+		"power": "3",
+		"rarity": "uncommon",
+		"set_name": "Edge of Eternities",
+		"toughness": "3",
+		"type_line": "Creature — Insect Soldier"
+	},
 	"merfolk_of_the_pearl_trident": {
 		"mana_cost": "{U}",
 		"name": "Merfolk of the Pearl Trident",
@@ -3095,6 +3195,17 @@
 		"toughness": "2",
 		"type_line": "Creature — Unicorn"
 	},
+	"perimeter_patrol": {
+		"mana_cost": "{2}{G}",
+		"name": "Perimeter Patrol",
+		"oracle_id": "ef625caf-c5d3-47f4-b1fb-bd040c5d864c",
+		"oracle_text": "Whenever an artifact you control enters, this creature gets +1/+0 until end of turn.",
+		"power": "3",
+		"rarity": "common",
+		"set_name": "The Brothers' War",
+		"toughness": "3",
+		"type_line": "Creature — Human Soldier"
+	},
 	"phoenix_chick": {
 		"mana_cost": "{R}",
 		"name": "Phoenix Chick",
@@ -3547,6 +3658,17 @@
 		"toughness": "4",
 		"type_line": "Creature — Angel Soldier"
 	},
+	"setessan_champion": {
+		"mana_cost": "{2}{G}",
+		"name": "Setessan Champion",
+		"oracle_id": "38513660-260f-4663-b199-6473fa004a3b",
+		"oracle_text": "Constellation — Whenever an enchantment you control enters, put a +1/+1 counter on this creature and draw a card.",
+		"power": "1",
+		"rarity": "rare",
+		"set_name": "Theros Beyond Death",
+		"toughness": "3",
+		"type_line": "Creature — Human Warrior"
+	},
 	"shatter": {
 		"mana_cost": "{1}{R}",
 		"name": "Shatter",
@@ -3869,6 +3991,17 @@
 		"set_name": "The Brothers' War",
 		"toughness": "1",
 		"type_line": "Creature — Human Artificer"
+	},
+	"thornfist_striker": {
+		"mana_cost": "{2}{G}",
+		"name": "Thornfist Striker",
+		"oracle_id": "d0d13d5d-677d-4e1a-9e58-2f9840581f6d",
+		"oracle_text": "Ward {1} (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {1}.)\nInfusion — Creatures you control get +1/+0 and have trample as long as you gained life this turn.",
+		"power": "3",
+		"rarity": "uncommon",
+		"set_name": "Secrets of Strixhaven",
+		"toughness": "3",
+		"type_line": "Creature — Elf Druid"
 	},
 	"thraben_inspector": {
 		"mana_cost": "{W}",
@@ -4294,6 +4427,17 @@
 		"set_name": "Streets of New Capenna",
 		"toughness": "2",
 		"type_line": "Creature — Devil Citizen"
+	},
+	"wood_elves": {
+		"mana_cost": "{2}{G}",
+		"name": "Wood Elves",
+		"oracle_id": "8973bd99-20f8-4867-90ef-50392147ee1b",
+		"oracle_text": "When this creature enters, search your library for a Forest card, put that card onto the battlefield, then shuffle.",
+		"power": "1",
+		"rarity": "rare",
+		"set_name": "Portal",
+		"toughness": "1",
+		"type_line": "Creature — Elf Scout"
 	},
 	"wooded_ridgeline": {
 		"mana_cost": "",

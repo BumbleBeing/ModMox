@@ -6,8 +6,9 @@ extends Control
 ## that lands in the hand makes the others ease aside, at the Hand Strip's pace, rather than
 ## jump. A redraw that is not easing puts every back at its place at once, as it does the
 ## Hero's cards. It takes no clicks: the Hero cannot see these cards, except a Known Card,
-## one the Villain revealed as they found it (game ADR 0058), which is drawn face up with a
-## small eye at the right end of the fan until it leaves the hand.
+## one the Villain revealed as they found it (game ADR 0058) or drew from a revealed library
+## (engine ADR 0054's addendum), which is drawn face up with a small eye at the right end of
+## the fan until it leaves the hand.
 
 ## Each back, left to right.
 var _backs: Array[Control] = []
@@ -15,9 +16,12 @@ var _backs: Array[Control] = []
 var _places: Array[Vector2] = []
 var _turns: Array[float] = []
 var _rect: Rect2 = Rect2()
-## The faces of the Known Cards drawn on the backs at the right end, and which they are.
+## The faces of the Known Cards drawn over the backs at the right end, which they are, and
+## the back each follows. A face is drawn beside its back, not in it: both cut what they hold
+## to their rounded shape, and a face cut inside a back that cuts is drawn black.
 var _known_faces: Array[CardFace] = []
 var _known_ids: Array[int] = []
+var _known_backs: Array[Control] = []
 ## How many backs there were when they were drawn: a back gone or new moves them.
 var _known_on_backs: int = -1
 
@@ -65,6 +69,7 @@ func show_known(known_ids: Array[int], looks: Array[CardLook]) -> void:
 		face.get_parent().remove_child(face)
 		face.queue_free()
 	_known_faces.clear()
+	_known_backs.clear()
 	_known_ids = wanted
 	for index: int in shown:
 		var face: CardFace = CardFace.new()
@@ -73,13 +78,22 @@ func show_known(known_ids: Array[int], looks: Array[CardLook]) -> void:
 		var eye: SeenEye = SeenEye.new()
 		eye.position = Vector2(-10.0, _card_size().y - SeenEye.SIDE - 4.0)
 		face.add_child(eye)
-		_backs[_backs.size() - shown + index].add_child(face)
+		var back: Control = _backs[_backs.size() - shown + index]
+		face.pivot_offset = back.pivot_offset
+		add_child(face)
 		_known_faces.append(face)
+		_known_backs.append(back)
+	_follow_backs()
 
 
 ## How many Known Cards are drawn face up.
 func known_count() -> int:
 	return _known_faces.size()
+
+
+## The face of the Known Card at [param index], left to right.
+func known_face(index: int) -> CardFace:
+	return _known_faces[index]
 
 
 ## Moves each back [param delta] seconds' worth of the way to where it belongs.
@@ -113,6 +127,17 @@ func _ease_backs(weight: float) -> void:
 	for index: int in _backs.size():
 		_backs[index].position = _backs[index].position.lerp(_places[index], weight)
 		_backs[index].rotation = lerpf(_backs[index].rotation, _turns[index], weight)
+	_follow_backs()
+
+
+## Puts each Known Card's face where its back is. A back taken off the hand leaves its face
+## where it was until show_known() draws the faces again.
+func _follow_backs() -> void:
+	for index: int in _known_faces.size():
+		if _known_backs[index].get_parent() != self:
+			continue
+		_known_faces[index].position = _known_backs[index].position
+		_known_faces[index].rotation = _known_backs[index].rotation
 
 
 static func _card_size() -> Vector2:

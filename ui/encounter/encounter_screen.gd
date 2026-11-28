@@ -55,8 +55,7 @@ const MENU: String = "res://ui/menu/main_menu.tscn"
 const START_FORM: String = "res://ui/encounter/start_form.tscn"
 ## The Glow of a card of the hand chosen to be discarded (A401).
 const PICKED_GLOW: Color = Color.WHITE
-## The Glow round the Hero's library while its top card shows, in the pile host's own
-## coordinates, as where it starts and how much bigger than a card it is.
+## The Glow round a library while its top card shows, in the pile host's own coordinates, as where it starts and how much bigger than a card it is.
 const SEEN_PILE_BOX: Rect2 = Rect2(Vector2(-2, -4), Vector2(7, 4))
 ## What the Tap Preview shows when the cursor asks for nothing.
 const NO_PREVIEW: int = -1
@@ -129,9 +128,9 @@ var _held_windows: HeldWindows = HeldWindows.new()
 ## and the window it is in. Inspection.NOTHING otherwise.
 var _menu_held_id: int = Inspection.NOTHING
 var _menu_held_window: HeldWindows.Kind = HeldWindows.Kind.EMBLEMS
-## The Hero's library's top card face up on its pile while they may look at it (game ADR
-## 0055), or null.
-var _library_top_face: CardFace = null
+## Each library's top card face up on its pile while the Hero sees it (game ADR 0055 and its
+## addendum), by player ID; none while it is face down.
+var _library_top_faces: Dictionary[int, CardFace] = {}
 ## The Zone Window of each graveyard, exile and library, by its pile's Region, which of
 ## them have been given a place, and which are open only to answer a target (13f).
 var _pile_windows: Dictionary[String, PileWindow] = {}
@@ -1123,9 +1122,11 @@ func _inspectable_entries() -> Dictionary[int, Control]:
 		for object_id: int in _look_window.entries():
 			if _look_window.face_of(object_id) != null:
 				entries[object_id] = _look_window.face_of(object_id)
-	var top: MmObjectView = _seen_library_top(HERO) if _snapshot != null else null
-	if top != null and is_instance_valid(_library_top_face) and not entries.has(top.id):
-		entries[top.id] = _library_top_face
+	for player_id: int in [HERO, VILLAIN]:
+		var top: MmObjectView = _seen_library_top(player_id) if _snapshot != null else null
+		var face: CardFace = library_top_face(player_id)
+		if top != null and face != null and not entries.has(top.id):
+			entries[top.id] = face
 	return entries
 
 
@@ -1383,14 +1384,16 @@ func pile_glow(key: String) -> Array[Color]:
 	var host: Control = _pile_hosts[key]
 	var colors: Array[Color] = BorderEffects.glow_colors(host)
 	if colors.is_empty() and host.get_child_count() > 0:
-		# The Hero's library while its top card shows glows round the backs too.
+		# A library while its top card shows glows round the backs too.
 		colors = BorderEffects.glow_colors(host.get_child(0) as Control)
 	return colors
 
 
-## The top card of the Hero's library drawn face up on its pile, or null (game ADR 0055).
-func library_top_face() -> CardFace:
-	return _library_top_face if is_instance_valid(_library_top_face) else null
+## The top card of [param player_id]'s library drawn face up on its pile, or null (game ADR
+## 0055 and its addendum).
+func library_top_face(player_id: int = HERO) -> CardFace:
+	var face: CardFace = _library_top_faces.get(player_id, null)
+	return face if is_instance_valid(face) else null
 
 
 func emblems_window(player_id: int) -> ZoneWindow:
@@ -1806,11 +1809,13 @@ func _fill_pile_window(key: String) -> void:
 	_pile_windows[key].show_cards("%s %s" % [_snapshot.names.possessive(player_id), zone_name], cards, _snapshot, _clicks, picks)
 
 
-## The top card of [param player_id]'s library while the Hero may look at it (game ADR
-## 0055): only ever the Hero's own, or null.
+## The top card of [param player_id]'s library while the Hero sees it, or null: their own
+## while they may look at it (game ADR 0055), and either player's while it is revealed (its
+## addendum).
 func _seen_library_top(player_id: int) -> MmObjectView:
 	var view: MmPlayerView = _snapshot.view
-	if player_id != view.viewer_id or not view.looks_at_library_top:
+	var looks: bool = player_id == view.viewer_id and view.looks_at_library_top
+	if not looks and not view.library_top_revealed.get(player_id, false):
 		return null
 	var library: Array = view.libraries.get(player_id, [])
 	return null if library.is_empty() else library[0] as MmObjectView
@@ -1842,7 +1847,7 @@ func _add_pile_host(key: String, pile_rect: Rect2) -> void:
 	host.position = pile_rect.position + Vector2((pile_rect.size.x - card.x) / 2.0, 0)
 	host.size = card
 	var glow_box: Rect2 = Rect2(Vector2.ZERO, card)
-	if key == "hero_library" and _seen_library_top(HERO) != null:
+	if key.ends_with("_library") and _seen_library_top(HERO if key == "hero_library" else VILLAIN) != null:
 		# Round the top card and the backs peeking out above and to the right of it.
 		glow_box = SEEN_PILE_BOX
 	host.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -3120,12 +3125,13 @@ func _confirm_picks() -> void:
 func _draw_library(count: int, key: String, pile_rect: Rect2) -> void:
 	var card: Vector2 = Vector2(EncounterLayout.PILE_HEIGHT * CardGeometry.ASPECT, EncounterLayout.PILE_HEIGHT)
 	var at: Vector2 = pile_rect.position + Vector2((pile_rect.size.x - card.x) / 2.0, 0)
-	var top: MmObjectView = _seen_library_top(HERO) if key == "hero_library" else null
-	if key == "hero_library":
-		_library_top_face = null
+	var owner_id: int = HERO if key == "hero_library" else VILLAIN
+	var top: MmObjectView = _seen_library_top(owner_id)
+	_library_top_faces.erase(owner_id)
 	if top != null:
 		# Game ADR 0055: the top card face up on the face-down pile, a little down and to the
-		# left so the backs show above it, with an eye: only the Hero sees it.
+		# left so the backs show above it, with an eye while only the Hero sees it; one
+		# revealed to both has none (its addendum).
 		for offset: Vector2 in [Vector2(5, -4), Vector2(2, -2)]:
 			var peeking: Panel = CardBack.make(card.y)
 			peeking.position = at + offset
@@ -3135,10 +3141,11 @@ func _draw_library(count: int, key: String, pile_rect: Rect2) -> void:
 		face.position = at + Vector2(-2, 0)
 		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_board.add_child(face)
-		var eye: SeenEye = SeenEye.new()
-		eye.position = Vector2(-10, card.y - 28)
-		face.add_child(eye)
-		_library_top_face = face
+		if not _snapshot.view.library_top_revealed.get(owner_id, false):
+			var eye: SeenEye = SeenEye.new()
+			eye.position = Vector2(-10, card.y - 28)
+			face.add_child(eye)
+		_library_top_faces[owner_id] = face
 	elif count > 0:
 		var back: Panel = CardBack.make(card.y)
 		back.position = at

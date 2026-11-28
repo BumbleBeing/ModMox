@@ -1,8 +1,10 @@
 class_name CollectionWindow
 extends Control
 ## The Collection Window (game glossary; milestone 24, signed off as prototypes/store_screen/
-## step 3): where a card of the Collection is chosen for a sale at a Store. It stands over the
-## Store, which it dims and which takes no clicks while it is open, nearly the whole screen,
+## step 3, and milestone 25, as prototypes/workshop_screen/ step 3): where a card of the
+## Collection is chosen for a sale at a Store, or for a Removal or a Duplication at a Workshop.
+## It stands over the shop, which it dims and which takes no clicks while it is open, nearly
+## the whole screen,
 ## and lays the Collection out as the deckbuilder does: the deckbuilder's Inspector down its
 ## left, its filter bar over a scrolling grid of the Collection eight to a row, and along its
 ## foot the gold held, the Decks a card being sold is in, the button that confirms, with the
@@ -10,20 +12,38 @@ extends Control
 ##
 ## A click on a card selects it, ringing it and holding it in the Inspector; a click on it
 ## again lets it go. With none selected the Inspector shows the card under the cursor. A card
-## in a Deck carries a tag, "In 2 Decks". A card the Store does not buy, a Power-9 card or a
-## basic land, is gray and takes no clicks. Sell sells the selected card for a third of its
-## Store price as it is: it leaves the Collection and its Decks, the rest close up, and the
-## gold counts up here and on the Store. Only the faces near the view are made, a few each
-## frame, as in the deckbuilder.
-## Later (milestone 25): Remove Mods/Hexes and Duplicate a Card, the Workshop's uses of it.
+## in a Deck carries a tag, "In 2 Decks". A card the window cannot take is gray and takes no
+## clicks. Only the faces near the view are made, a few each frame, as in the deckbuilder.
+##   Sell Cards: a card the Store does not buy, a Power-9 card or a basic land, is gray. Sell
+##   sells the selected card for a third of its Store price as it is: it leaves the Collection
+##   and its Decks, the rest close up, and the gold counts up here and on the Store.
+##   Remove Mods/Hexes: a card with no Mod and no Hex is gray. The selected card's are listed in
+##   the Inspector's Mods panel under "Choose one to remove.", the panel taking the Card Text
+##   panel's room; a click on one rings it, and Remove takes it off for the flat price, a Mod
+##   into the Satchel and a Hex gone, the card staying selected while it has another. With
+##   nothing to remove anywhere, the window says so in place of the cards.
+##   Duplicate a Card: a card the Workshop does not duplicate, a Power-9 card or one with a
+##   Unique Mod, is gray. Duplicate makes an exact second Run Card of the selected card for its
+##   Store price as it is, and closes the window, since a visit has one Duplication.
 
 ## A card was sold, and the gold changed.
 signal sold
-## Closed, by Close.
+## A Mod or Hex was taken off a card, and the gold changed.
+signal removed
+## A card was duplicated, and the gold changed; the window is closing.
+signal duplicated
+## Closed, by Close or by a Duplication.
 signal closed
 
-const TITLE: String = "Sell Cards"
-const CONFIRM: String = "Sell"
+## What the window is opened for.
+enum Use { SELL, REMOVE, DUPLICATE }
+
+const TITLES: Dictionary[Use, String] = {
+	Use.SELL: "Sell Cards", Use.REMOVE: "Remove Mods/Hexes", Use.DUPLICATE: "Duplicate a Card",
+}
+const CONFIRMS: Dictionary[Use, String] = {Use.SELL: "Sell", Use.REMOVE: "Remove", Use.DUPLICATE: "Duplicate"}
+const CHOOSE_ONE: String = "Choose one to remove."
+const NOTHING_TO_REMOVE: String = "None of your cards has a Mod or a Hex."
 const CLOSE: String = "Close"
 const DIM: Color = Color(0, 0, 0, 0.6)
 const WINDOW: Rect2 = Rect2(12, 12, 1896, 1056)
@@ -50,6 +70,7 @@ const FACE_BUDGET_MSEC: int = 6
 const ROWS_AHEAD: int = 2
 
 var _run: Run = null
+var _use: Use = Use.SELL
 var _ease_seconds: float = 0.0
 var _count_seconds: float = 0.0
 var _window: Panel = null
@@ -74,13 +95,18 @@ var _count: Label = null
 var _decks_line: Label = null
 var _confirm: Button = null
 var _close: Button = null
+## What the window says in place of the cards when there is nothing to remove, or null.
+var _empty: Label = null
 
 
-## A Collection Window for selling [param run]'s cards, laid over everything on [param host],
-## easing over [param ease_seconds] and counting the gold over [param count_seconds].
-static func over(host: Control, run: Run, ease_seconds: float, count_seconds: float) -> CollectionWindow:
+## A Collection Window for [param use] of [param run]'s cards, selling them unless it is said
+## otherwise, laid over everything on [param host], easing over [param ease_seconds] and
+## counting the gold over [param count_seconds].
+static func over(host: Control, run: Run, ease_seconds: float, count_seconds: float, use: Use = Use.SELL) \
+		-> CollectionWindow:
 	var made: CollectionWindow = CollectionWindow.new()
 	made._run = run
+	made._use = use
 	made._ease_seconds = ease_seconds
 	made._count_seconds = count_seconds
 	host.add_child(made)
@@ -123,6 +149,16 @@ func title_text() -> String:
 	return _title.text
 
 
+## What the window was opened for.
+func use() -> Use:
+	return _use
+
+
+## What the window says in place of the cards, or "" while it shows them.
+func empty_text() -> String:
+	return _empty.text if _empty != null else ""
+
+
 func window() -> Control:
 	return _window
 
@@ -155,7 +191,39 @@ func tag_of(card: DeckbuilderCard) -> String:
 
 
 func is_gray(card: DeckbuilderCard) -> bool:
-	return not _run.can_sell(card)
+	return not _can_take(card)
+
+
+## [param card]'s face in the grid, or null while it is not made.
+func face_of(card: DeckbuilderCard) -> CardFace:
+	return _faces.get(card.id, null) as CardFace
+
+
+## For a Removal: the plate of each Mod and Hex on the selected card, in slot order, which a
+## click chooses; none while no card is selected.
+func mod_choices() -> Array[PanelContainer]:
+	if _use != Use.REMOVE or _selected == null:
+		return [] as Array[PanelContainer]
+	return _inspector.mod_plates()
+
+
+## The heading over the Mods to choose from, or "".
+func choose_heading() -> String:
+	return _inspector.choice_heading()
+
+
+## The Mod Slot of the Mod or Hex chosen for a Removal, or -1.
+func chosen_mod() -> int:
+	return _inspector.chosen() if _selected != null else -1
+
+
+func is_choice_ringed(index: int) -> bool:
+	return _inspector.chosen() == index
+
+
+## Whether the Inspector's Card Text panel is showing.
+func is_card_text_shown() -> bool:
+	return _inspector.panel_titles().has("Card Text")
 
 
 func selected() -> DeckbuilderCard:
@@ -215,7 +283,7 @@ func _build() -> void:
 	_window.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_window.add_theme_stylebox_override("panel", WindowLook.plate(int(WINDOW.size.y)))
 	add_child(_window)
-	_title = StoreLook.text(TITLE, 32, StoreLook.TEXT, true)
+	_title = StoreLook.text(TITLES[_use], 32, StoreLook.TEXT, true)
 	_title.position = Vector2(0, 6)
 	_title.size = Vector2(WINDOW.size.x, TITLE_HEIGHT)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -261,6 +329,15 @@ func _add_filter_bar(place: Rect2) -> void:
 
 func _add_grid(place: Rect2) -> void:
 	var pane: Panel = _pane(place, DeckbuilderLook.COLUMN)
+	if _use == Use.REMOVE and not _run.collection.cards().any(func(card: DeckbuilderCard) -> bool:
+			return card.is_modified()):
+		_empty = StoreLook.text(NOTHING_TO_REMOVE, 28, StoreLook.TEXT, false)
+		_empty.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_empty.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		pane.add_child(_empty)
+		return
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.position = Vector2(10, 4)
@@ -296,7 +373,7 @@ func _add_foot(place: Rect2) -> void:
 	_decks_line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_decks_line.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	row.add_child(_decks_line)
-	_confirm = StoreLook.price_button(CONFIRM)
+	_confirm = StoreLook.price_button(CONFIRMS[_use])
 	_confirm.pressed.connect(_on_confirm)
 	row.add_child(_confirm)
 	_close = StoreLook.button(CLOSE)
@@ -306,6 +383,8 @@ func _add_foot(place: Rect2) -> void:
 
 ## Puts the cards the filter lets through in their cells, in its order, and hides the rest.
 func _lay_out_grid(resets_scroll: bool) -> void:
+	if _grid == null:
+		return
 	_shown = _filter.apply(_run.collection.cards())
 	for cell: Control in _cells.values():
 		cell.visible = false
@@ -359,9 +438,26 @@ func _make_cell(card: DeckbuilderCard) -> void:
 		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 			_on_click(card))
 	cell.add_child(cover)
-	var can_take: bool = _run.can_sell(card)
+	_show_cell(card)
+
+
+## Grays [param card]'s cell if the window cannot take it, as it is now.
+func _show_cell(card: DeckbuilderCard) -> void:
+	var cell: Control = _cells[card.id]
+	var can_take: bool = _can_take(card)
 	cell.modulate = Color.WHITE if can_take else GRAY
-	cover.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if can_take else Control.CURSOR_ARROW
+	(cell.get_node("Cover") as Control).mouse_default_cursor_shape = \
+			Control.CURSOR_POINTING_HAND if can_take else Control.CURSOR_ARROW
+
+
+## Whether the window can take [param card] for what it was opened for.
+func _can_take(card: DeckbuilderCard) -> bool:
+	match _use:
+		Use.REMOVE:
+			return card.is_modified()
+		Use.DUPLICATE:
+			return _run.can_duplicate(card)
+	return _run.can_sell(card)
 
 
 ## A tag standing half above its card, in the middle of its top edge.
@@ -430,9 +526,9 @@ func _follow_cursor() -> void:
 		_show_inspected()
 
 
-## A click on a card the Store buys selects it, or lets it go if it is selected.
+## A click on a card the window can take selects it, or lets it go if it is selected.
 func _on_click(card: DeckbuilderCard) -> void:
-	if _run.can_sell(card):
+	if _can_take(card):
 		_select(null if card == _selected else card)
 
 
@@ -442,33 +538,107 @@ func _select(card: DeckbuilderCard) -> void:
 	_selected = card
 	if card != null:
 		_rings[card.id].visible = true
-	_show_inspected()
+	_show_inspected(true)
 	_show_foot()
 
 
-## Shows the selected card in the Inspector, or with none selected the one under the cursor.
-func _show_inspected() -> void:
+## Shows the selected card in the Inspector, or with none selected the one under the cursor,
+## if that has changed or [param is_changed]. For a Removal the selected card's Mods and Hexes
+## are offered there, made clickable as soon as they are listed, so nothing is eased.
+func _show_inspected(is_changed: bool = false) -> void:
 	var card: DeckbuilderCard = _selected if _selected != null else _hovered
-	if card == _inspected:
+	if card == _inspected and not is_changed:
 		return
 	_inspected = card
-	_inspector.show_card(card, (INSPECTOR_WIDTH - 20.0) / CardGeometry.ASPECT, _ease_seconds)
+	_inspector.show_card(card, (INSPECTOR_WIDTH - 20.0) / CardGeometry.ASPECT,
+			0.0 if _use == Use.REMOVE else _ease_seconds)
+	if _use == Use.REMOVE and card != null and card == _selected:
+		_offer_mods()
 
 
-## What the foot says now: the Decks the selected card is in, and on the button what the Store
-## pays for it, the button off until a card is selected.
+## Heads the Inspector's list of the selected card's Mods and Hexes with "Choose one to
+## remove." and lets a click on one choose it.
+func _offer_mods() -> void:
+	_inspector.offer_mod_choice(CHOOSE_ONE)
+	var plates: Array[PanelContainer] = _inspector.mod_plates()
+	for index: int in plates.size():
+		StoreLook.take_clicks(plates[index], func() -> void:
+			_inspector.ring_choice(index)
+			_show_foot())
+
+
+## What the foot says now: the Decks a card being sold is in, and on the button the price, red
+## when it cannot be paid, the button off until there is something to confirm.
 func _show_foot() -> void:
-	_decks_line.text = currently_in(_decks_of(_selected)) if _selected != null else ""
-	StoreLook.set_button_price(_confirm, Prices.sale_of_card(_selected) if _selected != null else -1, true,
-			_selected != null)
+	_decks_line.text = ""
+	match _use:
+		Use.SELL:
+			_decks_line.text = currently_in(_decks_of(_selected)) if _selected != null else ""
+			StoreLook.set_button_price(_confirm, Prices.sale_of_card(_selected) if _selected != null else -1, true,
+					_selected != null)
+		Use.REMOVE:
+			var can_pay: bool = _run.gold >= Prices.REMOVAL
+			StoreLook.set_button_price(_confirm, Prices.REMOVAL, can_pay, can_pay and chosen_mod() >= 0)
+		Use.DUPLICATE:
+			var price: int = Prices.of_card(_selected) if _selected != null else -1
+			StoreLook.set_button_price(_confirm, price, _run.gold >= price, _selected != null and _run.gold >= price)
+
+
+func _on_confirm() -> void:
+	match _use:
+		Use.SELL:
+			_sell()
+		Use.REMOVE:
+			_remove()
+		Use.DUPLICATE:
+			_duplicate()
 
 
 ## Sells the selected card: it leaves the Collection and every Deck, the rest close up, and
 ## the gold counts up.
-func _on_confirm() -> void:
+func _sell() -> void:
 	var card: DeckbuilderCard = _selected
 	if card == null or _run.sell(card) != "":
 		return
+	_take_out(card)
+	StoreLook.count_gold(_count, _run.gold, _count_seconds)
+	sold.emit()
+
+
+## Takes the chosen Mod or Hex off the selected card: its face is drawn again and the gold
+## counts down. The card stays selected while it has another; a basic land that has lost its
+## last leaves the Collection, as a free basic land again.
+func _remove() -> void:
+	var card: DeckbuilderCard = _selected
+	if card == null or _run.remove_mod(card, chosen_mod()) != "":
+		return
+	if not _run.collection.owns(card):
+		_take_out(card)
+	else:
+		if _faces.has(card.id):
+			_faces[card.id].queue_free()
+			_faces.erase(card.id)
+		_show_cell(card)
+		if not card.is_modified():
+			_rings[card.id].visible = false
+			_selected = null
+		_show_inspected(true)
+		_show_foot()
+	StoreLook.count_gold(_count, _run.gold, _count_seconds)
+	removed.emit()
+
+
+## Duplicates the selected card, which closes the window: a visit has one Duplication.
+func _duplicate() -> void:
+	if _selected == null or _run.duplicate_card(_selected) != "":
+		return
+	StoreLook.count_gold(_count, _run.gold, _count_seconds)
+	duplicated.emit()
+	close()
+
+
+## Takes [param card]'s cell out of the grid, the rest closing up, and lets it go.
+func _take_out(card: DeckbuilderCard) -> void:
 	var cell: Control = _cells[card.id]
 	_cells.erase(card.id)
 	_faces.erase(card.id)
@@ -481,5 +651,3 @@ func _on_confirm() -> void:
 	_inspector.show_card(null, (INSPECTOR_WIDTH - 20.0) / CardGeometry.ASPECT)
 	_lay_out_grid(false)
 	_show_foot()
-	StoreLook.count_gold(_count, _run.gold, _count_seconds)
-	sold.emit()

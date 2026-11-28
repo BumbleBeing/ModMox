@@ -326,15 +326,14 @@ func _current_step() -> MmTurn.Step:
 
 
 ## The actions [param player_id] may take while holding priority, in a deterministic order
-## (ADR 0012): Pass, then land plays, from the hand and then from exile (engine ADR 0100),
-## then spells from the hand, then spells from the graveyard with flashback (CR 702.34a),
-## then cards on an adventure in exile (CR 715.3d) and cards in exile the player may play
-## (engine ADR 0100), then the top card of the library with a permission (ADR 0054), then abilities of
-## permanents, then
-## abilities of Emblems and Potions (ADR 0036), then abilities of cards in the hand, such
-## as cycling (ADR 0059), each by object ID and abilities by their order on the object. A
-## mana ability that adds mana of any color is offered once for each color, in WUBRG order
-## (ADR 0072).
+## (ADR 0012): Pass, then land plays, from the hand, then from exile (engine ADR 0100), then
+## from the top of the library (ADR 0054's addendum), then spells from the hand, then spells
+## from the graveyard with flashback (CR 702.34a), then cards on an adventure in exile
+## (CR 715.3d) and cards in exile the player may play (engine ADR 0100), then the top card
+## of the library with a permission (ADR 0054), then abilities of permanents, then abilities
+## of Emblems and Potions (ADR 0036), then abilities of cards in the hand, such as cycling
+## (ADR 0059), each by object ID and abilities by their order on the object. A mana ability
+## that adds mana of any color is offered once for each color, in WUBRG order (ADR 0072).
 func _legal_actions(player_id: int) -> Array[MmAction]:
 	var actions: Array[MmAction] = [PassAction.new()]
 	var player: MmPlayer = _state.player(player_id)
@@ -349,6 +348,10 @@ func _legal_actions(player_id: int) -> Array[MmAction]:
 			if card.may_be_played_by(player.id, _state.game_turn) \
 					and _state.characteristics_of(card).has_card_type(MmCardTypes.CardType.LAND):
 				actions.append(PlayLandAction.new(card.id))
+		var top: MmGameObject = player.library.top()
+		if top != null and _may_play_from_library_top(player) \
+				and _state.characteristics_of(top).has_card_type(MmCardTypes.CardType.LAND):
+			actions.append(PlayLandAction.new(top.id))
 	for card: MmGameObject in hand:
 		if _may_cast(player, card):
 			actions.append(CastSpellAction.new(card.id))
@@ -393,6 +396,15 @@ func _legal_actions(player_id: int) -> Array[MmAction]:
 ## play left this turn.
 func _may_play_land(player: MmPlayer) -> bool:
 	return _sorcery_timing(player) and player.lands_played_this_turn < _land_plays_allowed(player)
+
+
+## Whether [param player] controls a PlayLandsFromTopOfLibraryAbility, so a land on top of
+## their library may be played (ADR 0054's addendum).
+func _may_play_from_library_top(player: MmPlayer) -> bool:
+	for ability: MmAbility in _abilities_controlled_by(player):
+		if ability is PlayLandsFromTopOfLibraryAbility:
+			return true
+	return false
 
 
 ## One, plus any from AdditionalLandPlaysAbility on permanents or Emblems [param player]

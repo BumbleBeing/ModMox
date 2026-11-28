@@ -1,7 +1,8 @@
 extends GutTest
 ## ADR 0029: a Mod has a name, a Rarity, an Augmentation and a Mod Cost, and accepts a card
-## that has one of its card types as the card reads now. A Mod that accepts lands accepts
-## nothing else and has no Mod Cost; a Unique Mod is once per card.
+## that has one of its card types as the card reads now. A Mod that accepts lands has no Mod
+## Cost, whatever else it accepts (milestone 25's land rule, ADR 0029 amended), and an Omni Mod
+## accepts every card type; a Unique Mod is once per card.
 
 const Fixture: GDScript = preload("res://tests/ui/deckbuilder/support/deckbuilder_fixture.gd")
 const BecomeCreature: GDScript = preload("res://tests/ui/deckbuilder/support/become_creature_modification.gd")
@@ -117,11 +118,24 @@ func test_a_mod_needs_a_card_type() -> void:
 	assert_eq(mod.problems(), ["A Mod needs at least one card type."] as Array[String])
 
 
-func test_a_mod_that_accepts_lands_accepts_nothing_else() -> void:
+## WR10 (milestone 25, the land rule): a Mod that accepts lands may accept other card types
+## too, with no Mod Cost.
+func test_a_mod_that_accepts_lands_may_accept_other_types_too() -> void:
 	var mod: Mod = _land_mod()
 	mod.card_types.append(CardType.CREATURE)
 
-	assert_eq(mod.problems(), ["A Mod that accepts lands accepts nothing else."] as Array[String])
+	assert_eq(mod.problems(), [] as Array[String])
+
+
+## WR10: an Omni Mod accepts every card type, lands included, and has no Mod Cost.
+func test_an_omni_mod_accepts_every_card_type() -> void:
+	var mod: Mod = _land_mod()
+	mod.card_types = [CardType.ARTIFACT, CardType.CREATURE, CardType.ENCHANTMENT, CardType.INSTANT, CardType.LAND,
+		CardType.SORCERY] as Array[CardType]
+
+	assert_eq(mod.problems(), [] as Array[String])
+	mod.mod_cost = Fixture.mana_cost(1)
+	assert_eq(mod.problems(), ["A Mod that accepts lands has no Mod Cost."] as Array[String])
 
 
 func test_a_mod_that_accepts_lands_has_no_mod_cost() -> void:

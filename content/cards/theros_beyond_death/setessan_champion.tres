@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_nlivo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_s0lge"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_x0ui5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_7hlny"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_eas51"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/source_selection.gd" id="4_joabq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/put_counters_effect.gd" id="5_6oj8f"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="6_fu0g6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="7_548o8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="8_4tace"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="9_vwedx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_2l1qn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="11_112i3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="12_5qoac"]
+
+[sub_resource type="Resource" id="Resource_hapvi"]
+script = ExtResource("3_7hlny")
+value = 1
+
+[sub_resource type="Resource" id="Resource_lxasg"]
+script = ExtResource("4_joabq")
+
+[sub_resource type="Resource" id="Resource_57x2e"]
+script = ExtResource("5_6oj8f")
+amount = SubResource("Resource_hapvi")
+recipients = SubResource("Resource_lxasg")
+
+[sub_resource type="Resource" id="Resource_je3xc"]
+script = ExtResource("3_7hlny")
+value = 1
+
+[sub_resource type="Resource" id="Resource_8r8gq"]
+script = ExtResource("6_fu0g6")
+
+[sub_resource type="Resource" id="Resource_jtapt"]
+script = ExtResource("7_548o8")
+amount = SubResource("Resource_je3xc")
+players = SubResource("Resource_8r8gq")
+
+[sub_resource type="Resource" id="Resource_vh67f"]
+script = ExtResource("11_112i3")
+card_type = 2
+
+[sub_resource type="Resource" id="Resource_80y8w"]
+script = ExtResource("12_5qoac")
+filter = SubResource("Resource_vh67f")
+whose = 1
+
+[sub_resource type="Resource" id="Resource_7u0pk"]
+script = ExtResource("9_vwedx")
+trigger = SubResource("Resource_80y8w")
+effects = Array[ExtResource("2_s0lge")]([SubResource("Resource_57x2e"), SubResource("Resource_jtapt")])
+
+[sub_resource type="Resource" id="Resource_trhr0"]
+script = ExtResource("2_x0ui5")
+generic = 2
+symbols = Array[int]([4])
+
+[resource]
+script = ExtResource("3_eas51")
+name = "Setessan Champion"
+card_types = Array[int]([1])
+subtypes = Array[String](["Human", "Warrior"])
+mana_cost = SubResource("Resource_trhr0")
+power = 1
+toughness = 3
+abilities = Array[ExtResource("1_nlivo")]([SubResource("Resource_7u0pk")])
+rarity = 2

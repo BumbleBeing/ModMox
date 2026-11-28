@@ -63,9 +63,9 @@ func problems() -> Array[String]:
 		found.append("A Mod needs an Augmentation.")
 	if card_types.is_empty():
 		found.append("A Mod needs at least one card type.")
+	# The land rule (milestone 25): a Mod that accepts lands has no Mod Cost, whatever else it
+	# accepts, as an Omni Mod, which accepts every card type, has none.
 	var accepts_lands: bool = card_types.has(MmCardTypes.CardType.LAND)
-	if accepts_lands and card_types.size() > 1:
-		found.append("A Mod that accepts lands accepts nothing else.")
 	if accepts_lands and mod_cost != null:
 		found.append("A Mod that accepts lands has no Mod Cost.")
 	if not accepts_lands and not card_types.is_empty() and mod_cost == null:

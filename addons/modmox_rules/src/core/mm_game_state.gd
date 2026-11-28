@@ -168,14 +168,15 @@ func randomize_hidden_cards(viewer_id: int, rng: MmRng, is_searching: bool = fal
 
 
 ## The IDs of the cards in [param owner_id]'s library that [param viewer_id] sees: their
-## Known Cards, and the top card while it is the viewer's own and they may look at it.
+## Known Cards, the top card while it is the viewer's own and they may look at it, and the
+## top card while it is revealed to everyone.
 func seen_library_ids(owner_id: int, viewer_id: int) -> Dictionary[int, bool]:
 	var seen: Dictionary[int, bool] = {}
 	var library: MmZone = player(owner_id).library
 	for card: MmGameObject in library.objects():
 		if card.is_known_to(viewer_id):
 			seen[card.id] = true
-	if owner_id == viewer_id and not library.is_empty() and sees_library_top(viewer_id):
+	if not library.is_empty() and (reveals_library_top(owner_id) or (owner_id == viewer_id and sees_library_top(viewer_id))):
 		seen[library.top().id] = true
 	return seen
 
@@ -184,17 +185,30 @@ func seen_library_ids(owner_id: int, viewer_id: int) -> Dictionary[int, bool]:
 ## control a permanent with LookAtTopOfLibraryAbility, except while a spell is being cast
 ## from the top of that library, until it becomes cast (ADR 0054).
 func sees_library_top(player_id: int) -> bool:
-	var may_look: bool = false
+	return _controls_ability(player_id, LookAtTopOfLibraryAbility) and not _is_casting_from_library(player_id)
+
+
+## Whether [param owner_id] plays with the top card of their library revealed now: while they
+## control a permanent with RevealTopOfLibraryAbility, except while a spell is being cast from
+## the top of that library, until it becomes cast (ADR 0054's addendum).
+func reveals_library_top(owner_id: int) -> bool:
+	return _controls_ability(owner_id, RevealTopOfLibraryAbility) and not _is_casting_from_library(owner_id)
+
+
+func _controls_ability(player_id: int, ability_class: Script) -> bool:
 	for permanent: MmGameObject in battlefield.objects():
-		if permanent.controller_id == player_id and characteristics_of(permanent).has_ability(LookAtTopOfLibraryAbility):
-			may_look = true
-			break
-	if not may_look:
-		return false
+		if permanent.controller_id == player_id and characteristics_of(permanent).has_ability(ability_class):
+			return true
+	return false
+
+
+## Whether a spell owned by [param player_id] is being cast from their library: until it
+## becomes cast, its owner sees no new top card (ADR 0054).
+func _is_casting_from_library(player_id: int) -> bool:
 	for item: MmGameObject in stack.objects():
 		if item.is_being_cast_from_library and item.owner_id == player_id:
-			return false
-	return true
+			return true
+	return false
 
 
 func _unseen_in_library(owner_id: int, viewer_id: int) -> Array[MmGameObject]:

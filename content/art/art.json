@@ -489,6 +489,16 @@
 		"scryfall_id": "7c45198f-fb2b-4c83-abdc-8b1a0071cfed",
 		"set": "soi"
 	},
+	"byway_courier": {
+		"artist": "Zoltan Boros",
+		"collector_number": "196",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "2f243a51-bbd3-4028-a469-469ab5591aae",
+		"set": "soi"
+	},
 	"captivating_unicorn": {
 		"artist": "Emrah Elmasli",
 		"collector_number": "6",
@@ -578,6 +588,16 @@
 		],
 		"scryfall_id": "903b4141-04a3-44c4-9d3e-aa2a773d9883",
 		"set": "dft"
+	},
+	"chomping_changeling": {
+		"artist": "Jeff Laubenstein",
+		"collector_number": "172",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "e187dcc6-19ad-4cf6-94b4-daf07f5144e5",
+		"set": "ecl"
 	},
 	"clarion_spirit": {
 		"artist": "Anastasia Ovchinnikova",
@@ -688,6 +708,16 @@
 		],
 		"scryfall_id": "0df55e3f-14de-46ef-b6b1-616618724d9e",
 		"set": "lea"
+	},
+	"courser_of_kruphix": {
+		"artist": "Eric Deschamps",
+		"collector_number": "119",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "da5a807f-58e8-4d92-a61c-47bb9b28977f",
+		"set": "bng"
 	},
 	"craw_wurm": {
 		"artist": "Daniel Gelon",
@@ -1159,6 +1189,16 @@
 		"scryfall_id": "2dd0fef1-209f-4de5-a736-8f9bca2faa0a",
 		"set": "neo"
 	},
+	"fear_of_exposure": {
+		"artist": "Josu Hernaiz",
+		"collector_number": "177",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "93bb4abc-5af1-4cf5-919b-244b6a36f8ec",
+		"set": "dsk"
+	},
 	"fear_of_isolation": {
 		"artist": "Irina Nordsol",
 		"collector_number": "58",
@@ -1318,6 +1358,16 @@
 		],
 		"scryfall_id": "67e5adce-7735-4fa5-aa14-8dce012e9fcc",
 		"set": "pls"
+	},
+	"galactic_wayfarer": {
+		"artist": "Quintin Gleim",
+		"collector_number": "185",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "85b898d2-050f-49a2-87af-07d54d105336",
+		"set": "eoe"
 	},
 	"garrison_cat": {
 		"artist": "Sidharth Chaturvedi",
@@ -1698,6 +1748,16 @@
 		],
 		"scryfall_id": "0ddb98e8-13fe-4786-83f7-b72c56db135a",
 		"set": "lea"
+	},
+	"hollow_scavenger": {
+		"artist": "Michele Giorgi",
+		"collector_number": "174",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "0ad345b6-7077-4dd2-b515-c774a3185fe4",
+		"set": "woe"
 	},
 	"homicide_investigator": {
 		"artist": "Jodie Muir",
@@ -2229,6 +2289,16 @@
 		"scryfall_id": "a1fe1d39-42c8-41d0-8bf0-46973e4b07d4",
 		"set": "eoe"
 	},
+	"meltstrider_eulogist": {
+		"artist": "Jason A. Engle",
+		"collector_number": "197",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "df61aa0c-effc-4d57-be19-876a82c41d33",
+		"set": "eoe"
+	},
 	"merfolk_of_the_pearl_trident": {
 		"artist": "Jeff A. Menges",
 		"collector_number": "66",
@@ -2618,6 +2688,16 @@
 		],
 		"scryfall_id": "6daf1aab-1e58-4a5a-bc66-cb3f7c86e0e8",
 		"set": "lea"
+	},
+	"perimeter_patrol": {
+		"artist": "Edgar Sánchez Hidalgo",
+		"collector_number": "188",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "d4719bc1-4c27-45d8-89f7-8c76ccf946d2",
+		"set": "bro"
 	},
 	"phoenix_chick": {
 		"artist": "Brian Valeza",
@@ -3029,6 +3109,16 @@
 		"scryfall_id": "a8b9cb5c-29f2-46ed-803e-c2170955217c",
 		"set": "dmu"
 	},
+	"setessan_champion": {
+		"artist": "Emrah Elmasli",
+		"collector_number": "198",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "f8ce9858-747e-441c-95a8-6af44aa2098d",
+		"set": "thb"
+	},
 	"shatter": {
 		"artist": "Amy Weber",
 		"collector_number": "173",
@@ -3339,6 +3429,16 @@
 		"scryfall_id": "7577b5c7-91ed-4201-bdfd-0919142124eb",
 		"set": "bro"
 	},
+	"thornfist_striker": {
+		"artist": "Diana Franco",
+		"collector_number": "164",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "f6cb838e-a06a-46ae-a30f-e5192178c1cc",
+		"set": "sos"
+	},
 	"thraben_inspector": {
 		"artist": "Matt Stewart",
 		"collector_number": "44",
@@ -3518,6 +3618,16 @@
 		],
 		"scryfall_id": "0d287806-07bb-4709-9260-b9ef34fe2a13",
 		"set": "tfdn"
+	},
+	"tokens/lander": {
+		"artist": "Jorge Jacinto",
+		"collector_number": "8",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "85ef1950-219f-401b-8ff5-914f9aaec122",
+		"set": "teoe"
 	},
 	"tokens/map": {
 		"artist": "Francesca Baerald",
@@ -4038,6 +4148,16 @@
 		],
 		"scryfall_id": "71d13f19-482b-4a2e-9692-b7d7caf2f9f5",
 		"set": "snc"
+	},
+	"wood_elves": {
+		"artist": "Rebecca Guay",
+		"collector_number": "195",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "b7f1fb90-5c85-46a5-802d-248cc0250921",
+		"set": "por"
 	},
 	"wooded_ridgeline": {
 		"artist": "Jinho Bae",

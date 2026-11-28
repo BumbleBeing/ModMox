@@ -71,6 +71,7 @@ const PRINTED: Dictionary[String, String] = {
 	"butcher_ghoul": "Undying",
 	"butcher_of_malakir": "Flying\nWhenever this creature or another creature you control dies, each opponent sacrifices a creature.",
 	"bygone_bishop": "Flying\nWhenever you cast a creature spell with mana value 3 or less, create a Clue token.",
+	"byway_courier": "When this creature dies, create a Clue token.",
 	"captivating_unicorn": "Whenever an enchantment you control enters, tap target creature an opponent controls.",
 	"carapace_forger": "This creature gets +2/+2 as long as you control three or more artifacts.",
 	"celebrity_fencer": "Whenever another creature you control enters, put a +1/+1 counter on this creature.",
@@ -80,6 +81,7 @@ const PRINTED: Dictionary[String, String] = {
 	"charmed_stray": "Lifelink\nWhen this creature enters, put a +1/+1 counter on each other creature you control originally named Charmed Stray.",
 	"chimney_rabble": "Haste\nWhen this creature enters, create a 1/1 red Phyrexian Goblin creature token.",
 	"chitin_gravestalker": "This spell costs {1} less to cast for each artifact or creature card in your graveyard.\nCycling {2}",
+	"chomping_changeling": "Changeling\nWhen this creature enters, destroy up to one target artifact or enchantment.",
 	"clarion_spirit": "Whenever you cast your second spell each turn, create a 1/1 white Spirit creature token with flying.",
 	"claws_out": "Affinity for Cats\nEach creature you control gets +2/+2 until end of turn.",
 	"clockwork_percussionist": "Haste\nWhen this creature dies, exile the top card of your library. You may play it until the end of your next turn.",
@@ -93,6 +95,7 @@ const PRINTED: Dictionary[String, String] = {
 		+ "• Destroy target enchantment.",
 	"cornered_crook": "When this creature enters, you may sacrifice an artifact. When you do, this creature deals 3 damage to any target.",
 	"counterspell": "Counter target spell.",
+	"courser_of_kruphix": "Play with the top card of your library revealed.\nYou may play lands from the top of your library.\nWhenever a land you control enters, you gain 1 life.",
 	"crumbling_necropolis": "This land enters tapped.\n{T}: Add {U}, {B}, or {R}.",
 	"cult_conscript": "This creature enters tapped.\n{1}{B}: Return this card from your graveyard to the battlefield. Activate only if a non-Skeleton creature died under your control this turn.",
 	"cultbrand_cinder": "When this creature enters, put a -1/-1 counter on target creature.",
@@ -146,6 +149,7 @@ const PRINTED: Dictionary[String, String] = {
 	"falkenrath_celebrants": "Menace\nWhen this creature enters, create two Blood tokens.",
 	"fanatical_firebrand": "Haste\n{T}, Sacrifice this creature: This creature deals 1 damage to any target.",
 	"fang_of_shigeki": "Deathtouch",
+	"fear_of_exposure": "As an additional cost to cast this spell, tap two untapped creatures and/or lands you control.\nTrample",
 	"fear_of_isolation": "As an additional cost to cast this spell, return a permanent you control to its owner's hand.\nFlying",
 	"fear_of_lost_teeth": "When this creature dies, this creature deals 1 damage to any target. You gain 1 life.",
 	"fearless_fledgling": "Whenever a land you control enters, put a +1/+1 counter on this creature. This creature gains flying until end of turn.",
@@ -164,6 +168,7 @@ const PRINTED: Dictionary[String, String] = {
 	"frozen_shade": "{B}: This creature gets +1/+1 until end of turn.",
 	"furnace_hellkite": "Affinity for artifacts\nFlying\n{R}: This creature gets +1/+0 until end of turn.",
 	"gaeas_might": "Target creature gets +X/+X until end of turn, where X is the number of basic land types among lands you control.",
+	"galactic_wayfarer": "When this creature enters, create a Lander token.",
 	"garrison_cat": "When this creature dies, create a 1/1 white Human Soldier creature token.",
 	"gearsmith_prodigy": "This creature gets +1/+0 as long as you control an artifact.",
 	"generous_pup": "Vigilance\nWhenever one or more +1/+1 counters are put on this creature, put a +1/+1 counter on each other creature you control. This ability triggers only once each turn.",
@@ -199,6 +204,7 @@ const PRINTED: Dictionary[String, String] = {
 	"hero_of_the_games": "Whenever you cast a spell that targets this creature, each creature you control gets +1/+0 until end of turn.",
 	"hero_of_the_pride": "Whenever you cast a spell that targets this creature, each creature you control gets +1/+0 until end of turn.",
 	"highspire_bell_ringer": "Flying\nThe second spell you cast each turn costs {1} less to cast.",
+	"hollow_scavenger": "{1}, Sacrifice a Food: This creature gets +2/+2 until end of turn. Activate only once each turn.",
 	"homicide_investigator": "Whenever one or more nontoken creatures you control die, create a Clue token. This ability triggers only once each turn.",
 	"honor": "Put a +1/+1 counter on target creature. Draw a card.",
 	"howling_mine": "At the beginning of each player's draw step, if this artifact is untapped, that player draws a card.",
@@ -251,6 +257,7 @@ const PRINTED: Dictionary[String, String] = {
 	"martyr_of_dusk": "When this creature dies, create a 1/1 white Vampire creature token with lifelink.",
 	"mechan_assembler": "Whenever one or more other artifacts you control enter, create a 2/2 colorless Robot artifact creature token. This ability triggers only once each turn.",
 	"mechan_navigator": "Whenever this creature becomes tapped, draw a card. Discard a card.",
+	"meltstrider_eulogist": "Whenever a creature you control with a +1/+1 counter on it dies, draw a card.",
 	"mild_mannered_librarian": "{3}{G}: This creature becomes a Werewolf. Put two +1/+1 counters on this creature. Draw a card. Activate only once each game.",
 	"militia_bugler": "Vigilance\nWhen this creature enters, look at the top four cards of your library. You may reveal a creature "
 		+ "card with power 2 or less from among them and put it into your hand. Put the rest on the bottom of your library in a "
@@ -295,6 +302,7 @@ const PRINTED: Dictionary[String, String] = {
 	"panicked_altisaur": "Reach\n{T}: This creature deals 2 damage to each opponent.",
 	"path_of_bravery": "As long as your life total is greater than or equal to your starting life total, each creature you control gets +1/+1.\n"
 		+ "Whenever one or more creatures you control attack, you gain X life, where X is the number of attacking creatures.",
+	"perimeter_patrol": "Whenever an artifact you control enters, this creature gets +1/+0 until end of turn.",
 	"phoenix_chick": "Flying, haste\nThis creature can't block.\n"
 		+ "Whenever you attack with three or more creatures, you may pay {R}{R}. If you do, return this card from your graveyard to the battlefield tapped and attacking with a +1/+1 counter on it.",
 	"plains": "({T}: Add {W}.)",
@@ -338,6 +346,7 @@ const PRINTED: Dictionary[String, String] = {
 	"selfcraft_mechan": "When this creature enters, you may sacrifice an artifact. When you do, put a +1/+1 counter on target creature and draw a card.",
 	"serra_angel": "Flying, vigilance",
 	"serra_redeemer": "Flying\nWhenever another creature you control with power 2 or less enters, put two +1/+1 counters on that creature.",
+	"setessan_champion": "Whenever an enchantment you control enters, put a +1/+1 counter on this creature. Draw a card.",
 	"shatter": "Destroy target artifact.",
 	"shimmer_dragon": "Flying\nThis creature has hexproof as long as you control four or more artifacts.\nTap two untapped artifacts you control: Draw a card.",
 	"shivan_dragon": "Flying\n{R}: This creature gets +1/+0 until end of turn.",
@@ -371,6 +380,7 @@ const PRINTED: Dictionary[String, String] = {
 	"tethmos_high_priest": "Whenever you cast a spell that targets this creature, return target creature card with mana value 2 or less from your graveyard to the battlefield.",
 	"terror": "Destroy target nonartifact, nonblack creature. It can't be regenerated.",
 	"thopter_mechanic": "Whenever you draw your second card each turn, put a +1/+1 counter on this creature.\nWhen this creature dies, create a 1/1 colorless Thopter artifact creature token with flying.",
+	"thornfist_striker": "Ward {1}\nAs long as you gained life this turn, each creature you control gets +1/+0 and has trample.",
 	"thraben_inspector": "When this creature enters, create a Clue token.",
 	"thraxodemon": "{3}, {T}, Sacrifice another creature or artifact: Draw a card.",
 	"tocasias_welcome": "Whenever one or more creatures you control with mana value 3 or less enter, draw a card. "
@@ -411,6 +421,7 @@ const PRINTED: Dictionary[String, String] = {
 	"wildborn_preserver": "Flash, reach\nWhenever another non-Human creature you control enters, you may pay {X}. When you do, put X +1/+1 counters on this creature.",
 	"wingblade_disciple": "Flying\nWhenever you cast your second spell each turn, create a 1/1 white Bird creature token with flying.",
 	"witty_roastmaster": "Whenever another creature you control enters, this creature deals 1 damage to each opponent.",
+	"wood_elves": "When this creature enters, search your library for a Forest card, put it onto the battlefield, then shuffle.",
 	"wooded_ridgeline": "This land enters tapped.\n{T}: Add {R}.\n{T}: Add {G}.",
 	"zahid_djinn_of_the_lamp": "You may pay {3}{U} and tap an untapped artifact you control rather than pay this spell's mana cost.\nFlying",
 	"zar_ojanen_scion_of_efrava": "Whenever this creature becomes tapped, put a +1/+1 counter on each creature you control with toughness less than the number of basic land types among lands you control.",
@@ -428,6 +439,7 @@ const PRINTED_ADVENTURES: Dictionary[String, String] = {
 	"fell_horseman": "Return target creature card from your graveyard to your hand.",
 	"foulmire_knight": "Draw a card. You lose 1 life.",
 	"grabby_giant": "Create a Treasure token.",
+	"hollow_scavenger": "Create a Food token.",
 	"hypnotic_sprite": "Counter target spell with mana value 3 or less.",
 	"minecart_daredevil": "Target creature gets +2/+1 until end of turn.",
 	"most_decrepit_old_bird": "Mill four cards. Put an instant or sorcery card from among them into your hand.",
@@ -2254,6 +2266,16 @@ func test_a_food_is_created_by_its_name_alone_and_calls_itself_this_token() -> v
 	assert_eq(AbilityText.of_ability(cookie, "this creature"), "When this creature enters, create a Food token.")
 
 
+func test_a_lander_is_created_by_its_name_alone_and_calls_itself_this_token() -> void:
+	# CR 111.10, as Galactic Wayfarer creates one.
+	var lander: MmCardDefinition = load("res://content/tokens/lander.tres")
+	var wayfarer: TriggeredAbility = Scenario.triggered(Scenario.enters(IsSourceFilter.new()), [Scenario.create_tokens(lander)])
+
+	assert_eq(AbilityText.of_card(lander.abilities, lander.card_types, lander.supertypes, lander.name),
+		"{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.")
+	assert_eq(AbilityText.of_ability(wayfarer, "this creature"), "When this creature enters, create a Lander token.")
+
+
 func test_bestow_prints_its_cost_alone_and_calls_what_it_enchants_enchanted_creature() -> void:
 	# Nimbus Naiad's (CR 702.103a, engine ADR 0089), without its reminder text.
 	var naiad: MmCardDefinition = Scenario.naiad("Naiad", null, Scenario.mana_cost(4, [MmMana.Type.BLUE]))
@@ -2590,6 +2612,14 @@ func test_looking_at_and_casting_from_the_top_of_the_library_are_worded_as_print
 	assert_eq(AbilityText.of_ability(Scenario.cast_from_top(), "Assemble the Players"),
 		"Once each turn, you may cast a creature spell with power 2 or less from the top of your library.")
 	assert_eq(AbilityText.of_ability(any_spell, "Sample"), "Once each turn, you may cast a spell from the top of your library.")
+
+
+func test_revealing_and_playing_lands_from_the_top_of_the_library_are_worded_as_printed() -> void:
+	# Courser of Kruphix (engine ADR 0054's addendum).
+	var courser: MmCardDefinition = Scenario.courser()
+
+	assert_eq(AbilityText.of_ability(courser.abilities[0], "this creature"), "Play with the top card of your library revealed.")
+	assert_eq(AbilityText.of_ability(courser.abilities[1], "this creature"), "You may play lands from the top of your library.")
 
 
 func test_a_mana_value_filter_is_worded_after_its_noun() -> void:

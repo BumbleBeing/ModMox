@@ -361,8 +361,8 @@ func _add_improvise(answer: int, action: ImproviseAction) -> void:
 
 
 ## Casting a card or playing it as a land, which [param answer] does. A card in the
-## graveyard is cast with flashback, and the top card of the library with a permission,
-## each clicked in its pile's window (game ADR 0049, 0055).
+## graveyard is cast with flashback, and the top card of the library cast or played as a
+## land with a permission, each clicked in its pile's window (game ADR 0049, 0055).
 func _add_play(answer: int, action: MmAction, view: MmPlayerView) -> void:
 	var object_id: int = object_of(action)
 	var verb: String = "Play" if action is PlayLandAction else "Cast"
@@ -372,7 +372,7 @@ func _add_play(answer: int, action: MmAction, view: MmPlayerView) -> void:
 		_add_pile_play(answer, object_id, "Cast %s with flashback" % card_name, MmZone.Kind.GRAVEYARD)
 		return
 	if _find(view.libraries.get(view.viewer_id, []), object_id) != null:
-		_add_pile_play(answer, object_id, "Cast %s from the top of your library" % card_name, MmZone.Kind.LIBRARY)
+		_add_pile_play(answer, object_id, "%s %s from the top of your library" % [verb, card_name], MmZone.Kind.LIBRARY)
 		return
 	var exiled: MmObjectView = _find(view.exiles.get(view.viewer_id, []), object_id)
 	if exiled != null and (exiled.is_on_adventure or exiled.playable_by_player_id == view.viewer_id):

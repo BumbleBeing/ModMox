@@ -6,7 +6,8 @@ extends RefCounted
 ## each rolled on entering it among the colors not yet played; everything the Hero holds
 ## carries from one to the next, and Hearts never refill. The fifth Boss wins it and the
 ## last Heart, at any Tier, loses it. It knows nothing of screens; they change it only
-## through its own methods. Gold is spent and earned at a Store (milestone 24).
+## through its own methods. Gold is spent and earned at a Store (milestone 24) and a Workshop
+## (milestone 25).
 
 const STARTING_HEARTS: int = 3
 const DEBUG_DECK: String = "red_green"
@@ -114,8 +115,8 @@ static func debug(seed_of_run: int, stage: StageDefinition = null, tier: int = F
 		run.deckbox.put(deck)
 	run.deckbox.set_active(run.deckbox.decks()[0])
 	run.hero_emblems.append(load(PLAYTEST_EMBLEM) as MmCardDefinition)
-	# For playtesting the Mods until a Workshop or the Spoils hand them out. A Hex is never
-	# held (ADR 0029).
+	# For playtesting the Mods, which a Workshop sells (milestone 25). A Hex is never held
+	# (ADR 0029).
 	for mod: Mod in ContentMods.all():
 		if not mod.is_hex:
 			run.held_mods.add(mod)
@@ -197,8 +198,8 @@ func enter_stage(stage: StageDefinition) -> void:
 
 
 ## Moves the Hero to the Node [param id] of the Stage, meeting its Villain if it is an
-## encounter, or rolling its stock if it is a Store (ADR 0071). Says why not, changing
-## nothing, if a Path does not allow it.
+## encounter, or rolling its stock if it is a Store or a Workshop (ADR 0071). Says why not,
+## changing nothing, if a Path does not allow it.
 func move_to(id: int) -> String:
 	var options: Array[int] = stage_visit.choices()
 	var refusal: String = stage_visit.move_to(id, _random)
@@ -206,6 +207,8 @@ func move_to(id: int) -> String:
 		return refusal
 	if stage_visit.node().kind == StageMap.Kind.STORE:
 		stage_visit.stock = StoreStock.of_content(stage_visit.stage.tier, _random)
+	elif stage_visit.node().kind == StageMap.Kind.WORKSHOP:
+		stage_visit.workshop = WorkshopStock.of_content(stage_visit.stage.tier, _random)
 	if run_log != null:
 		run_log.record("node_chosen", {"node": id, "options": options})
 	return ""
@@ -217,13 +220,20 @@ func store_stock() -> StoreStock:
 	return stage_visit.stock if stage_visit != null else null
 
 
-## Buys [param good] at the Store the Hero stands on (ADR 0070): its price comes off the gold,
-## and a card joins the Collection as it is, Mods and Hexes included, in no Deck, while a
-## Potion or an Armor joins the Satchel, the Armor not put on. The good is Sold. Says why
-## not, changing nothing, if it is not for sale here or cannot be afforded.
+## What the Workshop the Hero stands on has for sale and has sold, or null when they stand on
+## no Workshop.
+func workshop_stock() -> WorkshopStock:
+	return stage_visit.workshop if stage_visit != null else null
+
+
+## Buys [param good] at the Store or the Workshop the Hero stands on (ADR 0070): its price comes
+## off the gold, and a card joins the Collection as it is, Mods and Hexes included, in no Deck,
+## while a Potion, an Armor or a Mod joins the Satchel, the Armor not put on. The good is Sold.
+## Says why not, changing nothing, if it is not for sale here or cannot be afforded.
 func buy(good: StoreGood) -> String:
-	var stock: StoreStock = store_stock()
-	if stock == null or not stock.has(good):
+	var at_store: bool = store_stock() != null and store_stock().has(good)
+	var at_workshop: bool = workshop_stock() != null and workshop_stock().has(good)
+	if not at_store and not at_workshop:
 		return "That good is not for sale where the Hero stands."
 	if good.is_sold:
 		return "%s is already Sold." % good.name()
@@ -242,8 +252,13 @@ func buy(good: StoreGood) -> String:
 			held_potions.add(good.potion)
 		StoreGood.Kind.ARMOR:
 			held_armor.add(good.armor)
+		StoreGood.Kind.MOD:
+			held_mods.add(good.mod)
 	if run_log != null:
-		run_log.record("store_bought", {"good": stock.goods().find(good), "name": good.name(), "price": price})
+		var place: int = store_stock().goods().find(good) if at_store else workshop_stock().goods().find(good)
+		run_log.record("store_bought" if at_store else "workshop_bought", {
+			"good": place, "name": good.name(), "price": price,
+		})
 	return ""
 
 
@@ -269,6 +284,103 @@ func sell(card: DeckbuilderCard) -> String:
 	deckbox.forget(card.id)
 	if run_log != null:
 		run_log.record("card_sold", {"card": card.id, "name": card.card_name(), "price": price})
+	return ""
+
+
+## Takes the Mod or Hex in Mod Slot [param index] off [param card] at the Workshop the Hero
+## stands on, for one flat price (Prices.REMOVAL, ADR 0070): a Mod goes back into the Satchel
+## and a Hex is gone, and the card reads as if its other Mods had been put on in order. A basic
+## land that loses its last Mod is a free basic land again: it leaves the Collection, and each
+## Deck that held it counts one more of that basic land (A558, agreed at milestone 25's start).
+## Says why not, changing nothing, away from a Workshop, for a card the Collection does not hold
+## or an empty Mod Slot, or when the price cannot be paid.
+func remove_mod(card: DeckbuilderCard, index: int) -> String:
+	if workshop_stock() == null:
+		return "There is no Workshop where the Hero stands."
+	if card == null or not collection.owns(card):
+		return "The Collection does not hold that card."
+	if index < 0 or index >= card.mods.size():
+		return "%s has nothing in Mod Slot %d." % [card.card_name(), index]
+	if gold < Prices.REMOVAL:
+		return "A Removal costs %d, and the Hero holds %d." % [Prices.REMOVAL, gold]
+	var name_was: String = card.card_name()
+	gold -= Prices.REMOVAL
+	var taken: Mod = card.detach(index)
+	if not taken.is_hex:
+		held_mods.add(taken)
+	if card.is_basic_land() and not card.is_modified():
+		collection.remove(card)
+		deckbox.return_basic_land(card.id, card.run_card.base.name)
+	if run_log != null:
+		run_log.record("mod_removed", {
+			"card": card.id, "name": name_was, "slot": index, "mod": taken.resource_path, "price": Prices.REMOVAL,
+		})
+	return ""
+
+
+## Whether the Workshop duplicates [param card]: not a Power-9 card, a card with a Unique Mod
+## nor a plain basic land (Prices).
+func can_duplicate(card: DeckbuilderCard) -> bool:
+	return Prices.can_be_duplicated(card)
+
+
+## Makes an exact second Run Card of [param card], its Mods and Hexes included, at the Workshop
+## the Hero stands on, for the card's Store price as it is (ADR 0070). The new card joins the
+## Collection and no Deck, and the visit's one Duplication is used. Says why not, changing
+## nothing, away from a Workshop, once the Duplication is used, for a card the Collection does
+## not hold or the Workshop does not duplicate, or when the price cannot be paid.
+func duplicate_card(card: DeckbuilderCard) -> String:
+	var workshop: WorkshopStock = workshop_stock()
+	if workshop == null:
+		return "There is no Workshop where the Hero stands."
+	if workshop.is_duplication_used:
+		return "This Workshop's Duplication is used."
+	if card == null or not collection.owns(card):
+		return "The Collection does not hold that card."
+	if not can_duplicate(card):
+		return "A Workshop does not duplicate %s." % card.card_name()
+	var price: int = Prices.of_card(card)
+	if price > gold:
+		return "Duplicating %s costs %d, and the Hero holds %d." % [card.card_name(), price, gold]
+	gold -= price
+	var run_card: MmRunCard = MmRunCard.new()
+	run_card.base = card.run_card.base
+	var copy: DeckbuilderCard = collection.add(run_card, card.mods)
+	workshop.is_duplication_used = true
+	if run_log != null:
+		run_log.record("card_duplicated", {"card": card.id, "name": card.card_name(), "price": price, "copy": copy.id})
+	return ""
+
+
+## Whether the shop the Hero stands on buys [param item], a Mod, a Potion or an Armor, from the
+## Satchel, and one is held: a Workshop buys every one, a Store Potions and Armor only (ADR
+## 0070).
+func can_sell_item(item: Resource) -> bool:
+	if workshop_stock() == null and (store_stock() == null or item is Mod):
+		return false
+	if item is Mod:
+		return held_mods.count_of(item as Mod) > 0
+	if item is Armor:
+		return held_armor.count_of(item as Armor) > 0
+	return held_potions.count_of(item as MmCardDefinition) > 0
+
+
+## Sells one held [param item] from the Satchel to the shop the Hero stands on, for a third of
+## what the shop that sells it asks (Prices.sale_of_item()). The last of a Worn Armor sold is no
+## longer Worn. Says why not, changing nothing, if this shop does not buy it or none is held.
+func sell_item(item: Resource) -> String:
+	if not can_sell_item(item):
+		return "The Hero cannot sell %s here." % item.resource_path.get_file().get_basename()
+	var price: int = Prices.sale_of_item(item)
+	if item is Mod:
+		held_mods.remove(item as Mod)
+	elif item is Armor:
+		held_armor.remove(item as Armor)
+	else:
+		held_potions.remove(item as MmCardDefinition)
+	gold += price
+	if run_log != null:
+		run_log.record("item_sold", {"item": item.resource_path, "price": price})
 	return ""
 
 

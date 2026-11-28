@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_m55la"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_4b5tc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_f7q6d"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_5bu45"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_ik3fn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_subtype_filter.gd" id="4_7n6sk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/search_library_effect.gd" id="5_871nm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="6_ed104"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="7_cyifn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_3ytkg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="9_fdij7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="10_41ogr"]
+
+[sub_resource type="Resource" id="Resource_8675g"]
+script = ExtResource("3_ik3fn")
+value = 1
+
+[sub_resource type="Resource" id="Resource_0krt7"]
+script = ExtResource("4_7n6sk")
+subtype = "Forest"
+
+[sub_resource type="Resource" id="Resource_7hp2h"]
+script = ExtResource("5_871nm")
+filter = SubResource("Resource_0krt7")
+amount = SubResource("Resource_8675g")
+reveal = false
+destination = 3
+
+[sub_resource type="Resource" id="Resource_qbpn3"]
+script = ExtResource("9_fdij7")
+
+[sub_resource type="Resource" id="Resource_63h35"]
+script = ExtResource("10_41ogr")
+filter = SubResource("Resource_qbpn3")
+
+[sub_resource type="Resource" id="Resource_4r5h6"]
+script = ExtResource("7_cyifn")
+trigger = SubResource("Resource_63h35")
+effects = Array[ExtResource("2_f7q6d")]([SubResource("Resource_7hp2h")])
+
+[sub_resource type="Resource" id="Resource_kwlkq"]
+script = ExtResource("2_4b5tc")
+generic = 2
+symbols = Array[int]([4])
+
+[resource]
+script = ExtResource("3_5bu45")
+name = "Wood Elves"
+card_types = Array[int]([1])
+subtypes = Array[String](["Elf", "Scout"])
+mana_cost = SubResource("Resource_kwlkq")
+power = 1
+toughness = 1
+abilities = Array[ExtResource("1_m55la")]([SubResource("Resource_4r5h6")])
+rarity = 2

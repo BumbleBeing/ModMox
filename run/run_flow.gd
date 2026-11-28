@@ -8,8 +8,9 @@ extends RefCounted
 ## the Deckbox against the Boss after losing to it. A beaten Boss's Spoils lead to the next
 ## Tier's Stage Intro, and the fifth Boss's to Run Won, then the Credits, then the main
 ## menu; losing the last Heart, at any Tier, leads to Run Lost and then the main menu
-## (milestone 19). Arriving at a Store opens the Store, whose Leave returns to the Stage Map,
-## and a click on its Node there opens it again until the Hero moves on (milestone 24).
+## (milestone 19). Arriving at a Store opens the Store, and at a Workshop the Workshop, whose
+## Leave returns to the Stage Map, and a click on its Node there opens it again until the Hero
+## moves on (milestones 24 and 25).
 ##
 ## The run is saved as a snapshot each time one of its screens opens, never during an
 ## encounter, and Continue opens the Screen it was saved on (milestone 21, ADR 0074). An
@@ -20,7 +21,9 @@ extends RefCounted
 ## The screens a run moves between. RunFlow says which comes next and never which scene it
 ## is: only the GUI knows that, so the run knows nothing of the scene tree. NONE means
 ## staying where the Hero is.
-enum Screen { NONE, MENU, DECKBOX, DECKBUILDER, STAGE_INTRO, STAGE_MAP, SPOILS, RUN_WON, RUN_LOST, CREDITS, STORE }
+enum Screen {
+	NONE, MENU, DECKBOX, DECKBUILDER, STAGE_INTRO, STAGE_MAP, SPOILS, RUN_WON, RUN_LOST, CREDITS, STORE, WORKSHOP,
+}
 
 static var run: Run = null
 ## The Villain the Deckbox shows before an encounter, or null when it is opened to close.
@@ -110,7 +113,7 @@ static func finish_intro() -> Screen:
 
 
 ## The Deckbox opened from the Stage Map's Run Bar, with Close, or from [param from], the
-## Store, whose Close then leads back there.
+## Store or the Workshop, whose Close then leads back there.
 static func open_deckbox(from: Screen = Screen.STAGE_MAP) -> Screen:
 	villain = null
 	back_from_deckbox = from
@@ -123,29 +126,29 @@ static func close_deckbox() -> Screen:
 
 
 ## The Hero has arrived at a Node; says which Screen opens: the Deckbox against its
-## Villain if it is an encounter, the Store if it is a Store, or NONE to stay on the Stage
-## Map.
+## Villain if it is an encounter, the Store or the Workshop if it is one, or NONE to stay on
+## the Stage Map.
 static func arrive() -> Screen:
 	if run.stage_visit.must_play():
 		villain = run.stage_visit.meeting
 		return _saved_on(Screen.DECKBOX)
-	if run.store_stock() != null:
-		return _saved_on(Screen.STORE)
+	if _shop() != Screen.NONE:
+		return _saved_on(_shop())
 	_saved_on(Screen.STAGE_MAP)
 	return Screen.NONE
 
 
-## A click on the Node the Hero stands on; says which Screen opens: the Store, as it was
-## left, if they stand on one, or NONE.
-static func open_store() -> Screen:
-	if run.store_stock() == null:
+## A click on the Node the Hero stands on; says which Screen opens: the Store or the Workshop,
+## as it was left, if they stand on one, or NONE.
+static func open_shop() -> Screen:
+	if _shop() == Screen.NONE:
 		return Screen.NONE
-	return _saved_on(Screen.STORE)
+	return _saved_on(_shop())
 
 
-## The Store's Leave; says which Screen opens: the Stage Map, which the Deckbox's Close now
-## leads back to.
-static func leave_store() -> Screen:
+## The Store's or the Workshop's Leave; says which Screen opens: the Stage Map, which the
+## Deckbox's Close now leads back to.
+static func leave_shop() -> Screen:
 	back_from_deckbox = Screen.STAGE_MAP
 	return _saved_on(Screen.STAGE_MAP)
 
@@ -258,6 +261,15 @@ static func finish_editing() -> Screen:
 	is_editing = false
 	deck_to_edit = null
 	return _saved_on(Screen.DECKBOX)
+
+
+## The shop the Hero stands on, STORE or WORKSHOP, or NONE.
+static func _shop() -> Screen:
+	if run.store_stock() != null:
+		return Screen.STORE
+	if run.workshop_stock() != null:
+		return Screen.WORKSHOP
+	return Screen.NONE
 
 
 ## Saves the run on [param screen], to the file if there is one and in memory always, and

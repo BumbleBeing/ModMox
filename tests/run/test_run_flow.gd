@@ -57,11 +57,9 @@ func test_arriving_at_a_store_opens_the_store() -> void:
 ## Arriving at a Workshop opens nothing yet (milestone 25).
 func test_arriving_anywhere_else_opens_nothing() -> void:
 	var run: Run = _on_the_map()
-	for id: int in run.stage_visit.choices():
-		if run.stage_visit.map.nodes[id].kind == StageMap.Kind.WORKSHOP:
-			run.move_to(id)
+	run.move_to(_a_chaos_node_ahead(run))
 
-	assert_eq(run.stage_visit.node().kind, StageMap.Kind.WORKSHOP)
+	assert_eq(run.stage_visit.node().kind, StageMap.Kind.CHAOS)
 	assert_eq(RunFlow.arrive(), RunFlow.Screen.NONE)
 	assert_null(RunFlow.villain)
 
@@ -189,3 +187,19 @@ func _walk_to_the_boss(run: Run) -> void:
 			run.record_encounter(true)
 		else:
 			run.move_to(run.stage_visit.choices()[0])
+
+
+## Walks [param run]'s Hero, recording any encounter on the way as won, until a Chaos Node is
+## among the Nodes they may move to, and says which: arriving there opens nothing, now that a
+## Store and a Workshop each open their own screen (milestones 24 and 25).
+func _a_chaos_node_ahead(run: Run) -> int:
+	while run.stage_visit.node().kind != StageMap.Kind.BOSS:
+		if run.stage_visit.must_play():
+			run.record_encounter(true)
+			continue
+		for id: int in run.stage_visit.choices():
+			if run.stage_visit.map.nodes[id].kind == StageMap.Kind.CHAOS:
+				return id
+		run.move_to(run.stage_visit.choices()[0])
+	assert_true(false, "the walk meets a Chaos Node")
+	return -1

@@ -2507,3 +2507,74 @@ func test_mild_mannered_librarian_becomes_a_werewolf_with_two_counters_and_draws
 	assert_eq([now.power, now.toughness], [3, 3])
 	assert_eq(engine.hero().hand.size(), hand_before + 1)
 	assert_eq(Scenario.activate_index(engine.pending_decision() as PriorityDecision, id), -1, "Activate only once.")
+
+
+func test_meltstrider_eulogist_draws_when_a_creature_of_its_controllers_dies_with_a_counter_on_it() -> void:
+	# The dies trigger's filter sees the creature as it last existed on the battlefield
+	# (CR 603.10a), so its +1/+1 counter still counts; one without a counter draws nothing.
+	var grown: MmCardDefinition = Scenario.creature("Grown Bear", 2, 2, [Scenario.enters_with_counters(Scenario.constant(1))])
+	var hero_creatures: Array[MmCardDefinition] = [Scenario.free_copy(_card("edge_of_eternities", "meltstrider_eulogist")),
+		grown, Scenario.creature("Bear", 2, 2)]
+	var villain_creatures: Array[MmCardDefinition] = [Scenario.creature("Grown Ogre", 3, 3,
+		[Scenario.enters_with_counters(Scenario.constant(1))])]
+	var held: Array[MmCardDefinition] = [Scenario.free_destroy("Doom"), Scenario.free_destroy("Ruin"),
+		Scenario.free_destroy("Wreck")]
+	var engine: MmEngine = Scenario.permanents_ready_with(Scenario.combat_setup(hero_creatures, villain_creatures, held),
+		hero_creatures, villain_creatures, held, [] as Array[MmCardDefinition], 3, MmTurn.Step.PRECOMBAT_MAIN)
+	assert_not_null(engine, "No seed gave the needed hand.")
+	var hero: MmPlayer = engine.hero()
+
+	var hand: int = hero.hand.size()
+	assert_eq(Scenario.cast_and_resolve(engine, "Doom", [MmReference.to_object(Scenario.permanent_named(engine, hero.id, "Bear"))]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	assert_eq(hero.hand.size(), hand - 1, "Doom left the hand; the Bear had no counter.")
+
+	hand = hero.hand.size()
+	assert_eq(Scenario.cast_and_resolve(engine, "Ruin",
+		[MmReference.to_object(Scenario.permanent_named(engine, engine.villain().id, "Grown Ogre"))]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	assert_eq(hero.hand.size(), hand - 1, "A creature you control: the Villain's Ogre draws nothing.")
+
+	hand = hero.hand.size()
+	assert_eq(Scenario.cast_and_resolve(engine, "Wreck",
+		[MmReference.to_object(Scenario.permanent_named(engine, hero.id, "Grown Bear"))]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	assert_eq(hero.hand.size(), hand, "Wreck left the hand, and the Grown Bear's counter drew a card.")
+
+
+func test_fear_of_exposure_taps_two_more_untapped_lands_once_its_mana_is_paid() -> void:
+	# CR 601.2g-h, engine ADR 0086: the additional cost is asked once the mana is paid, so the
+	# three Forests that paid {2}{G} are no longer among the creatures and/or lands to tap.
+	var engine: MmEngine = _fear_of_exposure_with_forests(9, 5)
+	var hero: MmPlayer = engine.hero()
+
+	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, hero, "Fear of Exposure")), "")
+
+	var asked: ChoosePermanentsDecision = engine.pending_decision() as ChoosePermanentsDecision
+	assert_not_null(asked, "The cost asks which two to tap.")
+	assert_eq(asked.count, 2)
+	var untapped: Array[int] = []
+	for forest: int in Scenario.permanents_named(engine, hero.id, "Forest"):
+		if not engine.game_state().object(forest).is_tapped:
+			untapped.append(forest)
+	assert_eq(asked.candidate_ids, untapped, "The two Forests the mana left untapped.")
+	assert_eq(engine.submit(untapped), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_ne(Scenario.permanent_named(engine, hero.id, "Fear of Exposure"), -1)
+	for forest: int in Scenario.permanents_named(engine, hero.id, "Forest"):
+		assert_true(engine.game_state().object(forest).is_tapped, "All five Forests are tapped.")
+
+
+## The Hero in their main phase of [param game_turn] with [param lands] Forests and Fear of
+## Exposure in hand, from a deck of Forests and Fears.
+func _fear_of_exposure_with_forests(game_turn: int, lands: int) -> MmEngine:
+	var fear: MmCardDefinition = _card("duskmourn_house_of_horror", "fear_of_exposure")
+	var forest: MmCardDefinition = _alpha("forest")
+	var engine: MmEngine = Scenario.find_engine(Scenario.setup_with(Scenario.deck_of(forest, 20, fear, 20),
+		Scenario.copies(forest, 40)),
+		func(running: MmEngine) -> bool:
+			return Scenario.ready_in_main(running, game_turn, lands, fear.name) \
+				and Scenario.permanents_named(running, running.hero().id, "Forest").size() == lands)
+	assert_not_null(engine, "No seed gave the needed hand.")
+	return engine

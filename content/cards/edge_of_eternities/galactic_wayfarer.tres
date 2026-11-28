@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_d1plm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_bq1vi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_qnhoc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_g1am6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="3_opa03"]
+[ext_resource type="Resource" path="res://content/tokens/lander.tres" id="4_4xtre"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_gsg7g"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="6_osjx3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="7_posy1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="8_bwfc6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="9_ywj7w"]
+
+[sub_resource type="Resource" id="Resource_8led2"]
+script = ExtResource("3_opa03")
+token = ExtResource("4_4xtre")
+
+[sub_resource type="Resource" id="Resource_lbtge"]
+script = ExtResource("8_bwfc6")
+
+[sub_resource type="Resource" id="Resource_8n040"]
+script = ExtResource("9_ywj7w")
+filter = SubResource("Resource_lbtge")
+
+[sub_resource type="Resource" id="Resource_fbtf5"]
+script = ExtResource("6_osjx3")
+trigger = SubResource("Resource_8n040")
+effects = Array[ExtResource("2_bq1vi")]([SubResource("Resource_8led2")])
+
+[sub_resource type="Resource" id="Resource_fg6d7"]
+script = ExtResource("2_qnhoc")
+generic = 2
+symbols = Array[int]([4])
+
+[resource]
+script = ExtResource("3_g1am6")
+name = "Galactic Wayfarer"
+card_types = Array[int]([1])
+subtypes = Array[String](["Human", "Scout"])
+mana_cost = SubResource("Resource_fg6d7")
+power = 3
+toughness = 3
+abilities = Array[ExtResource("1_d1plm")]([SubResource("Resource_fbtf5")])

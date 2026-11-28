@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_005e6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_2rt7e"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/reveal_top_of_library_ability.gd" id="2_8r1nd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/play_lands_from_top_of_library_ability.gd" id="3_h78ml"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_wjr3w"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="4_2yqdo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="5_npend"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="6_a10no"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/gain_life_effect.gd" id="7_s1l7b"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="8_lf4ss"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="9_jmw70"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_t5jpm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="11_soxhr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="12_60eai"]
+
+[sub_resource type="Resource" id="Resource_07s05"]
+script = ExtResource("2_8r1nd")
+
+[sub_resource type="Resource" id="Resource_k4sxd"]
+script = ExtResource("3_h78ml")
+
+[sub_resource type="Resource" id="Resource_vodis"]
+script = ExtResource("5_npend")
+value = 1
+
+[sub_resource type="Resource" id="Resource_m4j5g"]
+script = ExtResource("6_a10no")
+
+[sub_resource type="Resource" id="Resource_2g53k"]
+script = ExtResource("7_s1l7b")
+amount = SubResource("Resource_vodis")
+players = SubResource("Resource_m4j5g")
+
+[sub_resource type="Resource" id="Resource_8fxxa"]
+script = ExtResource("11_soxhr")
+card_type = 4
+
+[sub_resource type="Resource" id="Resource_6sanm"]
+script = ExtResource("12_60eai")
+filter = SubResource("Resource_8fxxa")
+whose = 1
+
+[sub_resource type="Resource" id="Resource_em4dl"]
+script = ExtResource("9_jmw70")
+trigger = SubResource("Resource_6sanm")
+effects = Array[ExtResource("4_2yqdo")]([SubResource("Resource_2g53k")])
+
+[sub_resource type="Resource" id="Resource_crwoh"]
+script = ExtResource("2_2rt7e")
+generic = 1
+symbols = Array[int]([4, 4])
+
+[resource]
+script = ExtResource("3_wjr3w")
+name = "Courser of Kruphix"
+card_types = Array[int]([2, 1])
+subtypes = Array[String](["Centaur"])
+mana_cost = SubResource("Resource_crwoh")
+power = 2
+toughness = 4
+abilities = Array[ExtResource("1_005e6")]([SubResource("Resource_07s05"), SubResource("Resource_k4sxd"), SubResource("Resource_em4dl")])
+rarity = 2

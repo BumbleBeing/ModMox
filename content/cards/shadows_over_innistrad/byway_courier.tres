@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_ntv8v"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_wmtn4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_y3iu7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_jnx5g"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="3_vkifj"]
+[ext_resource type="Resource" path="res://content/tokens/clue.tres" id="4_vwemi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_a0cp2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="6_1vgxq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="7_cgu4i"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="8_5t3ty"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="9_rikeu"]
+
+[sub_resource type="Resource" id="Resource_vjmfj"]
+script = ExtResource("3_vkifj")
+token = ExtResource("4_vwemi")
+
+[sub_resource type="Resource" id="Resource_x5yw1"]
+script = ExtResource("8_5t3ty")
+
+[sub_resource type="Resource" id="Resource_542l5"]
+script = ExtResource("9_rikeu")
+any_from_zone = false
+to_zone = 2
+filter = SubResource("Resource_x5yw1")
+
+[sub_resource type="Resource" id="Resource_4amfo"]
+script = ExtResource("6_1vgxq")
+trigger = SubResource("Resource_542l5")
+effects = Array[ExtResource("2_wmtn4")]([SubResource("Resource_vjmfj")])
+
+[sub_resource type="Resource" id="Resource_3b7cr"]
+script = ExtResource("2_y3iu7")
+generic = 2
+symbols = Array[int]([4])
+
+[resource]
+script = ExtResource("3_jnx5g")
+name = "Byway Courier"
+card_types = Array[int]([1])
+subtypes = Array[String](["Human", "Scout"])
+mana_cost = SubResource("Resource_3b7cr")
+power = 3
+toughness = 2
+abilities = Array[ExtResource("1_ntv8v")]([SubResource("Resource_4amfo")])

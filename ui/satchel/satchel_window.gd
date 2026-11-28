@@ -14,13 +14,22 @@ extends Control
 ## staying scrolled where it was. A right-click on a Worn Armor in its Armor Slot opens the
 ## Armor page, glides the list to its entry and lights it for a moment. Entries on the other
 ## pages take no clicks. Nothing is dragged and nothing is confirmed, since nothing is final.
-## The run is changed only through what it holds (HeldArmor), which logs each change.
+## The run is changed only through what it holds (HeldArmor), which logs each change, and
+## through the Run itself for a sale.
 ##
-## Barred Armor Slots wait for Statuses (milestone 33), and selling from the Satchel for the
-## Store (milestone 24) and the Workshop (milestone 25).
+## Opened at a shop, each entry the shop buys has a sell button at its right, "Sell" with the
+## coin and what the shop pays: a Store buys Potions and Armor, a Workshop every Item (ADR
+## 0070). The first click turns it into "Confirm", the cursor leaving turns it back, and the
+## second click sells one of the Item: its count drops, or its entry goes with the last of it,
+## and the last of a Worn Armor sold leaves its Armor Slot empty. A click on a sell button
+## never puts an Armor on or takes it off. Opened from the Run Bar, no entry has one.
+##
+## Barred Armor Slots wait for Statuses (milestone 33).
 
 ## Closed, by Close or by a click on the dimmed ground.
 signal closed
+## An Item was sold to the shop it is open at, and the gold changed.
+signal sold
 
 ## Opens the Stage Map of a debug run with the Satchel open (S15), with --run-seed=N,
 ## --stage=red and --tier=N as --stage-map takes them, and --screenshot=.
@@ -28,6 +37,10 @@ const FLAG: String = "--satchel"
 const Page := SatchelEntries.Page
 const TITLE: String = "Satchel"
 const CLOSE: String = "Close"
+const SELL: String = "Sell"
+const CONFIRM: String = "Confirm"
+## The meta that marks a sell button, which takes its own clicks on an entry that takes none.
+const _SELLS: StringName = &"sells"
 
 ## How long it eases in and out, glides to an entry shown from its Armor Slot and keeps that
 ## entry lit: none until use_pace() gives the Game Speed's, so a test sees everything at once.
@@ -36,6 +49,8 @@ var glide_seconds: float = 0.0
 var light_seconds: float = 0.0
 
 var _run: Run = null
+## Whether it is open at a shop, which buys from it, and not from the Run Bar.
+var _is_at_shop: bool = false
 var _page: Page = Page.ARMOR
 ## The dimmed ground and the window, while it is open; null while it is closed.
 var _screen: Control = null
@@ -55,16 +70,21 @@ var _entry_nodes: Dictionary[String, PanelContainer] = {}
 var _pictures: Dictionary[String, Control] = {}
 var _stars: Dictionary[String, Control] = {}
 var _texts: Dictionary[String, Array] = {}
+## Each entry's title and sell button, by its name, on the page that is open.
+var _titles: Dictionary[String, Label] = {}
+var _sell_buttons: Dictionary[String, Button] = {}
 ## Each Armor Slot as drawn, its picture, and the Armor Worn there, if any.
 var _slot_nodes: Dictionary[Armor.Slot, Control] = {}
 var _slot_pictures: Dictionary[Armor.Slot, TextureRect] = {}
 var _slot_armor: Dictionary[Armor.Slot, Armor] = {}
 
 
-## A closed Satchel of [param run]'s, laid over everything on [param host].
-static func over(host: Control, run: Run) -> SatchelWindow:
+## A closed Satchel of [param run]'s, laid over everything on [param host], which is a shop
+## that buys from it when [param at_shop].
+static func over(host: Control, run: Run, at_shop: bool = false) -> SatchelWindow:
 	var made: SatchelWindow = SatchelWindow.new()
 	made._run = run
+	made._is_at_shop = at_shop
 	host.add_child(made)
 	return made
 
@@ -104,6 +124,16 @@ func close() -> void:
 
 func is_open() -> bool:
 	return _screen != null
+
+
+## Whether it is open at a shop, which buys from it.
+func is_at_shop() -> bool:
+	return _is_at_shop
+
+
+## The sell button of the entry named [param entry_name] on the open page, or null for none.
+func sell_button_of(entry_name: String) -> Button:
+	return _sell_buttons.get(entry_name, null) as Button
 
 
 func page() -> Page:
@@ -229,6 +259,8 @@ func _forget() -> void:
 	_pictures.clear()
 	_stars.clear()
 	_texts.clear()
+	_titles.clear()
+	_sell_buttons.clear()
 	_slot_nodes.clear()
 	_slot_pictures.clear()
 	_slot_armor.clear()
@@ -377,6 +409,8 @@ func _build_page() -> void:
 	_pictures.clear()
 	_stars.clear()
 	_texts.clear()
+	_titles.clear()
+	_sell_buttons.clear()
 	_entries = SatchelEntries.of(_run, _page)
 	var panel: Panel = Panel.new()
 	panel.position = SatchelLook.PAGE_RECT.position
@@ -500,6 +534,8 @@ func _entry_panel(entry: SatchelEntry) -> PanelContainer:
 	var title: Label = _text(entry.title(), 26, SatchelLook.INK, true)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(title)
+	_titles[entry.name] = title
+	var sells: bool = _is_at_shop and _run.can_sell_item(_item_of(entry))
 	var texts: Array[String] = [entry.title(), entry.type_line]
 	if entry.armor != null:
 		var star: TextureRect = _picture(load(SatchelLook.STAR) as Texture2D)
@@ -515,11 +551,13 @@ func _entry_panel(entry: SatchelEntry) -> PanelContainer:
 	for line: String in entry.lines:
 		var words: SymbolLabel = SymbolLabel.new()
 		# Its final width from the start, so that it is never laid out wrapping narrower.
-		words.custom_minimum_size = Vector2(SatchelLook.words_width(), 0.0)
+		words.custom_minimum_size = Vector2(SatchelLook.words_width(sells), 0.0)
 		words.set_font_size(20)
 		words.write_in(line, SatchelLook.INK)
 		column.add_child(words)
 		texts.append(line)
+	if sells:
+		row.add_child(_sell_button(entry))
 	_entry_nodes[entry.name] = panel
 	_texts[entry.name] = texts
 	return panel
@@ -621,13 +659,79 @@ func _close_button() -> Button:
 
 
 ## Makes everything inside [param node], but not [param node] itself, deaf to the mouse, so a
-## click anywhere on an entry is the entry's. A wheel still scrolls the list.
+## click anywhere on an entry is the entry's, but on its sell button, which takes its own. A
+## wheel still scrolls the list.
 func _ignore_mouse_below(node: Node) -> void:
 	for child: Node in node.get_children():
 		var control: Control = child as Control
-		if control != null:
+		if control != null and not control.has_meta(_SELLS):
 			control.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_ignore_mouse_below(child)
+
+
+## The Item [param entry] lists: its Armor, its Mod or its Potion.
+static func _item_of(entry: SatchelEntry) -> Resource:
+	if entry.armor != null:
+		return entry.armor
+	if entry.mod != null:
+		return entry.mod
+	return entry.potion
+
+
+## [param entry]'s sell button: "Sell" with the coin and what the shop pays. The first click
+## turns it into "Confirm", the second sells one, and the cursor leaving it turns it back. It
+## keeps one width throughout, so that the second click lands on it too.
+func _sell_button(entry: SatchelEntry) -> Button:
+	var item: Resource = _item_of(entry)
+	var button: Button = StoreLook.price_button(SELL)
+	button.set_meta(_SELLS, true)
+	button.set_meta(StoreLook.HELD_WIDTH, SatchelLook.SELL_WIDTH)
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var word: Label = button.get_node("Row/Word") as Label
+	StoreLook.set_button_price(button, Prices.sale_of_item(item), true, true)
+	var disarm: Callable = func() -> void:
+		# Not while the entry it is on is going: the cursor leaves it as it is taken away.
+		if not button.is_inside_tree() or button.is_queued_for_deletion() or word.text == SELL:
+			return
+		word.text = SELL
+		StoreLook.set_button_price(button, Prices.sale_of_item(item), true, true)
+	button.mouse_exited.connect(disarm)
+	button.pressed.connect(func() -> void:
+		if word.text == SELL:
+			word.text = CONFIRM
+			StoreLook.set_button_price(button, -1, true, true)
+			return
+		disarm.call()
+		_sell_one(entry))
+	_sell_buttons[entry.name] = button
+	return button
+
+
+## Sells one of [param entry]'s Item to the shop: its count drops, or its entry goes with the
+## last of it, and the Worn column shows a Worn Armor sold off it.
+func _sell_one(entry: SatchelEntry) -> void:
+	var item: Resource = _item_of(entry)
+	if _run.sell_item(item) != "":
+		return
+	entry.count -= 1
+	if entry.count > 0:
+		_titles[entry.name].text = entry.title()
+		_texts[entry.name][0] = entry.title()
+	else:
+		var panel: Control = _entry_nodes[entry.name]
+		_sell_buttons[entry.name].disabled = true
+		for found: Dictionary in [_entry_nodes, _pictures, _stars, _texts, _titles, _sell_buttons]:
+			found.erase(entry.name)
+		_entries.erase(entry)
+		Easing.fade_out_and_free(panel, ease_seconds)
+		if _entries.is_empty():
+			# The page says what it holds none of; not while the press is being handled, since
+			# that frees the button pressed.
+			_build_page.call_deferred()
+	if entry.armor != null:
+		_show_worn()
+	sold.emit()
 
 
 func _picture(texture: Texture2D) -> TextureRect:

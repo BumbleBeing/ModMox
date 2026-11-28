@@ -15,8 +15,9 @@ var run_card: MmRunCard = null
 ## The Mods on the card, in the order earned. Each one's Modifications are on the Run Card.
 var mods: Array[Mod] = []
 
-## How many times the card has changed: one more for each Mod attached, so that whatever is
-## worked out from the card, such as how it is drawn, knows when to work it out again.
+## How many times the card has changed: one more for each Mod attached or taken off, so that
+## whatever is worked out from the card, such as how it is drawn, knows when to work it out
+## again.
 var revision: int = 0
 
 var _characteristics: MmCharacteristics = null
@@ -95,6 +96,20 @@ func attach(mod: Mod) -> void:
 	run_card.modifications.append_array(mod.modifications())
 	revision += 1
 	_characteristics = null
+
+
+## Takes the Mod or Hex in Mod Slot [param index] off, and returns it: the card then reads as
+## if its other Mods had been put on in order (milestone 25's Removal). Whether it may come off
+## is the caller's question (Run.remove_mod).
+func detach(index: int) -> Mod:
+	var taken: Mod = mods[index]
+	mods.remove_at(index)
+	run_card.modifications.clear()
+	for kept: Mod in mods:
+		run_card.modifications.append_array(kept.modifications())
+	revision += 1
+	_characteristics = null
+	return taken
 
 
 ## A throwaway copy of this card as it would be with [param mod] in its next Mod Slot,

@@ -1,10 +1,12 @@
 class_name StoreSpot
 extends RefCounted
-## Where one good stands on the Store's screen (milestone 24), and the parts of it that change
-## when it is selected or bought: what rises, what takes its clicks, its price, its Buy and the
-## Sold space that takes its place. A card stands as its face with its Mod Slots, its price
-## under it and room kept for its Buy under that; an Item as a Satchel entry on parchment, its
-## picture with its price under it, its own Buy opening under the price when it is selected.
+## Where one good stands on the Store's screen (milestone 24) or the Workshop's (milestone 25),
+## and the parts of it that change when it is selected or bought: what rises, what takes its
+## clicks, its price, its Buy and the Sold space that takes its place. A card stands as its face
+## with its Mod Slots, its price under it and room kept for its Buy under that; an Item as a
+## Satchel entry on parchment, its picture with its price under it, its own Buy opening under
+## the price when it is selected; a Workshop's Mod as a tall tag, its price at its foot with
+## room kept across from it for its Buy.
 
 var good: StoreGood = null
 ## What stands in the layout.
@@ -26,6 +28,10 @@ var radius: int = StoreLook.PAPER_RADIUS
 var rest: Vector2 = Vector2.ZERO
 ## The Sold space, once the good is bought.
 var sold: Control = null
+## What a Mod's tag says, top to bottom: its name, its type line and its words.
+var texts: Array[String] = []
+## The Mod Icon heading a Mod's tag, or null for another good.
+var icon: ModIcon = null
 
 
 ## A card for sale, [param height] tall, its price red unless [param can_afford].
@@ -102,6 +108,73 @@ static func of_item(for_sale: StoreGood, can_afford: bool) -> StoreSpot:
 	return spot
 
 
+## A Mod for sale at a Workshop as a tall tag of parchment: its Mod Icon, stopped until the Mod
+## is selected, then its name and type line, centered at its head, a rule, its ModText words, and at its
+## foot its price, red unless [param can_afford], with room kept across from it for its Buy.
+static func of_mod(for_sale: StoreGood, can_afford: bool) -> StoreSpot:
+	var spot: StoreSpot = StoreSpot.new()
+	spot.good = for_sale
+	spot.is_price_on_paper = true
+	var panel: PanelContainer = StoreLook.paper(WorkshopLayout.TAG_PADDING)
+	panel.custom_minimum_size = WorkshopLayout.TAG_SIZE
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var holder: MarginContainer = MarginContainer.new()
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(panel)
+	spot.holder = holder
+	spot.target = panel
+	spot.lifter = StoreLook.lifter(holder, WorkshopLayout.TAG_LIFT, StoreLook.PAPER_RADIUS)
+	spot.root = spot.lifter
+	var column: VBoxContainer = VBoxContainer.new()
+	column.add_theme_constant_override("separation", 4)
+	column.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(column)
+	var width: float = WorkshopLayout.TAG_WORDS_WIDTH
+	spot.icon = ModIcon.stopped(for_sale.mod.rarity)
+	spot.icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	spot.icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	spot.icon.custom_minimum_size = Vector2(ModIcon.SIZE, ModIcon.SIZE) * WorkshopLayout.ICON_SCALE
+	spot.icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	spot.icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(spot.icon)
+	spot.texts = [for_sale.mod.name, ModText.type_line_of(for_sale.mod), ModText.of(for_sale.mod)]
+	var title: Label = StoreLook.wrapped(spot.texts[0], 32, StoreLook.INK, true, width)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var type_line: Label = StoreLook.wrapped(spot.texts[1], 20, StoreLook.INK_MUTED, false, width)
+	type_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(type_line)
+	var rule: ColorRect = ColorRect.new()
+	rule.color = Color(StoreLook.PAPER_EDGE, 0.5)
+	rule.custom_minimum_size = Vector2(0, 2)
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ruled: MarginContainer = MarginContainer.new()
+	ruled.add_theme_constant_override("margin_top", 10)
+	ruled.add_theme_constant_override("margin_bottom", 10)
+	ruled.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ruled.add_child(rule)
+	column.add_child(ruled)
+	column.add_child(StoreLook.words(spot.texts[2], 22, StoreLook.INK, width))
+	var room: Control = Control.new()
+	room.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(room)
+	var foot: HBoxContainer = HBoxContainer.new()
+	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(foot)
+	spot.price_row = StoreLook.price(for_sale.price(), can_afford, true, 28)
+	spot.price_row.size_flags_vertical = Control.SIZE_SHRINK_END
+	foot.add_child(spot.price_row)
+	var spacer: Control = Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	foot.add_child(spacer)
+	spot.buy_slot = StoreLook.buy_slot(true)
+	foot.add_child(spot.buy_slot)
+	return spot
+
+
 ## An Item's picture, [param side] pixels across: a Potion Icon on its Rarity's plate, or an
 ## Armor Icon on no ground. [param is_small] as PotionArt takes it.
 static func picture_of(item: StoreGood, side: float, is_small: bool) -> Control:
@@ -117,11 +190,13 @@ static func picture_of(item: StoreGood, side: float, is_small: bool) -> Control:
 	return icon
 
 
-## Shows the good as selected, risen with its Buy showing, or lets it back down, over
-## [param seconds].
+## Shows the good as selected, risen with its Buy showing and a Mod's cog turning, or lets it
+## back down, its cog stopping on the frame it reached, over [param seconds].
 func set_selected(is_selected: bool, can_afford: bool, seconds: float) -> void:
 	if is_selected and rest == Vector2.ZERO:
 		rest = holder.size
+	if icon != null:
+		icon.set_turning(is_selected)
 	StoreLook.set_lifted(lifter, is_selected, seconds)
 	StoreLook.show_buy(buy_slot, is_selected, can_afford, seconds)
 

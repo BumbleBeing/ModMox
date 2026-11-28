@@ -1999,6 +1999,14 @@ static func lookout(card_name: String = "Lookout") -> MmCardDefinition:
 	return enchantment(card_name, [LookAtTopOfLibraryAbility.new(), cast_from_top()])
 
 
+## A 2/4 creature costing {0} with Courser of Kruphix's abilities: "Play with the top card
+## of your library revealed. You may play lands from the top of your library. Whenever a land
+## you control enters, you gain 1 life."
+static func courser(card_name: String = "Courser") -> MmCardDefinition:
+	return creature(card_name, 2, 4, [RevealTopOfLibraryAbility.new(), PlayLandsFromTopOfLibraryAbility.new(),
+		triggered(enters(of_type(MmCardTypes.CardType.LAND), MmTrigger.Whose.YOU), [gain_life(1, you())])])
+
+
 ## The name of the top card of [param player]'s library, or "" for an empty one.
 static func top_name(engine: MmEngine, player: MmPlayer) -> String:
 	var top: MmGameObject = player.library.top()

@@ -107,7 +107,7 @@ A Node that sells nine goods for gold, most of them cards from its Tier's Store 
 _Avoid_: Shop, merchant, vendor
 
 **Workshop**:
-A Node that sells Mods for gold, buys every Item that is not a card (Mods, Potions and Armor) at a third of the price a shop sells it at, and offers Removal and one Duplication each visit. What it stocks is set when the Hero arrives and is never restocked. Every Stage has one right after its Start Node and one right before its Boss Encounter.
+A Node that sells four Mods for gold, buys every Item that is not a card (Mods, Potions and Armor) at a third of the price a shop sells it at, and offers Removal and one Duplication each visit. What it stocks is set when the Hero arrives and is never restocked, and it may offer the same Mod twice. Every Stage has one right after its Start Node and one right before its Boss Encounter.
 _Avoid_: Forge, smith, mod shop
 
 **Duplication**:
@@ -115,7 +115,7 @@ The Workshop's making of an exact second Run Card of a card in the Collection, i
 _Avoid_: Copy (a rules term), clone, forging
 
 **Removal**:
-The Workshop's taking of one Mod or Hex off a card in the Collection, for one flat price, the same for either. A removed Mod goes back into the Satchel; a removed Hex is gone.
+The Workshop's taking of one Mod or Hex off a card in the Collection, for one flat price, the same for either. A removed Mod goes back into the Satchel; a removed Hex is gone. A basic land that loses its last Mod is a free basic land again: it leaves the Collection, and each Deck that held it counts one more of that basic land.
 _Avoid_: Unmodding, stripping, Mod removal service
 
 **Trove**:
@@ -195,7 +195,7 @@ One of the three places a card has for Mods, Hexes included. A basic land has th
 _Avoid_: Mod pip, socket, upgrade slot
 
 **Mod Icon**:
-A Mod's picture: a 32 × 32 pixel cog, the same for every Mod, in its Rarity's color: gray, silver, gold, orange and light purple. Rare's and Mythic's have a sheen, a bright band across the cog that deepens on either side, gold to bronze and orange to red; the others are flat. It has no ground of its own: it is drawn straight on the parchment, as an Armor Icon is, since the cog is its Rarity's color itself. It is shown wherever a Mod is held or offered as an Item: on its entry in the Satchel, at a Trove and at a Workshop, and on its tile in the Modify Window, where it turns, a quarter turn clockwise every three seconds as the Logo's cogs do, if the Mod can go on the card, and is darkened and still if not. A Mod on a card shows in its Mod Slot instead, never as the cog, and a Hex, which is never held, has no Mod Icon.
+A Mod's picture: a 32 × 32 pixel cog, the same for every Mod, in its Rarity's color: gray, silver, gold, orange and light purple. Rare's and Mythic's have a sheen, a bright band across the cog that deepens on either side, gold to bronze and orange to red; the others are flat. It has no ground of its own: it is drawn straight on the parchment, as an Armor Icon is, since the cog is its Rarity's color itself. It is shown wherever a Mod is held or offered as an Item: on its entry in the Satchel, at a Trove, at the head of its tag at a Workshop, where it turns while the Mod is selected and stops where it is when let go, picking up from there, and on its tile in the Modify Window, where it turns, a quarter turn clockwise every three seconds as the Logo's cogs do, if the Mod can go on the card, and is darkened and still if not. A Mod on a card shows in its Mod Slot instead, never as the cog, and a Hex, which is never held, has no Mod Icon.
 _Avoid_: Mod art, mod sprite, cog (the shape, not the term), Mod Slot (the place on a card, not the picture)
 
 **Armor**:

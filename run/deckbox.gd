@@ -141,6 +141,16 @@ func forget(id: int) -> void:
 		deck.card_ids.erase(id)
 
 
+## Takes the card with identity [param id], a basic land that has lost its last Mod, out of
+## every Deck, each of which counts one more [param land_name] in its place: it is a free basic
+## land again (A558, milestone 25).
+func return_basic_land(id: int, land_name: String) -> void:
+	for deck: Deck in _decks:
+		if deck.card_ids.has(id):
+			deck.card_ids.erase(id)
+			deck.basic_lands[land_name] = deck.basic_lands.get(land_name, 0) + 1
+
+
 ## The colors of [param deck]'s cards in white, blue, black, red, green order. Basic lands
 ## are counted, not held, so they add none; a colorless Deck has none.
 func colors_of(deck: Deck, collection: Collection) -> Array[MmCardTypes.CardColor]:

@@ -48,6 +48,18 @@ func count_of(armor: Armor) -> int:
 	return _armor.count(armor)
 
 
+## Gives up one held [param armor], as when it is sold: the last of it held is no longer Worn
+## either. Taking it off that way is not logged, being part of what gave it up. False if none
+## is held.
+func remove(armor: Armor) -> bool:
+	if not _armor.has(armor):
+		return false
+	_armor.remove_at(_armor.rfind(armor))
+	if not _armor.has(armor) and is_worn(armor):
+		_worn.erase(armor.slot)
+	return true
+
+
 ## The Armor Worn in [param armor_slot], or null for none.
 func worn_in(armor_slot: Armor.Slot) -> Armor:
 	return _worn.get(armor_slot, null) as Armor

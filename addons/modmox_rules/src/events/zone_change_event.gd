@@ -125,6 +125,9 @@ func apply(state: MmGameState) -> void:
 	if from_zone_kind == MmZone.Kind.BATTLEFIELD and to_zone_kind == MmZone.Kind.GRAVEYARD:
 		state.record_death(object_id)  # CR 700.4, ADR 0095
 	var hand_size_before: int = from_zone.size()
+	# ADR 0054's addendum: a top card revealed to everyone is seen as it leaves.
+	var was_revealed_top: bool = from_zone_kind == MmZone.Kind.LIBRARY and from_zone.top() == leaving \
+		and state.reveals_library_top(from_owner_id)
 	from_zone.remove(leaving)
 	state.retire_object(leaving)
 	if from_zone_kind == MmZone.Kind.HAND and to_zone_kind == MmZone.Kind.LIBRARY and not revealed and hand_size_before >= 2:
@@ -154,7 +157,7 @@ func apply(state: MmGameState) -> void:
 		# Whoever held the card knows where it went, until the library is shuffled.
 		# Later: a card put there from a zone everyone sees, when a card does that.
 		arriving.make_known_to(from_owner_id)
-	if revealed and to_zone_kind == MmZone.Kind.HAND:
+	if (revealed or was_revealed_top) and to_zone_kind == MmZone.Kind.HAND:
 		for player: MmPlayer in state.players:
 			if player.id != to_owner_id:
 				arriving.make_known_to(player.id)

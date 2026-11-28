@@ -7,7 +7,7 @@ extends Control
 ## the deckbuilder on a made-up run, for pictures. --stage-map opens the Stage Map of a
 ## debug run (--run-seed=N, --stage=red, --tier=N), for pictures, --satchel the same with
 ## the Satchel open (milestone 24), --store the Store beside its Start Node (milestone 24),
-## and --spoils the Spoils
+## --workshop the Workshop beside it (milestone 25), and --spoils the Spoils
 ## screen of a win in one (--rank=lesser, elite or boss). --run-won and --run-lost open the
 ## end of a debug run, and --credits the Credits (milestone 19). Start Run (debug) begins a debug
 ## run at the Deckbox, in Kitty Keep, the Stage being built first (milestones 16 and 17).
@@ -130,6 +130,13 @@ func _ready() -> void:
 		RunFlow.start(StageMapScreen.debug_run_from(arguments))
 		RunFlow.finish_intro()
 		StoreScreen.walk_to_a_store(RunFlow.run)
+		navigate.call_deferred(Screens.scene(RunFlow.arrive()))
+		return
+	if arguments.has(WorkshopScreen.FLAG) and not WorkshopScreen.has_left:
+		_is_skipping = true
+		RunFlow.start(StageMapScreen.debug_run_from(arguments))
+		RunFlow.finish_intro()
+		WorkshopScreen.walk_to_a_workshop(RunFlow.run)
 		navigate.call_deferred(Screens.scene(RunFlow.arrive()))
 		return
 	if arguments.has(SpoilsScreen.FLAG) and not SpoilsScreen.has_left:

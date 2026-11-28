@@ -62,11 +62,11 @@ func test_the_run_is_saved_as_each_of_its_screens_opens() -> void:
 	assert_eq(_saved_screen(), "STAGE_MAP")
 
 
-## S2: arriving at a Node that is not an encounter (nor, from milestone 24, a Store) saves the
-## run on the Stage Map, with the Hero on that Node.
+## S2: arriving at a Node that is not an encounter (nor, from milestones 24 and 25, a Store or
+## a Workshop) saves the run on the Stage Map, with the Hero on that Node.
 func test_arriving_anywhere_saves_the_run_with_the_hero_there() -> void:
 	var run: Run = _on_the_map()
-	_move_to_the_workshop(run)
+	run.move_to(_a_chaos_node_ahead(run))
 
 	assert_eq(RunFlow.arrive(), RunFlow.Screen.NONE)
 
@@ -96,7 +96,7 @@ func test_nothing_is_saved_during_an_encounter_or_in_the_deckbuilder() -> void:
 ## S2: Continue reopens the Screen the run was saved on, with the run as it was.
 func test_continue_reopens_the_screen_the_run_was_saved_on() -> void:
 	var run: Run = _on_the_map()
-	_move_to_the_workshop(run)
+	run.move_to(_a_chaos_node_ahead(run))
 	RunFlow.arrive()
 	var node: int = run.stage_visit.current
 
@@ -265,13 +265,6 @@ func _saved_node() -> int:
 
 
 ## Moves the Hero from the Start Node to the Workshop beside the first Store.
-func _move_to_the_workshop(run: Run) -> void:
-	for id: int in run.stage_visit.choices():
-		if run.stage_visit.map.nodes[id].kind == StageMap.Kind.WORKSHOP:
-			run.move_to(id)
-	assert_eq(run.stage_visit.node().kind, StageMap.Kind.WORKSHOP)
-
-
 func _move_to_an_encounter(run: Run) -> void:
 	while not run.stage_visit.must_play():
 		run.move_to(run.stage_visit.choices()[0])
@@ -282,3 +275,19 @@ func _walk_to_the_boss(run: Run) -> void:
 		if run.stage_visit.must_play():
 			run.record_encounter(true)
 		run.move_to(run.stage_visit.choices()[0])
+
+
+## Walks [param run]'s Hero, recording any encounter on the way as won, until a Chaos Node is
+## among the Nodes they may move to, and says which: arriving there opens nothing, now that a
+## Store and a Workshop each open their own screen (milestones 24 and 25).
+func _a_chaos_node_ahead(run: Run) -> int:
+	while run.stage_visit.node().kind != StageMap.Kind.BOSS:
+		if run.stage_visit.must_play():
+			run.record_encounter(true)
+			continue
+		for id: int in run.stage_visit.choices():
+			if run.stage_visit.map.nodes[id].kind == StageMap.Kind.CHAOS:
+				return id
+		run.move_to(run.stage_visit.choices()[0])
+	assert_true(false, "the walk meets a Chaos Node")
+	return -1

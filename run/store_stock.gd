@@ -104,20 +104,5 @@ static func _roll_mods(card: DeckbuilderCard, tier: int, random: RunRandom, mods
 		card.attach(drawn)
 
 
-## One of [param things], Card Definitions or Mods, drawn at [param tier]'s Rarity odds: its
-## Rarity rolled, then one of that Rarity, or of the nearest Rarity held, drawn evenly. Null
-## when there is nothing to draw.
 static func _by_rarity(things: Array, tier: int, random: RunRandom) -> Resource:
-	if things.is_empty():
-		return null
-	var held: Array[int] = []
-	for thing: Resource in things:
-		if not held.has(_rarity_of(thing)):
-			held.append(_rarity_of(thing))
-	var rarity: int = RarityOdds.nearest(RarityOdds.roll(tier, random, RunRandom.STORE_STOCK), held)
-	var of_rarity: Array = things.filter(func(thing: Resource) -> bool: return _rarity_of(thing) == rarity)
-	return of_rarity[random.pick(RunRandom.STORE_STOCK, of_rarity.size())] as Resource
-
-
-static func _rarity_of(thing: Resource) -> int:
-	return (thing as Mod).rarity if thing is Mod else (thing as MmCardDefinition).rarity
+	return RarityOdds.draw(things, tier, random, RunRandom.STORE_STOCK)

@@ -128,6 +128,137 @@ func test_a_sale_of_a_card_not_held_is_caught_at_its_line() -> void:
 	assert_eq(replay.line, index)
 
 
+## WR8 (milestone 25): a run that buys a Mod at a Workshop, puts it on a card and takes it off
+## again, takes a Mod off a basic land, duplicates a card, sells from the Satchel, opens the
+## Deckbox there, quits and continues at the Workshop, and then plays on, replays to the same
+## run.
+func test_shopping_at_a_workshop_replays() -> void:
+	var played: Run = _work_and_play_on()
+
+	var replay: RunReplay = RunReplay.replay(_log())
+
+	assert_eq(replay.reason, "", "The replay holds at every line.")
+	assert_eq(replay.line, -1)
+	assert_eq(_state_of(replay.run), _state_of(played))
+
+
+## WR8: selling Potions and Armor from the Satchel at a Store replays too.
+func test_selling_from_the_satchel_at_a_store_replays() -> void:
+	var run: Run = Run.debug(21, load(KITTY_KEEP) as StageDefinition)
+	RunFlow.start(run)
+	RunFlow.close_deckbox()
+	RunFlow.finish_intro()
+	_walk_to(run, StageMap.Kind.STORE)
+	assert_eq(RunFlow.arrive(), RunFlow.Screen.STORE)
+	assert_eq(run.sell_item(run.held_potions.kinds()[0]), "")
+	assert_eq(run.sell_item(run.held_armor.kinds()[0]), "")
+	RunFlow.leave_shop()
+	_walk_to_an_encounter(run)
+	_play(run, true)
+	var played: Run = RunFlow.run
+
+	var replay: RunReplay = RunReplay.replay(_log())
+
+	assert_eq(replay.reason, "", "The replay holds at every line.")
+	assert_eq(_state_of(replay.run), _state_of(played))
+
+
+## WR8: each Workshop line that does not hold is caught at its line: a Mod bought under another
+## name, a Removal from a Mod Slot that holds nothing, a Duplication at another price, and a
+## sale from the Satchel at another price.
+func test_a_workshop_line_that_does_not_hold_is_caught_at_its_line() -> void:
+	_work_and_play_on()
+	var tampered: Dictionary = {
+		"workshop_bought": ["name", "Nothing"], "mod_removed": ["slot", 2], "card_duplicated": ["price", 1],
+		"item_sold": ["price", 9999],
+	}
+	for kind: String in tampered:
+		var lines: Array[Dictionary] = _log()
+		var index: int = _first(lines, kind)
+		assert_ne(index, -1, "the log has a %s line" % kind)
+		lines[index][tampered[kind][0]] = tampered[kind][1]
+
+		var replay: RunReplay = RunReplay.replay(lines)
+
+		assert_eq(replay.line, index, kind)
+		RunFlow.clear()
+		RunFlow.use_storage("", "")
+
+
+## A run walked onto its first Workshop, where the Hero sells every Mythic Mod held from the
+## Satchel, buys the cheapest Mod, puts it on a card it fits, takes it off again, puts Nomad's on a Forest and takes it off, duplicates a
+## card and sells a Potion, an Armor and a Mod from the Satchel; opens and closes the Deckbox,
+## quits and continues, sells another Mod; then on to the first encounter, won.
+func _work_and_play_on() -> Run:
+	var run: Run = Run.debug(21, load(KITTY_KEEP) as StageDefinition)
+	RunFlow.start(run)
+	RunFlow.close_deckbox()
+	RunFlow.finish_intro()
+	_walk_to(run, StageMap.Kind.WORKSHOP)
+	assert_eq(RunFlow.arrive(), RunFlow.Screen.WORKSHOP)
+	# The gold to spend, from selling every Mythic Mod held, logged as the rest is.
+	for mod: Mod in run.held_mods.kinds():
+		if mod.rarity == Mod.Rarity.MYTHIC:
+			assert_eq(run.sell_item(mod), "")
+	var good: StoreGood = _cheapest_mod(run)
+	assert_eq(run.buy(good), "")
+	var card: DeckbuilderCard = _a_card_it_fits(run, good.mod)
+	assert_true(run.held_mods.apply(good.mod, card, run.collection))
+	assert_eq(run.remove_mod(card, 0), "")
+	var forest: DeckbuilderCard = DeckbuilderCard.new(0, _forest())
+	assert_true(run.held_mods.apply(load("res://content/mods/nomads.tres") as Mod, forest, run.collection))
+	# The Forest goes in a Deck, logged, so that the Removal gives the Deck a free Forest back.
+	var deck: Deck = run.deckbox.decks()[0]
+	deck.card_ids.append(forest.id)
+	run.deckbox.put(deck)
+	assert_eq(run.remove_mod(forest, 0), "")
+	assert_eq(run.duplicate_card(run.collection.cards()[0]), "")
+	assert_eq(run.sell_item(run.held_potions.kinds()[0]), "")
+	assert_eq(run.sell_item(run.held_armor.kinds()[0]), "")
+	assert_eq(run.sell_item(run.held_mods.kinds()[0]), "")
+	RunFlow.open_deckbox(RunFlow.Screen.WORKSHOP)
+	RunFlow.close_deckbox()
+	RunFlow.quit()
+	assert_eq(RunFlow.continue_run(SavedRun.read(SAVE)), RunFlow.Screen.WORKSHOP)
+	run = RunFlow.run
+	assert_eq(run.sell_item(run.held_mods.kinds()[0]), "")
+	RunFlow.leave_shop()
+	_walk_to_an_encounter(run)
+	_play(run, true)
+	return RunFlow.run
+
+
+## Moves [param run]'s Hero, on its Start Node, to the Node of [param kind] beside it.
+func _walk_to(run: Run, kind: StageMap.Kind) -> void:
+	for id: int in run.stage_visit.choices():
+		if run.stage_visit.map.nodes[id].kind == kind:
+			run.move_to(id)
+			return
+
+
+## The cheapest Mod the Workshop has not sold.
+func _cheapest_mod(run: Run) -> StoreGood:
+	var found: StoreGood = null
+	for good: StoreGood in run.workshop_stock().goods():
+		if not good.is_sold and (found == null or good.price() < found.price()):
+			found = good
+	return found
+
+
+## The first card of the Collection [param mod] can go on.
+func _a_card_it_fits(run: Run, mod: Mod) -> DeckbuilderCard:
+	for card: DeckbuilderCard in run.collection.cards():
+		if mod.is_applicable_to(card):
+			return card
+	return null
+
+
+func _forest() -> MmRunCard:
+	var land: MmRunCard = MmRunCard.new()
+	land.base = load("res://content/cards/alpha/forest.tres") as MmCardDefinition
+	return land
+
+
 ## A run walked onto its first Store, where the Hero sells six Rare cards and buys the
 ## cheapest good, opens and closes the Deckbox, quits and continues, sells one more card and
 ## buys again if it can; then on to the first encounter, won.
@@ -151,7 +282,7 @@ func _shop_and_play_on() -> Run:
 	assert_eq(run.sell(_a_rare(run)), "")
 	if _cheapest(run) != null and _cheapest(run).price() <= run.gold:
 		run.buy(_cheapest(run))
-	RunFlow.leave_store()
+	RunFlow.leave_shop()
 	_walk_to_an_encounter(run)
 	_play(run, true)
 	return RunFlow.run

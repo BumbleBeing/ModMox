@@ -20,6 +20,14 @@ extends RefCounted
 ##   name; and price, what was paid (milestone 24).
 ## - card_sold: card, the identity of the card sold; name, its Modded Name; and price, what
 ##   the Store paid (milestone 24).
+## - workshop_bought: good, its place in the stock of the Workshop the Hero stands on; name, the
+##   Mod's name; and price, what was paid (milestone 25).
+## - mod_removed: card, the identity of the card a Removal took a Mod or Hex off; name, its
+##   Modded Name before; slot, the Mod Slot; mod, the path of what came off; and price.
+## - card_duplicated: card, the identity of the card duplicated; name, its Modded Name; price,
+##   what was paid; and copy, the identity of the new card.
+## - item_sold: item, the path of the Mod, Potion or Armor sold from the Satchel; and price,
+##   what the shop paid (milestone 25).
 ## - encounter_started: villain, encounter_seed, and the Deck played (deck, card_ids,
 ##   basic_lands).
 ## - answer: by ("hero" or "villain"), decision, the decision's words, answer, as given, and
@@ -32,8 +40,9 @@ extends RefCounted
 ## - run_ended: how ("won", "lost" or "abandoned").
 
 ## Bump it whenever a line changes what it holds. 2: encounter_ended holds potions_used
-## (milestone 24). 3: store_bought and card_sold (milestone 24).
-const FORMAT: int = 3
+## (milestone 24). 3: store_bought and card_sold (milestone 24). 4: workshop_bought,
+## mod_removed, card_duplicated and item_sold (milestone 25).
+const FORMAT: int = 4
 ## Where the game keeps its Run Logs. Tests use another.
 const FOLDER: String = "user://run_logs/"
 const EXTENSION: String = ".jsonl"

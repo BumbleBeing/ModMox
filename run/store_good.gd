@@ -1,11 +1,11 @@
 class_name StoreGood
 extends RefCounted
 ## One of the nine things a Store has for sale (milestone 24, ADR 0071): a card, with any Mods
-## and Hexes it carries, a Potion or an Armor. Bought, it is Sold and leaves its place empty
-## for the rest of the visit.
+## and Hexes it carries, a Potion or an Armor; or one of the four Mods a Workshop has
+## (milestone 25). Bought, it is Sold and leaves its place empty for the rest of the visit.
 
 ## What kind of good it is. Saved by name.
-enum Kind { CARD, POTION, ARMOR }
+enum Kind { CARD, POTION, ARMOR, MOD }
 
 var kind: Kind = Kind.CARD
 ## A card for sale, as it reads with its Mods and Hexes. It is no card of the Collection:
@@ -13,6 +13,7 @@ var kind: Kind = Kind.CARD
 var card: DeckbuilderCard = null
 var potion: MmCardDefinition = null
 var armor: Armor = null
+var mod: Mod = null
 var is_sold: bool = false
 
 
@@ -38,6 +39,13 @@ static func of_armor(definition: Armor) -> StoreGood:
 	return made
 
 
+static func of_mod(definition: Mod) -> StoreGood:
+	var made: StoreGood = StoreGood.new()
+	made.kind = Kind.MOD
+	made.mod = definition
+	return made
+
+
 ## Its name: a card's Modded Name, as it reads.
 func name() -> String:
 	match kind:
@@ -45,16 +53,20 @@ func name() -> String:
 			return card.card_name()
 		Kind.POTION:
 			return potion.name
+		Kind.MOD:
+			return mod.name
 	return armor.name
 
 
-## What the Store asks for it (ADR 0070).
+## What the shop asks for it (ADR 0070).
 func price() -> int:
 	match kind:
 		Kind.CARD:
 			return Prices.of_card(card)
 		Kind.POTION:
 			return Prices.of_potion(potion)
+		Kind.MOD:
+			return Prices.of_mod(mod)
 	return Prices.of_armor(armor)
 
 
@@ -70,6 +82,8 @@ func to_data() -> Dictionary:
 			data["potion"] = SavedRun.path_of(potion)
 		Kind.ARMOR:
 			data["armor"] = SavedRun.path_of(armor)
+		Kind.MOD:
+			data["mod"] = SavedRun.path_of(mod)
 	return data
 
 
@@ -85,5 +99,7 @@ static func from_data(data: Dictionary) -> StoreGood:
 			made = of_potion(load(str(data["potion"])) as MmCardDefinition)
 		Kind.ARMOR:
 			made = of_armor(load(str(data["armor"])) as Armor)
+		Kind.MOD:
+			made = of_mod(load(str(data["mod"])) as Mod)
 	made.is_sold = bool(data["is_sold"])
 	return made

@@ -39,6 +39,21 @@ func _go_to(id: int) -> void:
 	_screen.advance(10.0)
 
 
+## Walks the run's Hero, recording any encounter on the way as won, until a Chaos Node is among
+## the Nodes they may move to, and says which.
+func _a_chaos_node_ahead() -> int:
+	while _run.stage_visit.node().kind != StageMap.Kind.BOSS:
+		if _run.stage_visit.must_play():
+			_run.record_encounter(true)
+			continue
+		for id: int in _run.stage_visit.choices():
+			if _run.stage_visit.map.nodes[id].kind == StageMap.Kind.CHAOS:
+				return id
+		_run.move_to(_run.stage_visit.choices()[0])
+	assert_true(false, "the walk meets a Chaos Node")
+	return -1
+
+
 ## Walks the first Node offered until the Hero arrives at an encounter, passing any Store
 ## that opens on the way as though it were left at once.
 func _walk_to_an_encounter() -> void:
@@ -135,8 +150,8 @@ func test_arriving_at_a_store_opens_the_store() -> void:
 	assert_eq(_went_to, [Screens.STORE] as Array[String])
 
 
-## S5: arriving at any other Node, such as a Workshop until milestone 25, opens nothing.
-func test_arriving_anywhere_else_opens_nothing() -> void:
+## Milestone 25 (WS7): arriving at a Workshop opens the Workshop.
+func test_arriving_at_a_workshop_opens_the_workshop() -> void:
 	await _open()
 
 	for id: int in _run.stage_visit.choices():
@@ -144,6 +159,17 @@ func test_arriving_anywhere_else_opens_nothing() -> void:
 			_go_to(id)
 
 	assert_eq(_run.stage_visit.node().kind, StageMap.Kind.WORKSHOP)
+	assert_eq(_went_to, [Screens.WORKSHOP] as Array[String])
+
+
+## S5: arriving at any other Node, such as a Chaos Node, opens nothing.
+func test_arriving_anywhere_else_opens_nothing() -> void:
+	var chaos: int = _a_chaos_node_ahead()
+	await _open()
+
+	_go_to(chaos)
+
+	assert_eq(_run.stage_visit.node().kind, StageMap.Kind.CHAOS)
 	assert_true(_went_to.is_empty())
 	assert_false(_screen.glowing().is_empty())
 

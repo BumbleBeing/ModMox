@@ -34,6 +34,34 @@ func test_a_turning_icon_shows_its_raritys_frames_in_turn_and_loops_without_a_se
 	assert_eq(icon.frame(), 0)
 
 
+## Milestone 25, at the user's asking: a Workshop's cog stands stopped on its turning sheet's
+## first frame until its Mod is selected; it then turns, and let go it stops on the frame it
+## reached, picking up from that same frame when it is selected again.
+func test_a_stopped_cog_turns_only_while_set_turning_and_keeps_its_frame() -> void:
+	var icon: ModIcon = autofree(ModIcon.stopped(Mod.Rarity.UNCOMMON))
+	var one: float = 1.0 / ModIcon.FRAMES_PER_SECOND
+
+	assert_false(icon.is_turning())
+	assert_eq(icon.frame(), 0)
+	assert_eq((icon.texture as AtlasTexture).atlas.resource_path, ModIcon.TURNING % "uncommon")
+	icon.advance(one * 3)
+	assert_eq(icon.frame(), 0, "stopped, it holds its frame")
+
+	icon.set_turning(true)
+	assert_true(icon.is_turning())
+	icon.advance(one * 5)
+	assert_eq(icon.frame(), 5)
+	icon.set_turning(false)
+	icon.advance(one * 7)
+	assert_eq(icon.frame(), 5, "let go, it stops on the frame it reached")
+	assert_eq((icon.texture as AtlasTexture).region, Rect2(0, ModIcon.SIZE * 5, ModIcon.SIZE, ModIcon.SIZE))
+
+	icon.set_turning(true)
+	assert_eq(icon.frame(), 5, "selected again, it picks up from that frame")
+	icon.advance(one)
+	assert_eq(icon.frame(), 6)
+
+
 func test_a_darkened_icon_is_its_raritys_picture_darkened_and_never_moves() -> void:
 	var icon: ModIcon = autofree(ModIcon.darkened(Mod.Rarity.COMMON))
 

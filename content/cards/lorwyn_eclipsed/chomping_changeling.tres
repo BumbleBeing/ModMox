@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_j76b8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/changeling_ability.gd" id="2_05gd8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_ropcg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_p7jly"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_t4ud6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/destroy_effect.gd" id="4_w375l"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="5_upevt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="6_def5t"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="7_v256u"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_f3mke"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="9_bdcc4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="10_virer"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/any_of_filter.gd" id="11_vdw2g"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="12_c0smv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="13_opyw2"]
+
+[sub_resource type="Resource" id="Resource_u5j88"]
+script = ExtResource("2_05gd8")
+
+[sub_resource type="Resource" id="Resource_27t00"]
+script = ExtResource("5_upevt")
+
+[sub_resource type="Resource" id="Resource_micbo"]
+script = ExtResource("4_w375l")
+selection = SubResource("Resource_27t00")
+
+[sub_resource type="Resource" id="Resource_ms6t1"]
+script = ExtResource("10_virer")
+card_type = 0
+
+[sub_resource type="Resource" id="Resource_6quky"]
+script = ExtResource("10_virer")
+card_type = 2
+
+[sub_resource type="Resource" id="Resource_jo8p6"]
+script = ExtResource("11_vdw2g")
+filters = Array[ExtResource("9_bdcc4")]([SubResource("Resource_ms6t1"), SubResource("Resource_6quky")])
+
+[sub_resource type="Resource" id="Resource_o62vx"]
+script = ExtResource("8_f3mke")
+filter = SubResource("Resource_jo8p6")
+is_up_to = true
+
+[sub_resource type="Resource" id="Resource_n8i8g"]
+script = ExtResource("12_c0smv")
+
+[sub_resource type="Resource" id="Resource_q3yi0"]
+script = ExtResource("13_opyw2")
+filter = SubResource("Resource_n8i8g")
+
+[sub_resource type="Resource" id="Resource_o501b"]
+script = ExtResource("7_v256u")
+trigger = SubResource("Resource_q3yi0")
+targets = Array[ExtResource("8_f3mke")]([SubResource("Resource_o62vx")])
+effects = Array[ExtResource("3_t4ud6")]([SubResource("Resource_micbo")])
+
+[sub_resource type="Resource" id="Resource_0lsif"]
+script = ExtResource("2_ropcg")
+generic = 2
+symbols = Array[int]([4])
+
+[resource]
+script = ExtResource("3_p7jly")
+name = "Chomping Changeling"
+card_types = Array[int]([1])
+subtypes = Array[String](["Shapeshifter"])
+mana_cost = SubResource("Resource_0lsif")
+power = 1
+toughness = 2
+abilities = Array[ExtResource("1_j76b8")]([SubResource("Resource_u5j88"), SubResource("Resource_o501b")])
+rarity = 1

@@ -13,12 +13,12 @@ extends Control
 ## A click on a good selects it: it rises and its Buy shows under it, off while it cannot be
 ## afforded; a click on it again, or on nothing, lets it go. Buy buys it: the gold counts
 ## down, a Sold space takes its place, and nothing else moves. Sell Cards opens the Collection
-## Window, Satchel the Satchel over the Store, Deckbox the Deckbox, which closes back here, and
-## Leave the Stage Map. There is no shopkeeper, and it takes the mouse only.
+## Window, Satchel the Satchel over the Store, where the Store buys Potions and Armor from it,
+## Deckbox the Deckbox, which closes back here, and Leave the Stage Map. There is no
+## shopkeeper, and it takes the mouse only.
 ##
 ## --store opens the Store of a debug run (--run-seed=N, --stage=red, --tier=N as the Stage
 ## Map takes them), honoring --screenshot=/absolute/path.png.
-## Later (milestone 24): a sell button on the Satchel's entries while it is open here.
 
 const FLAG: String = "--store"
 const TITLE: String = "Store"
@@ -117,8 +117,9 @@ func begin(run: Run) -> void:
 	_add_cards()
 	if not _items.is_empty():
 		_add_items()
-	_satchel = SatchelWindow.over(self, run)
+	_satchel = SatchelWindow.over(self, run, true)
 	_satchel.use_pace(is_paced, game_speed)
+	_satchel.sold.connect(_show_gold)
 	run_pause = RunPause.over(self, func(scene: String) -> void: navigate.call(scene),
 		GameSettings.PATH if starts_itself else "")
 
@@ -442,4 +443,4 @@ func _open_window() -> void:
 
 func _leave() -> void:
 	has_left = true
-	navigate.call(Screens.scene(RunFlow.leave_store()))
+	navigate.call(Screens.scene(RunFlow.leave_shop()))
