@@ -2426,6 +2426,16 @@ static func domain() -> BasicLandTypeCountValue:
 	return value
 
 
+## "The number of differently named lands you control", as Fungal Colossus counts them
+## (CR 201.2a).
+static func differently_named_lands() -> DifferentlyNamedCountValue:
+	var mine: ControlledByFilter = ControlledByFilter.new()
+	mine.whose = MmTrigger.Whose.YOU
+	var value: DifferentlyNamedCountValue = DifferentlyNamedCountValue.new()
+	value.selection = each(all_of([of_type(MmCardTypes.CardType.LAND), mine]))
+	return value
+
+
 ## A nonbasic land with two basic land types, such as a Plains Island, named after them.
 ## Its mana abilities come from its subtypes (CR 305.6), and it enters untapped.
 static func dual_land(first_type: String, second_type: String) -> MmCardDefinition:
@@ -2729,6 +2739,45 @@ static func attacks(filter: MmFilter = null, whose: MmTrigger.Whose = MmTrigger.
 	return trigger
 
 
+## "Whenever [param filter] deals combat damage to a player" (CR 510.2, 603.2), "this
+## creature" unless another Filter is given, as Briar Hydra's.
+static func deals_combat_damage(filter: MmFilter = null) -> DealsCombatDamageTrigger:
+	var trigger: DealsCombatDamageTrigger = DealsCombatDamageTrigger.new()
+	trigger.filter = filter if filter != null else IsSourceFilter.new()
+	return trigger
+
+
+## A 2/2 costing {0} with "Whenever this creature deals combat damage to a player, you gain 1
+## life", then [param abilities].
+static func damage_watcher(card_name: String = "Watcher", abilities: Array[MmAbility] = []) -> MmCardDefinition:
+	var all: Array[MmAbility] = [triggered(deals_combat_damage(), [gain_life(1, you())])]
+	all.append_array(abilities)
+	return creature(card_name, 2, 2, all)
+
+
+## A 1/1 colorless Servo artifact creature token made in code, as fabricate creates
+## (CR 702.123a).
+static func servo() -> MmCardDefinition:
+	var made: MmCardDefinition = token(1, 1, [], ["Servo"])
+	made.card_types = [MmCardTypes.CardType.ARTIFACT, MmCardTypes.CardType.CREATURE]
+	return made
+
+
+## The keyword "Fabricate [param count]" (CR 702.123a), creating servo()s.
+static func fabricate(count: int) -> FabricateAbility:
+	var ability: FabricateAbility = FabricateAbility.new()
+	ability.count = count
+	ability.servo = servo()
+	return ability
+
+
+## A 1/1 costing {0} with fabricate [param count], then [param abilities].
+static func fabricator(card_name: String = "Fabricator", count: int = 2, abilities: Array[MmAbility] = []) -> MmCardDefinition:
+	var all: Array[MmAbility] = [fabricate(count)]
+	all.append_array(abilities)
+	return creature(card_name, 1, 1, all)
+
+
 ## A 1/1 costing {0} with exalted (CR 702.83a), then [param abilities].
 static func squire(card_name: String = "Squire", abilities: Array[MmAbility] = []) -> MmCardDefinition:
 	var all: Array[MmAbility] = [ExaltedAbility.new()]
@@ -3011,10 +3060,12 @@ static func may_pay(cost: MmCost, effect: MmEffect) -> MayPayEffect:
 
 
 ## "Discard [param count] cards" as a cost (CR 701.9a, 118), as Irreverent Gremlin's "you may
-## discard a card".
-static func discard_cards_cost(count: int = 1) -> DiscardCardsCost:
+## discard a card", or "Discard [param count] [param filter] cards", as Pack Guardian's "you may
+## discard a land card".
+static func discard_cards_cost(count: int = 1, filter: MmFilter = null) -> DiscardCardsCost:
 	var cost: DiscardCardsCost = DiscardCardsCost.new()
 	cost.count = count
+	cost.filter = filter
 	return cost
 
 

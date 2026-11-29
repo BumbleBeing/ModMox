@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_f4mub"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="2_fagse"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_n3dpt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/conditions/died_this_turn_condition.gd" id="3_mg81r"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_yvca7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="4_grm4r"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="5_ju7rc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/source_selection.gd" id="6_og7br"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/put_counters_effect.gd" id="7_5g3mf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/untap_effect.gd" id="8_uax72"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="9_8xkqd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="10_ubfy2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="11_av4bs"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/step_began_trigger.gd" id="12_dwhnb"]
+
+[sub_resource type="Resource" id="Resource_fdd68"]
+script = ExtResource("2_fagse")
+
+[sub_resource type="Resource" id="Resource_6gush"]
+script = ExtResource("3_mg81r")
+filter = SubResource("Resource_fdd68")
+
+[sub_resource type="Resource" id="Resource_gag1i"]
+script = ExtResource("5_ju7rc")
+value = 1
+
+[sub_resource type="Resource" id="Resource_lthfh"]
+script = ExtResource("6_og7br")
+
+[sub_resource type="Resource" id="Resource_y1riy"]
+script = ExtResource("7_5g3mf")
+amount = SubResource("Resource_gag1i")
+recipients = SubResource("Resource_lthfh")
+
+[sub_resource type="Resource" id="Resource_2kp6r"]
+script = ExtResource("6_og7br")
+
+[sub_resource type="Resource" id="Resource_q8ta4"]
+script = ExtResource("8_uax72")
+selection = SubResource("Resource_2kp6r")
+
+[sub_resource type="Resource" id="Resource_5eoxx"]
+script = ExtResource("12_dwhnb")
+step = 10
+
+[sub_resource type="Resource" id="Resource_yrmfr"]
+script = ExtResource("10_ubfy2")
+trigger = SubResource("Resource_5eoxx")
+condition = SubResource("Resource_6gush")
+effects = Array[ExtResource("4_grm4r")]([SubResource("Resource_y1riy"), SubResource("Resource_q8ta4")])
+
+[sub_resource type="Resource" id="Resource_0by7y"]
+script = ExtResource("2_n3dpt")
+generic = 3
+symbols = Array[int]([4])
+
+[resource]
+script = ExtResource("3_yvca7")
+name = "Sabertooth Mauler"
+card_types = Array[int]([1])
+subtypes = Array[String](["Cat"])
+mana_cost = SubResource("Resource_0by7y")
+power = 3
+toughness = 3
+abilities = Array[ExtResource("1_f4mub")]([SubResource("Resource_yrmfr")])

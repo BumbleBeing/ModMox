@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_2mc82"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_krxwb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flash_ability.gd" id="2_qaaio"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_8stek"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_u6v63"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="4_1u27n"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/discard_cards_cost.gd" id="5_fvotx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="6_feaq5"]
+[ext_resource type="Resource" path="res://content/tokens/wolf_2_2_green.tres" id="7_frpe6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/may_pay_effect.gd" id="8_tkpkn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="9_rc65f"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="10_i4fym"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="11_5os1o"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="12_xfm0o"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="13_v80ub"]
+
+[sub_resource type="Resource" id="Resource_10p2j"]
+script = ExtResource("2_qaaio")
+
+[sub_resource type="Resource" id="Resource_ovpyt"]
+script = ExtResource("4_1u27n")
+card_type = 4
+
+[sub_resource type="Resource" id="Resource_nflrv"]
+script = ExtResource("5_fvotx")
+filter = SubResource("Resource_ovpyt")
+
+[sub_resource type="Resource" id="Resource_m5uoh"]
+script = ExtResource("6_feaq5")
+token = ExtResource("7_frpe6")
+
+[sub_resource type="Resource" id="Resource_58p2b"]
+script = ExtResource("8_tkpkn")
+cost = SubResource("Resource_nflrv")
+effect = SubResource("Resource_m5uoh")
+
+[sub_resource type="Resource" id="Resource_6iu5v"]
+script = ExtResource("12_xfm0o")
+
+[sub_resource type="Resource" id="Resource_7lfjc"]
+script = ExtResource("13_v80ub")
+filter = SubResource("Resource_6iu5v")
+
+[sub_resource type="Resource" id="Resource_q8fst"]
+script = ExtResource("10_i4fym")
+trigger = SubResource("Resource_7lfjc")
+effects = Array[ExtResource("3_8stek")]([SubResource("Resource_58p2b")])
+
+[sub_resource type="Resource" id="Resource_j0mqd"]
+script = ExtResource("2_krxwb")
+generic = 2
+symbols = Array[int]([4, 4])
+
+[resource]
+script = ExtResource("3_u6v63")
+name = "Pack Guardian"
+card_types = Array[int]([1])
+subtypes = Array[String](["Wolf", "Spirit"])
+mana_cost = SubResource("Resource_j0mqd")
+power = 4
+toughness = 3
+abilities = Array[ExtResource("1_2mc82")]([SubResource("Resource_10p2j"), SubResource("Resource_q8fst")])
+rarity = 1

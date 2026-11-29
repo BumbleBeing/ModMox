@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_js8i1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/reach_ability.gd" id="2_4joyq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_7ncvv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_ldqi6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_nar4w"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="4_377ui"]
+[ext_resource type="Resource" path="res://content/tokens/wolf_2_2_green.tres" id="5_vuw3j"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="6_682qo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="7_x3k0m"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_7phgf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="9_l8k5x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="10_oynvd"]
+
+[sub_resource type="Resource" id="Resource_dmml7"]
+script = ExtResource("2_4joyq")
+
+[sub_resource type="Resource" id="Resource_fsmpm"]
+script = ExtResource("4_377ui")
+token = ExtResource("5_vuw3j")
+
+[sub_resource type="Resource" id="Resource_hc5rb"]
+script = ExtResource("9_l8k5x")
+
+[sub_resource type="Resource" id="Resource_dsm2q"]
+script = ExtResource("10_oynvd")
+filter = SubResource("Resource_hc5rb")
+
+[sub_resource type="Resource" id="Resource_ppmi7"]
+script = ExtResource("7_x3k0m")
+trigger = SubResource("Resource_dsm2q")
+effects = Array[ExtResource("3_nar4w")]([SubResource("Resource_fsmpm")])
+
+[sub_resource type="Resource" id="Resource_1f1d2"]
+script = ExtResource("2_7ncvv")
+generic = 4
+symbols = Array[int]([4])
+
+[resource]
+script = ExtResource("3_ldqi6")
+name = "Elturgard Ranger"
+card_types = Array[int]([1])
+subtypes = Array[String](["Human", "Elf", "Ranger"])
+mana_cost = SubResource("Resource_1f1d2")
+power = 4
+toughness = 1
+abilities = Array[ExtResource("1_js8i1")]([SubResource("Resource_dmml7"), SubResource("Resource_ppmi7")])

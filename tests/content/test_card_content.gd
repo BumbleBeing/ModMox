@@ -2251,6 +2251,76 @@ func test_price_of_beauty_puts_a_wicked_role_on_a_creature_that_drains_one_as_it
 	assert_eq(engine.villain().life, 19, "The Role went to the graveyard with its creature.")
 
 
+func test_cultivator_of_blades_declined_makes_two_servos_from_content() -> void:
+	# Fabricate 2 (CR 702.123a), its Servo the Token Definition the card names.
+	var cultivator: MmCardDefinition = Scenario.free_copy(_card("kaladesh", "cultivator_of_blades"))
+	var held: Array[MmCardDefinition] = [cultivator]
+	var no_cards: Array[MmCardDefinition] = []
+	var engine: MmEngine = Scenario.permanents_ready_with(Scenario.combat_setup(no_cards, no_cards, held),
+		no_cards, no_cards, held, no_cards, 3, MmTurn.Step.PRECOMBAT_MAIN)
+	assert_not_null(engine, "No seed gave the needed hand.")
+	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, engine.hero(), cultivator.name)), "")
+	assert_eq(Scenario.pass_to_yes_or_no(engine), "")
+
+	assert_eq(engine.submit(ChooseYesOrNoDecision.Choice.NO), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	var servos: Array[int] = Scenario.tokens_on_battlefield(engine)
+	assert_eq(servos.size(), 2)
+	var servo: MmCharacteristics = engine.game_state().characteristics_of(engine.game_state().object(servos[0]))
+	assert_eq(servo.name, "Servo Token")
+	assert_eq(servo.card_types, [MmCardTypes.CardType.ARTIFACT, MmCardTypes.CardType.CREATURE] as Array[MmCardTypes.CardType])
+	assert_eq(Scenario.pt(engine, servos[0]), [1, 1])
+
+
+func test_cultivator_of_blades_attacking_gives_the_other_attackers_its_power() -> void:
+	# "you may have other attacking creatures get +X/+X until end of turn, where X is this
+	# creature's power": fabricate said yes to as it was cast made it a 3/3.
+	var cultivator: MmCardDefinition = Scenario.free_copy(_card("kaladesh", "cultivator_of_blades"))
+	var bear: MmCardDefinition = Scenario.creature("Bear", 2, 2)
+	var engine: MmEngine = Scenario.combat_ready([cultivator, bear], [])
+	assert_not_null(engine, "No seed gave the needed hand.")
+	var cultivator_id: int = Scenario.permanent_named(engine, engine.hero().id, cultivator.name)
+	var bear_id: int = Scenario.permanent_named(engine, engine.hero().id, "Bear")
+	assert_eq(Scenario.pt(engine, cultivator_id), [3, 3], "Autoplay put fabricate's counters on it.")
+
+	Scenario.declare_attackers(engine, [cultivator_id, bear_id])
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(Scenario.pt(engine, bear_id), [5, 5])
+	assert_eq(Scenario.pt(engine, cultivator_id), [3, 3], "Other attacking creatures only.")
+
+
+func test_guard_change_puts_a_monster_role_on_a_creature_that_gives_it_one_one_and_trample() -> void:
+	# Ferocious Werefox's Adventure (engine ADR 0078), and the Monster Role (CR 111.10, 303.7):
+	# a colorless Aura Role token, "Enchanted creature gets +1/+1 and has trample."
+	var werefox: MmCardDefinition = Scenario.free_copy(_card("wilds_of_eldraine", "ferocious_werefox"))
+	werefox.adventure.mana_cost = Scenario.mana_cost(0)
+	var hero_cards: Array[MmCardDefinition] = [Scenario.creature("Bear", 2, 2)]
+	var held: Array[MmCardDefinition] = [werefox]
+	var engine: MmEngine = Scenario.permanents_ready_with(Scenario.combat_setup(hero_cards, [] as Array[MmCardDefinition], held),
+		hero_cards, [] as Array[MmCardDefinition], held, [] as Array[MmCardDefinition], 3, MmTurn.Step.PRECOMBAT_MAIN)
+	assert_not_null(engine, "No seed gave the needed hand.")
+	var bear: int = Scenario.permanent_named(engine, engine.hero().id, "Bear")
+	assert_false(Scenario.now(engine, bear).has_ability(TrampleAbility))
+
+	assert_eq(Scenario.cast_adventure(engine, Scenario.card_in_hand(engine, engine.hero(), werefox.name),
+		MmReference.to_object(bear)), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	var role: int = Scenario.tokens_on_battlefield(engine)[0]
+	var printed: MmCharacteristics = engine.game_state().characteristics_of(engine.game_state().object(role))
+	assert_eq(printed.name, "Monster Role", "CR 111.10: a predefined token, named by its name.")
+	assert_eq(printed.colors, [] as Array[MmCardTypes.CardColor])
+	assert_eq(printed.subtypes, ["Aura", "Role"] as Array[String])
+	assert_eq(engine.game_state().object(role).attached_to_object_id, bear)
+	assert_eq(Scenario.pt(engine, bear), [3, 3])
+	assert_true(Scenario.now(engine, bear).has_ability(TrampleAbility))
+	var definition: MmCardDefinition = load("res://content/tokens/monster_role.tres") as MmCardDefinition
+	assert_eq(AbilityText.of_card(definition.abilities, definition.card_types, definition.supertypes, definition.name),
+		"Enchant creature\nEnchanted creature gets +1/+1. Enchanted creature has trample.")
+
+
 ## An instant costing {0}: "Target creature gets +1/+1 until end of turn."
 func _boost(card_name: String) -> MmCardDefinition:
 	return Scenario.instant(card_name, Scenario.mana_cost(0), [Scenario.target(Scenario.of_type(MmCardTypes.CardType.CREATURE))],

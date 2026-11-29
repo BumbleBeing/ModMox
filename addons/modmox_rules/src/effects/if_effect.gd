@@ -49,6 +49,11 @@ func next_batch(state: MmGameState, context: MmEffectContext, step: int, worked_
 	return effect.next_batch(state, context, step, worked_out.slice(1))
 
 
+## A "you may" it holds is still one (FabricateAbility's), asked only when it happens.
+func is_you_may() -> bool:
+	return effect.is_you_may()
+
+
 func selections() -> Array[MmSelection]:
 	return effect.selections()
 

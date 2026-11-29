@@ -54,6 +54,10 @@ func exiles_cast_instead_of_graveyard() -> bool:
 	return effect.exiles_cast_instead_of_graveyard()
 
 
+func is_you_may() -> bool:
+	return true
+
+
 ## [member effect]'s Selections, so what it targets is what the ability targets.
 func selections() -> Array[MmSelection]:
 	return effect.selections()

@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_aa805"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="2_he5p3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/enchant_ability.gd" id="3_l21jw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/mm_continuous_effect.gd" id="4_uc688"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/attached_to_selection.gd" id="5_6ot7c"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="6_s6nby"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="7_ullvi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/trample_ability.gd" id="8_qqbcc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/gain_abilities_continuous_effect.gd" id="9_ljmxv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/continuous_static_ability.gd" id="10_527ua"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="11_ud83n"]
+
+[sub_resource type="Resource" id="Resource_6aaa4"]
+script = ExtResource("2_he5p3")
+
+[sub_resource type="Resource" id="Resource_8t2x5"]
+script = ExtResource("3_l21jw")
+filter = SubResource("Resource_6aaa4")
+
+[sub_resource type="Resource" id="Resource_fotjk"]
+script = ExtResource("5_6ot7c")
+
+[sub_resource type="Resource" id="Resource_qg63h"]
+script = ExtResource("6_s6nby")
+value = 1
+
+[sub_resource type="Resource" id="Resource_r7ykh"]
+script = ExtResource("6_s6nby")
+value = 1
+
+[sub_resource type="Resource" id="Resource_frvf1"]
+script = ExtResource("7_ullvi")
+power = SubResource("Resource_qg63h")
+toughness = SubResource("Resource_r7ykh")
+affected = SubResource("Resource_fotjk")
+
+[sub_resource type="Resource" id="Resource_irpyl"]
+script = ExtResource("8_qqbcc")
+
+[sub_resource type="Resource" id="Resource_f1q8u"]
+script = ExtResource("5_6ot7c")
+
+[sub_resource type="Resource" id="Resource_blufc"]
+script = ExtResource("9_ljmxv")
+abilities = Array[ExtResource("1_aa805")]([SubResource("Resource_irpyl")])
+affected = SubResource("Resource_f1q8u")
+
+[sub_resource type="Resource" id="Resource_ueo8p"]
+script = ExtResource("10_527ua")
+effects = Array[ExtResource("4_uc688")]([SubResource("Resource_frvf1"), SubResource("Resource_blufc")])
+
+[resource]
+script = ExtResource("11_ud83n")
+name = "Monster Role"
+card_types = Array[int]([2])
+subtypes = Array[String](["Aura", "Role"])
+abilities = Array[ExtResource("1_aa805")]([SubResource("Resource_8t2x5"), SubResource("Resource_ueo8p")])

@@ -177,10 +177,12 @@ func next_decision() -> MmPendingDecision:
 				if asked != null:
 					return asked
 			_numbers = effect.numbers_with_answer(_state, _context, _begin_answer) if _has_begin_answer else effect.numbers(_state, _context)
-			if effect is MayEffect or effect is MayPayEffect:
-				# What "If you do" reads (YouDidCondition). A cost that could not be paid
-				# was never asked, which is no yes.
-				_context = _context.with_answered_yes(_has_begin_answer and _begin_answer as int == ChooseYesOrNoDecision.Choice.YES)
+			if effect.is_you_may():
+				# What "If you do" reads (YouDidCondition). A cost that could not be paid,
+				# or a "you may" an IfEffect did not ask, was never asked, which is no yes.
+				# The parentheses matter: without them "a and b as int" casts "a and b", and
+				# since YES is 0, a "you may" never asked read as yes.
+				_context = _context.with_answered_yes(_has_begin_answer and (_begin_answer as int) == ChooseYesOrNoDecision.Choice.YES)
 			var casting: MmGameObject = effect.card_to_cast(_state, _context, _numbers)
 			if casting != null:
 				# Engine ADR 0104: cast at once (CR 601.2a-i) by the turn, paying no mana

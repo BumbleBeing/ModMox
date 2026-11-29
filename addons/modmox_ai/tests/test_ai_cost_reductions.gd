@@ -80,6 +80,30 @@ func test_a_spell_cheaper_once_another_was_cast_is_cast_with_the_mana_left() -> 
 	assert_eq(AiScenario.cast_name(engine, play), "Titan")
 
 
+func test_a_creature_cheaper_for_each_differently_named_land_is_cast_with_the_mana_there_is() -> void:
+	# Fungal Colossus's "costs {X} less, where X is the number of differently named lands you
+	# control": with a Plains, an Island, a Forest and a Mountain, its {6}{W} costs {2}{W} or
+	# less, which those lands pay.
+	var colossus: MmCardDefinition = Scenario.creature("Colossus", 5, 5,
+		[Scenario.cost_reduction(Scenario.differently_named_lands())], Scenario.mana_cost(6, [W]))
+	var hand: Array[MmCardDefinition] = [Scenario.free_land_fetch(), colossus]
+	var library: Array[MmCardDefinition] = [Scenario.basic_land("Plains"), Scenario.basic_land("Island"),
+		Scenario.basic_land("Forest"), Scenario.basic_land("Mountain")]
+	var none: Array[MmCardDefinition] = []
+	var setup: MmEncounterSetup = Scenario.combat_setup(none, none, hand + library)
+	var engine: MmEngine = Scenario.permanents_ready_with(setup, none, none, hand, none, 3, Step.PRECOMBAT_MAIN)
+	assert_not_null(engine, "No seed gave the needed hand.")
+	assert_eq(Scenario.fetch_lands(engine, ["Plains", "Island", "Forest", "Mountain"]), "")
+	var agent: AiAgent = AiAgent.new(null, AiAgent.Mode.FULL, AiDifficulty.easy())
+
+	var play: int = AiScenario.ask(engine, agent)
+	if AiScenario.action_at(engine, play) is PlayLandAction:
+		assert_eq(engine.submit(play), "", "Its land for the turn first.")
+		play = AiScenario.ask(engine, agent)
+
+	assert_eq(AiScenario.cast_name(engine, play), "Colossus")
+
+
 ## A 2/2 Cat costing {0}.
 func _lion() -> MmCardDefinition:
 	var lion: MmCardDefinition = Scenario.creature("Lion", 2, 2)

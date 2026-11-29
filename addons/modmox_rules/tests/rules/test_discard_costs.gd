@@ -99,6 +99,89 @@ func test_a_replay_discards_the_same_card() -> void:
 	assert_false(replayed.hero().hand.object_ids().has(hand[1]))
 
 
+func test_a_discard_of_a_land_card_offers_only_the_land_cards() -> void:
+	# Pack Guardian's "you may discard a land card": the cost's Filter.
+	var engine: MmEngine = _quarry_main(func(running: MmEngine) -> bool:
+		return _lands_in_hand(running).size() >= 2 and _lands_in_hand(running).size() < running.hero().hand.size())
+	var lands: Array[int] = _lands_in_hand(engine)
+
+	assert_eq(engine.submit(Scenario.activate_index(engine.pending_decision() as PriorityDecision, _quarry(engine))), "")
+
+	var discard: ChooseCardsToDiscardDecision = engine.pending_decision() as ChooseCardsToDiscardDecision
+	assert_not_null(discard, "Two land cards to choose between.")
+	assert_eq(discard.candidate_ids, lands, "The land cards alone, in the hand's order.")
+	assert_ne(engine.submit([_nonland_in_hand(engine)]), "", "A nonland card can't pay it.")
+	assert_eq(engine.submit([lands[1]]), "")
+	assert_false(engine.hero().hand.object_ids().has(lands[1]))
+	assert_true(engine.hero().hand.object_ids().has(lands[0]))
+
+
+func test_the_one_land_card_among_others_is_discarded_without_a_question() -> void:
+	var engine: MmEngine = _quarry_main(func(running: MmEngine) -> bool:
+		return _lands_in_hand(running).size() == 1 and running.hero().hand.size() > 1)
+	var land: int = _lands_in_hand(engine)[0]
+	var hand: int = engine.hero().hand.size()
+
+	assert_eq(Scenario.activate(engine, _quarry(engine)), "")
+
+	assert_false(engine.hero().hand.object_ids().has(land), "Its one land card, unasked.")
+	assert_eq(engine.hero().hand.size(), hand - 1, "That card alone.")
+	assert_eq(Scenario.stack_ids(engine).size(), 1)
+
+
+func test_a_discard_of_a_land_card_is_offered_only_while_the_hand_holds_one() -> void:
+	var no_lands: Array[MmCardDefinition] = [Scenario.vanilla("Bear")]
+	var engine: MmEngine = _quarry_main(func(running: MmEngine) -> bool:
+		return not running.hero().hand.is_empty(), no_lands)
+
+	assert_eq(Scenario.activate_index(engine.pending_decision() as PriorityDecision, _quarry(engine)), -1,
+		"CR 118.3: a hand with no land card cannot pay.")
+
+
+## The Hero in their main phase of Game Turn 3 with the Quarry, an artifact costing {0} with
+## "{0}, Discard a land card: Draw a card.", cast on Game Turn 1, and a hand [param ready]
+## accepts. [param extras] are the Hero's other cards: Forests, Mountains and Bears unless
+## others are given.
+func _quarry_main(ready: Callable, extras: Array[MmCardDefinition] = []) -> MmEngine:
+	var drawing: ActivatedAbility = ActivatedAbility.new()
+	drawing.costs = [Scenario.discard_cards_cost(1, Scenario.of_type(MmCardTypes.CardType.LAND))]
+	drawing.effects = [Scenario.draw_cards(1, Scenario.you())]
+	var quarry: Array[MmCardDefinition] = [Scenario.artifact("Quarry", [drawing])]
+	var others: Array[MmCardDefinition] = extras
+	if others.is_empty():
+		others = [Scenario.basic_land("Forest"), Scenario.basic_land("Mountain"), Scenario.vanilla("Bear")]
+	var no_cards: Array[MmCardDefinition] = []
+	var setup: MmEncounterSetup = Scenario.combat_setup(quarry, no_cards, others)
+	var engine: MmEngine = Scenario.find_engine(setup, func(running: MmEngine) -> bool:
+		if Scenario.play_until_step(running, 1, Step.PRECOMBAT_MAIN) != "":
+			return false
+		if Scenario.cast_and_resolve(running, "Quarry") != "":
+			return false
+		return Scenario.play_until_step(running, 3, Step.PRECOMBAT_MAIN) == "" and ready.call(running))
+	assert_not_null(engine, "No seed gave the needed hands.")
+	return engine
+
+
+func _quarry(engine: MmEngine) -> int:
+	return Scenario.permanent_named(engine, engine.hero().id, "Quarry")
+
+
+## The land cards in the Hero's hand, in its order.
+func _lands_in_hand(engine: MmEngine) -> Array[int]:
+	var lands: Array[int] = []
+	for card: MmGameObject in engine.hero().hand.objects():
+		if engine.game_state().characteristics_of(card).card_types.has(MmCardTypes.CardType.LAND):
+			lands.append(card.id)
+	return lands
+
+
+func _nonland_in_hand(engine: MmEngine) -> int:
+	for card: MmGameObject in engine.hero().hand.objects():
+		if not engine.game_state().characteristics_of(card).card_types.has(MmCardTypes.CardType.LAND):
+			return card.id
+	return -1
+
+
 ## Activates the Pit until the Hero holds [param count] cards.
 func _discard_down_to(engine: MmEngine, count: int) -> void:
 	var pit: int = Scenario.permanent_named(engine, engine.hero().id, "Pit")

@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_rfu07"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/trample_ability.gd" id="2_fybdb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_hchtp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_1s3n5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="3_jp7ty"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/discard_this_card_cost.gd" id="4_hjnff"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="5_spwhb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="6_ehxpi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="7_3fjpp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_supertype_filter.gd" id="8_g7mu5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="9_obagi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="10_5srf2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/search_library_effect.gd" id="11_sfifw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="13_lx1be"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="14_j2la8"]
+
+[sub_resource type="Resource" id="Resource_ln353"]
+script = ExtResource("2_fybdb")
+
+[sub_resource type="Resource" id="Resource_lsyr3"]
+script = ExtResource("4_hjnff")
+
+[sub_resource type="Resource" id="Resource_l572j"]
+script = ExtResource("6_ehxpi")
+value = 1
+
+[sub_resource type="Resource" id="Resource_yjy50"]
+script = ExtResource("8_g7mu5")
+
+[sub_resource type="Resource" id="Resource_l054i"]
+script = ExtResource("9_obagi")
+card_type = 4
+
+[sub_resource type="Resource" id="Resource_iyve7"]
+script = ExtResource("10_5srf2")
+filters = Array[ExtResource("7_3fjpp")]([SubResource("Resource_yjy50"), SubResource("Resource_l054i")])
+
+[sub_resource type="Resource" id="Resource_i0l0v"]
+script = ExtResource("11_sfifw")
+filter = SubResource("Resource_iyve7")
+amount = SubResource("Resource_l572j")
+reveal = false
+destination = 3
+tapped = true
+
+[sub_resource type="Resource" id="Resource_oub5d"]
+script = ExtResource("2_hchtp")
+generic = 2
+symbols = Array[int]([4])
+
+[sub_resource type="Resource" id="Resource_t6mqw"]
+script = ExtResource("13_lx1be")
+mana_cost = SubResource("Resource_oub5d")
+costs = Array[ExtResource("3_jp7ty")]([SubResource("Resource_lsyr3")])
+effects = Array[ExtResource("5_spwhb")]([SubResource("Resource_i0l0v")])
+is_activated_from_hand = true
+
+[sub_resource type="Resource" id="Resource_dq64m"]
+script = ExtResource("2_hchtp")
+generic = 4
+symbols = Array[int]([4, 4])
+
+[resource]
+script = ExtResource("3_1s3n5")
+name = "Greater Tanuki"
+card_types = Array[int]([2, 1])
+subtypes = Array[String](["Dog"])
+mana_cost = SubResource("Resource_dq64m")
+power = 6
+toughness = 5
+abilities = Array[ExtResource("1_rfu07")]([SubResource("Resource_ln353"), SubResource("Resource_t6mqw")])

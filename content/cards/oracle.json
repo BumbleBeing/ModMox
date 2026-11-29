@@ -390,6 +390,41 @@
 		"toughness": "4",
 		"type_line": "Creature — Plant Dog"
 	},
+	"beanstalk_wurm": {
+		"card_faces": [
+			{
+				"artist": "Aldo Domínguez",
+				"artist_id": "b701136e-c578-4a48-9383-1c2a5381ecb2",
+				"flavor_text": "When Beluna's pets escape Stormkeld, villages fall and new Everstalks rise.",
+				"illustration_id": "d38376dc-f4f1-4fd7-9806-e97cb0e71803",
+				"mana_cost": "{4}{G}",
+				"name": "Beanstalk Wurm",
+				"object": "card_face",
+				"oracle_text": "Reach",
+				"power": "5",
+				"toughness": "4",
+				"type_line": "Creature — Plant Wurm"
+			},
+			{
+				"artist": "Aldo Domínguez",
+				"artist_id": "b701136e-c578-4a48-9383-1c2a5381ecb2",
+				"mana_cost": "{1}{G}",
+				"name": "Plant Beans",
+				"object": "card_face",
+				"oracle_text": "You may play an additional land this turn. (Then exile this card. You may cast the creature later from exile.)",
+				"type_line": "Sorcery — Adventure"
+			}
+		],
+		"layout": "adventure",
+		"mana_cost": "{4}{G} // {1}{G}",
+		"name": "Beanstalk Wurm // Plant Beans",
+		"oracle_id": "a2192c80-c48f-44e2-807c-2f9ee1aa1152",
+		"power": "5",
+		"rarity": "common",
+		"set_name": "Wilds of Eldraine",
+		"toughness": "4",
+		"type_line": "Creature — Plant Wurm // Sorcery — Adventure"
+	},
 	"belunas_gatekeeper": {
 		"card_faces": [
 			{
@@ -525,6 +560,17 @@
 		"set_name": "Throne of Eldraine",
 		"toughness": "3",
 		"type_line": "Creature — Giant // Instant — Adventure"
+	},
+	"briar_hydra": {
+		"mana_cost": "{5}{G}",
+		"name": "Briar Hydra",
+		"oracle_id": "caaedd67-e074-47c4-a956-da88a01f8996",
+		"oracle_text": "Trample\nDomain — Whenever this creature deals combat damage to a player, put X +1/+1 counters on target creature you control, where X is the number of basic land types among lands you control.",
+		"power": "6",
+		"rarity": "rare",
+		"set_name": "Dominaria United",
+		"toughness": "6",
+		"type_line": "Creature — Plant Hydra"
 	},
 	"brimaz_king_of_oreskos": {
 		"mana_cost": "{1}{W}{W}",
@@ -923,6 +969,17 @@
 		"toughness": "3",
 		"type_line": "Creature — Elemental Shaman"
 	},
+	"cultivator_of_blades": {
+		"mana_cost": "{3}{G}{G}",
+		"name": "Cultivator of Blades",
+		"oracle_id": "ca4c0945-7035-47dc-aba8-fbda351d9b7b",
+		"oracle_text": "Fabricate 2 (When this creature enters, put two +1/+1 counters on it or create two 1/1 colorless Servo artifact creature tokens.)\nWhenever this creature attacks, you may have other attacking creatures get +X/+X until end of turn, where X is this creature's power.",
+		"power": "1",
+		"rarity": "rare",
+		"set_name": "Kaladesh",
+		"toughness": "1",
+		"type_line": "Creature — Elf Artificer"
+	},
 	"cutthroat_centurion": {
 		"mana_cost": "{2}{B}",
 		"name": "Cutthroat Centurion",
@@ -1208,6 +1265,17 @@
 		"toughness": "1",
 		"type_line": "Creature — Human Peasant"
 	},
+	"eidolon_of_blossoms": {
+		"mana_cost": "{2}{G}{G}",
+		"name": "Eidolon of Blossoms",
+		"oracle_id": "77ccbea1-70af-4194-adad-39a904221c75",
+		"oracle_text": "Constellation — Whenever this creature or another enchantment you control enters, draw a card.",
+		"power": "2",
+		"rarity": "rare",
+		"set_name": "Journey into Nyx",
+		"toughness": "2",
+		"type_line": "Enchantment Creature — Spirit"
+	},
 	"eidolon_of_philosophy": {
 		"mana_cost": "{U}",
 		"name": "Eidolon of Philosophy",
@@ -1218,6 +1286,17 @@
 		"set_name": "Theros Beyond Death",
 		"toughness": "2",
 		"type_line": "Enchantment Creature — Spirit"
+	},
+	"elderleaf_mentor": {
+		"mana_cost": "{3}{G}",
+		"name": "Elderleaf Mentor",
+		"oracle_id": "3795fc31-2369-47d0-b9c9-120f44b8f114",
+		"oracle_text": "When this creature enters, create a 1/1 green Elf Warrior creature token.",
+		"power": "3",
+		"rarity": "common",
+		"set_name": "Kaldheim",
+		"toughness": "2",
+		"type_line": "Creature — Elf Warrior"
 	},
 	"electrostatic_infantry": {
 		"mana_cost": "{1}{R}",
@@ -1240,6 +1319,17 @@
 		"set_name": "Foundations",
 		"toughness": "1",
 		"type_line": "Creature — Human Wizard"
+	},
+	"elturgard_ranger": {
+		"mana_cost": "{4}{G}",
+		"name": "Elturgard Ranger",
+		"oracle_id": "27083627-a5d0-4fc6-9e66-fa44803ef080",
+		"oracle_text": "Reach\nWhen this creature enters, create a 2/2 green Wolf creature token.",
+		"power": "4",
+		"rarity": "common",
+		"set_name": "Adventures in the Forgotten Realms",
+		"toughness": "1",
+		"type_line": "Creature — Human Elf Ranger"
 	},
 	"elvish_archers": {
 		"mana_cost": "{1}{G}",
@@ -1504,6 +1594,41 @@
 		"toughness": "3",
 		"type_line": "Creature — Zombie Knight // Sorcery — Adventure"
 	},
+	"ferocious_werefox": {
+		"card_faces": [
+			{
+				"artist": "Caroline Gariba",
+				"artist_id": "61a4c572-3d1b-4b71-aeb0-1a5a6b82c524",
+				"flavor_text": "Each night, the elves of Redtooth Keep transform into feral, monstrous beasts.",
+				"illustration_id": "f8e7d13c-2b80-4bc2-8905-65ad2f91f975",
+				"mana_cost": "{3}{G}",
+				"name": "Ferocious Werefox",
+				"object": "card_face",
+				"oracle_text": "Trample",
+				"power": "4",
+				"toughness": "3",
+				"type_line": "Creature — Elf Fox Warrior"
+			},
+			{
+				"artist": "Caroline Gariba",
+				"artist_id": "61a4c572-3d1b-4b71-aeb0-1a5a6b82c524",
+				"mana_cost": "{1}{G}",
+				"name": "Guard Change",
+				"object": "card_face",
+				"oracle_text": "Create a Monster Role token attached to target creature you control. (Enchanted creature gets +1/+1 and has trample.)",
+				"type_line": "Instant — Adventure"
+			}
+		],
+		"layout": "adventure",
+		"mana_cost": "{3}{G} // {1}{G}",
+		"name": "Ferocious Werefox // Guard Change",
+		"oracle_id": "fef67393-9b7b-495d-8b03-865537386d42",
+		"power": "4",
+		"rarity": "common",
+		"set_name": "Wilds of Eldraine",
+		"toughness": "3",
+		"type_line": "Creature — Elf Fox Warrior // Instant — Adventure"
+	},
 	"filigree_attendant": {
 		"mana_cost": "{2}{U}{U}",
 		"name": "Filigree Attendant",
@@ -1608,6 +1733,17 @@
 		"set_name": "Limited Edition Alpha",
 		"toughness": "1",
 		"type_line": "Creature — Shade"
+	},
+	"fungal_colossus": {
+		"mana_cost": "{6}{G}",
+		"name": "Fungal Colossus",
+		"oracle_id": "ce25dd89-dcc7-4576-b148-ef4c1cd5290c",
+		"oracle_text": "This spell costs {X} less to cast, where X is the number of differently named lands you control.",
+		"power": "5",
+		"rarity": "common",
+		"set_name": "Edge of Eternities",
+		"toughness": "5",
+		"type_line": "Creature — Fungus Beast"
 	},
 	"furnace_hellkite": {
 		"mana_cost": "{5}{R}{R}",
@@ -1764,6 +1900,17 @@
 		"toughness": "1",
 		"type_line": "Artifact Creature — Illusion"
 	},
+	"gnarlback_rhino": {
+		"mana_cost": "{2}{G}{G}",
+		"name": "Gnarlback Rhino",
+		"oracle_id": "1ae339fd-8e64-4e3a-8e27-e4993932ba62",
+		"oracle_text": "Trample (This creature can deal excess combat damage to the player or planeswalker it's attacking.)\nWhenever you cast a spell that targets this creature, draw a card.",
+		"power": "4",
+		"rarity": "uncommon",
+		"set_name": "Core Set 2020",
+		"toughness": "4",
+		"type_line": "Creature — Rhino"
+	},
 	"goblin_balloon_brigade": {
 		"mana_cost": "{R}",
 		"name": "Goblin Balloon Brigade",
@@ -1863,6 +2010,17 @@
 		"set_name": "Limited Edition Alpha",
 		"toughness": "2",
 		"type_line": "Creature — Ogre"
+	},
+	"greater_tanuki": {
+		"mana_cost": "{4}{G}{G}",
+		"name": "Greater Tanuki",
+		"oracle_id": "b2d19232-9a80-4ea2-9aa7-c47b4719106c",
+		"oracle_text": "Trample\nChannel — {2}{G}, Discard this card: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+		"power": "6",
+		"rarity": "common",
+		"set_name": "Kamigawa: Neon Dynasty",
+		"toughness": "5",
+		"type_line": "Enchantment Creature — Dog"
 	},
 	"grim_guardian": {
 		"mana_cost": "{2}{B}",
@@ -3091,6 +3249,17 @@
 		"set_name": "Streets of New Capenna",
 		"type_line": "Artifact"
 	},
+	"ondu_giant": {
+		"mana_cost": "{3}{G}",
+		"name": "Ondu Giant",
+		"oracle_id": "ed8b2887-15fa-4e62-83ac-55973ac6f76c",
+		"oracle_text": "When this creature enters, you may search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+		"power": "2",
+		"rarity": "common",
+		"set_name": "Rise of the Eldrazi",
+		"toughness": "4",
+		"type_line": "Creature — Giant Druid"
+	},
 	"opulent_palace": {
 		"mana_cost": "",
 		"name": "Opulent Palace",
@@ -3152,6 +3321,28 @@
 		"rarity": "common",
 		"set_name": "Throne of Eldraine",
 		"type_line": "Instant"
+	},
+	"owlbear": {
+		"mana_cost": "{3}{G}{G}",
+		"name": "Owlbear",
+		"oracle_id": "0fab815f-bccf-40ef-95e9-ba64b137fb8c",
+		"oracle_text": "Trample\nKeen Senses — When this creature enters, draw a card.",
+		"power": "4",
+		"rarity": "common",
+		"set_name": "Adventures in the Forgotten Realms",
+		"toughness": "4",
+		"type_line": "Creature — Bird Bear"
+	},
+	"pack_guardian": {
+		"mana_cost": "{2}{G}{G}",
+		"name": "Pack Guardian",
+		"oracle_id": "61ad6bd2-c079-44e7-a1d9-8089f086ec69",
+		"oracle_text": "Flash\nWhen this creature enters, you may discard a land card. If you do, create a 2/2 green Wolf creature token.",
+		"power": "4",
+		"rarity": "uncommon",
+		"set_name": "Shadows over Innistrad",
+		"toughness": "3",
+		"type_line": "Creature — Wolf Spirit"
 	},
 	"pactdoll_terror": {
 		"mana_cost": "{3}{B}",
@@ -3448,6 +3639,17 @@
 		"toughness": "2",
 		"type_line": "Creature — Elf Scout"
 	},
+	"sabertooth_mauler": {
+		"mana_cost": "{3}{G}",
+		"name": "Sabertooth Mauler",
+		"oracle_id": "da4f4094-b0ce-4b5b-8ac3-8c0a5159220f",
+		"oracle_text": "At the beginning of your end step, if a creature died this turn, put a +1/+1 counter on this creature and untap it.",
+		"power": "3",
+		"rarity": "common",
+		"set_name": "Core Set 2021",
+		"toughness": "3",
+		"type_line": "Creature — Cat"
+	},
 	"sacred_peaks": {
 		"mana_cost": "",
 		"name": "Sacred Peaks",
@@ -3624,6 +3826,17 @@
 		"rarity": "uncommon",
 		"set_name": "Shards of Alara",
 		"type_line": "Land"
+	},
+	"seedship_agrarian": {
+		"mana_cost": "{3}{G}",
+		"name": "Seedship Agrarian",
+		"oracle_id": "003d9c17-5d5c-469f-ad87-d78faf55e025",
+		"oracle_text": "Whenever this creature becomes tapped, create a Lander token. (It's an artifact with \"{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.\")\nLandfall — Whenever a land you control enters, put a +1/+1 counter on this creature.",
+		"power": "3",
+		"rarity": "uncommon",
+		"set_name": "Edge of Eternities",
+		"toughness": "3",
+		"type_line": "Creature — Insect Scientist"
 	},
 	"selfcraft_mechan": {
 		"mana_cost": "{3}{U}",
@@ -4013,6 +4226,17 @@
 		"set_name": "Shadows over Innistrad",
 		"toughness": "2",
 		"type_line": "Creature — Human Soldier"
+	},
+	"thragtusk": {
+		"mana_cost": "{4}{G}",
+		"name": "Thragtusk",
+		"oracle_id": "0dd0e91a-d16b-4718-8d11-1a3fcf8e0753",
+		"oracle_text": "When this creature enters, you gain 5 life.\nWhen this creature leaves the battlefield, create a 3/3 green Beast creature token.",
+		"power": "5",
+		"rarity": "rare",
+		"set_name": "Magic 2013",
+		"toughness": "3",
+		"type_line": "Creature — Beast"
 	},
 	"thraxodemon": {
 		"mana_cost": "{1}{B}",
@@ -4447,6 +4671,17 @@
 		"rarity": "common",
 		"set_name": "Dominaria United",
 		"type_line": "Land — Mountain Forest"
+	},
+	"wrecking_gecko": {
+		"mana_cost": "{4}{G}",
+		"name": "Wrecking Gecko",
+		"oracle_id": "4a9e0294-c967-4e90-b776-6d3195034a23",
+		"oracle_text": "Ward {2} (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}.)\n{6}{G}{G}: This creature gets +4/+4 and gains trample until end of turn.",
+		"power": "5",
+		"rarity": "common",
+		"set_name": "Reality Fracture",
+		"toughness": "5",
+		"type_line": "Artifact Creature — Lizard Construct"
 	},
 	"zahid_djinn_of_the_lamp": {
 		"mana_cost": "{4}{U}{U}",

@@ -244,6 +244,10 @@ _Avoid_: Convoke (creatures, and colored mana too), tap for mana (an artifact ne
 A keyword: "When this creature dies, if it had no +1/+1 counters on it, return it to the battlefield under its owner's control with a +1/+1 counter on it" (CR 702.93a). "It" is the card the creature became in the graveyard, so a card that has left the graveyard since stays where it is, and a token never comes back (engine ADR 0096).
 _Avoid_: Comes back, recursion, persist (the same with -1/-1 counters)
 
+**Fabricate**:
+A keyword, "Fabricate N": "When this permanent enters, you may put N +1/+1 counters on it. If you don't, create N 1/1 colorless Servo artifact creature tokens" (CR 702.123a). The "you may" is asked only while the permanent is still on the battlefield as the ability resolves; one that has left gets its Servos unasked. The Servo is the Token Definition in Content that the card names (engine ADR 0080's fourth addendum).
+_Avoid_: Servo ability, choose counters or tokens (the choice is a "you may", not a mode)
+
 **Additional Cost**:
 A cost a spell asks for besides its mana cost or alternative cost, "As an additional cost to cast this spell, [cost]" (CR 601.2f, 118.8), as Fear of Isolation's "return a permanent you control to its owner's hand". The spell may be cast only while it can be paid. Its choice is asked once the mana is paid, so a land just tapped for mana may be returned for it (ADR 0086), and it stays paid whatever becomes of the spell. One with a choice, as Bayou Groff's "sacrifice a creature or pay {3}", is offered as two casts from the hand, one for each choice (ADR 0086's second addendum).
 _Avoid_: Extra cost, kicker (an optional one), cost increase
@@ -255,6 +259,10 @@ _Avoid_: Free cast, replacement cost, optional cost (an additional one, such as 
 **Cost Reduction**:
 A static ability of a spell that makes it cost less to cast: "This spell costs {1} less to cast for each basic land type among lands you control" takes off as much generic mana as a Value comes to, and affinity ("This spell costs {1} less to cast for each Cat you control", CR 702.41a) one for each matching permanent. What it takes off may be generic or colored mana, and comes off the mana cost or an alternative cost such as a flashback cost, by CR 118.7, as the cast begins (CR 601.2f). The spell's mana value never changes (ADR 0050). An activated ability may carry its own, as part of its text: "This ability costs {1} less to activate for each basic land type among lands you control" (CR 602.2b) takes generic mana off its mana cost as the activation begins. A permanent may make its controller's spells cost less too: "The second spell you cast each turn costs {1} less to cast" takes generic mana off the caster's second spell this turn, counting the spells cast before the permanent arrived (ADR 0050's addendum). A Cost Reduction may hold a condition, "This spell costs {3} less to cast if you've cast another spell this turn", and take its mana off only while that is true as the cast begins (ADR 0050's second addendum).
 _Avoid_: Discount, cheaper cost, cost modifier
+
+**Differently Named**:
+Objects whose names are not the same; two objects have the same name when their names are identical (CR 201.2a). "The number of differently named lands you control", as Fungal Colossus counts them, counts each name among those lands once, from their current characteristics, so two Forests are one name and a Plains Island a name of its own.
+_Avoid_: Different lands (two Forests are different lands with one name), unique names
 
 **Linked Abilities**:
 Two abilities of one object where the second refers to what the first did, as Oblivion Ring's "exile another target nonland permanent" and "return the exiled card" are (CR 607). A card the first exiles remembers the object that exiled it, and the second finds only the cards that object exiled. An exile nothing links to, such as Lion Sash's, leaves its cards remembering nothing. An object that changes zones is a new object, so the link does not follow it.
@@ -269,7 +277,7 @@ Something true or false about the game right now, such as "this permanent is unt
 _Avoid_: Predicate, check (Filter is the word when a player or object either matches or not)
 
 **May Effect**:
-An effect its controller may choose not to do, "You may [effect]." (CR 603.5, 608.2d). The spell or ability is put on the stack and its targets chosen whatever its controller means to do (CR 603.3d); as the effect begins they are asked yes or no, and the effect happens only on yes. Saying no is not failing to resolve, so the effects after it still happen. "If you do, [effect]" after it happens only on yes, as in "you may draw a card. If you do, discard a card."; the answer is remembered as the spell or ability resolves, and the effect's own decision, which card to discard, is asked only then.
+An effect its controller may choose not to do, "You may [effect]." (CR 603.5, 608.2d). The spell or ability is put on the stack and its targets chosen whatever its controller means to do (CR 603.3d); as the effect begins they are asked yes or no, and the effect happens only on yes. Saying no is not failing to resolve, so the effects after it still happen. "If you do, [effect]" after it happens only on yes, as in "you may draw a card. If you do, discard a card."; the answer is remembered as the spell or ability resolves, and the effect's own decision, which card to discard, is asked only then. "If you don't, [effect]" happens on a no, and when the "you may" was never asked, as fabricate's Servos are made for a permanent that has left.
 _Avoid_: Optional trigger (the ability is not optional, only the effect is), may ability
 
 **Pay X Effect**:
@@ -367,6 +375,10 @@ _Avoid_: Is attacking (that is a state)
 
 **Blocks**:
 A creature blocks as it is declared as a blocker (CR 509.1); it blocks a creature once for each attacker it is declared blocking (CR 509.3b). A creature put onto the battlefield blocking is blocking but never blocked (CR 509.7).
+
+**Deals Combat Damage to a Player**:
+A source dealing combat damage to a player in a combat damage step, as in "Whenever this creature deals combat damage to a player" (CR 510.2). Each source deals its combat damage to each recipient at once, so a creature does it once in each combat damage step it damages a player in: once with trample over a blocker, twice with double strike. Prevented damage is never dealt, and damage from a spell or ability is not combat damage.
+_Avoid_: Connects, hits (not rules words), deals damage (which need not be combat damage)
 
 **Assigning by Toughness**:
 A creature assigning combat damage equal to its toughness rather than its power (CR 510.1a) because a static ability says so, as Bark of Doran's does for the creature it equips while that creature's toughness is greater than its power. Only the amount of combat damage changes: its power is unchanged for everything else, fighting included, and it gains no ability.

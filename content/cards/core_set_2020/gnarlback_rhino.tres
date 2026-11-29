@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_3lxum"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/trample_ability.gd" id="2_4gwct"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_85frn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_5eaf4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_rl2gj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="4_gxm1r"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="5_60i73"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="6_b6qor"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="7_32nf3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="8_slgxq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_tqp8v"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="10_l0aee"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/targets_filter.gd" id="11_tugjr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/spell_cast_trigger.gd" id="12_nohnd"]
+
+[sub_resource type="Resource" id="Resource_m1o11"]
+script = ExtResource("2_4gwct")
+
+[sub_resource type="Resource" id="Resource_4emmg"]
+script = ExtResource("4_gxm1r")
+value = 1
+
+[sub_resource type="Resource" id="Resource_3bwy4"]
+script = ExtResource("5_60i73")
+
+[sub_resource type="Resource" id="Resource_ehrlj"]
+script = ExtResource("6_b6qor")
+amount = SubResource("Resource_4emmg")
+players = SubResource("Resource_3bwy4")
+
+[sub_resource type="Resource" id="Resource_5wics"]
+script = ExtResource("10_l0aee")
+
+[sub_resource type="Resource" id="Resource_vloo5"]
+script = ExtResource("11_tugjr")
+filter = SubResource("Resource_5wics")
+
+[sub_resource type="Resource" id="Resource_7m017"]
+script = ExtResource("12_nohnd")
+filter = SubResource("Resource_vloo5")
+whose = 1
+
+[sub_resource type="Resource" id="Resource_03djr"]
+script = ExtResource("8_slgxq")
+trigger = SubResource("Resource_7m017")
+effects = Array[ExtResource("3_rl2gj")]([SubResource("Resource_ehrlj")])
+
+[sub_resource type="Resource" id="Resource_p72re"]
+script = ExtResource("2_85frn")
+generic = 2
+symbols = Array[int]([4, 4])
+
+[resource]
+script = ExtResource("3_5eaf4")
+name = "Gnarlback Rhino"
+card_types = Array[int]([1])
+subtypes = Array[String](["Rhino"])
+mana_cost = SubResource("Resource_p72re")
+power = 4
+toughness = 4
+abilities = Array[ExtResource("1_3lxum")]([SubResource("Resource_m1o11"), SubResource("Resource_03djr")])
+rarity = 1

@@ -80,6 +80,20 @@ func test_mentor_is_reminded_of_what_it_does_with_no_icon() -> void:
 	assert_eq(KeywordChips.chips_for([MentorAbility.new()] as Array[MmAbility], KeywordChips.Place.ANYWHERE).size(), 0)
 
 
+func test_fabricate_is_reminded_of_what_it_does_with_no_icon() -> void:
+	# By the user's choice, fabricate has a Reminder but no Keyword Chip, as mentor has.
+	var fabricate: FabricateAbility = FabricateAbility.new()
+	fabricate.count = 2
+
+	var reminders: Array[Reminder] = Reminders.of([fabricate, FlyingAbility.new()] as Array[MmAbility])
+
+	assert_eq(_keywords(reminders), ["Flying", "Fabricate"])
+	assert_eq(reminders[1].icon, "")
+	assert_eq(reminders[1].text,
+		"When this creature enters, put that many +1/+1 counters on it or create that many 1/1 colorless Servo artifact creature tokens.")
+	assert_eq(KeywordChips.chips_for([fabricate] as Array[MmAbility], KeywordChips.Place.ANYWHERE).size(), 0)
+
+
 func test_a_reminder_with_no_icon_is_drawn_with_an_empty_icon_space() -> void:
 	var chipless: Reminder = Reminder.new()
 	chipless.keyword = "Bestow"

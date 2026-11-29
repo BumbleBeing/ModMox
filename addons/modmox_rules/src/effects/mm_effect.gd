@@ -60,6 +60,13 @@ func perform_now(state: MmGameState, context: MmEffectContext) -> void:
 		step += 1
 
 
+## Whether this effect is a "you may" whose answer a later "If you do" reads
+## (YouDidCondition): a MayEffect or MayPayEffect, or an effect holding one that asks it only
+## when a condition holds, as an IfEffect, so a "you may" never asked is no yes.
+func is_you_may() -> bool:
+	return false
+
+
 ## Whether the spell or ability remembers the cards this effect moves, for a later effect's
 ## "from among them" (MovedCardsSelection, engine ADR 0080), as a MillEffect does.
 func remembers_moved_cards() -> bool:

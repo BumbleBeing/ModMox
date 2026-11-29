@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_sh13k"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_535q1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_jam4f"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_fq1jh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_s4pkk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="4_1eiqb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="5_c5j27"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="6_vduhm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="7_sddjj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_o6r0m"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="9_ni40b"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="10_wh8e2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="11_f86ui"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/any_of_filter.gd" id="12_wdefc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="13_grek5"]
+
+[sub_resource type="Resource" id="Resource_raghk"]
+script = ExtResource("3_fq1jh")
+value = 1
+
+[sub_resource type="Resource" id="Resource_pxene"]
+script = ExtResource("4_1eiqb")
+
+[sub_resource type="Resource" id="Resource_h2cag"]
+script = ExtResource("5_c5j27")
+amount = SubResource("Resource_raghk")
+players = SubResource("Resource_pxene")
+
+[sub_resource type="Resource" id="Resource_x1po5"]
+script = ExtResource("10_wh8e2")
+
+[sub_resource type="Resource" id="Resource_wl7m7"]
+script = ExtResource("11_f86ui")
+card_type = 2
+
+[sub_resource type="Resource" id="Resource_lspr0"]
+script = ExtResource("12_wdefc")
+filters = Array[ExtResource("9_ni40b")]([SubResource("Resource_x1po5"), SubResource("Resource_wl7m7")])
+
+[sub_resource type="Resource" id="Resource_0cl7l"]
+script = ExtResource("13_grek5")
+filter = SubResource("Resource_lspr0")
+whose = 1
+
+[sub_resource type="Resource" id="Resource_e8o2l"]
+script = ExtResource("7_sddjj")
+trigger = SubResource("Resource_0cl7l")
+effects = Array[ExtResource("2_jam4f")]([SubResource("Resource_h2cag")])
+
+[sub_resource type="Resource" id="Resource_5ixph"]
+script = ExtResource("2_535q1")
+generic = 2
+symbols = Array[int]([4, 4])
+
+[resource]
+script = ExtResource("3_s4pkk")
+name = "Eidolon of Blossoms"
+card_types = Array[int]([2, 1])
+subtypes = Array[String](["Spirit"])
+mana_cost = SubResource("Resource_5ixph")
+power = 2
+toughness = 2
+abilities = Array[ExtResource("1_sh13k")]([SubResource("Resource_e8o2l")])
+rarity = 2

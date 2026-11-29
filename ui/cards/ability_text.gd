@@ -365,9 +365,10 @@ static func chosen_card_words(filter: MmFilter) -> String:
 	return chosen_words(filter) + " card"
 
 
-## The cards a cost exiles from a graveyard (ExileFromGraveyardCost): "a creature card",
-## "three cards"; with [param exiled_before] of them exiled already, those still to exile,
-## "two more cards", "one more card", as its prompt says once a pick is made.
+## The cards a cost exiles from a graveyard (ExileFromGraveyardCost) or discards
+## (DiscardCardsCost): "a creature card", "three cards", "a land card"; with
+## [param exiled_before] of them exiled already, those still to exile, "two more cards", "one
+## more card", as its prompt says once a pick is made.
 static func exiled_card_words(count: int, filter: MmFilter, exiled_before: int = 0) -> String:
 	if count == 1:
 		return chosen_card_words(filter)
@@ -472,6 +473,8 @@ func _ability(ability: MmAbility) -> String:
 		# CR 702.21a: as equip does, it prints its cost alone.
 		var ward: MmManaCost = (ability as WardAbility).mana_cost
 		return "Ward " + (ward.describe() if ward != null else "{0}")
+	if ability is FabricateAbility:
+		return "Fabricate %d" % (ability as FabricateAbility).count  # CR 702.123a, as ward prints its cost.
 	if ability is BestowAbility:
 		# CR 702.103a: as ward does, it prints its cost alone, without its reminder text.
 		var bestow: MmManaCost = (ability as BestowAbility).mana_cost
@@ -593,16 +596,16 @@ func _cycling_word(search: MmFilter) -> String:
 static func is_keyword(ability: MmAbility) -> bool:
 	return _keyword(ability) != "" or ability is ProtectionAbility or ability is EquipAbility or ability is FlashbackAbility \
 		or ability is AffinityAbility or ability is CyclingAbility or ability is ReconfigureAbility or ability is WardAbility \
-		or ability is EnchantAbility or ability is BestowAbility
+		or ability is EnchantAbility or ability is BestowAbility or ability is FabricateAbility
 
 
 ## Whether a second instance of [param ability] on an object does nothing more, as a
 ## second flying does (CR 702.9c). A keyword that triggers does more each time (CR 702.83b,
-## 702.91b, 702.100d, 702.108b, 702.134b), and so is not; nor is undying, each instance of which
-## triggers (CR 603.2).
+## 702.91b, 702.100d, 702.108b, 702.123b, 702.134b), and so is not; nor is undying, each
+## instance of which triggers (CR 603.2).
 static func _is_redundant(ability: MmAbility) -> bool:
 	return not (ability is ExaltedAbility or ability is BattleCryAbility or ability is EvolveAbility or ability is ProwessAbility
-		or ability is UndyingAbility or ability is MentorAbility)
+		or ability is UndyingAbility or ability is MentorAbility or ability is FabricateAbility)
 
 
 ## The name of a keyword ability that needs no other words, or "".
@@ -758,9 +761,14 @@ func _cost_parts(mana: MmManaCost, costs: Array[MmCost]) -> PackedStringArray:
 			var sacrificing: SacrificePermanentsCost = cost as SacrificePermanentsCost
 			parts.append("Sacrifice " + _how_many(sacrificing.count, sacrificing.filter))
 		elif cost is DiscardCardsCost:
-			var how_many: ConstantValue = ConstantValue.new()
-			how_many.value = (cost as DiscardCardsCost).count
-			parts.append("Discard " + _cards(how_many))  # CR 701.9a.
+			# CR 701.9a; Pack Guardian's "discard a land card".
+			var discarding: DiscardCardsCost = cost as DiscardCardsCost
+			if discarding.filter == null:
+				var how_many: ConstantValue = ConstantValue.new()
+				how_many.value = discarding.count
+				parts.append("Discard " + _cards(how_many))
+			else:
+				parts.append("Discard " + exiled_card_words(discarding.count, discarding.filter))
 		elif cost is ExileFromGraveyardCost:
 			# Kishla Trawlers's "exile a creature card from your graveyard", Kessig
 			# Wolfrider's "exile three cards from your graveyard".
@@ -987,6 +995,12 @@ func _trigger_text(trigger: MmTrigger, is_one_or_more: bool = false) -> String:
 		var is_this: bool = tapped.filter is IsSourceFilter
 		var subject: String = _noun if is_this else _with_article(_noun_phrase(tapped.filter, false, tapped.whose))
 		return "whenever %s becomes tapped" % subject
+	var damaging: DealsCombatDamageTrigger = trigger as DealsCombatDamageTrigger
+	if damaging != null:
+		# CR 510.2: Briar Hydra's "Whenever this creature deals combat damage to a player".
+		var is_this: bool = damaging.filter is IsSourceFilter
+		var subject: String = _noun if is_this else _with_article(_noun_phrase(damaging.filter, false))
+		return "whenever %s deals combat damage to a player" % subject
 	var gained: LifeGainedTrigger = trigger as LifeGainedTrigger
 	if gained != null:
 		# CR 119.9, ADR 0082: "Whenever you gain life".
@@ -2559,6 +2573,10 @@ func _value_phrase(value: MmValue) -> String:
 		var among: EachSelection = (value as BasicLandTypeCountValue).selection as EachSelection
 		if among != null:
 			return "the number of basic land types among " + _noun_phrase(among.filter, true)
+	if value is DifferentlyNamedCountValue:
+		var named: EachSelection = (value as DifferentlyNamedCountValue).selection as EachSelection
+		if named != null:
+			return "the number of differently named " + _noun_phrase(named.filter, true)  # CR 201.2a.
 	if value is HandSizeValue:
 		return "the number of cards in %s hand" % _possessive(_selection((value as HandSizeValue).players))
 	if value is CardsDrawnThisTurnValue:

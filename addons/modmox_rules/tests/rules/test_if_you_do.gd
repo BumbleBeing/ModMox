@@ -49,6 +49,25 @@ func test_replaying_the_decision_log_gives_the_same_game() -> void:
 	assert_eq(replayed.fingerprint(), engine.fingerprint())
 
 
+func test_a_you_may_whose_cost_cannot_be_paid_is_no_yes() -> void:
+	# "You may discard a land card. If you do, you gain 1 life. If you do, you gain 5 life."
+	# with no land card to discard: the "you may" is never asked, so neither happens.
+	var no_cards: Array[MmCardDefinition] = []
+	var paying: MayPayEffect = Scenario.may_pay(Scenario.discard_cards_cost(1, Scenario.of_type(MmCardTypes.CardType.LAND)),
+		Scenario.gain_life(1, Scenario.you()))
+	var hand: Array[MmCardDefinition] = [Scenario.creature("Hoarder", 1, 1, [Scenario.triggered(
+		Scenario.enters(IsSourceFilter.new()), [paying, Scenario.if_you_do(Scenario.gain_life(5, Scenario.you()))])])]
+	var setup: MmEncounterSetup = Scenario.combat_setup(no_cards, no_cards, hand)
+	var engine: MmEngine = Scenario.permanents_ready_with(setup, no_cards, no_cards, hand, no_cards, 3, Step.PRECOMBAT_MAIN)
+	assert_not_null(engine, "No seed gave the needed hand.")
+	var life: int = engine.hero().life
+
+	assert_eq(Scenario.cast_and_resolve(engine, "Hoarder"), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(engine.hero().life, life, "No land card, so nothing was asked and nothing happened.")
+
+
 func test_it_is_false_until_a_you_may_is_answered_yes() -> void:
 	var context: MmEffectContext = MmEffectContext.new(1, 0)
 	var condition: YouDidCondition = YouDidCondition.new()

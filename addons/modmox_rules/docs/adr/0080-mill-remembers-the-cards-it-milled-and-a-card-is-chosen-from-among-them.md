@@ -28,3 +28,14 @@ Chitin Gravestalker says "This spell costs {1} less to cast for each artifact an
 Harried Dronesmith says "create a 1/1 colorless Thopter artifact creature token with flying. It gains haste until end of turn. Sacrifice it at the beginning of your next end step."
 
 **`CreateTokenEffect` remembers the tokens it creates.** Its `remembers_moved_cards()` is true, and `ResolutionProcedure` adds the new object of each `TokenCreatedEvent` of its batch to the context's `moved_ids`, as it adds a moved card's. So `MovedCardsSelection` is "it", the token just created, for the effects after it: "It gains haste until end of turn" is a continuous effect on it. A token that leaves the battlefield ceases to exist, so it is no longer among them. `AbilityText` calls them "it". No card yet both creates a token and says "them" of cards an effect of its own moved, which would find both. Engine ADR 0103 carries what the ability remembered into the delayed trigger it creates, whose "sacrifice it" is that token.
+
+
+## Fourth addendum: a "you may" an "if" holds, and "If you don't"
+
+Fabricate says "you may put N +1/+1 counters on it. If you don't, create N 1/1 colorless Servo artifact creature tokens", and the "you may" can only be meant while the permanent is still on the battlefield: one that has left can't have counters put on it, so its Servos are created unasked.
+
+**A "you may" an `IfEffect` holds is still a "you may".** `MmEffect.is_you_may()` says whether an effect's answer is what "If you do" reads: true for a `MayEffect` and a `MayPayEffect`, and an `IfEffect` answers for the effect it holds. `ResolutionProcedure` sets `answered_yes` as each such effect begins, as it did for the two alone, so an `IfEffect` whose condition does not hold never asks, and that is no yes. `FabricateAbility` holds its "you may" in an `IfEffect` whose condition is that its source is still on the battlefield.
+
+**"If you don't" is an `IfEffect` with `is_unless` and a `YouDidCondition`.** It happens on a no and when the "you may" was never asked. The `Later` note on `YouDidCondition` for it is gone.
+
+**A "you may" never asked had read as yes.** The line setting `answered_yes` was `_has_begin_answer and _begin_answer as int == YES`, which GDScript reads as `(_has_begin_answer and _begin_answer) as int == YES`; with `YES` being 0, a "you may" never asked, as a `MayPayEffect` whose cost could not be paid, set it true. The cast is in parentheses now, and `test_if_you_do.gd` holds a "you may discard a land card" with no land card to discard, whose "If you do" does nothing.
