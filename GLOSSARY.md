@@ -504,8 +504,12 @@ The faint outline left behind a permanent where its Tucked Card lay, while that 
 _Avoid_: Ghost (the fading face of a permanent that has left), placeholder, shadow
 
 **Counter Chip**:
-A bead in the top left corner of a permanent's art that says how many counters of one kind are on it, with their sign: green and "+2" for +1/+1 counters, violet and "-2" for -1/-1 counters. It is the Damage Chip's bead in another color and place. The power and toughness box shows what the counters add up to.
+A bead in the top left corner of a permanent's art that says how many counters of one kind are on it, with their sign: green and "+2" for +1/+1 counters, violet and "-2" for -1/-1 counters. It is the Damage Chip's bead in another color and place. The power and toughness box shows what the counters add up to. Stun counters have no chip: they are Stun Stars.
 _Avoid_: Counter bead, counter badge, gem, buff marker
+
+**Stun Stars**:
+The ring of yellow pixel-art stars turning above the middle of the art of a permanent with stun counters on it, one star for each counter (game ADR 0108). Like the Sickness Spiral, they turn at every Game Speed, every ring on the board together, and stay level when the permanent is tapped; they are drawn just under the spiral. A face drawn attached shows none.
+_Avoid_: Stun chip, stun bead, dizzy mark (the Sickness Spiral is not one), sparkles
 
 **Sickness Spiral**:
 The white, half see-through spiral turning over the middle of the art of a summoning sick creature's Battlefield Face, over everything else drawn on the face, for as long as the creature cannot attack or pay {T}. It is pixel art drawn at a whole multiple of its size, turns once every three seconds at every Game Speed, and every one on the board turns together. A creature with haste never has one.

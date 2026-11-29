@@ -4,7 +4,8 @@ extends Control
 ## art that says how many counters of one kind are on it, with their sign: green and "+2"
 ## for +1/+1 counters, violet and "-2" for -1/-1 counters. It is the Damage Chip's bead in
 ## another color and place, so the two can be told apart at a glance and never overlap. The
-## power and toughness box already shows what the counters add up to.
+## power and toughness box already shows what the counters add up to. Stun counters change
+## neither, and are Stun Stars instead (game ADR 0108).
 
 ## How far the chip stands in from the art's top and left edges: one unit.
 const INSET: float = 4.0
@@ -16,6 +17,8 @@ const MINUS_LIGHT: Color = Color("#c07af0")
 ## anything longer.
 const NUMBER_SIZE: float = 0.6
 const LONG_NUMBER_SIZE: float = 0.46
+## The kinds a chip is drawn for, in the order a face looks for them.
+const KINDS: Array[MmCounter.Kind] = [MmCounter.Kind.PLUS_ONE_PLUS_ONE, MmCounter.Kind.MINUS_ONE_MINUS_ONE]
 
 var kind: MmCounter.Kind = MmCounter.Kind.PLUS_ONE_PLUS_ONE
 var amount: int = 0

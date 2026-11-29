@@ -4,6 +4,7 @@ extends GutTest
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const CONTENT_ROOT: String = "res://content/cards"
 const BASIC_LANDS: Array[String] = ["Plains", "Island", "Swamp", "Mountain", "Forest"]
+const FixedCostReduction := preload("res://addons/modmox_rules/tests/support/fixed_cost_reduction.gd")
 
 
 func test_every_card_file_is_a_named_card_definition() -> void:
@@ -2455,6 +2456,43 @@ func _lands_of(engine: MmEngine, player_id: int) -> int:
 				and engine.game_state().characteristics_of(permanent).has_card_type(MmCardTypes.CardType.LAND):
 			count += 1
 	return count
+
+
+func test_galvanic_giant_stuns_an_opposing_creature_only_for_a_spell_of_mana_value_5_or_greater() -> void:
+	# CR 122.1d, ADR 0107: the stun counter keeps the Ogre tapped through the Villain's next
+	# untap step, Game Turn 4's.
+	var giant: Array[MmCardDefinition] = [Scenario.free_copy(_card("wilds_of_eldraine", "galvanic_giant"))]
+	var ogre: Array[MmCardDefinition] = [Scenario.creature("Ogre", 3, 3)]
+	var hand: Array[MmCardDefinition] = [_free_spell_of_mana_value("Small", 4), _free_spell_of_mana_value("Big", 5)]
+	var engine: MmEngine = Scenario.permanents_ready_with(Scenario.combat_setup(giant, ogre, hand), giant, ogre, hand,
+		[] as Array[MmCardDefinition], 3, MmTurn.Step.PRECOMBAT_MAIN)
+	assert_not_null(engine, "No seed gave the needed hands.")
+	var ogre_id: int = Scenario.permanent_named(engine, engine.villain().id, "Ogre")
+
+	assert_eq(Scenario.cast_and_resolve(engine, "Small"), "")
+	assert_false(engine.game_state().object(ogre_id).is_tapped, "Mana value 4 is not enough.")
+	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, engine.hero(), "Big")), "")
+	assert_true(engine.pending_decision() is ChooseTargetDecision, "The trigger's target.")
+	assert_eq(Scenario.choose_target(engine, MmReference.to_object(ogre_id)), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	var stunned: MmGameObject = engine.game_state().object(ogre_id)
+	assert_true(stunned.is_tapped)
+	assert_eq(stunned.counters_of(MmCounter.Kind.STUN), 1)
+	assert_eq(Scenario.play_until_step(engine, 4, MmTurn.Step.PRECOMBAT_MAIN), "")
+	assert_true(stunned.is_tapped)
+	assert_eq(stunned.counters_of(MmCounter.Kind.STUN), 0)
+
+
+## An instant costing {[param mana_value]}, "You gain 1 life.", that costs nothing to cast
+## and keeps its mana value (CR 118.7).
+func _free_spell_of_mana_value(card_name: String, mana_value: int) -> MmCardDefinition:
+	var spell: MmCardDefinition = Scenario.instant(card_name, Scenario.mana_cost(mana_value), [],
+		[Scenario.gain_life(1, Scenario.you())])
+	var reduction: FixedCostReduction = FixedCostReduction.new()
+	reduction.mana = Scenario.mana_cost(mana_value)
+	spell.abilities.push_front(reduction)
+	return spell
 
 
 func _card(set_name: String, file_name: String) -> MmCardDefinition:

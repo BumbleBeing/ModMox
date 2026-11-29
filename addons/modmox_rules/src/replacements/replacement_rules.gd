@@ -9,12 +9,13 @@ extends RefCounted
 
 ## Every effect that applies to [param event] and has not already applied to it
 ## ([param applied_keys], CR 616.2): created effects in the order they were created, then
-## those static abilities generate, in object ID order. No prevention effect applies while
-## damage can't be prevented (CR 615.12).
+## those static abilities generate, in object ID order, then those the game rules generate.
+## No prevention effect applies while damage can't be prevented (CR 615.12).
 static func applicable(state: MmGameState, event: MmEvent, applied_keys: PackedStringArray) -> Array[ActiveReplacementEffect]:
 	var found: Array[ActiveReplacementEffect] = []
 	var can_prevent: bool = state.can_damage_be_prevented()
-	for active: ActiveReplacementEffect in state.replacement_effects + _from_static_abilities(state, event):
+	for active: ActiveReplacementEffect in state.replacement_effects + _from_static_abilities(state, event) \
+			+ _from_rules(state, event):
 		# CR 615.12: while damage can't be prevented, no prevention applies, and no shield is used up.
 		if not can_prevent and active.effect is PreventDamageReplacementEffect:
 			continue
@@ -53,6 +54,19 @@ static func affected_player_id(state: MmGameState, event: MmEvent) -> int:
 	var moved: ZoneChangeEvent = event as ZoneChangeEvent
 	assert(moved != null, "No player is affected by %s." % event.describe())
 	return state.object(moved.object_id).controller_id
+
+
+## The effects the game rules generate for [param event]: a stun counter's, for a permanent
+## with one that would become untapped (CR 122.1d, ADR 0107).
+static func _from_rules(state: MmGameState, event: MmEvent) -> Array[ActiveReplacementEffect]:
+	var found: Array[ActiveReplacementEffect] = []
+	var untapping: UntapEvent = event as UntapEvent
+	if untapping == null:
+		return found
+	var permanent: MmGameObject = state.object(untapping.object_id)
+	if permanent != null and permanent.counters_of(MmCounter.Kind.STUN) > 0:
+		found.append(ActiveReplacementEffect.of_rule(StunReplacementEffect.new(), permanent, "stun"))
+	return found
 
 
 ## The effects static abilities generate right now: protection's prevention (CR 702.16e),

@@ -24,7 +24,7 @@ static func of(seen: MmObjectView, view: MmPlayerView, names: PlayerNames = null
 		entries.append(StateEntry.new("Can't block", "Can't block this turn."))
 	for kind: MmCounter.Kind in MmCounter.KINDS:
 		if seen.counters_of(kind) > 0:
-			entries.append(StateEntry.new("%s Counters" % MmCounter.label(kind), _counters_text(kind, seen.counters_of(kind))))
+			entries.append(StateEntry.new("%s Counters" % _counters_title(kind), _counters_text(kind, seen.counters_of(kind))))
 	if seen.chosen_creature_type != "":
 		entries.append(StateEntry.new("Chosen type: %s" % seen.chosen_creature_type, _chosen_type_text(seen)))
 	for index: int in seen.permissions_used_this_turn:
@@ -110,9 +110,19 @@ static func _cast_from_top_text(seen: MmObjectView, view: MmPlayerView, spell_na
 	return "%s cast %s from the top of their library." % [called.starting(seen.controller_id), spell_name]
 
 
-## "Currently has 2 +1/+1 counters.": the number in digits.
+## "Currently has 2 +1/+1 counters.": the number in digits, and for stun counters what they
+## do.
 static func _counters_text(kind: MmCounter.Kind, count: int) -> String:
-	return "Currently has %d %s %s." % [count, MmCounter.label(kind), "counter" if count == 1 else "counters"]
+	var text: String = "Currently has %d %s %s." % [count, MmCounter.label(kind), "counter" if count == 1 else "counters"]
+	if kind == MmCounter.Kind.STUN:
+		# CR 122.1d, game ADR 0108, the user's words.
+		text += " If it would untap, a stun counter is removed from it instead."
+	return text
+
+
+## The kind as an entry's title begins: "+1/+1", "-1/-1" or "Stun".
+static func _counters_title(kind: MmCounter.Kind) -> String:
+	return "Stun" if kind == MmCounter.Kind.STUN else MmCounter.label(kind)
 
 
 ## An effect's entry is titled for the card it came from, "Samite Healer's Effect", or

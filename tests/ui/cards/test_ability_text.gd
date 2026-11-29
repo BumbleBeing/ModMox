@@ -177,6 +177,7 @@ const PRINTED: Dictionary[String, String] = {
 	"furnace_hellkite": "Affinity for artifacts\nFlying\n{R}: This creature gets +1/+0 until end of turn.",
 	"gaeas_might": "Target creature gets +X/+X until end of turn, where X is the number of basic land types among lands you control.",
 	"galactic_wayfarer": "When this creature enters, create a Lander token.",
+	"galvanic_giant": "Whenever you cast a spell with mana value 5 or greater, tap target creature an opponent controls. Put a stun counter on it.",
 	"garrison_cat": "When this creature dies, create a 1/1 white Human Soldier creature token.",
 	"gearsmith_prodigy": "This creature gets +1/+0 as long as you control an artifact.",
 	"generous_pup": "Vigilance\nWhenever one or more +1/+1 counters are put on this creature, put a +1/+1 counter on each other creature you control. This ability triggers only once each turn.",
@@ -222,6 +223,7 @@ const PRINTED: Dictionary[String, String] = {
 	"hypnotic_sprite": "Flying",
 	"idyllic_beachfront": "This land enters tapped.\n{T}: Add {W}.\n{T}: Add {U}.",
 	"igneous_elemental": "This spell costs {2} less to cast if there are one or more land cards in your graveyard.\nWhen this creature enters, you may have this creature deal 2 damage to target creature.",
+	"impede_momentum": "Tap target creature. Put three stun counters on it. Scry 1.",
 	"ingenious_prodigy": "Skulk\nThis creature enters with X +1/+1 counters on it.\n"
 		+ "At the beginning of your upkeep, if this creature has a +1/+1 counter on it, you may remove a +1/+1 counter from this creature. "
 		+ "If you do, draw a card.",
@@ -272,6 +274,7 @@ const PRINTED: Dictionary[String, String] = {
 	"militia_bugler": "Vigilance\nWhen this creature enters, look at the top four cards of your library. You may reveal a creature "
 		+ "card with power 2 or less from among them and put it into your hand. Put the rest on the bottom of your library in a "
 		+ "random order.",
+	"mind_flayer": "When this creature enters, gain control of target creature for as long as you control this creature.",
 	"mind_stone": "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card.",
 	"mist_cloaked_herald": "This creature can't be blocked.",
 	"molten_tributary": "This land enters tapped.\n{T}: Add {U}.\n{T}: Add {R}.",
@@ -457,6 +460,7 @@ const PRINTED_ADVENTURES: Dictionary[String, String] = {
 	"fell_horseman": "Return target creature card from your graveyard to your hand.",
 	"ferocious_werefox": "Create a Monster Role token attached to target creature you control.",
 	"foulmire_knight": "Draw a card. You lose 1 life.",
+	"galvanic_giant": "Draw four cards. Discard two cards.",
 	"grabby_giant": "Create a Treasure token.",
 	"hollow_scavenger": "Create a Food token.",
 	"hypnotic_sprite": "Counter target spell with mana value 3 or less.",
@@ -2872,6 +2876,14 @@ func test_cant_block_this_turn() -> void:
 
 	assert_eq(AbilityText.of_card(scare.abilities, scare.card_types, scare.supertypes, "Scare"),
 		"Target creature can't block this turn.")
+
+
+func test_gaining_control_for_as_long_as_you_control_this_creature() -> void:
+	# CR 613.1b, 611.2b, engine ADR 0109: Mind Flayer's.
+	var flayer: MmCardDefinition = Scenario.flayer()
+
+	assert_eq(AbilityText.of_card(flayer.abilities, flayer.card_types, flayer.supertypes, "Flayer"),
+		"When this creature enters, gain control of target creature for as long as you control this creature.")
 
 
 func test_a_discard_said_yes_to_done_only_once_each_turn() -> void:

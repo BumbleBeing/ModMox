@@ -305,6 +305,10 @@ _Avoid_: Buff, modifier, aura (unless an actual Aura is meant)
 One step in the fixed order in which continuous effects apply: copy, control, text, type, color, abilities, then power and toughness (characteristic-defining, setting, modifying).
 _Avoid_: Pass, stage
 
+**Control Effect**:
+A continuous effect in the control layer that gives a permanent to another player, as Mind Flayer's "gain control of target creature for as long as you control this creature" (CR 613.1b, ADR 0109). Otherwise a permanent's controller is its owner; with control effects, the newest decides, and when it ends the next newest does. A permanent whose controller changes is summoning sick for its new controller and leaves combat. Its owner never changes, so it goes to its owner's graveyard or hand when it leaves.
+_Avoid_: Steal (as a rules term), ownership change, mind control (an Aura's own name)
+
 **Timestamp**:
 When an object entered its zone or a continuous effect was created. Within a layer, earlier timestamps apply first. An object's ID is its timestamp.
 _Avoid_: Creation order, age
@@ -400,6 +404,10 @@ _Avoid_: Tired, "doesn't untap" (that is the effect, not the action)
 What an effect such as Niblis of Frost's "That creature doesn't untap during its controller's next untap step" leaves on a permanent (CR 502.3, ADR 0092): the next untap step of whoever controls it leaves it tapped and ends the Skipped Untap, whether it was tapped then or not. The other player's untap steps leave it alone, and a permanent that changes zones is a new object without it. Unlike exert, it follows the permanent's controller, not a player named as it happened.
 _Avoid_: Frozen, stunned (a stun counter is another thing), exerted (which is the cost)
 
+**Stun Counter**:
+A counter that keeps a permanent from untapping (CR 122.1d, ADR 0107): whenever a permanent with one would become untapped, by its controller's untap step or by an effect, a stun counter is removed from it instead. The game rules make that replacement, not an ability. An untapped permanent, or one its untap step leaves tapped, keeps its stun counters, so three keep a tapped permanent tapped through three untaps.
+_Avoid_: Stunned (as a state of its own), frozen, Skipped Untap (which is used up by one untap step whether it untaps anything)
+
 **Modified**:
 Said of a permanent with one or more counters on it, an Equipment attached, or an Aura its controller controls attached (CR 700.9, ADR 0102), as Akki Ember-Keeper's "nontoken modified creature" is. A creature that has died is seen as it last existed, with the Equipment and Auras still on the battlefield pointing at it and those that left in the same batch it did.
 _Avoid_: Upgraded, enhanced, modded (a Mod is a Modification of a card, which is another thing)
@@ -417,7 +425,7 @@ Damage dealt to a creature, which stays on it until the cleanup step removes it.
 _Avoid_: Wounds, damage counters (counters are something else)
 
 **Counter**:
-A marker on a permanent that stays until the permanent leaves the battlefield or the counter is removed. There are two kinds so far, +1/+1 and -1/-1, each changing power and toughness by that much; a permanent with both loses the same number of each. Doubling the number of a kind of counters on a permanent puts on as many more as it has (CR 701.10e). A counter is not a characteristic, and never means countering a spell.
+A marker on a permanent that stays until the permanent leaves the battlefield or the counter is removed. There are three kinds so far. +1/+1 and -1/-1 each change power and toughness by that much, and a permanent with both loses the same number of each; a stun counter changes neither (see Stun Counter). Doubling the number of a kind of counters on a permanent puts on as many more as it has (CR 701.10e). A counter is not a characteristic, and never means countering a spell.
 _Avoid_: Token (a token is a permanent that is not a card), marker, buff, stack (for a number of counters)
 
 **Attachment**:

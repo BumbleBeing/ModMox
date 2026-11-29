@@ -4,7 +4,8 @@ extends Control
 ## a border around its art, a large P/T box, and a chip for each keyword. It shows no other
 ## text, and turns sideways and darkens when tapped, with an upright tap symbol over its art.
 ## A creature with damage marked on it shows a Damage Chip over its toughness, and a
-## permanent with counters on it a Counter Chip in the top left corner of its art. A
+## permanent with +1/+1 or -1/-1 counters on it a Counter Chip in the top left corner of its
+## art; one with stun counters has Stun Stars turning above the middle of its art. A
 ## summoning sick creature is darkened a little, less than a tapped one, and the Sickness
 ## Spiral turns over the middle of its art, over everything else on the face.
 ##
@@ -48,6 +49,7 @@ var _tap_symbol: TextureRect
 var _turn: float = 0.0
 var _damage_chip: DamageChip = null
 var _counter_chip: CounterChip = null
+var _stun_stars: StunStars = null
 var _chips: Array[KeywordChip] = []
 var _chosen_type_chip: ChosenTypeChip = null
 var _is_attached: bool = false
@@ -152,7 +154,7 @@ func setup(look: CardLook, height: float, is_drawn_attached: bool = false, is_tu
 		_sick_shade.color.a = SICK_SHADE
 		shape.add_child(_sick_shade)
 		shape.move_child(_sick_shade, _shade.get_index() + 1)
-	for kind: MmCounter.Kind in MmCounter.KINDS:
+	for kind: MmCounter.Kind in CounterChip.KINDS:
 		# A permanent never keeps both kinds (CR 704.5q), so the first it has is all it has.
 		if _counter_chip == null and look.counters.get(kind, 0) > 0:
 			_counter_chip = CounterChip.make(art, power_toughness_box(height), kind, look.counters[kind])
@@ -176,6 +178,11 @@ func setup(look: CardLook, height: float, is_drawn_attached: bool = false, is_tu
 		gray.shader = DIMMED_SHADER
 		_dim.material = gray
 		_card.add_child(_dim)
+	var stuns: int = look.counters.get(MmCounter.Kind.STUN, 0)
+	if stuns > 0 and not _is_attached:
+		# Game ADR 0108: over the gray, as the spiral is, and under the spiral.
+		_stun_stars = StunStars.make(art, stuns)
+		_card.add_child(_stun_stars)
 	if is_sick:
 		# Last, so it turns over the shades, the tap symbol, the chips and the gray.
 		_spiral = SicknessSpiral.make(art)
@@ -222,7 +229,8 @@ func attached_mark() -> AttachedMark:
 ## solid as the card is tapped and not lying down; the Attached Mark is as solid as the card
 ## lies down. A summoning sick creature's shade makes up what the tapped shade lacks of
 ## SICK_SHADE, so the face is as dark as the darker of the two and never both, and its
-## Sickness Spiral is kept upright as the tap symbol is, its light at the upper left.
+## Sickness Spiral is kept upright as the tap symbol is, its light at the upper left. Stun
+## Stars are kept upright too, so their ring stays level.
 func show_turn(turn: float, lean: float = AS_DRAWN) -> void:
 	_turn = turn
 	var lying: float = lean if lean != AS_DRAWN else (1.0 if _is_attached else 0.0)
@@ -240,6 +248,8 @@ func show_turn(turn: float, lean: float = AS_DRAWN) -> void:
 	if _sick_shade != null:
 		_sick_shade.color.a = _shade_over(shade_alpha(), SICK_SHADE)
 		_spiral.rotation_degrees = -90.0 * turned
+	if _stun_stars != null:
+		_stun_stars.rotation_degrees = -90.0 * turned
 
 
 ## How far the card is turned toward sideways, from 0 to 1.
@@ -268,9 +278,15 @@ func tap_symbol() -> TextureRect:
 	return _tap_symbol if _tap_symbol.visible else null
 
 
-## The chip that says how many counters are on this permanent, or null for none.
+## The chip that says how many +1/+1 or -1/-1 counters are on this permanent, or null for
+## none.
 func counter_chip() -> CounterChip:
 	return _counter_chip
+
+
+## The Stun Stars over this permanent's art, or null when it has no stun counters.
+func stun_stars() -> StunStars:
+	return _stun_stars
 
 
 ## The chip that says how much damage is marked on this creature, or null for none.

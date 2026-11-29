@@ -73,7 +73,7 @@ static func tag_of_effects(wrapped: Array[MmEffect]) -> Tag:
 			return Tag.COUNTER
 	for effect: MmEffect in effects:
 		if effect is DealDamageEffect or effect is FightEffect or effect is DestroyEffect or effect is ExileEffect \
-				or _shrinks_for_good(effect):
+				or _shrinks_for_good(effect) or _takes_control(effect):
 			return Tag.REMOVAL
 		var lasts_the_turn: bool = effect is CreateContinuousEffect \
 			and (effect as CreateContinuousEffect).duration == CreateContinuousEffect.Duration.UNTIL_END_OF_TURN
@@ -97,10 +97,11 @@ static func is_harmful(effects: Array[MmEffect]) -> bool:
 ## Whether any of [param effects] taps: worth something only in a fight this turn or the
 ## next, so its targets are scored once the turn is over. "Can't block this turn"
 ## (CantBlockThisTurnEffect, CR 509.1a) is read as a tap: it keeps a creature out of this
-## turn's combat, and is wasted on one already tapped.
+## turn's combat, and is wasted on one already tapped. So is putting a stun counter
+## (CR 122.1d, ADR 0107): it keeps a creature tapped, and is aimed at the other player's.
 static func taps(effects: Array[MmEffect]) -> bool:
 	for effect: MmEffect in unwrapped(effects):
-		if effect is TapEffect or effect is CantBlockThisTurnEffect:
+		if effect is TapEffect or effect is CantBlockThisTurnEffect or _stuns(effect):
 			return true
 	return false
 
@@ -113,6 +114,19 @@ static func untaps(effects: Array[MmEffect]) -> bool:
 		if effect is UntapEffect:
 			return true
 	return false
+
+
+## Whether [param effect] puts stun counters.
+static func _stuns(effect: MmEffect) -> bool:
+	var put: PutCountersEffect = effect as PutCountersEffect
+	return put != null and put.kind == MmCounter.Kind.STUN
+
+
+## Whether [param effect] gains control of what it reaches (ADR 0109): it takes a creature
+## from the other player, so it is aimed like removal.
+static func _takes_control(effect: MmEffect) -> bool:
+	var created: CreateContinuousEffect = effect as CreateContinuousEffect
+	return created != null and created.continuous is ChangeControlContinuousEffect
 
 
 ## Whether [param effect] puts -1/-1 counters: harm that lasts, aimed like removal.

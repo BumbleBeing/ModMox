@@ -1295,6 +1295,32 @@ static func free_frost(card_name: String = "Frost") -> MmCardDefinition:
 		[tap(targeted(0)), doesnt_untap(targeted(0))])
 
 
+## An instant costing {0}, after Impede Momentum: "Tap target creature and put
+## [param amount] stun counters on it." (CR 122.1d, ADR 0107).
+static func free_impede(card_name: String = "Impede", amount: int = 1) -> MmCardDefinition:
+	return instant(card_name, mana_cost(0), [target(of_type(MmCardTypes.CardType.CREATURE))],
+		[tap(targeted(0)), put_counters(MmCounter.Kind.STUN, amount, targeted(0))])
+
+
+## "Gain control of [param selection]" for [param duration] (CR 613.1b, ADR 0109), "for as
+## long as you control this creature" unless another is given.
+static func gain_control(selection: MmSelection,
+		duration: CreateContinuousEffect.Duration = CreateContinuousEffect.Duration.FOR_AS_LONG_AS_YOU_CONTROL_SOURCE) -> CreateContinuousEffect:
+	var control: ChangeControlContinuousEffect = ChangeControlContinuousEffect.new()
+	control.affected = selection
+	var effect: CreateContinuousEffect = CreateContinuousEffect.new()
+	effect.continuous = control
+	effect.duration = duration
+	return effect
+
+
+## A 3/3 costing {0} with Mind Flayer's ability: "When this creature enters, gain control of
+## target creature for as long as you control this creature." (ADR 0109).
+static func flayer(card_name: String = "Flayer") -> MmCardDefinition:
+	return creature(card_name, 3, 3, [triggered(enters(IsSourceFilter.new()), [gain_control(targeted(0))],
+		[target(of_type(MmCardTypes.CardType.CREATURE))])])
+
+
 ## "[param selection] can't block this turn" (CR 509.1a), as Arena Athlete's Heroic says.
 static func cant_block_this_turn(selection: MmSelection) -> CantBlockThisTurnEffect:
 	var effect: CantBlockThisTurnEffect = CantBlockThisTurnEffect.new()

@@ -18,7 +18,8 @@ var id: int
 ## object back to its Run Card for presentation and rewards; rules code never uses it.
 var card_id: int
 var owner_id: int
-## Starts as the owner (CR 110.2). Control-changing effects arrive with layers (milestone 9).
+## Starts as the owner (CR 110.2). Control-changing effects change it in layer 2, and
+## ControlRules keeps it up to date with a ControlChangedEvent (ADR 0109).
 var controller_id: int
 ## Meaningful for permanents (CR 110.5). A new object always starts untapped.
 var is_tapped: bool = false
@@ -409,6 +410,13 @@ func remove_counters(kind: MmCounter.Kind, amount: int) -> void:
 ## Event-only: records that the current controller began controlling this permanent in
 ## [param game_turn].
 func record_control_since(game_turn: int) -> void:
+	controlled_since_game_turn = game_turn
+
+
+## Event-only: [param player_id] begins controlling this permanent in [param game_turn]
+## (CR 302.6).
+func change_controller(player_id: int, game_turn: int) -> void:
+	controller_id = player_id
 	controlled_since_game_turn = game_turn
 
 

@@ -6,7 +6,9 @@ extends RefCounted
 ## answers with these in-progress results, so a Filter in a later layer sees what earlier
 ## layers did, and nothing recurses. Within a layer, effects apply in timestamp order.
 ##
-## Later: layers 1-3 and 5 (copy, control, text, color), and dependencies (CR 613.8), which
+## Layer 2, control, is not a characteristic and is ControlRules's (ADR 0109).
+##
+## Later: layers 1, 3 and 5 (copy, text, color), and dependencies (CR 613.8), which
 ## override timestamp order; and setting a land's subtype, which takes away the mana
 ## abilities of the basic land types it loses (CR 305.7).
 
@@ -25,7 +27,7 @@ static func compute(state: MmGameState) -> Dictionary[int, MmCharacteristics]:
 	state.begin_layer_computation(current)
 	# CR 613.6: the static abilities whose effects have started applying, by source.
 	var started: Dictionary[int, Array] = {}
-	# Later: layers 1-3 and 5.
+	# Later: layers 1, 3 and 5. Layer 2 is ControlRules's (ADR 0109).
 	for game_object: MmGameObject in objects:
 		# CR 702.103b, engine ADR 0089: a bestowed Aura as its own text makes it, first.
 		if game_object.is_bestowed:

@@ -1,0 +1,17 @@
+; The Stun Star (game ADR 0108): one of the dizzy stars that turn above the middle of the art
+; of a permanent with stun counters on it, one star for each counter (StunStars). 9 rows of
+; 9: a four-pointed star in Bright 2, its middle Gold lightest and white, edged in Gold darkest.
+; Once its .aseprite file is touched up by hand, that file is the truth, not this.
+
+@ size 9
+
+= stun_star
+...uuu...
+...u$u...
+..uu$uu..
+uuu$y$uuu
+u$$y#y$$u
+uuu$y$uuu
+..uu$uu..
+...u$u...
+...uuu...

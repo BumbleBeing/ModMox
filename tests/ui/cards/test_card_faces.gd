@@ -391,6 +391,54 @@ func test_a_permanent_with_no_counters_has_no_counter_chip() -> void:
 	assert_null(_battlefield(emptied, 140.0).counter_chip())
 
 
+func test_stun_counters_show_as_stun_stars_over_the_art_not_on_a_counter_chip() -> void:
+	var look: CardLook = _look("grizzly_bears")
+	look.counters = {MmCounter.Kind.STUN: 3}
+
+	var face: BattlefieldFace = _battlefield(look, 140.0)
+
+	var stars: StunStars = face.stun_stars()
+	assert_null(face.counter_chip(), "Game ADR 0108: a stun counter has no Counter Chip.")
+	assert_not_null(stars)
+	assert_eq(stars.count, 3, "One star for each counter.")
+	assert_eq(stars.get_parent(), face.card(), "It moves with the card.")
+	assert_eq(Rect2(stars.position, stars.size), BattlefieldFace.art_box(140.0))
+	assert_null(_battlefield(_look("grizzly_bears"), 140.0).stun_stars())
+
+
+func test_a_stunned_permanent_with_plus_counters_shows_both() -> void:
+	var land: CardLook = _look("forest")
+	land.counters = {MmCounter.Kind.PLUS_ONE_PLUS_ONE: 2, MmCounter.Kind.STUN: 1}
+
+	var face: BattlefieldFace = _battlefield(land, 140.0)
+
+	assert_eq([face.counter_chip().kind, face.counter_chip().amount], [MmCounter.Kind.PLUS_ONE_PLUS_ONE, 2])
+	assert_eq(face.stun_stars().count, 1, "A noncreature shows them too.")
+
+
+func test_a_tapped_stunned_permanents_stars_stay_upright_under_the_spiral() -> void:
+	var look: CardLook = _look("grizzly_bears")
+	look.counters = {MmCounter.Kind.STUN: 1}
+	look.is_tapped = true
+	look.is_summoning_sick = true
+	look.is_dimmed = true
+
+	var face: BattlefieldFace = _battlefield(look, 140.0)
+
+	assert_almost_eq(face.stun_stars().get_global_transform().get_rotation(), 0.0, 0.0001)
+	assert_eq(face.sickness_spiral().get_index(), face.stun_stars().get_index() + 1, "The spiral is over everything.")
+	assert_gt(face.stun_stars().get_index(), face.dim().get_index(), "Over the gray, as the spiral is.")
+	face.show_turn(0.25)
+	assert_almost_eq(face.stun_stars().get_global_transform().get_rotation(), 0.0, 0.0001)
+
+
+func test_a_stunned_permanent_drawn_attached_shows_no_stars() -> void:
+	var look: CardLook = _look("grizzly_bears")
+	look.counters = {MmCounter.Kind.STUN: 1}
+
+	assert_null(_attached(look, 140.0).stun_stars(), "Its art is hidden.")
+
+
 func test_a_look_takes_its_counters_from_the_view_and_has_none_as_printed() -> void:
 	var view: MmObjectView = MmObjectView.new()
 	view.counters = {MmCounter.Kind.MINUS_ONE_MINUS_ONE: 2}

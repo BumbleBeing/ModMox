@@ -24,8 +24,9 @@ var affected: Array[MmReference] = []
 var remaining: int = UNLIMITED
 ## CreateContinuousEffect.Duration, or -1 for a static ability's effect.
 var duration: int = -1
-## For a static ability's effect: which ability on which object, so "applies once per
-## event" (CR 616.2) can tell it apart. Empty for a created effect.
+## For a static ability's effect: which ability on which object, and for one the rules
+## generate, which rule for which object, so "applies once per event" (CR 616.2) can tell
+## it apart. Empty for a created effect.
 var _static_key: String = ""
 
 
@@ -59,12 +60,23 @@ static func of_static(replacement: MmReplacementEffect, source: MmGameObject, ab
 	return active
 
 
+## The effect the game rules generate for [param permanent] itself, named [param rule], with
+## the permanent's timestamp, as a stun counter's (CR 122.1d, ADR 0107).
+static func of_rule(replacement: MmReplacementEffect, permanent: MmGameObject, rule: String) -> ActiveReplacementEffect:
+	var active: ActiveReplacementEffect = ActiveReplacementEffect.new(replacement, permanent.id, permanent.controller_id,
+		permanent.id, permanent.card_id)
+	active.affected = [MmReference.to_object(permanent.id)]
+	active._static_key = "rule %s %d" % [rule, permanent.id]
+	return active
+
+
 ## What tells this effect apart from every other one applying right now.
 func key() -> String:
 	return _static_key if _static_key != "" else "created %d" % timestamp
 
 
-## Whether a static ability generates it, rather than a resolved spell or ability.
+## Whether a static ability or the game rules generate it, rather than a resolved spell or
+## ability.
 func is_static() -> bool:
 	return _static_key != ""
 

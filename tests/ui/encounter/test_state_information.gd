@@ -187,6 +187,19 @@ func test_counters_are_counted_in_digits() -> void:
 	assert_eq(_texts(StateInformation.of(huge, _view()))[0][1], "Currently has 12 +1/+1 counters.")
 
 
+func test_stun_counters_say_what_they_do_in_the_users_words() -> void:
+	var stunned: MmObjectView = _bears()
+	stunned.counters = {MmCounter.Kind.STUN: 2}
+	var once: MmObjectView = _bears()
+	once.counters = {MmCounter.Kind.STUN: 1}
+
+	# CR 122.1d, game ADR 0108.
+	assert_eq(_texts(StateInformation.of(stunned, _view())), [["Stun Counters",
+		"Currently has 2 stun counters. If it would untap, a stun counter is removed from it instead."]])
+	assert_eq(_texts(StateInformation.of(once, _view()))[0][1],
+		"Currently has 1 stun counter. If it would untap, a stun counter is removed from it instead.")
+
+
 func test_a_pump_names_the_card_it_came_from() -> void:
 	var bears: MmObjectView = _bears()
 	bears.continuous_effects = [_locked(Scenario.modify_pt(3, 3, null), [3, 3])]

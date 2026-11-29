@@ -445,6 +445,16 @@ func end_replacement_effects(duration: CreateContinuousEffect.Duration) -> int:
 	return ending
 
 
+## Event-only: the continuous effect a resolved spell or ability created at
+## [param timestamp] ends (ADR 0109).
+func end_continuous_effect(timestamp: int) -> void:
+	var staying: Array[ActiveContinuousEffect] = []
+	for active: ActiveContinuousEffect in continuous_effects:
+		if not (active.is_locked and active.timestamp == timestamp):
+			staying.append(active)
+	continuous_effects = staying
+
+
 ## Event-only: every continuous effect with [param duration] ends. Returns how many did.
 func end_continuous_effects(duration: CreateContinuousEffect.Duration) -> int:
 	var ending: int = 0
@@ -745,6 +755,11 @@ func _continue_batch(batch: SuspendedBatch) -> void:
 			return
 		_replace_next(batch, chosen)
 	TriggerDetection.detect(self, batch.performed, batch.before)
+	# CR 613.1b, ADR 0109: control is brought up to date at once, as a batch of its own, before
+	# anything else happens. Nothing replaces these events, so it never stops for a choice.
+	var controlling: Array[MmEvent] = ControlRules.changes(self)
+	if not controlling.is_empty():
+		perform_resumably(controlling)
 	# CR 610.3: a card exiled until its source leaves comes back immediately after, as a batch
 	# of its own (ADR 0065).
 	var returning: Array[MmEvent] = ExileUntilRules.returns(self)

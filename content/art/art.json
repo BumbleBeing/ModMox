@@ -1449,6 +1449,16 @@
 		"scryfall_id": "85b898d2-050f-49a2-87af-07d54d105336",
 		"set": "eoe"
 	},
+	"galvanic_giant": {
+		"artist": "Borja Pindado",
+		"collector_number": "52",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "60976109-30ad-4f12-99eb-c5ef560fcf1b",
+		"set": "woe"
+	},
 	"garrison_cat": {
 		"artist": "Sidharth Chaturvedi",
 		"collector_number": "14",
@@ -1939,6 +1949,16 @@
 		"scryfall_id": "974bf524-5322-4287-ac49-face12655874",
 		"set": "mh1"
 	},
+	"impede_momentum": {
+		"artist": "Igor Kieryluk",
+		"collector_number": "54",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "259c04f7-86f2-4584-97fb-8278dca9a213",
+		"set": "dmu"
+	},
 	"ingenious_prodigy": {
 		"artist": "Brian Valeza",
 		"collector_number": "56",
@@ -2428,6 +2448,16 @@
 		],
 		"scryfall_id": "43c5bf25-937c-4e17-9ed4-b4c4579fa9dc",
 		"set": "m19"
+	},
+	"mind_flayer": {
+		"artist": "Daarken",
+		"collector_number": "63",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "c29ac797-a186-4224-94e1-9bb9dca4b029",
+		"set": "afr"
 	},
 	"mind_stone": {
 		"artist": "Adam Rex",

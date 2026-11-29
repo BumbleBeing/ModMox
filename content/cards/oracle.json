@@ -1776,6 +1776,40 @@
 		"toughness": "3",
 		"type_line": "Creature — Human Scout"
 	},
+	"galvanic_giant": {
+		"card_faces": [
+			{
+				"artist": "Borja Pindado",
+				"artist_id": "1624a1a8-3492-4c0b-9abc-83dcf2653111",
+				"illustration_id": "169f337a-ef45-485d-964b-e71969862bdf",
+				"mana_cost": "{3}{U}",
+				"name": "Galvanic Giant",
+				"object": "card_face",
+				"oracle_text": "Whenever you cast a spell with mana value 5 or greater, tap target creature an opponent controls and put a stun counter on it.",
+				"power": "3",
+				"toughness": "3",
+				"type_line": "Creature — Giant Wizard"
+			},
+			{
+				"artist": "Borja Pindado",
+				"artist_id": "1624a1a8-3492-4c0b-9abc-83dcf2653111",
+				"mana_cost": "{5}{U}{U}",
+				"name": "Storm Reading",
+				"object": "card_face",
+				"oracle_text": "Draw four cards, then discard two cards. (Then exile this card. You may cast the creature later from exile.)",
+				"type_line": "Instant — Adventure"
+			}
+		],
+		"layout": "adventure",
+		"mana_cost": "{3}{U} // {5}{U}{U}",
+		"name": "Galvanic Giant // Storm Reading",
+		"oracle_id": "48ab8ba0-0e85-4656-a798-ceb961fb02ce",
+		"power": "3",
+		"rarity": "uncommon",
+		"set_name": "Wilds of Eldraine",
+		"toughness": "3",
+		"type_line": "Creature — Giant Wizard // Instant — Adventure"
+	},
 	"garrison_cat": {
 		"mana_cost": "{W}",
 		"name": "Garrison Cat",
@@ -2364,6 +2398,15 @@
 		"toughness": "3",
 		"type_line": "Creature — Elemental"
 	},
+	"impede_momentum": {
+		"mana_cost": "{1}{U}",
+		"name": "Impede Momentum",
+		"oracle_id": "c0239ff1-6ae6-431a-806e-7321d8272a1d",
+		"oracle_text": "Tap target creature and put three stun counters on it. (If a permanent with a stun counter would become untapped, remove one from it instead.)\nScry 1. (Look at the top card of your library. You may put that card on the bottom.)",
+		"rarity": "common",
+		"set_name": "Dominaria United",
+		"type_line": "Sorcery"
+	},
 	"ingenious_prodigy": {
 		"mana_cost": "{X}{U}",
 		"name": "Ingenious Prodigy",
@@ -2884,6 +2927,17 @@
 		"set_name": "Core Set 2019",
 		"toughness": "3",
 		"type_line": "Creature — Human Soldier"
+	},
+	"mind_flayer": {
+		"mana_cost": "{3}{U}{U}",
+		"name": "Mind Flayer",
+		"oracle_id": "8dd473c7-afd9-40f1-bb8e-0a00f4687318",
+		"oracle_text": "Dominate Monster — When this creature enters, gain control of target creature for as long as you control this creature.",
+		"power": "3",
+		"rarity": "rare",
+		"set_name": "Adventures in the Forgotten Realms",
+		"toughness": "3",
+		"type_line": "Creature — Horror"
 	},
 	"mind_stone": {
 		"mana_cost": "{2}",

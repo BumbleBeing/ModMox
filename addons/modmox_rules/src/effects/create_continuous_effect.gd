@@ -6,11 +6,15 @@ extends MmEffect
 ## has no duration, as Bring to Life's "becomes a 0/0 artifact creature", and lasts for the
 ## rest of the encounter (CR 611.2a, engine ADR 0091), applying only to the objects it
 ## found, so an object that leaves and comes back is a new one it does not reach (ADR 0008).
+## With FOR_AS_LONG_AS_YOU_CONTROL_SOURCE it lasts while its controller controls its source,
+## as Mind Flayer's "for as long as you control this creature" (CR 611.2b, ADR 0109), and
+## does nothing if that is already over as it would begin.
 
 ## How long it lasts. Saved card files store these as numbers: never change or reuse a
-## value, only add new ones. INDEFINITELY is no duration at all (CR 611.2a). Later: other
-## durations, such as "until your next turn".
-enum Duration { UNTIL_END_OF_TURN = 0, INDEFINITELY = 1 }
+## value, only add new ones. INDEFINITELY is no duration at all (CR 611.2a), and
+## FOR_AS_LONG_AS_YOU_CONTROL_SOURCE ends once its controller no longer controls its source
+## (ControlRules). Later: other durations, such as "until your next turn".
+enum Duration { UNTIL_END_OF_TURN = 0, INDEFINITELY = 1, FOR_AS_LONG_AS_YOU_CONTROL_SOURCE = 2 }
 
 @export var continuous: MmContinuousEffect
 @export var duration: Duration = Duration.UNTIL_END_OF_TURN
@@ -19,6 +23,9 @@ enum Duration { UNTIL_END_OF_TURN = 0, INDEFINITELY = 1 }
 func next_batch(state: MmGameState, context: MmEffectContext, step: int, _numbers: Array[int]) -> Array[MmEvent]:
 	if step > 0:
 		return []
+	if duration == Duration.FOR_AS_LONG_AS_YOU_CONTROL_SOURCE \
+			and not ControlRules.controls_source(state, context.controller_id, context.source_object_id):
+		return []  # CR 611.2b: already over as it would begin, it does nothing.
 	var ids: Array[int] = []
 	for found: MmReference in continuous.affected.select(state, context):
 		var game_object: MmGameObject = state.object(found.id) if found.is_object() else null

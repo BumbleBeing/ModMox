@@ -1560,7 +1560,11 @@ func _effect(effect: MmEffect) -> String:
 	if effect is CreateContinuousEffect:
 		# CR 611.2a: one with no duration says none (engine ADR 0091).
 		var created: CreateContinuousEffect = effect as CreateContinuousEffect
-		return _continuous(created.continuous, false) + _duration_words(created.duration)
+		var lasting: String = _duration_words(created.duration)
+		if created.duration == CreateContinuousEffect.Duration.FOR_AS_LONG_AS_YOU_CONTROL_SOURCE:
+			# CR 611.2b, engine ADR 0109, as Mind Flayer words it.
+			lasting = " for as long as you control " + _noun
+		return _continuous(created.continuous, false) + lasting
 	if effect is CastWithoutPayingEffect:
 		# Engine ADR 0104, Goblin Dark-Dwellers: "cast target instant or sorcery card with mana
 		# value 3 or less from your graveyard without paying its mana cost".
@@ -1778,6 +1782,9 @@ func _continuous(continuous: MmContinuousEffect, is_static: bool, is_bare: bool 
 			_with_article(" ".join(creature_types))]
 	if continuous is LoseAllAbilitiesContinuousEffect:
 		return "%s %s all abilities" % [affected, _bare_or_verb(continuous.affected, is_bare, "lose")]
+	if continuous is ChangeControlContinuousEffect:
+		# CR 613.1b, engine ADR 0109: "gain control of target creature".
+		return "gain control of " + affected
 	if continuous is AddCardTypesContinuousEffect:
 		# CR 205.1b, engine ADR 0091: "becomes an artifact creature", keeping its other types.
 		return "%s %s %s" % [affected, "is" if is_static else _bare_or_verb(continuous.affected, is_bare, "become"),
