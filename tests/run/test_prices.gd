@@ -71,7 +71,7 @@ func test_a_potion_costs_its_raritys_price() -> void:
 
 
 func test_an_armor_costs_its_own_price() -> void:
-	assert_eq(Prices.of_armor(load(SEERS_CUIRASS) as Armor), 200)
+	assert_eq(Prices.of_armor(load(SEERS_CUIRASS) as Armor), 280)
 
 
 ## A Store buys at a third of what it sells for, rounded down: 65 is 21, 100 is 33.

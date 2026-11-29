@@ -76,6 +76,15 @@ func test_a_regeneration_shield_names_what_it_saves() -> void:
 	assert_eq(ReplacementText.effect_text(active, _view()), "The next time Grizzly Bears would be destroyed this turn, it regenerates instead.")
 
 
+func test_a_damage_increase_says_how_much_more_its_source_deals() -> void:
+	var increase: DamageIncreaseReplacementEffect = DamageIncreaseReplacementEffect.new()
+	increase.amount = 1
+	var active: ActiveReplacementEffect = ActiveReplacementEffect.created(increase, 5, HERO, 40, MmGameObject.NO_CARD,
+		[] as Array[MmReference], ActiveReplacementEffect.UNLIMITED, 0)
+
+	assert_eq(ReplacementText.effect_text(active, _view()), "It deals that much damage plus 1 instead.")
+
+
 func test_an_effects_source_is_found_on_the_battlefield_or_by_its_card_once_it_has_moved() -> void:
 	var view: MmPlayerView = _view()
 	var salve: MmObjectView = MmObjectView.new()

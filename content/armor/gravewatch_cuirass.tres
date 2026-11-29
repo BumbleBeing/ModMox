@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Armor" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/sprites/armor/gravewatch_cuirass.png" id="1_4xr0l"]
+[ext_resource type="Script" path="res://run/armor.gd" id="2_ll2ya"]
+[ext_resource type="Script" path="res://run/starting_conditions/starting_condition.gd" id="3_17eyl"]
+[ext_resource type="Resource" path="res://content/emblems/gravewatch_cuirass.tres" id="4_umy1q"]
+[ext_resource type="Script" path="res://run/starting_conditions/emblem_starting_condition.gd" id="5_qvv24"]
+
+[sub_resource type="Resource" id="Resource_rqhhg"]
+script = ExtResource("5_qvv24")
+emblem = ExtResource("4_umy1q")
+
+[resource]
+script = ExtResource("2_ll2ya")
+name = "Gravewatch Cuirass"
+slot = 1
+starting_conditions = Array[ExtResource("3_17eyl")]([SubResource("Resource_rqhhg")])
+icon = ExtResource("1_4xr0l")
+price = 280

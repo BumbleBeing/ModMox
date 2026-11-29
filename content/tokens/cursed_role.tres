@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_cu03e"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="2_1i7wd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/enchant_ability.gd" id="3_vkwdy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/mm_continuous_effect.gd" id="4_jib1v"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/attached_to_selection.gd" id="5_qdn1s"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="6_tnepq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/set_power_toughness_continuous_effect.gd" id="7_srt04"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/continuous_static_ability.gd" id="8_e4hwf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="9_j328u"]
+
+[sub_resource type="Resource" id="Resource_x64ja"]
+script = ExtResource("2_1i7wd")
+
+[sub_resource type="Resource" id="Resource_e8w7o"]
+script = ExtResource("3_vkwdy")
+filter = SubResource("Resource_x64ja")
+
+[sub_resource type="Resource" id="Resource_e83fj"]
+script = ExtResource("5_qdn1s")
+
+[sub_resource type="Resource" id="Resource_02imy"]
+script = ExtResource("6_tnepq")
+value = 1
+
+[sub_resource type="Resource" id="Resource_a0p4d"]
+script = ExtResource("6_tnepq")
+value = 1
+
+[sub_resource type="Resource" id="Resource_62d8l"]
+script = ExtResource("7_srt04")
+power = SubResource("Resource_02imy")
+toughness = SubResource("Resource_a0p4d")
+affected = SubResource("Resource_e83fj")
+
+[sub_resource type="Resource" id="Resource_jjpsm"]
+script = ExtResource("8_e4hwf")
+effects = Array[ExtResource("4_jib1v")]([SubResource("Resource_62d8l")])
+
+[resource]
+script = ExtResource("9_j328u")
+name = "Cursed Role"
+card_types = Array[int]([2])
+subtypes = Array[String](["Aura", "Role"])
+abilities = Array[ExtResource("1_cu03e")]([SubResource("Resource_e8w7o"), SubResource("Resource_jjpsm")])

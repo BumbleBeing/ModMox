@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Armor" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/sprites/armor/bramblewrought_greaves.png" id="1_bqp3h"]
+[ext_resource type="Script" path="res://run/armor.gd" id="2_n6cfv"]
+[ext_resource type="Script" path="res://run/starting_conditions/starting_condition.gd" id="3_rkhfq"]
+[ext_resource type="Resource" path="res://content/emblems/bramblewrought_greaves.tres" id="4_k3b0b"]
+[ext_resource type="Script" path="res://run/starting_conditions/emblem_starting_condition.gd" id="5_iyxvx"]
+
+[sub_resource type="Resource" id="Resource_vaoph"]
+script = ExtResource("5_iyxvx")
+emblem = ExtResource("4_k3b0b")
+
+[resource]
+script = ExtResource("2_n6cfv")
+name = "Bramblewrought Greaves"
+slot = 2
+starting_conditions = Array[ExtResource("3_rkhfq")]([SubResource("Resource_vaoph")])
+icon = ExtResource("1_bqp3h")
+price = 200

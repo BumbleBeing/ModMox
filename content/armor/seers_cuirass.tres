@@ -16,4 +16,4 @@ name = "Seer's Cuirass"
 slot = 1
 starting_conditions = Array[ExtResource("3_u64vr")]([SubResource("Resource_nw02u")])
 icon = ExtResource("1_8oudq")
-price = 200
+price = 280

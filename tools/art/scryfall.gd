@@ -35,6 +35,16 @@ func printings_of(card: Dictionary) -> Array:
 	return (printings as Dictionary).get("data", []) as Array
 
 
+## Every printing that [param query], a Scryfall search, finds, tokens and other extras
+## included, oldest first; empty if none came back. Only the first page, 175 printings.
+func search(query: String) -> Array:
+	var found: Variant = await json_at(API + "/cards/search?unique=prints&include_extras=true&order=released&dir=asc&q="
+		+ query.uri_encode())
+	if not found is Dictionary:
+		return []
+	return (found as Dictionary).get("data", []) as Array
+
+
 ## The parsed JSON at [param url], or null.
 func json_at(url: String) -> Variant:
 	var body: PackedByteArray = await bytes_at(url)

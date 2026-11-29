@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_8fs3n"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_sgpgv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_nabba"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/return_to_hand_effect.gd" id="4_8csgf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="5_v5n6h"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="6_f3ris"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="7_5dyga"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_pdn5y"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="9_rfcuo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="10_5qwo1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/owned_by_filter.gd" id="11_3hc4s"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="12_oi60i"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="13_80p8r"]
+
+[sub_resource type="Resource" id="Resource_hs2ct"]
+script = ExtResource("5_v5n6h")
+
+[sub_resource type="Resource" id="Resource_mu55u"]
+script = ExtResource("4_8csgf")
+selection = SubResource("Resource_hs2ct")
+
+[sub_resource type="Resource" id="Resource_80g3a"]
+script = ExtResource("6_f3ris")
+generic = 1
+symbols = Array[int]([2])
+
+[sub_resource type="Resource" id="Resource_rnc4r"]
+script = ExtResource("10_5qwo1")
+
+[sub_resource type="Resource" id="Resource_ooih2"]
+script = ExtResource("11_3hc4s")
+
+[sub_resource type="Resource" id="Resource_wutot"]
+script = ExtResource("12_oi60i")
+filters = Array[ExtResource("9_rfcuo")]([SubResource("Resource_rnc4r"), SubResource("Resource_ooih2")])
+
+[sub_resource type="Resource" id="Resource_3iyuq"]
+script = ExtResource("8_pdn5y")
+filter = SubResource("Resource_wutot")
+among = 2
+
+[sub_resource type="Resource" id="Resource_52ubi"]
+script = ExtResource("7_5dyga")
+mana_cost = SubResource("Resource_80g3a")
+targets = Array[ExtResource("8_pdn5y")]([SubResource("Resource_3iyuq")])
+effects = Array[ExtResource("3_nabba")]([SubResource("Resource_mu55u")])
+is_once_each_game = true
+is_sorcery_speed = true
+
+[resource]
+script = ExtResource("13_80p8r")
+name = "Gravewatch Helm"
+abilities = Array[ExtResource("1_8fs3n")]([SubResource("Resource_52ubi")])

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Armor" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/sprites/armor/bramblewrought_cuirass.png" id="1_yxfm0"]
+[ext_resource type="Script" path="res://run/armor.gd" id="2_20qiw"]
+[ext_resource type="Script" path="res://run/starting_conditions/starting_condition.gd" id="3_i6wqm"]
+[ext_resource type="Resource" path="res://content/emblems/bramblewrought_cuirass.tres" id="4_2wayt"]
+[ext_resource type="Script" path="res://run/starting_conditions/emblem_starting_condition.gd" id="5_5kn2g"]
+
+[sub_resource type="Resource" id="Resource_gkwg3"]
+script = ExtResource("5_5kn2g")
+emblem = ExtResource("4_2wayt")
+
+[resource]
+script = ExtResource("2_20qiw")
+name = "Bramblewrought Cuirass"
+slot = 1
+starting_conditions = Array[ExtResource("3_i6wqm")]([SubResource("Resource_gkwg3")])
+icon = ExtResource("1_yxfm0")
+price = 280

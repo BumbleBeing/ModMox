@@ -21,7 +21,7 @@ func before_each() -> void:
 ## S4: one entry for each kind held, with how many, and the count after its name only when
 ## more than one is held.
 func test_each_kind_held_is_one_entry_with_its_count() -> void:
-	var helm: Armor = ArmorSample.armor("Lionguard Helm", Armor.Slot.HELM, [ArmorSample.life(3)])
+	var helm: Armor = ArmorSample.armor("Lionsguard Helm", Armor.Slot.HELM, [ArmorSample.life(3)])
 	_run.held_armor.add(helm)
 	_run.held_armor.add(helm)
 	var big_gulp: MmCardDefinition = load(BIG_GULP) as MmCardDefinition
@@ -32,7 +32,7 @@ func test_each_kind_held_is_one_entry_with_its_count() -> void:
 
 	assert_eq(armor.size(), 1)
 	assert_eq(armor[0].count, 2)
-	assert_eq(armor[0].title(), "Lionguard Helm ×2")
+	assert_eq(armor[0].title(), "Lionsguard Helm ×2")
 	assert_eq(potions.size(), 1)
 	assert_eq(potions[0].title(), "Big Gulp")
 
@@ -40,16 +40,16 @@ func test_each_kind_held_is_one_entry_with_its_count() -> void:
 ## S5: Armor is sorted by Armor Slot, Helm, Cuirass, Greaves, and then by name.
 func test_armor_is_sorted_by_armor_slot_and_then_by_name() -> void:
 	for armor: Armor in [
-		ArmorSample.armor("Thornwalker Greaves", Armor.Slot.GREAVES, [ArmorSample.life(1)]),
+		ArmorSample.armor("Bramblewrought Greaves", Armor.Slot.GREAVES, [ArmorSample.life(1)]),
 		ArmorSample.armor("Sunwarden's Cuirass", Armor.Slot.CUIRASS, [ArmorSample.life(3)]),
-		ArmorSample.armor("Lionguard Helm", Armor.Slot.HELM, [ArmorSample.life(2)]),
+		ArmorSample.armor("Lionsguard Helm", Armor.Slot.HELM, [ArmorSample.life(2)]),
 		ArmorSample.armor("Bloodbound Cuirass", Armor.Slot.CUIRASS, [ArmorSample.life(1)]),
 		ArmorSample.armor("Gravewatch Helm", Armor.Slot.HELM, [ArmorSample.mulligans(1)]),
 	]:
 		_run.held_armor.add(armor)
 
 	assert_eq(_titles(SatchelEntries.of(_run, Page.ARMOR)), [
-		"Gravewatch Helm", "Lionguard Helm", "Bloodbound Cuirass", "Sunwarden's Cuirass", "Thornwalker Greaves",
+		"Gravewatch Helm", "Lionsguard Helm", "Bloodbound Cuirass", "Sunwarden's Cuirass", "Bramblewrought Greaves",
 	] as Array[String])
 
 
@@ -76,7 +76,7 @@ func test_potions_are_sorted_rarest_first_and_then_by_name() -> void:
 
 ## S6: an Armor's type line names its Armor Slot, and its words are its Starting Conditions'.
 func test_an_armors_type_line_is_its_slot_and_its_words_its_starting_conditions() -> void:
-	_run.held_armor.add(ArmorSample.armor("Lionguard Helm", Armor.Slot.HELM,
+	_run.held_armor.add(ArmorSample.armor("Lionsguard Helm", Armor.Slot.HELM,
 		[ArmorSample.life(3), ArmorSample.mulligans(1)]))
 
 	var entry: SatchelEntry = SatchelEntries.of(_run, Page.ARMOR)[0]
@@ -130,7 +130,7 @@ func test_the_pages_are_armor_mods_and_potions() -> void:
 
 ## S9: an entry says whether its Armor is Worn, and only an Armor's takes a click.
 func test_an_entry_knows_whether_it_is_worn_and_whether_it_takes_a_click() -> void:
-	var helm: Armor = ArmorSample.armor("Lionguard Helm", Armor.Slot.HELM, [ArmorSample.life(3)])
+	var helm: Armor = ArmorSample.armor("Lionsguard Helm", Armor.Slot.HELM, [ArmorSample.life(3)])
 	var other: Armor = ArmorSample.armor("Gravewatch Helm", Armor.Slot.HELM, [ArmorSample.life(1)])
 	_run.held_armor.add(helm)
 	_run.held_armor.add(other)
@@ -140,7 +140,7 @@ func test_an_entry_knows_whether_it_is_worn_and_whether_it_takes_a_click() -> vo
 
 	var armor: Array[SatchelEntry] = SatchelEntries.of(_run, Page.ARMOR)
 
-	assert_eq(_titles(armor), ["Gravewatch Helm", "Lionguard Helm"] as Array[String])
+	assert_eq(_titles(armor), ["Gravewatch Helm", "Lionsguard Helm"] as Array[String])
 	assert_false(armor[0].is_worn)
 	assert_true(armor[1].is_worn)
 	assert_true(armor[0].takes_clicks())

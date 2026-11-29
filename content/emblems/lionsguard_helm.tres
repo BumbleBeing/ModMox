@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_3h6wl"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_xl1bc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_6yiey"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="4_5i2yc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="5_8yu32"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/look_at_top_cards_effect.gd" id="6_0le5i"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="7_2dt71"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="8_dvhna"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_0ktvv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="10_rs4ie"]
+
+[sub_resource type="Resource" id="Resource_v1lr7"]
+script = ExtResource("4_5i2yc")
+value = 5
+
+[sub_resource type="Resource" id="Resource_rfbb6"]
+script = ExtResource("5_8yu32")
+
+[sub_resource type="Resource" id="Resource_bdoj2"]
+script = ExtResource("6_0le5i")
+amount = SubResource("Resource_v1lr7")
+filter = SubResource("Resource_rfbb6")
+
+[sub_resource type="Resource" id="Resource_1i2rd"]
+script = ExtResource("7_2dt71")
+generic = 1
+symbols = Array[int]([0])
+
+[sub_resource type="Resource" id="Resource_7eyvu"]
+script = ExtResource("8_dvhna")
+mana_cost = SubResource("Resource_1i2rd")
+effects = Array[ExtResource("3_6yiey")]([SubResource("Resource_bdoj2")])
+is_once_each_game = true
+is_sorcery_speed = true
+
+[resource]
+script = ExtResource("10_rs4ie")
+name = "Lionsguard Helm"
+abilities = Array[ExtResource("1_3h6wl")]([SubResource("Resource_7eyvu")])

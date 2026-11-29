@@ -10,6 +10,9 @@
 # Agent worktrees (each is its own checkout)
 .claude/worktrees/
 
+# Claude Code skills: their own repository, kept beside the project
+.claude/skills/
+
 # Copyrighted art assets
 /content/art/*.jpg
 /content/art/*.jpg.import

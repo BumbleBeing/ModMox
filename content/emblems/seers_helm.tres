@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_66u4a"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_s58g5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_vvyts"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="4_juxj4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="5_apffj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="6_wo0xo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="7_14ncb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="8_bdcld"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_dbdw7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="10_r6ryw"]
+
+[sub_resource type="Resource" id="Resource_mx6dc"]
+script = ExtResource("4_juxj4")
+value = 1
+
+[sub_resource type="Resource" id="Resource_e887i"]
+script = ExtResource("5_apffj")
+
+[sub_resource type="Resource" id="Resource_2ypbo"]
+script = ExtResource("6_wo0xo")
+amount = SubResource("Resource_mx6dc")
+players = SubResource("Resource_e887i")
+
+[sub_resource type="Resource" id="Resource_eycld"]
+script = ExtResource("7_14ncb")
+generic = 1
+symbols = Array[int]([1])
+
+[sub_resource type="Resource" id="Resource_5hb5f"]
+script = ExtResource("8_bdcld")
+mana_cost = SubResource("Resource_eycld")
+effects = Array[ExtResource("3_vvyts")]([SubResource("Resource_2ypbo")])
+is_once_each_game = true
+is_sorcery_speed = true
+
+[resource]
+script = ExtResource("10_r6ryw")
+name = "Seer's Helm"
+abilities = Array[ExtResource("1_66u4a")]([SubResource("Resource_5hb5f")])

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_ui3vd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_37g3q"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_jy6q1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="4_f6yu6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/enters_with_counters_effect.gd" id="5_u7c7p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="6_tqvd4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="7_4hi4m"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_b3qt2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="9_2qdki"]
+
+[sub_resource type="Resource" id="Resource_r8g4e"]
+script = ExtResource("4_f6yu6")
+value = 1
+
+[sub_resource type="Resource" id="Resource_kgdot"]
+script = ExtResource("5_u7c7p")
+amount = SubResource("Resource_r8g4e")
+
+[sub_resource type="Resource" id="Resource_kvdmh"]
+script = ExtResource("6_tqvd4")
+
+[sub_resource type="Resource" id="Resource_cd3s0"]
+script = ExtResource("7_4hi4m")
+mana_cost = SubResource("Resource_kvdmh")
+effects = Array[ExtResource("3_jy6q1")]([SubResource("Resource_kgdot")])
+is_once_each_game = true
+is_sorcery_speed = true
+
+[resource]
+script = ExtResource("9_2qdki")
+name = "Lionsguard Cuirass"
+abilities = Array[ExtResource("1_ui3vd")]([SubResource("Resource_cd3s0")])

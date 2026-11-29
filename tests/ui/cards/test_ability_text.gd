@@ -1441,6 +1441,21 @@ func test_a_draw_replacement_is_worded_as_blood_scrivener_words_it() -> void:
 		"this creature"), "If you would draw a card while the number of cards in your hand is two or less, instead you draw a card.")
 
 
+func test_a_damage_increase_is_worded_as_oracle_words_one() -> void:
+	# CR 614.1a: Furnace of Rath's "to a permanent or player", Torbran's "that much damage
+	# plus 2". Cindercast Cuirass's Emblem.
+	var yours: DamageIncreaseAbility = DamageIncreaseAbility.new()
+	yours.sources = ControlledByFilter.new()
+	yours.is_noncombat_only = true
+	var any: DamageIncreaseAbility = DamageIncreaseAbility.new()
+	any.amount = 2
+
+	assert_eq(AbilityText.lines_of([yours] as Array[MmAbility], AbilityText.EMBLEM_NOUN),
+		["If a source you control would deal noncombat damage to a permanent or player, it deals that much damage plus 1 instead."] as Array[String])
+	assert_eq(AbilityText.of_ability(any, "this enchantment"),
+		"If a source would deal damage to a permanent or player, it deals that much damage plus 2 instead.")
+
+
 func test_raid_is_worded_without_its_ability_word() -> void:
 	# Mardu Skullhunter's, with a gain of life (engine ADR 0095's addendum). An ability word
 	# has no rules meaning (CR 207.2c), so "Raid —" is left off.
@@ -1689,6 +1704,39 @@ func test_a_static_ability_that_ends_in_a_quoted_ability_ends_with_the_quotation
 	assert_eq(AbilityText.of_ability(lord, "this creature"), "Each creature has \"{1}, {T}: Tap target creature.\"")
 	assert_eq(AbilityText.of_ability(squire, "this creature"),
 		"As long as this creature has a +1/+1 counter on it, it has \"{1}, {T}: Tap target creature.\"")
+
+
+func test_creatures_entering_with_more_counters_for_the_turn_say_until_end_of_turn_first() -> void:
+	# Renata, Called to the Hunt's words for each creature, with "Until end of turn," first,
+	# as Oracle words an effect that changes a rule for a while (engine ADR 0019's addendum).
+	assert_eq(AbilityText.of_ability(Scenario.free_muster().abilities[0], "Muster"),
+		"Until end of turn, each creature you control enters with an additional +1/+1 counter on it.")
+	assert_eq(AbilityText.of_ability(Scenario.free_muster("Muster", 2).abilities[0], "Muster"),
+		"Until end of turn, each creature you control enters with two additional +1/+1 counters on it.")
+
+
+func test_an_ability_an_aura_or_equipment_gives_calls_its_source_what_it_is_attached_to() -> void:
+	# Oracle wording, the Sorcerer Role's: the quoted ability is the enchanted creature's own,
+	# so it says "this creature", never "this Aura" (engine ADR 0044's addendum).
+	var attacks: AttackersDeclaredTrigger = AttackersDeclaredTrigger.new()
+	attacks.filter = IsSourceFilter.new()
+	var scry: ScryEffect = ScryEffect.new()
+	scry.amount = Scenario.constant(1)
+	var on_attack: TriggeredAbility = Scenario.triggered(attacks, [scry] as Array[MmEffect])
+	var grant: ContinuousStaticAbility = Scenario.continuous_static([Scenario.gain_abilities([on_attack], AttachedToSelection.new())])
+	var enchant_creature: EnchantAbility = EnchantAbility.new()
+	enchant_creature.filter = Scenario.of_type(CardType.CREATURE)
+	var enchant_land: EnchantAbility = EnchantAbility.new()
+	enchant_land.filter = Scenario.of_type(CardType.LAND)
+	var aura_types: Array[CardType] = [CardType.ENCHANTMENT]
+
+	assert_eq(AbilityText.of_card([enchant_creature, grant] as Array[MmAbility], aura_types, [], "Sample"),
+		"Enchant creature\nEnchanted creature has \"Whenever this creature attacks, scry 1.\"")
+	assert_eq(AbilityText.of_card([enchant_land, grant] as Array[MmAbility], aura_types, [], "Sample"),
+		"Enchant land\nEnchanted land has \"Whenever this land attacks, scry 1.\"", "By what it enchants.")
+	assert_eq(AbilityText.of_ability(grant, "this Equipment"), "Equipped creature has \"Whenever this creature attacks, scry 1.\"")
+	assert_eq(AbilityText.of_ability(Scenario.continuous_static([Scenario.gain_abilities([on_attack], SourceSelection.new())]),
+		"this artifact"), "This artifact has \"Whenever this artifact attacks, scry 1.\"", "Its own source keeps its noun.")
 
 
 func test_a_conditional_static_ability_is_one_sentence_that_calls_its_source_it_after_the_condition() -> void:

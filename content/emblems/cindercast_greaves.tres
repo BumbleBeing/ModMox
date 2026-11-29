@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_lllc7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_r35yi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_3xhje"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_ilf36"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="5_6w3cg"]
+[ext_resource type="Resource" path="res://content/tokens/wicked_role.tres" id="6_xynlq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="7_2exry"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="8_yyvhm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_eirtg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="10_r5jms"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="11_tv3ni"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/controlled_by_filter.gd" id="12_6fnif"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="13_3j2so"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="14_pk21m"]
+
+[sub_resource type="Resource" id="Resource_6q7tx"]
+script = ExtResource("4_ilf36")
+
+[sub_resource type="Resource" id="Resource_fdr71"]
+script = ExtResource("5_6w3cg")
+token = ExtResource("6_xynlq")
+attached_to = SubResource("Resource_6q7tx")
+
+[sub_resource type="Resource" id="Resource_wuywr"]
+script = ExtResource("7_2exry")
+symbols = Array[int]([3])
+
+[sub_resource type="Resource" id="Resource_e1s5l"]
+script = ExtResource("11_tv3ni")
+
+[sub_resource type="Resource" id="Resource_k7027"]
+script = ExtResource("12_6fnif")
+
+[sub_resource type="Resource" id="Resource_gqq13"]
+script = ExtResource("13_3j2so")
+filters = Array[ExtResource("10_r5jms")]([SubResource("Resource_e1s5l"), SubResource("Resource_k7027")])
+
+[sub_resource type="Resource" id="Resource_eau4w"]
+script = ExtResource("9_eirtg")
+filter = SubResource("Resource_gqq13")
+
+[sub_resource type="Resource" id="Resource_hd5fv"]
+script = ExtResource("8_yyvhm")
+mana_cost = SubResource("Resource_wuywr")
+targets = Array[ExtResource("9_eirtg")]([SubResource("Resource_eau4w")])
+effects = Array[ExtResource("3_3xhje")]([SubResource("Resource_fdr71")])
+is_once_each_game = true
+is_sorcery_speed = true
+
+[resource]
+script = ExtResource("14_pk21m")
+name = "Cindercast Greaves"
+abilities = Array[ExtResource("1_lllc7")]([SubResource("Resource_hd5fv")])

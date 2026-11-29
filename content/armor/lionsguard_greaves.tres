@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Armor" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/sprites/armor/lionsguard_greaves.png" id="1_3tdwl"]
+[ext_resource type="Script" path="res://run/armor.gd" id="2_gipxf"]
+[ext_resource type="Script" path="res://run/starting_conditions/starting_condition.gd" id="3_v0560"]
+[ext_resource type="Resource" path="res://content/emblems/lionsguard_greaves.tres" id="4_qxbd5"]
+[ext_resource type="Script" path="res://run/starting_conditions/emblem_starting_condition.gd" id="5_8dtel"]
+
+[sub_resource type="Resource" id="Resource_uceqq"]
+script = ExtResource("5_8dtel")
+emblem = ExtResource("4_qxbd5")
+
+[resource]
+script = ExtResource("2_gipxf")
+name = "Lionsguard Greaves"
+slot = 2
+starting_conditions = Array[ExtResource("3_v0560")]([SubResource("Resource_uceqq")])
+icon = ExtResource("1_3tdwl")
+price = 200

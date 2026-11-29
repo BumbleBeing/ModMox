@@ -33,6 +33,9 @@ static func effect_text(active: ActiveReplacementEffect, view: MmPlayerView, nam
 			return "Prevent the next %d damage that would be dealt%s this turn." % [active.remaining, to_whom]
 		var by_whom: String = "" if prevent.sources == null else " by " + AbilityText.things(prevent.sources)
 		return "Prevent all %sdamage that would be dealt%s%s this turn." % ["combat " if prevent.combat_only else "", to_whom, by_whom]
+	var increase: DamageIncreaseReplacementEffect = active.effect as DamageIncreaseReplacementEffect
+	if increase != null:
+		return "It deals that much damage plus %d instead." % increase.amount
 	if active.effect is RegenerationReplacementEffect:
 		return "The next time %s would be destroyed this turn, it regenerates instead." % (whom if whom != "" else "it")
 	return "A replacement effect."

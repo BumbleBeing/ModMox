@@ -6,9 +6,9 @@ extends RefCounted
 const DIVINERS_BOON: String = "res://content/emblems/diviners_boon.tres"
 const ELECTROMANCERS_BOON: String = "res://content/emblems/electromancers_boon.tres"
 const ICONS: Dictionary[Armor.Slot, String] = {
-	Armor.Slot.HELM: "res://ui/sprites/armor/lionguard_helm.png",
+	Armor.Slot.HELM: "res://ui/sprites/armor/lionsguard_helm.png",
 	Armor.Slot.CUIRASS: "res://ui/sprites/armor/sunwardens_cuirass.png",
-	Armor.Slot.GREAVES: "res://ui/sprites/armor/thornwalker_greaves.png",
+	Armor.Slot.GREAVES: "res://ui/sprites/armor/bramblewrought_greaves.png",
 }
 const PRICE: int = 200
 

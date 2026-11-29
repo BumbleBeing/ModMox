@@ -10,7 +10,7 @@ const KITTY_KEEP: String = "res://content/stages/kitty_keep.tres"
 ## A1: more life on a Worn Armor raises the Hero's starting life.
 func test_more_life_on_a_worn_armor_raises_the_heros_starting_life() -> void:
 	var run: Run = _run()
-	_wear(run, ArmorSample.armor("Lionguard Helm", Armor.Slot.HELM, [ArmorSample.life(3)]))
+	_wear(run, ArmorSample.armor("Lionsguard Helm", Armor.Slot.HELM, [ArmorSample.life(3)]))
 
 	var setup: MmPlayerSetup = run.hero_setup()
 
@@ -68,7 +68,7 @@ func test_worn_armor_in_every_slot_adds_up_with_emblems_in_slot_order() -> void:
 	var run: Run = _run()
 	_wear(run, ArmorSample.armor("Stormstride Greaves", Armor.Slot.GREAVES,
 		[ArmorSample.life(2), ArmorSample.emblem(ArmorSample.ELECTROMANCERS_BOON)]))
-	_wear(run, ArmorSample.armor("Lionguard Helm", Armor.Slot.HELM, [ArmorSample.life(3)]))
+	_wear(run, ArmorSample.armor("Lionsguard Helm", Armor.Slot.HELM, [ArmorSample.life(3)]))
 	_wear(run, ArmorSample.armor("Seer's Cuirass", Armor.Slot.CUIRASS,
 		[ArmorSample.emblem(ArmorSample.DIVINERS_BOON), ArmorSample.mulligans(1)]))
 
@@ -93,7 +93,7 @@ func test_starting_life_never_falls_below_one() -> void:
 func test_a_loss_and_a_gain_of_life_come_to_their_sum_whatever_their_order() -> void:
 	var run: Run = _run()
 	_wear(run, ArmorSample.armor("Gravewatch Helm", Armor.Slot.HELM, [ArmorSample.life(-25)]))
-	_wear(run, ArmorSample.armor("Thornwalker Greaves", Armor.Slot.GREAVES, [ArmorSample.life(10)]))
+	_wear(run, ArmorSample.armor("Bramblewrought Greaves", Armor.Slot.GREAVES, [ArmorSample.life(10)]))
 
 	assert_eq(run.hero_setup().starting_life, 5)
 

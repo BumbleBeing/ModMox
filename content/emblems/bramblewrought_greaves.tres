@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_6tpgn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_vva4e"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_v2bs2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_gnrdu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="5_tyny8"]
+[ext_resource type="Resource" path="res://content/tokens/monster_role.tres" id="6_6p436"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="7_5s7qh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="8_y7fy2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_gvmj6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="10_451d3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="11_y5by1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/controlled_by_filter.gd" id="12_ywov0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="13_hbjxd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="14_swk7c"]
+
+[sub_resource type="Resource" id="Resource_knln3"]
+script = ExtResource("4_gnrdu")
+
+[sub_resource type="Resource" id="Resource_ynil0"]
+script = ExtResource("5_tyny8")
+token = ExtResource("6_6p436")
+attached_to = SubResource("Resource_knln3")
+
+[sub_resource type="Resource" id="Resource_37gwq"]
+script = ExtResource("7_5s7qh")
+symbols = Array[int]([4])
+
+[sub_resource type="Resource" id="Resource_0qsbn"]
+script = ExtResource("11_y5by1")
+
+[sub_resource type="Resource" id="Resource_24iuw"]
+script = ExtResource("12_ywov0")
+
+[sub_resource type="Resource" id="Resource_y37jc"]
+script = ExtResource("13_hbjxd")
+filters = Array[ExtResource("10_451d3")]([SubResource("Resource_0qsbn"), SubResource("Resource_24iuw")])
+
+[sub_resource type="Resource" id="Resource_yt77g"]
+script = ExtResource("9_gvmj6")
+filter = SubResource("Resource_y37jc")
+
+[sub_resource type="Resource" id="Resource_lmna2"]
+script = ExtResource("8_y7fy2")
+mana_cost = SubResource("Resource_37gwq")
+targets = Array[ExtResource("9_gvmj6")]([SubResource("Resource_yt77g")])
+effects = Array[ExtResource("3_v2bs2")]([SubResource("Resource_ynil0")])
+is_once_each_game = true
+is_sorcery_speed = true
+
+[resource]
+script = ExtResource("14_swk7c")
+name = "Bramblewrought Greaves"
+abilities = Array[ExtResource("1_6tpgn")]([SubResource("Resource_lmna2")])

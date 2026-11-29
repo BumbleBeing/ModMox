@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Armor" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/sprites/armor/lionsguard_cuirass.png" id="1_lyxi6"]
+[ext_resource type="Script" path="res://run/armor.gd" id="2_7o7rn"]
+[ext_resource type="Script" path="res://run/starting_conditions/starting_condition.gd" id="3_jui52"]
+[ext_resource type="Resource" path="res://content/emblems/lionsguard_cuirass.tres" id="4_t5yo0"]
+[ext_resource type="Script" path="res://run/starting_conditions/emblem_starting_condition.gd" id="5_laj0d"]
+
+[sub_resource type="Resource" id="Resource_88aa1"]
+script = ExtResource("5_laj0d")
+emblem = ExtResource("4_t5yo0")
+
+[resource]
+script = ExtResource("2_7o7rn")
+name = "Lionsguard Cuirass"
+slot = 1
+starting_conditions = Array[ExtResource("3_jui52")]([SubResource("Resource_88aa1")])
+icon = ExtResource("1_lyxi6")
+price = 280

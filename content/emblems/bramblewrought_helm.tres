@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_ifq5l"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_pdj2g"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_vv108"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="4_8fwwp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="5_ylnij"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_supertype_filter.gd" id="6_7707v"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="7_uieny"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="8_o1a5u"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/search_library_effect.gd" id="9_ihh2j"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="10_bbsoq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="11_ik2h6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="12_8046h"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="13_o8gue"]
+
+[sub_resource type="Resource" id="Resource_fvsuu"]
+script = ExtResource("4_8fwwp")
+value = 1
+
+[sub_resource type="Resource" id="Resource_tc3k6"]
+script = ExtResource("6_7707v")
+
+[sub_resource type="Resource" id="Resource_0em3k"]
+script = ExtResource("7_uieny")
+card_type = 4
+
+[sub_resource type="Resource" id="Resource_qd1ci"]
+script = ExtResource("8_o1a5u")
+filters = Array[ExtResource("5_ylnij")]([SubResource("Resource_tc3k6"), SubResource("Resource_0em3k")])
+
+[sub_resource type="Resource" id="Resource_wxf0j"]
+script = ExtResource("9_ihh2j")
+filter = SubResource("Resource_qd1ci")
+amount = SubResource("Resource_fvsuu")
+
+[sub_resource type="Resource" id="Resource_abqej"]
+script = ExtResource("10_bbsoq")
+generic = 1
+symbols = Array[int]([4])
+
+[sub_resource type="Resource" id="Resource_mr3lt"]
+script = ExtResource("11_ik2h6")
+mana_cost = SubResource("Resource_abqej")
+effects = Array[ExtResource("3_vv108")]([SubResource("Resource_wxf0j")])
+is_once_each_game = true
+is_sorcery_speed = true
+
+[resource]
+script = ExtResource("13_o8gue")
+name = "Bramblewrought Helm"
+abilities = Array[ExtResource("1_ifq5l")]([SubResource("Resource_mr3lt")])

@@ -546,6 +546,8 @@ func _ability(ability: MmAbility) -> String:
 			", ".join(_cost_parts(null, [unless_paid.cost] as Array[MmCost])).to_lower()]
 	if ability is DrawReplacementAbility:
 		return _draw_replacement(ability as DrawReplacementAbility)
+	if ability is DamageIncreaseAbility:
+		return _damage_increase(ability as DamageIncreaseAbility)
 	if ability is LookAtTopOfLibraryAbility:
 		return "You may look at the top card of your library any time."
 	if ability is RevealTopOfLibraryAbility:
@@ -573,6 +575,21 @@ func _draw_replacement(replacing: DrawReplacementAbility) -> String:
 		clauses.append(clause)
 	var while_text: String = "" if replacing.condition == null else " while " + _condition(replacing.condition)
 	return "If you would draw a card%s, instead %s." % [while_text, " and ".join(clauses)]
+
+
+## Cindercast Cuirass's "If a source you control would deal noncombat damage to a permanent or
+## player, it deals that much damage plus 1 instead." (CR 614.1a): any permanent or player as
+## Furnace of Rath says it, the increase as Torbran says it. Only "a source" and "a source you
+## control" are worded, and only any recipient, as nothing else has one yet.
+func _damage_increase(increasing: DamageIncreaseAbility) -> String:
+	var source: String = "a source"
+	var controlled: ControlledByFilter = increasing.sources as ControlledByFilter
+	if controlled != null and controlled.whose == MmTrigger.Whose.YOU:
+		source = "a source you control"
+	elif increasing.sources != null or increasing.recipients != null:
+		return _fallback(increasing, "_ability")
+	return "If %s would deal %sdamage to a permanent or player, it deals that much damage plus %d instead." \
+		% [source, "noncombat " if increasing.is_noncombat_only else "", increasing.amount]
 
 
 ## "cycling", or for typecycling the card it searches for with "card" left out and
@@ -1502,6 +1519,12 @@ func _effect(effect: MmEffect) -> String:
 		return "regenerate " + _selection((effect as RegenerateEffect).selection)
 	if effect is PreventDamageEffect:
 		return _prevention(effect as PreventDamageEffect)
+	if effect is EntersWithCountersEffect:
+		# Renata, Called to the Hunt's words for each one, with "until end of turn" first, as
+		# Oracle words an effect that changes a rule for a while (engine ADR 0019's addendum).
+		var entering: EntersWithCountersEffect = effect as EntersWithCountersEffect
+		return "until end of turn, each %s you control enters with %s on it" % [_type_word(entering.card_type),
+			_additional_counters(entering.amount, entering.kind)]
 	if effect is PutCountersEffect:
 		var put: PutCountersEffect = effect as PutCountersEffect
 		# "On each of up to two target creatures": the counters go on every one chosen.
@@ -1762,7 +1785,7 @@ func _continuous(continuous: MmContinuousEffect, is_static: bool, is_bare: bool 
 	if continuous is GainAbilitiesContinuousEffect:
 		var gained: PackedStringArray = []
 		for ability: MmAbility in (continuous as GainAbilitiesContinuousEffect).abilities:
-			var text: String = _ability(ability)
+			var text: String = _granted(ability, continuous.affected)
 			gained.append(text.to_lower() if is_keyword(ability) else "\"%s\"" % text)
 		var gains: String = _bare_or_verb(continuous.affected, is_bare, "gain")
 		if is_static:
@@ -1790,6 +1813,17 @@ func _continuous(continuous: MmContinuousEffect, is_static: bool, is_bare: bool 
 		return "%s %s %s" % [affected, "is" if is_static else _bare_or_verb(continuous.affected, is_bare, "become"),
 			_with_article(_card_type_words((continuous as AddCardTypesContinuousEffect).card_types))]
 	return _fallback(continuous, "_continuous_effect")
+
+
+## [param ability] as quoted where [param affected] gains it. It becomes that object's own
+## ability, so one an Aura or Equipment gives what it is attached to calls its source by what
+## that is, as the Sorcerer Role's Oracle text words it: "Enchanted creature has "Whenever
+## this creature attacks, scry 1."" (engine ADR 0044's addendum).
+func _granted(ability: MmAbility, affected: MmSelection) -> String:
+	if not affected is AttachedToSelection:
+		return _ability(ability)
+	var attached: String = _selection(affected)  # "enchanted land", "equipped creature"
+	return AbilityText.new("this " + attached.substr(attached.find(" ") + 1))._ability(ability)
 
 
 ## Destiny Spinner's "Creature and enchantment spells you control can't be countered."
@@ -2522,6 +2556,15 @@ func _counters(value: MmValue, kind: MmCounter.Kind) -> String:
 	if constant.value == 1:
 		return "a %s counter" % MmCounter.label(kind)
 	return "%s %s counters" % [_number_word(constant.value), MmCounter.label(kind)]
+
+
+## "an additional +1/+1 counter" or "two additional +1/+1 counters".
+func _additional_counters(value: MmValue, kind: MmCounter.Kind) -> String:
+	var constant: ConstantValue = value as ConstantValue
+	if constant != null and constant.value == 1:
+		return "an additional %s counter" % MmCounter.label(kind)
+	var how_many: String = _number_word(constant.value) if constant != null else _amount(value)
+	return "%s additional %s counters" % [how_many, MmCounter.label(kind)]
 
 
 func _mana_value_bound(filter: ManaValueFilter, is_negated: bool) -> String:

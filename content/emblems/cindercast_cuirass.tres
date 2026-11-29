@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_kdgbm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/damage_increase_ability.gd" id="2_piree"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/controlled_by_filter.gd" id="3_0ymdh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="4_vd1qj"]
+
+[sub_resource type="Resource" id="Resource_30ata"]
+script = ExtResource("3_0ymdh")
+
+[sub_resource type="Resource" id="Resource_yc6my"]
+script = ExtResource("2_piree")
+sources = SubResource("Resource_30ata")
+is_noncombat_only = true
+
+[resource]
+script = ExtResource("4_vd1qj")
+name = "Cindercast Cuirass"
+abilities = Array[ExtResource("1_kdgbm")]([SubResource("Resource_yc6my")])

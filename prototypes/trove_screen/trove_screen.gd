@@ -35,7 +35,7 @@ extends Control
 ## open nothing here). Take, then Confirm, rings the taken entry in white while the other
 ## two fade, and after TAKEN_HOLD_SECONDS the window fades out to the Stage Map. A taken Armor is put on at
 ## once if its Armor Slot is empty (the wordy offer's Seer's Cuirass is; the mixed offer's
-## Lionguard Helm is not). L steps between an Elite Encounter won and one lost.
+## Lionsguard Helm is not). L steps between an Elite Encounter won and one lost.
 ##
 ## For a picture: --layout=a (to d), --items=mixed (mods, potions or wordy), --select=2,
 ## --hover=2 (layout C), --confirm=2 (layout B), --take, and --screenshot=/absolute/path.png,
@@ -117,7 +117,7 @@ const MOD_ICONS: String = "res://ui/sprites/mods/%s.png"
 const BIG_GULP: String = "res://content/potions/big_gulp.tres"
 const DIVINERS_BOON: String = "res://content/emblems/diviners_boon.tres"
 ## What the Hero wears in layout B's Worn column: a Helm and Greaves, and no Cuirass.
-const WORN: Dictionary[Slot, String] = { Slot.HELM: "hornward_helm", Slot.GREAVES: "thornwalker_greaves" }
+const WORN: Dictionary[Slot, String] = { Slot.HELM: "hornward_helm", Slot.GREAVES: "bramblewrought_greaves" }
 ## A picked Item's ring and the wash under the cursor.
 const RING: Color = Color.WHITE
 const RING_WIDTH: int = 4
@@ -930,7 +930,7 @@ func _items_of(offer: Offer) -> Array[Item]:
 		Offer.MIXED:
 			items.append(_a_potion("Dragon's Breath", 3, "dragons_breath", "Dragon's Breath deals 3 damage to any target."))
 			items.append(_a_mod("violent"))
-			items.append(_an_armor("Lionguard Helm", Slot.HELM, "lionguard_helm", 3, null))
+			items.append(_an_armor("Lionsguard Helm", Slot.HELM, "lionsguard_helm", 3, null))
 		Offer.MODS:
 			items.append(_a_mod("tough"))
 			items.append(_a_mod("flashy"))

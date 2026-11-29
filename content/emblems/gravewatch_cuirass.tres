@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_odmha"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_m5pee"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_08jrh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/each_opponent_selection.gd" id="4_qi1sn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/lose_life_effect.gd" id="5_r86dr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="6_u7pyr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/gain_life_effect.gd" id="7_b11fy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="8_5dhx7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="9_bjv0g"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_nouto"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="11_rwcs2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="12_ivhdg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="13_rcqxy"]
+
+[sub_resource type="Resource" id="Resource_d5qew"]
+script = ExtResource("3_08jrh")
+value = 1
+
+[sub_resource type="Resource" id="Resource_8pjgj"]
+script = ExtResource("4_qi1sn")
+
+[sub_resource type="Resource" id="Resource_kxiac"]
+script = ExtResource("5_r86dr")
+amount = SubResource("Resource_d5qew")
+players = SubResource("Resource_8pjgj")
+
+[sub_resource type="Resource" id="Resource_j23sy"]
+script = ExtResource("3_08jrh")
+value = 1
+
+[sub_resource type="Resource" id="Resource_bxjui"]
+script = ExtResource("6_u7pyr")
+
+[sub_resource type="Resource" id="Resource_bian5"]
+script = ExtResource("7_b11fy")
+amount = SubResource("Resource_j23sy")
+players = SubResource("Resource_bxjui")
+
+[sub_resource type="Resource" id="Resource_oa5hs"]
+script = ExtResource("11_rwcs2")
+
+[sub_resource type="Resource" id="Resource_8hifh"]
+script = ExtResource("12_ivhdg")
+any_from_zone = false
+to_zone = 2
+filter = SubResource("Resource_oa5hs")
+whose = 1
+
+[sub_resource type="Resource" id="Resource_fv1p1"]
+script = ExtResource("9_bjv0g")
+trigger = SubResource("Resource_8hifh")
+effects = Array[ExtResource("2_m5pee")]([SubResource("Resource_kxiac"), SubResource("Resource_bian5")])
+is_once_each_turn = true
+
+[resource]
+script = ExtResource("13_rcqxy")
+name = "Gravewatch Cuirass"
+abilities = Array[ExtResource("1_odmha")]([SubResource("Resource_fv1p1")])

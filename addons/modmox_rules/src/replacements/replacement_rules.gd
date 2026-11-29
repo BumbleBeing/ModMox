@@ -27,17 +27,20 @@ static func applicable(state: MmGameState, event: MmEvent, applied_keys: PackedS
 ## The effect to apply without asking, or null when the affected player must choose
 ## (CR 616.1). A choice is needed only when the order could change the game: not for a
 ## single effect, nor when all of them prevent everything and are never used up, nor when
-## they are all interchangeable (A146). Then the earliest one applies.
+## they are all interchangeable, nor when each only adds counters to an entering permanent,
+## which come to the same in any order (A146). Then the earliest one applies.
 static func automatic_choice(choices: Array[ActiveReplacementEffect]) -> ActiveReplacementEffect:
 	var all_prevent_everything: bool = true
 	var all_interchangeable: bool = true
+	var all_add_counters: bool = true
 	var earliest: ActiveReplacementEffect = choices[0]
 	for active: ActiveReplacementEffect in choices:
 		all_prevent_everything = all_prevent_everything and active.effect.prevents_everything(active)
 		all_interchangeable = all_interchangeable and active.content_key() == choices[0].content_key()
+		all_add_counters = all_add_counters and active.effect is EntersWithCountersReplacementEffect
 		if active.timestamp < earliest.timestamp:
 			earliest = active
-	return earliest if choices.size() == 1 or all_prevent_everything or all_interchangeable else null
+	return earliest if choices.size() == 1 or all_prevent_everything or all_interchangeable or all_add_counters else null
 
 
 ## CR 616.1: the player affected by [param event] chooses: a player being dealt damage, or
@@ -51,6 +54,9 @@ static func affected_player_id(state: MmGameState, event: MmEvent) -> int:
 	var drawing: DrawCardEvent = event as DrawCardEvent
 	if drawing != null:
 		return drawing.player_id  # CR 616.1: the player who would draw.
+	var created: TokenCreatedEvent = event as TokenCreatedEvent
+	if created != null:
+		return created.player_id  # CR 616.1: the controller of the token it would be.
 	var moved: ZoneChangeEvent = event as ZoneChangeEvent
 	assert(moved != null, "No player is affected by %s." % event.describe())
 	return state.object(moved.object_id).controller_id
@@ -70,7 +76,8 @@ static func _from_rules(state: MmGameState, event: MmEvent) -> Array[ActiveRepla
 
 
 ## The effects static abilities generate right now: protection's prevention (CR 702.16e),
-## a permanent's replacement of its controller's draws (engine ADR 0097), and the effects an object entering the battlefield generates for its own entering, read
+## a permanent's replacement of its controller's draws (engine ADR 0097), a damage increase
+## of a permanent or of an Emblem in the command zone (CR 114.4), and the effects an object entering the battlefield generates for its own entering, read
 ## from its characteristics where it is now, standing for those it would have on the
 ## battlefield (CR 614.12).
 # Later: an effect that grants an ability only on the battlefield, which CR 614.12 says an
@@ -108,11 +115,23 @@ static func _from_static_abilities(state: MmGameState, event: MmEvent) -> Array[
 					found.append(active)
 		return found
 	if not event is DamageEvent:
-		return found  # Only protection generates one for any other event, and it only prevents damage.
+		return found  # Only protection and damage increases are left, and they apply only to damage.
 	for permanent: MmGameObject in permanents:
 		var abilities: Array[MmAbility] = state.characteristics_of(permanent).abilities
 		for index: int in abilities.size():
 			var protection: ProtectionAbility = abilities[index] as ProtectionAbility
 			if protection != null:
 				found.append(ActiveReplacementEffect.of_static(protection.prevention(), permanent, index))
+	# CR 114.4: an Emblem's abilities work from the command zone, which the layer system reads too.
+	var holders: Array[MmGameObject] = permanents + state.command.objects()
+	holders.sort_custom(func(a: MmGameObject, b: MmGameObject) -> bool: return a.id < b.id)
+	for holder: MmGameObject in holders:
+		var abilities: Array[MmAbility] = state.characteristics_of(holder).abilities
+		for index: int in abilities.size():
+			var increasing: DamageIncreaseAbility = abilities[index] as DamageIncreaseAbility
+			if increasing != null:
+				var active: ActiveReplacementEffect = ActiveReplacementEffect.of_static(increasing.replacement(), holder, index)
+				# Locked to no object: its filters decide whose damage it is (A146).
+				active.affected = []
+				found.append(active)
 	return found

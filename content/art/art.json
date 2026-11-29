@@ -3759,6 +3759,16 @@
 		"scryfall_id": "3d66ec9c-7e5d-47ca-bce4-46798152d1f4",
 		"set": "tsoi"
 	},
+	"tokens/cursed_role": {
+		"artist": "Rovina Cai",
+		"collector_number": "17",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "a9b7040e-cd24-42cc-b043-9af8c557da6a",
+		"set": "twoe"
+	},
 	"tokens/elf_warrior_1_1_green": {
 		"artist": "Randy Vargas",
 		"collector_number": "15",
@@ -3889,6 +3899,16 @@
 		"scryfall_id": "c46f9a07-005c-44b7-8057-b2f00b274dd6",
 		"set": "teoe"
 	},
+	"tokens/royal_role": {
+		"artist": "Rovina Cai",
+		"collector_number": "2",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "ce7ac41f-ea0e-46b5-bab4-be1a4e451524",
+		"set": "twoc"
+	},
 	"tokens/servo_1_1_colorless": {
 		"artist": "Victor Adame Minguez",
 		"collector_number": "31",
@@ -3938,6 +3958,16 @@
 		],
 		"scryfall_id": "8c4b0257-2ca5-4015-9d63-d7cf6e87ab9d",
 		"set": "tdmu"
+	},
+	"tokens/sorcerer_role": {
+		"artist": "Rovina Cai",
+		"collector_number": "15",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "6b8a810b-8538-41c3-a792-dbd1a1845faa",
+		"set": "twoe"
 	},
 	"tokens/spirit_1_1_colorless": {
 		"artist": "Brent Hollowell",

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Armor" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/sprites/armor/lionsguard_helm.png" id="1_yn35s"]
+[ext_resource type="Script" path="res://run/armor.gd" id="2_14aql"]
+[ext_resource type="Script" path="res://run/starting_conditions/starting_condition.gd" id="3_0bfo6"]
+[ext_resource type="Resource" path="res://content/emblems/lionsguard_helm.tres" id="4_6h0bt"]
+[ext_resource type="Script" path="res://run/starting_conditions/emblem_starting_condition.gd" id="5_tvm2p"]
+
+[sub_resource type="Resource" id="Resource_sa57h"]
+script = ExtResource("5_tvm2p")
+emblem = ExtResource("4_6h0bt")
+
+[resource]
+script = ExtResource("2_14aql")
+name = "Lionsguard Helm"
+starting_conditions = Array[ExtResource("3_0bfo6")]([SubResource("Resource_sa57h")])
+icon = ExtResource("1_yn35s")
+price = 240

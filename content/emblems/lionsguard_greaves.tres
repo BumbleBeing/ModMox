@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_3h026"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_gb2ka"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_j0if6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_42s8n"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="5_6xiam"]
+[ext_resource type="Resource" path="res://content/tokens/royal_role.tres" id="6_tcwj3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="7_4xucn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="8_jrfvi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_puxf6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="10_6s75w"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="11_ue67a"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/controlled_by_filter.gd" id="12_i3u0n"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="13_w3opi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="14_m7r3o"]
+
+[sub_resource type="Resource" id="Resource_8xuw6"]
+script = ExtResource("4_42s8n")
+
+[sub_resource type="Resource" id="Resource_0p3wj"]
+script = ExtResource("5_6xiam")
+token = ExtResource("6_tcwj3")
+attached_to = SubResource("Resource_8xuw6")
+
+[sub_resource type="Resource" id="Resource_wh7vp"]
+script = ExtResource("7_4xucn")
+symbols = Array[int]([0])
+
+[sub_resource type="Resource" id="Resource_4kiqa"]
+script = ExtResource("11_ue67a")
+
+[sub_resource type="Resource" id="Resource_rhthx"]
+script = ExtResource("12_i3u0n")
+
+[sub_resource type="Resource" id="Resource_h0dqi"]
+script = ExtResource("13_w3opi")
+filters = Array[ExtResource("10_6s75w")]([SubResource("Resource_4kiqa"), SubResource("Resource_rhthx")])
+
+[sub_resource type="Resource" id="Resource_yl68k"]
+script = ExtResource("9_puxf6")
+filter = SubResource("Resource_h0dqi")
+
+[sub_resource type="Resource" id="Resource_ok5qw"]
+script = ExtResource("8_jrfvi")
+mana_cost = SubResource("Resource_wh7vp")
+targets = Array[ExtResource("9_puxf6")]([SubResource("Resource_yl68k")])
+effects = Array[ExtResource("3_j0if6")]([SubResource("Resource_0p3wj")])
+is_once_each_game = true
+is_sorcery_speed = true
+
+[resource]
+script = ExtResource("14_m7r3o")
+name = "Lionsguard Greaves"
+abilities = Array[ExtResource("1_3h026")]([SubResource("Resource_ok5qw")])

@@ -54,25 +54,102 @@ static func key_of(token: MmCardDefinition) -> String:
 	return ArtLibrary.token_key(token.resource_path.get_file().get_basename())
 
 
+## Where the picture of a flip token's lower face lies in its whole card, Scryfall's "png",
+## turned upside down so that face reads upright, as fractions of its width and height:
+## measured from Monster // Sorcerer (744 × 1040). The art crop holds only the upper face,
+## so a lower face's art is cut from the whole card. Its panel is the upper face's
+## (FLIP_ART_PANEL) moved 5 pixels left and 32 down, as the lower face is printed.
+const FLIP_LOWER_ART_PANEL: Rect2 = Rect2(0.0336, 0.2097, 0.3181, 0.2932)
+
+
+## The art of a flip token's lower face in [param card], the image of its whole card.
+static func lower_face_art_of(card: Image) -> Image:
+	var turned: Image = card.duplicate() as Image
+	turned.rotate_180()
+	var size: Vector2 = Vector2(turned.get_size())
+	return turned.get_region(Rect2i(Vector2i((FLIP_LOWER_ART_PANEL.position * size).round()),
+		Vector2i((FLIP_LOWER_ART_PANEL.size * size).round())))
+
+
+## Whether [param token] is the lower face of [param token_card], a Scryfall card object of a
+## flip token, as the Sorcerer Role is of Monster // Sorcerer.
+static func is_lower_face(token_card: Dictionary, token: MmCardDefinition) -> bool:
+	if token_card.get("layout", "") != "flip":
+		return false
+	# Array of Variants: parsed Scryfall JSON is open-ended until checked.
+	var faces: Array = token_card.get("card_faces", []) as Array
+	return faces.size() == 2 and faces[1] is Dictionary and (faces[1] as Dictionary).get("name", "") == _face_name(token)
+
+
+## The flip tokens, by Scryfall ID, printed with each face's picture on the other face by
+## accident, with what each is. Wilds of Eldraine's Wicked // Cursed shows the toad under a
+## curse on its Wicked face and the witch at her cauldron on its Cursed face (engine ADR 0044).
+const SWAPPED_PICTURES: Dictionary[String, String] = {
+	"a9b7040e-cd24-42cc-b043-9af8c557da6a": "Wicked // Cursed, Wilds of Eldraine token 17",
+}
+
+
+## Whether [param token]'s picture is the one printed on the lower face of [param token_card],
+## a Scryfall card object: its own face's, unless the printing swapped the two
+## (SWAPPED_PICTURES), when it is the other face's.
+static func takes_lower_picture(token_card: Dictionary, token: MmCardDefinition) -> bool:
+	if token_card.get("layout", "") != "flip":
+		return false
+	return is_lower_face(token_card, token) != SWAPPED_PICTURES.has(str(token_card.get("id", "")))
+
+
+## The address of the image [param token]'s art is cut from, in [param token_card], a
+## Scryfall card object: the whole card's for a lower face's picture (see
+## takes_lower_picture()), else the art crop.
+static func image_url(token_card: Dictionary, token: MmCardDefinition) -> String:
+	var uris: Dictionary = token_card.get("image_uris", {})
+	return str(uris.get("png" if takes_lower_picture(token_card, token) else "art_crop", ""))
+
+
+## The Scryfall search for [param token] by its own name, for a token no card makes, such as
+## a Role only an Emblem makes: every token whose name holds the name it is printed under.
+static func search_query(token: MmCardDefinition) -> String:
+	return "t:token name:\"%s\"" % _face_name(token)
+
+
+## Those of [param found], Scryfall card objects, that are the token named as [param token]
+## is (see part_for()), in order.
+static func named_as(found: Array, token: MmCardDefinition) -> Array:
+	var named: Array = []
+	# Array of Variants: parsed Scryfall JSON is open-ended until checked.
+	for card: Variant in found:
+		if card is Dictionary and _is_named(str((card as Dictionary).get("name", "")), token):
+			named.append(card)
+	return named
+
+
 ## The related part of [param printing], a Scryfall card object, that is the token named as
 ## [param token] is, less its word "Token" (CR 111.4); an empty Dictionary when it has none.
 static func part_for(printing: Dictionary, token: MmCardDefinition) -> Dictionary:
-	var wanted: String = token.name.trim_suffix(" Token")
 	# Array of Variants: parsed Scryfall JSON is open-ended until checked.
 	for part: Variant in printing.get("all_parts", []) as Array:
 		if not part is Dictionary:
 			continue
 		var related: Dictionary = part
-		if related.get("component", "") != "token":
-			continue
-		var part_name: String = related.get("name", "")
-		if part_name == wanted:
-			return related
-		# Scryfall prints Role tokens two to a flip card, each face named without "Role", as
-		# "Wicked // Cursed" for the Wicked Role and the Cursed Role.
-		if token.subtypes.has(AttachmentRules.ROLE) and part_name.split(" // ").has(wanted.trim_suffix(" Role")):
+		if related.get("component", "") == "token" and _is_named(str(related.get("name", "")), token):
 			return related
 	return {}
+
+
+## Whether [param scryfall_name] names [param token]: its name less "Token", or for a Role,
+## either face of a flip token, since Scryfall prints Roles two to a card, each face named
+## without "Role", as "Wicked // Cursed" for the Wicked Role and the Cursed Role.
+static func _is_named(scryfall_name: String, token: MmCardDefinition) -> bool:
+	if scryfall_name == token.name.trim_suffix(" Token"):
+		return true
+	return token.subtypes.has(AttachmentRules.ROLE) and scryfall_name.split(" // ").has(_face_name(token))
+
+
+## The name [param token] is printed under: its name less "Token" (CR 111.4), and a Role's
+## less "Role" too.
+static func _face_name(token: MmCardDefinition) -> String:
+	var printed: String = token.name.trim_suffix(" Token")
+	return printed.trim_suffix(" Role") if token.subtypes.has(AttachmentRules.ROLE) else printed
 
 
 ## What [param effect] does once every "you may", "you may pay" and "if" around it is

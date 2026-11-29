@@ -45,8 +45,11 @@ func triggering_object_id(event: MmEvent) -> int:
 	var put: CountersPutEvent = event as CountersPutEvent
 	if put != null:
 		return put.object_id if put.kind == kind and put.amount > 0 else 0
-	# CR 122.6: entering with counters is having them put on it.
+	# CR 122.6: entering with counters is having them put on it, a token's as it is created too.
 	var entering: ZoneChangeEvent = event as ZoneChangeEvent
 	if entering != null and entering.to_zone_kind == MmZone.Kind.BATTLEFIELD and entering.counters_on_arrival.get(kind, 0) > 0:
 		return entering.new_object_id
+	var created: TokenCreatedEvent = event as TokenCreatedEvent
+	if created != null and created.counters_on_arrival.get(kind, 0) > 0:
+		return created.new_object_id
 	return 0

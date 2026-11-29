@@ -32,9 +32,15 @@ Conceited Witch's Adventure, Price of Beauty, says "Create a Wicked Role token a
 
 `AbilityText` names a Role token by its name ("a Wicked Role token"), adds "attached to target creature you control", and has a Role call itself "this Aura", as any Aura does. A permanent that is no creature is "put into a graveyard from the battlefield" rather than "dies" (CR 700.4), as Oracle words it.
 
+The Sorcerer Role came with Seer's Greaves, an Armor whose Emblem says "{U}: Create a Sorcerer Role token attached to target creature you control." It is "Enchant creature" and "Enchanted creature gets +1/+1 and has "Whenever this creature attacks, scry 1."", the granted ability an `AttackersDeclaredTrigger` with `IsSourceFilter`: once gained it is the creature's own, so its source is the creature, and it triggers as that creature attacks. `AbilityText` words it so: an ability an Aura or Equipment gives what it is attached to calls its source by what that is, "this creature" for "enchanted creature" or "equipped creature", never "this Aura" or "this Equipment". A token only an Emblem makes has no card whose printing names it, so `fetch_art.gd` finds its art on Scryfall by its own name (game ADR 0045's second addendum).
+
+The Royal Role came the same way, with Lionsguard Greaves: "Enchanted creature gets +1/+1 and has ward {1}.", its ward granted as the Monster Role grants trample. Ward is a triggered ability of the permanent that has it (`WardAbility`), so granted, it guards the creature it is attached to.
+
+The Cursed Role came with Gravewatch Greaves: "{1}{B}: Create a Cursed Role token attached to target creature.", any creature, so the Hero may curse a Villain's. Its "Enchanted creature has base power and toughness 1/1." is a `SetPowerToughnessContinuousEffect` on `AttachedToSelection` (layer 7b), so counters and "gets +N/+N" effects still apply on top of the 1/1. It is the lower face of "Wicked // Cursed", whose printing swapped the two pictures by accident: the toad under a curse belongs to the Cursed Role and the witch at her cauldron to the Wicked Role. So each Role takes the picture printed on the other face, as the art tool knows (game ADR 0045's third addendum).
+
 Scryfall prints Role tokens two to a flip card ("Wicked // Cursed"), each face named without "Role", so `TokenArt.part_for()` matches a Role by its face's name, and `TokenArt.tokens_made_by()` reads an Adventure's abilities too. A flip token's art crop on Scryfall is its whole upper face, rules text and all, so the art tool cuts it to the face's art panel (game ADR 0045's addendum).
 
 The Agent needs nothing of its own: the simulation sees the +1/+1 and the life lost.
 
-Left out until a card needs them (ADR 0001): the other Roles (Cursed, Monster, Royal, Sorcerer, Virtuous, Young Hero), a Role attached to a permanent that is no creature, and a timestamp for an object that becomes attached again.
+Left out until a card needs them (ADR 0001): the other Roles (Virtuous, Young Hero), a Role attached to a permanent that is no creature, and a timestamp for an object that becomes attached again.
 

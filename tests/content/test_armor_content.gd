@@ -9,7 +9,21 @@ const ICONS: String = "res://ui/sprites/armor/"
 ## Each Armor's file name and the words StartingConditionText wrote for it when it was
 ## accepted, a sentence for each Starting Condition, one to a line.
 const ACCEPTED: Dictionary[String, String] = {
-	"seers_cuirass": "You get an emblem with \"{2}{U}: Draw a card. Activate only as a sorcery and only once each game.\"",
+	"bramblewrought_greaves": "You get an emblem with \"{G}: Create a Monster Role token attached to target creature you control. Activate only as a sorcery and only once each game.\"",
+	"bramblewrought_cuirass":"You get an emblem with \"Whenever a nontoken creature you control enters, target creature you control gets +1/+1 and gains trample until end of turn.\"",
+	"bramblewrought_helm":"You get an emblem with \"{1}{G}: Search your library for a basic land card, reveal it, put it into your hand, then shuffle. Activate only as a sorcery and only once each game.\"",
+	"cindercast_greaves":"You get an emblem with \"{R}: Create a Wicked Role token attached to target creature you control. Activate only as a sorcery and only once each game.\"",
+	"cindercast_cuirass":"You get an emblem with \"If a source you control would deal noncombat damage to a permanent or player, it deals that much damage plus 1 instead.\"",
+	"cindercast_helm":"You get an emblem with \"{R}, Discard a card: Draw a card. Activate only as a sorcery and only once each game.\"",
+	"gravewatch_greaves":"You get an emblem with \"{1}{B}: Create a Cursed Role token attached to target creature. Activate only as a sorcery and only once each game.\"",
+	"gravewatch_cuirass":"You get an emblem with \"Whenever one or more creatures you control die, each opponent loses 1 life. You gain 1 life. This ability triggers only once each turn.\"",
+	"gravewatch_helm":"You get an emblem with \"{1}{B}: Return target creature card from your graveyard to your hand. Activate only as a sorcery and only once each game.\"",
+	"lionsguard_cuirass": "You get an emblem with \"{0}: Until end of turn, each creature you control enters with an additional +1/+1 counter on it. Activate only as a sorcery and only once each game.\"",
+	"lionsguard_greaves": "You get an emblem with \"{W}: Create a Royal Role token attached to target creature you control. Activate only as a sorcery and only once each game.\"",
+	"lionsguard_helm":"You get an emblem with \"{1}{W}: Look at the top five cards of your library. You may reveal a creature card from among them and put it into your hand. Put the rest on the bottom of your library in a random order. Activate only as a sorcery and only once each game.\"",
+	"seers_cuirass": "You get an emblem with \"Whenever a creature you control deals combat damage to a player, scry 1.\"",
+	"seers_greaves": "You get an emblem with \"{U}: Create a Sorcerer Role token attached to target creature you control. Activate only as a sorcery and only once each game.\"",
+	"seers_helm": "You get an emblem with \"{1}{U}: Draw a card. Activate only as a sorcery and only once each game.\"",
 }
 
 

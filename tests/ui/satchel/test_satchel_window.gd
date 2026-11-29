@@ -26,7 +26,7 @@ func before_each() -> void:
 	StageMapScreen.opens_satchel = false
 	_run = Run.debug(7)
 	_run.held_armor = HeldArmor.new()
-	_helm = ArmorSample.armor("Lionguard Helm", Armor.Slot.HELM, [ArmorSample.life(3)])
+	_helm = ArmorSample.armor("Lionsguard Helm", Armor.Slot.HELM, [ArmorSample.life(3)])
 	_other_helm = ArmorSample.armor("Gravewatch Helm", Armor.Slot.HELM, [ArmorSample.mulligans(1)])
 	_cuirass = ArmorSample.armor("Sunwarden's Cuirass", Armor.Slot.CUIRASS, [ArmorSample.life(3)])
 	for armor: Armor in [_helm, _other_helm, _cuirass]:
@@ -94,7 +94,7 @@ func test_a_click_on_the_dimmed_ground_closes_it_and_one_inside_does_not() -> vo
 ## Worn.
 func test_reopened_it_is_on_the_armor_page_and_shows_what_is_worn() -> void:
 	await _open_satchel()
-	await _click(_center(_satchel().entry_node("Lionguard Helm")))
+	await _click(_center(_satchel().entry_node("Lionsguard Helm")))
 	await _click(_center(_satchel().tab(Page.POTIONS)))
 	assert_eq(_satchel().page(), Page.POTIONS)
 	await _click(_center(_satchel().close_button()))
@@ -103,14 +103,14 @@ func test_reopened_it_is_on_the_armor_page_and_shows_what_is_worn() -> void:
 
 	assert_eq(_satchel().page(), Page.ARMOR)
 	assert_eq(_satchel().slot_armor(Armor.Slot.HELM), _helm)
-	assert_true(_satchel().star_of("Lionguard Helm").visible)
+	assert_true(_satchel().star_of("Lionsguard Helm").visible)
 
 
 ## S4: each tab opens its page, and each page has one entry for each kind of Item held, with
 ## its count.
 func test_each_tab_opens_its_page_with_an_entry_for_each_kind_held() -> void:
 	await _open_satchel()
-	assert_eq(_satchel().titles(), ["Gravewatch Helm", "Lionguard Helm", "Sunwarden's Cuirass"] as Array[String])
+	assert_eq(_satchel().titles(), ["Gravewatch Helm", "Lionsguard Helm", "Sunwarden's Cuirass"] as Array[String])
 
 	await _click(_center(_satchel().tab(Page.MODS)))
 	assert_eq(_satchel().page(), Page.MODS)
@@ -132,10 +132,10 @@ func test_each_tab_opens_its_page_with_an_entry_for_each_kind_held() -> void:
 ## Potion Icon stands on its Rarity's plate; an Armor Icon has no plate.
 func test_each_kind_of_picture_is_drawn_on_its_own_ground() -> void:
 	await _open_satchel()
-	var armor_picture: TextureRect = _satchel().picture_of("Lionguard Helm") as TextureRect
+	var armor_picture: TextureRect = _satchel().picture_of("Lionsguard Helm") as TextureRect
 	assert_not_null(armor_picture)
 	assert_eq(armor_picture.texture, _helm.icon)
-	assert_false(_satchel().has_plate("Lionguard Helm"))
+	assert_false(_satchel().has_plate("Lionsguard Helm"))
 
 	await _click(_center(_satchel().tab(Page.MODS)))
 	var violent: Mod = load("res://content/mods/violent.tres") as Mod
@@ -156,7 +156,7 @@ func test_each_kind_of_picture_is_drawn_on_its_own_ground() -> void:
 func test_an_entry_shows_its_type_line_and_its_words() -> void:
 	await _open_satchel()
 
-	assert_eq(_satchel().texts_of("Lionguard Helm"), ["Lionguard Helm", "Helm",
+	assert_eq(_satchel().texts_of("Lionsguard Helm"), ["Lionsguard Helm", "Helm",
 		"You start each encounter with 3 more life."] as Array[String])
 
 
@@ -195,13 +195,13 @@ func test_the_worn_column_shows_the_hero_and_empty_slots_as_outlines() -> void:
 func test_a_click_on_an_armors_entry_puts_it_on() -> void:
 	_run.held_armor.put_on(_helm)
 	await _open_satchel()
-	assert_true(_satchel().star_of("Lionguard Helm").visible)
+	assert_true(_satchel().star_of("Lionsguard Helm").visible)
 
 	await _click(_center(_satchel().entry_node("Gravewatch Helm")))
 
 	assert_true(_run.held_armor.is_worn(_other_helm))
 	assert_true(_satchel().star_of("Gravewatch Helm").visible)
-	assert_false(_satchel().star_of("Lionguard Helm").visible)
+	assert_false(_satchel().star_of("Lionsguard Helm").visible)
 	assert_eq(_satchel().slot_armor(Armor.Slot.HELM), _other_helm)
 	assert_eq(_satchel().slot_picture(Armor.Slot.HELM).texture, _other_helm.icon)
 	assert_true(_satchel().is_open())
@@ -230,9 +230,9 @@ func test_a_click_on_a_worn_armors_entry_or_its_slot_takes_it_off() -> void:
 	_run.held_armor.put_on(_cuirass)
 	await _open_satchel()
 
-	await _click(_center(_satchel().entry_node("Lionguard Helm")))
+	await _click(_center(_satchel().entry_node("Lionsguard Helm")))
 	assert_null(_run.held_armor.worn_in(Armor.Slot.HELM))
-	assert_false(_satchel().star_of("Lionguard Helm").visible)
+	assert_false(_satchel().star_of("Lionsguard Helm").visible)
 	assert_null(_satchel().slot_armor(Armor.Slot.HELM))
 
 	await _click(_center(_satchel().slot_node(Armor.Slot.CUIRASS)))
@@ -247,15 +247,15 @@ func test_two_of_one_armor_with_one_worn_is_one_entry_with_the_star() -> void:
 	_run.held_armor.put_on(_helm)
 	await _open_satchel()
 
-	assert_eq(_satchel().titles(), ["Gravewatch Helm", "Lionguard Helm ×2", "Sunwarden's Cuirass"] as Array[String])
-	assert_true(_satchel().star_of("Lionguard Helm").visible)
+	assert_eq(_satchel().titles(), ["Gravewatch Helm", "Lionsguard Helm ×2", "Sunwarden's Cuirass"] as Array[String])
+	assert_true(_satchel().star_of("Lionsguard Helm").visible)
 
 
 ## S11: a right-click on a Worn Armor in its Armor Slot opens the Armor page, from any page,
 ## scrolled to that entry.
 func test_a_right_click_on_a_worn_armor_in_its_slot_opens_its_entry() -> void:
 	_hold_many_helms()
-	var greaves: Armor = ArmorSample.armor("Thornwalker Greaves", Armor.Slot.GREAVES, [ArmorSample.life(1)])
+	var greaves: Armor = ArmorSample.armor("Bramblewrought Greaves", Armor.Slot.GREAVES, [ArmorSample.life(1)])
 	_run.held_armor.add(greaves)
 	_run.held_armor.put_on(greaves)
 	await _open_satchel()
@@ -267,7 +267,7 @@ func test_a_right_click_on_a_worn_armor_in_its_slot_opens_its_entry() -> void:
 	assert_eq(_satchel().page(), Page.ARMOR)
 	assert_true(_run.held_armor.is_worn(greaves), "A right-click takes nothing off.")
 	var bar: VScrollBar = _satchel().scroll().get_v_scroll_bar()
-	var entry: Control = _satchel().entry_node("Thornwalker Greaves")
+	var entry: Control = _satchel().entry_node("Bramblewrought Greaves")
 	assert_gt(_satchel().scroll().scroll_vertical, 0)
 	assert_eq(_satchel().scroll().scroll_vertical, int(minf(entry.position.y, bar.max_value - bar.page)),
 		"Scrolled as far toward the entry's top as the list goes.")

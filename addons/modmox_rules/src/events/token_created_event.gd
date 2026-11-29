@@ -16,6 +16,9 @@ var blocking_on_arrival: int = 0
 ## The permanent the token is put onto the battlefield attached to (CR 303.4), or 0: attached
 ## as it arrives, so it is never on the battlefield unattached (engine ADR 0044's addendum).
 var attached_to_on_arrival: int = 0
+## The counters the token is created with, by kind, as a replacement effect makes it enter
+## with them (CR 614.1c, 122.6): on it as it arrives (ADR 0019's addendum).
+var counters_on_arrival: Dictionary[MmCounter.Kind, int] = {}
 ## The new object's ID, set when the event is applied; 0 when no token was created, because
 ## it could not legally be attached to [member attached_to_on_arrival] (CR 303.4g).
 var new_object_id: int = 0
@@ -24,6 +27,16 @@ var new_object_id: int = 0
 func _init(token_definition: MmCardDefinition, creating_player_id: int) -> void:
 	token = token_definition
 	player_id = creating_player_id
+
+
+## The same creation, not yet applied, for a replacement effect to change (CR 614.1c).
+func copy() -> TokenCreatedEvent:
+	var same: TokenCreatedEvent = new(token, player_id)
+	same.attacking_on_arrival = attacking_on_arrival
+	same.blocking_on_arrival = blocking_on_arrival
+	same.attached_to_on_arrival = attached_to_on_arrival
+	same.counters_on_arrival = counters_on_arrival.duplicate()
+	return same
 
 
 func apply(state: MmGameState) -> void:
@@ -41,6 +54,8 @@ func apply(state: MmGameState) -> void:
 			return
 		created.attach_to(attached_to_on_arrival)
 	new_object_id = created.id
+	for kind: MmCounter.Kind in counters_on_arrival:
+		created.put_counters(kind, counters_on_arrival[kind])
 	# CR 302.6: summoning sickness counts from when its controller began controlling it.
 	created.record_control_since(state.game_turn)
 	if attacking_on_arrival:

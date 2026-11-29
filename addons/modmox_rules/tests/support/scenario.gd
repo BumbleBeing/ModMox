@@ -3043,6 +3043,21 @@ static func enters_with_counters(amount: MmValue, kind: MmCounter.Kind = MmCount
 	return ability
 
 
+## "Until end of turn, each creature you control enters with an additional [param amount]
+## [param kind] counter on it" (EntersWithCountersEffect).
+static func additional_counters(amount: int = 1, kind: MmCounter.Kind = MmCounter.Kind.PLUS_ONE_PLUS_ONE) -> EntersWithCountersEffect:
+	var effect: EntersWithCountersEffect = EntersWithCountersEffect.new()
+	effect.amount = constant(amount)
+	effect.kind = kind
+	return effect
+
+
+## An instant costing {0}, after Lionsguard Cuirass's Emblem: "Until end of turn, each creature
+## you control enters with an additional +1/+1 counter on it" ([param amount] of them).
+static func free_muster(card_name: String = "Muster", amount: int = 1) -> MmCardDefinition:
+	return instant(card_name, mana_cost(0), [], [additional_counters(amount)])
+
+
 ## A 0/0 creature costing {X} with "This creature enters with X +1/+1 counters on it.", then
 ## [param abilities].
 static func hydra(card_name: String = "Hydra", abilities: Array[MmAbility] = []) -> MmCardDefinition:

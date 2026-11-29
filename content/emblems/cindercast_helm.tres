@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_k37nu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_2gd0u"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/discard_cards_cost.gd" id="3_w3u2a"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="4_awe1p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="5_wov5p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="6_7ix1p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="7_vj4bo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="8_uffy7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="9_2sye7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_7kayh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="11_777hw"]
+
+[sub_resource type="Resource" id="Resource_aao07"]
+script = ExtResource("3_w3u2a")
+
+[sub_resource type="Resource" id="Resource_upru0"]
+script = ExtResource("5_wov5p")
+value = 1
+
+[sub_resource type="Resource" id="Resource_wc0ty"]
+script = ExtResource("6_7ix1p")
+
+[sub_resource type="Resource" id="Resource_uciiv"]
+script = ExtResource("7_vj4bo")
+amount = SubResource("Resource_upru0")
+players = SubResource("Resource_wc0ty")
+
+[sub_resource type="Resource" id="Resource_17qjy"]
+script = ExtResource("8_uffy7")
+symbols = Array[int]([3])
+
+[sub_resource type="Resource" id="Resource_lg3ms"]
+script = ExtResource("9_2sye7")
+mana_cost = SubResource("Resource_17qjy")
+costs = Array[ExtResource("2_2gd0u")]([SubResource("Resource_aao07")])
+effects = Array[ExtResource("4_awe1p")]([SubResource("Resource_uciiv")])
+is_once_each_game = true
+is_sorcery_speed = true
+
+[resource]
+script = ExtResource("11_777hw")
+name = "Cindercast Helm"
+abilities = Array[ExtResource("1_k37nu")]([SubResource("Resource_lg3ms")])

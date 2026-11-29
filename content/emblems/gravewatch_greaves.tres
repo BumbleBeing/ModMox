@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_xehgy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_a1gj6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_p02gl"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_x551h"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="5_2yxny"]
+[ext_resource type="Resource" path="res://content/tokens/cursed_role.tres" id="6_cngub"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="7_ekrop"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="8_mc2d5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_m7kav"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="10_h5v5r"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="11_r6dxq"]
+
+[sub_resource type="Resource" id="Resource_bvgkn"]
+script = ExtResource("4_x551h")
+
+[sub_resource type="Resource" id="Resource_j78km"]
+script = ExtResource("5_2yxny")
+token = ExtResource("6_cngub")
+attached_to = SubResource("Resource_bvgkn")
+
+[sub_resource type="Resource" id="Resource_7mevi"]
+script = ExtResource("7_ekrop")
+generic = 1
+symbols = Array[int]([2])
+
+[sub_resource type="Resource" id="Resource_wqe3b"]
+script = ExtResource("10_h5v5r")
+
+[sub_resource type="Resource" id="Resource_5jkt5"]
+script = ExtResource("9_m7kav")
+filter = SubResource("Resource_wqe3b")
+
+[sub_resource type="Resource" id="Resource_seiqh"]
+script = ExtResource("8_mc2d5")
+mana_cost = SubResource("Resource_7mevi")
+targets = Array[ExtResource("9_m7kav")]([SubResource("Resource_5jkt5")])
+effects = Array[ExtResource("3_p02gl")]([SubResource("Resource_j78km")])
+is_once_each_game = true
+is_sorcery_speed = true
+
+[resource]
+script = ExtResource("11_r6dxq")
+name = "Gravewatch Greaves"
+abilities = Array[ExtResource("1_xehgy")]([SubResource("Resource_seiqh")])

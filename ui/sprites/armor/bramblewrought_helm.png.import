@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://do52afr81few3"
-path="res://.godot/imported/thornwalker_greaves.png-c634576adc8c3d2f0fcb1fe32d036cbb.ctex"
+uid="uid://cga67vu32wdx7"
+path="res://.godot/imported/bramblewrought_helm.png-f4fb79770fd6d570e27e06a861f64528.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/sprites/armor/thornwalker_greaves.png"
-dest_files=["res://.godot/imported/thornwalker_greaves.png-c634576adc8c3d2f0fcb1fe32d036cbb.ctex"]
+source_file="res://ui/sprites/armor/bramblewrought_helm.png"
+dest_files=["res://.godot/imported/bramblewrought_helm.png-f4fb79770fd6d570e27e06a861f64528.ctex"]
 
 [params]
 

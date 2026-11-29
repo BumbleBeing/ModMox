@@ -7,10 +7,10 @@ const ArmorSample := preload("res://tests/support/armor_sample.gd")
 const KITTY_KEEP: String = "res://content/stages/kitty_keep.tres"
 const FOLDER: String = "user://test_held_armor/"
 
-var _helm: Armor = ArmorSample.armor("Lionguard Helm", Armor.Slot.HELM, [ArmorSample.life(3)])
+var _helm: Armor = ArmorSample.armor("Lionsguard Helm", Armor.Slot.HELM, [ArmorSample.life(3)])
 var _other_helm: Armor = ArmorSample.armor("Gravewatch Helm", Armor.Slot.HELM, [ArmorSample.mulligans(1)])
 var _cuirass: Armor = ArmorSample.armor("Seer's Cuirass", Armor.Slot.CUIRASS, [ArmorSample.life(2)])
-var _greaves: Armor = ArmorSample.armor("Thornwalker Greaves", Armor.Slot.GREAVES, [ArmorSample.life(1)])
+var _greaves: Armor = ArmorSample.armor("Bramblewrought Greaves", Armor.Slot.GREAVES, [ArmorSample.life(1)])
 
 
 func after_each() -> void:

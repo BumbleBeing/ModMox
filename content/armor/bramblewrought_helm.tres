@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Armor" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/sprites/armor/bramblewrought_helm.png" id="1_tjvyw"]
+[ext_resource type="Script" path="res://run/armor.gd" id="2_c57vc"]
+[ext_resource type="Script" path="res://run/starting_conditions/starting_condition.gd" id="3_1idgv"]
+[ext_resource type="Resource" path="res://content/emblems/bramblewrought_helm.tres" id="4_7snpj"]
+[ext_resource type="Script" path="res://run/starting_conditions/emblem_starting_condition.gd" id="5_atv68"]
+
+[sub_resource type="Resource" id="Resource_l5aiv"]
+script = ExtResource("5_atv68")
+emblem = ExtResource("4_7snpj")
+
+[resource]
+script = ExtResource("2_c57vc")
+name = "Bramblewrought Helm"
+starting_conditions = Array[ExtResource("3_1idgv")]([SubResource("Resource_l5aiv")])
+icon = ExtResource("1_tjvyw")
+price = 240
