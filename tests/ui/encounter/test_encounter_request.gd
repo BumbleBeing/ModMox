@@ -162,7 +162,39 @@ func test_a_request_from_the_command_line_has_no_villain_portrait_of_its_own() -
 
 
 func test_a_request_without_the_flag_holds_no_potion() -> void:
-	assert_false(EncounterRequest.from_arguments(PackedStringArray(["--seed=3", "--emblems"])).has_sample_potions)
+	var request: EncounterRequest = EncounterRequest.from_arguments(PackedStringArray(["--seed=3", "--emblems"]))
+
+	assert_false(request.has_sample_potions)
+	assert_eq(request.held_potions, [] as Array[String])
+
+
+## /add-potion: --potions= holds Potions from Content in a debug encounter, each as often as it
+## is named, on a copy of the loaded deck, so a new Potion can be tried in play.
+func test_the_potions_flag_with_names_holds_those_potions_from_content_on_a_copy() -> void:
+	var request: EncounterRequest = EncounterRequest.from_arguments(PackedStringArray(["--seed=3", "--potions=big_gulp,big_gulp"]))
+
+	var setup: MmEncounterSetup = request.setup()
+
+	assert_eq(request.held_potions, ["big_gulp", "big_gulp"] as Array[String])
+	assert_false(request.has_sample_potions)
+	assert_eq(request.validate(), "")
+	assert_eq(_names(setup.hero.potions), ["Big Gulp", "Big Gulp"] as Array[String])
+	assert_eq(setup.villain.potions.size(), 0, "Only the Hero is given Potions (A523).")
+	assert_eq((load("res://content/decks/red_green.tres") as MmPlayerSetup).potions.size(), 0)
+	assert_eq(setup.validate(), "")
+
+
+## /add-potion: a Potion not in Content is refused by its name.
+func test_a_potion_not_in_content_is_refused_by_its_name() -> void:
+	var request: EncounterRequest = EncounterRequest.from_arguments(
+		PackedStringArray(["--seed=3", "--potions=big_gulp,elixir_of_nothing"]))
+
+	assert_eq(request.validate(), "There is no Potion named \"elixir_of_nothing\".")
+
+
+## /add-potion: the named Potions flag alone still asks for the start form, as --armor= does.
+func test_the_named_potions_flag_alone_still_asks_for_the_start_form() -> void:
+	assert_null(EncounterRequest.from_arguments(PackedStringArray(["--potions=big_gulp"])))
 
 
 func test_the_encounter_is_against_the_villain_met_in_front_of_the_stages_backdrop() -> void:

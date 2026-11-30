@@ -1,7 +1,7 @@
 class_name ContentPotions
 extends RefCounted
-## The Potions authored in Content, one file each in content/potions/ (engine ADR 0036), which
-## a Store stocks from (milestone 24).
+## The Potions authored in Content, one file each in content/potions/ (engine ADR 0036), added
+## with /add-potion, which a Store stocks from (milestone 24).
 
 const FOLDER: String = "res://content/potions/"
 
@@ -18,4 +18,40 @@ static func all() -> Array[MmCardDefinition]:
 		var potion: String = file.trim_suffix(".remap")
 		if potion.ends_with(".tres"):
 			found.append(load(FOLDER + potion) as MmCardDefinition)
+	return found
+
+
+## The Potion in Content whose file is named [param file_name], without its extension, or null.
+static func named(file_name: String) -> MmCardDefinition:
+	var path: String = FOLDER + file_name + ".tres"
+	if not ResourceLoader.exists(path):
+		return null
+	return load(path) as MmCardDefinition
+
+
+## What keeps [param potion] from being a Potion (game glossary, engine ADR 0036), or none: a
+## name, a Rarity from Common to Mythic, no mana cost and no card types, and one activated
+## ability whose cost uses it up. The engine checks none of it, since a Potion reaches it as a
+## plain Card Definition on its own list.
+static func problems_of(potion: MmCardDefinition) -> Array[String]:
+	var found: Array[String] = []
+	if potion.name == "":
+		found.append("A Potion needs a name.")
+	if not potion.card_types.is_empty():
+		found.append("A Potion has no card types.")
+	if potion.mana_cost != null:
+		found.append("A Potion has no mana cost.")
+	if potion.rarity == MmCardDefinition.Rarity.POWER_NINE:
+		found.append("A Potion is Common, Uncommon, Rare or Mythic.")
+	if potion.abilities.size() != 1:
+		found.append("A Potion has one ability.")
+		return found
+	var ability: ActivatedAbility = potion.abilities[0] as ActivatedAbility
+	if ability == null:
+		found.append("A Potion's ability is an activated ability.")
+		return found
+	if not ability.costs.any(func(cost: MmCost) -> bool: return cost is UseUpCost):
+		found.append("A Potion's ability uses it up as a cost.")
+	if ability.is_once_each_game or ability.is_once_each_turn:
+		found.append("A Potion is gone once used, so its ability is never once each game or turn.")
 	return found

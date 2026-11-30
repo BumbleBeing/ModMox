@@ -32,6 +32,10 @@ var has_sample_potions: bool = false
 ## The file names of Armor in Content the Hero wears, "seers_cuirass", so an Armor can be
 ## seen in play before the Satchel puts one on (game ADR 0106).
 var worn_armor: Array[String] = []
+## The file names of Potions in Content the Hero holds in a debug encounter, "big_gulp", each
+## as often as it is named and after any sample Potion, so a Potion added with /add-potion can
+## be tried in play.
+var held_potions: Array[String] = []
 ## The Hero's setup when it comes from a run's Active Deck rather than a deck in Content;
 ## hero_deck is then not read (milestone 16).
 var hero_setup: MmPlayerSetup = null
@@ -64,7 +68,8 @@ static func for_run(run: Run) -> EncounterRequest:
 
 ## The request in [param arguments], as passed after "--" on the command line, such as
 ## --hero=red_green --villain=white_black --seed=7 --difficulty=normal --emblems --potions
-## --hero-name=Jackson --villain-name=Mishra --backdrop=red --armor=seers_cuirass. Null when
+## --hero-name=Jackson --villain-name=Mishra --backdrop=red --armor=seers_cuirass
+## --potions=big_gulp,big_gulp. Null when
 ## they name no deck and no seed, which means "show the start form".
 static func from_arguments(arguments: PackedStringArray) -> EncounterRequest:
 	var request: EncounterRequest = EncounterRequest.new()
@@ -91,6 +96,9 @@ static func from_arguments(arguments: PackedStringArray) -> EncounterRequest:
 			request.has_sample_emblems = true
 		elif argument == "--potions":
 			request.has_sample_potions = true
+		elif argument.begins_with("--potions="):
+			for potion: String in argument.trim_prefix("--potions=").split(",", false):
+				request.held_potions.append(potion)
 		elif argument.begins_with("--armor="):
 			for armor: String in argument.trim_prefix("--armor=").split(",", false):
 				request.worn_armor.append(armor)
@@ -114,6 +122,9 @@ func validate() -> String:
 	for armor: String in worn_armor:
 		if ContentArmor.named(armor) == null:
 			return "There is no Armor named \"%s\"." % armor
+	for potion: String in held_potions:
+		if ContentPotions.named(potion) == null:
+			return "There is no Potion named \"%s\"." % potion
 	return ""
 
 
@@ -124,7 +135,7 @@ func setup() -> MmEncounterSetup:
 	encounter.hero = hero_setup if hero_setup != null else ContentDecks.load_deck(hero_deck)
 	encounter.villain = villain_setup if villain_setup != null else ContentDecks.load_deck(villain_deck)
 	encounter.encounter_seed = encounter_seed
-	if has_sample_emblems or has_sample_potions or not worn_armor.is_empty():
+	if has_sample_emblems or has_sample_potions or not worn_armor.is_empty() or not held_potions.is_empty():
 		encounter.hero = encounter.hero.duplicate() as MmPlayerSetup
 		encounter.hero.emblems = encounter.hero.emblems.duplicate()
 		encounter.villain = encounter.villain.duplicate() as MmPlayerSetup
@@ -133,8 +144,8 @@ func setup() -> MmEncounterSetup:
 			_emblem("diviners_boon"), _emblem("electromancers_boon")] as Array[MmCardDefinition]
 		encounter.villain.emblems = [_sample_emblem("Sample Hex: Ankh's Curse", "ankh_of_mishra"),
 			_emblem("electromancers_boon")] as Array[MmCardDefinition]
-	if has_sample_potions:
-		encounter.hero.potions = [load(POTIONS + "big_gulp.tres") as MmCardDefinition] as Array[MmCardDefinition]
+	if has_sample_potions or not held_potions.is_empty():
+		encounter.hero.potions = _holding()
 	if not worn_armor.is_empty():
 		StartingCondition.apply_all(_wearing().starting_conditions(), encounter.hero)
 	return encounter
@@ -177,6 +188,19 @@ func _wearing() -> HeldArmor:
 		held.add(armor)
 		held.put_on(armor)
 	return held
+
+
+## The Hero's Potions in a debug encounter: one Big Gulp for the sample, then each Potion named
+## in held_potions.
+func _holding() -> Array[MmCardDefinition]:
+	var potions: Array[MmCardDefinition] = []
+	if has_sample_potions:
+		potions.append(load(POTIONS + "big_gulp.tres") as MmCardDefinition)
+	for file_name: String in held_potions:
+		var potion: MmCardDefinition = ContentPotions.named(file_name)
+		if potion != null:  # validate() names one that is not.
+			potions.append(potion)
+	return potions
 
 
 static func _emblem(file_name: String) -> MmCardDefinition:
