@@ -6,7 +6,7 @@ extends Resource
 ## accept it. A Hex is a Mod the Hero never holds: it arrives already on a card.
 
 ## How scarce a Mod is. A card's Rarity is the engine's and ends in Power-9; a Mod's ends in
-## Unique, which is won only from a Unique Villain or a rare Chaos Node event.
+## Unique, which is won only from a Unique Villain or a Rare Dilemma.
 enum Rarity { COMMON = 0, UNCOMMON = 1, RARE = 2, MYTHIC = 3, UNIQUE = 4 }
 
 @export var name: String = ""
