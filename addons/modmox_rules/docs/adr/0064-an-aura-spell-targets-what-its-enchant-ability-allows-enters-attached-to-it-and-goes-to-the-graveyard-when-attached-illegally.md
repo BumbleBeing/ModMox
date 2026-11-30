@@ -34,8 +34,8 @@ Auras came for Nylea's Presence, a card of the Villain deck `zar_ojanen_scion_of
 
 **The AI.** An Aura is a permanent spell, so its Timing Tag is NONE and simulation decides when to cast it.
 - The Board Evaluator values an enchanted land as any land, so a land's new types score the same on either side.
-- Every Aura so far helps what it enchants, so an Aura spell is aimed only at its controller's own permanents. A FULL Agent simulates only those, and a CHEAP one prefers an untapped one, whose new types or bonus can be used this turn.
-- An Aura that harms what it enchants waits for a card.
+- An Aura that helps what it enchants is aimed only at its controller's own permanents. A FULL Agent simulates only those, and a CHEAP one prefers an untapped one, whose new types or bonus can be used this turn.
+- An Aura that harms what it enchants came with Cooped Up: "Enchanted creature can't attack or block." One that gives what it enchants `CantAttackAbility`, `CantBlockAbility` or defender is harmful (`AiAgent._is_harmful_aura()`), and a CHEAP Agent aims it at the other player's most valuable creature, as it aims any harmful effect. A FULL Agent simulates every candidate, since the Board Evaluator scores a creature that can't attack as one with defender, so the enchanted creature is worth less on either side. Auras that shrink what they enchant or take its abilities wait for a card.
 
 **On the screen** (game ADR 0042): an Aura on a land lies sideways behind it in that land's row, whoever controls the land, and the row gives the land the room of its name strip.
 

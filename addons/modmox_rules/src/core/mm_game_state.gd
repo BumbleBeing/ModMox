@@ -312,11 +312,22 @@ func characteristics_of(game_object: MmGameObject) -> MmCharacteristics:
 
 ## The copiable values of [param game_object] (CR 707.2), as a copy of it is made: what its
 ## definition gives it, before any continuous effect, counter or status. A token's Token
-## Definition (CR 111.3), or a card as its Run Card's Modifications made it (ADR 0004).
+## Definition (CR 111.3), or a card as its Run Card's Modifications made it (ADR 0004). For
+## a permanent a copy effect has made a copy of something, what that effect fixed, its
+## exception included (CR 707.9b): the latest such effect's, which applies last (CR 613.7).
 ## Null for an ability on the stack, which has none (CR 113.7a). The definition is never
 ## changed (ADR 0004), so a copy shares it, and a copy of the copy has the same values.
 func copiable_values_of(game_object: MmGameObject) -> MmCardDefinition:
-	return game_object.definition
+	var copying: ActiveContinuousEffect = _copy_effect_on(game_object)
+	return game_object.definition if copying == null else copying.copied_values
+
+
+## For a permanent a copy effect has made a copy of something: what its copiable values were
+## first made from, a card's definition or a Token Definition, however many copies lie
+## between. Null for anything else. For presentation, such as drawing it as what it copies.
+func copied_from(game_object: MmGameObject) -> MmCardDefinition:
+	var copying: ActiveContinuousEffect = _copy_effect_on(game_object)
+	return null if copying == null else copying.copied_from
 
 
 ## CR 302.6: whether [param game_object] is a creature whose controller has not controlled
@@ -765,6 +776,17 @@ func _continue_batch(batch: SuspendedBatch) -> void:
 	var returning: Array[MmEvent] = ExileUntilRules.returns(self)
 	if not returning.is_empty():
 		perform_resumably(returning)
+
+
+## The copy effect whose values [param game_object] has, or null: the latest one on it, since
+## it applies last (CR 613.7). Effects are kept in the order they began, which is timestamp
+## order.
+func _copy_effect_on(game_object: MmGameObject) -> ActiveContinuousEffect:
+	var latest: ActiveContinuousEffect = null
+	for active: ActiveContinuousEffect in continuous_effects:
+		if active.copied_values != null and active.affected_ids.has(game_object.id):
+			latest = active
+	return latest
 
 
 func _replace_next(batch: SuspendedBatch, chosen: ActiveReplacementEffect) -> void:

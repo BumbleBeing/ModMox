@@ -1,8 +1,9 @@
 extends GutTest
 ## Auras (engine ADR 0064): an Aura spell is cast when simulation says it is worth it, as any
-## permanent is, and every Aura so far helps what it enchants, so it is aimed at its own
-## permanents. The Board Evaluator values an enchanted land as any land, so a land's new
-## types score the same on either side: without that rule its own land would be a coin flip.
+## permanent is. One that helps what it enchants is aimed at its own permanents: the Board
+## Evaluator values an enchanted land as any land, so a land's new types score the same on
+## either side, and without that rule its own land would be a coin flip. One that keeps what
+## it enchants from attacking or blocking, as Cooped Up does, is aimed at the other player's.
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const AiScenario := preload("res://addons/modmox_ai/tests/support/ai_scenario.gd")
@@ -89,6 +90,39 @@ func test_a_land_made_every_basic_land_type_pays_for_a_spell_of_another_color() 
 	var cast: MmGameObject = engine.game_state().object(Scenario.stack_ids(engine)[0])
 	assert_eq(engine.game_state().characteristics_of(cast).name, "Squire")
 	assert_true(engine.game_state().object(forest).is_tapped)
+
+
+func test_cooped_up_goes_on_the_other_players_best_creature_at_every_level() -> void:
+	for agent: AiAgent in [AiAgent.new(null, AiAgent.Mode.CHEAP), AiAgent.new(null, AiAgent.Mode.FULL, AiDifficulty.easy()),
+			AiAgent.new()]:
+		var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Bear", 2, 2)],
+			[Scenario.creature("Ogre", 4, 4), Scenario.creature("Cub", 1, 1)], [_cooped_up()])
+		assert_not_null(engine)
+		var cooped: int = Scenario.card_in_hand(engine, engine.hero(), "Cooped Up")
+		assert_eq(engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision, cooped)), "")
+
+		var target: MmReference = AiScenario.chosen_target(engine, AiScenario.ask(engine, agent))
+
+		assert_eq(target.id, Scenario.permanent_named(engine, engine.villain().id, "Ogre"),
+			"What can't attack or block is worth least to its controller.")
+
+
+func test_cooped_up_is_cast_on_the_other_players_attacker() -> void:
+	var no_creatures: Array[MmCardDefinition] = []
+	var engine: MmEngine = AiScenario.ready_with(no_creatures, [Scenario.creature("Ogre", 4, 4)], [_cooped_up()])
+	assert_not_null(engine)
+
+	var play: int = AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.FULL, AiDifficulty.easy()))
+
+	assert_eq(AiScenario.cast_name(engine, play), "Cooped Up")
+
+
+## Cooped Up's first two abilities on an Aura costing {0}: "Enchant creature" and "Enchanted
+## creature can't attack or block."
+func _cooped_up() -> MmCardDefinition:
+	var cooped: GainAbilitiesContinuousEffect = Scenario.gain_abilities([CantAttackAbility.new(), CantBlockAbility.new()],
+		Scenario.attached())
+	return Scenario.aura("Cooped Up", Scenario.of_type(CardType.CREATURE), [Scenario.continuous_static([cooped])])
 
 
 ## Nylea's Presence as an Aura costing {0}, without its draw: "Enchant land. Enchanted land

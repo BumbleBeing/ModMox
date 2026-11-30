@@ -1882,6 +1882,18 @@ static func titan(card_name: String = "Titan", cost: MmManaCost = null) -> MmCar
 		mana_cost(4, [MmMana.Type.WHITE]) if cost == null else cost)
 
 
+## Luminous Rebuke as an instant costing {4}{W}: "This spell costs {3} less to cast if it
+## targets a tapped creature. Destroy target creature." (TargetsCondition, engine ADR 0050's
+## second addendum).
+static func rebuke(card_name: String = "Rebuke") -> MmCardDefinition:
+	var tapped: TargetsCondition = TargetsCondition.new()
+	tapped.filter = all_of([of_type(MmCardTypes.CardType.CREATURE), IsTappedFilter.new()])
+	var definition: MmCardDefinition = instant(card_name, mana_cost(4, [MmMana.Type.WHITE]),
+		[target(of_type(MmCardTypes.CardType.CREATURE))], [destroy(targeted(0))])
+	definition.abilities.push_front(cost_reduction_if(3, tapped))
+	return definition
+
+
 ## An instant costing [param cost]: "This spell costs {1} less to cast for each basic land
 ## type among lands you control. You gain 1 life.", as Leyline Binding's reduction reads.
 static func domain_reduced_instant(card_name: String, cost: MmManaCost) -> MmCardDefinition:
@@ -4157,3 +4169,35 @@ static func dronesmith(card_name: String = "Dronesmith") -> MmCardDefinition:
 ## Thopter unless another token is given), so it can be cast in any step of either turn.
 static func free_fleeting(card_name: String = "Fleeting", made: MmCardDefinition = null) -> MmCardDefinition:
 	return instant(card_name, mana_cost(0), [], fleeting_tokens(thopter() if made == null else made))
+
+
+# --- Card track: becoming a copy -------------------------------------------------------------
+
+
+## "[param affected] becomes a copy of [param copied]" (this creature unless another Selection
+## is given), with [param keeps_this_ability] ", except it has this ability" (CR 707.9b), from
+## a resolved ability with no duration (layer 1, CR 613.2a).
+static func become_copy(copied: MmSelection, keeps_this_ability: bool = true,
+		affected: MmSelection = null) -> CreateContinuousEffect:
+	var copy: BecomeCopyContinuousEffect = BecomeCopyContinuousEffect.new()
+	copy.affected = SourceSelection.new() if affected == null else affected
+	copy.copied = copied
+	copy.keeps_this_ability = keeps_this_ability
+	return indefinitely(copy)
+
+
+## The Mirroring Mod's ability, at {0} unless another cost is given: "{2}: This creature
+## becomes a copy of another target creature, except it has this ability. Activate only as a
+## sorcery."
+static func mirroring(cost: MmManaCost = null) -> ActivatedAbility:
+	var ability: ActivatedAbility = activated(mana_cost(0) if cost == null else cost, [], [become_copy(targeted(0))],
+		[target(another_creature())])
+	ability.is_sorcery_speed = true
+	return ability
+
+
+## A 1/1 costing {0} with the Mirroring Mod's ability at {0}, then [param abilities].
+static func mirror(card_name: String = "Mirror", abilities: Array[MmAbility] = []) -> MmCardDefinition:
+	var all: Array[MmAbility] = [mirroring()]
+	all.append_array(abilities)
+	return creature(card_name, 1, 1, all)

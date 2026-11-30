@@ -39,3 +39,11 @@ Fabricate says "you may put N +1/+1 counters on it. If you don't, create N 1/1 c
 **"If you don't" is an `IfEffect` with `is_unless` and a `YouDidCondition`.** It happens on a no and when the "you may" was never asked. The `Later` note on `YouDidCondition` for it is gone.
 
 **A "you may" never asked had read as yes.** The line setting `answered_yes` was `_has_begin_answer and _begin_answer as int == YES`, which GDScript reads as `(_has_begin_answer and _begin_answer) as int == YES`; with `YES` being 0, a "you may" never asked, as a `MayPayEffect` whose cost could not be paid, set it true. The cast is in parentheses now, and `test_if_you_do.gd` holds a "you may discard a land card" with no land card to discard, whose "If you do" does nothing.
+
+## Fifth addendum: every card of a kind in a zone
+
+Raise the Past says "Return all creature cards with mana value 2 or less from your graveyard to the battlefield." `EachSelection` finds only players and permanents, and no Selection found every matching card in a graveyard.
+
+**`CardsInZoneSelection` is "all [filter] cards from [whose] [zone]", the cards `CardsInZoneValue` counts (second addendum).** Its `zone` is the graveyard and its `whose` "you" unless set, and its `filter` says what counts, null for every card. It finds them players in turn order and each zone in its own order. In a zone the players share, such as exile, a player's cards are those they own, so none is found twice. It does not target. `ReturnToBattlefieldEffect` returns what it finds all at once, so they enter together and each sees the others arrive (CR 603.6a). `AbilityText` prints "all creature cards with mana value 2 or less from your graveyard", and leaves out "under its owner's control" for your own cards, as Oracle does. The Agent needed nothing: the spell has no targets, and simulation sees what it returns.
+
+Still left out (ADR 0001): "all graveyards" and exile in `AbilityText`, once a card says so.

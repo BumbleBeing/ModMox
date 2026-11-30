@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_06wrh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_hfm5n"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_kjw02"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_axfuf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="3_u66sv"]
+[ext_resource type="Resource" path="res://content/tokens/soldier_1_1_colorless_artifact.tres" id="4_d6bow"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_xivqr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="6_1kov0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="7_gx2ct"]
+
+[sub_resource type="Resource" id="Resource_o27bw"]
+script = ExtResource("3_u66sv")
+token = ExtResource("4_d6bow")
+amount = 4
+
+[sub_resource type="Resource" id="Resource_4uelm"]
+script = ExtResource("7_gx2ct")
+effects = Array[ExtResource("2_hfm5n")]([SubResource("Resource_o27bw")])
+
+[sub_resource type="Resource" id="Resource_uppbp"]
+script = ExtResource("2_kjw02")
+generic = 5
+symbols = Array[int]([0])
+
+[resource]
+script = ExtResource("3_axfuf")
+name = "Mass Production"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_uppbp")
+abilities = Array[ExtResource("1_06wrh")]([SubResource("Resource_4uelm")])
+rarity = 1

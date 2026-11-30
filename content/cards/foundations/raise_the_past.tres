@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_6vvl0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_2a66n"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_cmp53"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_56ib6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/return_to_battlefield_effect.gd" id="3_c7rkg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="4_1hp2q"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="5_cmg0n"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mana_value_filter.gd" id="6_dwi8b"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="7_l12pm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/cards_in_zone_selection.gd" id="8_ho44b"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="9_o2c0x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_byn0d"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="11_kl5hy"]
+
+[sub_resource type="Resource" id="Resource_5p11r"]
+script = ExtResource("5_cmg0n")
+
+[sub_resource type="Resource" id="Resource_luefs"]
+script = ExtResource("6_dwi8b")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_akagi"]
+script = ExtResource("7_l12pm")
+filters = Array[ExtResource("4_1hp2q")]([SubResource("Resource_5p11r"), SubResource("Resource_luefs")])
+
+[sub_resource type="Resource" id="Resource_sr72f"]
+script = ExtResource("8_ho44b")
+filter = SubResource("Resource_akagi")
+
+[sub_resource type="Resource" id="Resource_7iatg"]
+script = ExtResource("3_c7rkg")
+selection = SubResource("Resource_sr72f")
+
+[sub_resource type="Resource" id="Resource_wasw8"]
+script = ExtResource("11_kl5hy")
+effects = Array[ExtResource("2_cmp53")]([SubResource("Resource_7iatg")])
+
+[sub_resource type="Resource" id="Resource_d45nc"]
+script = ExtResource("2_2a66n")
+generic = 2
+symbols = Array[int]([0, 0])
+
+[resource]
+script = ExtResource("3_56ib6")
+name = "Raise the Past"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_d45nc")
+abilities = Array[ExtResource("1_6vvl0")]([SubResource("Resource_wasw8")])
+rarity = 2

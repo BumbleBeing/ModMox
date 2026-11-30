@@ -83,6 +83,15 @@
 		"toughness": "1",
 		"type_line": "Creature — Human Soldier"
 	},
+	"all_that_glitters": {
+		"mana_cost": "{1}{W}",
+		"name": "All That Glitters",
+		"oracle_id": "a4d751e0-41c1-4e90-853d-512f385acd81",
+		"oracle_text": "Enchant creature\nEnchanted creature gets +1/+1 for each artifact and/or enchantment you control.",
+		"rarity": "uncommon",
+		"set_name": "Throne of Eldraine",
+		"type_line": "Enchantment — Aura"
+	},
 	"alloy_animist": {
 		"mana_cost": "{G}",
 		"name": "Alloy Animist",
@@ -338,6 +347,15 @@
 		"set_name": "Darksteel",
 		"toughness": "1",
 		"type_line": "Creature — Human Soldier"
+	},
+	"auspicious_arrival": {
+		"mana_cost": "{1}{W}",
+		"name": "Auspicious Arrival",
+		"oracle_id": "b25d5b06-44cf-42bc-90dd-3b238f702361",
+		"oracle_text": "Target creature gets +2/+2 until end of turn. Investigate. (Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")",
+		"rarity": "common",
+		"set_name": "Murders at Karlov Manor",
+		"type_line": "Instant"
 	},
 	"banehound": {
 		"mana_cost": "{B}",
@@ -735,6 +753,15 @@
 		"toughness": "1",
 		"type_line": "Creature — Human Warrior"
 	},
+	"charge": {
+		"mana_cost": "{W}",
+		"name": "Charge",
+		"oracle_id": "36b5022d-fa62-46ea-97ab-23c0f60f62a5",
+		"oracle_text": "Creatures you control get +1/+1 until end of turn.",
+		"rarity": "common",
+		"set_name": "Dominaria",
+		"type_line": "Instant"
+	},
 	"charmed_stray": {
 		"mana_cost": "{W}",
 		"name": "Charmed Stray",
@@ -778,6 +805,15 @@
 		"set_name": "Lorwyn Eclipsed",
 		"toughness": "2",
 		"type_line": "Creature — Shapeshifter"
+	},
+	"citizens_crowbar": {
+		"mana_cost": "{1}{W}",
+		"name": "Citizen's Crowbar",
+		"oracle_id": "64c7e03d-ba38-4979-8889-9bf0e7b8c66e",
+		"oracle_text": "When this Equipment enters, create a 1/1 green and white Citizen creature token, then attach this Equipment to it.\nEquipped creature gets +1/+1 and has \"{W}, {T}, Sacrifice Citizen's Crowbar: Destroy target artifact or enchantment.\"\nEquip {2} ({2}: Attach to target creature you control. Equip only as a sorcery.)",
+		"rarity": "uncommon",
+		"set_name": "Streets of New Capenna",
+		"type_line": "Artifact — Equipment"
 	},
 	"clarion_spirit": {
 		"mana_cost": "{1}{W}",
@@ -886,6 +922,15 @@
 		"rarity": "common",
 		"set_name": "Dominaria United",
 		"type_line": "Land — Island Swamp"
+	},
+	"cooped_up": {
+		"mana_cost": "{1}{W}",
+		"name": "Cooped Up",
+		"oracle_id": "3e8bcb44-b875-4fe4-b96f-97a20cbfec93",
+		"oracle_text": "Enchant creature\nEnchanted creature can't attack or block.\n{2}{W}: Exile enchanted creature.",
+		"rarity": "common",
+		"set_name": "Wilds of Eldraine",
+		"type_line": "Enchantment — Aura"
 	},
 	"coordinated_maneuver": {
 		"mana_cost": "{1}{W}",
@@ -1030,6 +1075,15 @@
 		"set_name": "Foundations",
 		"toughness": "2",
 		"type_line": "Creature — Human Soldier"
+	},
+	"day_of_judgment": {
+		"mana_cost": "{2}{W}{W}",
+		"name": "Day of Judgment",
+		"oracle_id": "d057289d-5e28-43d5-8ff3-4a1bc723477d",
+		"oracle_text": "Destroy all creatures.",
+		"rarity": "rare",
+		"set_name": "Zendikar",
+		"type_line": "Sorcery"
 	},
 	"daybreak_charger": {
 		"mana_cost": "{1}{W}",
@@ -1254,6 +1308,24 @@
 		"toughness": "1",
 		"type_line": "Creature — Vampire Soldier"
 	},
+	"dusk_rose_reliquary": {
+		"mana_cost": "{W}",
+		"name": "Dusk Rose Reliquary",
+		"oracle_id": "dca7102e-c020-4fdc-9b59-f186e3e615a5",
+		"oracle_text": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nWard {2}\nWhen this artifact enters, exile target artifact or creature an opponent controls until this artifact leaves the battlefield.",
+		"rarity": "uncommon",
+		"set_name": "The Lost Caverns of Ixalan",
+		"type_line": "Artifact"
+	},
+	"duty_beyond_death": {
+		"mana_cost": "{1}{W}",
+		"name": "Duty Beyond Death",
+		"oracle_id": "67e6ce99-4883-4713-9822-cb2334765b5b",
+		"oracle_text": "As an additional cost to cast this spell, sacrifice a creature.\nCreatures you control gain indestructible until end of turn. Put a +1/+1 counter on each creature you control. (Damage and effects that say \"destroy\" don't destroy those creatures.)",
+		"rarity": "uncommon",
+		"set_name": "Tarkir: Dragonstorm",
+		"type_line": "Instant"
+	},
 	"edgewall_innkeeper": {
 		"mana_cost": "{G}",
 		"name": "Edgewall Innkeeper",
@@ -1396,6 +1468,15 @@
 		"set_name": "Foundations",
 		"toughness": "3",
 		"type_line": "Creature — Angel"
+	},
+	"exorcise": {
+		"mana_cost": "{1}{W}",
+		"name": "Exorcise",
+		"oracle_id": "58916455-844c-4d97-908f-8205bdc117c0",
+		"oracle_text": "Exile target artifact, enchantment, or creature with power 4 or greater.",
+		"rarity": "uncommon",
+		"set_name": "Duskmourn: House of Horror",
+		"type_line": "Sorcery"
 	},
 	"explore": {
 		"mana_cost": "{1}{G}",
@@ -1540,6 +1621,15 @@
 		"toughness": "1",
 		"type_line": "Creature — Griffin"
 	},
+	"feather_of_flight": {
+		"mana_cost": "{1}{W}",
+		"name": "Feather of Flight",
+		"oracle_id": "c61b05b8-00f1-4371-9856-c65852b4ca02",
+		"oracle_text": "Flash\nEnchant creature\nWhen this Aura enters, draw a card.\nEnchanted creature gets +1/+0 and has flying.",
+		"rarity": "uncommon",
+		"set_name": "Bloomburrow",
+		"type_line": "Enchantment — Aura"
+	},
 	"felidar_retreat": {
 		"mana_cost": "{3}{W}",
 		"name": "Felidar Retreat",
@@ -1648,6 +1738,15 @@
 		"rarity": "common",
 		"set_name": "Limited Edition Alpha",
 		"type_line": "Instant"
+	},
+	"food_coma": {
+		"mana_cost": "{3}{W}",
+		"name": "Food Coma",
+		"oracle_id": "aab3774c-4ec3-4946-a09b-af0fab7cacb7",
+		"oracle_text": "When this enchantment enters, exile target creature an opponent controls until this enchantment leaves the battlefield. Create a Food token. (It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")",
+		"rarity": "uncommon",
+		"set_name": "Wilds of Eldraine",
+		"type_line": "Enchantment"
 	},
 	"forest": {
 		"mana_cost": "",
@@ -2313,6 +2412,15 @@
 		"set_name": "Edge of Eternities",
 		"type_line": "Sorcery"
 	},
+	"hop_to_it": {
+		"mana_cost": "{2}{W}",
+		"name": "Hop to It",
+		"oracle_id": "e8a9350a-07c1-47ed-8c4f-88e4b3b17545",
+		"oracle_text": "Create three 1/1 white Rabbit creature tokens.",
+		"rarity": "uncommon",
+		"set_name": "Bloomburrow",
+		"type_line": "Sorcery"
+	},
 	"howling_mine": {
 		"mana_cost": "{2}",
 		"name": "Howling Mine",
@@ -2407,6 +2515,15 @@
 		"set_name": "Dominaria United",
 		"type_line": "Sorcery"
 	},
+	"indomitable_will": {
+		"mana_cost": "{1}{W}",
+		"name": "Indomitable Will",
+		"oracle_id": "cca60afe-b044-4401-8322-170aa015873c",
+		"oracle_text": "Flash (You may cast this spell any time you could cast an instant.)\nEnchant creature\nEnchanted creature gets +1/+2.",
+		"rarity": "common",
+		"set_name": "Champions of Kamigawa",
+		"type_line": "Enchantment — Aura"
+	},
 	"ingenious_prodigy": {
 		"mana_cost": "{X}{U}",
 		"name": "Ingenious Prodigy",
@@ -2417,6 +2534,15 @@
 		"set_name": "Wilds of Eldraine",
 		"toughness": "1",
 		"type_line": "Creature — Human Wizard"
+	},
+	"inspired_charge": {
+		"mana_cost": "{2}{W}{W}",
+		"name": "Inspired Charge",
+		"oracle_id": "d465a3d6-5830-456c-8e7a-908b464db846",
+		"oracle_text": "Creatures you control get +2/+1 until end of turn.",
+		"rarity": "common",
+		"set_name": "Magic 2011",
+		"type_line": "Instant"
 	},
 	"instill_infection": {
 		"mana_cost": "{3}{B}",
@@ -2531,6 +2657,15 @@
 		"set_name": "Dominaria United",
 		"type_line": "Artifact — Book"
 	},
+	"joust_through": {
+		"mana_cost": "{W}",
+		"name": "Joust Through",
+		"oracle_id": "33c21ef1-33eb-447a-a318-a352f163a8a0",
+		"oracle_text": "Joust Through deals 3 damage to target attacking or blocking creature. You gain 1 life.",
+		"rarity": "uncommon",
+		"set_name": "Foundations",
+		"type_line": "Instant"
+	},
 	"jungle_shrine": {
 		"mana_cost": "",
 		"name": "Jungle Shrine",
@@ -2550,6 +2685,15 @@
 		"set_name": "Kaldheim",
 		"toughness": "4",
 		"type_line": "Creature — Zombie Berserker"
+	},
+	"keep_out": {
+		"mana_cost": "{1}{W}",
+		"name": "Keep Out",
+		"oracle_id": "61cb927a-4cf8-49d6-ab4b-9e882bc08774",
+		"oracle_text": "Choose one —\n• Keep Out deals 4 damage to target tapped creature.\n• Destroy target enchantment.",
+		"rarity": "common",
+		"set_name": "Lorwyn Eclipsed",
+		"type_line": "Instant"
 	},
 	"keldon_warlord": {
 		"mana_cost": "{2}{R}{R}",
@@ -2796,6 +2940,15 @@
 		"toughness": "1",
 		"type_line": "Creature — Elf Warrior"
 	},
+	"luminous_rebuke": {
+		"mana_cost": "{4}{W}",
+		"name": "Luminous Rebuke",
+		"oracle_id": "d96141af-313f-4ea9-a249-d9eb22cd2431",
+		"oracle_text": "This spell costs {3} less to cast if it targets a tapped creature.\nDestroy target creature.",
+		"rarity": "common",
+		"set_name": "Foundations",
+		"type_line": "Instant"
+	},
 	"makeshift_mauler": {
 		"mana_cost": "{3}{U}",
 		"name": "Makeshift Mauler",
@@ -2861,6 +3014,15 @@
 		"set_name": "Rivals of Ixalan",
 		"toughness": "1",
 		"type_line": "Creature — Vampire Soldier"
+	},
+	"mass_production": {
+		"mana_cost": "{5}{W}",
+		"name": "Mass Production",
+		"oracle_id": "20150b58-a442-472c-8191-b44581322eeb",
+		"oracle_text": "Create four 1/1 colorless Soldier artifact creature tokens.",
+		"rarity": "uncommon",
+		"set_name": "The Brothers' War",
+		"type_line": "Sorcery"
 	},
 	"mechan_assembler": {
 		"mana_cost": "{4}{U}",
@@ -3002,6 +3164,15 @@
 		"rarity": "common",
 		"set_name": "Dominaria United",
 		"type_line": "Land — Island Mountain"
+	},
+	"moment_of_valor": {
+		"mana_cost": "{2}{W}",
+		"name": "Moment of Valor",
+		"oracle_id": "bfac8072-2bbc-43ca-b141-9cd0799840f7",
+		"oracle_text": "Choose one —\n• Untap target creature. It gets +1/+0 and gains indestructible until end of turn.\n• Destroy target creature with power 4 or greater.",
+		"rarity": "common",
+		"set_name": "Wilds of Eldraine",
+		"type_line": "Instant"
 	},
 	"monoist_circuit_feeder": {
 		"mana_cost": "{4}{B}{B}",
@@ -3294,6 +3465,15 @@
 		"toughness": "4",
 		"type_line": "Creature — Human Artificer"
 	},
+	"omen_of_the_sun": {
+		"mana_cost": "{2}{W}",
+		"name": "Omen of the Sun",
+		"oracle_id": "08740dda-0629-4b6f-bbcc-c8088105b5e7",
+		"oracle_text": "Flash\nWhen this enchantment enters, create two 1/1 white Human Soldier creature tokens and you gain 2 life.\n{2}{W}, Sacrifice this enchantment: Scry 2.",
+		"rarity": "common",
+		"set_name": "Theros Beyond Death",
+		"type_line": "Enchantment"
+	},
 	"ominous_parcel": {
 		"mana_cost": "{1}",
 		"name": "Ominous Parcel",
@@ -3451,6 +3631,15 @@
 		"toughness": "3",
 		"type_line": "Creature — Human Soldier"
 	},
+	"phalanx_tactics": {
+		"mana_cost": "{1}{W}",
+		"name": "Phalanx Tactics",
+		"oracle_id": "9962a9cc-6e9f-461e-a9d3-8c28ec34caf1",
+		"oracle_text": "Target creature you control gets +2/+1 until end of turn. Each other creature you control gets +1/+1 until end of turn.",
+		"rarity": "uncommon",
+		"set_name": "Theros Beyond Death",
+		"type_line": "Instant"
+	},
 	"phoenix_chick": {
 		"mana_cost": "{R}",
 		"name": "Phoenix Chick",
@@ -3470,6 +3659,24 @@
 		"rarity": "common",
 		"set_name": "Limited Edition Alpha",
 		"type_line": "Basic Land — Plains"
+	},
+	"planar_cleansing": {
+		"mana_cost": "{3}{W}{W}{W}",
+		"name": "Planar Cleansing",
+		"oracle_id": "a98c2d81-4add-4292-bbdd-e1b69ff936d4",
+		"oracle_text": "Destroy all nonland permanents.",
+		"rarity": "rare",
+		"set_name": "Magic 2010",
+		"type_line": "Sorcery"
+	},
+	"plated_onslaught": {
+		"mana_cost": "{3}{W}{W}",
+		"name": "Plated Onslaught",
+		"oracle_id": "1589d90d-411a-4e77-9771-51518b2b224b",
+		"oracle_text": "Affinity for artifacts (This spell costs {1} less to cast for each artifact you control.)\nCreatures you control get +2/+1 until end of turn.",
+		"rarity": "uncommon",
+		"set_name": "Phyrexia: All Will Be One",
+		"type_line": "Instant"
 	},
 	"plundering_pirate": {
 		"mana_cost": "{2}{R}",
@@ -3492,6 +3699,15 @@
 		"set_name": "Secrets of Strixhaven",
 		"toughness": "2",
 		"type_line": "Creature — Orc Warlock"
+	},
+	"portable_hole": {
+		"mana_cost": "{W}",
+		"name": "Portable Hole",
+		"oracle_id": "5e57a8cd-f4f0-40b2-84a0-e002751c0d40",
+		"oracle_text": "When this artifact enters, exile target nonland permanent an opponent controls with mana value 2 or less until this artifact leaves the battlefield.",
+		"rarity": "uncommon",
+		"set_name": "Adventures in the Forgotten Realms",
+		"type_line": "Artifact"
 	},
 	"pride_sovereign": {
 		"mana_cost": "{2}{G}",
@@ -3562,6 +3778,15 @@
 		"oracle_text": "Return target creature card from your graveyard to your hand.",
 		"rarity": "common",
 		"set_name": "Limited Edition Alpha",
+		"type_line": "Sorcery"
+	},
+	"raise_the_past": {
+		"mana_cost": "{2}{W}{W}",
+		"name": "Raise the Past",
+		"oracle_id": "a69a24d0-ca58-4a44-8af1-a3bd1608d2f9",
+		"oracle_text": "Return all creature cards with mana value 2 or less from your graveyard to the battlefield.",
+		"rarity": "rare",
+		"set_name": "Foundations",
 		"type_line": "Sorcery"
 	},
 	"rally_the_ranks": {
@@ -3841,6 +4066,15 @@
 		"toughness": "3",
 		"type_line": "Creature — Vampire Cleric"
 	},
+	"scrollshift": {
+		"mana_cost": "{2}{W}",
+		"name": "Scrollshift",
+		"oracle_id": "9f762b9f-7525-4ff8-bc1d-fbab66fd4013",
+		"oracle_text": "Exile up to one target artifact, creature, or enchantment you control, then return it to the battlefield under its owner's control.\nDraw a card.",
+		"rarity": "common",
+		"set_name": "March of the Machine",
+		"type_line": "Instant"
+	},
 	"scythe_leopard": {
 		"mana_cost": "{G}",
 		"name": "Scythe Leopard",
@@ -3975,6 +4209,15 @@
 		"rarity": "common",
 		"set_name": "Dominaria",
 		"type_line": "Artifact — Equipment"
+	},
+	"silkwrap": {
+		"mana_cost": "{1}{W}",
+		"name": "Silkwrap",
+		"oracle_id": "909becbc-1d84-4e94-b589-e58438569403",
+		"oracle_text": "When this enchantment enters, exile target creature with mana value 3 or less an opponent controls until this enchantment leaves the battlefield. (That creature returns under its owner's control.)",
+		"rarity": "uncommon",
+		"set_name": "Dragons of Tarkir",
+		"type_line": "Enchantment"
 	},
 	"sizzling_changeling": {
 		"mana_cost": "{2}{R}",
@@ -4117,6 +4360,15 @@
 		"toughness": "1",
 		"type_line": "Artifact Creature — Toy"
 	},
+	"stand_up_for_yourself": {
+		"mana_cost": "{2}{W}",
+		"name": "Stand Up for Yourself",
+		"oracle_id": "00e94b75-ad31-4e1f-b3be-eed7cd3e4d76",
+		"oracle_text": "Destroy target creature with power 3 or greater.",
+		"rarity": "uncommon",
+		"set_name": "Secrets of Strixhaven",
+		"type_line": "Instant"
+	},
 	"steppe_lynx": {
 		"mana_cost": "{W}",
 		"name": "Steppe Lynx",
@@ -4176,6 +4428,15 @@
 		"set_name": "Mirrodin",
 		"toughness": "3",
 		"type_line": "Creature — Cat Soldier"
+	},
+	"take_up_the_shield": {
+		"mana_cost": "{1}{W}",
+		"name": "Take Up the Shield",
+		"oracle_id": "e8d0eafe-540a-4b2e-a989-e98ff3c31105",
+		"oracle_text": "Put a +1/+1 counter on target creature. It gains lifelink and indestructible until end of turn. (Damage and effects that say \"destroy\" don't destroy it.)",
+		"rarity": "common",
+		"set_name": "Dominaria United",
+		"type_line": "Instant"
 	},
 	"tangled_islet": {
 		"mana_cost": "",
@@ -4302,6 +4563,15 @@
 		"set_name": "The Brothers' War",
 		"toughness": "2",
 		"type_line": "Creature — Demon"
+	},
+	"tinkers_tote": {
+		"mana_cost": "{2}{W}",
+		"name": "Tinker's Tote",
+		"oracle_id": "cd1e6225-31b7-4a70-81ab-681abe860328",
+		"oracle_text": "When this artifact enters, create two 1/1 colorless Gnome artifact creature tokens.\n{W}, Sacrifice this artifact: You gain 3 life.",
+		"rarity": "common",
+		"set_name": "The Lost Caverns of Ixalan",
+		"type_line": "Artifact"
 	},
 	"tocasias_welcome": {
 		"mana_cost": "{2}{W}",
@@ -4487,6 +4757,15 @@
 		"set_name": "Limited Edition Alpha",
 		"toughness": "2",
 		"type_line": "Creature — Troll"
+	},
+	"valor_in_akros": {
+		"mana_cost": "{3}{W}",
+		"name": "Valor in Akros",
+		"oracle_id": "56a60fcb-f9b7-438f-9221-eaca8fb2649b",
+		"oracle_text": "Whenever a creature you control enters, creatures you control get +1/+1 until end of turn.",
+		"rarity": "uncommon",
+		"set_name": "Magic Origins",
+		"type_line": "Enchantment"
 	},
 	"vanguard_of_brimaz": {
 		"mana_cost": "{W}{W}",

@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_rrspw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_a1cdj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_cw71c"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_dxit8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/exile_effect.gd" id="3_ks1sb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_5nkxf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_h1m6o"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="6_bhx33"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="7_0y6yo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="8_d41wm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_permanent_filter.gd" id="9_14368"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="10_qoria"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/not_filter.gd" id="11_1igdr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="12_q2au0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/controlled_by_filter.gd" id="13_phdop"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mana_value_filter.gd" id="14_vwahu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="15_hpeyj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="16_77f3d"]
+
+[sub_resource type="Resource" id="Resource_ol2l0"]
+script = ExtResource("4_5nkxf")
+
+[sub_resource type="Resource" id="Resource_xj5en"]
+script = ExtResource("3_ks1sb")
+selection = SubResource("Resource_ol2l0")
+until_source_leaves = true
+
+[sub_resource type="Resource" id="Resource_slmq1"]
+script = ExtResource("9_14368")
+
+[sub_resource type="Resource" id="Resource_pqvo8"]
+script = ExtResource("10_qoria")
+card_type = 4
+
+[sub_resource type="Resource" id="Resource_cwywm"]
+script = ExtResource("11_1igdr")
+filter = SubResource("Resource_pqvo8")
+
+[sub_resource type="Resource" id="Resource_13pa7"]
+script = ExtResource("12_q2au0")
+filters = Array[ExtResource("8_d41wm")]([SubResource("Resource_slmq1"), SubResource("Resource_cwywm")])
+
+[sub_resource type="Resource" id="Resource_1iyh6"]
+script = ExtResource("13_phdop")
+whose = 2
+
+[sub_resource type="Resource" id="Resource_csxmt"]
+script = ExtResource("14_vwahu")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_y66ny"]
+script = ExtResource("12_q2au0")
+filters = Array[ExtResource("8_d41wm")]([SubResource("Resource_13pa7"), SubResource("Resource_1iyh6"), SubResource("Resource_csxmt")])
+
+[sub_resource type="Resource" id="Resource_rc1rw"]
+script = ExtResource("7_0y6yo")
+filter = SubResource("Resource_y66ny")
+
+[sub_resource type="Resource" id="Resource_1hb52"]
+script = ExtResource("15_hpeyj")
+
+[sub_resource type="Resource" id="Resource_lrkqj"]
+script = ExtResource("16_77f3d")
+filter = SubResource("Resource_1hb52")
+
+[sub_resource type="Resource" id="Resource_b5i5r"]
+script = ExtResource("6_bhx33")
+trigger = SubResource("Resource_lrkqj")
+targets = Array[ExtResource("7_0y6yo")]([SubResource("Resource_rc1rw")])
+effects = Array[ExtResource("2_a1cdj")]([SubResource("Resource_xj5en")])
+
+[sub_resource type="Resource" id="Resource_dcy84"]
+script = ExtResource("2_cw71c")
+symbols = Array[int]([0])
+
+[resource]
+script = ExtResource("3_dxit8")
+name = "Portable Hole"
+card_types = Array[int]([0])
+mana_cost = SubResource("Resource_dcy84")
+abilities = Array[ExtResource("1_rrspw")]([SubResource("Resource_b5i5r")])
+rarity = 1

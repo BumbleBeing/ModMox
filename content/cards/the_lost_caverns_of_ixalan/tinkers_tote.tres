@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_6knoo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_6231w"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_dm17i"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_but7x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="3_toiou"]
+[ext_resource type="Resource" path="res://content/tokens/gnome_1_1_colorless.tres" id="4_yt2cc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_6lovb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="6_w3qhb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="7_y455h"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="8_vm0rk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="9_t23jw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="10_21vet"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/sacrifice_this_cost.gd" id="11_fj2ng"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="12_j80jq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="13_k5why"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/gain_life_effect.gd" id="14_grkh7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="16_mpmls"]
+
+[sub_resource type="Resource" id="Resource_vl1d5"]
+script = ExtResource("3_toiou")
+token = ExtResource("4_yt2cc")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_srmtv"]
+script = ExtResource("8_vm0rk")
+
+[sub_resource type="Resource" id="Resource_4bnhr"]
+script = ExtResource("9_t23jw")
+filter = SubResource("Resource_srmtv")
+
+[sub_resource type="Resource" id="Resource_yicpq"]
+script = ExtResource("6_w3qhb")
+trigger = SubResource("Resource_4bnhr")
+effects = Array[ExtResource("2_dm17i")]([SubResource("Resource_vl1d5")])
+
+[sub_resource type="Resource" id="Resource_pptjq"]
+script = ExtResource("11_fj2ng")
+
+[sub_resource type="Resource" id="Resource_42rji"]
+script = ExtResource("12_j80jq")
+value = 3
+
+[sub_resource type="Resource" id="Resource_rkieh"]
+script = ExtResource("13_k5why")
+
+[sub_resource type="Resource" id="Resource_fbwyo"]
+script = ExtResource("14_grkh7")
+amount = SubResource("Resource_42rji")
+players = SubResource("Resource_rkieh")
+
+[sub_resource type="Resource" id="Resource_jr55w"]
+script = ExtResource("2_6231w")
+symbols = Array[int]([0])
+
+[sub_resource type="Resource" id="Resource_cvw4t"]
+script = ExtResource("16_mpmls")
+mana_cost = SubResource("Resource_jr55w")
+costs = Array[ExtResource("10_21vet")]([SubResource("Resource_pptjq")])
+effects = Array[ExtResource("2_dm17i")]([SubResource("Resource_fbwyo")])
+
+[sub_resource type="Resource" id="Resource_ld7q1"]
+script = ExtResource("2_6231w")
+generic = 2
+symbols = Array[int]([0])
+
+[resource]
+script = ExtResource("3_but7x")
+name = "Tinker's Tote"
+card_types = Array[int]([0])
+mana_cost = SubResource("Resource_ld7q1")
+abilities = Array[ExtResource("1_6knoo")]([SubResource("Resource_yicpq"), SubResource("Resource_cvw4t")])

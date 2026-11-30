@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_otf48"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_ofr36"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_vmqvs"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/destroy_effect.gd" id="3_a4qau"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_bojj6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="4_8dsj0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/each_selection.gd" id="5_6mg3h"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="6_ij48c"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="7_5u50y"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="8_6mlun"]
+
+[sub_resource type="Resource" id="Resource_teuf0"]
+script = ExtResource("4_8dsj0")
+
+[sub_resource type="Resource" id="Resource_rovhk"]
+script = ExtResource("5_6mg3h")
+filter = SubResource("Resource_teuf0")
+
+[sub_resource type="Resource" id="Resource_kcnih"]
+script = ExtResource("3_a4qau")
+selection = SubResource("Resource_rovhk")
+
+[sub_resource type="Resource" id="Resource_imri0"]
+script = ExtResource("8_6mlun")
+effects = Array[ExtResource("2_vmqvs")]([SubResource("Resource_kcnih")])
+
+[sub_resource type="Resource" id="Resource_chiwx"]
+script = ExtResource("2_ofr36")
+generic = 2
+symbols = Array[int]([0, 0])
+
+[resource]
+script = ExtResource("3_bojj6")
+name = "Day of Judgment"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_chiwx")
+abilities = Array[ExtResource("1_otf48")]([SubResource("Resource_imri0")])
+rarity = 2

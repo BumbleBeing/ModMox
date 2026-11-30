@@ -37,6 +37,20 @@ func test_two_different_activated_abilities_count_separately() -> void:
 	assert_eq(tricky, plain + 20)
 
 
+func test_a_second_way_of_becoming_a_copy_counts_nothing_more() -> void:
+	# A copy of a Mirroring copy has two such abilities (CR 707.9b), and can still become a
+	# copy only one thing at a time.
+	var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Once", 1, 1, [Scenario.mirroring()]),
+		Scenario.creature("Twice", 1, 1, [Scenario.mirroring(), Scenario.mirroring()])], [])
+	assert_not_null(engine)
+	var state: MmGameState = engine.game_state()
+
+	var once: int = AiBoardEvaluator.creature_value(state, state.object(Scenario.permanent_named(engine, engine.hero().id, "Once")))
+	var twice: int = AiBoardEvaluator.creature_value(state, state.object(Scenario.permanent_named(engine, engine.hero().id, "Twice")))
+
+	assert_eq(twice, once)
+
+
 func test_a_creature_that_assigns_damage_by_toughness_is_worth_what_it_assigns() -> void:
 	# A 0/4 that assigns combat damage equal to its toughness hits as hard as a 4/4, with its
 	# rules ability counted as nothing more.
@@ -422,6 +436,30 @@ func test_the_authored_electromancers_boon_is_paid_for_and_aimed_for_lethal() ->
 
 
 # --- Equipment ---------------------------------------------------------------------
+
+func test_each_creature_with_mirroring_becomes_a_copy_of_the_biggest_creature_once() -> void:
+	# The Mirroring Mod's copy effect has no duration, so its Timing Tag is NONE and it is
+	# weighed in the main phase, and the Board Evaluator reads the copy from the layers as the
+	# creature it became. The hand holds more free Mirrors, which the Agent casts through its
+	# main phase. Copying the Ox again, or another Mirror that became one, would change
+	# nothing, a second way of becoming a copy counting nothing more.
+	for difficulty: AiDifficulty in [AiDifficulty.easy(), AiDifficulty.normal()]:
+		var engine: MmEngine = AiScenario.ready_with([Scenario.mirror()],
+			[Scenario.creature("Bear", 2, 2), Scenario.creature("Ox", 5, 5)])
+		assert_not_null(engine)
+		var agent: AiAgent = AiAgent.new(null, AiAgent.Mode.FULL, difficulty)
+
+		_let_play_the_main_phase(engine, agent)
+
+		assert_eq(Scenario.permanents_named(engine, engine.hero().id, "Mirror"), [] as Array[int], "Each became an Ox.")
+		assert_gt(Scenario.permanents_named(engine, engine.hero().id, "Ox").size(), 0)
+		var activations: Dictionary[int, int] = {}
+		for event: MmEvent in Scenario.events_of(engine, AbilityPutOnStackEvent):
+			var source: int = (event as AbilityPutOnStackEvent).source_object_id
+			activations[source] = activations.get(source, 0) + 1
+		for source: int in activations:
+			assert_eq(activations[source], 1, "No Mirror copies twice.")
+
 
 func test_an_equipment_is_equipped_to_a_creature() -> void:
 	# An attach effect has the Timing Tag NONE, so it is weighed in the main phase, and the

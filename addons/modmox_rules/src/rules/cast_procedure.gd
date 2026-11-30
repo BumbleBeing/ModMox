@@ -71,7 +71,9 @@ static func cast_spell(state: MmGameState, player_id: int, card: MmGameObject, a
 	elif spell != null:
 		procedure._target_requirements = spell.targets
 	# CR 601.2f: the total cost is fixed now. Choosing modes and targets first, as the rules
-	# order it, can change nothing it counts. Later: cost increases.
+	# order it, can change nothing it counts, but for a reduction that reads the targets,
+	# which is taken off once they are chosen (engine ADR 0050's third addendum). Later:
+	# cost increases.
 	var mana: MmManaCost = null if without_paying else mana_to_pay(state, player_id, card, as_adventure, bestowed,
 		for_alternative_cost, for_other_additional_cost)
 	if mana != null and mana.x_count > 0:
@@ -157,7 +159,7 @@ static func mana_to_pay(state: MmGameState, player_id: int, card: MmGameObject, 
 			mana = mana.plus(additional.mana_for(for_other_additional_cost))
 	for ability: MmAbility in characteristics.abilities:
 		var reducing: CostReductionAbility = ability as CostReductionAbility
-		if reducing != null:
+		if reducing != null and not reducing.is_for_targets():
 			mana = mana.reduced_by(reducing.reduction(state, card, player_id))
 	# Engine ADR 0050's addendum: the caster's permanents and Emblems may make it cost less too.
 	for source: MmGameObject in TriggerDetection.observers(state):
@@ -167,6 +169,36 @@ static func mana_to_pay(state: MmGameState, player_id: int, card: MmGameObject, 
 			var cheaper: SpellsCostLessAbility = ability as SpellsCostLessAbility
 			if cheaper != null:
 				mana = mana.reduced_by(cheaper.reduction(state, player_id))
+	return mana
+
+
+## The least mana [param player_id] could pay to cast [param card] now, as mana_to_pay() works
+## it out, less each reduction that reads the spell's targets (TargetsCondition) that some
+## legal target could earn (engine ADR 0050's third addendum), so the engine and the Agent
+## offer and plan a spell for its cheapest cast. The flags are mana_to_pay()'s.
+static func least_mana_to_pay(state: MmGameState, player_id: int, card: MmGameObject, as_adventure: bool = false,
+		bestowed: bool = false, for_alternative_cost: bool = false, for_other_additional_cost: bool = false) -> MmManaCost:
+	var mana: MmManaCost = mana_to_pay(state, player_id, card, as_adventure, bestowed, for_alternative_cost,
+		for_other_additional_cost)
+	if mana == null:
+		return null
+	var characteristics: MmCharacteristics = state.characteristics_of(card)
+	if as_adventure:
+		characteristics = characteristics.adventure
+	elif bestowed:
+		characteristics = BestowRules.as_bestowed(state, card)
+	var spell: SpellAbility = spell_ability_of(characteristics)
+	if spell == null:
+		return mana
+	var requirements: Array[TargetRequirement] = spell.targets.duplicate()
+	for mode: AbilityMode in spell.modes:
+		requirements.append_array(mode.targets)
+	var context: MmEffectContext = MmEffectContext.new(player_id, card.id)
+	for ability: MmAbility in characteristics.abilities:
+		var reducing: CostReductionAbility = ability as CostReductionAbility
+		if reducing != null and reducing.is_for_targets() \
+				and (reducing.condition as TargetsCondition).could_be_met(state, requirements, context):
+			mana = mana.reduced_by(reducing.reduction_while_met(state, card, player_id))
 	return mana
 
 
@@ -344,6 +376,7 @@ func next_decision() -> MmPendingDecision:
 				return ChooseXDecision.new(_player_id, _stack_object_id, most_x(_state, _player_id, _x_cost, _payment.improvises))
 			Stage.CHOOSE_TARGETS:
 				if _next_target >= _target_requirements.size():
+					_take_off_reductions_for_targets()
 					_stage = Stage.PAY_COSTS
 				else:
 					# ADR 0014: an "up to" with nothing to choose is still asked, so the
@@ -435,6 +468,19 @@ static func _sorted_ids(answer: Array) -> Array[int]:
 		ids.append(id as int)
 	ids.sort()
 	return ids
+
+
+## CR 601.2f, engine ADR 0050's third addendum: the total cost is fixed once the targets are
+## chosen, so a spell's reduction that reads them (TargetsCondition) is taken off now, as
+## nothing is paid yet. An ability's costs are its own, with no such reduction.
+func _take_off_reductions_for_targets() -> void:
+	if _source_object_id != 0:
+		return
+	var spell: MmGameObject = _state.object(_stack_object_id)
+	for ability: MmAbility in _state.characteristics_of(spell).abilities:
+		var reducing: CostReductionAbility = ability as CostReductionAbility
+		if reducing != null and reducing.is_for_targets():
+			_payment.remaining_generic = maxi(0, _payment.remaining_generic - reducing.reduction(_state, spell, _player_id).generic)
 
 
 ## The modes that may be chosen, each with what its targets could be, or null when none

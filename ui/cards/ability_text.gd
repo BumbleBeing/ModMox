@@ -61,6 +61,12 @@ const PREDEFINED_TOKENS: Array[String] = ["Treasure", "Clue", "Map", "Blood", "F
 
 ## What the ability's source calls itself.
 var _noun: String
+## The name of the card whose text this is, Mods and all, or "" when unknown: what an ability it
+## gives says it sacrifices (SacrificeGrantingPermanentCost).
+var _card_name: String = ""
+## What the ability being written sacrifices for its SacrificeGrantingPermanentCost: the name
+## of the permanent that grants it, Mods and all, or "" when unknown.
+var _granting_name: String = ""
 ## What an Aura's "enchanted" names, from its enchant ability: "enchanted land", or "".
 var _enchanted: String = ""
 var _targets: Array[TargetRequirement] = []
@@ -137,13 +143,17 @@ static func self_noun(card_types: Array[MmCardTypes.CardType], card_name: String
 ## share a line, and a basic land's text is all reminder text, so it is in parentheses. A
 ## keyword whose instances are redundant, as a Mod's flying is on a card that flies, is
 ## printed only where it first appears.
+## [param granting_names] names, by an ability's place in [param abilities], the permanent
+## that grants it, for one whose cost sacrifices that permanent (MmObjectView.granting_names).
 static func of_card(abilities: Array[MmAbility], card_types: Array[MmCardTypes.CardType],
-		supertypes: Array[MmCardTypes.Supertype], card_name: String) -> String:
+		supertypes: Array[MmCardTypes.Supertype], card_name: String,
+		granting_names: Dictionary[int, String] = {}) -> String:
 	var noun: String = self_noun(card_types, card_name, abilities)
 	var lines: PackedStringArray = []
 	var was_keyword: bool = false
 	var printed: Dictionary[String, bool] = {}
-	for ability: MmAbility in abilities:
+	for index: int in abilities.size():
+		var ability: MmAbility = abilities[index]
 		if ability is ReconfigureAbility and (ability as ReconfigureAbility).unattaches:
 			continue  # CR 702.151a: the keyword's second ability, printed with its first.
 		var keyword: String = _keyword(ability)
@@ -154,7 +164,7 @@ static func of_card(abilities: Array[MmAbility], card_types: Array[MmCardTypes.C
 		if keyword != "" and was_keyword:
 			lines[lines.size() - 1] += ", " + keyword.to_lower()
 		else:
-			lines.append(of_ability(ability, noun, enchanted_words(abilities)))
+			lines.append(of_ability(ability, noun, enchanted_words(abilities), card_name, granting_names.get(index, "")))
 		was_keyword = keyword != ""
 	if supertypes.has(MmCardTypes.Supertype.BASIC):
 		for index: int in lines.size():
@@ -174,9 +184,12 @@ static func lines_of(abilities: Array[MmAbility], noun: String) -> Array[String]
 ## [param ability] as a card prints it, with its cost or its trigger. [param noun] is what
 ## its source calls itself (see self_noun()), and [param enchanted] what an Aura's
 ## "enchanted" names (see enchanted_words()).
-static func of_ability(ability: MmAbility, noun: String, enchanted: String = "") -> String:
+static func of_ability(ability: MmAbility, noun: String, enchanted: String = "", card_name: String = "",
+		granting_name: String = "") -> String:
 	var writer: AbilityText = AbilityText.new(noun)
 	writer._enchanted = enchanted
+	writer._card_name = card_name
+	writer._granting_name = granting_name
 	return writer._ability(ability)
 
 
@@ -197,9 +210,10 @@ static func enchanted_words(abilities: Array[MmAbility]) -> String:
 ## "Reconfigure {2}: unattach", and that an activation of mana of any color for
 ## [param mana_type], an MmMana.Type, adds that color: "{T}, Sacrifice this token: Add {W}."
 ## (ADR 0072). An ActivateAbilityAction's mana_type is the one to pass.
-static func option_of(ability: MmAbility, noun: String, mana_type: int = MmMana.NO_TYPE) -> String:
+static func option_of(ability: MmAbility, noun: String, mana_type: int = MmMana.NO_TYPE, granting_name: String = "") -> String:
 	var writer: AbilityText = AbilityText.new(noun)
 	writer._chosen_mana_type = mana_type
+	writer._granting_name = granting_name
 	var text: String = writer._ability(ability)
 	if ability is ReconfigureAbility:
 		return text + (": unattach" if (ability as ReconfigureAbility).unattaches else ": attach")
@@ -527,6 +541,8 @@ func _ability(ability: MmAbility) -> String:
 		return "%s can't be blocked." % _capitalized(_noun)
 	if ability is CantBlockAbility:
 		return "%s can't block." % _capitalized(_noun)  # Phoenix Chick's (CR 509.1a).
+	if ability is CantAttackAbility:
+		return "%s can't attack." % _capitalized(_noun)  # CR 508.1a.
 	if ability is CantBeCounteredAbility:
 		return "This spell can't be countered."  # Only ever said of the card as a spell.
 	if ability is SpellsCantBeCounteredAbility:
@@ -762,6 +778,9 @@ func _cost_parts(mana: MmManaCost, costs: Array[MmCost]) -> PackedStringArray:
 			parts.append("Pay %d life" % (cost as PayLifeCost).amount)
 		elif cost is SacrificeThisCost:
 			parts.append("Sacrifice " + _noun)  # CR 701.21a: "Sacrifice this artifact".
+		elif cost is SacrificeGrantingPermanentCost:
+			# Citizen's Crowbar's "Sacrifice Citizen's Crowbar", by its name with its Mods.
+			parts.append("Sacrifice " + (_granting_name if _granting_name != "" else "the permanent that grants this ability"))
 		elif cost is RemoveCountersCost:
 			var removing: RemoveCountersCost = cost as RemoveCountersCost
 			var how_many: ConstantValue = ConstantValue.new()
@@ -1101,6 +1120,9 @@ func _move_verb(moved: ZoneChangeTrigger, is_plural: bool = false) -> String:
 
 
 func _condition(condition: MmCondition) -> String:
+	if condition is TargetsCondition:
+		# Luminous Rebuke's "it targets a tapped creature" (engine ADR 0050's third addendum).
+		return "it targets " + _with_article(_noun_phrase((condition as TargetsCondition).filter, false))
 	var at_least: ValueAtLeastCondition = condition as ValueAtLeastCondition
 	if at_least != null and at_least.value is CardsInZoneValue:
 		# Threshold's "there are seven or more cards in your graveyard" (engine ADR 0080).
@@ -1782,6 +1804,10 @@ func _continuous(continuous: MmContinuousEffect, is_static: bool, is_bare: bool 
 		var set_to: SetPowerToughnessContinuousEffect = continuous as SetPowerToughnessContinuousEffect
 		return "%s %s base power and toughness %s/%s" % [affected, "have" if affected == "you" or is_bare else "has",
 			_value_phrase(set_to.power), _value_phrase(set_to.toughness)]
+	if continuous is GainAbilitiesContinuousEffect and not _restrictions_granted(continuous as GainAbilitiesContinuousEffect).is_empty():
+		# Cooped Up's "Enchanted creature can't attack or block." (CR 508.1a, 509.1a): what
+		# it may not do, said as Oracle says it, rather than abilities it has.
+		return "%s can't %s" % [affected, " or ".join(_restrictions_granted(continuous as GainAbilitiesContinuousEffect))]
 	if continuous is GainAbilitiesContinuousEffect:
 		var gained: PackedStringArray = []
 		for ability: MmAbility in (continuous as GainAbilitiesContinuousEffect).abilities:
@@ -1808,11 +1834,30 @@ func _continuous(continuous: MmContinuousEffect, is_static: bool, is_bare: bool 
 	if continuous is ChangeControlContinuousEffect:
 		# CR 613.1b, engine ADR 0109: "gain control of target creature".
 		return "gain control of " + affected
+	if continuous is BecomeCopyContinuousEffect:
+		# CR 707.2, 707.9b, as the Mirroring Mod says: "This creature becomes a copy of another
+		# target creature, except it has this ability."
+		var copy: BecomeCopyContinuousEffect = continuous as BecomeCopyContinuousEffect
+		return "%s %s a copy of %s%s" % [affected, "is" if is_static else _bare_or_verb(continuous.affected, is_bare, "become"),
+			_selection(copy.copied), ", except it has this ability" if copy.keeps_this_ability else ""]
 	if continuous is AddCardTypesContinuousEffect:
 		# CR 205.1b, engine ADR 0091: "becomes an artifact creature", keeping its other types.
 		return "%s %s %s" % [affected, "is" if is_static else _bare_or_verb(continuous.affected, is_bare, "become"),
 			_with_article(_card_type_words((continuous as AddCardTypesContinuousEffect).card_types))]
 	return _fallback(continuous, "_continuous_effect")
+
+
+## "attack" and "block", in that order, for each of CantAttackAbility and CantBlockAbility
+## that [param gain] gives, when it gives nothing else; otherwise nothing.
+static func _restrictions_granted(gain: GainAbilitiesContinuousEffect) -> PackedStringArray:
+	var verbs: PackedStringArray = []
+	for ability: MmAbility in gain.abilities:
+		if not ability is CantAttackAbility and not ability is CantBlockAbility:
+			return PackedStringArray()
+	for kind: Script in [CantAttackAbility, CantBlockAbility]:
+		if gain.abilities.any(func(ability: MmAbility) -> bool: return is_instance_of(ability, kind)):
+			verbs.append("attack" if kind == CantAttackAbility else "block")
+	return verbs
 
 
 ## [param ability] as quoted where [param affected] gains it. It becomes that object's own
@@ -1823,7 +1868,9 @@ func _granted(ability: MmAbility, affected: MmSelection) -> String:
 	if not affected is AttachedToSelection:
 		return _ability(ability)
 	var attached: String = _selection(affected)  # "enchanted land", "equipped creature"
-	return AbilityText.new("this " + attached.substr(attached.find(" ") + 1))._ability(ability)
+	var writer: AbilityText = AbilityText.new("this " + attached.substr(attached.find(" ") + 1))
+	writer._granting_name = _card_name  # Citizen's Crowbar's "Sacrifice Citizen's Crowbar".
+	return writer._ability(ability)
 
 
 ## Destiny Spinner's "Creature and enchantment spells you control can't be countered."
@@ -2044,6 +2091,8 @@ func _selection(selection: MmSelection) -> String:
 		return _overloaded_words((selection as OverloadedSelection).overloaded_index)
 	if selection is ExiledWithSourceSelection:
 		return "the exiled cards" if _exiles_several else "the exiled card"
+	if selection is CardsInZoneSelection:
+		return _all_cards_in_zone(selection as CardsInZoneSelection)
 	if selection is AttachedToSelection:
 		# An Aura's is what it enchants (CR 303.4), and an Equipment's a creature (CR 301.5).
 		if _enchanted != "":
@@ -2111,7 +2160,8 @@ func _overloaded_words(index: int) -> String:
 ## Whether [param selection] finds several things: what an overload found, or the cards
 ## exiled by one.
 func _is_several(selection: MmSelection) -> bool:
-	return selection is OverloadedSelection or (selection is ExiledWithSourceSelection and _exiles_several)
+	return selection is OverloadedSelection or selection is CardsInZoneSelection \
+		or (selection is ExiledWithSourceSelection and _exiles_several)
 
 
 ## "Up to two target creatures", "up to two other target creatures you control": "other"
@@ -2138,6 +2188,9 @@ func _is_several_targets(selection: MmSelection) -> bool:
 func _is_yours(selection: MmSelection) -> bool:
 	if selection is SourceSelection and _is_from_graveyard:
 		return true  # Only a card's owner activates its ability in their graveyard.
+	var in_zone: CardsInZoneSelection = selection as CardsInZoneSelection
+	if in_zone != null:
+		return in_zone.whose == MmTrigger.Whose.YOU  # Raise the Past's cards are your own.
 	var overloaded: OverloadedSelection = selection as OverloadedSelection
 	if overloaded != null:
 		return overloaded.overloaded_index < _overloaded.size() \
@@ -2146,6 +2199,16 @@ func _is_yours(selection: MmSelection) -> bool:
 	if targeted == null or targeted.target_index >= _targets.size():
 		return false
 	return _filter_words(_targets[targeted.target_index].filter).after.has(YOU_OWN)
+
+
+## Raise the Past's "all creature cards with mana value 2 or less from your graveyard"
+## (engine ADR 0080's fifth addendum).
+# Later: "all graveyards" and "exile" for a CardsInZoneSelection of any player, once a card
+# says so.
+func _all_cards_in_zone(selected: CardsInZoneSelection) -> String:
+	var cards: String = "cards" if selected.filter == null else _card_phrase(selected.filter, true)
+	return "all %s from %s %s" % [cards, _whose_words(selected.whose),
+		(ZONE_NAMES[selected.zone] as String).trim_prefix("a ")]
 
 
 ## What a return effect names as it returns [param selection]: "this card from your
@@ -2408,6 +2471,10 @@ func _collect(filter: MmFilter, is_negated: bool, adjectives: Array[String], nou
 		# "Each other creature": anything but the source.
 		if is_negated:
 			adjectives.append(OTHER)
+	elif filter is IsInSelectionFilter and is_negated:
+		# Phalanx Tactics's "each other creature you control": anything but its target, which
+		# the same ability names already.
+		adjectives.append(OTHER)
 	elif filter is TargetsFilter:
 		# Heroic: "a spell that targets this creature".
 		var targeted: MmFilter = (filter as TargetsFilter).filter

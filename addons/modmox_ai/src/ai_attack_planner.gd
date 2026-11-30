@@ -226,7 +226,7 @@ func _hold_back(attacking: Array[int]) -> Array[int]:
 func _swing_back(attacking: Array[int]) -> int:
 	var damages: Array[int] = []
 	for creature: MmGameObject in _creatures_of(1 - _player_id):
-		if not _has(creature.id, DefenderAbility):
+		if _may_ever_attack(creature.id):
 			damages.append(_combat_damage(creature.id))
 	damages.sort()
 	damages.reverse()
@@ -246,7 +246,7 @@ func _swing_back(attacking: Array[int]) -> int:
 func _their_attack_damage() -> int:
 	var total: int = 0
 	for creature: MmGameObject in _creatures_of(1 - _player_id):
-		if not _has(creature.id, DefenderAbility):
+		if _may_ever_attack(creature.id):
 			total += maxi(_combat_damage(creature.id), 0)
 	return total
 
@@ -298,6 +298,12 @@ func _value(object_id: int) -> int:
 
 func _toughness(object_id: int) -> int:
 	return _state.characteristics_of(_state.object(object_id)).toughness
+
+
+## Whether [param object_id] may attack at all, by the rules combat asks (defender, "can't
+## attack").
+func _may_ever_attack(object_id: int) -> bool:
+	return CombatProcedure.may_ever_attack(_state.characteristics_of(_state.object(object_id)))
 
 
 func _has(object_id: int, kind: Script) -> bool:

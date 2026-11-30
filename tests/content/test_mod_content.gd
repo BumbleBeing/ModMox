@@ -17,6 +17,8 @@ const ACCEPTED: Dictionary[String, String] = {
 	"holy": "Modified card gets +1/+1 and gains flying and lifelink. It costs {W} more to cast.",
 	"impervious": "Modified card gains indestructible. It costs {2} more to cast.",
 	"immaterial": "Modified card gains \"This creature can't be blocked.\"",
+	"mirroring": "Modified card gains \"{2}: This creature becomes a copy of another target creature, except it has "
+		+ "this ability. Activate only as a sorcery.\"",
 	"nomads": "Modified card gains \"{W}, {T}, Sacrifice this land: You gain 4 life.\"",
 	"overloaded": "Modified card has every \"target\" in its text changed to \"each.\" It costs {3} more to cast.",
 	"overgrown": "Modified card gets +2/+2. It costs {G} more to cast.",

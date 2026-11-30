@@ -509,8 +509,9 @@ func _may_cast(player: MmPlayer, card: MmGameObject, as_adventure: bool = false,
 		if not cost.can_pay(_state, card, player.id):
 			return false
 	# A flashback cost with no mana in it needs none. What is paid is less any cost
-	# reduction (CR 601.2f).
-	var to_pay: MmManaCost = CastProcedure.mana_to_pay(_state, player.id, card, as_adventure, bestowed,
+	# reduction (CR 601.2f), one a target could earn included (engine ADR 0050's second
+	# addendum): a target that does not earn it leaves a cost the cast may then rewind.
+	var to_pay: MmManaCost = CastProcedure.least_mana_to_pay(_state, player.id, card, as_adventure, bestowed,
 		for_alternative_cost, for_other_additional_cost)
 	# Later: a tap cost and the mana are each checked alone, so an artifact that would both be
 	# tapped and pay mana is offered, and its cast then rewinds as stuck (ADR 0015).

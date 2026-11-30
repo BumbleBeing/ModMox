@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_knre0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_nkxn8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_nqabw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_3nlfu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/destroy_effect.gd" id="3_laqfw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="4_xywqy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_permanent_filter.gd" id="5_7f1y4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="6_l1dyc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/not_filter.gd" id="7_xtfuv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="8_n7yrn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/each_selection.gd" id="9_0c6c6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="10_efwxw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="11_668di"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="12_uqptf"]
+
+[sub_resource type="Resource" id="Resource_kgh23"]
+script = ExtResource("5_7f1y4")
+
+[sub_resource type="Resource" id="Resource_syj40"]
+script = ExtResource("6_l1dyc")
+card_type = 4
+
+[sub_resource type="Resource" id="Resource_7pdns"]
+script = ExtResource("7_xtfuv")
+filter = SubResource("Resource_syj40")
+
+[sub_resource type="Resource" id="Resource_rybuo"]
+script = ExtResource("8_n7yrn")
+filters = Array[ExtResource("4_xywqy")]([SubResource("Resource_kgh23"), SubResource("Resource_7pdns")])
+
+[sub_resource type="Resource" id="Resource_y6b5a"]
+script = ExtResource("9_0c6c6")
+filter = SubResource("Resource_rybuo")
+
+[sub_resource type="Resource" id="Resource_jduqw"]
+script = ExtResource("3_laqfw")
+selection = SubResource("Resource_y6b5a")
+
+[sub_resource type="Resource" id="Resource_37f4l"]
+script = ExtResource("12_uqptf")
+effects = Array[ExtResource("2_nkxn8")]([SubResource("Resource_jduqw")])
+
+[sub_resource type="Resource" id="Resource_wkqrd"]
+script = ExtResource("2_nqabw")
+generic = 3
+symbols = Array[int]([0, 0, 0])
+
+[resource]
+script = ExtResource("3_3nlfu")
+name = "Planar Cleansing"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_wkqrd")
+abilities = Array[ExtResource("1_knre0")]([SubResource("Resource_37f4l")])
+rarity = 2

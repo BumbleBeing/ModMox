@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_e2jo5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_kh041"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_k6q2i"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/source_selection.gd" id="4_jqtlj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="5_wucl0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/become_copy_continuous_effect.gd" id="6_trms2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="7_wvf2n"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="8_6yr6p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="9_s3par"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_kcwk8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="11_suma5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="12_q6h8t"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="13_txwqn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/not_filter.gd" id="14_4t3m6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="15_12e1p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="16_4mc5x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_mana_cost_modification.gd" id="17_f7fk2"]
+[ext_resource type="Script" path="res://run/mod.gd" id="18_iv21e"]
+
+[sub_resource type="Resource" id="Resource_upbw8"]
+script = ExtResource("4_jqtlj")
+
+[sub_resource type="Resource" id="Resource_e2gvx"]
+script = ExtResource("5_wucl0")
+
+[sub_resource type="Resource" id="Resource_11agr"]
+script = ExtResource("6_trms2")
+copied = SubResource("Resource_e2gvx")
+keeps_this_ability = true
+affected = SubResource("Resource_upbw8")
+
+[sub_resource type="Resource" id="Resource_iig3r"]
+script = ExtResource("7_wvf2n")
+continuous = SubResource("Resource_11agr")
+duration = 1
+
+[sub_resource type="Resource" id="Resource_aptms"]
+script = ExtResource("8_6yr6p")
+generic = 2
+
+[sub_resource type="Resource" id="Resource_ecaj5"]
+script = ExtResource("12_q6h8t")
+
+[sub_resource type="Resource" id="Resource_aaprm"]
+script = ExtResource("13_txwqn")
+
+[sub_resource type="Resource" id="Resource_ticr4"]
+script = ExtResource("14_4t3m6")
+filter = SubResource("Resource_aaprm")
+
+[sub_resource type="Resource" id="Resource_83h16"]
+script = ExtResource("15_12e1p")
+filters = Array[ExtResource("11_suma5")]([SubResource("Resource_ecaj5"), SubResource("Resource_ticr4")])
+
+[sub_resource type="Resource" id="Resource_qa1dj"]
+script = ExtResource("10_kcwk8")
+filter = SubResource("Resource_83h16")
+
+[sub_resource type="Resource" id="Resource_avtxn"]
+script = ExtResource("9_s3par")
+mana_cost = SubResource("Resource_aptms")
+targets = Array[ExtResource("10_kcwk8")]([SubResource("Resource_qa1dj")])
+effects = Array[ExtResource("3_k6q2i")]([SubResource("Resource_iig3r")])
+is_sorcery_speed = true
+
+[sub_resource type="Resource" id="Resource_hntwh"]
+script = ExtResource("16_4mc5x")
+ability = SubResource("Resource_avtxn")
+
+[sub_resource type="Resource" id="Resource_rdtq8"]
+script = ExtResource("8_6yr6p")
+
+[sub_resource type="Resource" id="Resource_sbkho"]
+script = ExtResource("17_f7fk2")
+cost = SubResource("Resource_rdtq8")
+
+[resource]
+script = ExtResource("18_iv21e")
+name = "Mirroring"
+rarity = 4
+augmentation = Array[ExtResource("1_e2jo5")]([SubResource("Resource_hntwh")])
+mod_cost = SubResource("Resource_sbkho")
+card_types = Array[int]([1])
+is_once_per_card = true

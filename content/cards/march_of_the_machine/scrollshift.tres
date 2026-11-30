@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_1rrf5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_4j1yc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_yo61k"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/exile_effect.gd" id="3_834ky"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_hah38"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_u0yxj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/return_to_battlefield_effect.gd" id="5_d3mpq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/exiled_with_source_selection.gd" id="6_f1v26"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="7_o72v7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="8_ajeom"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="9_uqthk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="10_27p42"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="11_wkto4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="12_eh6cr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="13_ucf1y"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="14_y1m3s"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/any_of_filter.gd" id="15_5lybj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/controlled_by_filter.gd" id="16_l02lx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="17_7y60q"]
+
+[sub_resource type="Resource" id="Resource_2sok7"]
+script = ExtResource("4_u0yxj")
+
+[sub_resource type="Resource" id="Resource_vdn7t"]
+script = ExtResource("3_834ky")
+selection = SubResource("Resource_2sok7")
+
+[sub_resource type="Resource" id="Resource_30lah"]
+script = ExtResource("6_f1v26")
+
+[sub_resource type="Resource" id="Resource_54q0d"]
+script = ExtResource("5_d3mpq")
+selection = SubResource("Resource_30lah")
+
+[sub_resource type="Resource" id="Resource_65pas"]
+script = ExtResource("7_o72v7")
+value = 1
+
+[sub_resource type="Resource" id="Resource_4746r"]
+script = ExtResource("8_ajeom")
+
+[sub_resource type="Resource" id="Resource_oyd5c"]
+script = ExtResource("9_uqthk")
+amount = SubResource("Resource_65pas")
+players = SubResource("Resource_4746r")
+
+[sub_resource type="Resource" id="Resource_ncq86"]
+script = ExtResource("14_y1m3s")
+card_type = 0
+
+[sub_resource type="Resource" id="Resource_shjdd"]
+script = ExtResource("14_y1m3s")
+
+[sub_resource type="Resource" id="Resource_j10px"]
+script = ExtResource("14_y1m3s")
+card_type = 2
+
+[sub_resource type="Resource" id="Resource_8i82b"]
+script = ExtResource("15_5lybj")
+filters = Array[ExtResource("13_ucf1y")]([SubResource("Resource_ncq86"), SubResource("Resource_shjdd"), SubResource("Resource_j10px")])
+
+[sub_resource type="Resource" id="Resource_s4v6t"]
+script = ExtResource("16_l02lx")
+
+[sub_resource type="Resource" id="Resource_o171f"]
+script = ExtResource("17_7y60q")
+filters = Array[ExtResource("13_ucf1y")]([SubResource("Resource_8i82b"), SubResource("Resource_s4v6t")])
+
+[sub_resource type="Resource" id="Resource_8cgcx"]
+script = ExtResource("11_wkto4")
+filter = SubResource("Resource_o171f")
+is_up_to = true
+
+[sub_resource type="Resource" id="Resource_tppd0"]
+script = ExtResource("12_eh6cr")
+targets = Array[ExtResource("11_wkto4")]([SubResource("Resource_8cgcx")])
+effects = Array[ExtResource("2_4j1yc")]([SubResource("Resource_vdn7t"), SubResource("Resource_54q0d"), SubResource("Resource_oyd5c")])
+
+[sub_resource type="Resource" id="Resource_2368j"]
+script = ExtResource("2_yo61k")
+generic = 2
+symbols = Array[int]([0])
+
+[resource]
+script = ExtResource("3_hah38")
+name = "Scrollshift"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_2368j")
+abilities = Array[ExtResource("1_1rrf5")]([SubResource("Resource_tppd0")])

@@ -6,11 +6,13 @@ extends RefCounted
 ## answers with these in-progress results, so a Filter in a later layer sees what earlier
 ## layers did, and nothing recurses. Within a layer, effects apply in timestamp order.
 ##
-## Layer 2, control, is not a characteristic and is ControlRules's (ADR 0109).
+## Layer 1, copy effects, is where each object starts: its copiable values, which a copy
+## effect makes those of what it copies (CR 613.2a, 707.2). Layer 2, control, is not a
+## characteristic and is ControlRules's (ADR 0109).
 ##
-## Later: layers 1, 3 and 5 (copy, text, color), and dependencies (CR 613.8), which
-## override timestamp order; and setting a land's subtype, which takes away the mana
-## abilities of the basic land types it loses (CR 305.7).
+## Later: layers 3 and 5 (text, color), and dependencies (CR 613.8), which override
+## timestamp order; and setting a land's subtype, which takes away the mana abilities of the
+## basic land types it loses (CR 305.7).
 
 
 ## The characteristics of every object on the battlefield and in the command zone, by ID.
@@ -23,11 +25,12 @@ static func compute(state: MmGameState) -> Dictionary[int, MmCharacteristics]:
 	objects.sort_custom(func(a: MmGameObject, b: MmGameObject) -> bool: return a.id < b.id)
 	var current: Dictionary[int, MmCharacteristics] = {}
 	for game_object: MmGameObject in objects:
-		current[game_object.id] = MmCharacteristics.printed(game_object.definition)
+		# Layer 1 (CR 613.2a): its copiable values, which a copy effect fixed for a copy.
+		current[game_object.id] = MmCharacteristics.printed(state.copiable_values_of(game_object))
 	state.begin_layer_computation(current)
 	# CR 613.6: the static abilities whose effects have started applying, by source.
 	var started: Dictionary[int, Array] = {}
-	# Later: layers 1, 3 and 5. Layer 2 is ControlRules's (ADR 0109).
+	# Later: layers 3 and 5. Layer 2 is ControlRules's (ADR 0109).
 	for game_object: MmGameObject in objects:
 		# CR 702.103b, engine ADR 0089: a bestowed Aura as its own text makes it, first.
 		if game_object.is_bestowed:

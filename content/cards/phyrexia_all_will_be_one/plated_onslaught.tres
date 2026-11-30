@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_iqled"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_cwo61"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="2_l6s30"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/affinity_ability.gd" id="3_51yum"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_grady"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="4_kohhe"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="5_gv44g"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/controlled_by_filter.gd" id="6_cw71h"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="7_6modm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/each_selection.gd" id="8_t6266"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="9_t0b8c"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="10_xfkua"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="11_k7n0d"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="12_gahal"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="13_oadc2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="14_g6dva"]
+
+[sub_resource type="Resource" id="Resource_mnav7"]
+script = ExtResource("2_l6s30")
+card_type = 0
+
+[sub_resource type="Resource" id="Resource_np0of"]
+script = ExtResource("3_51yum")
+filter = SubResource("Resource_mnav7")
+
+[sub_resource type="Resource" id="Resource_0lfrh"]
+script = ExtResource("2_l6s30")
+
+[sub_resource type="Resource" id="Resource_1k1nw"]
+script = ExtResource("6_cw71h")
+
+[sub_resource type="Resource" id="Resource_uudcy"]
+script = ExtResource("7_6modm")
+filters = Array[ExtResource("5_gv44g")]([SubResource("Resource_0lfrh"), SubResource("Resource_1k1nw")])
+
+[sub_resource type="Resource" id="Resource_l2tml"]
+script = ExtResource("8_t6266")
+filter = SubResource("Resource_uudcy")
+
+[sub_resource type="Resource" id="Resource_xu02y"]
+script = ExtResource("9_t0b8c")
+value = 2
+
+[sub_resource type="Resource" id="Resource_p3cmi"]
+script = ExtResource("9_t0b8c")
+value = 1
+
+[sub_resource type="Resource" id="Resource_l33fh"]
+script = ExtResource("10_xfkua")
+power = SubResource("Resource_xu02y")
+toughness = SubResource("Resource_p3cmi")
+affected = SubResource("Resource_l2tml")
+
+[sub_resource type="Resource" id="Resource_l7kex"]
+script = ExtResource("11_k7n0d")
+continuous = SubResource("Resource_l33fh")
+
+[sub_resource type="Resource" id="Resource_kvlm4"]
+script = ExtResource("14_g6dva")
+effects = Array[ExtResource("4_kohhe")]([SubResource("Resource_l7kex")])
+
+[sub_resource type="Resource" id="Resource_ioynp"]
+script = ExtResource("2_cwo61")
+generic = 3
+symbols = Array[int]([0, 0])
+
+[resource]
+script = ExtResource("3_grady")
+name = "Plated Onslaught"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_ioynp")
+abilities = Array[ExtResource("1_iqled")]([SubResource("Resource_np0of"), SubResource("Resource_kvlm4")])
+rarity = 1

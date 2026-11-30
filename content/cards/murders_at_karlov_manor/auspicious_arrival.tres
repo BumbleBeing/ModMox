@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_31n06"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_03kot"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_40uki"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="3_m6163"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_rxfra"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="4_b75q1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="5_k0mvb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="6_0xdrw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="7_g0m45"]
+[ext_resource type="Resource" path="res://content/tokens/clue.tres" id="8_vq77o"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="9_whgwu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_5ph18"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="11_8l0c1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="12_35kn7"]
+
+[sub_resource type="Resource" id="Resource_r11ob"]
+script = ExtResource("3_m6163")
+
+[sub_resource type="Resource" id="Resource_fp3aj"]
+script = ExtResource("4_b75q1")
+value = 2
+
+[sub_resource type="Resource" id="Resource_cgfla"]
+script = ExtResource("4_b75q1")
+value = 2
+
+[sub_resource type="Resource" id="Resource_66tdn"]
+script = ExtResource("5_k0mvb")
+power = SubResource("Resource_fp3aj")
+toughness = SubResource("Resource_cgfla")
+affected = SubResource("Resource_r11ob")
+
+[sub_resource type="Resource" id="Resource_li0wi"]
+script = ExtResource("6_0xdrw")
+continuous = SubResource("Resource_66tdn")
+
+[sub_resource type="Resource" id="Resource_rbmjv"]
+script = ExtResource("7_g0m45")
+token = ExtResource("8_vq77o")
+
+[sub_resource type="Resource" id="Resource_b58ff"]
+script = ExtResource("12_35kn7")
+
+[sub_resource type="Resource" id="Resource_yv8wa"]
+script = ExtResource("10_5ph18")
+filter = SubResource("Resource_b58ff")
+
+[sub_resource type="Resource" id="Resource_ffdag"]
+script = ExtResource("11_8l0c1")
+targets = Array[ExtResource("10_5ph18")]([SubResource("Resource_yv8wa")])
+effects = Array[ExtResource("2_40uki")]([SubResource("Resource_li0wi"), SubResource("Resource_rbmjv")])
+
+[sub_resource type="Resource" id="Resource_h0818"]
+script = ExtResource("2_03kot")
+generic = 1
+symbols = Array[int]([0])
+
+[resource]
+script = ExtResource("3_rxfra")
+name = "Auspicious Arrival"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_h0818")
+abilities = Array[ExtResource("1_31n06")]([SubResource("Resource_ffdag")])

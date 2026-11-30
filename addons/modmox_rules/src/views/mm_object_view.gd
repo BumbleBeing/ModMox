@@ -87,6 +87,11 @@ var is_power_variable: bool = false
 var is_toughness_variable: bool = false
 ## Every ability it has right now, including granted ones such as "gains flying".
 var abilities: Array[MmAbility] = []
+## For each of its abilities whose cost sacrifices the permanent that grants it, as the
+## ability Citizen's Crowbar gives equipped creature does (SacrificeGrantingPermanentCost):
+## that permanent's name now, Mods and all, by the ability's place in [member abilities], so
+## the GUI can say what it sacrifices. Public, like the permanents.
+var granting_names: Dictionary[int, String] = {}
 ## The "until end of turn" and other created effects applying to it, so the GUI can say
 ## where a change came from.
 var continuous_effects: Array[ActiveContinuousEffect] = []
@@ -123,10 +128,15 @@ var is_copy: bool = false
 ## entered, or "". Both players see it (ADR 0052).
 var chosen_creature_type: String = ""
 var token_definition: MmCardDefinition = null
-## For a copy of a spell, and a token made from a card's definition: the Card Identity of
-## the card it was copied from, so the GUI can call it by that card's Modded Name;
-## MmGameObject.NO_CARD for anything else, a token from a Token Definition included.
+## For a copy of a spell, a token made from a card's definition and a permanent that has
+## become a copy of a card: the Card Identity of the card it was copied from, so the GUI can
+## call it by that card's Modded Name; MmGameObject.NO_CARD for anything else, a token from
+## a Token Definition included.
 var made_from_card_id: int = MmGameObject.NO_CARD
+## For a permanent a copy effect has made a copy of something (layer 1): what it copies, a
+## card's definition or a Token Definition (MmGameState.copied_from()), so the GUI can draw
+## it as that; null for anything else. Both players see it.
+var copied_definition: MmCardDefinition = null
 ## CR 302.6: a creature that cannot attack or pay {T} yet.
 var is_summoning_sick: bool = false
 var is_attacking: bool = false
@@ -188,6 +198,10 @@ static func of(state: MmGameState, game_object: MmGameObject) -> MmObjectView:
 	view.is_power_variable = characteristics.is_power_variable
 	view.is_toughness_variable = characteristics.is_toughness_variable
 	view.abilities = characteristics.abilities.duplicate()
+	for index: int in view.abilities.size():
+		var granting: MmGameObject = _granting_permanent(state, game_object, view.abilities[index])
+		if granting != null:
+			view.granting_names[index] = state.characteristics_of(granting).name
 	for active: ActiveContinuousEffect in state.continuous_effects:
 		if active.affected_ids.has(game_object.id):
 			view.continuous_effects.append(active)
@@ -209,6 +223,9 @@ static func of(state: MmGameState, game_object: MmGameObject) -> MmObjectView:
 	view.token_definition = game_object.definition if game_object.is_token or game_object.is_copy else null
 	if view.token_definition != null:
 		view.made_from_card_id = state.card_id_made_from(view.token_definition)
+	view.copied_definition = state.copied_from(game_object)
+	if view.copied_definition != null:
+		view.made_from_card_id = state.card_id_made_from(view.copied_definition)
 	view.is_summoning_sick = state.is_summoning_sick(game_object)
 	if game_object.zone() == state.battlefield:
 		# CR 604.3: a permanent's numbers are worked out, so it no longer reads "*".
@@ -229,3 +246,16 @@ func is_playable_in(game_turn: int) -> bool:
 
 func counters_of(kind: MmCounter.Kind) -> int:
 	return counters.get(kind, 0)
+
+
+## The permanent that [param ability] of [param game_object] would sacrifice for its
+## SacrificeGrantingPermanentCost, or null for an ability with none.
+static func _granting_permanent(state: MmGameState, game_object: MmGameObject, ability: MmAbility) -> MmGameObject:
+	var activated: ActivatedAbility = ability as ActivatedAbility
+	if activated == null:
+		return null
+	for cost: MmCost in activated.costs:
+		var sacrificing: SacrificeGrantingPermanentCost = cost as SacrificeGrantingPermanentCost
+		if sacrificing != null:
+			return sacrificing.granting_permanent(state, game_object)
+	return null

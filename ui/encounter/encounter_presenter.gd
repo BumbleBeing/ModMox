@@ -823,15 +823,12 @@ func _emit() -> void:
 
 
 ## Calls [param seen] by its card's Modded Name, or an ability by its source's, as the
-## deckbuilder does (ADR 0029), and a copy of a spell, or a token made from a card, by the
-## Modded Name of the card it was copied from. Only the card's printed name is replaced: a
-## name an effect gave it, such as that of a creature it became a copy of, is left as the
+## deckbuilder does (ADR 0029), and a copy of a spell, a token made from a card or a
+## permanent that became a copy of a card, by the Modded Name of the card it was copied from.
+## Only the card's printed name is replaced: a name another effect gave it is left as the
 ## engine gives it. The view is the snapshot's own, so the rules never see the change.
 func _use_modded_name(seen: MmObjectView) -> void:
-	var card_id: int = seen.card_id if seen.card_id != MmGameObject.NO_CARD else seen.source_card_id
-	if card_id == MmGameObject.NO_CARD:
-		card_id = seen.made_from_card_id
-	var run_card: MmRunCard = _engine.run_card(card_id)
+	var run_card: MmRunCard = _engine.run_card(named_card_id(seen))
 	if run_card == null or not card_names.has(run_card):
 		return
 	if not _printed_names.has(run_card):
@@ -848,9 +845,26 @@ func _use_modded_name(seen: MmObjectView) -> void:
 		seen.adventurer.name = modded
 
 
+## The Card Identity of the card whose Modded Name [param seen] goes by: what it was copied
+## from, for a copy of a spell, a token made from a card or a permanent that became a copy;
+## else its own card, or for an ability its source's. MmGameObject.NO_CARD for none.
+static func named_card_id(seen: MmObjectView) -> int:
+	var card_id: int = seen.card_id if seen.card_id != MmGameObject.NO_CARD else seen.source_card_id
+	if card_id == MmGameObject.NO_CARD or (seen.copied_definition != null and seen.ability == null):
+		card_id = seen.made_from_card_id
+	return card_id
+
+
+## The art [param seen] is drawn with: for a permanent that became a copy, that of what it
+## copies (made_art_key()), else [param own], its own card's.
+static func drawn_art_key(seen: MmObjectView, own: String) -> String:
+	return made_art_key(seen.copied_definition) if seen.copied_definition != null else own
+
+
 ## Gives [param made] the look of [param seen]: a card's, an Emblem's, a Potion's, or that
 ## of an ability, which is drawn with the art of what it came from (ADR 0033). A Potion and
-## an ability from one also get the Potion's Rarity.
+## an ability from one also get the Potion's Rarity. A permanent that became a copy is drawn
+## as what it copies, and its Original stays its own card (_add_original()).
 func _add_look(made: EncounterSnapshot, seen: MmObjectView) -> void:
 	var potion: MmCardDefinition = _potion_of(seen)
 	if potion != null:
@@ -863,7 +877,7 @@ func _add_look(made: EncounterSnapshot, seen: MmObjectView) -> void:
 		made.looks[seen.id] = CardLook.of_held(seen, emblem_art_key(emblem), CardLook.Kind.EMBLEM)
 		return
 	var source: MmCardDefinition = _emblem_of(seen.source_object_id, made.view) if seen.ability != null else null
-	made.looks[seen.id] = CardLook.of_view(seen, emblem_art_key(source) if source != null else _art_key(seen))
+	made.looks[seen.id] = CardLook.of_view(seen, emblem_art_key(source) if source != null else drawn_art_key(seen, _art_key(seen)))
 
 
 ## The Potion [param seen] is, or for an ability on the stack the Potion it came from, as it

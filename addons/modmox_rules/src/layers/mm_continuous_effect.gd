@@ -35,3 +35,8 @@ func apply_to(_characteristics: MmCharacteristics, _amounts: Array[int]) -> void
 ## Whether it uses a target, worked out from its Selection (ADR 0014).
 func has_targets() -> bool:
 	return affected != null and affected.is_targeted()
+
+
+## The Selections it uses. A kind with a Selection besides [member affected] overrides this.
+func selections() -> Array[MmSelection]:
+	return [affected]

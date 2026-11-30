@@ -124,6 +124,32 @@ func test_a_copy_of_a_card_and_the_token_it_becomes_have_the_cards_own_art() -> 
 	assert_eq(EncounterPresenter.made_art_key(null), "")
 
 
+func test_a_permanent_that_became_a_copy_is_drawn_with_the_art_of_what_it_copies() -> void:
+	# CR 707.2: it looks like what it copies, a card or a token.
+	var sage: MmCardDefinition = load("res://content/cards/tarkir_dragonstorm/sage_of_the_skies.tres") as MmCardDefinition
+	var run_card: MmRunCard = MmRunCard.new()
+	run_card.base = sage
+	var copying: MmObjectView = MmObjectView.new()
+
+	assert_eq(EncounterPresenter.drawn_art_key(copying, "grizzly_bears"), "grizzly_bears", "No copy: its own.")
+	copying.copied_definition = run_card.flatten()
+	assert_eq(EncounterPresenter.drawn_art_key(copying, "grizzly_bears"), "sage_of_the_skies")
+	copying.copied_definition = load("res://content/tokens/cat_1_1_white.tres") as MmCardDefinition
+	assert_eq(EncounterPresenter.drawn_art_key(copying, "grizzly_bears"), "tokens/cat_1_1_white")
+
+
+func test_a_permanent_that_became_a_copy_of_a_card_goes_by_that_card_s_modded_name() -> void:
+	var copying: MmObjectView = MmObjectView.new()
+	copying.card_id = 3
+
+	assert_eq(EncounterPresenter.named_card_id(copying), 3, "No copy: its own.")
+	copying.copied_definition = MmCardDefinition.new()
+	copying.made_from_card_id = 7
+	assert_eq(EncounterPresenter.named_card_id(copying), 7)
+	copying.made_from_card_id = MmGameObject.NO_CARD
+	assert_eq(EncounterPresenter.named_card_id(copying), MmGameObject.NO_CARD, "A copy of a token goes by its name.")
+
+
 func _started(setup: MmEncounterSetup, is_auto_passing: bool = true) -> EncounterPresenter:
 	var presenter: EncounterPresenter = EncounterPresenter.new(setup, DefaultAnswerAgent.new())
 	presenter.set_auto_passing(is_auto_passing)

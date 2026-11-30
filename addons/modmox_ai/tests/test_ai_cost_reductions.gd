@@ -109,3 +109,33 @@ func _lion() -> MmCardDefinition:
 	var lion: MmCardDefinition = Scenario.creature("Lion", 2, 2)
 	lion.subtypes = ["Cat"]
 	return lion
+
+
+func test_a_spell_cheaper_for_a_tapped_target_is_aimed_at_one_when_only_that_is_affordable() -> void:
+	# Engine ADR 0050's third addendum: two Elves pay the Rebuke's {1}{W} only if it targets
+	# a tapped creature, so the Ogre, worth more but untapped, would leave it unpaid.
+	for agent: AiAgent in [AiAgent.new(null, AiAgent.Mode.CHEAP), AiAgent.new(null, AiAgent.Mode.FULL, AiDifficulty.easy()),
+			AiAgent.new()]:
+		var engine: MmEngine = AiScenario.ready_with([Scenario.elf(), Scenario.elf()],
+			[Scenario.creature("Rival", 2, 2), Scenario.creature("Ogre", 4, 4)], [Scenario.rebuke(), Scenario.free_tap("Tapper")])
+		assert_not_null(engine)
+		var rival: int = Scenario.permanent_named(engine, engine.villain().id, "Rival")
+		assert_eq(Scenario.cast_and_resolve(engine, "Tapper", [MmReference.to_object(rival)]), "")
+		var rebuke: int = Scenario.card_in_hand(engine, engine.hero(), "Rebuke")
+		assert_eq(engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision, rebuke)), "")
+
+		var target: MmReference = AiScenario.chosen_target(engine, AiScenario.ask(engine, agent))
+
+		assert_eq(target.id, rival, "Only the tapped creature makes it {1}{W}.")
+
+
+func test_a_spell_cheaper_for_a_tapped_target_is_cast_when_one_is_there() -> void:
+	var engine: MmEngine = AiScenario.ready_with([Scenario.elf(), Scenario.elf()], [Scenario.creature("Ogre", 4, 4)],
+		[Scenario.rebuke(), Scenario.free_tap("Tapper")])
+	assert_not_null(engine)
+	assert_eq(Scenario.cast_and_resolve(engine, "Tapper",
+		[MmReference.to_object(Scenario.permanent_named(engine, engine.villain().id, "Ogre"))]), "")
+
+	var play: int = AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.FULL, AiDifficulty.easy()))
+
+	assert_eq(AiScenario.cast_name(engine, play), "Rebuke")

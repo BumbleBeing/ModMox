@@ -332,7 +332,7 @@ func _add_ability(answer: int, action: ActivateAbilityAction, view: MmPlayerView
 		var noun: String = AbilityText.self_noun(seen.card_types, seen.name, seen.abilities)
 		if held != null:
 			noun = CardLook.noun_of(CardLook.Kind.EMBLEM if emblem != null else CardLook.Kind.POTION)
-		text = AbilityText.option_of(ability, noun, action.mana_type)
+		text = AbilityText.option_of(ability, noun, action.mana_type, seen.granting_names.get(action.ability_index, ""))
 	var option: ClickOption = ClickOption.new(answer, text, is_mana)
 	if action.mana_type != MmMana.NO_TYPE:
 		option.mana_type = action.mana_type

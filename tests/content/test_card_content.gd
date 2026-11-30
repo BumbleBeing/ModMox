@@ -2484,6 +2484,45 @@ func test_galvanic_giant_stuns_an_opposing_creature_only_for_a_spell_of_mana_val
 	assert_eq(stunned.counters_of(MmCounter.Kind.STUN), 0)
 
 
+func test_citizens_crowbar_enters_with_its_citizen_equipped() -> void:
+	# The token it creates is "it" (MovedCardsSelection), and the Crowbar attaches to it.
+	var none: Array[MmCardDefinition] = []
+	var hand: Array[MmCardDefinition] = [Scenario.free_copy(_card("streets_of_new_capenna", "citizens_crowbar"))]
+	var engine: MmEngine = Scenario.permanents_ready_with(Scenario.combat_setup(none, none, hand), none, none, hand, none, 3,
+		MmTurn.Step.PRECOMBAT_MAIN)
+	assert_not_null(engine, "No seed gave the needed hand.")
+
+	assert_eq(Scenario.cast_and_resolve(engine, "Citizen's Crowbar"), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	var tokens: Array[int] = Scenario.tokens_on_battlefield(engine)
+	assert_eq(tokens.size(), 1, "A Citizen.")
+	var crowbar: int = Scenario.permanent_named(engine, engine.hero().id, "Citizen's Crowbar")
+	assert_eq(Scenario.attached_to(engine, crowbar), tokens[0], "Then attach this Equipment to it.")
+	assert_eq(Scenario.pt(engine, tokens[0]), [2, 2] as Array[int], "A 1/1 with +1/+1.")
+	var view: MmObjectView = MmObjectView.of(engine.game_state(), engine.game_state().object(tokens[0]))
+	assert_eq(view.granting_names, {0: "Citizen's Crowbar"} as Dictionary[int, String], "What its ability sacrifices.")
+
+
+func test_cooped_up_exiles_the_creature_it_enchants() -> void:
+	var bird: Array[MmCardDefinition] = [Scenario.mana_bird()]
+	var ogre: Array[MmCardDefinition] = [Scenario.creature("Ogre", 4, 4)]
+	var hand: Array[MmCardDefinition] = [Scenario.free_copy(_card("wilds_of_eldraine", "cooped_up"))]
+	var engine: MmEngine = Scenario.permanents_ready_with(Scenario.combat_setup(bird, ogre, hand), bird, ogre, hand,
+		[] as Array[MmCardDefinition], 3, MmTurn.Step.PRECOMBAT_MAIN)
+	assert_not_null(engine, "No seed gave the needed hands.")
+	var villain: MmPlayer = engine.villain()
+	assert_eq(Scenario.cast_and_resolve(engine, "Cooped Up", [MmReference.to_object(Scenario.permanent_named(engine, villain.id, "Ogre"))]), "")
+	var cooped: int = Scenario.permanent_named(engine, engine.hero().id, "Cooped Up")
+
+	assert_eq(Scenario.activate(engine, cooped), "")
+	assert_eq(Scenario.auto_pay(engine), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_ne(Scenario.card_in_exile(engine, villain, "Ogre"), -1, "{2}{W}: Exile enchanted creature.")
+	assert_ne(Scenario.card_in_graveyard(engine, engine.hero(), "Cooped Up"), -1, "With nothing to enchant, it goes (CR 704.5m).")
+
+
 ## An instant costing {[param mana_value]}, "You gain 1 life.", that costs nothing to cast
 ## and keeps its mana value (CR 118.7).
 func _free_spell_of_mana_value(card_name: String, mana_value: int) -> MmCardDefinition:

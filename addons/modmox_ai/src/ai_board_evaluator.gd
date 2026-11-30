@@ -78,11 +78,17 @@ static func creature_value(state: MmGameState, creature: MmGameObject) -> int:
 	var damage: int = CombatProcedure.combat_damage_amount(state, creature)
 	var toughness: int = characteristics.toughness
 	var value: int = 80 + 15 * damage + 10 * toughness + 5 * characteristics.mana_value()
-	# A keyword a creature has twice does nothing more than one, so each counts once.
+	# A keyword a creature has twice does nothing more than one, so each counts once. So does
+	# a second way of becoming a copy, as a copy of a Mirroring copy has (CR 707.9b).
 	var counted: Dictionary[Script, bool] = {}
 	for ability: MmAbility in characteristics.abilities:
 		var kind: Script = ability.get_script()
-		if not ability is ActivatedAbility:
+		var copies: bool = _makes_its_creature_a_copy(ability)
+		if copies:
+			kind = BecomeCopyContinuousEffect
+		elif ability is CantAttackAbility:
+			kind = DefenderAbility  # Kept from attacking twice over is kept from it once.
+		if not ability is ActivatedAbility or copies:
 			if counted.has(kind):
 				continue
 			counted[kind] = true
@@ -108,13 +114,26 @@ static func creature_value(state: MmGameState, creature: MmGameObject) -> int:
 			value += 70
 		elif ability is ProtectionAbility:
 			value += 20
-		elif ability is DefenderAbility:
-			value -= 9 * damage + 40
+		elif ability is DefenderAbility or ability is CantAttackAbility:
+			value -= 9 * damage + 40  # Either way it never attacks (CR 702.3b, 508.1a).
 		elif ability is CantBlockAbility:
 			value -= 5 * toughness  # It never stands in the way of an attack.
 		elif ability is ActivatedAbility:
 			value += 10
 	return value
+
+
+## Whether [param ability] is an activated ability that makes its creature a copy of
+## something, as the Mirroring Mod's does.
+static func _makes_its_creature_a_copy(ability: MmAbility) -> bool:
+	var activated: ActivatedAbility = ability as ActivatedAbility
+	if activated == null:
+		return false
+	for effect: MmEffect in activated.effects:
+		var created: CreateContinuousEffect = effect as CreateContinuousEffect
+		if created != null and created.continuous is BecomeCopyContinuousEffect:
+			return true
+	return false
 
 
 ## Whether [param creature] would return to the battlefield as it died now, as one with

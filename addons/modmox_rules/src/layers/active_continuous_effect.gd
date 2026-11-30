@@ -21,6 +21,12 @@ var amounts: Array[int]
 var duration: int
 ## For a static ability's effect: the ability, so CR 613.6 can follow it across layers.
 var static_ability: ContinuousStaticAbility
+## For a copy effect (layer 1): the copiable values its objects take, fixed as it began
+## (CR 707.2), its exception included (CR 707.9b). Null for any other effect.
+var copied_values: MmCardDefinition
+## For a copy effect: what those values were first made from, a card's definition or a Token
+## Definition, so the GUI can draw a copy as what it copies. Null for any other effect.
+var copied_from: MmCardDefinition
 
 
 func _init(continuous: MmContinuousEffect, effect_timestamp: int, controlling_player_id: int,
@@ -35,6 +41,8 @@ func _init(continuous: MmContinuousEffect, effect_timestamp: int, controlling_pl
 	amounts = []
 	duration = -1
 	static_ability = null
+	copied_values = null
+	copied_from = null
 
 
 ## The effect of [param ability] on [param source], with the source's timestamp (its object
@@ -46,14 +54,18 @@ static func of_static(continuous: MmContinuousEffect, ability: ContinuousStaticA
 
 
 ## An effect created by a resolving spell or ability, locked to [param ids] and
-## [param locked_amounts].
+## [param locked_amounts], and for a copy effect to [param values], first made from
+## [param made_from].
 static func locked(continuous: MmContinuousEffect, effect_timestamp: int, controlling_player_id: int, source_id: int,
-		source_card: int, ids: Array[int], locked_amounts: Array[int], effect_duration: int) -> ActiveContinuousEffect:
+		source_card: int, ids: Array[int], locked_amounts: Array[int], effect_duration: int,
+		values: MmCardDefinition = null, made_from: MmCardDefinition = null) -> ActiveContinuousEffect:
 	var active: ActiveContinuousEffect = ActiveContinuousEffect.new(continuous, effect_timestamp, controlling_player_id, source_id, source_card)
 	active.is_locked = true
 	active.affected_ids = ids.duplicate()
 	active.amounts = locked_amounts.duplicate()
 	active.duration = effect_duration
+	active.copied_values = values
+	active.copied_from = made_from
 	return active
 
 

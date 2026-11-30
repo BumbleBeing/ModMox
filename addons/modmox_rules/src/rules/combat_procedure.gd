@@ -71,6 +71,13 @@ static func combat_damage_amount(state: MmGameState, creature: MmGameObject) -> 
 	return characteristics.power
 
 
+## Whether a creature with [param characteristics] may attack at all: not with defender
+## (CR 702.3b), nor with "This creature can't attack." (CR 508.1a, CantAttackAbility). The AI
+## asks it too, so a new restriction on attacking goes here.
+static func may_ever_attack(characteristics: MmCharacteristics) -> bool:
+	return not characteristics.has_ability(DefenderAbility) and not characteristics.has_ability(CantAttackAbility)
+
+
 func _init(state: MmGameState, kind: Kind) -> void:
 	_state = state
 	_kind = kind
@@ -165,12 +172,12 @@ func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
 
 
 ## CR 508.1a: untapped creatures the active player controls that are not summoning sick
-## and do not have defender (CR 702.3b).
+## and may attack at all (may_ever_attack()).
 func _attacker_candidates() -> Array[int]:
 	var candidates: Array[int] = []
 	for permanent: MmGameObject in ManaPayment.sorted_permanents_of(_state, _state.active_player_id):
 		if _is_untapped_creature(permanent) and not _state.is_summoning_sick(permanent) \
-				and not _state.characteristics_of(permanent).has_ability(DefenderAbility):
+				and may_ever_attack(_state.characteristics_of(permanent)):
 			candidates.append(permanent.id)
 	return candidates
 

@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_m2o52"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_fllfg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_j1r3e"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_1qst0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/destroy_effect.gd" id="3_po3uq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_21rvu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_dslat"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="6_vjvqj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="7_r1oqd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="8_uqyjh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="9_bvcpl"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/power_filter.gd" id="10_r4u6r"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="11_0eyui"]
+
+[sub_resource type="Resource" id="Resource_tl0n0"]
+script = ExtResource("4_21rvu")
+
+[sub_resource type="Resource" id="Resource_b8api"]
+script = ExtResource("3_po3uq")
+selection = SubResource("Resource_tl0n0")
+
+[sub_resource type="Resource" id="Resource_wu88s"]
+script = ExtResource("9_bvcpl")
+
+[sub_resource type="Resource" id="Resource_xtqlg"]
+script = ExtResource("10_r4u6r")
+comparison = 1
+amount = 3
+
+[sub_resource type="Resource" id="Resource_1qq12"]
+script = ExtResource("11_0eyui")
+filters = Array[ExtResource("8_uqyjh")]([SubResource("Resource_wu88s"), SubResource("Resource_xtqlg")])
+
+[sub_resource type="Resource" id="Resource_13ckf"]
+script = ExtResource("6_vjvqj")
+filter = SubResource("Resource_1qq12")
+
+[sub_resource type="Resource" id="Resource_nidv6"]
+script = ExtResource("7_r1oqd")
+targets = Array[ExtResource("6_vjvqj")]([SubResource("Resource_13ckf")])
+effects = Array[ExtResource("2_fllfg")]([SubResource("Resource_b8api")])
+
+[sub_resource type="Resource" id="Resource_pxuf5"]
+script = ExtResource("2_j1r3e")
+generic = 2
+symbols = Array[int]([0])
+
+[resource]
+script = ExtResource("3_1qst0")
+name = "Stand Up for Yourself"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_pxuf5")
+abilities = Array[ExtResource("1_m2o52")]([SubResource("Resource_nidv6")])
+rarity = 1

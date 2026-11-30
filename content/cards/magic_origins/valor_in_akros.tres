@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_t8cqy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_8orml"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_lf6pd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="3_bugxh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_j30hy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="4_142fq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/controlled_by_filter.gd" id="5_amnhf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="6_y82fr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/each_selection.gd" id="7_jwt0p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="8_grq2b"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="9_lci5e"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="10_urdlm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="11_gv7m5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="12_dhocj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="13_5xdt0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="14_7r3e5"]
+
+[sub_resource type="Resource" id="Resource_xt0h5"]
+script = ExtResource("4_142fq")
+
+[sub_resource type="Resource" id="Resource_nsl72"]
+script = ExtResource("5_amnhf")
+
+[sub_resource type="Resource" id="Resource_jxjo7"]
+script = ExtResource("6_y82fr")
+filters = Array[ExtResource("3_bugxh")]([SubResource("Resource_xt0h5"), SubResource("Resource_nsl72")])
+
+[sub_resource type="Resource" id="Resource_4e34o"]
+script = ExtResource("7_jwt0p")
+filter = SubResource("Resource_jxjo7")
+
+[sub_resource type="Resource" id="Resource_sdjq5"]
+script = ExtResource("8_grq2b")
+value = 1
+
+[sub_resource type="Resource" id="Resource_c7bfd"]
+script = ExtResource("8_grq2b")
+value = 1
+
+[sub_resource type="Resource" id="Resource_vem5w"]
+script = ExtResource("9_lci5e")
+power = SubResource("Resource_sdjq5")
+toughness = SubResource("Resource_c7bfd")
+affected = SubResource("Resource_4e34o")
+
+[sub_resource type="Resource" id="Resource_7uc4d"]
+script = ExtResource("10_urdlm")
+continuous = SubResource("Resource_vem5w")
+
+[sub_resource type="Resource" id="Resource_01iq8"]
+script = ExtResource("4_142fq")
+
+[sub_resource type="Resource" id="Resource_7h0qn"]
+script = ExtResource("14_7r3e5")
+filter = SubResource("Resource_01iq8")
+whose = 1
+
+[sub_resource type="Resource" id="Resource_shqmq"]
+script = ExtResource("12_dhocj")
+trigger = SubResource("Resource_7h0qn")
+effects = Array[ExtResource("2_lf6pd")]([SubResource("Resource_7uc4d")])
+
+[sub_resource type="Resource" id="Resource_upfcy"]
+script = ExtResource("2_8orml")
+generic = 3
+symbols = Array[int]([0])
+
+[resource]
+script = ExtResource("3_j30hy")
+name = "Valor in Akros"
+card_types = Array[int]([2])
+mana_cost = SubResource("Resource_upfcy")
+abilities = Array[ExtResource("1_t8cqy")]([SubResource("Resource_shqmq")])
+rarity = 1

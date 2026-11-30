@@ -35,9 +35,18 @@ func next_batch(state: MmGameState, context: MmEffectContext, step: int, _number
 		return []
 	var source: MmGameObject = state.object_or_last_known(context.source_object_id)
 	var source_card: int = MmGameObject.NO_CARD if source == null else source.card_id
-	return [ContinuousEffectCreatedEvent.new(continuous, context.controller_id, context.source_object_id, source_card,
-		ids, continuous.numbers(state, context), duration)]
+	var created: ContinuousEffectCreatedEvent = ContinuousEffectCreatedEvent.new(continuous, context.controller_id,
+		context.source_object_id, source_card, ids, continuous.numbers(state, context), duration)
+	var copy: BecomeCopyContinuousEffect = continuous as BecomeCopyContinuousEffect
+	if copy != null:
+		# CR 707.2: the copiable values are fixed as it begins; with nothing to copy it does nothing.
+		var values: Array[MmCardDefinition] = copy.values_of(state, context)
+		if values.is_empty():
+			return []
+		created.copied_values = values[0]
+		created.copied_from = values[1]
+	return [created]
 
 
 func selections() -> Array[MmSelection]:
-	return [continuous.affected]
+	return continuous.selections()

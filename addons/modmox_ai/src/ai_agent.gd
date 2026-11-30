@@ -683,11 +683,11 @@ static func _mana_made_by_land(characteristics: MmCharacteristics) -> Array[MmMa
 
 
 ## Whether one more mana of a type in [param made] would let [param player_id] pay for a
-## spell in their hand that they cannot pay for now, at the cost a cast would pay, less its
-## cost reductions as they are now (ADR 0050).
+## spell in their hand that they cannot pay for now, at the least cost a cast would pay, less
+## its cost reductions as they are now, one a target could earn included (ADR 0050).
 static func _unlocks_a_spell(world: MmGameState, player_id: int, made: Array[MmMana.Type]) -> bool:
 	for card: MmGameObject in world.player(player_id).hand.objects():
-		var cost: MmManaCost = CastProcedure.mana_to_pay(world, player_id, card)
+		var cost: MmManaCost = CastProcedure.least_mana_to_pay(world, player_id, card)
 		var improvises: bool = CastProcedure.improvises(world.characteristics_of(card))  # Engine ADR 0099.
 		if world.characteristics_of(card).has_card_type(MmCardTypes.CardType.LAND) or cost == null \
 				or ManaPayment.can_afford(world, player_id, cost, 0, improvises):
@@ -711,11 +711,13 @@ static func _less_one(cost: MmManaCost, type: MmMana.Type) -> MmManaCost:
 ## FULL: simulates each target; a tap, through the turn, with the CHEAP pick the default.
 ## CHEAP: harmful effects at the most valuable opposing creature they would kill, else the
 ## opponent; a tap at the most valuable untapped one; helpful ones at its own best
-## creature; a counter at the other player's most expensive spell. With none of those, the
+## creature; a counter at the other player's most expensive spell; a copy effect at the most
+## valuable creature on either side, which is what its creature becomes. With none of those, the
 ## most valuable on that side all the same, never one on the other side while that side has
 ## a candidate. A fight (CR 701.14) sends
 ## in its own most powerful creature, then aims at what that creature's power would kill. An Aura spell is aimed
-## only at its own permanents (_is_helpful_aura()), an untapped one first in CHEAP. A card
+## only at its own permanents (_is_helpful_aura()), an untapped one first in CHEAP, unless it
+## harms what it enchants (_is_harmful_aura()), which goes on the other side's. A card
 ## put on the bottom of its owner's library is the other player's they could most use,
 ## in both modes (_card_they_could_use()), since no simulation sees a graveyard.
 func _target(decision: ChooseTargetDecision, world: MmGameState, source: MmSimulationSource, rng: MmRng) -> int:
@@ -756,7 +758,7 @@ func _cheap_target(decision: ChooseTargetDecision, world: MmGameState) -> int:
 	var me: int = decision.player_id
 	var effects: Array[MmEffect] = _effects_of_stack_object(world, decision.stack_object_id)
 	var tag: AiTiming.Tag = AiTiming.tag_of_effects(effects)
-	var harmful: bool = AiTiming.is_harmful(effects)
+	var harmful: bool = AiTiming.is_harmful(effects) or _is_harmful_aura(world, decision.stack_object_id)
 	var taps: bool = AiTiming.taps(effects)
 	var untaps: bool = AiTiming.untaps(effects)
 	var damage: int = _damage_of(effects, world, decision.stack_object_id)
@@ -765,6 +767,10 @@ func _cheap_target(decision: ChooseTargetDecision, world: MmGameState) -> int:
 		if _is_target(fight.creature, decision.target_index):
 			return _strongest_own_fighter(decision, world)
 		damage = _fighter_power(fight, world, decision.stack_object_id)
+	if _copies_target(effects, decision.target_index):
+		# What it copies is what it becomes, whichever side it is on (CR 707.2).
+		_reason = Reason.BEST_SCORE
+		return _most_valuable_creature(decision, world)
 	var is_aura: bool = _is_helpful_aura(world, decision.stack_object_id)
 	var best: int = -1
 	var best_value: int = -1
@@ -785,6 +791,7 @@ func _cheap_target(decision: ChooseTargetDecision, world: MmGameState) -> int:
 		if tag == AiTiming.Tag.COUNTER:
 			value = world.characteristics_of(target).mana_value()
 		var is_wasted: bool = not _can_pay_ward_of(world, me, target, decision.stack_object_id) \
+			or _leaves_it_unpaid(world, me, decision.stack_object_id, candidate) \
 			or (harmful and damage > 0 and world.characteristics_of(target).toughness - target.damage_marked > damage) \
 			or (taps and target.is_tapped) \
 			or (untaps and not target.is_tapped) \
@@ -844,6 +851,33 @@ static func _card_they_could_use(decision: ChooseTargetDecision, world: MmGameSt
 	return best
 
 
+## Whether one of [param effects] makes something a copy of the target of requirement
+## [param target_index], as the Mirroring Mod's ability does.
+static func _copies_target(effects: Array[MmEffect], target_index: int) -> bool:
+	for effect: MmEffect in AiTiming.unwrapped(effects):
+		var created: CreateContinuousEffect = effect as CreateContinuousEffect
+		var copy: BecomeCopyContinuousEffect = null if created == null else created.continuous as BecomeCopyContinuousEffect
+		if copy != null and _is_target(copy.copied, target_index):
+			return true
+	return false
+
+
+## Among the candidates, the creature worth the most on either side, the first of equals.
+static func _most_valuable_creature(decision: ChooseTargetDecision, world: MmGameState) -> int:
+	var best: int = 0
+	var best_value: int = -1
+	for index: int in decision.candidates.size():
+		var candidate: MmReference = decision.candidates[index]
+		var creature: MmGameObject = world.object(candidate.id) if candidate.is_object() else null
+		if creature == null:
+			continue
+		var value: int = AiBoardEvaluator.creature_value(world, creature)
+		if value > best_value:
+			best = index
+			best_value = value
+	return best
+
+
 ## The fight among [param effects] (CR 701.14), or null.
 static func _fight_of(effects: Array[MmEffect]) -> FightEffect:
 	for effect: MmEffect in AiTiming.unwrapped(effects):
@@ -888,13 +922,65 @@ func _fighter_power(fight: FightEffect, world: MmGameState, stack_object_id: int
 	return 0
 
 
+## Whether choosing [param candidate] as a target of the spell [param stack_object_id] would
+## leave a cost [param player_id] can't pay, and the cast rewound (ADR 0015): the spell has a
+## reduction that reads its targets (engine ADR 0050's third addendum), which only makes it
+## affordable, and [param candidate] does not earn it.
+static func _leaves_it_unpaid(world: MmGameState, player_id: int, stack_object_id: int, candidate: MmReference) -> bool:
+	var spell: MmGameObject = world.object(stack_object_id)
+	if spell == null or not spell.is_card():
+		return false
+	var characteristics: MmCharacteristics = world.characteristics_of(spell)
+	var for_targets: Array[CostReductionAbility] = []
+	for ability: MmAbility in characteristics.abilities:
+		var reducing: CostReductionAbility = ability as CostReductionAbility
+		if reducing != null and reducing.is_for_targets():
+			for_targets.append(reducing)
+	if for_targets.is_empty():
+		return false
+	var cost: MmManaCost = CastProcedure.mana_to_pay(world, player_id, spell)
+	var improvises: bool = CastProcedure.improvises(characteristics)  # Engine ADR 0099.
+	if cost == null or ManaPayment.can_afford(world, player_id, cost, 0, improvises):
+		return false
+	var context: MmEffectContext = MmEffectContext.new(player_id, stack_object_id)
+	for reducing: CostReductionAbility in for_targets:
+		if (reducing.condition as TargetsCondition).filter.matches(world, candidate, context):
+			cost = cost.reduced_by(reducing.reduction_while_met(world, spell, player_id))
+	return not ManaPayment.can_afford(world, player_id, cost, 0, improvises)
+
+
 ## Whether [param stack_object_id] is an Aura spell (CR 303.4a) whose enchanting helps what
-## it enchants, so it is aimed at its controller's own permanents. Every Aura so far helps.
-# Later: an Aura whose static abilities harm what it enchants, such as "Enchanted creature
-# can't attack", aimed at the other player's permanents, once a card has one.
+## it enchants, so it is aimed at its controller's own permanents: any Aura but one that
+## harms what it enchants (_is_harmful_aura()).
 static func _is_helpful_aura(world: MmGameState, stack_object_id: int) -> bool:
 	var item: MmGameObject = world.object(stack_object_id)
-	return item != null and item.is_card() and world.characteristics_of(item).has_ability(EnchantAbility)
+	return item != null and item.is_card() and world.characteristics_of(item).has_ability(EnchantAbility) \
+		and not _is_harmful_aura(world, stack_object_id)
+
+
+## Whether [param stack_object_id] is an Aura spell that keeps what it enchants from attacking
+## or blocking, as Cooped Up's "Enchanted creature can't attack or block." does (CR 508.1a,
+## 509.1a), so it is aimed at the other player's permanents, as any harmful effect is.
+# Later: an Aura that shrinks what it enchants, or takes its abilities, once a card has one.
+static func _is_harmful_aura(world: MmGameState, stack_object_id: int) -> bool:
+	var item: MmGameObject = world.object(stack_object_id)
+	if item == null or not item.is_card():
+		return false
+	var characteristics: MmCharacteristics = world.characteristics_of(item)
+	if not characteristics.has_ability(EnchantAbility):
+		return false
+	for ability: MmAbility in characteristics.abilities:
+		var anthem: ContinuousStaticAbility = ability as ContinuousStaticAbility
+		if anthem == null:
+			continue
+		for continuous: MmContinuousEffect in anthem.effects:
+			var gain: GainAbilitiesContinuousEffect = continuous as GainAbilitiesContinuousEffect
+			if gain == null or not gain.affected is AttachedToSelection:
+				continue
+			for granted: MmAbility in gain.abilities:
+				if granted is CantAttackAbility or granted is CantBlockAbility or granted is DefenderAbility:
+					return true
+	return false
 
 
 ## Whether [param candidate] is a permanent [param player_id] controls.

@@ -135,7 +135,7 @@ static func _of_view_alone(view: MmObjectView, card_art_key: String) -> CardLook
 	look.chosen_creature_type = view.chosen_creature_type
 	look.is_dimmed = not view.permissions_used_this_turn.is_empty() or not view.triggered_this_turn.is_empty()
 	look.art_key = card_art_key
-	look.rules_text = AbilityText.of_card(look.abilities, look.card_types, look.supertypes, look.name)
+	look.rules_text = AbilityText.of_card(look.abilities, look.card_types, look.supertypes, look.name, view.granting_names)
 	return look
 
 

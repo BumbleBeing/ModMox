@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_84x0a"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_buypo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_tngpv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="3_58c1p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_onymh"]
+[ext_resource type="Resource" path="res://content/tokens/rabbit_1_1_white.tres" id="4_3vpd5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_7omlw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="6_3iqy5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="7_0sx8u"]
+
+[sub_resource type="Resource" id="Resource_0csmf"]
+script = ExtResource("3_58c1p")
+token = ExtResource("4_3vpd5")
+amount = 3
+
+[sub_resource type="Resource" id="Resource_d1stp"]
+script = ExtResource("7_0sx8u")
+effects = Array[ExtResource("2_tngpv")]([SubResource("Resource_0csmf")])
+
+[sub_resource type="Resource" id="Resource_veu3a"]
+script = ExtResource("2_buypo")
+generic = 2
+symbols = Array[int]([0])
+
+[resource]
+script = ExtResource("3_onymh")
+name = "Hop to It"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_veu3a")
+abilities = Array[ExtResource("1_84x0a")]([SubResource("Resource_d1stp")])
+rarity = 1
