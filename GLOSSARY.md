@@ -107,7 +107,7 @@ A Node that sells nine goods for gold, most of them cards from its Tier's Store 
 _Avoid_: Shop, merchant, vendor
 
 **Workshop**:
-A Node that sells four Mods for gold, buys every Item that is not a card (Mods, Potions and Armor) at a third of the price a shop sells it at, and offers Removal and one Duplication each visit. What it stocks is set when the Hero arrives and is never restocked, and it may offer the same Mod twice. Every Stage has one right after its Start Node and one right before its Boss Encounter.
+A Node that sells four Mods for gold, buys every Item that is not a card (Mods, Potions and Armor) but a Unique Mod, at a third of the price a shop sells it at, and offers Removal and one Duplication each visit. What it stocks is set when the Hero arrives and is never restocked, and it may offer the same Mod twice. Every Stage has one right after its Start Node and one right before its Boss Encounter.
 _Avoid_: Forge, smith, mod shop
 
 **Duplication**:
@@ -123,20 +123,24 @@ The Node that follows an Elite Encounter and offers three Items, of which the He
 _Avoid_: Treasure node, chest
 
 **Chaos Node**:
-The Node that holds a Twist, drawn when the Hero arrives. It never counts as an encounter when a Stage's map is laid out.
+The Node that holds a Dilemma, drawn when the Hero arrives. It never counts as an encounter when a Stage's map is laid out.
 _Avoid_: Mystery Node, event node, Event (an engine term for a change to the game)
 
-**Twist**:
-What a Chaos Node holds: a Dilemma or a Gamble, one of those authored for the game. It may give or take almost anything the Hero has, such as gold, Hearts, cards, Items, or a Mod or Hex on a card. No Twist comes up twice in one run.
-_Avoid_: Event (an engine term for a change to the game), encounter (an encounter is with a Villain), Phenomenon (a Magic card type)
-
 **Dilemma**:
-A Twist that offers two or three choices whose outcomes are stated, with nothing left to chance. It may force a choice, though most let the Hero walk away.
-_Avoid_: Choice event, mode (a rules term)
+What a Chaos Node holds, one of those authored for the game: a title, a picture, words telling what is happening, and one, two or three Choices. It may give or take almost anything the Hero has, such as gold, Hearts, cards, Items, or a Mod or Hex on a card. It is Common or Rare, and no Dilemma comes up twice in one run while one not yet seen can still be drawn.
+_Avoid_: Twist, Gamble (a Dilemma has no kinds: any Choice may leave its Consequences to chance), Event (an engine term for a change to the game), encounter (an encounter is with a Villain), Phenomenon (a Magic card type)
 
-**Gamble**:
-A Twist whose outcome is left to chance. Its odds are never shown: its words hint at how risky it is. The Hero can always decline it.
-_Avoid_: Bet, wager, roll
+**Choice**:
+One of a Dilemma's answers, a button under its words. Walking away, where a Dilemma allows it, is a Choice of its own, in that Dilemma's words.
+_Avoid_: Option (an Option Menu's row), Mode (a rules term), answer (an encounter's), Leave (the shops' button)
+
+**Consequence**:
+One gain or loss that a Choice brings, such as 40 gold, a Heart or a Hex on a card, either fixed or left to chance. No Choice shows its Consequences before it is made.
+_Avoid_: Outcome (how an encounter ended), effect (a rules term), reward, penalty
+
+**Unique Villain**:
+A Villain listed in no Stage, met only through a Dilemma's Choice, at whatever Tier the Hero has reached.
+_Avoid_: Secret boss, rare Villain
 
 **Rank**:
 How dangerous a Villain is where it is met: Lesser, Elite or Boss. A Stage says which Villains it has at each Rank, so Rank belongs to the meeting, not to the Villain. The Rank decides how many cards the Spoils pay, and the Rank with the Stage's Tier how much gold.
@@ -215,7 +219,7 @@ An Armor's picture: a 32 × 32 pixel icon, shown on its entry in the Satchel and
 _Avoid_: Armor art, armor sprite, Armor Slot (the place, not the picture)
 
 **Heart**:
-One of the losses a run can survive. Losing an encounter costs one, and a Twist may cost one or give one back. The run is lost when none are left.
+One of the losses a run can survive. Losing an encounter costs one, and a Dilemma may cost one or give one back. The run is lost when none are left.
 _Avoid_: Life (a rules term), health, HP
 
 **Pool**:
@@ -672,7 +676,7 @@ What one keyword means, in a sentence, shown in the Inspector beside its Keyword
 _Avoid_: Reminder text (the real cards' parenthesized words), tooltip, help text
 
 **Rarity**:
-How scarce a card, a Potion or a Mod is: Common, Uncommon, Rare, Mythic, then Power-9 for a card or Unique for a Mod. A Unique Mod is strong but needs just the right deck; it is won only from a rare Twist, never in Spoils or for sale at a Workshop, though a Workshop buys and removes one like any other. No Hex is Unique. It is part of the card's design, set on its Card Definition, and no rule reads it. The Inspector glows around the card in the Rarity's color: gray, silver, gold, honey and light green, and a Potion's type line there names it. A Potion Icon's plate is the same color, but for a Mythic's, which is sienna so that it is not taken for Rare's gold. A Mod Icon is in its Rarity's color itself: orange for a Mythic, light purple for a Unique. An Emblem has none, and neither has an Armor.
+How scarce a card, a Potion or a Mod is: Common, Uncommon, Rare, Mythic, then Power-9 for a card or Unique for a Mod. A Unique Mod is strong but needs just the right deck; it is won only from a Unique Villain or a Rare Dilemma, never in other Spoils or for sale at a Workshop. It has no price and cannot be sold, though a Workshop removes one like any other. No Hex is Unique. It is part of the card's design, set on its Card Definition, and no rule reads it. The Inspector glows around the card in the Rarity's color: gray, silver, gold, honey and light green, and a Potion's type line there names it. A Potion Icon's plate is the same color, but for a Mythic's, which is sienna so that it is not taken for Rare's gold. A Mod Icon is in its Rarity's color itself: orange for a Mythic, light purple for a Unique. An Emblem has none, and neither has an Armor.
 _Avoid_: Tier (a part of a run), quality, grade
 
 **Rarity Odds**:
