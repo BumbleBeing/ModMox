@@ -322,9 +322,9 @@ func test_both_players_see_what_an_equipment_is_attached_to() -> void:
 
 	for player: MmPlayer in [engine.hero(), engine.villain()]:
 		var view: MmPlayerView = engine.view_for(player)
-		assert_eq(_seen(view, sword).attached_to_object_id, bear)
-		assert_eq(_seen(view, bear).attached_to_object_id, 0)
-		assert_eq(_seen(view, bear).power, 3)
+		assert_eq(Scenario.seen(view, sword).attached_to_object_id, bear)
+		assert_eq(Scenario.seen(view, bear).attached_to_object_id, 0)
+		assert_eq(Scenario.seen(view, bear).power, 3)
 
 
 func test_a_copy_of_the_state_keeps_the_attachment_and_replays_are_exact() -> void:
@@ -392,18 +392,8 @@ func _pass_to_hero_priority_outside_the_main_phase(engine: MmEngine) -> void:
 	assert_ne(engine.game_state().step, Step.PRECOMBAT_MAIN)
 
 
-func _seen(view: MmPlayerView, object_id: int) -> MmObjectView:
-	for seen: MmObjectView in view.battlefield:
-		if seen.id == object_id:
-			return seen
-	return null
-
-
 func _hero_main(hero_permanents: Array[MmCardDefinition], villain_permanents: Array[MmCardDefinition],
 		hero_extras: Array[MmCardDefinition]) -> MmEngine:
-	var no_cards: Array[MmCardDefinition] = []
-	var setup: MmEncounterSetup = Scenario.combat_setup(hero_permanents, villain_permanents, hero_extras)
-	var engine: MmEngine = Scenario.permanents_ready_with(setup, hero_permanents, villain_permanents, hero_extras, no_cards, 3,
-		Step.PRECOMBAT_MAIN)
+	var engine: MmEngine = Scenario.hero_main(hero_permanents, hero_extras, villain_permanents)
 	assert_not_null(engine, "No seed gave the needed hands.")
 	return engine

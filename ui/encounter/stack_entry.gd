@@ -15,6 +15,7 @@ const GRIP_WIDTH: float = 20.0
 const GRIP_COLOR: Color = Color(1, 1, 1, 0.55)
 
 var _potion_art: PotionArt = null
+var _sprite: TextureRect = null
 var _name: Label
 var _detail: Label
 var _color: Color
@@ -78,6 +79,24 @@ func _init(art_key: String, first_line: String, second_line: String, color: Colo
 func show_potion(key: String, rarity: Variant) -> void:
 	_potion_art = PotionArt.new(key, ART_SIZE, true, rarity)
 	_art.add_child(_potion_art)
+
+
+## Shows [param sprite], an Armor Icon or a Portrait, where the art is, with hard edges: the
+## picture the Emblem this came from was granted (game ADR 0112).
+func show_sprite(sprite: Texture2D) -> void:
+	_sprite = TextureRect.new()
+	_sprite.texture = sprite
+	_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_sprite.stretch_mode = TextureRect.STRETCH_SCALE
+	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_sprite.size = Vector2(ART_SIZE, ART_SIZE)
+	_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_art.add_child(_sprite)
+
+
+## The sprite shown where the art is, or null for anything not drawn with one.
+func sprite() -> TextureRect:
+	return _sprite
 
 
 ## The Potion's art, or null for anything that did not come from a Potion.

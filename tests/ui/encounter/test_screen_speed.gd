@@ -162,6 +162,51 @@ func test_auto_tapping_is_turned_off_and_on_in_the_pause_menu_and_saved() -> voi
 	_screen.set_paused(false)
 
 
+## Game ADR 0111: Fullscreen and the Window Size are chosen in the Pause Menu too, kept, and
+## the window made so at once.
+func test_fullscreen_and_the_window_size_are_chosen_in_the_pause_menu_and_saved() -> void:
+	var shown: Array[String] = []
+	_make()
+	_screen.show_window = func(settings: GameSettings) -> void:
+		shown.append("%s %d" % [settings.is_fullscreen, settings.window_scale])
+	_screen.settings_path = PATH
+	_screen.load_settings()
+	_begin()
+	_screen.set_paused(true)
+	_screen.pause_menu().button(PauseMenu.SETTINGS).pressed.emit()
+	assert_eq(_screen.pause_menu().fullscreen_button().text, "☐  Fullscreen")
+
+	_screen.pause_menu().fullscreen_button().pressed.emit()
+
+	assert_true(GameSettings.load_from(PATH).is_fullscreen)
+	_screen.pause_menu().fullscreen_button().pressed.emit()
+	_screen.pause_menu().window_size_button().pressed.emit()
+	_screen.pause_menu().window_size_row(GameWindow.SMALLEST).pressed.emit()
+	var kept: GameSettings = GameSettings.load_from(PATH)
+	assert_false(kept.is_fullscreen)
+	assert_eq(kept.window_scale, GameWindow.SMALLEST)
+	assert_true(kept.is_auto_tapping, "Saving one setting keeps the others.")
+	assert_eq(shown, ["true 0", "false 0", "false 4"] as Array[String], "The window follows each choice.")
+	_screen.set_paused(false)
+
+
+func test_a_saved_fullscreen_is_ticked_in_the_next_screens_pause_menu() -> void:
+	var settings: GameSettings = GameSettings.new()
+	settings.is_fullscreen = true
+	settings.save_to(PATH)
+	_make()
+	_screen.settings_path = PATH
+	_screen.load_settings()
+	_begin()
+	_screen.set_paused(true)
+
+	_screen.pause_menu().button(PauseMenu.SETTINGS).pressed.emit()
+
+	assert_eq(_screen.pause_menu().fullscreen_button().text, "☑  Fullscreen")
+	assert_true(_screen.pause_menu().window_size_button().disabled)
+	_screen.set_paused(false)
+
+
 func test_the_pause_menu_shows_the_presenters_own_auto_tap_and_a_saved_one_reaches_the_presenter() -> void:
 	var settings: GameSettings = GameSettings.new()
 	settings.is_auto_tapping = false

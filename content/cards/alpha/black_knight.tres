@@ -1,11 +1,11 @@
-[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3 uid="uid://rj0t2ocmh2si"]
 
-[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_vlibd"]
-[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/first_strike_ability.gd" id="2_i5h61"]
-[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_color_filter.gd" id="3_e7qs2"]
-[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/protection_ability.gd" id="4_br4jb"]
-[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="5_0cott"]
-[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="6_ux6bl"]
+[ext_resource type="Script" uid="uid://c8u6goikn74lw" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_vlibd"]
+[ext_resource type="Script" uid="uid://c355wijunhuck" path="res://addons/modmox_rules/src/abilities/first_strike_ability.gd" id="2_i5h61"]
+[ext_resource type="Script" uid="uid://cs1wy0fw6k01k" path="res://addons/modmox_rules/src/filters/has_color_filter.gd" id="3_e7qs2"]
+[ext_resource type="Script" uid="uid://c668pwws66g1f" path="res://addons/modmox_rules/src/abilities/protection_ability.gd" id="4_br4jb"]
+[ext_resource type="Script" uid="uid://dycbtx681p5v1" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="5_0cott"]
+[ext_resource type="Script" uid="uid://ck4u3vynybgci" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="6_ux6bl"]
 
 [sub_resource type="Resource" id="Resource_wp38j"]
 script = ExtResource("2_i5h61")

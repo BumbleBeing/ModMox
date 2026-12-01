@@ -63,7 +63,7 @@ func test_the_card_returns_to_its_owners_hand() -> void:
 
 	assert_eq(Scenario.names(engine, hero.hand).count("Bear"), held + 1)
 	assert_eq(Scenario.card_in_graveyard(engine, hero, "Bear"), -1)
-	var returned: Array[ZoneChangeEvent] = _moves_with(engine, Reason.RETURN_TO_HAND)
+	var returned: Array[ZoneChangeEvent] = Scenario.moves_with(engine, Reason.RETURN_TO_HAND)
 	assert_eq(returned.size(), 1)
 	assert_eq(returned[0].object_id, bear)
 	assert_eq(returned[0].from_zone_kind, MmZone.Kind.GRAVEYARD)
@@ -81,8 +81,8 @@ func test_it_does_not_resolve_if_its_target_left_the_graveyard_first() -> void:
 	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, hero, "Raise"), [bear]), "")
 	Scenario.resolve_stack(engine)
 
-	assert_eq(_moves_with(engine, Reason.RETURN_TO_HAND).size(), 1)
-	assert_eq(_moves_with(engine, Reason.DID_NOT_RESOLVE).size(), 1, "CR 608.2b: the Bear in hand is a new object.")
+	assert_eq(Scenario.moves_with(engine, Reason.RETURN_TO_HAND).size(), 1)
+	assert_eq(Scenario.moves_with(engine, Reason.DID_NOT_RESOLVE).size(), 1, "CR 608.2b: the Bear in hand is a new object.")
 
 
 func test_a_permanent_is_never_a_legal_graveyard_target() -> void:
@@ -113,7 +113,7 @@ func test_a_card_with_protection_can_still_be_targeted_in_a_graveyard() -> void:
 	assert_eq(Scenario.cast_and_resolve(engine, "Raise", [MmReference.to_object(bear)]), "",
 		"CR 113.6: protection works only on the battlefield.")
 
-	assert_eq(_moves_with(engine, Reason.RETURN_TO_HAND).size(), 1)
+	assert_eq(Scenario.moves_with(engine, Reason.RETURN_TO_HAND).size(), 1)
 
 
 func test_returning_a_card_can_be_undone_while_it_is_on_the_stack_only() -> void:
@@ -164,12 +164,3 @@ func _engine(bear: MmCardDefinition = null, raise: MmCardDefinition = null) -> M
 			return false
 		var held: Array[String] = Scenario.names(running, running.hero().hand)
 		return held.count("Raise") >= 2 and held.count("Doom") >= 2 and held.has("Shock"))
-
-
-func _moves_with(engine: MmEngine, reason: ZoneChangeEvent.Reason) -> Array[ZoneChangeEvent]:
-	var found: Array[ZoneChangeEvent] = []
-	for event: MmEvent in engine.event_log():
-		var moved: ZoneChangeEvent = event as ZoneChangeEvent
-		if moved != null and moved.reason == reason:
-			found.append(moved)
-	return found

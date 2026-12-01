@@ -111,6 +111,17 @@ func show_picture(picture: Control) -> void:
 	_row.move_child(picture, place)
 
 
+## Shows [param sprite], an Armor Icon or a Portrait, where the art is, with hard edges: the
+## picture an Emblem was granted (game ADR 0112), two screen pixels to each of its 32.
+func show_sprite(sprite: Texture2D) -> void:
+	var drawn: TextureRect = TextureRect.new()
+	drawn.texture = sprite
+	drawn.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	drawn.stretch_mode = TextureRect.STRETCH_SCALE
+	drawn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	show_picture(drawn)
+
+
 ## Shows the gray square of an Emblem that has no art.
 func show_no_art() -> void:
 	var square: ColorRect = ColorRect.new()

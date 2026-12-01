@@ -209,11 +209,7 @@ func _ready() -> void:
 	var picture: String = EncounterScreen.screenshot_path(OS.get_cmdline_user_args())
 	if picture == "":
 		ease_seconds = Pacing.EASE_SECONDS * EASE_STRETCH
-	if picture != "":
-		for frame: int in 4:
-			await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(picture)
-		get_tree().quit()
+	EncounterScreen.save_picture_and_quit(self, picture, 4)
 
 
 ## Moves the Divider to the Collection height given by --divider= among [param arguments],
@@ -1416,7 +1412,9 @@ func _lay_out_collection(resets_scroll: bool) -> int:
 
 
 ## Makes the faces of the shown cards in view that are not made yet, each in its cell, and
-## puts those near the view in line to be made a few each frame.
+## puts those near the view in line to be made a few each frame. The art of them all is
+## asked for first, so worker threads load it side by side: the faces in view wait for
+## theirs, and the faces in line are made as theirs is ready.
 func _build_near_view() -> void:
 	if _collection_grid == null:
 		return
@@ -1424,35 +1422,59 @@ func _build_near_view() -> void:
 	var top: float = _collection_scroll.scroll_vertical
 	var view: float = _collection_scroll.size.y
 	var in_view: Vector2i = places.collection_cells_near(top, view, _collection_shown.size(), 0.0)
-	var has_made: bool = false
-	for index: int in range(in_view.x, in_view.y):
-		if not _collection_faces.has(_collection_shown[index].id):
-			_make_collection_face(_collection_shown[index], index, places)
-			has_made = true
-	if has_made:
-		_show_selection()
-	_faces_to_make.clear()
 	var near: Vector2i = places.collection_cells_near(top, view, _collection_shown.size())
+	_faces_to_make.clear()
+	var unmade_in_view: Array[int] = []
 	for index: int in range(near.x, near.y):
-		if not _collection_faces.has(_collection_shown[index].id):
+		if _collection_faces.has(_collection_shown[index].id):
+			continue
+		if index >= in_view.x and index < in_view.y:
+			unmade_in_view.append(index)
+		else:
 			_faces_to_make.append(_collection_shown[index])
+	# Those in view first: theirs is the art waited for.
+	for index: int in unmade_in_view:
+		ArtLibrary.shared().request(_collection_shown[index].art_key())
+	_request_art(_faces_to_make)
+	for index: int in unmade_in_view:
+		_make_collection_face(_collection_shown[index], index, places)
+	if not unmade_in_view.is_empty():
+		_show_selection()
+
+
+## Asks for the art of [param cards], for worker threads to load before their faces are made.
+func _request_art(cards: Array[DeckbuilderCard]) -> void:
+	for card: DeckbuilderCard in cards:
+		ArtLibrary.shared().request(card.art_key())
 
 
 ## Makes faces put in line by _build_near_view() for as long as FACE_BUDGET_MSEC allows this
-## frame, one at least, so making them never stalls a frame for long.
+## frame, so making them never stalls a frame for long. A face is made once its art is
+## ready, and waits in line until then. One at least is made each frame, waiting for its
+## art if none is ready.
 func _make_faces_near_view() -> void:
 	if _faces_to_make.is_empty():
 		return
 	var started: int = Time.get_ticks_msec()
 	var places: DeckbuilderLayout = layout()
+	var art: ArtLibrary = ArtLibrary.shared()
+	var still_in_line: Array[DeckbuilderCard] = []
 	var has_made: bool = false
-	while not _faces_to_make.is_empty() and (not has_made or Time.get_ticks_msec() - started < FACE_BUDGET_MSEC):
-		var card: DeckbuilderCard = _faces_to_make.pop_front()
+	for card: DeckbuilderCard in _faces_to_make:
 		var index: int = _collection_shown.find(card)
 		if index == -1 or _collection_faces.has(card.id):
 			continue
+		var is_out_of_time: bool = has_made and Time.get_ticks_msec() - started >= FACE_BUDGET_MSEC
+		if is_out_of_time or not art.is_ready(card.art_key()):
+			still_in_line.append(card)
+			continue
 		_make_collection_face(card, index, places)
 		has_made = true
+	if not has_made and not still_in_line.is_empty():
+		var first: DeckbuilderCard = still_in_line.pop_front()
+		_make_collection_face(first, _collection_shown.find(first), places)
+		has_made = true
+	_faces_to_make = still_in_line
 	if has_made:
 		_show_selection()
 
@@ -1527,6 +1549,9 @@ func _lay_out_columns() -> void:
 	var places: DeckbuilderLayout = layout()
 	var lifted: DeckbuilderCard = _lifted()
 	var in_deck: Dictionary[int, bool] = {}
+	# Worker threads load the art of every card new to the Deck side by side.
+	_request_art(_working_deck.cards().filter(
+			func(card: DeckbuilderCard) -> bool: return not _column_faces.has(card.id)))
 	for column: int in WorkingDeck.COLUMN_COUNT:
 		var cards: Array[DeckbuilderCard] = _working_deck.cards_in(column)
 		var fan: Control = _column_fans[column]

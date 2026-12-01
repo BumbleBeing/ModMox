@@ -7,7 +7,7 @@ extends Control
 ## allows next glow, and a click on one glides the Portrait there along the link at the
 ## Game Speed, clicks ignored until it arrives. Only the links the Hero can take now are
 ## lit. The Stage's Map Backdrop lies behind it all, scrolling with the map, its Scenery
-## over it, and each Node stands in a halo that sets it off from the picture (ADR 0038). Hovering a Node names it.
+## over it, each piece casting a Scenery Shadow, and each Node stands in a halo that sets it off from the picture (ADR 0038). Hovering a Node names it.
 ## The Boss breathes in its disc. The Run Bar's Satchel button opens the Satchel over it all
 ## (milestone 24), under which nothing on the map takes a click. Arriving at an encounter
 ## opens the Deckbox against its Villain. A beaten Boss's Spoils lead on to the next Tier's Stage Intro, or to Run Won
@@ -100,6 +100,11 @@ var _label_tween: Tween
 var _links: StageMapLinks = StageMapLinks.new()
 ## The Stage's Scenery, placed once, the lower last.
 var _scenery: Array[SceneryPiece] = []
+## The shadow each frame of Scenery casts, as drawn and mirrored, each made when first drawn,
+## and how its Stage's light leans them.
+var _shadows: Dictionary[Texture2D, SceneryShadow] = {}
+var _mirrored_shadows: Dictionary[Texture2D, SceneryShadow] = {}
+var _lean: Vector2 = Vector2.ZERO
 ## How far each Node's Glow has eased in, from 0 to 1.
 var _glow_levels: Dictionary[int, float] = {}
 ## Each size of halo's picture, by the radius of its Node.
@@ -131,10 +136,7 @@ func _ready() -> void:
 	var picture: String = EncounterScreen.screenshot_path(OS.get_cmdline_user_args())
 	if picture != "":
 		set_process(false)
-		for frame: int in 3:
-			await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(picture)
-		get_tree().quit()
+	EncounterScreen.save_picture_and_quit(self, picture)
 
 
 ## The debug run the command line asks for: --run-seed=N (1 if not given) and, with
@@ -183,6 +185,10 @@ func begin(run: Run) -> void:
 	_links.ease_toward(run.stage_visit, -1, 1.0)
 	_ease_glows(1.0)
 	_scenery = SceneryLayout.place(run.stage_visit)
+	# Shadows cast under another Stage's light are not this one's.
+	_shadows.clear()
+	_mirrored_shadows.clear()
+	_lean = SceneryShadow.lean_of(run.stage_visit.stage.light_angle, SceneryShadow.LENGTH)
 	queue_redraw()
 	if opens_satchel:
 		opens_satchel = false
@@ -211,6 +217,22 @@ func scenery() -> Array[SceneryPiece]:
 ## Where the Scenery Piece [param index] is drawn now.
 func scenery_rect(index: int) -> Rect2:
 	return SceneryLayout.screen_rect(_scenery[index], _scroll_row)
+
+
+## The shadow the Scenery Piece [param index] casts now: its frame's, facing its way, away
+## from its Stage's light.
+func scenery_shadow(index: int) -> SceneryShadow:
+	var piece: SceneryPiece = _scenery[index]
+	var frame: Texture2D = piece.frame_at(_time)
+	var made: Dictionary[Texture2D, SceneryShadow] = _mirrored_shadows if piece.is_flipped else _shadows
+	if not made.has(frame):
+		made[frame] = SceneryShadow.cast(frame.get_image(), piece.is_flipped, _lean)
+	return made[frame]
+
+
+## Where the shadow of the Scenery Piece [param index] is drawn now.
+func scenery_shadow_rect(index: int) -> Rect2:
+	return scenery_shadow(index).drawn_rect(scenery_rect(index), _scenery[index].kind.scale)
 
 
 ## The Satchel, which the Run Bar's Satchel button opens over the map.
@@ -430,6 +452,11 @@ func _draw() -> void:
 	var visit: StageVisit = _run.stage_visit
 	if map_backdrop() != null:
 		draw_texture_rect(map_backdrop(), map_backdrop_rect(), false)
+	# Every shadow under every piece, so none darkens a piece in front of it.
+	for index: int in _scenery.size():
+		var shadow_rect: Rect2 = scenery_shadow_rect(index)
+		if shadow_rect.end.y >= 0.0 and shadow_rect.position.y <= size.y:
+			draw_texture_rect(scenery_shadow(index).texture, shadow_rect, false)
 	for index: int in _scenery.size():
 		_draw_scenery(_scenery[index], scenery_rect(index))
 	for node: MapNode in visit.map.nodes:

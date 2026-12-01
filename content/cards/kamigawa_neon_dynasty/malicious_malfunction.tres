@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_5mh0h"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_6rfxo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_j2r5c"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="3_wj1k6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_xemwd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/each_selection.gd" id="4_k4eny"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="5_jy6j3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="6_36nu4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="7_e0t30"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/exile_instead_of_dying_effect.gd" id="8_80go1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="9_teu4c"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_s3vej"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="11_nramt"]
+
+[sub_resource type="Resource" id="Resource_2j8iv"]
+script = ExtResource("3_wj1k6")
+
+[sub_resource type="Resource" id="Resource_gq3fm"]
+script = ExtResource("4_k4eny")
+filter = SubResource("Resource_2j8iv")
+
+[sub_resource type="Resource" id="Resource_nscud"]
+script = ExtResource("5_jy6j3")
+value = -2
+
+[sub_resource type="Resource" id="Resource_wpqqi"]
+script = ExtResource("5_jy6j3")
+value = -2
+
+[sub_resource type="Resource" id="Resource_27fvn"]
+script = ExtResource("6_36nu4")
+power = SubResource("Resource_nscud")
+toughness = SubResource("Resource_wpqqi")
+affected = SubResource("Resource_gq3fm")
+
+[sub_resource type="Resource" id="Resource_qqkhf"]
+script = ExtResource("7_e0t30")
+continuous = SubResource("Resource_27fvn")
+
+[sub_resource type="Resource" id="Resource_i002v"]
+script = ExtResource("3_wj1k6")
+
+[sub_resource type="Resource" id="Resource_yavfm"]
+script = ExtResource("4_k4eny")
+filter = SubResource("Resource_i002v")
+
+[sub_resource type="Resource" id="Resource_lruja"]
+script = ExtResource("8_80go1")
+affected = SubResource("Resource_yavfm")
+
+[sub_resource type="Resource" id="Resource_kgtxi"]
+script = ExtResource("11_nramt")
+effects = Array[ExtResource("2_j2r5c")]([SubResource("Resource_qqkhf"), SubResource("Resource_lruja")])
+
+[sub_resource type="Resource" id="Resource_nx2xr"]
+script = ExtResource("2_6rfxo")
+generic = 1
+symbols = Array[int]([2, 2])
+
+[resource]
+script = ExtResource("3_xemwd")
+name = "Malicious Malfunction"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_nx2xr")
+abilities = Array[ExtResource("1_5mh0h")]([SubResource("Resource_kgtxi")])
+rarity = 1

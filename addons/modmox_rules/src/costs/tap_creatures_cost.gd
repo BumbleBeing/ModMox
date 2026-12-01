@@ -29,10 +29,4 @@ func pay(state: MmGameState, _source: MmGameObject, _payer_id: int, chosen: Arra
 
 ## The permanents that may be tapped for it, in ID order.
 func candidates(state: MmGameState, source: MmGameObject, payer_id: int) -> Array[int]:
-	var context: MmEffectContext = MmEffectContext.new(payer_id, source.id)
-	var found: Array[int] = []
-	for permanent: MmGameObject in state.battlefield.objects():
-		if filter.matches(state, MmReference.to_object(permanent.id), context):
-			found.append(permanent.id)
-	found.sort()
-	return found
+	return MmFilter.permanent_ids(state, filter, MmEffectContext.new(payer_id, source.id), MmFilter.ANY_CONTROLLER)

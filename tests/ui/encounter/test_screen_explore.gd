@@ -7,6 +7,7 @@ extends GutTest
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const DefaultAnswerAgent := preload("res://addons/modmox_rules/tests/support/default_answer_agent.gd")
+const Drive := preload("res://tests/ui/encounter/support/drive.gd")
 const HERO: int = MmEncounterSetup.HERO_PLAYER_ID
 const SCREEN: Vector2 = Vector2(1920, 1080)
 const FLIGHT: float = 0.4
@@ -31,13 +32,6 @@ func test_an_explore_opens_the_surveil_window_titled_explore_with_its_one_card()
 	assert_eq(window.graveyard_button().text, "Graveyard")
 	assert_eq(_screen.info_panel().prompt_text(), "Explore: graveyard this card, or keep it on top.")
 	assert_eq(_screen.pass_button().shown_text(), "Done")
-
-
-func _advance(seconds: float) -> void:
-	var frames: int = ceili(seconds / 0.01)
-	for frame: int in frames:
-		_screen.advance_motion(seconds / frames)
-	_screen.advance_motion(0.000001)
 
 
 ## Opens the screen in the Hero's first main phase holding an Explorer, casts it, and lets
@@ -84,7 +78,7 @@ func _open_exploring() -> void:
 			break
 	for attempt: int in 10:
 		if _presenter.snapshot().decision is ExploreDecision:
-			_advance(FLIGHT * 2.0)
+			Drive.advance(_screen, FLIGHT * 2.0)
 			return
 		_presenter.pass_priority()
 		_presenter.wait_until_idle()

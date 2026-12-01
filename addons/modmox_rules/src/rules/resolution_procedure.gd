@@ -20,8 +20,15 @@ var _step: int = 0
 ## The current effect's numbers, worked out once as it began (CR 608.2h).
 var _numbers: Array[int] = []
 var _is_done: bool = false
+## How far whether a permanent spell enters as a copy has been asked (EntersAsCopyAbility,
+## engine ADR 0052's second addendum).
+enum CopyStage { UNASKED, CHOOSING, DONE }
+
 ## The creature type chosen as a permanent spell enters (CR 614.12, ADR 0052), or "".
 var _chosen_creature_type: String = ""
+var _copy_stage: CopyStage = CopyStage.UNASKED
+## The permanent a permanent spell enters as a copy of, or 0.
+var _copied_id: int = 0
 ## The answer to the decision the current effect asked of its own as it began, such as a
 ## search's (ADR 0057) or a "you may"'s, and whether it has one yet.
 var _begin_answer: Variant = null
@@ -126,6 +133,8 @@ func copy_for(state: MmGameState) -> ResolutionProcedure:
 	copy._numbers = _numbers.duplicate()
 	copy._is_done = _is_done
 	copy._chosen_creature_type = _chosen_creature_type
+	copy._copy_stage = _copy_stage
+	copy._copied_id = _copied_id
 	copy._begin_answer = _begin_answer  # Plain data, never changed.
 	copy._has_begin_answer = _has_begin_answer
 	copy._payment = null if _payment == null else _payment.copy()
@@ -153,6 +162,9 @@ func next_decision() -> MmPendingDecision:
 		if _state.is_batch_suspended():
 			return _state.replacement_decision()
 		if not _resolves or _effect_index >= _effects.size():
+			var copying: MmPendingDecision = _copy_choice()
+			if copying != null:
+				return copying
 			var entering: ChooseCreatureTypeDecision = _creature_type_choice()
 			if entering != null:
 				return entering
@@ -183,6 +195,11 @@ func next_decision() -> MmPendingDecision:
 				# The parentheses matter: without them "a and b as int" casts "a and b", and
 				# since YES is 0, a "you may" never asked read as yes.
 				_context = _context.with_answered_yes(_has_begin_answer and (_begin_answer as int) == ChooseYesOrNoDecision.Choice.YES)
+			if effect.is_unless_paid():
+				# What "If they do" reads (TheyDidCondition). One who could not pay was not
+				# asked (CR 118.3), so never paid.
+				_context = _context.with_unless_cost_paid(_has_begin_answer
+					and (_begin_answer as int) == ChooseYesOrNoDecision.Choice.YES)
 			var casting: MmGameObject = effect.card_to_cast(_state, _context, _numbers)
 			if casting != null:
 				# Engine ADR 0104: cast at once (CR 601.2a-i) by the turn, paying no mana
@@ -241,12 +258,18 @@ func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
 	if creature_type != null:
 		_chosen_creature_type = creature_type.creature_types[answer as int]
 		return
+	var asked_copy: ChooseYesOrNoDecision = decision as ChooseYesOrNoDecision
+	if asked_copy != null and asked_copy.enters_as_copy:
+		var is_yes: bool = (answer as int) == ChooseYesOrNoDecision.Choice.YES
+		_copy_stage = CopyStage.CHOOSING if is_yes else CopyStage.DONE
+		return
+	var copied: ChooseObjectDecision = decision as ChooseObjectDecision
+	if copied != null and copied.purpose == ChooseObjectDecision.Purpose.COPY:
+		_copied_id = copied.candidates[answer as int].id
+		_copy_stage = CopyStage.DONE
+		return
 	if _payment != null and _payment.is_choosing():
-		var chosen: Array[int] = []
-		for id: Variant in answer as Array:
-			chosen.append(id as int)
-		chosen.sort()
-		_payment.answer_choice(_state, chosen)  # Engine ADR 0105.
+		_payment.answer_choice(_state, MmPendingDecision.sorted_ids_of(answer))  # Engine ADR 0105.
 		return
 	if _cost_choice != null and decision is ChooseCardsToDiscardDecision:
 		_pay_chosen_cost(decision, answer)  # Irreverent Gremlin's "you may discard a card".
@@ -312,9 +335,7 @@ func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
 func _pay_chosen_cost(decision: MmPendingDecision, answer: Variant) -> void:
 	var chosen: Array[int] = []
 	if decision is ChoosePermanentsDecision or decision is ChooseCardsToDiscardDecision:
-		for id: Variant in answer as Array:
-			chosen.append(id as int)
-		chosen.sort()
+		chosen = MmPendingDecision.sorted_ids_of(answer)
 	else:
 		chosen.append((decision as ChooseObjectDecision).candidates[answer as int].id)
 	_cost_being_chosen.pay(_state, _state.object(_context.source_object_id), decision.player_id, chosen)
@@ -364,6 +385,32 @@ func _next_choice(effect: MmEffect) -> ChooseObjectDecision:
 	return null
 
 
+## What a resolving permanent spell with an EntersAsCopyAbility asks before it enters, or
+## null: whether it enters as a copy, then of which permanent (CR 707.5, engine ADR 0052's
+## second addendum). Its characteristics on the stack stand for those it would have on the
+## battlefield (CR 614.12). With nothing to copy, nothing is asked. It is asked before any
+## creature type, so the copy's own choice would follow it.
+func _copy_choice() -> MmPendingDecision:
+	if not _resolves or _copy_stage == CopyStage.DONE:
+		return null
+	var resolving: MmGameObject = _state.object(_object_id)
+	var characteristics: MmCharacteristics = _state.characteristics_of(resolving)
+	if not resolving.is_card_or_copy() or not characteristics.is_permanent():
+		return null
+	var copying: EntersAsCopyAbility = characteristics.ability_of(EntersAsCopyAbility) as EntersAsCopyAbility
+	if copying == null:
+		return null
+	var candidates: Array[MmReference] = copying.candidates(_state, resolving.controller_id, resolving.id)
+	if candidates.is_empty():
+		return null
+	if _copy_stage == CopyStage.UNASKED:
+		return ChooseYesOrNoDecision.as_entering_copy(resolving.controller_id, _object_id)
+	var which: ChooseObjectDecision = ChooseObjectDecision.new(resolving.controller_id, _object_id,
+		ChooseObjectDecision.NO_CHOICE_INDEX, copying.filter, candidates)
+	which.purpose = ChooseObjectDecision.Purpose.COPY
+	return which
+
+
 ## The creature type choice a resolving permanent spell needs before it enters, or null:
 ## asked once its effects are done, as it leaves the stack (CR 614.12, ADR 0052). Its
 ## characteristics on the stack stand for those it would have on the battlefield.
@@ -390,6 +437,13 @@ func _leave_stack() -> void:
 		var entering: ZoneChangeEvent = ZoneChangeEvent.new(resolving, _state.battlefield, MmZone.BOTTOM, ZoneChangeEvent.Reason.RESOLVED)
 		# ADR 0052: the type chosen as it enters is on it as it arrives.
 		entering.chosen_creature_type_on_arrival = _chosen_creature_type
+		var copied: MmGameObject = _state.object(_copied_id) if _copied_id != 0 else null
+		if copied != null and copied.zone() == _state.battlefield:
+			# CR 707.5, engine ADR 0052's second addendum: it arrives a copy, of the copiable
+			# values the copied permanent has now.
+			entering.copied_values_on_arrival = _state.copiable_values_of(copied)
+			var made_from: MmCardDefinition = _state.copied_from(copied)
+			entering.copied_from_on_arrival = copied.definition if made_from == null else made_from
 		# CR 702.103b: a bestowed Aura spell becomes a bestowed Aura.
 		entering.is_bestowed = resolving.is_bestowed
 		# CR 303.4a, ADR 0064: an Aura spell enters attached to its target, still legal,

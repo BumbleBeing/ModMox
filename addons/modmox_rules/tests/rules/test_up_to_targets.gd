@@ -268,9 +268,7 @@ func test_copies_and_replays_keep_the_chosen_targets() -> void:
 ## [param villain_permanents] on the battlefield and [param hand] in the Hero's hand.
 func _hero_main(hero_permanents: Array[MmCardDefinition], villain_permanents: Array[MmCardDefinition],
 		hand: Array[MmCardDefinition]) -> MmEngine:
-	var setup: MmEncounterSetup = Scenario.combat_setup(hero_permanents, villain_permanents, hand)
-	var engine: MmEngine = Scenario.permanents_ready_with(setup, hero_permanents, villain_permanents, hand, [], 3,
-		Step.PRECOMBAT_MAIN)
+	var engine: MmEngine = Scenario.hero_main(hero_permanents, hand, villain_permanents)
 	assert_not_null(engine, "No seed gave the needed hands.")
 	return engine
 

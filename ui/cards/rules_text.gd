@@ -55,9 +55,10 @@ func setup(box: Rect2, text: String, largest_size: float, bar_height: float) -> 
 	_paragraphs = _parse(text)
 	_largest_font_size = maxi(AnchoredText.SMALLEST_FONT_SIZE, floori(largest_size))
 	font_size = _largest_font_size
-	while font_size > smallest_font_size() and _layout() > size.y * FILL:
-		font_size -= 1
 	_content_height = _layout()
+	while font_size > smallest_font_size() and overflows():
+		font_size -= 1
+		_content_height = _layout()
 	if overflows():
 		_add_scroll_bar(bar_height)
 	queue_redraw()
@@ -162,21 +163,25 @@ func _layout() -> float:
 			height += font_size * PARAGRAPH_GAP
 		var line: Array[PlacedSegment] = []
 		var x: float = 0.0
+		# Each segment is measured once: measuring is most of what a layout costs.
+		var widths: Array[float] = []
 		for word: Array in _paragraphs[index]:
+			widths.clear()
 			var word_width: float = 0.0
 			for segment: Segment in word:
-				word_width += _width_of(segment)
+				widths.append(_width_of(segment))
+				word_width += widths[widths.size() - 1]
 			if x > 0.0 and x + word_width > width:
 				_lines.append(line)
 				height += line_height()
 				line = []
 				x = 0.0
-			for segment: Segment in word:
+			for segment_index: int in word.size():
 				var placed: PlacedSegment = PlacedSegment.new()
-				placed.segment = segment
+				placed.segment = word[segment_index]
 				placed.x = pad + x
 				line.append(placed)
-				x += _width_of(segment)
+				x += widths[segment_index]
 			x += space
 		_lines.append(line)
 		height += line_height()

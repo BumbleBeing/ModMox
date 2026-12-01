@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_diwet"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flash_ability.gd" id="2_03pc2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_nc0rk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_7j7o0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_d8y4u"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="4_c0qhj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/scry_effect.gd" id="5_y5mn1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="6_k13fy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="7_fopag"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="8_d8g0x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="9_267fg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_lgm7j"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="11_gky15"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="12_cve3t"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="13_e6ort"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/sacrifice_this_cost.gd" id="14_lmmh0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="16_ur6ud"]
+
+[sub_resource type="Resource" id="Resource_mueyg"]
+script = ExtResource("2_03pc2")
+
+[sub_resource type="Resource" id="Resource_ik20g"]
+script = ExtResource("4_c0qhj")
+value = 2
+
+[sub_resource type="Resource" id="Resource_8gd50"]
+script = ExtResource("5_y5mn1")
+amount = SubResource("Resource_ik20g")
+
+[sub_resource type="Resource" id="Resource_xyv6c"]
+script = ExtResource("4_c0qhj")
+value = 1
+
+[sub_resource type="Resource" id="Resource_3fgd3"]
+script = ExtResource("6_k13fy")
+
+[sub_resource type="Resource" id="Resource_j8n58"]
+script = ExtResource("7_fopag")
+amount = SubResource("Resource_xyv6c")
+players = SubResource("Resource_3fgd3")
+
+[sub_resource type="Resource" id="Resource_8bcjc"]
+script = ExtResource("11_gky15")
+
+[sub_resource type="Resource" id="Resource_jfc8y"]
+script = ExtResource("12_cve3t")
+filter = SubResource("Resource_8bcjc")
+
+[sub_resource type="Resource" id="Resource_xfa3g"]
+script = ExtResource("9_267fg")
+trigger = SubResource("Resource_jfc8y")
+effects = Array[ExtResource("3_7j7o0")]([SubResource("Resource_8gd50"), SubResource("Resource_j8n58")])
+
+[sub_resource type="Resource" id="Resource_x07mp"]
+script = ExtResource("14_lmmh0")
+
+[sub_resource type="Resource" id="Resource_om4pk"]
+script = ExtResource("4_c0qhj")
+value = 2
+
+[sub_resource type="Resource" id="Resource_0e7ul"]
+script = ExtResource("5_y5mn1")
+amount = SubResource("Resource_om4pk")
+
+[sub_resource type="Resource" id="Resource_e7kgr"]
+script = ExtResource("2_nc0rk")
+generic = 2
+symbols = Array[int]([1])
+
+[sub_resource type="Resource" id="Resource_wilwa"]
+script = ExtResource("16_ur6ud")
+mana_cost = SubResource("Resource_e7kgr")
+costs = Array[ExtResource("13_e6ort")]([SubResource("Resource_x07mp")])
+effects = Array[ExtResource("3_7j7o0")]([SubResource("Resource_0e7ul")])
+
+[sub_resource type="Resource" id="Resource_a0of7"]
+script = ExtResource("2_nc0rk")
+generic = 1
+symbols = Array[int]([1])
+
+[resource]
+script = ExtResource("3_d8y4u")
+name = "Omen of the Sea"
+card_types = Array[int]([2])
+mana_cost = SubResource("Resource_a0of7")
+abilities = Array[ExtResource("1_diwet")]([SubResource("Resource_mueyg"), SubResource("Resource_xfa3g"), SubResource("Resource_wilwa")])

@@ -8,6 +8,7 @@ extends GutTest
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const CombatAgent := preload("res://tests/ui/encounter/support/combat_agent.gd")
+const Drive := preload("res://tests/ui/encounter/support/drive.gd")
 const SCREEN: Vector2 = Vector2(1920, 1080)
 
 var _presenter: EncounterPresenter
@@ -101,7 +102,7 @@ func _open_asked() -> void:
 	_presenter.set_auto_passing(false)
 	_screen.begin(_presenter)
 	_presenter.wait_until_idle()
-	_answer_pregame()
+	Drive.answer_pregame(_presenter)
 	_play_to(1)
 	_cast("Mana Bird")
 	_cast("Smith")
@@ -114,14 +115,6 @@ func _open_asked() -> void:
 		_presenter.pass_priority()
 		_presenter.wait_until_idle()
 	fail_test("The cost was never asked.")
-
-
-func _answer_pregame() -> void:
-	if _presenter.snapshot().decision is ChoosePlayOrDrawDecision:
-		_presenter.answer(ChoosePlayOrDrawDecision.Choice.PLAY)
-		_presenter.wait_until_idle()
-	_presenter.answer(KeepOrMulliganDecision.Choice.KEEP)
-	_presenter.wait_until_idle()
 
 
 ## Passes, declaring no attackers or blockers, until the Hero has priority with an empty

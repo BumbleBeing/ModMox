@@ -17,23 +17,40 @@ const TIERS: int = 5
 ## a Villain that has none. Nothing shows it yet.
 @export var pain_sprite: Texture2D
 ## One setup, played at every Tier, or five, one for each Tier. Each is the same resource a
-## deck file is, so starting life and Emblems need no fields here (ADR 0011).
+## deck file is, so starting life needs no field here (ADR 0011).
 @export var setups: Array[MmPlayerSetup] = []
+## The Emblems that are the Villain's own (game ADR 0112), held at every Tier after any its
+## setup holds. Each is authored here, in the Villain's file: a name, which is its title,
+## and its abilities, and nothing else (ADR 0011).
+@export var emblems: Array[MmCardDefinition] = []
 ## How it plays, when it should play unlike the rest; null for the default.
 @export var ai_profile: AiProfile
 ## Later (milestone 24): the Spoils only this Villain gives.
 @export var spoils: Array[Resource] = []
 
 
-## The setup the Villain plays at [param tier], from 1 to 5.
+## The setup the Villain plays at [param tier], from 1 to 5: its setup for that Tier, or with
+## Emblems of its own, a copy of that setup holding them after the setup's.
 func setup_for_tier(tier: int) -> MmPlayerSetup:
-	if setups.size() == 1:
-		return setups[0]
-	return setups[clampi(tier, 1, TIERS) - 1]
+	var setup: MmPlayerSetup = setups[0] if setups.size() == 1 else setups[clampi(tier, 1, TIERS) - 1]
+	if emblems.is_empty():
+		return setup
+	# The setup is a deck file's, shared by everything that loads it, so it is never changed.
+	var held: MmPlayerSetup = setup.duplicate() as MmPlayerSetup
+	held.emblems = setup.emblems.duplicate()
+	held.emblems.append_array(emblems)
+	return held
 
 
 ## Why this Villain cannot be played, or "" if it can.
 func validate() -> String:
 	if setups.size() != 1 and setups.size() != TIERS:
 		return "A Villain has one setup or %d, not %d." % [TIERS, setups.size()]
+	for index: int in emblems.size():
+		if emblems[index] == null:
+			return "Emblem %d is missing." % index
+		if emblems[index].name == "":
+			return "Emblem %d needs a title." % index
+		if emblems[index].abilities.is_empty():
+			return "The Emblem %s needs at least one ability." % emblems[index].name
 	return ""

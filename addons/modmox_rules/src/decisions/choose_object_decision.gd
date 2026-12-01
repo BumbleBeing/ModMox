@@ -9,9 +9,12 @@ extends MmPendingDecision
 ## "a creature card from your graveyard" (ExileFromGraveyardCost), among the cards of the
 ## payer's graveyard in their order, and it has no choice index; a cost exiling several
 ## cards asks it once for each, and says how many in all and how many it has exiled.
+## With the purpose COPY it is the permanent a resolving permanent spell with an
+## EntersAsCopyAbility enters as a copy of, once its controller said yes, and it has no choice
+## index (engine ADR 0052's second addendum).
 
 ## What the card is chosen for: a choice of a ChosenSelection, or a cost being paid.
-enum Purpose { CHOOSE = 0, EXILE_FROM_GRAVEYARD = 1 }
+enum Purpose { CHOOSE = 0, EXILE_FROM_GRAVEYARD = 1, COPY = 2 }
 
 ## The choice index of a decision that is not for a ChosenSelection.
 const NO_CHOICE_INDEX: int = -1

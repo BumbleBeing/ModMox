@@ -24,3 +24,13 @@ Arena Athlete says "Heroic — Whenever you cast a spell that targets this creat
 
 **The AI aims it as it aims a tap** (`AiTiming.taps()`): it harms what it reaches, so it is aimed at the other player's creatures, its targets are scored once the turn is over, and one already tapped is a waste of it. Its guess at who could block leaves a marked creature out.
 
+
+## Addendum: a permanent that never untaps while it has an ability
+
+Dramatic Accusation says "Enchanted creature doesn't untap during its controller's untap step." for as long as it is attached, so it is not a mark used up by one untap step.
+
+**It is `DoesntUntapAbility`**, a static ability with no fields, which the Aura gives what it enchants with a `GainAbilitiesContinuousEffect`, as Cooped Up gives "can't attack or block". `TurnProcedure` asks the characteristics of each permanent of the active player before any of them untaps, and every untap step leaves one with the ability as it is, beside one that is exerted or has a Skipped Untap. Losing the ability, or the Aura leaving, lets the next untap step untap it. Anything other than the untap step may still untap it (`UntapEffect`), and a stun counter on it is never removed, since it never would untap there (CR 122.1d, ADR 0107).
+
+`AbilityText` says it as Oracle does: "Enchanted creature doesn't untap during its controller's untap step.", and on a permanent of its own, "This creature doesn't untap during your untap step." The AI Agent aims an Aura that gives it at the other player's permanents, as it does Cooped Up.
+
+The same card's "{U}{U}: Shuffle enchanted creature into its owner's library." is `ShuffleIntoLibraryEffect`: each selected permanent goes into its owner's library, then each of those libraries is shuffled with the Game RNG (CR 701.24, ADR 0006). The card is a new object there (ADR 0008), and a token ceases to exist once state-based actions see it (CR 704.5d). The AI reads it as removal (`AiTiming`). A card in a graveyard or in exile shuffled into a library waits for a card that does it.

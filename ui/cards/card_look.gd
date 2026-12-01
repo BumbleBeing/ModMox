@@ -57,6 +57,9 @@ var is_dimmed: bool = false
 ## Which art to draw: the file name of the card's Card Definition, without its extension.
 ## Art belongs to the Card Definition, so a renamed Run Card keeps its art (A229).
 var art_key: String = ""
+## For an Emblem granted one (game ADR 0112): the sprite drawn where its art would be, its
+## Armor's Armor Icon or a Portrait, with hard edges. Null for anything drawn from art_key.
+var sprite: Texture2D = null
 ## The rules text to print, generated from the abilities by AbilityText whenever a look
 ## is made from characteristics or a view (A333). Only a basic land's is in parentheses:
 ## what a keyword means is a Reminder, listed by the Inspector (ADR 0033).

@@ -4,6 +4,7 @@ extends GutTest
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const DefaultAnswerAgent := preload("res://addons/modmox_rules/tests/support/default_answer_agent.gd")
+const Drive := preload("res://tests/ui/encounter/support/drive.gd")
 const HERO: int = MmEncounterSetup.HERO_PLAYER_ID
 const SCREEN: Vector2 = Vector2(1920, 1080)
 const GREEN: Color = Color("#7be36a")
@@ -244,22 +245,22 @@ func test_a_real_press_and_release_in_place_chooses_a_card_and_a_real_drag_does_
 	var at: Vector2 = _on(cards[3])
 	var strip: Rect2 = EncounterLayout.regions(SCREEN)["hero_hand"]
 
-	window.push_input(_motion(at))
-	window.push_input(_button(true, at))
-	window.push_input(_button(false, at))
+	window.push_input(Drive.motion(at))
+	window.push_input(Drive.button(true, at))
+	window.push_input(Drive.button(false, at))
 
 	assert_eq(_screen.card_picks().picked(), [_seen(cards[3]).id] as Array[int])
 	assert_eq(BorderEffects.glow_color(_face(cards[3])), Color.WHITE)
 
 	# The cursor leaves the hand, so the cards close up and each is where it rests.
-	window.push_input(_motion(Vector2(1000, 400)))
+	window.push_input(Drive.motion(Vector2(1000, 400)))
 	_settle_hand()
 	var other: Vector2 = _on(cards[6])
-	window.push_input(_motion(other))
-	window.push_input(_button(true, other))
-	window.push_input(_motion(other + Vector2(5, 0)))
-	window.push_input(_motion(Vector2(strip.position.x + 10.0, other.y)))
-	window.push_input(_button(false, Vector2(strip.position.x + 10.0, other.y)))
+	window.push_input(Drive.motion(other))
+	window.push_input(Drive.button(true, other))
+	window.push_input(Drive.motion(other + Vector2(5, 0)))
+	window.push_input(Drive.motion(Vector2(strip.position.x + 10.0, other.y)))
+	window.push_input(Drive.button(false, Vector2(strip.position.x + 10.0, other.y)))
 
 	assert_eq(_screen.card_picks().picked(), [_seen(cards[3]).id] as Array[int], "A drag chooses nothing.")
 	assert_eq(_screen.hand_strip().order()[0], cards[6], "It rearranged the hand.")
@@ -276,9 +277,9 @@ func test_a_real_click_on_the_raised_part_of_a_chosen_card_lets_it_go() -> void:
 	var top_edge: Vector2 = _face(cards[4]).position + Vector2(30, 12)
 	assert_lt(top_edge.y, EncounterLayout.regions(SCREEN)["hero_hand"].position.y + 5.0, "Above where an unchosen card reaches at rest.")
 
-	window.push_input(_motion(top_edge))
-	window.push_input(_button(true, top_edge))
-	window.push_input(_button(false, top_edge))
+	window.push_input(Drive.motion(top_edge))
+	window.push_input(Drive.button(true, top_edge))
+	window.push_input(Drive.button(false, top_edge))
 
 	assert_eq(_screen.card_picks().picked(), [] as Array[int], "It is hit where it is drawn.")
 
@@ -338,19 +339,3 @@ func _click(card_id: int) -> void:
 func _settle_hand() -> void:
 	for frame: int in 60:
 		_screen.hand_strip().frame(1.0 / 60.0, _screen.get_local_mouse_position())
-
-
-func _motion(at: Vector2) -> InputEventMouseMotion:
-	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
-	motion.position = at
-	motion.global_position = at
-	return motion
-
-
-func _button(is_pressed: bool, at: Vector2) -> InputEventMouseButton:
-	var click: InputEventMouseButton = InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = is_pressed
-	click.position = at
-	click.global_position = at
-	return click

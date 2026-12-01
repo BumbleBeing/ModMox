@@ -29,3 +29,15 @@ Temple Garden, a land of the Villain deck `zar_ojanen_scion_of_efrava` that the 
 **The AI pays only when it is worth it.** CHEAP pays when the untapped mana lets a spell in its hand be cast this turn and it keeps at least `AiAgent.MIN_LIFE_AFTER_PAYING` (6) life; FULL simulates both, with that answer the default. Choosing which land to play, a land it would not pay for counts as entering tapped, and among lands that let a spell be cast, one that costs no life comes first.
 
 Left out until a card needs it (ADR 0001): asking it when such a land enters some other way (`SearchLibraryEffect`, `ReturnToBattlefieldEffect`); unasked, it enters tapped. An entry cost other than life.
+
+## Addendum: "You may have this enchantment enter as a copy"
+
+Mirrormade says "You may have this enchantment enter as a copy of any artifact or enchantment on the battlefield." (CR 707.5, 614.1c). It is the third "as this enters" choice, asked the same way: before the move, by whatever puts the permanent onto the battlefield, with the answer carried on its zone change.
+
+**`EntersAsCopyAbility` holds what it may copy**, a Filter. As a permanent spell with it resolves, once its effects are done and before any creature type is chosen, `ResolutionProcedure` asks its controller a `ChooseYesOrNoDecision` with `enters_as_copy` set, then on yes a `ChooseObjectDecision` whose purpose is `COPY`, among the matching permanents in ID order, whoever controls them. With nothing to copy, nothing is asked. The procedure keeps how far it has asked and what was chosen (copied in `copy_for()`).
+
+**It arrives already a copy.** `_leave_stack()` puts the chosen permanent's copiable values, and what they were first made from, on the `ZoneChangeEvent` (`copied_values_on_arrival`, `copied_from_on_arrival`). Applying the move gives the arriving object a copy effect of its own, a locked `BecomeCopyContinuousEffect` (layer 1, ADR 0018's addendum), so it is a copy from the moment it enters: the copied permanent's "enters" abilities trigger, the ability that made it a copy is gone, and nothing that becomes of the copied permanent afterward changes it. Being a token is no copiable value, so a copy of a token is a card (CR 707.2).
+
+The Info Panel asks, in the user's words, "Have Mirrormade enter as a copy?", as "Have Temple Garden enter untapped?" asks, then "Choose an artifact or enchantment for Mirrormade to copy". The AI Agent's CHEAP answer is yes, since it is asked only with something to copy, then the candidate the Board Evaluator values most, on either side; FULL simulates both answers and each candidate, as for any choice.
+
+Left out until a card needs it (ADR 0001): copying an Aura, which would be attached to something chosen as it enters (CR 303.4f), so an Aura is never offered; an "as this enters" choice of what it copies, such as a creature type; and other ways onto the battlefield asking it.

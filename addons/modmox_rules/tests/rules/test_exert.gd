@@ -87,7 +87,7 @@ func test_both_players_see_that_it_is_exerted() -> void:
 	assert_eq(Scenario.resolve_stack(engine), "")
 
 	for player: MmPlayer in [engine.hero(), engine.villain()]:
-		var seen: MmObjectView = _seen(engine.view_for(player), _exerter(engine))
+		var seen: MmObjectView = Scenario.seen(engine.view_for(player), _exerter(engine))
 		assert_not_null(seen)
 		assert_true(seen.is_exerted, "Exerting is public.")
 
@@ -138,10 +138,3 @@ func _pass_to_hero(engine: MmEngine) -> String:
 		if error != "":
 			return error
 	return ""
-
-
-func _seen(view: MmPlayerView, object_id: int) -> MmObjectView:
-	for seen: MmObjectView in view.battlefield:
-		if seen.id == object_id:
-			return seen
-	return null

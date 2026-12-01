@@ -96,6 +96,27 @@ func test_paying_for_an_ability_that_costs_its_sources_tap_does_not_offer_that_s
 	assert_eq(engine.hero().hand.size(), hand_size + 1)
 
 
+func test_the_payment_names_the_source_its_cost_will_tap() -> void:
+	# CR 107.5: an Agent planning the payment counts that permanent as spent.
+	var engine: MmEngine = _skeleton_ready(_stone())
+	var stone: int = Scenario.permanent_named(engine, engine.hero().id, "Stone")
+	Scenario.play_first_land(engine)
+
+	engine.submit(_ability_index(engine, stone, 1))
+
+	assert_eq((engine.pending_decision() as PayManaDecision).tapping_source_id, stone)
+
+
+func test_the_payment_of_a_cost_without_a_tap_names_no_source() -> void:
+	var engine: MmEngine = _skeleton_ready()
+	var skeleton: int = Scenario.permanent_named(engine, engine.hero().id, "Skeleton")
+	Scenario.play_first_land(engine)
+
+	engine.submit(Scenario.activate_index(engine.pending_decision() as PriorityDecision, skeleton))
+
+	assert_eq((engine.pending_decision() as PayManaDecision).tapping_source_id, 0)
+
+
 func test_a_permanent_can_tap_for_the_mana_of_its_own_ability_that_does_not_cost_its_tap() -> void:
 	var regenerating: MmCardDefinition = Scenario.creature("Stone", 1, 1, [
 		Scenario.tap_for_mana(MmMana.Type.COLORLESS, 1), Scenario.regenerate_ability(Scenario.mana_cost(1))])

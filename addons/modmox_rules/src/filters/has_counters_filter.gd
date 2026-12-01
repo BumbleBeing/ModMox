@@ -9,7 +9,5 @@ extends MmFilter
 
 
 func matches(state: MmGameState, candidate: MmReference, _context: MmEffectContext) -> bool:
-	if not candidate.is_object():
-		return false
-	var game_object: MmGameObject = state.object_or_last_known(candidate.id)
+	var game_object: MmGameObject = object_of(state, candidate)
 	return game_object != null and game_object.counters_of(kind) >= at_least

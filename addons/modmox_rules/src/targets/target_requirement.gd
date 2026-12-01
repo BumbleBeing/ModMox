@@ -40,6 +40,14 @@ func can_be_chosen(state: MmGameState, context: MmEffectContext) -> bool:
 	return is_up_to or not legal_targets(state, context).is_empty()
 
 
+## Whether every one of [param requirements] can be chosen right now.
+static func all_can_be_chosen(requirements: Array[TargetRequirement], state: MmGameState, context: MmEffectContext) -> bool:
+	for requirement: TargetRequirement in requirements:
+		if not requirement.can_be_chosen(state, context):
+			return false
+	return true
+
+
 ## The place of requirement [param index]'s first target in a stack object's targets: after
 ## every place of the requirements before it.
 static func first_place(requirements: Array[TargetRequirement], index: int) -> int:

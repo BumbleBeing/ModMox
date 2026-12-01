@@ -99,7 +99,7 @@ func test_a_modal_spell_whose_chosen_target_left_does_not_resolve() -> void:
 	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, hero, "Disenchant"), [glory]), "")
 	Scenario.resolve_stack(engine)
 
-	assert_eq(_moves_with(engine, Reason.DID_NOT_RESOLVE).size(), 1, "CR 608.2b: its chosen mode's only target is gone.")
+	assert_eq(Scenario.moves_with(engine, Reason.DID_NOT_RESOLVE).size(), 1, "CR 608.2b: its chosen mode's only target is gone.")
 
 
 func test_canceling_after_choosing_a_mode_puts_the_card_back_in_hand() -> void:
@@ -173,12 +173,3 @@ func _glory(engine: MmEngine) -> int:
 ## [param player]'s view of the top of the stack.
 func _stack_view(engine: MmEngine, player: MmPlayer) -> MmObjectView:
 	return engine.view_for(player).stack.back()
-
-
-func _moves_with(engine: MmEngine, reason: ZoneChangeEvent.Reason) -> Array[ZoneChangeEvent]:
-	var found: Array[ZoneChangeEvent] = []
-	for event: MmEvent in engine.event_log():
-		var moved: ZoneChangeEvent = event as ZoneChangeEvent
-		if moved != null and moved.reason == reason:
-			found.append(moved)
-	return found

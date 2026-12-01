@@ -235,28 +235,24 @@ static func can_cast_without_paying(state: MmGameState, player_id: int, card: Mm
 	var characteristics: MmCharacteristics = state.characteristics_of(card)
 	if characteristics.has_card_type(MmCardTypes.CardType.LAND):
 		return false
-	var context: MmEffectContext = MmEffectContext.new(player_id, card.id)
-	var spell: SpellAbility = spell_ability_of(characteristics)
-	if spell != null and not spell.is_modal() and not _every_target_can_be_chosen(state, spell.targets, context):
+	if not can_choose_targets(state, spell_ability_of(characteristics), MmEffectContext.new(player_id, card.id)):
 		return false
-	if spell != null and spell.is_modal():
-		var choosable: bool = false
-		for mode: AbilityMode in spell.modes:
-			choosable = choosable or _every_target_can_be_chosen(state, mode.targets, context)
-		if not choosable:
-			return false
 	for cost: MmCost in additional_costs_of(characteristics):
 		if not cost.can_pay(state, card, player_id):
 			return false
 	return true
 
 
-static func _every_target_can_be_chosen(state: MmGameState, requirements: Array[TargetRequirement],
-		context: MmEffectContext) -> bool:
-	for requirement: TargetRequirement in requirements:
-		if not requirement.can_be_chosen(state, context):
-			return false
-	return true
+## Whether the targets of [param spell] can be chosen in [param context]: a legal target for
+## each of its target requirements (CR 601.2c), or, for a modal one, a mode whose targets can
+## all be chosen (CR 700.2a). True for no spell ability, which has none to choose.
+static func can_choose_targets(state: MmGameState, spell: SpellAbility, context: MmEffectContext) -> bool:
+	if spell == null or not spell.is_modal():
+		return spell == null or TargetRequirement.all_can_be_chosen(spell.targets, state, context)
+	for mode: AbilityMode in spell.modes:
+		if TargetRequirement.all_can_be_chosen(mode.targets, state, context):
+			return true
+	return false
 
 
 ## The largest X [param player_id] could pay now for [param cost], a cost with {X}, with the
@@ -300,18 +296,12 @@ static func has_additional_cost_choice(characteristics: MmCharacteristics) -> bo
 
 ## The card's alternative cost (CR 118.9, engine ADR 0093), or null for a card without one.
 static func alternative_cost_of(characteristics: MmCharacteristics) -> AlternativeCostAbility:
-	for ability: MmAbility in characteristics.abilities:
-		if ability is AlternativeCostAbility:
-			return ability as AlternativeCostAbility
-	return null
+	return characteristics.ability_of(AlternativeCostAbility) as AlternativeCostAbility
 
 
 ## The card's flashback ability (CR 702.34a), or null for a card without flashback.
 static func flashback_of(characteristics: MmCharacteristics) -> FlashbackAbility:
-	for ability: MmAbility in characteristics.abilities:
-		if ability is FlashbackAbility:
-			return ability as FlashbackAbility
-	return null
+	return characteristics.ability_of(FlashbackAbility) as FlashbackAbility
 
 
 ## The spell ability of an instant or sorcery, or of an Aura its enchant ability makes
@@ -416,16 +406,14 @@ func next_decision() -> MmPendingDecision:
 ## Applies an already-validated [param answer] to [param decision].
 func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
 	if _payment != null and _payment.is_choosing():
-		_payment.answer_choice(_state, _sorted_ids(answer as Array))  # Engine ADR 0105.
+		_payment.answer_choice(_state, MmPendingDecision.sorted_ids_of(answer))  # Engine ADR 0105.
 		return
 	if decision is ChoosePermanentsDecision or decision is ChooseObjectDecision or decision is ChooseCardsToDiscardDecision:
 		var chosen: Array[int] = []
 		if decision is ChooseObjectDecision:
 			chosen.append((decision as ChooseObjectDecision).candidates[answer as int].id)
 		else:
-			for id: Variant in answer as Array:
-				chosen.append(id as int)
-			chosen.sort()
+			chosen = MmPendingDecision.sorted_ids_of(answer)
 		# CR 601.2h: costs are paid in any order; this part now, as it is chosen.
 		_costs[_next_cost].pay(_state, _cost_source(), _player_id, chosen)
 		if _costs[_next_cost] is SacrificePermanentsCost:
@@ -459,15 +447,6 @@ func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
 		_payment.apply_answer(_state, decision as PayManaDecision, index)
 	else:
 		assert(false, "Casting cannot answer %s." % decision.describe())
-
-
-## The object IDs in [param answer], in ascending order.
-static func _sorted_ids(answer: Array) -> Array[int]:
-	var ids: Array[int] = []
-	for id: Variant in answer:
-		ids.append(id as int)
-	ids.sort()
-	return ids
 
 
 ## CR 601.2f, engine ADR 0050's third addendum: the total cost is fixed once the targets are

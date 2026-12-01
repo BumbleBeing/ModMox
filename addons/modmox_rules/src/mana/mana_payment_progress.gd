@@ -76,7 +76,8 @@ func decision(state: MmGameState) -> PayManaDecision:
 	var options: Array[MmAction] = _options(state)
 	if options.is_empty():
 		return null
-	return PayManaDecision.new(player_id, options, remaining_generic, remaining_symbols, remaining_hybrid_symbols)
+	return PayManaDecision.new(player_id, options, remaining_generic, remaining_symbols, remaining_hybrid_symbols,
+		tapping_source_id)
 
 
 ## Pays with the action at [param index] of [param paying], a validated answer.

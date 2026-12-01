@@ -27,8 +27,7 @@ extends RefCounted
 static func observers(state: MmGameState) -> Array[MmGameObject]:
 	var result: Array[MmGameObject] = state.battlefield.objects() + state.command.objects()
 	result.append_array(_graveyard_observers(state))
-	result.sort_custom(func(a: MmGameObject, b: MmGameObject) -> bool: return a.id < b.id)
-	return result
+	return MmGameObject.sort_by_id(result)
 
 
 ## Records every trigger of [param events], which were just applied together.
@@ -56,7 +55,7 @@ static func detect(state: MmGameState, events: Array[MmEvent], before: Array[MmG
 		before_ids[observer.id] = true
 		if not after_ids.has(observer.id):
 			everyone.append(observer)
-	everyone.sort_custom(func(a: MmGameObject, b: MmGameObject) -> bool: return a.id < b.id)
+	MmGameObject.sort_by_id(everyone)
 	var found: Array[PendingTrigger] = []
 	# ADR 0082: the occasions each ability has triggered for in this batch, by source and index.
 	var occasions: Dictionary[String, bool] = {}
@@ -147,8 +146,7 @@ static func _spells_on_the_stack(state: MmGameState) -> Array[MmGameObject]:
 	for item: MmGameObject in state.stack.objects():
 		if item.is_card_or_copy():
 			found.append(item)
-	found.sort_custom(func(a: MmGameObject, b: MmGameObject) -> bool: return a.id < b.id)
-	return found
+	return MmGameObject.sort_by_id(found)
 
 
 ## Whether ability [param ability_index] of the object [param source_id] is among

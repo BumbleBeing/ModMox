@@ -231,6 +231,60 @@ func test_the_encounter_is_told_the_modded_name_of_each_card_in_the_active_deck_
 	assert_eq(request.card_names.size(), 1)
 
 
+## Game ADR 0112: an Emblem a Worn Armor grants is drawn with its Armor Icon.
+func test_the_armor_flag_names_the_armor_icon_as_its_emblems_picture() -> void:
+	var request: EncounterRequest = EncounterRequest.from_arguments(PackedStringArray(["--seed=3", "--armor=seers_cuirass,lionsguard_helm"]))
+	var cuirass: Armor = ContentArmor.named("seers_cuirass")
+	var helm: Armor = ContentArmor.named("lionsguard_helm")
+
+	var pictures: Dictionary[MmCardDefinition, EmblemPicture] = request.emblem_pictures()
+
+	assert_eq(pictures.size(), 2)
+	for emblem: MmCardDefinition in request.setup().hero.emblems:
+		var armor: Armor = cuirass if emblem.name == cuirass.name else helm
+		assert_eq(emblem.name, armor.name, "Its title is its Armor's name.")
+		assert_eq(pictures[emblem].sprite, armor.icon, armor.name)
+		assert_eq(pictures[emblem].art_key, "", armor.name)
+
+
+func test_a_request_with_no_armor_and_no_villain_grants_no_picture() -> void:
+	var request: EncounterRequest = EncounterRequest.from_arguments(PackedStringArray(["--seed=3", "--emblems"]))
+
+	assert_eq(request.emblem_pictures().size(), 0)
+
+
+func test_in_a_run_the_armor_worn_and_the_villain_met_name_their_emblems_pictures() -> void:
+	var run: Run = Run.debug(3)
+	_move_to_an_encounter(run)
+	var worn: Armor = ContentArmor.named("seers_cuirass")
+	var held: Armor = ContentArmor.named("seers_helm")
+	run.held_armor.add(worn)
+	run.held_armor.add(held)
+	run.held_armor.put_on(worn)
+	var met: Villain = run.stage_visit.meeting.duplicate() as Villain
+	met.name = "Brimaz, King of Oreskos"
+	met.emblems = [_emblem("Lion's Roar")] as Array[MmCardDefinition]
+	run.stage_visit.meeting = met
+
+	var request: EncounterRequest = EncounterRequest.for_run(run)
+	var pictures: Dictionary[MmCardDefinition, EmblemPicture] = request.emblem_pictures()
+
+	assert_eq(_names(request.setup().villain.emblems), ["Lion's Roar"] as Array[String])
+	assert_eq(pictures[met.emblems[0]].art_key, "brimaz_king_of_oreskos")
+	assert_null(pictures[met.emblems[0]].sprite)
+	var worn_emblem: MmCardDefinition = load("res://content/emblems/seers_cuirass.tres")
+	assert_eq(pictures[worn_emblem].sprite, worn.icon)
+	assert_false(pictures.has(load("res://content/emblems/seers_helm.tres") as MmCardDefinition), "Held but not Worn.")
+	assert_eq(pictures.size(), 2, "Playtest Bolt was granted none.")
+
+
+func _emblem(emblem_name: String) -> MmCardDefinition:
+	var emblem: MmCardDefinition = MmCardDefinition.new()
+	emblem.name = emblem_name
+	emblem.abilities = [FlyingAbility.new()] as Array[MmAbility]
+	return emblem
+
+
 func _names(definitions: Array[MmCardDefinition]) -> Array[String]:
 	var names: Array[String] = []
 	for definition: MmCardDefinition in definitions:

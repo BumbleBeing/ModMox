@@ -13,8 +13,9 @@ extends RefCounted
 var _art: Dictionary[String, Texture2D] = {}
 
 
-## Loads everything the cards and Emblems of [param setup] are drawn from.
-func warm(setup: MmEncounterSetup) -> void:
+## Loads everything the cards and Emblems of [param setup] are drawn from, an Emblem in
+## [param pictures] from the picture it was granted (game ADR 0112).
+func warm(setup: MmEncounterSetup, pictures: Dictionary[MmCardDefinition, EmblemPicture] = {}) -> void:
 	for look: CardLook in looks(setup):
 		var spec: FrameSpec = FrameSpec.of(look)
 		FrameBaker.texture(spec)
@@ -22,7 +23,7 @@ func warm(setup: MmEncounterSetup) -> void:
 			FrameBaker.field_border_texture(spec)
 		if spec.is_creature:
 			BattlefieldFace.power_toughness_texture(spec)
-	for key: String in art_keys(setup):
+	for key: String in art_keys(setup, pictures):
 		var art: Texture2D = ArtLibrary.shared().texture(key)
 		if art != null:
 			_art[key] = art
@@ -49,14 +50,16 @@ static func looks(setup: MmEncounterSetup) -> Array[CardLook]:
 	return found
 
 
-## The art key of each card and Emblem of [param setup] that has one, each once.
-static func art_keys(setup: MmEncounterSetup) -> Array[String]:
+## The art key of each card and Emblem of [param setup] that has one, each once: for an
+## Emblem in [param pictures], that of the card art it was granted, if it was granted art.
+static func art_keys(setup: MmEncounterSetup, pictures: Dictionary[MmCardDefinition, EmblemPicture] = {}) -> Array[String]:
 	var keys: Array[String] = []
 	for player: MmPlayerSetup in [setup.hero, setup.villain]:
 		for run_card: MmRunCard in player.deck:
 			_add(keys, _art_key(run_card.base))
 		for emblem: MmCardDefinition in player.emblems:
-			_add(keys, EncounterPresenter.emblem_art_key(emblem))
+			var granted: EmblemPicture = pictures.get(emblem)
+			_add(keys, granted.art_key if granted != null else EncounterPresenter.emblem_art_key(emblem))
 	return keys
 
 

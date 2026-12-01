@@ -13,14 +13,10 @@ func next_batch(state: MmGameState, context: MmEffectContext, step: int, _number
 	var events: Array[MmEvent] = []
 	if step > 0:
 		return events
-	for found: MmReference in selection.select(state, context):
-		var permanent: MmGameObject = state.object(found.id) if found.is_object() else null
-		if permanent == null or permanent.zone() != state.battlefield:
-			continue
-		if state.characteristics_of(permanent).has_ability(IndestructibleAbility):
-			continue
-		events.append(ZoneChangeEvent.new(permanent, state.player(permanent.owner_id).graveyard, MmZone.BOTTOM,
-			ZoneChangeEvent.Reason.DESTROY, can_be_regenerated))
+	for permanent: MmGameObject in selection.select_permanents(state, context):
+		if not state.characteristics_of(permanent).has_ability(IndestructibleAbility):
+			events.append(ZoneChangeEvent.new(permanent, state.player(permanent.owner_id).graveyard, MmZone.BOTTOM,
+				ZoneChangeEvent.Reason.DESTROY, can_be_regenerated))
 	return events
 
 

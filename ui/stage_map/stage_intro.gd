@@ -49,10 +49,7 @@ func _ready() -> void:
 	var picture: String = EncounterScreen.screenshot_path(OS.get_cmdline_user_args())
 	if picture != "":
 		set_process(false)
-		for frame: int in 3:
-			await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(picture)
-		get_tree().quit()
+	EncounterScreen.save_picture_and_quit(self, picture)
 
 
 ## Shows [param run]'s Stage and its Boss.

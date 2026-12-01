@@ -46,7 +46,7 @@ func test_answering_no_does_nothing_and_the_ability_still_resolves() -> void:
 
 	assert_false(engine.game_state().object(ogre).is_tapped)
 	assert_eq(Scenario.events_of(engine, TapEvent).size(), 0)
-	var left: AbilityLeftStackEvent = _left_stack(engine, trigger)
+	var left: AbilityLeftStackEvent = Scenario.left_stack(engine, trigger)
 	assert_not_null(left)
 	assert_true(left.did_resolve, "Saying no is not failing to resolve.")
 
@@ -74,7 +74,7 @@ func test_a_trigger_whose_target_is_gone_does_not_resolve_and_asks_nothing() -> 
 	assert_eq(Scenario.cast_and_resolve(engine, "Bounce", [MmReference.to_object(ogre)]), "")
 
 	assert_false(_asked_while_resolving(engine))
-	assert_false(_left_stack(engine, trigger).did_resolve)
+	assert_false(Scenario.left_stack(engine, trigger).did_resolve)
 
 
 func test_an_effect_after_the_may_happens_whatever_the_answer() -> void:
@@ -151,13 +151,6 @@ func _asked_while_resolving(engine: MmEngine) -> bool:
 			and running.pending_decision() is PriorityDecision and running.game_state().pending_triggers.is_empty()))
 	assert_eq(error, "")
 	return engine.pending_decision() is ChooseYesOrNoDecision
-
-
-func _left_stack(engine: MmEngine, object_id: int) -> AbilityLeftStackEvent:
-	for event: MmEvent in Scenario.events_of(engine, AbilityLeftStackEvent):
-		if (event as AbilityLeftStackEvent).object_id == object_id:
-			return event as AbilityLeftStackEvent
-	return null
 
 
 func _opposing_creature() -> MmFilter:

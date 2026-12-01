@@ -64,6 +64,10 @@ var _departed: Dictionary[int, MmGameObject] = {}
 var _layer_results: Dictionary[int, MmCharacteristics] = {}
 var _layer_results_valid: bool = false
 var _computing_layers: bool = false
+## What each Card Definition asked about so far has printed (printed_of()), frozen and shared:
+## a definition never changes during an encounter (conventions, hard rule 7). Not game state
+## either, but a copy starts with what was worked out so far.
+var _printed: Dictionary[MmCardDefinition, MmCharacteristics] = {}
 
 
 ## Builds the starting state of an encounter, or an empty state when [param setup] is null
@@ -137,6 +141,7 @@ func duplicate_state() -> MmGameState:
 	copy._card_ids_by_definition = _card_ids_by_definition.duplicate()  # So are their definitions.
 	copy._next_object_id = _next_object_id
 	copy._next_card_id = _next_card_id
+	copy._printed = _printed.duplicate()  # Kept characteristics never change.
 	return copy
 
 
@@ -287,7 +292,8 @@ func card_id_made_from(definition: MmCardDefinition) -> int:
 
 
 ## The current characteristics of [param game_object]. The only place, together with
-## MmCharacteristics.printed(), that reads a Card Definition's fields (ADR 0009).
+## MmCharacteristics.printed(), that reads a Card Definition's fields (ADR 0009). What it
+## answers with may be shared and kept: copy() it before changing anything.
 func characteristics_of(game_object: MmGameObject) -> MmCharacteristics:
 	if game_object.last_known_characteristics != null:
 		return game_object.last_known_characteristics  # CR 608.2h
@@ -307,7 +313,19 @@ func characteristics_of(game_object: MmGameObject) -> MmCharacteristics:
 		_layer_results_valid = true
 	if _layer_results.has(game_object.id):
 		return _layer_results[game_object.id]
-	return MmCharacteristics.printed(game_object.definition)
+	return printed_of(game_object.definition)
+
+
+## What [param definition] has printed (MmCharacteristics.printed()), worked out the first
+## time it is asked about and kept, since a definition never changes during an encounter. It
+## is shared and its lists are read-only: copy() it before changing anything.
+func printed_of(definition: MmCardDefinition) -> MmCharacteristics:
+	var kept: MmCharacteristics = _printed.get(definition, null)
+	if kept == null:
+		kept = MmCharacteristics.printed(definition)
+		kept.freeze()
+		_printed[definition] = kept
+	return kept
 
 
 ## The copiable values of [param game_object] (CR 707.2), as a copy of it is made: what its
@@ -694,6 +712,8 @@ func fingerprint() -> String:
 				entries.append("%d on an adventure" % game_object.id)
 			if game_object.is_bestowed:
 				entries.append("%d bestowed" % game_object.id)
+			if game_object.cast_from_zone_kind != MmGameObject.NOT_CAST:
+				entries.append("%d cast from %d" % [game_object.id, game_object.cast_from_zone_kind])
 			if game_object.cast_from_library:
 				entries.append("%d from library%s" % [game_object.id, " casting" if game_object.is_being_cast_from_library else ""])
 			for index: int in game_object.permission_used_game_turn:

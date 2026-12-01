@@ -10,15 +10,20 @@ var remaining_generic: int
 var remaining_symbols: Array[MmMana.Type]
 ## The hybrid symbols still owed (CR 107.4e, ADR 0077).
 var remaining_hybrid_symbols: Array[Vector2i]
+## The permanent whose own {T} is part of the cost this mana is paid for, or 0. It is not
+## among [member actions], since one {T} pays once (CR 107.5, ADR 0048), and it will be
+## tapped once the mana is paid, so an Agent planning the payment counts it as spent.
+var tapping_source_id: int = 0
 
 
 func _init(deciding_player_id: int, payment_actions: Array[MmAction], generic: int, symbols: Array[MmMana.Type],
-		hybrids: Array[Vector2i] = []) -> void:
+		hybrids: Array[Vector2i] = [], tapped_for_the_cost_id: int = 0) -> void:
 	super(deciding_player_id)
 	actions = payment_actions.duplicate()
 	remaining_generic = generic
 	remaining_symbols = symbols.duplicate()
 	remaining_hybrid_symbols = hybrids.duplicate()
+	tapping_source_id = tapped_for_the_cost_id
 
 
 func validate(answer: Variant) -> String:

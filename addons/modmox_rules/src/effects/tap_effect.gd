@@ -10,11 +10,9 @@ func next_batch(state: MmGameState, context: MmEffectContext, step: int, _number
 	var events: Array[MmEvent] = []
 	if step > 0:
 		return events
-	for found: MmReference in selection.select(state, context):
-		var permanent: MmGameObject = state.object(found.id) if found.is_object() else null
-		if permanent == null or permanent.zone() != state.battlefield or permanent.is_tapped:
-			continue
-		events.append(TapEvent.new(permanent.id))
+	for permanent: MmGameObject in selection.select_permanents(state, context):
+		if not permanent.is_tapped:
+			events.append(TapEvent.new(permanent.id))
 	return events
 
 

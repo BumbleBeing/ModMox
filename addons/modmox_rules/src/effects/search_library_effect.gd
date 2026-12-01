@@ -40,10 +40,7 @@ func decision_as_it_begins(state: MmGameState, context: MmEffectContext, stack_o
 
 ## The object IDs of the cards found, in the order they were chosen.
 func numbers_with_answer(_state: MmGameState, _context: MmEffectContext, answer: Variant) -> Array[int]:
-	var found: Array[int] = []
-	for id: Variant in answer as Array:
-		found.append(id as int)
-	return found
+	return MmPendingDecision.ids_of(answer)
 
 
 func next_batch(state: MmGameState, context: MmEffectContext, step: int, numbers: Array[int]) -> Array[MmEvent]:

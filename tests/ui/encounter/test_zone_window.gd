@@ -3,6 +3,8 @@ extends GutTest
 ## it is dragged or resized, and keeps its place while hidden. All but the Stack Window can
 ## be closed.
 
+const Drive := preload("res://tests/ui/encounter/support/drive.gd")
+
 
 func test_the_title_is_the_zones_name_and_its_count() -> void:
 	var window: ZoneWindow = _window("Stack", false)
@@ -81,7 +83,7 @@ func test_the_corner_stays_under_the_cursor_after_the_cursor_leaves_the_bounds_a
 	assert_eq(window.size, ZoneWindow.SMALLEST, "And waits for the cursor to come back to the corner.")
 	_move(view, Vector2(300, 300), Vector2(500, 450))
 	assert_eq(window.position + window.size - Vector2(4, 4), Vector2(500, 450))
-	view.push_input(_click(false, Vector2(500, 450)))
+	view.push_input(Drive.button(false, Vector2(500, 450)))
 
 
 func test_resizing_past_the_bounds_never_moves_the_window() -> void:
@@ -96,7 +98,7 @@ func test_resizing_past_the_bounds_never_moves_the_window() -> void:
 
 	assert_eq(window.position, Vector2(500, 400), "Its top left stays where it was.")
 	assert_eq(window.position + window.size, Vector2(900, 700), "It grows to the edge of its bounds.")
-	view.push_input(_click(false, Vector2(1400, 1000)))
+	view.push_input(Drive.button(false, Vector2(1400, 1000)))
 
 
 func test_the_title_bar_stays_under_the_cursor_after_the_cursor_leaves_the_bounds_and_comes_back() -> void:
@@ -113,7 +115,7 @@ func test_the_title_bar_stays_under_the_cursor_after_the_cursor_leaves_the_bound
 	assert_eq(window.position, Vector2(600, 290), "Coming back, it waits for the cursor.")
 	_move(view, Vector2(1100, 300), Vector2(500, 350))
 	assert_eq(window.position, Vector2(400, 340), "Then it is held where it was grabbed again.")
-	view.push_input(_click(false, Vector2(500, 350)))
+	view.push_input(Drive.button(false, Vector2(500, 350)))
 
 
 func test_shrinking_its_bounds_moves_and_shrinks_it_to_fit() -> void:
@@ -201,7 +203,7 @@ func _viewport() -> SubViewport:
 
 func _press(view: SubViewport, at: Vector2) -> void:
 	view.push_input(_motion(at, Vector2.ZERO))
-	view.push_input(_click(true, at))
+	view.push_input(Drive.button(true, at))
 
 
 ## Moves the cursor from [param from] to [param to] in steps, as a hand does.
@@ -221,12 +223,3 @@ func _motion(at: Vector2, relative: Vector2) -> InputEventMouseMotion:
 	motion.relative = relative
 	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
 	return motion
-
-
-func _click(is_pressed: bool, at: Vector2) -> InputEventMouseButton:
-	var click: InputEventMouseButton = InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = is_pressed
-	click.position = at
-	click.global_position = at
-	return click

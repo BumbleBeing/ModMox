@@ -31,7 +31,7 @@ func _run() -> void:
 	var skipped: int = 0
 	var failed: PackedStringArray = []
 	var creators: Dictionary[String, MmCardDefinition] = {}
-	for path: String in _card_files(CARDS):
+	for path: String in ContentCards.files_under(CARDS):
 		var definition: MmCardDefinition = load(path) as MmCardDefinition
 		var key: String = path.get_file().get_basename()
 		for token: MmCardDefinition in TokenArt.tokens_made_by(definition):
@@ -57,7 +57,7 @@ func _run() -> void:
 			print("Fetched %s." % key)
 		else:
 			failed.append("%s: %s" % [key, error])
-	for path: String in _card_files(TOKENS):
+	for path: String in ContentCards.files_under(TOKENS):
 		var token: MmCardDefinition = load(path) as MmCardDefinition
 		var key: String = TokenArt.key_of(token)
 		if creators.has(key):
@@ -164,15 +164,3 @@ func _save_art(chosen: Dictionary, key: String, library: ArtLibrary, token: MmCa
 		entry["focus"] = [0.5, 0.5]
 	library.entries[key] = entry
 	return ""
-
-
-static func _card_files(folder: String) -> PackedStringArray:
-	var found: PackedStringArray = []
-	for sub: String in DirAccess.get_directories_at(folder):
-		found.append_array(_card_files(folder + sub + "/"))
-	var files: PackedStringArray = DirAccess.get_files_at(folder)
-	files.sort()
-	for file: String in files:
-		if file.ends_with(".tres"):
-			found.append(folder + file)
-	return found

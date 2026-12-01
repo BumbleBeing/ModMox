@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_3krjk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_sb3xs"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_xwwnl"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_sqs13"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_yalp3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="4_8y6gt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="5_adx50"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/conditions/attacked_this_turn_condition.gd" id="6_58nlp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/discard_effect.gd" id="7_la0fs"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/if_effect.gd" id="8_jy18m"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="9_fbpou"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_4x1wd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="11_i8m3j"]
+
+[sub_resource type="Resource" id="Resource_gjw6i"]
+script = ExtResource("3_yalp3")
+value = 2
+
+[sub_resource type="Resource" id="Resource_a85d3"]
+script = ExtResource("4_8y6gt")
+
+[sub_resource type="Resource" id="Resource_b1ifk"]
+script = ExtResource("5_adx50")
+amount = SubResource("Resource_gjw6i")
+players = SubResource("Resource_a85d3")
+
+[sub_resource type="Resource" id="Resource_bkvfm"]
+script = ExtResource("6_58nlp")
+
+[sub_resource type="Resource" id="Resource_0c7lm"]
+script = ExtResource("3_yalp3")
+value = 1
+
+[sub_resource type="Resource" id="Resource_20ekp"]
+script = ExtResource("4_8y6gt")
+
+[sub_resource type="Resource" id="Resource_yt3a3"]
+script = ExtResource("7_la0fs")
+amount = SubResource("Resource_0c7lm")
+players = SubResource("Resource_20ekp")
+
+[sub_resource type="Resource" id="Resource_3fodv"]
+script = ExtResource("8_jy18m")
+condition = SubResource("Resource_bkvfm")
+effect = SubResource("Resource_yt3a3")
+is_unless = true
+
+[sub_resource type="Resource" id="Resource_qadqk"]
+script = ExtResource("11_i8m3j")
+effects = Array[ExtResource("2_sb3xs")]([SubResource("Resource_b1ifk"), SubResource("Resource_3fodv")])
+
+[sub_resource type="Resource" id="Resource_h3qk1"]
+script = ExtResource("2_xwwnl")
+generic = 1
+symbols = Array[int]([1])
+
+[resource]
+script = ExtResource("3_sqs13")
+name = "Chart a Course"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_h3qk1")
+abilities = Array[ExtResource("1_3krjk")]([SubResource("Resource_qadqk")])
+rarity = 1

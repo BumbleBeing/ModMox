@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3 uid="uid://bc734oxpcbwbq"]
 
-[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_mckcp"]
-[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flying_ability.gd" id="2_bhaf2"]
-[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_y0h77"]
-[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_bhaf2"]
+[ext_resource type="Script" uid="uid://c8u6goikn74lw" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_mckcp"]
+[ext_resource type="Script" uid="uid://b8xe26wwdpi22" path="res://addons/modmox_rules/src/abilities/flying_ability.gd" id="2_bhaf2"]
+[ext_resource type="Script" uid="uid://dycbtx681p5v1" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_y0h77"]
+[ext_resource type="Script" uid="uid://ck4u3vynybgci" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_bhaf2"]
 
 [sub_resource type="Resource" id="Resource_1qawd"]
 script = ExtResource("2_bhaf2")

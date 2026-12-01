@@ -17,10 +17,8 @@ func next_batch(state: MmGameState, context: MmEffectContext, step: int, worked_
 	var events: Array[MmEvent] = []
 	if step > 0 or worked_out[0] <= 0:  # CR 107.1b: a negative amount is treated as 0.
 		return events
-	for found: MmReference in recipients.select(state, context):
-		var permanent: MmGameObject = state.object(found.id) if found.is_object() else null
-		if permanent != null and permanent.zone() == state.battlefield:
-			events.append(CountersPutEvent.new(permanent.id, kind, worked_out[0], context.controller_id))
+	for permanent: MmGameObject in recipients.select_permanents(state, context):
+		events.append(CountersPutEvent.new(permanent.id, kind, worked_out[0], context.controller_id))
 	return events
 
 

@@ -113,11 +113,9 @@ func _put_on_stack(pending: PendingTrigger) -> void:
 		if ChooseModeDecision.of(_state, pending.controller_id, 0, ability.modes, pending.context()) == null:
 			_state.perform(TriggerRemovedEvent.new(pending))  # CR 603.3c: no mode can be chosen.
 			return
-	else:
-		for requirement: TargetRequirement in ability.targets:
-			if not requirement.can_be_chosen(_state, pending.context()):
-				_state.perform(TriggerRemovedEvent.new(pending))  # CR 603.3d
-				return
+	elif not TargetRequirement.all_can_be_chosen(ability.targets, _state, pending.context()):
+		_state.perform(TriggerRemovedEvent.new(pending))  # CR 603.3d
+		return
 	var put: TriggeredAbilityPutOnStackEvent = TriggeredAbilityPutOnStackEvent.new(pending)
 	_state.perform(put)
 	_stack_object_id = put.new_object_id

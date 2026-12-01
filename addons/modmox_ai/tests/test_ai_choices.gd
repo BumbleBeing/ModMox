@@ -4,6 +4,8 @@ extends GutTest
 ## CHEAP Agent takes its own least valuable permanent. Neither knows any card's name.
 ## Saying yes or no to a "you may" (CR 603.5): a CHEAP Agent does a harmful effect only to
 ## the other player's things; a FULL Agent simulates both answers with that as the default.
+## A permanent entering as a copy (engine ADR 0052's second addendum): a CHEAP Agent says yes
+## and copies the most valuable candidate, whoever controls it.
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const AiScenario := preload("res://addons/modmox_ai/tests/support/ai_scenario.gd")
@@ -74,6 +76,26 @@ func test_with_only_its_own_creatures_to_target_it_answers_no() -> void:
 		assert_eq(answer, ChooseYesOrNoDecision.Choice.NO)
 		assert_eq(engine.submit(answer), "")
 		assert_false(engine.game_state().object(target).is_tapped)
+
+
+func test_mirrormade_enters_as_a_copy_of_the_most_valuable_permanent_at_every_level() -> void:
+	# Engine ADR 0052's second addendum: a copy is worth what it copies, whoever controls that.
+	var golem: MmCardDefinition = Scenario.creature("Golem", 4, 4)
+	golem.card_types = [MmCardTypes.CardType.ARTIFACT, MmCardTypes.CardType.CREATURE]
+	for agent: AiAgent in [AiAgent.new(null, AiAgent.Mode.CHEAP), AiAgent.new(null, AiAgent.Mode.FULL, AiDifficulty.easy()),
+			AiAgent.new()]:
+		var engine: MmEngine = AiScenario.ready_with([Scenario.artifact("Trinket", [])], [golem], [Scenario.mirrormade()])
+		assert_not_null(engine, "No seed gave the needed hand.")
+		var card: int = Scenario.card_in_hand(engine, engine.hero(), "Mirrormade")
+		assert_eq(engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision, card)), "")
+		assert_eq(AiScenario.pass_to(engine, engine.hero().id, ChooseYesOrNoDecision), "")
+
+		var asked: int = AiScenario.ask(engine, agent)
+		assert_eq(asked, ChooseYesOrNoDecision.Choice.YES)
+		assert_eq(engine.submit(asked), "")
+		var answer: int = AiScenario.ask(engine, agent)
+
+		assert_eq(_chosen_name(engine, answer), "Golem", "A 4/4 is worth more than a Trinket, though it is theirs.")
 
 
 ## The Hero, with [param creatures] on the battlefield and the Villain's [param theirs]

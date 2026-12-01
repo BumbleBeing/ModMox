@@ -98,6 +98,44 @@ func test_its_settings_are_kept() -> void:
 	assert_false(kept.is_auto_passing)
 
 
+## Its window settings are the game's too (game ADR 0111): Fullscreen and the Window Size
+## chosen are kept, and the window is made so at once.
+func test_fullscreen_and_the_window_size_are_kept_and_the_window_made_so() -> void:
+	var shown: Array[String] = []
+	var pause: RunPause = _pause()
+	pause.show_window = func(settings: GameSettings) -> void:
+		shown.append("%s %d" % [settings.is_fullscreen, settings.window_scale])
+	pause.press_key(KEY_ESCAPE)
+	pause.menu().button(PauseMenu.SETTINGS).pressed.emit()
+	assert_eq(pause.menu().fullscreen_button().text, "☐  Fullscreen")
+	assert_eq(pause.menu().window_size_button().text, "1280 × 720  ▾", "With no screen, only the smallest fits.")
+
+	pause.menu().fullscreen_button().pressed.emit()
+
+	assert_true(GameSettings.load_from(SETTINGS).is_fullscreen)
+	pause.menu().fullscreen_button().pressed.emit()
+	pause.menu().window_size_button().pressed.emit()
+	pause.menu().window_size_row(GameWindow.SMALLEST).pressed.emit()
+	var kept: GameSettings = GameSettings.load_from(SETTINGS)
+	assert_false(kept.is_fullscreen)
+	assert_eq(kept.window_scale, GameWindow.SMALLEST)
+	assert_eq(shown, ["true 0", "false 0", "false 4"] as Array[String], "The window follows each choice.")
+
+
+## What was kept is what the next Pause Menu shows.
+func test_a_kept_fullscreen_is_shown_ticked() -> void:
+	var settings: GameSettings = GameSettings.new()
+	settings.is_fullscreen = true
+	settings.save_to(SETTINGS)
+	var pause: RunPause = _pause()
+	pause.press_key(KEY_ESCAPE)
+
+	pause.menu().button(PauseMenu.SETTINGS).pressed.emit()
+
+	assert_eq(pause.menu().fullscreen_button().text, "☑  Fullscreen")
+	assert_true(pause.menu().window_size_button().disabled)
+
+
 ## S10: in a playtest build its settings page has the Share Run Logs box, kept in the
 ## settings; Open Run Logs folder opens the folder.
 func test_sharing_and_the_run_logs_folder() -> void:

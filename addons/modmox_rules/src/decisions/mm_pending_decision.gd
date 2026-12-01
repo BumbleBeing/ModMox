@@ -27,6 +27,21 @@ func describe() -> String:
 	return "decision for player %d" % player_id
 
 
+## The object IDs an already-validated [param answer] lists, in the order answered.
+static func ids_of(answer: Variant) -> Array[int]:
+	var ids: Array[int] = []
+	for id: Variant in answer as Array:
+		ids.append(id as int)
+	return ids
+
+
+## The object IDs an already-validated [param answer] lists, in ascending order.
+static func sorted_ids_of(answer: Variant) -> Array[int]:
+	var ids: Array[int] = ids_of(answer)
+	ids.sort()
+	return ids
+
+
 ## Checks that [param answer] is one of the [param choice_count] values of a Choice enum.
 func _check_choice(answer: Variant, choice_count: int) -> String:
 	if typeof(answer) != TYPE_INT:

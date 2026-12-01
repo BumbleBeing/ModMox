@@ -41,10 +41,7 @@ func numbers(state: MmGameState, context: MmEffectContext) -> Array[int]:
 
 ## The object IDs of the permanents chosen.
 func numbers_with_answer(_state: MmGameState, _context: MmEffectContext, answer: Variant) -> Array[int]:
-	var chosen: Array[int] = []
-	for id: Variant in answer as Array:
-		chosen.append(id as int)
-	return chosen
+	return MmPendingDecision.ids_of(answer)
 
 
 func next_batch(state: MmGameState, context: MmEffectContext, step: int, numbers: Array[int]) -> Array[MmEvent]:
@@ -77,11 +74,4 @@ func _sacrificer_id(state: MmGameState, context: MmEffectContext) -> int:
 
 ## The permanents [param player_id] controls that match [member filter], in ID order.
 func _candidates(state: MmGameState, context: MmEffectContext, player_id: int) -> Array[int]:
-	var found: Array[int] = []
-	for permanent: MmGameObject in state.battlefield.objects():
-		if permanent.controller_id != player_id:
-			continue
-		if filter == null or filter.matches(state, MmReference.to_object(permanent.id), context):
-			found.append(permanent.id)
-	found.sort()
-	return found
+	return MmFilter.permanent_ids(state, filter, context, player_id)

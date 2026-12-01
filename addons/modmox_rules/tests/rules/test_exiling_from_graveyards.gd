@@ -19,7 +19,7 @@ func test_it_exiles_a_permanent_card_from_its_controllers_graveyard_and_gets_a_c
 
 	assert_eq(Scenario.card_in_graveyard(engine, hero, "Bear"), -1)
 	assert_eq(_exiled_names(engine, hero), ["Bear"] as Array[String])
-	var exiled: Array[ZoneChangeEvent] = _moves_with(engine, Reason.EXILE)
+	var exiled: Array[ZoneChangeEvent] = Scenario.moves_with(engine, Reason.EXILE)
 	assert_eq(exiled.size(), 1)
 	assert_eq(exiled[0].from_zone_kind, MmZone.Kind.GRAVEYARD)
 	assert_eq(Scenario.counters_on(engine, _scavenger(engine), Kind.PLUS_ONE_PLUS_ONE), 1)
@@ -72,7 +72,7 @@ func test_with_its_target_gone_from_the_graveyard_nothing_is_exiled_and_no_count
 	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, hero, "Raise"), [bear]), "")
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(_moves_with(engine, Reason.EXILE).size(), 0)
+	assert_eq(Scenario.moves_with(engine, Reason.EXILE).size(), 0)
 	assert_eq(Scenario.counters_on(engine, _scavenger(engine), Kind.PLUS_ONE_PLUS_ONE), 0)
 
 
@@ -144,15 +144,6 @@ func _fill_graveyards(engine: MmEngine) -> void:
 	Scenario.cast_and_resolve(engine, "Doom", [MmReference.to_object(Scenario.permanent_named(engine, hero.id, "Bear"))])
 	Scenario.cast_and_resolve(engine, "Doom", [MmReference.to_object(Scenario.permanent_named(engine, villain.id, "Ogre"))])
 	Scenario.cast_and_resolve(engine, "Shock", [MmReference.to_player(villain.id)])
-
-
-func _moves_with(engine: MmEngine, reason: ZoneChangeEvent.Reason) -> Array[ZoneChangeEvent]:
-	var found: Array[ZoneChangeEvent] = []
-	for event: MmEvent in engine.event_log():
-		var moved: ZoneChangeEvent = event as ZoneChangeEvent
-		if moved != null and moved.reason == reason:
-			found.append(moved)
-	return found
 
 
 ## The Hero's main phase on Game Turn 3, with a Scavenger and a Bear on their battlefield

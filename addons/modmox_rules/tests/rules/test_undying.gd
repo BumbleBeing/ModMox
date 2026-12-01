@@ -99,9 +99,7 @@ func test_copies_and_replays_return_it_the_same_way() -> void:
 ## The Hero in their main phase of Game Turn 3, having cast [param hero_permanents] on Game
 ## Turn 1 and holding [param hero_extras].
 func _hero_main(hero_permanents: Array[MmCardDefinition], hero_extras: Array[MmCardDefinition]) -> MmEngine:
-	var setup: MmEncounterSetup = Scenario.combat_setup(hero_permanents, NO_CARDS, hero_extras)
-	var engine: MmEngine = Scenario.permanents_ready_with(setup, hero_permanents, NO_CARDS, hero_extras, NO_CARDS,
-		3, Step.PRECOMBAT_MAIN)
+	var engine: MmEngine = Scenario.hero_main(hero_permanents, hero_extras)
 	assert_not_null(engine, "No seed gave the needed hands.")
 	return engine
 

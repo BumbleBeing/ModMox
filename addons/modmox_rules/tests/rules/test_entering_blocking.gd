@@ -33,7 +33,7 @@ func test_a_token_created_blocking_blocks_that_creature() -> void:
 	assert_eq(state.combat.blockers_of(state, ox), [brimaz, cat])
 	assert_eq((Scenario.events_of(engine, TokenCreatedEvent).back() as TokenCreatedEvent).blocking_on_arrival, ox)
 	for viewer: MmPlayer in [engine.hero(), engine.villain()]:
-		assert_eq(_object(engine.view_for(viewer), cat).blocking_ids, [ox])
+		assert_eq(Scenario.seen(engine.view_for(viewer), cat).blocking_ids, [ox])
 
 
 func test_the_attackers_controller_divides_its_damage_among_this_creature_and_the_token() -> void:
@@ -204,10 +204,3 @@ func _recipient_ids(division: DivideCombatDamageDecision) -> Array[int]:
 	for recipient: MmReference in division.recipients:
 		ids.append(recipient.id)
 	return ids
-
-
-func _object(view: MmPlayerView, object_id: int) -> MmObjectView:
-	for permanent: MmObjectView in view.battlefield:
-		if permanent.id == object_id:
-			return permanent
-	return null

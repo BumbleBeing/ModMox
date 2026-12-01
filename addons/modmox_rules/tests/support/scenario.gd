@@ -635,6 +635,17 @@ static func combat_ready(hero_creatures: Array[MmCardDefinition], villain_creatu
 	return combat_ready_with(combat, hero_creatures, villain_creatures, hero_extras, villain_extras)
 
 
+## Finds a seed where the Hero has cast one of each of [param hero_permanents] on Game Turn 1
+## and the Villain one of each of [param villain_permanents] on Game Turn 2, and plays on to
+## the Hero's precombat main phase on Game Turn 3, the Hero still holding [param hand]. Returns
+## null if no seed deals the needed hands.
+static func hero_main(hero_permanents: Array[MmCardDefinition], hand: Array[MmCardDefinition],
+		villain_permanents: Array[MmCardDefinition] = []) -> MmEngine:
+	var no_cards: Array[MmCardDefinition] = []
+	var setup: MmEncounterSetup = combat_setup(hero_permanents, villain_permanents, hand)
+	return permanents_ready_with(setup, hero_permanents, villain_permanents, hand, no_cards, 3, MmTurn.Step.PRECOMBAT_MAIN)
+
+
 ## Passes priority until the defending player must declare blockers. Returns "" once there.
 static func pass_to_blockers(engine: MmEngine) -> String:
 	return autoplay(engine, func(running: MmEngine) -> bool: return running.pending_decision() is DeclareBlockersDecision)
@@ -719,6 +730,12 @@ static func cycled(definitions: Array[MmCardDefinition]) -> Array[MmCardDefiniti
 	return deck_cards
 
 
+## An Encounter Setup whose Hero's deck is forty cards cycling through [param cards], against
+## forty vanilla cards.
+static func setup_of(cards: Array[MmCardDefinition]) -> MmEncounterSetup:
+	return setup_with(cycled(cards), copies(vanilla("Card"), 40))
+
+
 # --- Milestone 7: state-based actions and the end of an encounter ------------------
 
 
@@ -754,6 +771,41 @@ static func events_of(engine: MmEngine, kind: Script) -> Array[MmEvent]:
 		if is_instance_of(event, kind):
 			result.append(event)
 	return result
+
+
+## Every zone change in the log made for [param reason], in order.
+static func moves_with(engine: MmEngine, reason: ZoneChangeEvent.Reason) -> Array[ZoneChangeEvent]:
+	var found: Array[ZoneChangeEvent] = []
+	for event: MmEvent in engine.event_log():
+		var moved: ZoneChangeEvent = event as ZoneChangeEvent
+		if moved != null and moved.reason == reason:
+			found.append(moved)
+	return found
+
+
+## How many times an ability of the card named [param card_name] has triggered.
+static func triggers_of(engine: MmEngine, card_name: String) -> int:
+	var count: int = 0
+	for event: MmEvent in events_of(engine, AbilityTriggeredEvent):
+		if (event as AbilityTriggeredEvent).pending.source_name == card_name:
+			count += 1
+	return count
+
+
+## The event of the ability [param object_id] leaving the stack, or null while it has not.
+static func left_stack(engine: MmEngine, object_id: int) -> AbilityLeftStackEvent:
+	for event: MmEvent in events_of(engine, AbilityLeftStackEvent):
+		if (event as AbilityLeftStackEvent).object_id == object_id:
+			return event as AbilityLeftStackEvent
+	return null
+
+
+## The permanent [param object_id] as [param view] shows it on the battlefield, or null.
+static func seen(view: MmPlayerView, object_id: int) -> MmObjectView:
+	for permanent: MmObjectView in view.battlefield:
+		if permanent.id == object_id:
+			return permanent
+	return null
 
 
 # --- Milestone 8: triggered abilities -------------------------------------------------
@@ -4201,3 +4253,138 @@ static func mirror(card_name: String = "Mirror", abilities: Array[MmAbility] = [
 	var all: Array[MmAbility] = [mirroring()]
 	all.append_array(abilities)
 	return creature(card_name, 1, 1, all)
+
+
+# --- Card track: where a spell was cast from ---------------------------------------------------
+
+
+## "If this spell was cast from [param zone]", or from anywhere other than it with
+## [param is_anywhere_but] (CR 601.2a), as Secrets of the Key and Otterball Antics say.
+static func cast_from(zone: MmZone.Kind, is_anywhere_but: bool = false) -> CastFromZoneCondition:
+	var condition: CastFromZoneCondition = CastFromZoneCondition.new()
+	condition.zone = zone
+	condition.is_anywhere_but = is_anywhere_but
+	return condition
+
+
+# --- Card track: "If they do" ------------------------------------------------------------------
+
+
+## An instant costing {0} after Divert Disaster: "Counter target spell unless its controller
+## pays {[param unless]}. If they do, you create [param made]." (a Cat unless another token
+## is given).
+static func free_divert(card_name: String = "Divert", unless: int = 1, made: MmCardDefinition = null) -> MmCardDefinition:
+	var countered: CounterEffect = counter(targeted(0))
+	countered.unless_paid = mana_cost(unless)
+	return instant(card_name, mana_cost(0), [target_spell()],
+		[countered, if_then(TheyDidCondition.new(), create_tokens(cat() if made == null else made))])
+
+
+# --- Card track: setting card types, colors and a name -----------------------------------------
+
+
+## Layer 4: "[affected] is a [card types]", the new card types replacing every one it had
+## (CR 205.1a).
+static func set_card_types(card_types: Array[MmCardTypes.CardType], affected: MmSelection) -> SetCardTypesContinuousEffect:
+	var effect: SetCardTypesContinuousEffect = SetCardTypesContinuousEffect.new()
+	effect.card_types = card_types
+	effect.affected = affected
+	return effect
+
+
+## Layer 5: "[affected] is [colors]", the new colors replacing every one it had (CR 105.3).
+static func set_colors(colors: Array[MmCardTypes.CardColor], affected: MmSelection) -> SetColorsContinuousEffect:
+	var effect: SetColorsContinuousEffect = SetColorsContinuousEffect.new()
+	effect.colors = colors
+	effect.affected = affected
+	return effect
+
+
+## An Aura costing {0} after Eaten by Piranhas, without flash: "Enchant creature. Enchanted
+## creature loses all abilities and is a black Skeleton creature with base power and
+## toughness 1/1."
+static func piranhas(card_name: String = "Piranhas") -> MmCardDefinition:
+	return aura(card_name, of_type(MmCardTypes.CardType.CREATURE), [continuous_static([lose_all_abilities(attached()),
+		set_colors([MmCardTypes.CardColor.BLACK], attached()), set_card_types([MmCardTypes.CardType.CREATURE], attached()),
+		set_creature_types(["Skeleton"], attached()), set_pt(1, 1, attached())])])
+
+
+## Layer 3: "[affected] is named [param card_name]" (engine ADR 0018's second addendum).
+static func set_name(card_name: String, affected: MmSelection) -> SetNameContinuousEffect:
+	var effect: SetNameContinuousEffect = SetNameContinuousEffect.new()
+	effect.card_name = card_name
+	effect.affected = affected
+	return effect
+
+
+## An Aura costing {0} after Witness Protection: "Enchant creature. Enchanted creature loses
+## all abilities and is a green and white Citizen creature with base power and toughness 1/1
+## named Legitimate Businessperson."
+static func witness(card_name: String = "Witness") -> MmCardDefinition:
+	return aura(card_name, of_type(MmCardTypes.CardType.CREATURE), [continuous_static([lose_all_abilities(attached()),
+		set_colors([MmCardTypes.CardColor.GREEN, MmCardTypes.CardColor.WHITE], attached()),
+		set_card_types([MmCardTypes.CardType.CREATURE], attached()), set_creature_types(["Citizen"], attached()),
+		set_pt(1, 1, attached()), set_name("Legitimate Businessperson", attached())])])
+
+
+# --- Card track: a permanent that doesn't untap, and shuffling into a library ------------------
+
+
+## "Shuffle [param selection] into its owner's library" (CR 701.24).
+static func shuffle_into_library(selection: MmSelection) -> ShuffleIntoLibraryEffect:
+	var effect: ShuffleIntoLibraryEffect = ShuffleIntoLibraryEffect.new()
+	effect.selection = selection
+	return effect
+
+
+## An Aura costing {0} after Dramatic Accusation, its last ability at {0}: "Enchant creature",
+## "When this Aura enters, tap enchanted creature.", "Enchanted creature doesn't untap during
+## its controller's untap step." and "{0}: Shuffle enchanted creature into its owner's
+## library."
+static func accusation(card_name: String = "Accusation") -> MmCardDefinition:
+	return aura(card_name, of_type(MmCardTypes.CardType.CREATURE), [
+		triggered(enters(IsSourceFilter.new()), [tap(attached())]),
+		continuous_static([gain_abilities([DoesntUntapAbility.new()], attached())]),
+		activated(mana_cost(0), [], [shuffle_into_library(attached())])])
+
+
+# --- Card track: entering as a copy --------------------------------------------------------------
+
+
+## "You may have this [permanent] enter as a copy of any [param filter] on the battlefield"
+## (CR 707.5), any artifact or enchantment unless another Filter is given.
+static func enters_as_copy(filter: MmFilter = null) -> EntersAsCopyAbility:
+	var ability: EntersAsCopyAbility = EntersAsCopyAbility.new()
+	ability.filter = filter if filter != null else any_of([of_type(MmCardTypes.CardType.ARTIFACT),
+		of_type(MmCardTypes.CardType.ENCHANTMENT)])
+	return ability
+
+
+## An enchantment costing {0} with Mirrormade's ability: "You may have this enchantment enter
+## as a copy of any artifact or enchantment on the battlefield."
+static func mirrormade(card_name: String = "Mirrormade") -> MmCardDefinition:
+	return enchantment(card_name, [enters_as_copy()])
+
+
+# --- Card track: exiling a creature that would die this turn ---------------------------------------
+
+
+## "If [param affected] would die this turn, exile it instead" (CR 614.1a), "a creature"
+## unless another Selection is given.
+static func exile_instead_of_dying(affected: MmSelection = null) -> ExileInsteadOfDyingEffect:
+	var effect: ExileInsteadOfDyingEffect = ExileInsteadOfDyingEffect.new()
+	effect.affected = affected if affected != null else each_creature()
+	return effect
+
+
+## A sorcery costing {0} after Malicious Malfunction: "All creatures get -[param amount]/
+## -[param amount] until end of turn. If a creature would die this turn, exile it instead."
+static func free_malfunction(card_name: String = "Malfunction", amount: int = 2) -> MmCardDefinition:
+	return sorcery(card_name, mana_cost(0), [], [until_end_of_turn(modify_pt(-amount, -amount, each_creature())),
+		exile_instead_of_dying()])
+
+
+## An instant costing {0}: "If target creature would die this turn, exile it instead."
+static func free_last_rites(card_name: String = "Last Rites") -> MmCardDefinition:
+	return instant(card_name, mana_cost(0), [target(of_type(MmCardTypes.CardType.CREATURE))],
+		[exile_instead_of_dying(targeted(0))])

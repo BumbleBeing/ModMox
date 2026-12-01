@@ -349,12 +349,10 @@ func _advance() -> void:
 func _is_undo_barrier(answered: MmPendingDecision, events_before: int) -> bool:
 	if _pending == null or _pending.player_id != answered.player_id:
 		return true
-	if _pending is ChooseCardsInLibraryDecision:
-		return true  # ADR 0057: the searcher now sees their whole library.
-	if _pending is SurveilDecision:
-		return true  # ADR 0068: the player now sees the cards surveilled.
-	if _pending is ChooseLookedAtCardsDecision:
-		return true  # CR 701.20e: the player now sees the cards looked at.
+	# The player now sees cards: a searcher their whole library (ADR 0057), or the cards
+	# surveilled (ADR 0068) or looked at (CR 701.20e).
+	if _pending is ChooseCardsInLibraryDecision or _pending is SurveilDecision or _pending is ChooseLookedAtCardsDecision:
+		return true
 	for index: int in range(events_before, _state.event_log.size()):
 		var event: MmEvent = _state.event_log[index]
 		if event is ShuffleEvent or event is AbilityLeftStackEvent:

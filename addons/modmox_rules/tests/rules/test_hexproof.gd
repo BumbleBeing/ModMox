@@ -88,8 +88,6 @@ func _has_candidate(decision: ChooseTargetDecision, wanted: MmReference) -> bool
 
 func _main_ready(hero_creatures: Array[MmCardDefinition], villain_creatures: Array[MmCardDefinition],
 		hero_extras: Array[MmCardDefinition]) -> MmEngine:
-	var no_cards: Array[MmCardDefinition] = []
-	var setup: MmEncounterSetup = Scenario.combat_setup(hero_creatures, villain_creatures, hero_extras)
-	var engine: MmEngine = Scenario.permanents_ready_with(setup, hero_creatures, villain_creatures, hero_extras, no_cards, 3, Step.PRECOMBAT_MAIN)
+	var engine: MmEngine = Scenario.hero_main(hero_creatures, hero_extras, villain_creatures)
 	assert_not_null(engine, "No seed gave the needed hand.")
 	return engine

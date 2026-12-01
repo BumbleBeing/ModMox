@@ -70,11 +70,7 @@ func _ready() -> void:
 		RunFlow.start(Run.debug(1))
 	begin(RunFlow.run, RunFlow.villain)
 	var picture: String = EncounterScreen.screenshot_path(OS.get_cmdline_user_args())
-	if picture != "":
-		for frame: int in 3:
-			await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(picture)
-		get_tree().quit()
+	EncounterScreen.save_picture_and_quit(self, picture)
 
 
 ## Opens on [param run]'s Decks. [param villain] is the Villain the encounter is against,

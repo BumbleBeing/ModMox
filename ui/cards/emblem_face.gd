@@ -1,21 +1,24 @@
 class_name EmblemFace
 extends Control
-## An Emblem drawn in full, in the Inspector (ADR 0033, A533): its art in a border of its
-## own, its name, a type line that reads "Emblem", its rules text with any Spent ability
-## gray and marked "(used)", and the artist's credit. It is the size of a Card Face and has
-## no Rarity glow. An Emblem with no art shows a gray box and no credit.
-##
-## The border is a plain gray frame until the user supplies one.
+## An Emblem drawn in full, in the Inspector (ADR 0033, A533, as game ADR 0112 amends it):
+## its name, under it its Emblem Picture, and under that a type line that reads "Emblem" and
+## the artist's credit where the picture is a card's art. It has no border and no rules text
+## of its own, since the Inspector's Card Text is under it, and no Rarity glow. An Emblem
+## with no picture shows a gray box. One granted a sprite, its Armor's Armor Icon or a
+## Portrait, shows it in the middle of the picture's box on a dark ground, a whole number of
+## screen pixels to each of its own.
 
 ## The face as it was designed, which every part is scaled from.
-const DESIGN: Vector2 = Vector2(388, 543)
-const FRAME_COLOR: Color = Color("#3a3f4a")
-const EDGE_COLOR: Color = Color("#8a8f98")
+const DESIGN: Vector2 = Vector2(388, 369)
 const NO_ART_COLOR: Color = Color("#6b7280")
-const TEXT_BOX_COLOR: Color = Color("#d9dce3")
-const INK: Color = Color("#14141a")
-## A Spent ability's ink, on the light text box.
-const USED_INK: Color = Color("#8a8f98")
+## What a sprite stands on: the picture's box, darker than the Inspector round it.
+const SPRITE_GROUND_COLOR: Color = Color("#1d2027")
+## Where each part is drawn, on the face as designed. The picture is as wide as the face.
+const NAME_BOX: Rect2 = Rect2(0, 0, 388, 30)
+const ART_BOX: Rect2 = Rect2(0, 34, 388, 291)
+const TYPE_LINE_BOX: Rect2 = Rect2(0, 329, 388, 22)
+const CREDIT_BOX: Rect2 = Rect2(0, 351, 388, 18)
+## What marks a Spent ability wherever an Emblem's rules text is written.
 const USED_SUFFIX: String = " (used)"
 
 var _look: CardLook
@@ -24,7 +27,8 @@ var _name: Label
 var _type_line: Label
 var _art: TextureRect = null
 var _no_art: ColorRect = null
-var _text: RichTextLabel
+var _sprite: TextureRect = null
+var _sprite_ground: ColorRect = null
 var _credit: Label = null
 
 
@@ -35,22 +39,22 @@ func setup(look: CardLook, height: float) -> void:
 	size = DESIGN * _scale
 	custom_minimum_size = size
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var frame: Panel = Panel.new()
-	frame.size = size
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = FRAME_COLOR
-	style.border_color = EDGE_COLOR
-	style.set_border_width_all(int(round(10 * _scale)))
-	style.set_corner_radius_all(int(round(16 * _scale)))
-	frame.add_theme_stylebox_override("panel", style)
-	add_child(frame)
-	_name = _label(look.name, 22, Color.WHITE, Rect2(22, 18, 344, 30))
+	_name = _label(look.name, 22, Color.WHITE, NAME_BOX)
 	_name.add_theme_font_override("font", CardFonts.title())
 	_name.clip_text = true
-	var art_box: Rect2 = _scaled(Rect2(22, 54, 344, 250))
+	var art_box: Rect2 = _scaled(ART_BOX)
 	var texture: Texture2D = ArtLibrary.shared().cropped(look.art_key, art_box.size) if look.art_key != "" else null
-	if texture != null:
+	if look.sprite != null:
+		_sprite_ground = ColorRect.new()
+		_sprite_ground.color = SPRITE_GROUND_COLOR
+		_sprite_ground.position = art_box.position
+		_sprite_ground.size = art_box.size
+		_sprite_ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_sprite_ground)
+		_sprite = CardShapes.image(look.sprite, sprite_rect(look.sprite.get_size(), art_box))
+		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(_sprite)
+	elif texture != null:
 		_art = CardShapes.image(texture, art_box)
 		_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(_art)
@@ -61,36 +65,18 @@ func setup(look: CardLook, height: float) -> void:
 		_no_art.size = art_box.size
 		_no_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(_no_art)
-	_type_line = _label(look.held_type_line(), 18, Color("#e4e7ee"), Rect2(22, 308, 344, 26))
-	var box: Panel = CardShapes.rounded(_scaled(Rect2(22, 340, 344, 160)).size, 4 * _scale, TEXT_BOX_COLOR)
-	box.position = _scaled(Rect2(22, 340, 344, 160)).position
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(box)
-	_text = RichTextLabel.new()
-	_text.bbcode_enabled = true
-	_text.text = rules_bbcode(look)
-	_text.position = Vector2(8, 6) * _scale
-	_text.size = box.size - Vector2(16, 12) * _scale
-	_text.add_theme_font_override("normal_font", CardFonts.body())
-	_text.add_theme_font_size_override("normal_font_size", int(round(17 * _scale)))
-	_text.add_theme_color_override("default_color", INK)
-	_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(_text)
+	_type_line = _label(look.held_type_line(), 18, Color("#e4e7ee"), TYPE_LINE_BOX)
 	var artist: String = ArtLibrary.shared().artist(look.art_key) if _art != null else ""
 	if artist != "":
-		_credit = _label("Illus. " + artist, 12, Color("#c3c9d6"), Rect2(22, 506, 344, 18))
+		_credit = _label("Illus. " + artist, 12, Color("#c3c9d6"), CREDIT_BOX)
 
 
-## The rules text of [param look] as the face prints it: one ability to a line, a Spent one
-## gray and marked "(used)".
-static func rules_bbcode(look: CardLook) -> String:
-	var lines: PackedStringArray = []
-	for index: int in look.rules_lines.size():
-		if look.is_ability_spent(index):
-			lines.append("[color=#%s]%s%s[/color]" % [USED_INK.to_html(false), look.rules_lines[index], USED_SUFFIX])
-		else:
-			lines.append(look.rules_lines[index])
-	return "\n".join(lines)
+## Where a sprite [param sprite_size] pixels each way is drawn in [param box]: in its
+## middle, as many whole screen pixels to each of its own as fit, and never fewer than one.
+static func sprite_rect(sprite_size: Vector2, box: Rect2) -> Rect2:
+	var pixel: float = maxf(1.0, floorf(minf(box.size.x / sprite_size.x, box.size.y / sprite_size.y)))
+	var drawn: Vector2 = sprite_size * pixel
+	return Rect2((box.position + (box.size - drawn) / 2.0).round(), drawn)
 
 
 ## The look it was drawn from.
@@ -108,14 +94,24 @@ func type_line_text() -> String:
 	return _type_line.text
 
 
-## The rules text as it reads, without its colors.
-func rules_text() -> String:
-	return _text.get_parsed_text()
-
-
-## Whether it shows a picture; without one it shows the gray box.
+## Whether it shows a picture, art or a sprite; without one it shows the gray box.
 func has_art() -> bool:
-	return _art != null
+	return _art != null or _sprite != null
+
+
+## The card art it shows, as drawn, or null for an Emblem drawn with a sprite or with none.
+func art() -> TextureRect:
+	return _art
+
+
+## The sprite it was granted, as drawn, or null for an Emblem drawn from art or with none.
+func sprite() -> TextureRect:
+	return _sprite
+
+
+## The dark ground its sprite stands on, the size of the art's box, or null.
+func sprite_ground() -> ColorRect:
+	return _sprite_ground
 
 
 ## The gray box of an Emblem with no art, or null.

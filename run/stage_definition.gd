@@ -37,6 +37,11 @@ const BACKDROPS: Dictionary[MmCardTypes.CardColor, String] = {
 ## elsewhere, such as over a castle or the sky; null for anywhere on the Map Backdrop.
 ## Imported as an Image, since its pixels are read and it is never drawn.
 @export var scenery_ground: Image
+## Where the light its Scenery Shadows are cast by comes from on the screen, in degrees
+## counterclockwise from straight right: 90 is from the top of the screen, 180 from the left,
+## and 225, unless it says otherwise, from the lower left. The shadows fall the other way
+## (ADR 0038).
+@export_range(0.0, 360.0) var light_angle: float = 225.0
 
 
 ## The Villains the Stage gives at the Rank of a Node of [param kind]: its Lesser

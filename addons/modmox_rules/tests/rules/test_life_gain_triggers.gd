@@ -31,7 +31,7 @@ func test_gaining_no_life_triggers_nothing() -> void:
 	assert_eq(Scenario.cast_and_resolve(engine, "Nothing"), "")
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(_triggers_of(engine, "Life Watcher"), 0, "CR 119.9: no life gain event.")
+	assert_eq(Scenario.triggers_of(engine, "Life Watcher"), 0, "CR 119.9: no life gain event.")
 
 
 func test_an_opponent_gaining_life_does_not_trigger_you_and_does_trigger_an_opponent() -> void:
@@ -45,8 +45,8 @@ func test_an_opponent_gaining_life_does_not_trigger_you_and_does_trigger_an_oppo
 	assert_eq(Scenario.resolve_stack(engine), "")
 
 	assert_eq(engine.villain().life, 22)
-	assert_eq(_triggers_of(engine, "Life Watcher"), 0, "The Villain gained it, not the Hero.")
-	assert_eq(_triggers_of(engine, "Envy"), 1)
+	assert_eq(Scenario.triggers_of(engine, "Life Watcher"), 0, "The Villain gained it, not the Hero.")
+	assert_eq(Scenario.triggers_of(engine, "Envy"), 1)
 
 
 func test_lifelink_combat_damage_triggers_it() -> void:
@@ -57,7 +57,7 @@ func test_lifelink_combat_damage_triggers_it() -> void:
 	Scenario.resolve_stack(engine)
 
 	assert_eq(engine.hero().life, 23)
-	assert_eq(_triggers_of(engine, "Life Watcher"), 1)
+	assert_eq(Scenario.triggers_of(engine, "Life Watcher"), 1)
 	assert_eq(Scenario.counters_on(engine, _watcher(engine), PLUS), 1)
 
 
@@ -72,7 +72,7 @@ func test_two_lifelink_creatures_dealing_combat_damage_at_once_trigger_it_twice(
 	Scenario.resolve_stack(engine)
 
 	assert_eq(engine.hero().life, 26)
-	assert_eq(_triggers_of(engine, "Life Watcher"), 2)
+	assert_eq(Scenario.triggers_of(engine, "Life Watcher"), 2)
 	assert_eq(Scenario.counters_on(engine, _watcher(engine), PLUS), 2)
 
 
@@ -90,7 +90,7 @@ func test_one_lifelink_source_dealing_damage_to_two_recipients_at_once_triggers_
 	assert_eq(Scenario.resolve_stack(engine), "")
 
 	assert_eq(engine.hero().life, life + 2, "1 from each damage.")
-	assert_eq(_triggers_of(engine, "Life Watcher"), 1, "CR 119.9: one source, at once, is one life gain.")
+	assert_eq(Scenario.triggers_of(engine, "Life Watcher"), 1, "CR 119.9: one source, at once, is one life gain.")
 
 
 func test_it_is_saved_with_its_card() -> void:
@@ -122,22 +122,10 @@ func _watcher(engine: MmEngine) -> int:
 	return Scenario.permanent_named(engine, engine.hero().id, "Life Watcher")
 
 
-## How many times an ability of a permanent named [param card_name] has triggered.
-func _triggers_of(engine: MmEngine, card_name: String) -> int:
-	var count: int = 0
-	for event: MmEvent in Scenario.events_of(engine, AbilityTriggeredEvent):
-		if (event as AbilityTriggeredEvent).pending.source_name == card_name:
-			count += 1
-	return count
-
-
 ## The Hero in their first main phase of Game Turn 3 with [param hero_permanents] cast on
 ## Game Turn 1, holding [param hand]; the Villain cast [param villain_permanents] on Game Turn 2.
 func _hero_main(hero_permanents: Array[MmCardDefinition], hand: Array[MmCardDefinition],
 		villain_permanents: Array[MmCardDefinition] = []) -> MmEngine:
-	var no_cards: Array[MmCardDefinition] = []
-	var setup: MmEncounterSetup = Scenario.combat_setup(hero_permanents, villain_permanents, hand)
-	var engine: MmEngine = Scenario.permanents_ready_with(setup, hero_permanents, villain_permanents, hand, no_cards, 3,
-		Step.PRECOMBAT_MAIN)
+	var engine: MmEngine = Scenario.hero_main(hero_permanents, hand, villain_permanents)
 	assert_not_null(engine, "No seed gave the needed hands.")
 	return engine

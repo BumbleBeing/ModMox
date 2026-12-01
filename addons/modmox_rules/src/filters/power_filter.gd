@@ -19,9 +19,7 @@ enum Comparison { OR_LESS = 0, OR_GREATER = 1 }
 
 
 func matches(state: MmGameState, candidate: MmReference, context: MmEffectContext) -> bool:
-	if not candidate.is_object():
-		return false
-	var game_object: MmGameObject = state.object_or_last_known(candidate.id)
+	var game_object: MmGameObject = object_of(state, candidate)
 	if game_object == null:
 		return false
 	var characteristics: MmCharacteristics = state.characteristics_of(game_object)

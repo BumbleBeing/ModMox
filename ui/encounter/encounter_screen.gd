@@ -92,6 +92,8 @@ static var request: EncounterRequest = null
 var is_in_run: bool = false
 ## What the Pause Menu's Open Run Logs folder does. Tests replace it.
 var open_folder: Callable = func() -> void: RunLogShare.open_folder()
+## What makes the game's window what the settings say (game ADR 0111). Tests replace it.
+var show_window: Callable = func(settings: GameSettings) -> void: GameWindow.apply(get_window(), settings)
 
 ## Whether _ready() starts the requested encounter. Tests turn it off and call begin().
 var starts_itself: bool = true
@@ -446,6 +448,8 @@ func _ready() -> void:
 	_pause_menu.speed_chosen.connect(set_game_speed)
 	_pause_menu.auto_pass_chosen.connect(set_auto_passing)
 	_pause_menu.auto_tap_chosen.connect(set_auto_tapping)
+	_pause_menu.fullscreen_chosen.connect(set_fullscreen)
+	_pause_menu.window_scale_chosen.connect(set_window_scale)
 	_pause_menu.keys_changed.connect(_on_keys_changed)
 	_pause_menu.key_bindings = _settings.key_bindings
 	add_child(_pause_menu)
@@ -464,13 +468,15 @@ func _ready() -> void:
 	show_backdrop(request.backdrop)
 	var setup: MmEncounterSetup = request.setup()
 	# Behind the Scene Fade's black, so the first card drawn costs no more than any other.
-	_warmup.warm(setup)
+	var emblem_pictures: Dictionary[MmCardDefinition, EmblemPicture] = request.emblem_pictures()
+	_warmup.warm(setup, emblem_pictures)
 	var picture: String = screenshot_path(OS.get_cmdline_user_args())
 	# A real encounter keeps an AI Log of the Villain's answers; a screenshot does not.
 	var presenter: EncounterPresenter = EncounterPresenter.new(setup,
 		request.villain_agent(AiLoggingAgent.FOLDER if picture == "" else ""))
 	presenter.names = request.names()
 	presenter.card_names = request.card_names
+	presenter.emblem_pictures = emblem_pictures
 	if picture == "":
 		settings_path = GameSettings.PATH
 		load_settings()
@@ -479,11 +485,7 @@ func _ready() -> void:
 		for panel: PlayerPanel in _panels.values():
 			panel.start_breathing(request.encounter_seed)
 	begin(presenter)
-	if picture != "":
-		for frame: int in 4:
-			await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(picture)
-		get_tree().quit()
+	save_picture_and_quit(self, picture, 4)
 
 
 ## Draws the Backdrop named [param backdrop] behind everything, under its dim layer, in
@@ -535,6 +537,17 @@ static func screenshot_path(arguments: PackedStringArray) -> String:
 	return ""
 
 
+## Saves a picture of [param screen]'s viewport to [param picture] once [param frames] frames
+## have been drawn, and then quits, as --screenshot= asks. Does nothing for "".
+static func save_picture_and_quit(screen: Node, picture: String, frames: int = 3) -> void:
+	if picture == "":
+		return
+	for frame: int in frames:
+		await RenderingServer.frame_post_draw
+	screen.get_viewport().get_texture().get_image().save_png(picture)
+	screen.get_tree().quit()
+
+
 ## Plays at the game's pace: [param presenter] holds the Villain's answers back, faces
 ## take time to move and cards fly between zones (Pacing), all at the Game Speed in use.
 ## Without this nothing waits or moves at any speed, which is what tests and screenshots
@@ -551,6 +564,7 @@ func load_settings() -> void:
 	_speed = _settings.game_speed
 	_pause_menu.key_bindings = _settings.key_bindings
 	_pause_menu.show_share_logs(_settings.is_sharing_run_logs)
+	_pause_menu.show_window_settings(_settings, GameWindow.room_on(get_window()))
 	_pause_menu.show_game_speed(_speed)
 	_apply_speed()
 
@@ -578,6 +592,20 @@ func set_auto_tapping(is_on: bool) -> void:
 	_pause_menu.show_auto_tap(is_on)
 	_settings.is_auto_tapping = is_on
 	_settings.save_to(settings_path)
+
+
+## Makes the game fill the screen or not, at once, and keeps the choice (game ADR 0111).
+func set_fullscreen(is_on: bool) -> void:
+	_settings.is_fullscreen = is_on
+	_settings.save_to(settings_path)
+	show_window.call(_settings)
+
+
+## Gives the window the Window Size of [param window_scale], at once, and keeps the choice.
+func set_window_scale(window_scale: int) -> void:
+	_settings.window_scale = window_scale
+	_settings.save_to(settings_path)
+	show_window.call(_settings)
 
 
 ## Starts a Yield, or ends the one in force (the Yield Turn box). One started while the
@@ -3255,6 +3283,8 @@ func _fill_stack_window(view: MmPlayerView) -> void:
 		if is_from_potion:
 			# Its Potion is gone, but its ability still shows which it was (A531).
 			entry.show_potion(stack_look.art_key, _snapshot.rarity_of(seen.id) if _snapshot.has_rarity(seen.id) else null)
+		elif stack_look.sprite != null:
+			entry.show_sprite(stack_look.sprite)
 		if not _clicks.options_of(seen.id).is_empty():
 			# A spell that can be chosen as a target is clicked here (A354).
 			entry.make_targetable().clicked.connect(_on_object_clicked.bind(seen.id))
@@ -3290,6 +3320,9 @@ func _add_trigger_entries(view: MmPlayerView) -> void:
 	for number: int in decision.abilities.size():
 		var entry: StackEntry = StackEntry.new(_trigger_art(decision, number), _trigger_text(decision, number),
 			_snapshot.names.of(decision.player_id), StackColors.PLAIN, true)
+		var source_look: CardLook = _snapshot.look_of(decision.source_object_ids[number])
+		if source_look != null and source_look.sprite != null:
+			entry.show_sprite(source_look.sprite)
 		entry.hovered.connect(_on_trigger_hovered.bind(number))
 		entries.append(entry)
 	_trigger_list = TriggerList.new(entries, _trigger_order.order())
@@ -3452,6 +3485,8 @@ func _fill_choice_window(view: MmPlayerView) -> void:
 		var look: CardLook = _snapshot.look_of(source.id) if source != null else null
 		var entry: ZoneEntry = ZoneEntry.new(look.art_key if look != null else "", ReplacementText.source_name(active, view),
 			ReplacementText.effect_text(active, view, _snapshot.names), StackColors.PLAIN)
+		if look != null and look.sprite != null:
+			entry.show_sprite(look.sprite)
 		_choice_window.body().add_child(entry)
 		var catcher: ClickCatcher = ClickCatcher.add(entry, entry.size)
 		catcher.clicked.connect(_choose_replacement.bind(index))
@@ -3500,8 +3535,8 @@ func _fill_surveil_window(regions: Dictionary) -> void:
 		_surveil_placed_for = _snapshot.decision
 		_surveil_window.forget()
 		_surveil_window.size = SurveilWindow.opening_size()
-		_surveil_window.position = Vector2((regions["piles"] as Rect2).position.x - _surveil_window.size.x - 5.0 * SurveilWindow.UNIT,
-			battlefield.end.y - _surveil_window.size.y - 2.0 * SurveilWindow.UNIT)
+		_surveil_window.position = Vector2((regions["piles"] as Rect2).position.x - _surveil_window.size.x - 5.0 * CardRowWindow.UNIT,
+			battlefield.end.y - _surveil_window.size.y - 2.0 * CardRowWindow.UNIT)
 		_surveil_window.fit()
 		_surveil_window.open()
 	var looks: Dictionary[int, CardLook] = {}
@@ -3571,8 +3606,8 @@ func _fill_look_window(regions: Dictionary) -> void:
 		_look_placed_for = _snapshot.decision
 		_look_window.forget()
 		_look_window.size = LookWindow.opening_size()
-		_look_window.position = Vector2((regions["piles"] as Rect2).position.x - _look_window.size.x - 5.0 * LookWindow.UNIT,
-			battlefield.end.y - _look_window.size.y - 2.0 * LookWindow.UNIT)
+		_look_window.position = Vector2((regions["piles"] as Rect2).position.x - _look_window.size.x - 5.0 * CardRowWindow.UNIT,
+			battlefield.end.y - _look_window.size.y - 2.0 * CardRowWindow.UNIT)
 		_look_window.fit()
 		_look_window.open()
 	var looks: Dictionary[int, CardLook] = {}
@@ -3709,6 +3744,8 @@ func _fill_mode_window(decision: ChooseModeDecision, view: MmPlayerView) -> void
 	for mode_index: int in mode_count:
 		var entry: ZoneEntry = ZoneEntry.new(look.art_key if look != null else "", "",
 			AbilityText.mode_text(modal, mode_index, StackItem.noun_of(seen, view)), StackColors.PLAIN)
+		if look != null and look.sprite != null:
+			entry.show_sprite(look.sprite)
 		_choice_window.body().add_child(entry)
 		_choice_entries.append(entry)
 		var answer: int = decision.modes.find(mode_index)
@@ -3781,7 +3818,9 @@ func _fill_emblems_window(player_id: int) -> void:
 		var look: CardLook = _snapshot.look_of(emblem.id)
 		var has_art: bool = ArtLibrary.shared().texture(look.art_key) != null
 		var entry: ZoneEntry = ZoneEntry.new(look.art_key if has_art else "", emblem.name, "", PlayerPanel.GOLD)
-		if not has_art:
+		if look.sprite != null:
+			entry.show_sprite(look.sprite)
+		elif not has_art:
 			entry.show_no_art()
 		# Each ability on one line, cut where the window ends; widening the window shows more.
 		entry.show_lines(look.rules_lines, look.spent_ability_indexes)

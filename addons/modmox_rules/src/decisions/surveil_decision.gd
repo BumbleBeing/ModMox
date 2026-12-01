@@ -41,18 +41,12 @@ static func graveyarded_in(answer: Variant) -> Array[int]:
 ## The cards of [param answer]'s first list, in the order they go: those a surveil puts into
 ## the graveyard, or those a scry puts on the bottom (ADR 0087).
 static func sent_in(answer: Variant) -> Array[int]:
-	var ids: Array[int] = []
-	for id: Variant in (answer as Array)[0] as Array:
-		ids.append(id as int)
-	return ids
+	return ids_of((answer as Array)[0])
 
 
 ## The cards kept by [param answer], top first.
 static func kept_in(answer: Variant) -> Array[int]:
-	var ids: Array[int] = []
-	for id: Variant in (answer as Array)[1] as Array:
-		ids.append(id as int)
-	return ids
+	return ids_of((answer as Array)[1])
 
 
 func describe() -> String:

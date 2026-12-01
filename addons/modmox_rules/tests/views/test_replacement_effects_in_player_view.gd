@@ -51,8 +51,6 @@ func test_a_regeneration_shield_is_shown_as_regeneration() -> void:
 
 
 func _main_ready(hero_creatures: Array[MmCardDefinition], hero_extras: Array[MmCardDefinition]) -> MmEngine:
-	var no_cards: Array[MmCardDefinition] = []
-	var setup: MmEncounterSetup = Scenario.combat_setup(hero_creatures, no_cards, hero_extras)
-	var engine: MmEngine = Scenario.permanents_ready_with(setup, hero_creatures, no_cards, hero_extras, no_cards, 3, Step.PRECOMBAT_MAIN)
+	var engine: MmEngine = Scenario.hero_main(hero_creatures, hero_extras)
 	assert_not_null(engine, "No seed gave the needed hand.")
 	return engine

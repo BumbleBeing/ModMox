@@ -12,11 +12,9 @@ extends MmEffect
 ## the effect begins (CR 608.2h).
 func numbers(state: MmGameState, context: MmEffectContext) -> Array[int]:
 	var worked_out: Array[int] = []
-	for found: MmReference in recipients.select(state, context):
-		var permanent: MmGameObject = state.object(found.id) if found.is_object() else null
-		if permanent != null and permanent.zone() == state.battlefield:
-			worked_out.append(permanent.id)
-			worked_out.append(permanent.counters_of(kind))
+	for permanent: MmGameObject in recipients.select_permanents(state, context):
+		worked_out.append(permanent.id)
+		worked_out.append(permanent.counters_of(kind))
 	return worked_out
 
 

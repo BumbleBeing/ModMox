@@ -16,10 +16,8 @@ func next_batch(state: MmGameState, context: MmEffectContext, step: int, _worked
 	if found_to.size() != 1 or not found_to[0].is_object():
 		return events
 	var attached_to: MmGameObject = state.object(found_to[0].id)
-	for found: MmReference in attachment.select(state, context):
-		var permanent: MmGameObject = state.object(found.id) if found.is_object() else null
-		if permanent != null and permanent.attached_to_object_id != found_to[0].id \
-				and AttachmentRules.can_be_attached(state, permanent, attached_to):
+	for permanent: MmGameObject in attachment.select_objects(state, context):
+		if permanent.attached_to_object_id != found_to[0].id and AttachmentRules.can_be_attached(state, permanent, attached_to):
 			events.append(AttachedEvent.new(permanent.id, attached_to.id))
 	return events
 

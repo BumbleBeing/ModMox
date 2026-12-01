@@ -5,6 +5,7 @@ extends GutTest
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const DefaultAnswerAgent := preload("res://addons/modmox_rules/tests/support/default_answer_agent.gd")
+const Drive := preload("res://tests/ui/encounter/support/drive.gd")
 const HERO: int = MmEncounterSetup.HERO_PLAYER_ID
 const SIZE: Vector2 = Vector2(120, 100)
 const SECONDS: float = 0.2
@@ -105,7 +106,7 @@ func test_a_split_outlines_points_run_round_the_box_and_join() -> void:
 func test_a_permanent_with_a_mana_ability_and_another_glows_purple_and_blue() -> void:
 	_open([_staff()])
 	_do(CastSpellAction, "Staff")
-	var staff: int = _permanent("Staff")
+	var staff: int = Drive.permanent(_presenter, "Staff")
 
 	assert_eq(BorderEffects.glow_colors(_screen.face_of(staff)),
 		[DecisionClicks.color_of(DecisionClicks.Kind.ABILITY), DecisionClicks.color_of(DecisionClicks.Kind.MANA)] as Array[Color])
@@ -116,14 +117,14 @@ func test_a_permanent_with_a_mana_ability_and_another_glows_purple_and_blue() ->
 func test_a_redraw_leaves_a_glow_of_two_colors_as_it_was_and_a_new_one_eases_in() -> void:
 	_open([_staff()], SECONDS)
 	_do(CastSpellAction, "Staff")
-	var face: Control = _screen.face_of(_permanent("Staff"))
+	var face: Control = _screen.face_of(Drive.permanent(_presenter, "Staff"))
 	assert_lt(_glow(face).modulate.a, 1.0, "It began to glow just now.")
 	await wait_seconds(SECONDS * 1.5)
 	assert_eq(_glow(face).modulate.a, 1.0)
 
 	_presenter.toggle_stop(HERO, MmTurn.Step.UPKEEP)
 
-	var redrawn: Control = _screen.face_of(_permanent("Staff"))
+	var redrawn: Control = _screen.face_of(Drive.permanent(_presenter, "Staff"))
 	assert_ne(redrawn, face, "The board was drawn again.")
 	assert_eq(BorderEffects.glow_colors(redrawn).size(), 2)
 	assert_eq(_glow(redrawn).modulate.a, 1.0, "Glowing as it was, not lit again.")
@@ -252,13 +253,6 @@ func _do(kind: Script, card_name: String) -> void:
 			_presenter.wait_until_idle()
 			return
 	fail_test("No %s action for %s." % [kind.resource_path.get_file(), card_name])
-
-
-func _permanent(card_name: String) -> int:
-	for permanent: MmObjectView in _presenter.snapshot().view.battlefield:
-		if permanent.name == card_name:
-			return permanent.id
-	return -1
 
 
 func _in_hand(card_name: String) -> int:

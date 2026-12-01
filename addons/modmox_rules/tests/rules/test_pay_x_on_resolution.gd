@@ -52,7 +52,7 @@ func test_declining_pays_nothing_and_does_nothing() -> void:
 	assert_false(engine.pending_decision() is PayManaDecision)
 	assert_eq(engine.hero().life, life_before)
 	assert_false(engine.game_state().object(bird).is_tapped)
-	var left: AbilityLeftStackEvent = _left_stack(engine, trigger)
+	var left: AbilityLeftStackEvent = Scenario.left_stack(engine, trigger)
 	assert_not_null(left)
 	assert_true(left.did_resolve, "Declining is not failing to resolve.")
 
@@ -237,13 +237,6 @@ func _x_seeker() -> MmCardDefinition:
 ## An instant costing {0}: "Add {W}{W}."
 func _free_ritual() -> MmCardDefinition:
 	return Scenario.instant("Ritual", Scenario.mana_cost(0), [], [Scenario.add_mana(MmMana.Type.WHITE, 2)])
-
-
-func _left_stack(engine: MmEngine, object_id: int) -> AbilityLeftStackEvent:
-	for event: MmEvent in Scenario.events_of(engine, AbilityLeftStackEvent):
-		if (event as AbilityLeftStackEvent).object_id == object_id:
-			return event as AbilityLeftStackEvent
-	return null
 
 
 func _shuffles_of(engine: MmEngine, player_id: int) -> int:

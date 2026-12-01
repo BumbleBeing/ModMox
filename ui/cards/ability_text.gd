@@ -194,12 +194,16 @@ static func of_ability(ability: MmAbility, noun: String, enchanted: String = "",
 
 
 ## What "enchanted" names on a card with [param abilities]: "enchanted land" for one with
-## "Enchant land" (CR 303.4), or "" for a card with no enchant ability.
+## "Enchant land" (CR 303.4), or "" for a card with no enchant ability. Oracle names it by its
+## kind alone, as Aquitect's Defenses's "Enchant creature you control" says "enchanted
+## creature".
 static func enchanted_words(abilities: Array[MmAbility]) -> String:
 	for ability: MmAbility in abilities:
 		if ability is EnchantAbility:
 			var writer: AbilityText = AbilityText.new("")
-			return "enchanted " + writer._noun_phrase((ability as EnchantAbility).filter, false)
+			var filter: MmFilter = (ability as EnchantAbility).filter
+			var kind: String = writer._filter_words(filter).noun
+			return "enchanted " + (kind if kind != "" else writer._noun_phrase(filter, false))
 		if ability is BestowAbility:
 			return "enchanted creature"  # CR 702.103b: bestowed, it has enchant creature.
 	return ""
@@ -543,6 +547,12 @@ func _ability(ability: MmAbility) -> String:
 		return "%s can't block." % _capitalized(_noun)  # Phoenix Chick's (CR 509.1a).
 	if ability is CantAttackAbility:
 		return "%s can't attack." % _capitalized(_noun)  # CR 508.1a.
+	if ability is EntersAsCopyAbility:
+		# Mirrormade's (CR 707.5, engine ADR 0052's second addendum).
+		return "You may have %s enter as a copy of any %s on the battlefield." % [_noun,
+			_noun_phrase((ability as EntersAsCopyAbility).filter, false)]
+	if ability is DoesntUntapAbility:
+		return "%s doesn't untap during your untap step." % _capitalized(_noun)  # CR 502.3
 	if ability is CantBeCounteredAbility:
 		return "This spell can't be countered."  # Only ever said of the card as a spell.
 	if ability is SpellsCantBeCounteredAbility:
@@ -1167,6 +1177,14 @@ func _condition(condition: MmCondition) -> String:
 		return "%s died%s this turn" % [_with_article(what), under]
 	if condition is YouDidCondition:
 		return "you do"
+	if condition is TheyDidCondition:
+		return "they do"  # Divert Disaster's, after "unless its controller pays".
+	var cast_from: CastFromZoneCondition = condition as CastFromZoneCondition
+	if cast_from != null:
+		# Secrets of the Key's "this spell was cast from a graveyard", and Otterball Antics's
+		# "anywhere other than your hand": only its owner's own hand is ever cast from.
+		var place: String = "your hand" if cast_from.zone == MmZone.Kind.HAND else ZONE_NAMES[cast_from.zone]
+		return "this spell was cast from %s%s" % ["anywhere other than " if cast_from.is_anywhere_but else "", place]
 	if condition is TimesResolvedThisTurnCondition:
 		return "this is the %s time this ability has resolved this turn" % _ordinal((condition as TimesResolvedThisTurnCondition).times)
 	var matches: SelectionMatchesCondition = condition as SelectionMatchesCondition
@@ -1300,6 +1318,9 @@ func _by_toughness(ability: AssignsCombatDamageByToughnessAbility) -> String:
 ## its other types."
 func _static(ability: ContinuousStaticAbility) -> String:
 	var clauses: PackedStringArray = []
+	var is_a: String = "" if ability.condition != null else _sets_what_it_is(ability.effects)
+	if is_a != "":
+		return _ended(_capitalized(is_a))
 	if ability.condition == null:
 		for continuous: MmContinuousEffect in ability.effects:
 			_where = ""
@@ -1333,6 +1354,55 @@ func _static(ability: ContinuousStaticAbility) -> String:
 		clauses.append(clause)
 	_noun = noun
 	return _ended("As long as %s, %s" % [condition, _listed(clauses)])
+
+
+## Eaten by Piranhas's "Enchanted creature loses all abilities and is a black Skeleton
+## creature with base power and toughness 1/1." and Witness Protection's "... named
+## Legitimate Businessperson": a static ability that sets one object's card types
+## (CR 205.1a), said as one "is a" clause with the colors, creature types, base power and
+## toughness and name it sets too, after "loses all abilities". "" for an ability that does
+## anything else.
+func _sets_what_it_is(effects: Array[MmContinuousEffect]) -> String:
+	var types: SetCardTypesContinuousEffect = null
+	for continuous: MmContinuousEffect in effects:
+		if continuous is SetCardTypesContinuousEffect:
+			types = continuous as SetCardTypesContinuousEffect
+	if types == null:
+		return ""
+	var loses: bool = false
+	var colors: PackedStringArray = []
+	var creature_types: PackedStringArray = []
+	var base: String = ""
+	var named: String = ""
+	for continuous: MmContinuousEffect in effects:
+		if not _same_selection(continuous.affected, types.affected):
+			return ""
+		if continuous is LoseAllAbilitiesContinuousEffect:
+			loses = true
+		elif continuous is SetColorsContinuousEffect:
+			colors = _colors_words((continuous as SetColorsContinuousEffect).colors)
+		elif continuous is SetCreatureTypesContinuousEffect:
+			creature_types = PackedStringArray((continuous as SetCreatureTypesContinuousEffect).creature_types)
+		elif continuous is SetPowerToughnessContinuousEffect:
+			base = " with base power and toughness " + _base_words(continuous as SetPowerToughnessContinuousEffect)
+		elif continuous is SetNameContinuousEffect:
+			named = " named " + (continuous as SetNameContinuousEffect).card_name
+		elif not continuous is SetCardTypesContinuousEffect:
+			return ""
+	var made: PackedStringArray = [" and ".join(colors)] if not colors.is_empty() else []
+	made.append_array(creature_types)
+	made.append(_card_type_words(types.card_types))
+	var is_a: String = "is " + _with_article(" ".join(made)) + base + named
+	return "%s %s%s" % [_selection(types.affected), "loses all abilities and " if loses else "", is_a]
+
+
+## Each of [param colors] in lower case, in WUBRG order, as a token's are said.
+static func _colors_words(colors: Array[MmCardTypes.CardColor]) -> PackedStringArray:
+	var words: PackedStringArray = []
+	for color: MmCardTypes.CardColor in MmCardTypes.CardColor.values():
+		if colors.has(color):
+			words.append(_color_word(color))
+	return words
 
 
 ## [param sentence] with its period, unless it ends in a quoted ability whose own period
@@ -1398,7 +1468,7 @@ func _sentences(effects: Array[MmEffect], starts_sentence: bool) -> String:
 		if _for_each_of != "":
 			clause = "for each of %s, %s" % [_for_each_of, clause]
 		var is_first: bool = sentences.is_empty()
-		sentences.append((clause if is_first and not starts_sentence else _capitalized(clause)) + ".")
+		sentences.append(_ended(clause if is_first and not starts_sentence else _capitalized(clause)))
 		var destroy: DestroyEffect = effect as DestroyEffect
 		if destroy != null and not destroy.can_be_regenerated:
 			sentences.append("They can't be regenerated." if destroy.selection is OverloadedSelection else "It can't be regenerated.")
@@ -1506,6 +1576,10 @@ func _effect(effect: MmEffect) -> String:
 		# their library", where "their" is its owner.
 		var bottomed: MmSelection = (effect as PutOnBottomOfLibraryEffect).selection
 		return "put %s on the bottom of %s library" % [_selection(bottomed), "your" if _is_yours(bottomed) else "its owner's"]
+	if effect is ShuffleIntoLibraryEffect:
+		# Dramatic Accusation's "Shuffle enchanted creature into its owner's library" (CR 701.24).
+		var shuffled: MmSelection = (effect as ShuffleIntoLibraryEffect).selection
+		return "shuffle %s into %s library" % [_selection(shuffled), "your" if _is_yours(shuffled) else "its owner's"]
 	if effect is TapEffect:
 		return "tap " + _selection((effect as TapEffect).selection)
 	if effect is ExploreEffect:
@@ -1523,6 +1597,13 @@ func _effect(effect: MmEffect) -> String:
 		return _selection((effect as CantBlockThisTurnEffect).selection) + " can't block this turn"
 	if effect is DamageCantBePreventedEffect:
 		return "damage can't be prevented this turn"  # CR 615.12, Stomp's.
+	if effect is ExileInsteadOfDyingEffect:
+		# CR 614.1a, Malicious Malfunction's "If a creature would die this turn, exile it
+		# instead.": "each" is said "a", as the rule reaches whichever creature would die.
+		var affected: MmSelection = (effect as ExileInsteadOfDyingEffect).affected
+		var dying: String = _with_article(_noun_phrase((affected as EachSelection).filter, false)) \
+			if affected is EachSelection else _selection(affected)
+		return "if %s would die this turn, exile it instead" % dying
 	if effect is UntapEffect:
 		return "untap " + _selection((effect as UntapEffect).selection)
 	if effect is IfEffect and (effect as IfEffect).is_unless:
@@ -1723,13 +1804,21 @@ func _tokens(effect: CreateTokenEffect) -> String:
 	# CR 111.10: a Role token is predefined too, and named by its name, as the Wicked Role is;
 	# it calls itself "this Aura" all the same, so it is not among PREDEFINED_TOKENS.
 	if not PREDEFINED_TOKENS.has(predefined) and not effect.token.subtypes.has(AttachmentRules.ROLE):
+		# Its keywords, then its other abilities in quotation marks, each calling it "this
+		# token", as Send in the Pest's "with "Whenever this token attacks, you gain 1 life.""
+		# (CR 111.4).
 		var keywords: PackedStringArray = PackedStringArray()
+		var quoted: PackedStringArray = PackedStringArray()
 		for ability: MmAbility in effect.token.abilities:
 			var keyword: String = _keyword(ability)
-			if keyword == "":
-				# Later: a token's other abilities, in quotation marks (CR 111.4).
+			if keyword != "":
+				keywords.append(keyword.to_lower())
+				continue
+			var words: String = AbilityText.new("this token")._ability(ability)
+			if has_fallback(words):
 				return _fallback(effect, "_tokens")
-			keywords.append(keyword.to_lower())
+			quoted.append("\"%s\"" % words)
+		keywords.append_array(quoted)
 		with = "" if keywords.is_empty() else " with " + _listed(keywords)
 		phrase = _token_phrase(MmCharacteristics.printed(effect.token))
 	var combat: String = ""
@@ -1808,6 +1897,10 @@ func _continuous(continuous: MmContinuousEffect, is_static: bool, is_bare: bool 
 		# Cooped Up's "Enchanted creature can't attack or block." (CR 508.1a, 509.1a): what
 		# it may not do, said as Oracle says it, rather than abilities it has.
 		return "%s can't %s" % [affected, " or ".join(_restrictions_granted(continuous as GainAbilitiesContinuousEffect))]
+	if continuous is GainAbilitiesContinuousEffect and _grants_only_doesnt_untap(continuous as GainAbilitiesContinuousEffect):
+		# Dramatic Accusation's "Enchanted creature doesn't untap during its controller's untap
+		# step." (CR 502.3): what it may not do, as Oracle says it, whoever controls it.
+		return "%s doesn't untap during its controller's untap step" % affected
 	if continuous is GainAbilitiesContinuousEffect:
 		var gained: PackedStringArray = []
 		for ability: MmAbility in (continuous as GainAbilitiesContinuousEffect).abilities:
@@ -1831,6 +1924,15 @@ func _continuous(continuous: MmContinuousEffect, is_static: bool, is_bare: bool 
 			_with_article(" ".join(creature_types))]
 	if continuous is LoseAllAbilitiesContinuousEffect:
 		return "%s %s all abilities" % [affected, _bare_or_verb(continuous.affected, is_bare, "lose")]
+	if continuous is SetColorsContinuousEffect:
+		# CR 105.3: "Target creature becomes black", the new colors replacing the others.
+		var colors: PackedStringArray = _colors_words((continuous as SetColorsContinuousEffect).colors)
+		return "%s %s %s" % [affected, "is" if is_static else _bare_or_verb(continuous.affected, is_bare, "become"),
+			" and ".join(colors)]
+	if continuous is SetCardTypesContinuousEffect and is_static:
+		# CR 205.1a: a static "is a creature", with no "in addition to its other types".
+		# Later: a resolved one, which Oracle words with what it no longer is, once a card has one.
+		return "%s is %s" % [affected, _with_article(_card_type_words((continuous as SetCardTypesContinuousEffect).card_types))]
 	if continuous is ChangeControlContinuousEffect:
 		# CR 613.1b, engine ADR 0109: "gain control of target creature".
 		return "gain control of " + affected
@@ -1841,10 +1943,20 @@ func _continuous(continuous: MmContinuousEffect, is_static: bool, is_bare: bool 
 		return "%s %s a copy of %s%s" % [affected, "is" if is_static else _bare_or_verb(continuous.affected, is_bare, "become"),
 			_selection(copy.copied), ", except it has this ability" if copy.keeps_this_ability else ""]
 	if continuous is AddCardTypesContinuousEffect:
+		var added_types: String = _with_article(_card_type_words((continuous as AddCardTypesContinuousEffect).card_types))
+		if is_static:
+			# Mightstone's Animation's "Enchanted artifact is a creature ... in addition to its
+			# other types": without those words it would be a creature alone (CR 205.1a).
+			return "%s is %s in addition to its other types" % [affected, added_types]
 		# CR 205.1b, engine ADR 0091: "becomes an artifact creature", keeping its other types.
-		return "%s %s %s" % [affected, "is" if is_static else _bare_or_verb(continuous.affected, is_bare, "become"),
-			_with_article(_card_type_words((continuous as AddCardTypesContinuousEffect).card_types))]
+		return "%s %s %s" % [affected, _bare_or_verb(continuous.affected, is_bare, "become"), added_types]
 	return _fallback(continuous, "_continuous_effect")
+
+
+## Whether [param gain] gives DoesntUntapAbility and nothing else.
+static func _grants_only_doesnt_untap(gain: GainAbilitiesContinuousEffect) -> bool:
+	return not gain.abilities.is_empty() and gain.abilities.all(func(ability: MmAbility) -> bool:
+		return ability is DoesntUntapAbility)
 
 
 ## "attack" and "block", in that order, for each of CantAttackAbility and CantBlockAbility
@@ -1863,8 +1975,15 @@ static func _restrictions_granted(gain: GainAbilitiesContinuousEffect) -> Packed
 ## [param ability] as quoted where [param affected] gains it. It becomes that object's own
 ## ability, so one an Aura or Equipment gives what it is attached to calls its source by what
 ## that is, as the Sorcerer Role's Oracle text words it: "Enchanted creature has "Whenever
-## this creature attacks, scry 1."" (engine ADR 0044's addendum).
+## this creature attacks, scry 1."" (engine ADR 0044's addendum). A target calls itself by
+## its kind too, never by the name of the spell that gave it the ability, as Enter the
+## Enigma's "Target creature gains "This creature can't be blocked."".
 func _granted(ability: MmAbility, affected: MmSelection) -> String:
+	var targeted: TargetSelection = affected as TargetSelection
+	if targeted != null and targeted.target_index < _targets.size():
+		var kind: String = _filter_words(_targets[targeted.target_index].filter).noun
+		if kind != "":
+			return AbilityText.new("this " + kind)._ability(ability)
 	if not affected is AttachedToSelection:
 		return _ability(ability)
 	var attached: String = _selection(affected)  # "enchanted land", "equipped creature"
@@ -1994,12 +2113,13 @@ func _gets_and_gains(first: MmEffect, second: MmEffect) -> String:
 	return gets + " and " + gains + _duration_words(pump.duration)
 
 
-## Whether [param first] and [param second] find the same object: the same target, or both
-## "this".
+## Whether [param first] and [param second] find the same object: the same target, both
+## "this", or both what this is attached to.
 static func _same_selection(first: MmSelection, second: MmSelection) -> bool:
 	if first is TargetSelection and second is TargetSelection:
 		return (first as TargetSelection).target_index == (second as TargetSelection).target_index
-	return first is SourceSelection and second is SourceSelection
+	return (first is SourceSelection and second is SourceSelection) \
+		or (first is AttachedToSelection and second is AttachedToSelection)
 
 
 ## Whether [param subtypes] are the five basic land types, each once, in any order: what

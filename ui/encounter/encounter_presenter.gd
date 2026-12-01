@@ -48,6 +48,10 @@ var names: PlayerNames = PlayerNames.new()
 ## The Modded Name of each Run Card that has one (ADR 0029), which the engine never learns:
 ## the cards and their abilities are called by it in every snapshot. Set it before start().
 var card_names: Dictionary[MmRunCard, String] = {}
+## The picture each Emblem was granted by what gave it (game ADR 0112), which the engine
+## never learns either: the Emblem and its abilities on the stack are drawn with it. An
+## Emblem not named here has its own art. Set it before start().
+var emblem_pictures: Dictionary[MmCardDefinition, EmblemPicture] = {}
 ## Whether the Hold Key is down, which the screen keeps this equal to. While it is, nothing
 ## is passed for the Hero: not by auto-pass, not by a Yield, and not after their own spell
 ## or ability goes on the stack.
@@ -874,10 +878,13 @@ func _add_look(made: EncounterSnapshot, seen: MmObjectView) -> void:
 		return
 	var emblem: MmCardDefinition = _emblem_of(seen.id, made.view)
 	if emblem != null:
-		made.looks[seen.id] = CardLook.of_held(seen, emblem_art_key(emblem), CardLook.Kind.EMBLEM)
+		made.looks[seen.id] = _pictured(CardLook.of_held(seen, "", CardLook.Kind.EMBLEM), emblem)
 		return
 	var source: MmCardDefinition = _emblem_of(seen.source_object_id, made.view) if seen.ability != null else null
-	made.looks[seen.id] = CardLook.of_view(seen, emblem_art_key(source) if source != null else drawn_art_key(seen, _art_key(seen)))
+	if source != null:
+		made.looks[seen.id] = _pictured(CardLook.of_view(seen), source)
+		return
+	made.looks[seen.id] = CardLook.of_view(seen, drawn_art_key(seen, _art_key(seen)))
 
 
 ## The Potion [param seen] is, or for an ability on the stack the Potion it came from, as it
@@ -903,6 +910,18 @@ func _emblem_of(object_id: int, view: MmPlayerView) -> MmCardDefinition:
 
 func _player_setup(player_id: int) -> MmPlayerSetup:
 	return _setup.hero if player_id == HERO else _setup.villain
+
+
+## Gives [param look], [param emblem]'s or that of an ability of it on the stack, the picture
+## the Emblem was granted (game ADR 0112), or without one its own art.
+func _pictured(look: CardLook, emblem: MmCardDefinition) -> CardLook:
+	var picture: EmblemPicture = emblem_pictures.get(emblem)
+	if picture == null:
+		look.art_key = emblem_art_key(emblem)
+	else:
+		look.art_key = picture.art_key
+		look.sprite = picture.sprite
+	return look
 
 
 ## The art of an Emblem: the picture named after its file in the Emblems' art folder, or

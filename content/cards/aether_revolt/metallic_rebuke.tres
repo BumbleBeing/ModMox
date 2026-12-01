@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_e7ve5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/improvise_ability.gd" id="2_hexp0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_htw6y"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_alaj1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_ukuue"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/counter_effect.gd" id="4_c0jj4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="5_14dox"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="7_nwhil"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_jiaaa"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="9_4s2al"]
+
+[sub_resource type="Resource" id="Resource_dqn8c"]
+script = ExtResource("2_hexp0")
+
+[sub_resource type="Resource" id="Resource_8aldx"]
+script = ExtResource("5_14dox")
+
+[sub_resource type="Resource" id="Resource_am7w5"]
+script = ExtResource("2_htw6y")
+generic = 3
+
+[sub_resource type="Resource" id="Resource_oowav"]
+script = ExtResource("4_c0jj4")
+selection = SubResource("Resource_8aldx")
+unless_paid = SubResource("Resource_am7w5")
+
+[sub_resource type="Resource" id="Resource_ix77v"]
+script = ExtResource("8_jiaaa")
+among = 1
+
+[sub_resource type="Resource" id="Resource_2vpgm"]
+script = ExtResource("9_4s2al")
+targets = Array[ExtResource("8_jiaaa")]([SubResource("Resource_ix77v")])
+effects = Array[ExtResource("3_ukuue")]([SubResource("Resource_oowav")])
+
+[sub_resource type="Resource" id="Resource_li3m7"]
+script = ExtResource("2_htw6y")
+generic = 2
+symbols = Array[int]([1])
+
+[resource]
+script = ExtResource("3_alaj1")
+name = "Metallic Rebuke"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_li3m7")
+abilities = Array[ExtResource("1_e7ve5")]([SubResource("Resource_dqn8c"), SubResource("Resource_2vpgm")])

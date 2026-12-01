@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_ogorg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_tteu3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_u0adq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_ktryo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_tttlm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="4_2oard"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="5_qp0cf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="6_e68ks"]
+[ext_resource type="Resource" path="res://content/tokens/treasure.tres" id="7_j46a5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="8_hj1sq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_n0wg0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="10_qpbet"]
+
+[sub_resource type="Resource" id="Resource_n886l"]
+script = ExtResource("3_tttlm")
+value = 2
+
+[sub_resource type="Resource" id="Resource_rsikn"]
+script = ExtResource("4_2oard")
+
+[sub_resource type="Resource" id="Resource_6oq1h"]
+script = ExtResource("5_qp0cf")
+amount = SubResource("Resource_n886l")
+players = SubResource("Resource_rsikn")
+
+[sub_resource type="Resource" id="Resource_5gjc3"]
+script = ExtResource("6_e68ks")
+token = ExtResource("7_j46a5")
+
+[sub_resource type="Resource" id="Resource_rfpby"]
+script = ExtResource("10_qpbet")
+effects = Array[ExtResource("2_u0adq")]([SubResource("Resource_6oq1h"), SubResource("Resource_5gjc3")])
+
+[sub_resource type="Resource" id="Resource_gbdjf"]
+script = ExtResource("2_tteu3")
+generic = 3
+symbols = Array[int]([1])
+
+[resource]
+script = ExtResource("3_ktryo")
+name = "Pirate's Prize"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_gbdjf")
+abilities = Array[ExtResource("1_ogorg")]([SubResource("Resource_rfpby")])

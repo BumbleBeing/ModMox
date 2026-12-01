@@ -21,6 +21,7 @@ const PRINTED: Dictionary[String, String] = {
 		+ "• Return another target nonland permanent to its owner's hand.\n"
 		+ "• Draw a card.",
 	"aeronauts_wings": "Equipped creature gets +1/+0. Equipped creature has flying.\nEquip {2}",
+	"aether_tunnel": "Enchant creature\nEnchanted creature gets +1/+0. Enchanted creature has \"This creature can't be blocked.\"",
 	"agent_of_the_fates": "Deathtouch\nWhenever you cast a spell that targets this creature, each opponent sacrifices a creature.",
 	"akki_ember_keeper": "Whenever a nontoken modified creature you control dies, create a 1/1 colorless Spirit creature token.",
 	"akrasan_squire": "Exalted",
@@ -34,6 +35,7 @@ const PRINTED: Dictionary[String, String] = {
 	"ankh_of_mishra": "Whenever a land enters, this artifact deals 2 damage to that land's controller.",
 	"anointed_chorister": "Lifelink\n{4}{W}: This creature gets +3/+3 until end of turn.",
 	"appendage_amalgam": "Flash\nWhenever this creature attacks, surveil 1.",
+	"aquitects_defenses": "Flash\nEnchant creature you control\nWhen this Aura enters, enchanted creature gains hexproof until end of turn.\nEnchanted creature gets +1/+2.",
 	"arahbo_the_first_fang": "Each other Cat creature you control gets +1/+1.\nWhenever a nontoken Cat creature you control enters, create a 1/1 white Cat creature token.",
 	"arcane_sanctum": "This land enters tapped.\n{T}: Add {W}, {U}, or {B}.",
 	"ardenvale_tactician": "Flying",
@@ -59,6 +61,7 @@ const PRINTED: Dictionary[String, String] = {
 	"bishop_of_rebirth": "Vigilance\nWhenever this creature attacks, you may return target creature card with mana value 3 or less from your graveyard to the battlefield.",
 	"black_knight": "First strike\nProtection from white",
 	"blightcaster": "Whenever you cast an enchantment spell, you may have target creature get -2/-2 until end of turn.",
+	"blood_divination": "As an additional cost to cast this spell, sacrifice a creature.\nDraw three cards.",
 	"blood_scrivener": "If you would draw a card while you have no cards in hand, instead you draw two cards and you lose 1 life.",
 	"bloodsky_berserker": "Whenever you cast your second spell each turn, put two +1/+1 counters on this creature. This creature gains menace until end of turn.",
 	"bonecrusher_giant": "Whenever this creature becomes the target of a spell, this creature deals 2 damage to that player.",
@@ -81,9 +84,12 @@ const PRINTED: Dictionary[String, String] = {
 	"celebrity_fencer": "Whenever another creature you control enters, put a +1/+1 counter on this creature.",
 	"celestial_ancient": "Flying\nWhenever you cast an enchantment spell, put a +1/+1 counter on each creature you control.",
 	"celestial_unicorn": "Whenever you gain life, put a +1/+1 counter on this creature.",
+	"censor": "Counter target spell unless its controller pays {1}.\nCycling {U}",
+	"chainers_edict": "Target player sacrifices a creature.\nFlashback {5}{B}{B}",
 	"champion_of_the_flame": "Trample\nThis creature gets +2/+2 for each Aura or Equipment attached to it.",
 	"charge": "Each creature you control gets +1/+1 until end of turn.",
 	"charmed_stray": "Lifelink\nWhen this creature enters, put a +1/+1 counter on each other creature you control originally named Charmed Stray.",
+	"chart_a_course": "Draw two cards. Discard a card unless you attacked this turn.",
 	"chimney_rabble": "Haste\nWhen this creature enters, create a 1/1 red Phyrexian Goblin creature token.",
 	"chitin_gravestalker": "This spell costs {1} less to cast for each artifact or creature card in your graveyard.\nCycling {2}",
 	"chomping_changeling": "Changeling\nWhen this creature enters, destroy up to one target artifact or enchantment.",
@@ -95,6 +101,7 @@ const PRINTED: Dictionary[String, String] = {
 	"cogwork_wrestler": "Flash\nWhen this creature enters, target creature an opponent controls gets -2/-0 until end of turn.",
 	"conceited_witch": "Menace",
 	"conscripted_infantry": "When this creature dies, create a 1/1 colorless Soldier artifact creature token.",
+	"consider": "Surveil 1. Draw a card.",
 	"contaminated_aquifer": "This land enters tapped.\n{T}: Add {U}.\n{T}: Add {B}.",
 	"cooped_up": "Enchant creature\nEnchanted creature can't attack or block.\n{2}{W}: Exile enchanted creature.",
 	"coordinated_maneuver": "Choose one —\n"
@@ -107,6 +114,7 @@ const PRINTED: Dictionary[String, String] = {
 	"cult_conscript": "This creature enters tapped.\n{1}{B}: Return this card from your graveyard to the battlefield. Activate only if a non-Skeleton creature died under your control this turn.",
 	"cultbrand_cinder": "When this creature enters, put a -1/-1 counter on target creature.",
 	"cultivator_of_blades": "Fabricate 2\nWhenever this creature attacks, you may have each other attacking creature get +X/+X until end of turn, where X is this creature's power.",
+	"curious_inquiry": "Enchant creature\nEnchanted creature gets +1/+1. Enchanted creature has \"Whenever this creature deals combat damage to a player, create a Clue token.\"",
 	"cutthroat_centurion": "Sacrifice another artifact or creature: This creature gets +2/+2 until end of turn. Activate only once each turn.",
 	"dark_dweller_oracle": "{1}, Sacrifice a creature: Exile the top card of your library. You may play it this turn.",
 	"dark_ritual": "Add {B}{B}{B}.",
@@ -119,6 +127,7 @@ const PRINTED: Dictionary[String, String] = {
 	"deep_analysis": "Target player draws two cards.\nFlashback—{1}{U}, Pay 3 life",
 	"deeproot_champion": "Whenever you cast a noncreature spell, put a +1/+1 counter on this creature.",
 	"defiant_strike": "Target creature gets +1/+0 until end of turn. Draw a card.",
+	"depths_of_desire": "Return target creature to its owner's hand. Create a Treasure token.",
 	"destiny_spinner": "Creature and enchantment spells you control can't be countered.\n"
 		+ "{3}{G}: Target land you control becomes an X/X Elemental creature with trample and haste until end of turn, where X is the number of enchantments you control.",
 	"destroy_evil": "Choose one —\n"
@@ -127,7 +136,9 @@ const PRINTED: Dictionary[String, String] = {
 	"devoted_duelist": "Haste\nWhenever you cast your second spell each turn, this creature deals 1 damage to each opponent.",
 	"diregraf_ghoul": "This creature enters tapped.",
 	"disciple_of_bolas": "When this creature enters, sacrifice another creature. You gain X life, where X is the sacrificed creature's power. Draw X cards, where X is the sacrificed creature's power.",
+	"disdainful_stroke": "Counter target spell with mana value 4 or greater.",
 	"diversion_specialist": "Menace\n{1}, Sacrifice another creature or enchantment: Exile the top card of your library. You may play it this turn.",
+	"divert_disaster": "Counter target spell unless its controller pays {2}. If they do, create a Lander token.",
 	"divining_duelist": "Flash\nWhen this creature enters, choose one —\n"
 		+ "• Tap target creature.\n"
 		+ "• Untap target creature.\n"
@@ -135,6 +146,11 @@ const PRINTED: Dictionary[String, String] = {
 	"dockside_chef": "{1}{B}, Sacrifice an artifact or creature: Draw a card.",
 	"doomwake_giant": "Whenever this creature or another enchantment you control enters, each creature an opponent controls gets -1/-1 until end of turn.",
 	"dour_port_mage": "Whenever one or more other creatures you control leave the battlefield without dying, draw a card.\n{1}{U}, {T}: Return another target creature you control to its owner's hand.",
+	"drag_under": "Return target creature to its owner's hand. Draw a card.",
+	"dramatic_accusation": "Enchant creature\n"
+		+ "When this Aura enters, tap enchanted creature.\n"
+		+ "Enchanted creature doesn't untap during its controller's untap step.\n"
+		+ "{U}{U}: Shuffle enchanted creature into its owner's library.",
 	"dreadmalkin": "Menace\n{2}{B}, Sacrifice another creature: Put two +1/+1 counters on this creature.",
 	"dreamstalker_manticore": "Whenever you cast your first spell each turn during an opponent's turn, this creature deals 1 damage to any target.",
 	"drudge_skeletons": "{B}: Regenerate this creature.",
@@ -142,6 +158,9 @@ const PRINTED: Dictionary[String, String] = {
 	"dusk_legion_zealot": "When this creature enters, draw a card. You lose 1 life.",
 	"dusk_rose_reliquary": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nWard {2}\nWhen this artifact enters, exile target artifact or creature an opponent controls until this artifact leaves the battlefield.",
 	"duty_beyond_death": "As an additional cost to cast this spell, sacrifice a creature.\nEach creature you control gains indestructible until end of turn. Put a +1/+1 counter on each creature you control.",
+	"eaten_by_piranhas": "Flash\n"
+		+ "Enchant creature\n"
+		+ "Enchanted creature loses all abilities and is a black Skeleton creature with base power and toughness 1/1.",
 	"edgewall_innkeeper": "Whenever you cast a creature spell that has an Adventure, draw a card.",
 	"eidolon_of_blossoms": "Whenever this creature or another enchantment you control enters, draw a card.",
 	"eidolon_of_philosophy": "{6}{U}, Sacrifice this creature: Draw three cards.",
@@ -152,7 +171,9 @@ const PRINTED: Dictionary[String, String] = {
 	"elvish_archers": "First strike",
 	"elvish_visionary": "When this creature enters, draw a card.",
 	"emeria_angel": "Flying\nWhenever a land you control enters, you may create a 1/1 white Bird creature token with flying.",
+	"enter_the_enigma": "Target creature gains \"This creature can't be blocked.\" until end of turn. Draw a card.",
 	"equilibrium_adept": "When this creature enters, exile the top card of your library. You may play it until the end of your next turn.\nWhenever you cast your second spell each turn, this creature gains double strike until end of turn.",
+	"essence_capture": "Counter target creature spell. Put a +1/+1 counter on up to one target creature you control.",
 	"etherium_spinner": "Whenever you cast a spell with mana value 4 or greater, create a 1/1 colorless Thopter artifact creature token with flying.",
 	"exemplar_of_light": "Flying\nWhenever you gain life, put a +1/+1 counter on this creature.\n"
 		+ "Whenever you put one or more +1/+1 counters on this creature, draw a card. This ability triggers only once each turn.",
@@ -179,7 +200,9 @@ const PRINTED: Dictionary[String, String] = {
 	"fog": "Prevent all combat damage that would be dealt this turn.",
 	"food_coma": "When this enchantment enters, exile target creature an opponent controls until this enchantment leaves the battlefield. Create a Food token.",
 	"forgeborn_oreads": "Whenever this creature or another enchantment you control enters, this creature deals 1 damage to any target.",
+	"foul_play": "Destroy target creature with power 2 or less. Create a Clue token.",
 	"foulmire_knight": "Deathtouch",
+	"freeze_in_place": "Tap target creature an opponent controls. Put three stun counters on it. Scry 2.",
 	"frondland_felidar": "Vigilance\nEach creature you control with vigilance has \"{1}, {T}: Tap target creature.\"",
 	"forest": "({T}: Add {G}.)",
 	"frontier_bivouac": "This land enters tapped.\n{T}: Add {G}, {U}, or {R}.",
@@ -214,6 +237,7 @@ const PRINTED: Dictionary[String, String] = {
 	"guarded_heir": "Lifelink\nWhen this creature enters, create two 3/3 white Knight creature tokens.",
 	"guardian_gladewalker": "Changeling\nWhen this creature enters, put a +1/+1 counter on target creature.",
 	"guiding_hydra": "This creature enters with X +1/+1 counters on it.\nAt the beginning of combat on your turn, you may remove a +1/+1 counter from this creature. If you do, put a +1/+1 counter on each other creature you control.",
+	"gust_of_wind": "This spell costs {2} less to cast if you control a creature with flying.\nReturn target nonland permanent you don't control to its owner's hand. Draw a card.",
 	"haazda_vigilante": "When this creature enters, put a +1/+1 counter on target creature you control with power 2 or less.\nWhenever this creature attacks, put a +1/+1 counter on target creature you control with power 2 or less.",
 	"harried_dronesmith": "At the beginning of combat on your turn, create a 1/1 colorless Thopter artifact creature token with flying. It gains haste until end of turn. Sacrifice it at the beginning of your next end step.",
 	"harvester_of_souls": "Deathtouch\nWhenever another nontoken creature dies, you may draw a card.",
@@ -262,6 +286,7 @@ const PRINTED: Dictionary[String, String] = {
 		+ "When you do, return target instant or sorcery card from your graveyard to your hand.",
 	"kor_skyfisher": "Flying\nWhen this creature enters, return a permanent you control to its owner's hand.",
 	"landscaper_colos": "When this creature enters, put target card from an opponent's graveyard on the bottom of its owner's library.\nBasic landcycling {1}{W}",
+	"launch_mishap": "Counter target creature spell. Create a 1/1 colorless Thopter artifact creature token with flying.",
 	"law_rune_enforcer": "{1}, {T}: Tap target creature with mana value 2 or greater.",
 	"lay_down_arms": "Exile target creature with mana value less than or equal to the number of Plains you control. Its controller gains 3 life.",
 	"leafcrown_dryad": "Bestow {3}{G}\nReach\nEnchanted creature gets +2/+2. Enchanted creature has reach.",
@@ -277,9 +302,11 @@ const PRINTED: Dictionary[String, String] = {
 	"lightshield_parry": "Target creature gets +2/+2 until end of turn.\nCycling {2}",
 	"llanowar_elves": "{T}: Add {G}.",
 	"llanowar_stalker": "Whenever another creature you control enters, this creature gets +1/+0 until end of turn.",
+	"lofty_denial": "Counter target spell unless its controller pays {1}. If you control a creature with flying, counter it unless its controller pays {4} instead.",
 	"luminous_rebuke": "This spell costs {3} less to cast if it targets a tapped creature.\nDestroy target creature.",
 	"makeshift_mauler": "As an additional cost to cast this spell, exile a creature card from your graveyard.",
 	"malamet_war_scribe": "When this creature enters, each creature you control gets +2/+1 until end of turn.",
+	"malicious_malfunction": "Each creature gets -2/-2 until end of turn. If a creature would die this turn, exile it instead.",
 	"maned_serval": "Vigilance",
 	"marauding_blight_priest": "Whenever you gain life, each opponent loses 1 life.",
 	"mardu_skullhunter": "This creature enters tapped.\nWhen this creature enters, if you attacked this turn, target opponent discards a card.",
@@ -288,12 +315,15 @@ const PRINTED: Dictionary[String, String] = {
 	"mechan_assembler": "Whenever one or more other artifacts you control enter, create a 2/2 colorless Robot artifact creature token. This ability triggers only once each turn.",
 	"mechan_navigator": "Whenever this creature becomes tapped, draw a card. Discard a card.",
 	"meltstrider_eulogist": "Whenever a creature you control with a +1/+1 counter on it dies, draw a card.",
+	"metallic_rebuke": "Improvise\nCounter target spell unless its controller pays {3}.",
+	"mightstones_animation": "Enchant artifact\nWhen this Aura enters, draw a card.\nEnchanted artifact is a creature in addition to its other types. Enchanted artifact has base power and toughness 4/4.",
 	"mild_mannered_librarian": "{3}{G}: This creature becomes a Werewolf. Put two +1/+1 counters on this creature. Draw a card. Activate only once each game.",
 	"militia_bugler": "Vigilance\nWhen this creature enters, look at the top four cards of your library. You may reveal a creature "
 		+ "card with power 2 or less from among them and put it into your hand. Put the rest on the bottom of your library in a "
 		+ "random order.",
 	"mind_flayer": "When this creature enters, gain control of target creature for as long as you control this creature.",
 	"mind_stone": "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card.",
+	"mirrormade": "You may have this enchantment enter as a copy of any artifact or enchantment on the battlefield.",
 	"mist_cloaked_herald": "This creature can't be blocked.",
 	"molten_tributary": "This land enters tapped.\n{T}: Add {U}.\n{T}: Add {R}.",
 	"moment_of_valor": "Choose one —\n• Untap target creature. It gets +1/+0 and gains indestructible until end of turn.\n• Destroy target creature with power 4 or greater.",
@@ -306,10 +336,12 @@ const PRINTED: Dictionary[String, String] = {
 	"mystic_monastery": "This land enters tapped.\n{T}: Add {U}, {R}, or {W}.",
 	"nephalia_smuggler": "{3}{U}, {T}: Exile another target creature you control. Return the exiled card to the battlefield under its owner's control.",
 	"network_disruptor": "Flying\nWhen this creature enters, tap target permanent.",
+	"neutralize": "Counter target spell.\nCycling {2}",
 	"niblis_of_frost": "Flying, prowess\nWhenever you cast an instant or sorcery spell, tap target creature an opponent controls. That creature doesn't untap during its controller's next untap step.",
 	"nimble_thopterist": "When this creature enters, create a 1/1 colorless Thopter artifact creature token with flying.",
 	"nimbus_naiad": "Bestow {4}{U}\nFlying\nEnchanted creature gets +2/+2. Enchanted creature has flying.",
 	"nishoba_brawler": "Trample\nThis creature's power is equal to the number of basic land types among lands you control.",
+	"no_one_left_behind": "This spell costs {3} less to cast if it targets a creature with mana value 3 or less.\nReturn target creature card from your graveyard to the battlefield.",
 	"nomad_outpost": "This land enters tapped.\n{T}: Add {R}, {W}, or {B}.",
 	"nyleas_presence": "Enchant land\nWhen this Aura enters, draw a card.\nEnchanted land is every basic land type in addition to its other types.",
 	"nyxborn_rollicker": "Bestow {1}{R}\nEnchanted creature gets +1/+1.",
@@ -321,6 +353,7 @@ const PRINTED: Dictionary[String, String] = {
 	"oltec_matterweaver": "Whenever you cast a creature spell, choose one —\n"
 		+ "• Create a 1/1 colorless Gnome artifact creature token.\n"
 		+ "• Create a token that's a copy of target artifact token you control.",
+	"omen_of_the_sea": "Flash\nWhen this enchantment enters, scry 2. Draw a card.\n{2}{U}, Sacrifice this enchantment: Scry 2.",
 	"omen_of_the_sun": "Flash\nWhen this enchantment enters, create two 1/1 white Human Soldier creature tokens. You gain 2 life.\n{2}{W}, Sacrifice this enchantment: Scry 2.",
 	"ominous_parcel": "{2}, {T}, Sacrifice this artifact: Search your library for a basic land card, reveal it, put it into your hand, then shuffle.\n"
 		+ "{5}, {T}, Sacrifice this artifact: This artifact deals 4 damage to target creature.",
@@ -331,6 +364,8 @@ const PRINTED: Dictionary[String, String] = {
 		+ "then shuffle, where X is the number of players who control more lands than you.",
 	"ornery_kudu": "When this creature enters, put a -1/-1 counter on target creature you control.",
 	"ornithopter": "Flying",
+	"otterball_antics": "Create a 1/1 blue and red Otter creature token with prowess. If this spell was cast from anywhere other than your hand, put a +1/+1 counter on it.\n"
+		+ "Flashback {3}{U}",
 	"outflank": "Outflank deals damage to target attacking or blocking creature equal to the number of creatures you control.",
 	"owlbear": "Trample\nWhen this creature enters, draw a card.",
 	"pack_guardian": "Flash\nWhen this creature enters, you may discard a land card. If you do, create a 2/2 green Wolf creature token.",
@@ -342,12 +377,16 @@ const PRINTED: Dictionary[String, String] = {
 	"phalanx_tactics": "Target creature you control gets +2/+1 until end of turn. Each other creature you control gets +1/+1 until end of turn.",
 	"phoenix_chick": "Flying, haste\nThis creature can't block.\n"
 		+ "Whenever you attack with three or more creatures, you may pay {R}{R}. If you do, return this card from your graveyard to the battlefield tapped and attacking with a +1/+1 counter on it.",
+	"pirates_prize": "Draw two cards. Create a Treasure token.",
 	"plains": "({T}: Add {W}.)",
 	"planar_cleansing": "Destroy each nonland permanent.",
+	"planar_incision": "Exile target artifact or creature. Return the exiled card to the battlefield under its owner's control with a +1/+1 counter on it.",
 	"plated_onslaught": "Affinity for artifacts\nEach creature you control gets +2/+1 until end of turn.",
 	"plundering_pirate": "When this creature enters, create a Treasure token.",
+	"pointed_discussion": "Draw two cards. You lose 2 life. Create a Blood token.",
 	"poisoners_apprentice": "When this creature enters, target creature an opponent controls gets -4/-4 until end of turn if you gained life this turn.",
 	"portable_hole": "When this artifact enters, exile target nonland permanent an opponent controls with mana value 2 or less until this artifact leaves the battlefield.",
+	"powerstone_fracture": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nDestroy target creature.",
 	"prophetic_prism": "When this artifact enters, draw a card.\n{1}, {T}: Add one mana of any color.",
 	"radiant_grove": "This land enters tapped.\n{T}: Add {G}.\n{T}: Add {W}.",
 	"raise_dead": "Return target creature card from your graveyard to your hand.",
@@ -366,6 +405,7 @@ const PRINTED: Dictionary[String, String] = {
 	"resolute_reinforcements": "Flash\nWhen this creature enters, create a 1/1 white Soldier creature token.",
 	"riddlesmith": "Whenever you cast an artifact spell, you may draw a card. If you do, discard a card.",
 	"rimrock_knight": "This creature can't block.",
+	"rousing_read": "Enchant creature\nWhen this Aura enters, draw two cards. Discard a card.\nEnchanted creature gets +1/+1. Enchanted creature has flying.",
 	"roving_harper": "When this creature enters, draw a card.",
 	"sabertooth_mauler": "At the beginning of your end step, if a creature died this turn, put a +1/+1 counter on this creature. Untap this creature.",
 	"sacred_peaks": "This land enters tapped.\n{T}: Add {R}.\n{T}: Add {W}.",
@@ -380,21 +420,28 @@ const PRINTED: Dictionary[String, String] = {
 	"sanitarium_skeleton": "{2}{B}: Return this card from your graveyard to your hand.",
 	"savage_lands": "This land enters tapped.\n{T}: Add {B}, {R}, or {G}.",
 	"scion_of_the_swarm": "Flying\nWhenever you gain life, put a +1/+1 counter on this creature.",
+	"scour_all_possibilities": "Scry 2. Draw a card.\nFlashback {4}{U}",
 	"scrollshift": "Exile up to one target artifact or creature or enchantment you control. Return the exiled card to the battlefield under its owner's control. Draw a card.",
 	"scythe_leopard": "Whenever a land you control enters, this creature gets +1/+1 until end of turn.",
 	"scythecat_cub": "Trample\nWhenever a land you control enters, put a +1/+1 counter on target creature you control. "
 		+ "If this is the second time this ability has resolved this turn, double the number of +1/+1 counters on that creature instead.",
 	"seam_rip": "When this enchantment enters, exile target nonland permanent an opponent controls with mana value 2 or less until this enchantment leaves the battlefield.",
 	"seaside_citadel": "This land enters tapped.\n{T}: Add {G}, {W}, or {U}.",
+	"secrets_of_the_key": "Create a Clue token. If this spell was cast from a graveyard, create two Clue tokens instead.\n"
+		+ "Flashback {3}{U}",
 	"seedship_agrarian": "Whenever this creature becomes tapped, create a Lander token.\nWhenever a land you control enters, put a +1/+1 counter on this creature.",
 	"selfcraft_mechan": "When this creature enters, you may sacrifice an artifact. When you do, put a +1/+1 counter on target creature and draw a card.",
+	"send_in_the_pest": "Each opponent discards a card. Create a 1/1 black and green Pest creature token with \"Whenever this token attacks, you gain 1 life.\"",
 	"serra_angel": "Flying, vigilance",
 	"serra_redeemer": "Flying\nWhenever another creature you control with power 2 or less enters, put two +1/+1 counters on that creature.",
 	"setessan_champion": "Whenever an enchantment you control enters, put a +1/+1 counter on this creature. Draw a card.",
 	"shatter": "Destroy target artifact.",
+	"shatter_the_oath": "Destroy target creature or enchantment. Create a Wicked Role token attached to up to one target creature you control.",
 	"shimmer_dragon": "Flying\nThis creature has hexproof as long as you control four or more artifacts.\nTap two untapped artifacts you control: Draw a card.",
 	"shivan_dragon": "Flying\n{R}: This creature gets +1/+0 until end of turn.",
+	"shore_up": "Target creature you control gets +1/+1 and gains hexproof until end of turn. Untap it.",
 	"short_sword": "Equipped creature gets +1/+1.\nEquip {1}",
+	"silent_departure": "Return target creature to its owner's hand.\nFlashback {4}{U}",
 	"silkwrap": "When this enchantment enters, exile target creature with mana value 3 or less an opponent controls until this enchantment leaves the battlefield.",
 	"sizzling_changeling": "Changeling\nWhen this creature dies, exile the top card of your library. You may play it until the end of your next turn.",
 	"skyhunter_prowler": "Flying, vigilance",
@@ -405,6 +452,7 @@ const PRINTED: Dictionary[String, String] = {
 	"slash_of_light": "Slash of Light deals damage to target creature equal to the number of creatures you control plus the number of Equipment you control.",
 	"sly_requisitioner": "Improvise\nWhenever a nontoken artifact you control is put into a graveyard from the battlefield, create a 1/1 colorless Servo artifact creature token.",
 	"sneering_shadewriter": "Flying\nWhen this creature enters, each opponent loses 2 life. You gain 2 life.",
+	"soul_read": "Choose one —\n• Counter target spell unless its controller pays {4}.\n• Draw two cards.",
 	"soulblade_djinn": "Flying\nWhenever you cast a noncreature spell, each creature you control gets +1/+1 until end of turn.",
 	"sparring_construct": "When this creature dies, put a +1/+1 counter on target creature you control.",
 	"spinehorn_minotaur": "This creature has double strike as long as you've drawn two or more cards this turn.",
@@ -428,6 +476,7 @@ const PRINTED: Dictionary[String, String] = {
 	"terror": "Destroy target nonartifact, nonblack creature. It can't be regenerated.",
 	"thopter_mechanic": "Whenever you draw your second card each turn, put a +1/+1 counter on this creature.\nWhen this creature dies, create a 1/1 colorless Thopter artifact creature token with flying.",
 	"thornfist_striker": "Ward {1}\nAs long as you gained life this turn, each creature you control gets +1/+0 and has trample.",
+	"thoughtcast": "Affinity for artifacts\nDraw two cards.",
 	"thraben_inspector": "When this creature enters, create a Clue token.",
 	"thragtusk": "When this creature enters, you gain 5 life.\nWhen this creature leaves the battlefield, create a 3/3 green Beast creature token.",
 	"thraxodemon": "{3}, {T}, Sacrifice another creature or artifact: Draw a card.",
@@ -440,6 +489,7 @@ const PRINTED: Dictionary[String, String] = {
 		+ "{2}, {T}, Sacrifice this creature: You gain 3 life.",
 	"towashi_songshaper": "Whenever another artifact you control enters, this creature gets +1/+0 until end of turn.",
 	"tragic_banshee": "When this creature enters, target creature an opponent controls gets -1/-1 until end of turn. If a creature died this turn, that creature gets -13/-13 until end of turn instead.",
+	"trail_of_evidence": "Whenever you cast an instant or sorcery spell, create a Clue token.",
 	"traveling_minister": "{T}: Target creature gets +1/+0 until end of turn. You gain 1 life. Activate only as a sorcery.",
 	"treasure_dredger": "{1}, {T}, Pay 1 life: Create a Treasure token.",
 	"tromp_the_domains": "Each creature you control gains trample until end of turn. Each creature you control gets +X/+X until end of turn, where X is the number of basic land types among lands you control.",
@@ -447,8 +497,10 @@ const PRINTED: Dictionary[String, String] = {
 	"twinshot_sniper": "Reach\nWhen this creature enters, this creature deals 2 damage to any target.\n{1}{R}, Discard this card: This creature deals 2 damage to any target.",
 	"two_headed_hunter": "Menace",
 	"undergrowth_leopard": "Vigilance\n{1}, Sacrifice this creature: Destroy target artifact or enchantment.",
+	"unearth": "Return target creature card with mana value 3 or less from your graveyard to the battlefield.\nCycling {2}",
 	"unflinching_hortimancer": "Ward {1}\nWhenever you gain life, put a +1/+1 counter on this creature.",
 	"universal_automaton": "Changeling",
+	"unsummon": "Return target creature to its owner's hand.",
 	"uthden_troll": "{R}: Regenerate this creature.",
 	"valor_in_akros": "Whenever a creature you control enters, each creature you control gets +1/+1 until end of turn.",
 	"vanguard_of_brimaz": "Vigilance\nWhenever you cast a spell that targets this creature, create a 1/1 white Cat Soldier creature token with vigilance.",
@@ -470,6 +522,9 @@ const PRINTED: Dictionary[String, String] = {
 	"whitemane_lion": "Flash\nWhen this creature enters, return a creature you control to its owner's hand.",
 	"wildborn_preserver": "Flash, reach\nWhenever another non-Human creature you control enters, you may pay {X}. When you do, put X +1/+1 counters on this creature.",
 	"wingblade_disciple": "Flying\nWhenever you cast your second spell each turn, create a 1/1 white Bird creature token with flying.",
+	"witching_well": "When this artifact enters, scry 2.\n{3}{U}, Sacrifice this artifact: Draw two cards.",
+	"witness_protection": "Enchant creature\n"
+		+ "Enchanted creature loses all abilities and is a white and green Citizen creature with base power and toughness 1/1 named Legitimate Businessperson.",
 	"witty_roastmaster": "Whenever another creature you control enters, this creature deals 1 damage to each opponent.",
 	"wood_elves": "When this creature enters, search your library for a Forest card, put it onto the battlefield, then shuffle.",
 	"wooded_ridgeline": "This land enters tapped.\n{T}: Add {R}.\n{T}: Add {G}.",
@@ -637,6 +692,25 @@ func test_an_aura_prints_enchant_calls_itself_this_aura_and_names_what_it_enchan
 		"Enchant creature\nEnchanted creature gets +2/+2.")
 	assert_eq(AbilityText.of_ability(Scenario.sword("Sword").abilities[0], "this artifact"), "Equipped creature gets +1/+1.",
 		"An Equipment's is still \"equipped creature\".")
+
+
+func test_an_aura_names_what_it_enchants_by_its_kind_alone() -> void:
+	# Aquitect's Defenses: "Enchant creature you control" and "Enchanted creature gets +1/+2."
+	var aura: MmCardDefinition = Scenario.aura("Defenses", Scenario.creature_you_control(),
+		[Scenario.continuous_static([Scenario.modify_pt(1, 2, Scenario.attached())])])
+
+	assert_eq(AbilityText.of_card(aura.abilities, aura.card_types, aura.supertypes, aura.name),
+		"Enchant creature you control\nEnchanted creature gets +1/+2.")
+
+
+func test_a_static_ability_adding_a_card_type_says_the_object_keeps_its_other_types() -> void:
+	# Mightstone's Animation: "Enchanted artifact is a creature ... in addition to its other
+	# types." Without those words it would be a creature alone (CR 205.1a).
+	var aura: MmCardDefinition = Scenario.aura("Animation", Scenario.of_type(CardType.ARTIFACT),
+		[Scenario.continuous_static([Scenario.add_card_types([CardType.CREATURE], Scenario.attached())])])
+
+	assert_eq(AbilityText.of_card(aura.abilities, aura.card_types, aura.supertypes, aura.name),
+		"Enchant artifact\nEnchanted artifact is a creature in addition to its other types.")
 
 
 func test_what_each_half_of_reconfigure_does() -> void:
@@ -1255,6 +1329,66 @@ func test_an_instead_effect_says_its_usual_effect_then_if_its_condition_what_hap
 		+ "is the second time this ability has resolved this turn, double the number of +1/+1 counters on that creature instead.")
 
 
+func test_where_a_spell_was_cast_from_is_said_as_oracle_says_it() -> void:
+	# Secrets of the Key's and Otterball Antics's conditions (CR 601.2a).
+	var from_graveyard: MmCardDefinition = Scenario.instant("Sample", Scenario.mana_cost(0), [],
+		[Scenario.instead(Scenario.cast_from(MmZone.Kind.GRAVEYARD), Scenario.gain_life(1, Scenario.you()),
+			Scenario.gain_life(2, Scenario.you()))])
+	var not_from_hand: MmCardDefinition = Scenario.instant("Sample", Scenario.mana_cost(0), [],
+		[Scenario.if_then(Scenario.cast_from(MmZone.Kind.HAND, true), Scenario.gain_life(1, Scenario.you()))])
+
+	assert_eq(AbilityText.of_ability(from_graveyard.abilities[0], "Sample"),
+		"You gain 1 life. If this spell was cast from a graveyard, you gain 2 life instead.")
+	assert_eq(AbilityText.of_ability(not_from_hand.abilities[0], "Sample"),
+		"If this spell was cast from anywhere other than your hand, you gain 1 life.")
+
+
+func test_if_they_do_follows_unless_its_controller_pays() -> void:
+	# Divert Disaster's ability, a Cat in place of its Lander.
+	var divert: MmCardDefinition = Scenario.free_divert("Sample", 2)
+
+	assert_eq(AbilityText.of_ability(divert.abilities[0], "Sample"),
+		"Counter target spell unless its controller pays {2}. If they do, create a 1/1 white Cat creature token.")
+
+
+func test_an_aura_setting_what_a_creature_is_says_it_in_one_clause() -> void:
+	# Eaten by Piranhas's static ability (CR 205.1a, 105.3).
+	var piranhas: MmCardDefinition = Scenario.piranhas("Sample")
+
+	assert_eq(AbilityText.of_ability(piranhas.abilities[1], "Sample", "enchanted creature"),
+		"Enchanted creature loses all abilities and is a black Skeleton creature with base power and toughness 1/1.")
+
+
+func test_setting_colors_alone_says_the_colors() -> void:
+	var paint: ContinuousStaticAbility = Scenario.continuous_static([Scenario.set_colors(
+		[MmCardTypes.CardColor.GREEN, MmCardTypes.CardColor.WHITE], Scenario.attached())])
+	var dye: MmCardDefinition = Scenario.creature_spell_until_end_of_turn("Sample",
+		Scenario.set_colors([MmCardTypes.CardColor.BLACK], Scenario.targeted(0)))
+
+	assert_eq(AbilityText.of_ability(paint, "Sample", "enchanted creature"), "Enchanted creature is white and green.")
+	assert_eq(AbilityText.of_ability(dye.abilities[0], "Sample"), "Target creature becomes black until end of turn.")
+
+
+func test_an_aura_that_keeps_its_creature_tapped_says_so_as_oracle_does() -> void:
+	# Dramatic Accusation's abilities (CR 502.3, 701.24).
+	var accusation: MmCardDefinition = Scenario.accusation("Sample")
+	var colossus: MmCardDefinition = Scenario.creature("Colossus", 9, 9, [DoesntUntapAbility.new()])
+
+	assert_eq(AbilityText.of_ability(accusation.abilities[2], "Sample", "enchanted creature"),
+		"Enchanted creature doesn't untap during its controller's untap step.")
+	assert_eq(AbilityText.of_ability(accusation.abilities[3], "Sample", "enchanted creature"),
+		"{0}: Shuffle enchanted creature into its owner's library.")
+	assert_eq(AbilityText.of_ability(colossus.abilities[0], "this creature"), "This creature doesn't untap during your untap step.")
+
+
+func test_entering_as_a_copy_says_what_may_be_copied() -> void:
+	# Mirrormade's ability (CR 707.5).
+	var mirrormade: MmCardDefinition = Scenario.mirrormade()
+
+	assert_eq(AbilityText.of_ability(mirrormade.abilities[0], "this enchantment"),
+		"You may have this enchantment enter as a copy of any artifact or enchantment on the battlefield.")
+
+
 func test_a_may_effect_says_you_may_then_what_it_does() -> void:
 	# Leonin Snarecaster's ability (CR 603.5).
 	var snare: TriggeredAbility = Scenario.triggered(Scenario.enters(IsSourceFilter.new()),
@@ -1713,6 +1847,16 @@ func test_a_static_ability_says_has_and_is_where_an_effect_says_gains_and_become
 	assert_eq(AbilityText.of_ability(knighted, "this creature"), "This creature is a Knight in addition to its other types.")
 	assert_eq(AbilityText.of_ability(elves, "this creature"), "Each Knight creature is an Elf Warrior in addition to its other types.")
 	assert_eq(AbilityText.of_ability(spell, "Sample"), "Target creature becomes a Knight in addition to its other types until end of turn.")
+
+
+func test_an_ability_a_target_gains_calls_the_target_by_its_kind_never_by_the_spells_name() -> void:
+	# Enter the Enigma's "Target creature can't be blocked this turn.": the ability becomes
+	# the creature's own, so its "this" is that creature.
+	var spell: SpellAbility = SpellAbility.new()
+	spell.targets = [Scenario.target(Scenario.of_type(CardType.CREATURE))]
+	spell.effects = [Scenario.until_end_of_turn(Scenario.gain_abilities([CantBeBlockedAbility.new()], Scenario.targeted(0)))]
+
+	assert_eq(AbilityText.of_ability(spell, "Sample"), "Target creature gains \"This creature can't be blocked.\" until end of turn.")
 
 
 func test_all_five_basic_land_types_read_as_every_basic_land_type() -> void:

@@ -9,8 +9,8 @@ extends MmContinuousEffect
 ## take those values for as long as it lasts. What becomes of the copied object afterward
 ## changes nothing. Counters, damage, being tapped, attachments, control and every other
 ## continuous effect are no copiable values, so they still apply over the copy.
-## Later: a copy effect from a static ability, as "enters as a copy" makes, once a card has
-## one (CR 707.5).
+## A permanent entering as a copy (EntersAsCopyAbility, CR 707.5) is given one of these with
+## no Selections, locked to it as it arrives (ZoneChangeEvent).
 
 ## What it copies: the first object found, such as the target of "another target creature".
 @export var copied: MmSelection
@@ -39,14 +39,10 @@ func selections() -> Array[MmSelection]:
 ## Definition however many copies lie between, so the GUI can draw it. Empty when
 ## [member copied] finds nothing there.
 func values_of(state: MmGameState, context: MmEffectContext) -> Array[MmCardDefinition]:
-	var source: MmGameObject = null
-	for found: MmReference in copied.select(state, context):
-		var game_object: MmGameObject = state.object(found.id) if found.is_object() else null
-		if game_object != null and game_object.zone() == state.battlefield:
-			source = game_object
-			break
-	if source == null:
+	var found: Array[MmGameObject] = copied.select_permanents(state, context)
+	if found.is_empty():
 		return []
+	var source: MmGameObject = found[0]
 	var values: MmCardDefinition = state.copiable_values_of(source)
 	var made_from: MmCardDefinition = state.copied_from(source)
 	if made_from == null:

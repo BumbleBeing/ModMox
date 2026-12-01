@@ -16,6 +16,50 @@ func after_each() -> void:
 	EncounterScreen.request = null
 
 
+## Game ADR 0111: the window is made what the player chose as the game opens.
+func test_the_window_is_made_what_the_settings_say_as_the_game_opens() -> void:
+	var path: String = "user://test_main_menu_window.cfg"
+	var settings: GameSettings = GameSettings.new()
+	settings.is_fullscreen = true
+	settings.window_scale = 5
+	settings.save_to(path)
+	var shown: Array[String] = []
+	var menu: MainMenu = MainMenu.new()
+	menu.navigate = _go
+	menu.arguments = PackedStringArray()
+	menu.settings_path = path
+	menu.show_window = func(kept: GameSettings) -> void: shown.append("%s %d" % [kept.is_fullscreen, kept.window_scale])
+
+	add_child_autofree(menu)
+
+	assert_eq(shown, ["true 5"] as Array[String])
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func test_with_no_settings_the_window_is_the_largest_that_fits() -> void:
+	var shown: Array[String] = []
+	var menu: MainMenu = MainMenu.new()
+	menu.navigate = _go
+	menu.arguments = PackedStringArray()
+	menu.show_window = func(kept: GameSettings) -> void: shown.append("%s %d" % [kept.is_fullscreen, kept.window_scale])
+
+	add_child_autofree(menu)
+
+	assert_eq(shown, ["false %d" % GameWindow.LARGEST] as Array[String])
+
+
+func test_a_picture_is_taken_in_the_window_the_project_opens() -> void:
+	var shown: Array[String] = []
+	var menu: MainMenu = MainMenu.new()
+	menu.navigate = _go
+	menu.arguments = PackedStringArray(["--screenshot=/tmp/picture.png"])
+	menu.show_window = func(_kept: GameSettings) -> void: shown.append("shown")
+
+	add_child_autofree(menu)
+
+	assert_eq(shown, [] as Array[String], "The player's window is not put on.")
+
+
 func test_each_menu_button_leads_where_it_says() -> void:
 	var menu: MainMenu = _menu(PackedStringArray())
 

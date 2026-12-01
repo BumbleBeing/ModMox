@@ -211,5 +211,40 @@ func test_a_far_cards_face_is_made_when_asked_for() -> void:
 	assert_eq(face.position, _screen.layout().collection_cell(cards.size() - 1).position)
 
 
+## The art of the cards put in line is asked for as they are, for worker threads to load:
+## a face is made once its art is ready, so making it loads nothing.
+func test_the_art_of_cards_near_the_view_is_asked_for_before_their_faces_are_made() -> void:
+	var library: ArtLibrary = ArtLibrary.shared()
+	library.forget_kept()
+	_screen.begin(_sample, _sample.deckbox.active())
+	var cards: Array[DeckbuilderCard] = _screen.shown_cards()
+	var view: float = _screen.collection_scroll().size.y
+	var in_view: Vector2i = _screen.layout().collection_cells_near(0.0, view, cards.size(), 0.0)
+	var near: Vector2i = _screen.layout().collection_cells_near(0.0, view, cards.size())
+
+	assert_gt(near.y, in_view.y, "There are cards near the view and not in it.")
+	for index: int in range(in_view.y, near.y):
+		var key: String = cards[index].art_key()
+		assert_true(library.is_kept(key) or library.is_loading(key), "%s is asked for" % key)
+	await wait_process_frames(30)
+	for index: int in range(in_view.y, near.y):
+		assert_false(library.is_loading(cards[index].art_key()), "Its face made, its art is taken from its thread.")
+
+
+## Letting go of the zoom slider throws every Collection face away to make it again at the
+## new size. The art is kept through that, so only the faces are made again.
+func test_art_is_kept_while_a_zoom_makes_the_faces_again() -> void:
+	var library: ArtLibrary = ArtLibrary.shared()
+	var cards: Array[DeckbuilderCard] = _screen.shown_cards()
+	var view: float = _screen.collection_scroll().size.y
+	var in_view: Vector2i = _screen.layout().collection_cells_near(0.0, view, cards.size(), 0.0)
+
+	_screen.zoom_collection(DeckbuilderLayout.COLLECTION_CARD_SMALLEST)
+	await wait_process_frames(2)
+
+	for index: int in range(in_view.x, in_view.y):
+		assert_true(library.is_kept(cards[index].art_key()), cards[index].art_key())
+
+
 func _collection_faces_built() -> int:
 	return _screen.collection_grid().get_children().filter(func(face: Node) -> bool: return face is CardFace).size()

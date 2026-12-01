@@ -11,9 +11,8 @@ func next_batch(state: MmGameState, context: MmEffectContext, step: int, _number
 	var events: Array[MmEvent] = []
 	if step > 0:
 		return events
-	for found: MmReference in selection.select(state, context):
-		var card: MmGameObject = state.object(found.id) if found.is_object() else null
-		if card == null or card.zone() == null or not card.zone().kind in [MmZone.Kind.GRAVEYARD, MmZone.Kind.BATTLEFIELD]:
+	for card: MmGameObject in selection.select_objects(state, context):
+		if card.zone() == null or not card.zone().kind in [MmZone.Kind.GRAVEYARD, MmZone.Kind.BATTLEFIELD]:
 			continue
 		events.append(ZoneChangeEvent.new(card, state.player(card.owner_id).hand, MmZone.BOTTOM,
 			ZoneChangeEvent.Reason.RETURN_TO_HAND))

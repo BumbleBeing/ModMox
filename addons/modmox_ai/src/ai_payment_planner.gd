@@ -1,16 +1,21 @@
 class_name AiPaymentPlanner
 extends RefCounted
-## Chooses how to pay one step of a mana cost (A157, A169): mana already in the pool first,
-## then the source that is cheapest to lose: a land, then another source, then a creature,
-## then a source whose mana ability taps another creature too, as Jaspera Sentinel's does
-## (engine ADR 0105), then a source its mana ability sacrifices, such as a Treasure, which is
-## lost for good. The creature such an ability taps is the one least missed (choose_tapped()).
-## Colored symbols, hybrid ones too (ADR 0077), are paid before generic mana, with sources
-## making that color, so a payment the engine offered is always finished; mana of any color
-## is made only in a color that pays something (ADR 0072). An artifact tapped for improvise
-## (engine ADR 0099) pays generic mana only: one that loses nothing by it, with no {T}
-## ability and no body to block with, before any land; another as a source of its kind.
-## Auto-tap (game glossary) pays for the Hero with it too, so both players pay the same way.
+## Chooses how to pay one step of a mana cost (A157, A169). It first weighs every way to
+## finish the payment and takes the next step of the one that leaves the most castable
+## with what stays untapped (AiPaymentSearch, game ADR 0031's addendum). A payment the
+## search cannot weigh, as one that needs a mana ability that taps another creature too,
+## is ranked one action at a time, as every payment once was: mana already in the pool
+## first, then the source that is cheapest to lose: a land, then another source, then a
+## creature, then a source whose mana ability taps another creature too, as Jaspera
+## Sentinel's does (engine ADR 0105), then a source its mana ability sacrifices, such as a
+## Treasure, which is lost for good. The creature such an ability taps is the one least
+## missed (choose_tapped()). Colored symbols, hybrid ones too (ADR 0077), are paid before
+## generic mana, with sources making that color, so a payment the engine offered is always
+## finished; mana of any color is made only in a color that pays something (ADR 0072). An
+## artifact tapped for improvise (engine ADR 0099) pays generic mana only: one that loses
+## nothing by it, with no {T} ability and no body to block with, before any land; another
+## as a source of its kind. Auto-tap (game glossary) pays for the Hero with it too, so both
+## players pay the same way.
 
 ## Tiers, cheapest to use first.
 const _POOL_FOR_COLOR: int = 0
@@ -25,8 +30,19 @@ const _SACRIFICED: int = 8
 const _UNUSABLE: int = 9
 
 
-## The index of the action in [param decision] to take next, reading [param state].
+## The index of the action in [param decision] to take next, reading [param state]: the
+## next step of the best whole payment, or the best-ranked action where no whole payment
+## can be weighed.
 static func choose(state: MmGameState, decision: PayManaDecision) -> int:
+	if decision.actions.size() == 1:
+		return 0
+	var searched: int = AiPaymentSearch.choose(state, decision)
+	return searched if searched != AiPaymentSearch.NO_ANSWER else ranked(state, decision)
+
+
+## The index of the action in [param decision] that ranks best taken alone, by the tiers
+## above, then how little the rest of the hand needs its color, then its age.
+static func ranked(state: MmGameState, decision: PayManaDecision) -> int:
 	var needed: Dictionary[int, int] = colors_needed_by_hand(state, decision.player_id)
 	var pool: Array[MmMana] = state.player(decision.player_id).mana_pool()
 	var best_index: int = 0

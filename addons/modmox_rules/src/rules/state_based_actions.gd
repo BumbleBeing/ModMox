@@ -38,12 +38,7 @@ static func any_apply(state: MmGameState) -> bool:
 ## The events every state-based action that applies right now would perform. A group of
 ## legends none of [param kept_ids] is in is left for its choice.
 static func _actions(state: MmGameState, kept_ids: Array[int]) -> Array[MmEvent]:
-	var actions: Array[MmEvent] = []
-	var losers: Array[MmPlayer] = []
-	var reasons: Array[MmPlayer.LossReason] = []
-	_players_who_lose(state, losers, reasons)
-	for index: int in losers.size():
-		actions.append(PlayerLostEvent.new(losers[index].id, reasons[index]))
+	var actions: Array[MmEvent] = _player_losses(state)
 	for creature: MmGameObject in _creatures_with_zero_toughness(state):
 		actions.append(_to_graveyard(state, creature, ZoneChangeEvent.Reason.ZERO_TOUGHNESS))
 	for creature: MmGameObject in _creatures_with_lethal_damage(state):
@@ -126,16 +121,16 @@ static func _kept_in(group: Array[int], kept_ids: Array[int]) -> int:
 
 
 ## CR 704.5a: 0 or less life. CR 704.5b: tried to draw from an empty library.
-static func _players_who_lose(state: MmGameState, losers: Array[MmPlayer], reasons: Array[MmPlayer.LossReason]) -> void:
+static func _player_losses(state: MmGameState) -> Array[MmEvent]:
+	var losses: Array[MmEvent] = []
 	for player: MmPlayer in state.players:
 		if player.has_lost:
 			continue
 		if player.life <= 0:
-			losers.append(player)
-			reasons.append(MmPlayer.LossReason.ZERO_LIFE)
+			losses.append(PlayerLostEvent.new(player.id, MmPlayer.LossReason.ZERO_LIFE))
 		elif player.has_drawn_from_empty_library:
-			losers.append(player)
-			reasons.append(MmPlayer.LossReason.EMPTY_LIBRARY)
+			losses.append(PlayerLostEvent.new(player.id, MmPlayer.LossReason.EMPTY_LIBRARY))
+	return losses
 
 
 ## CR 704.5f: a creature with toughness 0 or less.
@@ -180,8 +175,7 @@ static func _permanents_with_both_kinds_of_counter(state: MmGameState) -> Array[
 		if permanent.counters_of(MmCounter.Kind.PLUS_ONE_PLUS_ONE) > 0 \
 				and permanent.counters_of(MmCounter.Kind.MINUS_ONE_MINUS_ONE) > 0:
 			found.append(permanent)
-	found.sort_custom(func(a: MmGameObject, b: MmGameObject) -> bool: return a.id < b.id)
-	return found
+	return MmGameObject.sort_by_id(found)
 
 
 ## CR 704.5n: an Equipment attached to an illegal permanent, or to something that is no
@@ -193,8 +187,7 @@ static func _permanents_attached_illegally(state: MmGameState) -> Array[MmGameOb
 		if permanent.attached_to_object_id != 0 and not _is_aura(state, permanent) \
 				and not AttachmentRules.can_be_attached(state, permanent, state.object(permanent.attached_to_object_id)):
 			found.append(permanent)
-	found.sort_custom(func(a: MmGameObject, b: MmGameObject) -> bool: return a.id < b.id)
-	return found
+	return MmGameObject.sort_by_id(found)
 
 
 ## CR 704.5m: an Aura attached to an illegal object or player, or not attached to an object
@@ -205,8 +198,7 @@ static func _auras_attached_illegally(state: MmGameState) -> Array[MmGameObject]
 		if _is_aura(state, permanent) and (permanent.attached_to_object_id == 0
 				or not AttachmentRules.can_be_attached(state, permanent, state.object(permanent.attached_to_object_id))):
 			found.append(permanent)
-	found.sort_custom(func(a: MmGameObject, b: MmGameObject) -> bool: return a.id < b.id)
-	return found
+	return MmGameObject.sort_by_id(found)
 
 
 ## CR 303.7: each Role attached to a permanent that one player controls along with a newer
@@ -229,8 +221,7 @@ static func _roles_beyond_the_newest(state: MmGameState) -> Array[MmGameObject]:
 	for role: MmGameObject in roles:
 		if role.id != newest["%d:%d" % [role.attached_to_object_id, role.controller_id]]:
 			found.append(role)
-	found.sort_custom(func(a: MmGameObject, b: MmGameObject) -> bool: return a.id < b.id)
-	return found
+	return MmGameObject.sort_by_id(found)
 
 
 static func _is_aura(state: MmGameState, permanent: MmGameObject) -> bool:
@@ -240,30 +231,27 @@ static func _is_aura(state: MmGameState, permanent: MmGameObject) -> bool:
 ## CR 704.5d: a token in a zone other than the battlefield ceases to exist. In ID order.
 static func _tokens_off_the_battlefield(state: MmGameState) -> Array[MmGameObject]:
 	var found: Array[MmGameObject] = []
-	for player: MmPlayer in state.players:
-		for each_zone: MmZone in [player.hand, player.library, player.graveyard]:
-			for game_object: MmGameObject in each_zone.objects():
-				if game_object.is_token:
-					found.append(game_object)
-	for game_object: MmGameObject in state.exile.objects() + state.stack.objects():
+	for game_object: MmGameObject in _in_hands_libraries_graveyards_and_exile(state) + state.stack.objects():
 		if game_object.is_token:
 			found.append(game_object)
-	found.sort_custom(func(a: MmGameObject, b: MmGameObject) -> bool: return a.id < b.id)
-	return found
+	return MmGameObject.sort_by_id(found)
 
 
 ## CR 704.5e: a copy of a spell in a zone other than the stack ceases to exist. In ID order.
 static func _copies_off_the_stack(state: MmGameState) -> Array[MmGameObject]:
 	var found: Array[MmGameObject] = []
-	for player: MmPlayer in state.players:
-		for each_zone: MmZone in [player.hand, player.library, player.graveyard]:
-			for game_object: MmGameObject in each_zone.objects():
-				if game_object.is_copy:
-					found.append(game_object)
-	for game_object: MmGameObject in state.exile.objects() + state.battlefield.objects():
+	for game_object: MmGameObject in _in_hands_libraries_graveyards_and_exile(state) + state.battlefield.objects():
 		if game_object.is_copy:
 			found.append(game_object)
-	found.sort_custom(func(a: MmGameObject, b: MmGameObject) -> bool: return a.id < b.id)
+	return MmGameObject.sort_by_id(found)
+
+
+## Every object in a hand, a library, a graveyard or exile, in no particular order.
+static func _in_hands_libraries_graveyards_and_exile(state: MmGameState) -> Array[MmGameObject]:
+	var found: Array[MmGameObject] = state.exile.objects()
+	for player: MmPlayer in state.players:
+		for each_zone: MmZone in [player.hand, player.library, player.graveyard]:
+			found.append_array(each_zone.objects())
 	return found
 
 
@@ -273,8 +261,7 @@ static func _creatures(state: MmGameState) -> Array[MmGameObject]:
 	for permanent: MmGameObject in state.battlefield.objects():
 		if state.characteristics_of(permanent).has_card_type(MmCardTypes.CardType.CREATURE):
 			found.append(permanent)
-	found.sort_custom(func(a: MmGameObject, b: MmGameObject) -> bool: return a.id < b.id)
-	return found
+	return MmGameObject.sort_by_id(found)
 
 
 static func _to_graveyard(state: MmGameState, creature: MmGameObject, reason: ZoneChangeEvent.Reason) -> ZoneChangeEvent:

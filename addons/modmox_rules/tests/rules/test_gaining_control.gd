@@ -114,7 +114,7 @@ func test_both_players_see_who_controls_it_and_a_copy_and_a_replay_keep_it() -> 
 	_cast_flayer_at(engine, _ogre(engine))
 
 	for player: MmPlayer in [engine.hero(), engine.villain()]:
-		var seen: MmObjectView = _seen(engine.view_for(player), _ogre(engine))
+		var seen: MmObjectView = Scenario.seen(engine.view_for(player), _ogre(engine))
 		assert_eq(seen.controller_id, engine.hero().id)
 	var copy: MmEngine = engine.simulation_copy(engine.hero().id, MmRng.new(1))
 	assert_eq(copy.game_state().object(_ogre(engine)).controller_id, engine.hero().id)
@@ -158,13 +158,6 @@ func _on_battlefield(engine: MmEngine, card_name: String) -> int:
 		if engine.game_state().characteristics_of(permanent).name == card_name:
 			return permanent.id
 	return -1
-
-
-func _seen(view: MmPlayerView, object_id: int) -> MmObjectView:
-	for seen: MmObjectView in view.battlefield:
-		if seen.id == object_id:
-			return seen
-	return null
 
 
 ## Stops in the Hero's precombat main phase of Game Turn 3 holding [param hand], with the

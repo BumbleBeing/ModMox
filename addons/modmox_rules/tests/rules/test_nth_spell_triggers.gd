@@ -17,14 +17,14 @@ func test_the_second_spell_triggers_it_and_the_first_and_third_do_not() -> void:
 
 	assert_eq(Scenario.cast_and_resolve(engine, "Gift"), "")
 	assert_eq(Scenario.resolve_stack(engine), "")
-	assert_eq(_triggers_of(engine, "Clarion"), 0, "The first spell.")
+	assert_eq(Scenario.triggers_of(engine, "Clarion"), 0, "The first spell.")
 	assert_eq(Scenario.cast_and_resolve(engine, "Second Gift"), "")
 	assert_eq(Scenario.resolve_stack(engine), "")
-	assert_eq(_triggers_of(engine, "Clarion"), 1)
+	assert_eq(Scenario.triggers_of(engine, "Clarion"), 1)
 	assert_eq(Scenario.cast_and_resolve(engine, "Third Gift"), "")
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(_triggers_of(engine, "Clarion"), 1, "The second only.")
+	assert_eq(Scenario.triggers_of(engine, "Clarion"), 1, "The second only.")
 	assert_eq(engine.hero().spells_cast_this_turn, 3)
 
 
@@ -35,7 +35,7 @@ func test_a_spell_cast_before_it_was_on_the_battlefield_counts() -> void:
 	assert_eq(Scenario.resolve_stack(engine), "")
 	assert_eq(Scenario.cast_and_resolve(engine, "Gift"), "")
 
-	assert_eq(_triggers_of(engine, "Clarion"), 1, "Clarion itself was the first spell this turn.")
+	assert_eq(Scenario.triggers_of(engine, "Clarion"), 1, "Clarion itself was the first spell this turn.")
 
 
 func test_the_count_starts_again_each_turn() -> void:
@@ -47,11 +47,11 @@ func test_the_count_starts_again_each_turn() -> void:
 	Scenario.pass_priority(engine)  # CR 117.3b: the Villain, as the active player, has it first.
 	assert_eq(engine.hero().spells_cast_this_turn, 0)
 	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, engine.hero(), "Second Gift")), "")
-	assert_eq(_triggers_of(engine, "Clarion"), 0, "The first spell of Game Turn 4.")
+	assert_eq(Scenario.triggers_of(engine, "Clarion"), 0, "The first spell of Game Turn 4.")
 	# CR 117.3c: the Hero has priority again once their spell is cast.
 	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, engine.hero(), "Third Gift")), "")
 
-	assert_eq(_triggers_of(engine, "Clarion"), 1)
+	assert_eq(Scenario.triggers_of(engine, "Clarion"), 1)
 
 
 func test_whose_counts_the_casters_own_spells() -> void:
@@ -59,15 +59,15 @@ func test_whose_counts_the_casters_own_spells() -> void:
 		[Scenario.gain_life(1, Scenario.you())])])
 	var engine: MmEngine = _hero_main([], [_gift("Gift"), _gift("Second Gift")], [Scenario.clarion(), theirs])
 	# The Villain's own two permanents, cast on Game Turn 2, may have triggered their Clarion.
-	var clarion_before: int = _triggers_of(engine, "Clarion")
+	var clarion_before: int = Scenario.triggers_of(engine, "Clarion")
 
 	assert_eq(Scenario.cast_and_resolve(engine, "Gift"), "")
 	assert_eq(Scenario.resolve_stack(engine), "")
 	assert_eq(Scenario.cast_and_resolve(engine, "Second Gift"), "")
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(_triggers_of(engine, "Clarion"), clarion_before, "The Villain's Clarion waits for the Villain's spells.")
-	assert_eq(_triggers_of(engine, "Watcher"), 1, "The Hero is the Villain's opponent.")
+	assert_eq(Scenario.triggers_of(engine, "Clarion"), clarion_before, "The Villain's Clarion waits for the Villain's spells.")
+	assert_eq(Scenario.triggers_of(engine, "Watcher"), 1, "The Hero is the Villain's opponent.")
 
 
 func test_copies_and_replays_keep_the_count() -> void:
@@ -81,7 +81,7 @@ func test_copies_and_replays_keep_the_count() -> void:
 	assert_eq(copy.hero().spells_cast_this_turn, 1)
 	assert_eq(replayed.fingerprint(), engine.fingerprint())
 	assert_eq(Scenario.cast_and_resolve(copy, "Second Gift"), "")
-	assert_eq(_triggers_of(copy, "Clarion"), 1, "The copy's second spell is its second.")
+	assert_eq(Scenario.triggers_of(copy, "Clarion"), 1, "The copy's second spell is its second.")
 
 
 func test_it_is_saved_with_its_card() -> void:
@@ -102,15 +102,6 @@ func test_it_is_saved_with_its_card() -> void:
 ## An instant costing {0}: "You gain 1 life."
 func _gift(card_name: String) -> MmCardDefinition:
 	return Scenario.instant(card_name, Scenario.mana_cost(0), [], [Scenario.gain_life(1, Scenario.you())])
-
-
-## How many times an ability of a permanent named [param card_name] has triggered.
-func _triggers_of(engine: MmEngine, card_name: String) -> int:
-	var count: int = 0
-	for event: MmEvent in Scenario.events_of(engine, AbilityTriggeredEvent):
-		if (event as AbilityTriggeredEvent).pending.source_name == card_name:
-			count += 1
-	return count
 
 
 ## The Hero in their first main phase of Game Turn 3 with [param hero_permanents] cast on

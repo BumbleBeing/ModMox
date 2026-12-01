@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_k66xp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="2_6t2b8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_wb02q"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/enchant_ability.gd" id="3_qvofg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_wx1ye"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/mm_continuous_effect.gd" id="4_v2d77"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/attached_to_selection.gd" id="5_r2yq8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="6_iq62t"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="7_i818t"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/cant_be_blocked_ability.gd" id="8_wkxna"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/gain_abilities_continuous_effect.gd" id="9_ge27s"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/continuous_static_ability.gd" id="10_7us6p"]
+
+[sub_resource type="Resource" id="Resource_8ddk8"]
+script = ExtResource("2_6t2b8")
+
+[sub_resource type="Resource" id="Resource_2221t"]
+script = ExtResource("3_qvofg")
+filter = SubResource("Resource_8ddk8")
+
+[sub_resource type="Resource" id="Resource_7t3vr"]
+script = ExtResource("5_r2yq8")
+
+[sub_resource type="Resource" id="Resource_i7404"]
+script = ExtResource("6_iq62t")
+value = 1
+
+[sub_resource type="Resource" id="Resource_pu6xq"]
+script = ExtResource("6_iq62t")
+
+[sub_resource type="Resource" id="Resource_f6eyg"]
+script = ExtResource("7_i818t")
+power = SubResource("Resource_i7404")
+toughness = SubResource("Resource_pu6xq")
+affected = SubResource("Resource_7t3vr")
+
+[sub_resource type="Resource" id="Resource_ab4dp"]
+script = ExtResource("8_wkxna")
+
+[sub_resource type="Resource" id="Resource_03u7s"]
+script = ExtResource("5_r2yq8")
+
+[sub_resource type="Resource" id="Resource_i1wy1"]
+script = ExtResource("9_ge27s")
+abilities = Array[ExtResource("1_k66xp")]([SubResource("Resource_ab4dp")])
+affected = SubResource("Resource_03u7s")
+
+[sub_resource type="Resource" id="Resource_wftrx"]
+script = ExtResource("10_7us6p")
+effects = Array[ExtResource("4_v2d77")]([SubResource("Resource_f6eyg"), SubResource("Resource_i1wy1")])
+
+[sub_resource type="Resource" id="Resource_12anj"]
+script = ExtResource("2_wb02q")
+generic = 1
+symbols = Array[int]([1])
+
+[resource]
+script = ExtResource("3_wx1ye")
+name = "Aether Tunnel"
+card_types = Array[int]([2])
+subtypes = Array[String](["Aura"])
+mana_cost = SubResource("Resource_12anj")
+abilities = Array[ExtResource("1_k66xp")]([SubResource("Resource_2221t"), SubResource("Resource_wftrx")])
+rarity = 1

@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_bn6ip"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_1yl83"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_np7hu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_2ehjk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="3_yliqf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/sacrifice_permanents_cost.gd" id="4_h8fjk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/additional_cost_ability.gd" id="5_g6mwl"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="6_5jhbc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="7_2v082"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="8_lsiyq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="9_tusm2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="10_bbt7c"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="11_ymb33"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="12_feli6"]
+
+[sub_resource type="Resource" id="Resource_7esf7"]
+script = ExtResource("3_yliqf")
+
+[sub_resource type="Resource" id="Resource_wqap1"]
+script = ExtResource("4_h8fjk")
+filter = SubResource("Resource_7esf7")
+
+[sub_resource type="Resource" id="Resource_80v1f"]
+script = ExtResource("5_g6mwl")
+costs = Array[ExtResource("2_np7hu")]([SubResource("Resource_wqap1")])
+
+[sub_resource type="Resource" id="Resource_oquat"]
+script = ExtResource("7_2v082")
+value = 3
+
+[sub_resource type="Resource" id="Resource_rdpnv"]
+script = ExtResource("8_lsiyq")
+
+[sub_resource type="Resource" id="Resource_6k7pf"]
+script = ExtResource("9_tusm2")
+amount = SubResource("Resource_oquat")
+players = SubResource("Resource_rdpnv")
+
+[sub_resource type="Resource" id="Resource_dbdei"]
+script = ExtResource("12_feli6")
+effects = Array[ExtResource("6_5jhbc")]([SubResource("Resource_6k7pf")])
+
+[sub_resource type="Resource" id="Resource_vg3wk"]
+script = ExtResource("2_1yl83")
+generic = 3
+symbols = Array[int]([2])
+
+[resource]
+script = ExtResource("3_2ehjk")
+name = "Blood Divination"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_vg3wk")
+abilities = Array[ExtResource("1_bn6ip")]([SubResource("Resource_80v1f"), SubResource("Resource_dbdei")])
+rarity = 1

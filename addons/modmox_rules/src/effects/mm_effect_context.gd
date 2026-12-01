@@ -48,6 +48,10 @@ var sacrificed_ids: Array[int] = []
 ## Whether the latest "you may" of this spell or ability, a MayEffect or MayPayEffect, was
 ## answered yes, its cost paid: "If you do" (YouDidCondition). False before any is asked.
 var answered_yes: bool = false
+## Whether the latest "unless [a player] pays" of this spell or ability was paid, as Divert
+## Disaster's "unless its controller pays {2}": "If they do" (TheyDidCondition). False before
+## any is asked.
+var unless_cost_paid: bool = false
 
 
 func _init(controlling_player_id: int, source_id: int, chosen_targets: Array[MmReference] = [],
@@ -146,6 +150,14 @@ func with_answered_yes(is_yes: bool) -> MmEffectContext:
 	return copy
 
 
+## This context with [param is_paid] as whether its latest "unless [a player] pays" was paid
+## (TheyDidCondition), a new context as with_choice() makes.
+func with_unless_cost_paid(is_paid: bool) -> MmEffectContext:
+	var copy: MmEffectContext = _copy()
+	copy.unless_cost_paid = is_paid
+	return copy
+
+
 ## This context with [param x] as the X paid (ADR 0061), a new context as with_choice()
 ## makes.
 func with_paid_x(x: int) -> MmEffectContext:
@@ -174,6 +186,7 @@ func _copy() -> MmEffectContext:
 	copy.moved_ids = moved_ids.duplicate()
 	copy.sacrificed_ids = sacrificed_ids.duplicate()
 	copy.answered_yes = answered_yes
+	copy.unless_cost_paid = unless_cost_paid
 	copy.overloaded = overloaded.duplicate()
 	copy.overloaded_counts = overloaded_counts.duplicate()
 	return copy

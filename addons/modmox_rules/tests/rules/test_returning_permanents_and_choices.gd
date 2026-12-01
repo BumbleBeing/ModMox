@@ -28,7 +28,7 @@ func test_a_returned_creature_is_a_new_card_in_its_owners_hand_without_counters_
 	assert_ne(in_hand, bear, "ADR 0008: a new object.")
 	assert_eq(engine.game_state().object(in_hand).counters_of(PLUS), 0)
 	assert_eq(engine.game_state().object(in_hand).damage_marked, 0)
-	var returned: Array[ZoneChangeEvent] = _moves_with(engine, Reason.RETURN_TO_HAND)
+	var returned: Array[ZoneChangeEvent] = Scenario.moves_with(engine, Reason.RETURN_TO_HAND)
 	assert_eq(returned.size(), 1)
 	assert_eq([returned[0].object_id, returned[0].from_zone_kind, returned[0].to_zone_kind, returned[0].to_owner_id],
 		[bear, MmZone.Kind.BATTLEFIELD, MmZone.Kind.HAND, engine.hero().id])
@@ -43,7 +43,7 @@ func test_each_creature_returns_to_its_own_owners_hand_at_once() -> void:
 
 	assert_ne(Scenario.card_in_hand(engine, engine.hero(), "Bear"), -1)
 	assert_ne(Scenario.card_in_hand(engine, engine.villain(), "Ogre"), -1)
-	var returned: Array[ZoneChangeEvent] = _moves_with(engine, Reason.RETURN_TO_HAND)
+	var returned: Array[ZoneChangeEvent] = Scenario.moves_with(engine, Reason.RETURN_TO_HAND)
 	assert_eq(returned.size(), 2)
 	assert_eq(returned[0].batch, returned[1].batch, "All at once.")
 
@@ -91,7 +91,7 @@ func test_with_nothing_to_choose_nothing_is_asked_and_nothing_returns() -> void:
 	var choices: int = _resolve_counting_choices(engine)
 
 	assert_eq(choices, 0)
-	assert_eq(_moves_with(engine, Reason.RETURN_TO_HAND).size(), 0)
+	assert_eq(Scenario.moves_with(engine, Reason.RETURN_TO_HAND).size(), 0)
 	assert_eq(Scenario.events_of(engine, AbilityLeftStackEvent).size(), 1, "The ability still resolved.")
 
 
@@ -185,20 +185,8 @@ func _resolve_counting_choices(engine: MmEngine) -> int:
 	return choices
 
 
-func _moves_with(engine: MmEngine, reason: ZoneChangeEvent.Reason) -> Array[ZoneChangeEvent]:
-	var found: Array[ZoneChangeEvent] = []
-	for event: MmEvent in engine.event_log():
-		var moved: ZoneChangeEvent = event as ZoneChangeEvent
-		if moved != null and moved.reason == reason:
-			found.append(moved)
-	return found
-
-
 func _hero_main(hero_permanents: Array[MmCardDefinition], villain_permanents: Array[MmCardDefinition],
 		hero_extras: Array[MmCardDefinition]) -> MmEngine:
-	var no_cards: Array[MmCardDefinition] = []
-	var setup: MmEncounterSetup = Scenario.combat_setup(hero_permanents, villain_permanents, hero_extras)
-	var engine: MmEngine = Scenario.permanents_ready_with(setup, hero_permanents, villain_permanents, hero_extras, no_cards, 3,
-		Step.PRECOMBAT_MAIN)
+	var engine: MmEngine = Scenario.hero_main(hero_permanents, hero_extras, villain_permanents)
 	assert_not_null(engine, "No seed gave the needed hands.")
 	return engine

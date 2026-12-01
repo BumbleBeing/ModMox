@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_8mq2r"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_51h7r"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_j8xe5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_qyvdf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/counter_effect.gd" id="3_uao80"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_ex4ng"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="5_gti3t"]
+[ext_resource type="Resource" path="res://content/tokens/thopter_1_1_colorless_flying.tres" id="6_rifea"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="7_pu46h"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_cftvx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="9_bfusd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="10_5ltys"]
+
+[sub_resource type="Resource" id="Resource_rxjwg"]
+script = ExtResource("4_ex4ng")
+
+[sub_resource type="Resource" id="Resource_yvkw7"]
+script = ExtResource("3_uao80")
+selection = SubResource("Resource_rxjwg")
+
+[sub_resource type="Resource" id="Resource_0aow7"]
+script = ExtResource("5_gti3t")
+token = ExtResource("6_rifea")
+
+[sub_resource type="Resource" id="Resource_nqb58"]
+script = ExtResource("10_5ltys")
+
+[sub_resource type="Resource" id="Resource_8drwj"]
+script = ExtResource("8_cftvx")
+filter = SubResource("Resource_nqb58")
+among = 1
+
+[sub_resource type="Resource" id="Resource_mk2vj"]
+script = ExtResource("9_bfusd")
+targets = Array[ExtResource("8_cftvx")]([SubResource("Resource_8drwj")])
+effects = Array[ExtResource("2_j8xe5")]([SubResource("Resource_yvkw7"), SubResource("Resource_0aow7")])
+
+[sub_resource type="Resource" id="Resource_0ruhh"]
+script = ExtResource("2_51h7r")
+generic = 2
+symbols = Array[int]([1])
+
+[resource]
+script = ExtResource("3_qyvdf")
+name = "Launch Mishap"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_0ruhh")
+abilities = Array[ExtResource("1_8mq2r")]([SubResource("Resource_mk2vj")])
+rarity = 1

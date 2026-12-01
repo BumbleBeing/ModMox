@@ -92,8 +92,6 @@ func test_you_may_be_the_one_who_sacrifices() -> void:
 ## [param hero_permanents] cast on Game Turn 1 and [param villain_permanents] on Game Turn 2.
 func _hero_main(hero_permanents: Array[MmCardDefinition], villain_permanents: Array[MmCardDefinition],
 		hero_extras: Array[MmCardDefinition] = [Scenario.free_edict()]) -> MmEngine:
-	var setup: MmEncounterSetup = Scenario.combat_setup(hero_permanents, villain_permanents, hero_extras)
-	var engine: MmEngine = Scenario.permanents_ready_with(setup, hero_permanents, villain_permanents, hero_extras, NO_CARDS,
-		3, Step.PRECOMBAT_MAIN)
+	var engine: MmEngine = Scenario.hero_main(hero_permanents, hero_extras, villain_permanents)
 	assert_not_null(engine, "No seed gave the needed hands.")
 	return engine

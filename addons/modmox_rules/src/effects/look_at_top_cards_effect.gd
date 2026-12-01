@@ -42,14 +42,11 @@ func decision_as_it_begins(state: MmGameState, context: MmEffectContext, stack_o
 ## How many cards are taken, those cards, then the rest: top first, or in any order as
 ## answered, the last the deepest.
 func numbers_with_answer(state: MmGameState, context: MmEffectContext, answer: Variant) -> Array[int]:
-	var taken: Array[int] = []
-	for id: Variant in (answer as Array)[0] if is_rest_in_any_order else answer as Array:
-		taken.append(id as int)
+	var taken: Array[int] = MmPendingDecision.ids_of((answer as Array)[0] if is_rest_in_any_order else answer)
 	var worked_out: Array[int] = [taken.size()]
 	worked_out.append_array(taken)
 	if is_rest_in_any_order:
-		for id: Variant in (answer as Array)[1]:
-			worked_out.append(id as int)
+		worked_out.append_array(MmPendingDecision.ids_of((answer as Array)[1]))
 		return worked_out
 	for id: int in _looked_at(state, context):
 		if not taken.has(id):

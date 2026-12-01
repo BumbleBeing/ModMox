@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_ic45q"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_d3jeh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_f13km"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_8iam0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="3_opknt"]
+[ext_resource type="Resource" path="res://content/tokens/otter_1_1_blue_red_prowess.tres" id="4_70jcp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/conditions/cast_from_zone_condition.gd" id="5_edlqy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="6_2gdnt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/moved_cards_selection.gd" id="7_syw0d"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/put_counters_effect.gd" id="8_w175f"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/if_effect.gd" id="9_71o1y"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="10_gy6qx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="11_4yi3s"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="12_xaypi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="13_pqavg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flashback_ability.gd" id="15_7uymn"]
+
+[sub_resource type="Resource" id="Resource_k6u4l"]
+script = ExtResource("3_opknt")
+token = ExtResource("4_70jcp")
+
+[sub_resource type="Resource" id="Resource_0rdu6"]
+script = ExtResource("5_edlqy")
+zone = 1
+is_anywhere_but = true
+
+[sub_resource type="Resource" id="Resource_ugbug"]
+script = ExtResource("6_2gdnt")
+value = 1
+
+[sub_resource type="Resource" id="Resource_tx68f"]
+script = ExtResource("7_syw0d")
+
+[sub_resource type="Resource" id="Resource_u337o"]
+script = ExtResource("8_w175f")
+amount = SubResource("Resource_ugbug")
+recipients = SubResource("Resource_tx68f")
+
+[sub_resource type="Resource" id="Resource_af4ir"]
+script = ExtResource("9_71o1y")
+condition = SubResource("Resource_0rdu6")
+effect = SubResource("Resource_u337o")
+
+[sub_resource type="Resource" id="Resource_iudu7"]
+script = ExtResource("12_xaypi")
+effects = Array[ExtResource("2_f13km")]([SubResource("Resource_k6u4l"), SubResource("Resource_af4ir")])
+
+[sub_resource type="Resource" id="Resource_pxo26"]
+script = ExtResource("2_d3jeh")
+generic = 3
+symbols = Array[int]([1])
+
+[sub_resource type="Resource" id="Resource_6r8kp"]
+script = ExtResource("15_7uymn")
+mana_cost = SubResource("Resource_pxo26")
+
+[sub_resource type="Resource" id="Resource_1r37l"]
+script = ExtResource("2_d3jeh")
+generic = 1
+symbols = Array[int]([1])
+
+[resource]
+script = ExtResource("3_8iam0")
+name = "Otterball Antics"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_1r37l")
+abilities = Array[ExtResource("1_ic45q")]([SubResource("Resource_iudu7"), SubResource("Resource_6r8kp")])
+rarity = 1

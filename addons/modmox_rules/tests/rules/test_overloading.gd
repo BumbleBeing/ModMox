@@ -147,9 +147,6 @@ func test_no_creature_fights_when_the_other_side_has_none() -> void:
 
 func _hero_main(hero_permanents: Array[MmCardDefinition], villain_permanents: Array[MmCardDefinition],
 		hero_extras: Array[MmCardDefinition]) -> MmEngine:
-	var no_cards: Array[MmCardDefinition] = []
-	var setup: MmEncounterSetup = Scenario.combat_setup(hero_permanents, villain_permanents, hero_extras)
-	var engine: MmEngine = Scenario.permanents_ready_with(setup, hero_permanents, villain_permanents, hero_extras, no_cards, 3,
-		Step.PRECOMBAT_MAIN)
+	var engine: MmEngine = Scenario.hero_main(hero_permanents, hero_extras, villain_permanents)
 	assert_not_null(engine, "No seed gave the needed hands.")
 	return engine

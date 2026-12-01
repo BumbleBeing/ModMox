@@ -7,6 +7,7 @@ extends GutTest
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const DefaultAnswerAgent := preload("res://addons/modmox_rules/tests/support/default_answer_agent.gd")
+const Drive := preload("res://tests/ui/encounter/support/drive.gd")
 const HERO: int = MmEncounterSetup.HERO_PLAYER_ID
 const SCREEN: Vector2 = Vector2(1920, 1080)
 const MOVE: float = 0.25
@@ -26,7 +27,7 @@ func test_a_card_exiled_by_a_permanent_lies_sideways_behind_it_with_no_attached_
 	_open_with_a_bear_in_prison()
 
 	var bear: BattlefieldFace = _screen.face_of(_exiled("Bear")) as BattlefieldFace
-	var prison: BattlefieldFace = _screen.face_of(_permanent("Prison")) as BattlefieldFace
+	var prison: BattlefieldFace = _screen.face_of(Drive.permanent(_presenter, "Prison")) as BattlefieldFace
 	assert_not_null(bear, "It is drawn as a Battlefield Face, though it is in exile.")
 	var strip: float = BattlefieldFace.attached_strip(bear.card().size.y)
 	assert_true(bear.is_attached())
@@ -52,17 +53,17 @@ func test_the_exile_pile_counts_a_tucked_card_and_does_not_show_it() -> void:
 
 
 func test_a_tucked_card_lies_behind_every_attachment() -> void:
-	_open(_setup_of([_bear(), _jailer(), Scenario.sword("Sword")]))
+	_open(Scenario.setup_of([_bear(), _jailer(), Scenario.sword("Sword")]))
 	_cast("Bear")
 	_cast("Sword")
-	_cast("Jailer", [_permanent("Bear")])
-	_equip(_permanent("Sword"), _permanent("Jailer"))
+	_cast("Jailer", [Drive.permanent(_presenter, "Bear")])
+	_equip(Drive.permanent(_presenter, "Sword"), Drive.permanent(_presenter, "Jailer"))
 
-	var jailer: Rect2 = _screen.face_of(_permanent("Jailer")).get_global_rect()
-	var sword: BattlefieldFace = _screen.face_of(_permanent("Sword")) as BattlefieldFace
+	var jailer: Rect2 = _screen.face_of(Drive.permanent(_presenter, "Jailer")).get_global_rect()
+	var sword: BattlefieldFace = _screen.face_of(Drive.permanent(_presenter, "Sword")) as BattlefieldFace
 	var bear: BattlefieldFace = _screen.face_of(_exiled("Bear")) as BattlefieldFace
 	var strip: float = BattlefieldFace.attached_strip(sword.card().size.y)
-	assert_gt(_permanent("Sword"), 0)
+	assert_gt(Drive.permanent(_presenter, "Sword"), 0)
 	assert_almost_eq(sword.get_global_rect().end.x, jailer.end.x + strip, 0.01, "The attachment is nearest,")
 	assert_almost_eq(bear.get_global_rect().end.x, jailer.end.x + strip * 2.0, 0.01, "and the Tucked Card past it.")
 	assert_lt(bear.get_index(), sword.get_index(), "The outer one is drawn under the inner.")
@@ -71,16 +72,16 @@ func test_a_tucked_card_lies_behind_every_attachment() -> void:
 
 
 func test_two_cards_exiled_by_one_permanent_lie_in_id_order() -> void:
-	_open(_setup_of([_bear(), _twin_jailer()]))
+	_open(Scenario.setup_of([_bear(), _twin_jailer()]))
 	_cast("Bear")
 	_cast("Bear")
-	var bears: Array[int] = _permanents("Bear")
+	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
 
 	_cast("Twin Jailer", bears)
 
 	var exiled: Array[int] = _all_exiled("Bear")
 	assert_eq(exiled.size(), 2)
-	var jailer: Rect2 = _screen.face_of(_permanent("Twin Jailer")).get_global_rect()
+	var jailer: Rect2 = _screen.face_of(Drive.permanent(_presenter, "Twin Jailer")).get_global_rect()
 	var strip: float = BattlefieldFace.attached_strip((_screen.face_of(exiled[0]) as BattlefieldFace).card().size.y)
 	assert_almost_eq(_screen.face_of(exiled[0]).get_global_rect().end.x, jailer.end.x + strip, 0.01, "The lower ID lies nearest.")
 	assert_almost_eq(_screen.face_of(exiled[1]).get_global_rect().end.x, jailer.end.x + strip * 2.0, 0.01)
@@ -88,19 +89,19 @@ func test_two_cards_exiled_by_one_permanent_lie_in_id_order() -> void:
 
 func test_only_the_strip_of_a_tucked_card_is_pinned_and_the_inspector_says_both_ends() -> void:
 	_open_with_a_bear_in_prison()
-	var prison: Rect2 = _screen.face_of(_permanent("Prison")).get_global_rect()
+	var prison: Rect2 = _screen.face_of(Drive.permanent(_presenter, "Prison")).get_global_rect()
 	var bear: Rect2 = _screen.face_of(_exiled("Bear")).get_global_rect()
 	var on_strip: Vector2 = Vector2((prison.end.x + bear.end.x) / 2.0, bear.get_center().y) - _screen.global_position
 	var on_prison: Vector2 = Vector2(prison.end.x - 6.0, prison.get_center().y) - _screen.global_position
 
 	assert_eq(_screen.inspectable_at(on_strip), _exiled("Bear"))
-	assert_eq(_screen.inspectable_at(on_prison), _permanent("Prison"), "Where the card lies under the permanent, the permanent is pinned.")
+	assert_eq(_screen.inspectable_at(on_prison), Drive.permanent(_presenter, "Prison"), "Where the card lies under the permanent, the permanent is pinned.")
 
 	_screen.right_click_at(on_strip)
 	assert_eq(_screen.inspector().shown_key(), _exiled("Bear"))
 	assert_true(_screen.inspector().state_texts().has(["Exiled", "Exiled by Prison."]))
 	_screen.right_click_at(on_prison)
-	assert_eq(_screen.inspector().shown_key(), _permanent("Prison"))
+	assert_eq(_screen.inspector().shown_key(), Drive.permanent(_presenter, "Prison"))
 	assert_true(_screen.inspector().state_texts().has(["Exiled Card", "Bear."]))
 
 
@@ -111,13 +112,13 @@ func test_once_its_permanent_has_gone_the_card_flies_from_behind_it_to_the_pile_
 	var tucked: Vector2 = _middle(_screen.face_of(exiled))
 	_screen.set_hold_key_down(true)
 	_cast_only("Disenchant")
-	_answer_targets([_permanent("Prison")])
+	_answer_targets([Drive.permanent(_presenter, "Prison")])
 	_settle()
 
 	_presenter.pass_priority()
 	_presenter.wait_until_idle()
 
-	assert_eq(_permanent("Prison"), -1)
+	assert_eq(Drive.permanent(_presenter, "Prison"), -1)
 	assert_eq(_exiled("Bear"), exiled, "Its trigger is on the stack, and the card is still in exile.")
 	var falling: FlightCard = _screen.flight_card_of(exiled)
 	assert_not_null(falling, "Nothing holds it now, so it goes to the pile.")
@@ -134,7 +135,7 @@ func test_once_its_permanent_has_gone_the_card_flies_from_behind_it_to_the_pile_
 	_screen.set_hold_key_down(false)
 	_resolve()
 
-	var bear: int = _permanent("Bear")
+	var bear: int = Drive.permanent(_presenter, "Bear")
 	assert_gt(bear, 0, "It is back on the battlefield.")
 	assert_almost_eq(_screen.flight_card_of(bear).position, on_pile, NEAR)
 	_settle()
@@ -144,19 +145,19 @@ func test_once_its_permanent_has_gone_the_card_flies_from_behind_it_to_the_pile_
 func test_a_card_exiled_until_its_permanent_leaves_flies_from_behind_it_straight_to_the_battlefield() -> void:
 	# Leyline Binding's exile (engine ADR 0065): the card returns in the same action as its
 	# permanent leaves, so it never lands on the pile.
-	_open(_setup_of([_bear(), Scenario.free_binding("Binding", Scenario.another_nonland_permanent()),
+	_open(Scenario.setup_of([_bear(), Scenario.free_binding("Binding", Scenario.another_nonland_permanent()),
 		Scenario.free_disenchant("Disenchant")]), FLIGHT)
 	_cast("Bear")
-	_cast("Binding", [_permanent("Bear")])
+	_cast("Binding", [Drive.permanent(_presenter, "Bear")])
 	_settle()
 	var exiled: int = _exiled("Bear")
 	assert_gt(exiled, 0, "The Binding exiled the Bear.")
 	var tucked: Vector2 = _middle(_screen.face_of(exiled))
 
-	_cast("Disenchant", [_permanent("Binding")])
+	_cast("Disenchant", [Drive.permanent(_presenter, "Binding")])
 
-	assert_eq(_permanent("Binding"), -1)
-	var bear: int = _permanent("Bear")
+	assert_eq(Drive.permanent(_presenter, "Binding"), -1)
+	var bear: int = Drive.permanent(_presenter, "Bear")
 	assert_gt(bear, 0, "It is back on the battlefield.")
 	var flying: FlightCard = _screen.flight_card_of(bear)
 	assert_not_null(flying)
@@ -168,21 +169,21 @@ func test_a_card_exiled_until_its_permanent_leaves_flies_from_behind_it_straight
 
 
 func test_a_card_whose_permanent_left_before_it_was_exiled_is_in_the_pile() -> void:
-	_open(_setup_of([_bear(), Scenario.free_prison("Prison"), Scenario.free_disenchant("Disenchant")]))
+	_open(Scenario.setup_of([_bear(), Scenario.free_prison("Prison"), Scenario.free_disenchant("Disenchant")]))
 	_cast("Bear")
 	_cast_only("Prison")
 	_resolve()
 	assert_true(_presenter.snapshot().decision is ChooseTargetDecision, "Its trigger asks for its target.")
 	_screen.set_hold_key_down(true)
-	_answer_targets([_permanent("Bear")])
+	_answer_targets([Drive.permanent(_presenter, "Bear")])
 	assert_true(_presenter.snapshot().decision is PriorityDecision, "The Hero keeps priority with the trigger on the stack.")
 	assert_eq(_presenter.snapshot().view.stack.size(), 1)
 	_cast_only("Disenchant")
-	_answer_targets([_permanent("Prison")])
+	_answer_targets([Drive.permanent(_presenter, "Prison")])
 	_screen.set_hold_key_down(false)
 	_resolve()
 
-	assert_eq(_permanent("Prison"), -1)
+	assert_eq(Drive.permanent(_presenter, "Prison"), -1)
 	var bear: int = _exiled("Bear")
 	assert_gt(bear, 0, "Exiled for good.")
 	assert_true(_screen.face_of(bear) is CardFace, "It lies on the pile like any other card.")
@@ -226,7 +227,7 @@ func test_a_card_on_its_way_to_the_window_is_aimed_at_its_place_there() -> void:
 	_screen.pile_catcher("hero_exile").clicked.emit()
 	await wait_process_frames(2)
 
-	_advance(FLIGHT * 0.99)
+	Drive.advance(_screen, FLIGHT * 0.99)
 
 	var window: PileWindow = _screen.pile_window("hero_exile")
 	assert_almost_eq(_screen.flight_card_of(bear).position, _middle(window.face_of(bear)), Vector2(6.0, 6.0))
@@ -291,9 +292,9 @@ func test_the_permanent_leaving_while_the_window_is_open_flies_the_card_from_the
 	_settle()
 	var in_window: Vector2 = _middle(_screen.pile_window("hero_exile").face_of(_exiled("Bear")))
 
-	_cast("Disenchant", [_permanent("Prison")])
+	_cast("Disenchant", [Drive.permanent(_presenter, "Prison")])
 
-	var flying: FlightCard = _screen.flight_card_of(_permanent("Bear"))
+	var flying: FlightCard = _screen.flight_card_of(Drive.permanent(_presenter, "Bear"))
 	assert_not_null(flying)
 	assert_almost_eq(flying.position, in_window, NEAR, "Not from the pile: the window had it.")
 	assert_true(flying.leaving_face() is CardFace)
@@ -323,7 +324,7 @@ func test_a_pinned_card_keeps_its_tuck_outlines_border_and_the_outline_pins_noth
 	_screen.pile_catcher("hero_exile").clicked.emit()
 	await wait_process_frames(2)
 	var on_card: Vector2 = _middle(_screen.pile_window("hero_exile").face_of(bear))
-	var prison: Rect2 = _screen.face_of(_permanent("Prison")).get_global_rect()
+	var prison: Rect2 = _screen.face_of(Drive.permanent(_presenter, "Prison")).get_global_rect()
 	var outline_rect: Rect2 = _screen.tuck_outline_of(bear).get_global_rect()
 	var on_outline: Vector2 = Vector2((prison.end.x + outline_rect.end.x) / 2.0, outline_rect.get_center().y) - _screen.global_position
 
@@ -336,9 +337,9 @@ func test_a_pinned_card_keeps_its_tuck_outlines_border_and_the_outline_pins_noth
 
 
 func _open_with_a_bear_in_prison(flight_seconds: float = 0.0) -> void:
-	_open(_setup_of([_bear(), Scenario.free_prison("Prison"), Scenario.free_disenchant("Disenchant")]), flight_seconds)
+	_open(Scenario.setup_of([_bear(), Scenario.free_prison("Prison"), Scenario.free_disenchant("Disenchant")]), flight_seconds)
 	_cast("Bear")
-	_cast("Prison", [_permanent("Bear")])
+	_cast("Prison", [Drive.permanent(_presenter, "Bear")])
 	_exiled_before = _exiled("Bear")
 	assert_gt(_exiled_before, 0, "The Prison exiled the Bear.")
 
@@ -360,13 +361,6 @@ func _twin_jailer() -> MmCardDefinition:
 	var abilities: Array[MmAbility] = Scenario.free_prison("Prison").abilities
 	abilities.insert(0, Scenario.free_prison("Prison").abilities[0])
 	return Scenario.creature("Twin Jailer", 2, 2, abilities, Scenario.mana_cost(0))
-
-
-func _setup_of(cards: Array[MmCardDefinition]) -> MmEncounterSetup:
-	var deck: Array[MmCardDefinition] = []
-	for index: int in 40:
-		deck.append(cards[index % cards.size()])
-	return Scenario.setup_with(deck, Scenario.copies(Scenario.vanilla("Card"), 40))
 
 
 ## Opens the screen and plays to the Hero's first main phase. Its faces take MOVE seconds
@@ -463,19 +457,6 @@ func _equip(equipment_id: int, creature_id: int) -> void:
 	_resolve()
 
 
-func _permanent(card_name: String) -> int:
-	var found: Array[int] = _permanents(card_name)
-	return found[0] if not found.is_empty() else -1
-
-
-func _permanents(card_name: String) -> Array[int]:
-	var found: Array[int] = []
-	for permanent: MmObjectView in _presenter.snapshot().view.battlefield:
-		if permanent.name == card_name:
-			found.append(permanent.id)
-	return found
-
-
 ## The first card named [param card_name] in the Hero's exile, or -1.
 func _exiled(card_name: String) -> int:
 	var found: Array[int] = _all_exiled(card_name)
@@ -491,17 +472,9 @@ func _all_exiled(card_name: String) -> Array[int]:
 	return found
 
 
-## Lets [param seconds] go by in short frames, and a hair more.
-func _advance(seconds: float) -> void:
-	var frames: int = ceili(seconds / 0.01)
-	for frame: int in frames:
-		_screen.advance_motion(seconds / frames)
-	_screen.advance_motion(0.000001)
-
-
 ## Lets every move and flight finish.
 func _settle() -> void:
-	_advance(FLIGHT * 1.5)
+	Drive.advance(_screen, FLIGHT * 1.5)
 
 
 ## Where the middle of [param face] is drawn, in the screen's coordinates.

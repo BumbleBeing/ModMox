@@ -137,10 +137,7 @@ func next_decision() -> MmPendingDecision:
 ## Applies an already-validated [param answer] to [param decision].
 func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
 	if decision is DeclareAttackersDecision:
-		var attacker_ids: Array[int] = []
-		for id: Variant in answer as Array:
-			attacker_ids.append(id as int)
-		attacker_ids.sort()
+		var attacker_ids: Array[int] = MmPendingDecision.sorted_ids_of(answer)
 		if not attacker_ids.is_empty():
 			var defending_id: int = _state.opponent_of(decision.player_id).id
 			_state.perform(AttackersDeclaredEvent.new(decision.player_id, attacker_ids, defending_id))

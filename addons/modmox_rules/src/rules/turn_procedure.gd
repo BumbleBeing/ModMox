@@ -54,6 +54,20 @@ func copy_for(state: MmGameState) -> TurnProcedure:
 	return copy
 
 
+## How many lands [param player] may play in a turn as things stand in [param state] (CR
+## 305.2): one, plus any from AdditionalLandPlaysAbility on permanents or Emblems they
+## control, plus any granted this turn by AdditionalLandPlaysEffect.
+static func land_plays_allowed(state: MmGameState, player: MmPlayer) -> int:
+	var allowed: int = 1 + player.additional_land_plays_this_turn
+	for source: MmGameObject in TriggerDetection.observers(state):
+		if source.controller_id != player.id:
+			continue
+		for ability: MmAbility in state.characteristics_of(source).abilities:
+			if ability is AdditionalLandPlaysAbility:
+				allowed += (ability as AdditionalLandPlaysAbility).count
+	return allowed
+
+
 ## Whether a spell is being cast, or an ability activated, right now: a mana ability too,
 ## while its cost's choice is asked (engine ADR 0105), so it can be taken back.
 func is_casting() -> bool:
@@ -166,12 +180,11 @@ func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
 			or decision is ChooseYesOrNoDecision or decision is ChooseXToPayDecision or decision is SurveilDecision \
 			or decision is ChooseLookedAtCardsDecision:
 		_resolution.apply_answer(decision, answer)
-	elif decision is PayManaDecision and _cast == null and _resolution != null:
-		_resolution.apply_answer(decision, answer)  # ADR 0061: paying X as it resolves.
-	elif decision is ChoosePermanentsDecision and _cast == null and _resolution != null:
-		_resolution.apply_answer(decision, answer)  # Engine ADR 0088: a cost said yes to, such as a sacrifice.
-	elif decision is ChooseCardsToDiscardDecision and _cast == null and _resolution != null:
-		_resolution.apply_answer(decision, answer)  # A DiscardEffect's; cleanup's is below.
+	elif (decision is PayManaDecision or decision is ChoosePermanentsDecision or decision is ChooseCardsToDiscardDecision) \
+			and _cast == null and _resolution != null:
+		# Paying X as it resolves (ADR 0061), a cost said yes to, such as a sacrifice (engine
+		# ADR 0088), or a DiscardEffect's discard; cleanup's is below.
+		_resolution.apply_answer(decision, answer)
 	elif _cast != null:
 		_cast.apply_answer(decision, answer)
 	elif _stacking != null:
@@ -226,9 +239,15 @@ func _perform_turn_based_actions() -> MmPendingDecision:
 			# exerted (CR 701.43): this untap step ends its exertion instead, whether it is
 			# tapped or not, and whoever controls it now.
 			# Nor one that "doesn't untap during its controller's next untap step" (CR 502.3):
-			# this untap step ends that instead, whether it is tapped or not.
+			# this untap step ends that instead, whether it is tapped or not. Nor one with
+			# DoesntUntapAbility, every untap step it has it (ADR 0092's second addendum).
+			# Asked of each before any untaps, since nothing untapping changes it.
+			var held_ids: Array[int] = []
 			for permanent: MmGameObject in _state.battlefield.objects():
-				var stays_tapped: bool = false
+				if permanent.controller_id == active.id and _state.characteristics_of(permanent).has_ability(DoesntUntapAbility):
+					held_ids.append(permanent.id)
+			for permanent: MmGameObject in _state.battlefield.objects():
+				var stays_tapped: bool = held_ids.has(permanent.id)
 				if permanent.exerted_by_player_id == active.id:
 					_state.perform(ExertionEndsEvent.new(permanent.id))
 					stays_tapped = true
@@ -337,8 +356,8 @@ func _current_step() -> MmTurn.Step:
 func _legal_actions(player_id: int) -> Array[MmAction]:
 	var actions: Array[MmAction] = [PassAction.new()]
 	var player: MmPlayer = _state.player(player_id)
-	var hand: Array[MmGameObject] = _sorted_by_id(player.hand.objects())
-	var exiled: Array[MmGameObject] = _sorted_by_id(_state.exile.objects())
+	var hand: Array[MmGameObject] = MmGameObject.sort_by_id(player.hand.objects())
+	var exiled: Array[MmGameObject] = MmGameObject.sort_by_id(_state.exile.objects())
 	if _may_play_land(player):
 		for card: MmGameObject in hand:
 			if _state.characteristics_of(card).has_card_type(MmCardTypes.CardType.LAND):
@@ -370,7 +389,7 @@ func _legal_actions(player_id: int) -> Array[MmAction]:
 		if CastProcedure.alternative_cost_of(_state.characteristics_of(card)) != null \
 				and _may_cast(player, card, false, false, true):
 			actions.append(CastSpellAction.new(card.id, false, false, true))
-	for card: MmGameObject in _sorted_by_id(player.graveyard.objects()):
+	for card: MmGameObject in MmGameObject.sort_by_id(player.graveyard.objects()):
 		if _may_cast(player, card):
 			actions.append(CastSpellAction.new(card.id))
 	for card: MmGameObject in exiled:
@@ -395,26 +414,13 @@ func _legal_actions(player_id: int) -> Array[MmAction]:
 ## CR 305.2 and 505.6b: in your own main phase, with an empty stack, while you have a land
 ## play left this turn.
 func _may_play_land(player: MmPlayer) -> bool:
-	return _sorcery_timing(player) and player.lands_played_this_turn < _land_plays_allowed(player)
+	return _sorcery_timing(player) and player.lands_played_this_turn < land_plays_allowed(_state, player)
 
 
 ## Whether [param player] controls a PlayLandsFromTopOfLibraryAbility, so a land on top of
 ## their library may be played (ADR 0054's addendum).
 func _may_play_from_library_top(player: MmPlayer) -> bool:
-	for ability: MmAbility in _abilities_controlled_by(player):
-		if ability is PlayLandsFromTopOfLibraryAbility:
-			return true
-	return false
-
-
-## One, plus any from AdditionalLandPlaysAbility on permanents or Emblems [param player]
-## controls, plus any granted this turn by AdditionalLandPlaysEffect.
-func _land_plays_allowed(player: MmPlayer) -> int:
-	var allowed: int = 1 + player.additional_land_plays_this_turn
-	for ability: MmAbility in _abilities_controlled_by(player):
-		if ability is AdditionalLandPlaysAbility:
-			allowed += (ability as AdditionalLandPlaysAbility).count
-	return allowed
+	return _controls_ability(player, PlayLandsFromTopOfLibraryAbility)
 
 
 ## Every ability of the permanents and Emblems [param player] controls, as they are now.
@@ -430,10 +436,13 @@ func _abilities_controlled_by(player: MmPlayer) -> Array[MmAbility]:
 ## says "activate only as a sorcery": an equip ability, while they control an
 ## InstantSpeedEquipAbility (ADR 0036).
 func _lifts_sorcery_restriction(player: MmPlayer, ability: ActivatedAbility) -> bool:
-	if not ability is EquipAbility:
-		return false
-	for granted: MmAbility in _abilities_controlled_by(player):
-		if granted is InstantSpeedEquipAbility:
+	return ability is EquipAbility and _controls_ability(player, InstantSpeedEquipAbility)
+
+
+## Whether a permanent or Emblem [param player] controls has an ability of [param kind].
+func _controls_ability(player: MmPlayer, kind: Script) -> bool:
+	for ability: MmAbility in _abilities_controlled_by(player):
+		if is_instance_of(ability, kind):
 			return true
 	return false
 
@@ -500,11 +509,10 @@ func _may_cast(player: MmPlayer, card: MmGameObject, as_adventure: bool = false,
 		or characteristics.has_ability(FlashAbility)
 	if not instant_speed and not _sorcery_timing(player):
 		return false
-	var spell: SpellAbility = CastProcedure.spell_ability_of(characteristics)
-	if spell != null and not spell.is_modal() and not _every_requirement_has_a_target(spell.targets, player.id, card.id):
+	# CR 601.2c, 700.2a: a mode can't be chosen if its targets can't be.
+	if not CastProcedure.can_choose_targets(_state, CastProcedure.spell_ability_of(characteristics),
+			MmEffectContext.new(player.id, card.id)):
 		return false
-	if spell != null and spell.is_modal() and not _has_a_choosable_mode(spell, player.id, card.id):
-		return false  # CR 700.2a: a mode can't be chosen if its targets can't be.
 	for cost: MmCost in costs:
 		if not cost.can_pay(_state, card, player.id):
 			return false
@@ -540,22 +548,8 @@ func _may_activate(player: MmPlayer, source: MmGameObject, ability: ActivatedAbi
 		var mana: MmManaCost = ability.mana_to_pay(_state, source)
 		if not ManaPayment.can_afford(_state, player.id, mana, ability.tapping_source_id(source)):
 			return false
-	return ability.is_mana_ability() or _every_requirement_has_a_target(ability.targets, player.id, source.id)
-
-
-func _has_a_choosable_mode(spell: SpellAbility, player_id: int, source_id: int) -> bool:
-	for mode: AbilityMode in spell.modes:
-		if _every_requirement_has_a_target(mode.targets, player_id, source_id):
-			return true
-	return false
-
-
-func _every_requirement_has_a_target(requirements: Array[TargetRequirement], player_id: int, source_id: int) -> bool:
-	var context: MmEffectContext = MmEffectContext.new(player_id, source_id)
-	for requirement: TargetRequirement in requirements:
-		if not requirement.can_be_chosen(_state, context):
-			return false
-	return true
+	return ability.is_mana_ability() \
+		or TargetRequirement.all_can_be_chosen(ability.targets, _state, MmEffectContext.new(player.id, source.id))
 
 
 ## CR 305.1: the land moves straight to the battlefield. The player keeps priority, and
@@ -595,10 +589,7 @@ func _entry_choice() -> ChooseYesOrNoDecision:
 ## [param land]'s AsEntersPayOrEntersTappedAbility, read where it is now, standing for what
 ## it would have on the battlefield (CR 614.12), or null.
 func _entry_cost_ability(land: MmGameObject) -> AsEntersPayOrEntersTappedAbility:
-	for ability: MmAbility in _state.characteristics_of(land).abilities:
-		if ability is AsEntersPayOrEntersTappedAbility:
-			return ability as AsEntersPayOrEntersTappedAbility
-	return null
+	return _state.characteristics_of(land).ability_of(AsEntersPayOrEntersTappedAbility) as AsEntersPayOrEntersTappedAbility
 
 
 ## CR 605.3: a mana ability resolves immediately without using the stack, and the player
@@ -620,17 +611,7 @@ func _activate(action: ActivateAbilityAction, player_id: int) -> void:
 ## Engine ADR 0105: pays the waiting mana ability with the permanents chosen in [param answer]
 ## and adds its mana; the player keeps priority (CR 605.3a).
 func _finish_mana_activation(answer: Array) -> void:
-	var chosen: Array[int] = []
-	for id: Variant in answer:
-		chosen.append(id as int)
-	chosen.sort()
 	var activation: ManaAbilityActivation = _mana_activation
 	_mana_activation = null
-	activation.finish(_state, chosen)
+	activation.finish(_state, MmPendingDecision.sorted_ids_of(answer))
 	_passes_in_succession = 0
-
-
-func _sorted_by_id(objects: Array[MmGameObject]) -> Array[MmGameObject]:
-	var sorted: Array[MmGameObject] = objects.duplicate()
-	sorted.sort_custom(func(a: MmGameObject, b: MmGameObject) -> bool: return a.id < b.id)
-	return sorted

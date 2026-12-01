@@ -155,14 +155,9 @@ static func sorted_sources_of(state: MmGameState, player_id: int) -> Array[MmGam
 	for command_object: MmGameObject in state.command.objects():
 		if command_object.controller_id == player_id:
 			held.append(command_object)
-	held.sort_custom(func(a: MmGameObject, b: MmGameObject) -> bool: return a.id < b.id)
-	var hand: Array[MmGameObject] = []
-	hand.assign(state.player(player_id).hand.objects())
-	hand.sort_custom(func(a: MmGameObject, b: MmGameObject) -> bool: return a.id < b.id)
-	var graveyard: Array[MmGameObject] = []
-	graveyard.assign(state.player(player_id).graveyard.objects())
-	graveyard.sort_custom(func(a: MmGameObject, b: MmGameObject) -> bool: return a.id < b.id)
-	return sorted_permanents_of(state, player_id) + held + hand + graveyard
+	var holder: MmPlayer = state.player(player_id)
+	return sorted_permanents_of(state, player_id) + MmGameObject.sort_by_id(held) \
+		+ MmGameObject.sort_by_id(holder.hand.objects()) + MmGameObject.sort_by_id(holder.graveyard.objects())
 
 
 ## The permanents [param player_id] controls, in ID order.
@@ -171,8 +166,7 @@ static func sorted_permanents_of(state: MmGameState, player_id: int) -> Array[Mm
 	for permanent: MmGameObject in state.battlefield.objects():
 		if permanent.controller_id == player_id:
 			result.append(permanent)
-	result.sort_custom(func(a: MmGameObject, b: MmGameObject) -> bool: return a.id < b.id)
-	return result
+	return MmGameObject.sort_by_id(result)
 
 
 ## Tries one choice per source, in order, and checks the result covers the cost. A source

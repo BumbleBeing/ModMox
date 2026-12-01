@@ -15,7 +15,7 @@ func test_a_creature_returned_to_its_owners_hand_triggers_it() -> void:
 	_cast_at(engine, "Unsummon", Scenario.permanent_named(engine, engine.hero().id, "Bear"))
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(_triggers_of(engine, "Port-Mage"), 1)
+	assert_eq(Scenario.triggers_of(engine, "Port-Mage"), 1)
 
 
 func test_two_creatures_leaving_at_once_trigger_it_once() -> void:
@@ -27,7 +27,7 @@ func test_two_creatures_leaving_at_once_trigger_it_once() -> void:
 	assert_eq(Scenario.resolve_stack(engine), "")
 
 	assert_eq(Scenario.permanents_named(engine, engine.hero().id, "Bear"), [] as Array[int])
-	assert_eq(_triggers_of(engine, "Port-Mage"), 1, "One or more: both left in one batch.")
+	assert_eq(Scenario.triggers_of(engine, "Port-Mage"), 1, "One or more: both left in one batch.")
 
 
 func test_two_creatures_leaving_apart_trigger_it_twice() -> void:
@@ -38,7 +38,7 @@ func test_two_creatures_leaving_apart_trigger_it_twice() -> void:
 	_cast_at(engine, "Second Unsummon", Scenario.permanent_named(engine, engine.hero().id, "Second Bear"))
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(_triggers_of(engine, "Port-Mage"), 2)
+	assert_eq(Scenario.triggers_of(engine, "Port-Mage"), 2)
 
 
 func test_an_exiled_token_triggers_it() -> void:
@@ -50,7 +50,7 @@ func test_an_exiled_token_triggers_it() -> void:
 	_cast_at(engine, "Banish", cat)
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(_triggers_of(engine, "Port-Mage"), 1, "Exiled, not died.")
+	assert_eq(Scenario.triggers_of(engine, "Port-Mage"), 1, "Exiled, not died.")
 
 
 func test_a_creature_that_dies_triggers_nothing() -> void:
@@ -60,7 +60,7 @@ func test_a_creature_that_dies_triggers_nothing() -> void:
 	assert_eq(Scenario.resolve_stack(engine), "")
 
 	assert_ne(Scenario.card_in_graveyard(engine, engine.hero(), "Bear"), -1, "CR 700.4: it died.")
-	assert_eq(_triggers_of(engine, "Port-Mage"), 0)
+	assert_eq(Scenario.triggers_of(engine, "Port-Mage"), 0)
 
 
 func test_it_leaving_itself_triggers_nothing() -> void:
@@ -69,7 +69,7 @@ func test_it_leaving_itself_triggers_nothing() -> void:
 	_cast_at(engine, "Unsummon", Scenario.permanent_named(engine, engine.hero().id, "Port-Mage"))
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(_triggers_of(engine, "Port-Mage"), 0, "Other creatures only.")
+	assert_eq(Scenario.triggers_of(engine, "Port-Mage"), 0, "Other creatures only.")
 
 
 func test_an_opponents_creature_leaving_triggers_nothing() -> void:
@@ -78,7 +78,7 @@ func test_an_opponents_creature_leaving_triggers_nothing() -> void:
 	_cast_at(engine, "Unsummon", Scenario.permanent_named(engine, engine.villain().id, "Ogre"))
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(_triggers_of(engine, "Port-Mage"), 0, "Creatures you control only.")
+	assert_eq(Scenario.triggers_of(engine, "Port-Mage"), 0, "Creatures you control only.")
 
 
 func test_it_is_saved_with_its_card() -> void:
@@ -113,22 +113,10 @@ func _cast_at(engine: MmEngine, card_name: String, target_id: int) -> void:
 	assert_eq(Scenario.cast(engine, card, [MmReference.to_object(target_id)]), "")
 
 
-## How many times an ability of a permanent named [param card_name] has triggered.
-func _triggers_of(engine: MmEngine, card_name: String) -> int:
-	var count: int = 0
-	for event: MmEvent in Scenario.events_of(engine, AbilityTriggeredEvent):
-		if (event as AbilityTriggeredEvent).pending.source_name == card_name:
-			count += 1
-	return count
-
-
 ## The Hero in their first main phase of Game Turn 3 with [param hero_permanents] cast on
 ## Game Turn 1, holding [param hand]; the Villain cast [param villain_permanents] on Game Turn 2.
 func _hero_main(hero_permanents: Array[MmCardDefinition], hand: Array[MmCardDefinition],
 		villain_permanents: Array[MmCardDefinition] = []) -> MmEngine:
-	var no_cards: Array[MmCardDefinition] = []
-	var setup: MmEncounterSetup = Scenario.combat_setup(hero_permanents, villain_permanents, hand)
-	var engine: MmEngine = Scenario.permanents_ready_with(setup, hero_permanents, villain_permanents, hand, no_cards, 3,
-		Step.PRECOMBAT_MAIN)
+	var engine: MmEngine = Scenario.hero_main(hero_permanents, hand, villain_permanents)
 	assert_not_null(engine, "No seed gave the needed hands.")
 	return engine

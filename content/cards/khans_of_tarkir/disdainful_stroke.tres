@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_74wlw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_lmqd5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_vxh5u"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_uamm2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/counter_effect.gd" id="3_wi5np"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_mj34v"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_fm6lj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="6_p67ha"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="7_5mko1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mana_value_filter.gd" id="8_rpuc2"]
+
+[sub_resource type="Resource" id="Resource_p5o2a"]
+script = ExtResource("4_mj34v")
+
+[sub_resource type="Resource" id="Resource_d5sm4"]
+script = ExtResource("3_wi5np")
+selection = SubResource("Resource_p5o2a")
+
+[sub_resource type="Resource" id="Resource_bqj05"]
+script = ExtResource("8_rpuc2")
+comparison = 1
+amount = 4
+
+[sub_resource type="Resource" id="Resource_3mouu"]
+script = ExtResource("6_p67ha")
+filter = SubResource("Resource_bqj05")
+among = 1
+
+[sub_resource type="Resource" id="Resource_ggabq"]
+script = ExtResource("7_5mko1")
+targets = Array[ExtResource("6_p67ha")]([SubResource("Resource_3mouu")])
+effects = Array[ExtResource("2_lmqd5")]([SubResource("Resource_d5sm4")])
+
+[sub_resource type="Resource" id="Resource_2tx12"]
+script = ExtResource("2_vxh5u")
+generic = 1
+symbols = Array[int]([1])
+
+[resource]
+script = ExtResource("3_uamm2")
+name = "Disdainful Stroke"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_2tx12")
+abilities = Array[ExtResource("1_74wlw")]([SubResource("Resource_ggabq")])

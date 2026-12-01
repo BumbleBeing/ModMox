@@ -5,6 +5,7 @@ extends GutTest
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const DefaultAnswerAgent := preload("res://addons/modmox_rules/tests/support/default_answer_agent.gd")
+const Drive := preload("res://tests/ui/encounter/support/drive.gd")
 const HERO: int = MmEncounterSetup.HERO_PLAYER_ID
 const VILLAIN: int = MmEncounterSetup.VILLAIN_PLAYER_ID
 const SCREEN: Vector2 = Vector2(1920, 1080)
@@ -253,8 +254,8 @@ func test_a_real_click_on_a_card_in_a_graveyard_window_answers() -> void:
 	var face: CardFace = _screen.pile_window(MINE).face_of(_in_graveyard("Bear"))
 	var at: Vector2 = face.get_global_rect().get_center()
 
-	viewport.push_input(_button(true, at))
-	viewport.push_input(_button(false, at))
+	viewport.push_input(Drive.button(true, at))
+	viewport.push_input(Drive.button(false, at))
 	_presenter.wait_until_idle()
 
 	assert_false(_presenter.snapshot().decision is ChooseTargetDecision, "The click chose the Bear.")
@@ -270,8 +271,8 @@ func test_a_real_click_on_a_pile_opens_its_window() -> void:
 	await wait_process_frames(2)
 	var at: Vector2 = _screen.pile_catcher("hero_library").get_global_rect().get_center()
 
-	viewport.push_input(_button(true, at))
-	viewport.push_input(_button(false, at))
+	viewport.push_input(Drive.button(true, at))
+	viewport.push_input(Drive.button(false, at))
 
 	assert_true(_screen.pile_window("hero_library").is_open())
 
@@ -288,15 +289,6 @@ func test_an_emblem_shows_its_rules_text_on_one_line_cut_with_an_ellipsis() -> v
 	assert_true(entry.detail_text().begins_with("At the beginning of each player's draw step"), entry.detail_text())
 	assert_false(AbilityText.has_fallback(entry.detail_text()))
 	assert_true(entry.is_detail_cut())
-
-
-func _button(is_pressed: bool, at: Vector2) -> InputEventMouseButton:
-	var click: InputEventMouseButton = InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = is_pressed
-	click.position = at
-	click.global_position = at
-	return click
 
 
 ## The Hero's deck cycles free Bears, Dooms ("destroy target creature") and Raises ("return

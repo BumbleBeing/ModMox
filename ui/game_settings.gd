@@ -10,6 +10,8 @@ const SPEED_KEY: String = "speed"
 const AUTO_PASS_KEY: String = "auto_pass"
 const AUTO_TAP_KEY: String = "auto_tap"
 const SHARE_KEY: String = "share_run_logs"
+const FULLSCREEN_KEY: String = "fullscreen"
+const WINDOW_SCALE_KEY: String = "window_scale"
 
 var game_speed: GameSpeed.Speed = GameSpeed.Speed.NORMAL
 ## Auto-pass (game glossary). On unless the file says "false".
@@ -20,6 +22,11 @@ var is_auto_tapping: bool = true
 ## been asked yet: a playtest build asks once, on its first launch.
 var is_sharing_run_logs: bool = false
 var has_answered_sharing: bool = false
+## Whether the game fills the screen (game ADR 0111). Off unless the file says "true".
+var is_fullscreen: bool = false
+## The Window Scale (game glossary) of the window while it does not: how many times a
+## Backdrop's picture it is, or GameWindow.LARGEST until the player chooses one.
+var window_scale: int = GameWindow.LARGEST
 ## The Key Bindings (game glossary). A key the file does not name, or names wrongly, is
 ## its action's default.
 var key_bindings: KeyBindings = KeyBindings.new()
@@ -46,6 +53,10 @@ static func load_from(path: String) -> GameSettings:
 		elif parts[0].strip_edges() == SHARE_KEY:
 			settings.has_answered_sharing = true
 			settings.is_sharing_run_logs = value == "true"
+		elif parts[0].strip_edges() == FULLSCREEN_KEY:
+			settings.is_fullscreen = value == "true"
+		elif parts[0].strip_edges() == WINDOW_SCALE_KEY:
+			settings.window_scale = _window_scale_of(value)
 		else:
 			for action: KeyBindings.Action in KeyBindings.ACTIONS:
 				if parts[0].strip_edges() == KeyBindings.FILE_KEYS[action]:
@@ -67,7 +78,18 @@ func save_to(path: String) -> bool:
 	])
 	if has_answered_sharing:
 		file.store_string("%s=%s\n" % [SHARE_KEY, "true" if is_sharing_run_logs else "false"])
+	file.store_string("%s=%s\n" % [FULLSCREEN_KEY, "true" if is_fullscreen else "false"])
+	if window_scale != GameWindow.LARGEST:
+		file.store_string("%s=%d\n" % [WINDOW_SCALE_KEY, window_scale])
 	for action: KeyBindings.Action in KeyBindings.ACTIONS:
 		file.store_string("%s=\"%s\"\n" % [KeyBindings.FILE_KEYS[action], key_bindings.save_name_of(action)])
 	file.close()
 	return true
+
+
+## The Window Scale [param written] names: a whole number no smaller than the smallest, and
+## otherwise the largest that fits.
+static func _window_scale_of(written: String) -> int:
+	if not written.is_valid_int() or written.to_int() < GameWindow.SMALLEST:
+		return GameWindow.LARGEST
+	return written.to_int()

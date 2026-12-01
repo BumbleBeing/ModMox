@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_nfjqa"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_a84yw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_sl8lp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_10efk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="3_wet7e"]
+[ext_resource type="Resource" path="res://content/tokens/clue.tres" id="4_bgidy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_t3anx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="6_tox3v"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="7_0caea"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="8_c2ym0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="9_y6y2l"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/any_of_filter.gd" id="10_ow6he"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/spell_cast_trigger.gd" id="11_a81sp"]
+
+[sub_resource type="Resource" id="Resource_wdipx"]
+script = ExtResource("3_wet7e")
+token = ExtResource("4_bgidy")
+
+[sub_resource type="Resource" id="Resource_l1cym"]
+script = ExtResource("9_y6y2l")
+card_type = 3
+
+[sub_resource type="Resource" id="Resource_qjjqp"]
+script = ExtResource("9_y6y2l")
+card_type = 5
+
+[sub_resource type="Resource" id="Resource_7tip3"]
+script = ExtResource("10_ow6he")
+filters = Array[ExtResource("8_c2ym0")]([SubResource("Resource_l1cym"), SubResource("Resource_qjjqp")])
+
+[sub_resource type="Resource" id="Resource_xi4l0"]
+script = ExtResource("11_a81sp")
+filter = SubResource("Resource_7tip3")
+whose = 1
+
+[sub_resource type="Resource" id="Resource_c26dr"]
+script = ExtResource("6_tox3v")
+trigger = SubResource("Resource_xi4l0")
+effects = Array[ExtResource("2_a84yw")]([SubResource("Resource_wdipx")])
+
+[sub_resource type="Resource" id="Resource_wskk2"]
+script = ExtResource("2_sl8lp")
+generic = 2
+symbols = Array[int]([1])
+
+[resource]
+script = ExtResource("3_10efk")
+name = "Trail of Evidence"
+card_types = Array[int]([2])
+mana_cost = SubResource("Resource_wskk2")
+abilities = Array[ExtResource("1_nfjqa")]([SubResource("Resource_c26dr")])
+rarity = 1

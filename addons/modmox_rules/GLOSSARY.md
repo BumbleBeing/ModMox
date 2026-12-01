@@ -508,6 +508,10 @@ _Avoid_: Playout, simulation (unqualified), search
 One activated ability activated several times in a row, each after the last has resolved, compared as a single candidate answer. The Agent submits only the first activation and judges again when it next has priority.
 _Avoid_: Multi-activation, pump chain, combo
 
+**Payment Planner**:
+What chooses the mana that pays a cost, a step at a time, for an AI Agent and, through the game's Auto-tap, for the Hero. It weighs every way to finish the payment and takes the one that leaves the most to do with what stays untapped: the most other cards castable, then the most activated abilities payable, then the fewest creatures tapped, then the most mana and the most colors. A source its mana ability sacrifices pays only when nothing else does.
+_Avoid_: Auto-tapper (Auto-tap is the game's setting that uses it), mana solver, payment AI
+
 **AI Log**:
 A file written for each real encounter, beside the Run Logs, of every answer the Villain's AI Agent gave and why: the Game Turn and step, the decision, the answer with its cards' names, the reason, how long it took, the options and their scores. It is for reading a bad play back after a playtest; it never changes an answer and nothing replays it. A forced pass and mana payments are left out.
 _Avoid_: AI trace, debug log, Run Log (which records the choices themselves)

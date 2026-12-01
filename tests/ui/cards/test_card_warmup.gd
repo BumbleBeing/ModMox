@@ -46,6 +46,23 @@ func test_art_keys_name_each_card_and_each_emblem_with_art() -> void:
 	assert_eq(keys, ["emblems/diviners_boon", "forest", "grizzly_bears"] as Array[String])
 
 
+## Game ADR 0112: an Emblem granted a card's art has that art warmed, not its own.
+func test_art_keys_name_the_art_an_emblem_was_granted() -> void:
+	var setup: MmEncounterSetup = _setup(["grizzly_bears"], ["grizzly_bears"])
+	var granted: MmCardDefinition = load("res://content/emblems/diviners_boon.tres")
+	var worn: MmCardDefinition = load("res://content/emblems/seers_cuirass.tres")
+	setup.villain.emblems = [granted, worn] as Array[MmCardDefinition]
+	var pictures: Dictionary[MmCardDefinition, EmblemPicture] = {
+		granted: EmblemPicture.of_art("howling_mine"),
+		worn: EmblemPicture.of_sprite(load("res://ui/sprites/armor/seers_cuirass.png") as Texture2D),
+	}
+
+	var keys: Array[String] = CardWarmup.art_keys(setup, pictures)
+	keys.sort()
+
+	assert_eq(keys, ["grizzly_bears", "howling_mine"] as Array[String], "A sprite is no art to load.")
+
+
 func test_warming_bakes_the_frame_of_every_card() -> void:
 	var setup: MmEncounterSetup = _setup(["grizzly_bears"], ["lightning_bolt"])
 	var bears: FrameSpec = FrameSpec.of(CardLook.of_definition(_card("grizzly_bears")))

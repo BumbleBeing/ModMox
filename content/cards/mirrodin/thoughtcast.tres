@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_ingv1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="2_lath6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_oukup"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/affinity_ability.gd" id="3_5nw62"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_81wnj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="4_g43ra"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="5_lcvgn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="6_qt2pv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="7_jhn6y"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="8_cckvs"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_mns7q"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="10_fb0vs"]
+
+[sub_resource type="Resource" id="Resource_i3k6m"]
+script = ExtResource("2_lath6")
+card_type = 0
+
+[sub_resource type="Resource" id="Resource_2v4ve"]
+script = ExtResource("3_5nw62")
+filter = SubResource("Resource_i3k6m")
+
+[sub_resource type="Resource" id="Resource_7xmtp"]
+script = ExtResource("5_lcvgn")
+value = 2
+
+[sub_resource type="Resource" id="Resource_vthh4"]
+script = ExtResource("6_qt2pv")
+
+[sub_resource type="Resource" id="Resource_pw6nd"]
+script = ExtResource("7_jhn6y")
+amount = SubResource("Resource_7xmtp")
+players = SubResource("Resource_vthh4")
+
+[sub_resource type="Resource" id="Resource_rb4h0"]
+script = ExtResource("10_fb0vs")
+effects = Array[ExtResource("4_g43ra")]([SubResource("Resource_pw6nd")])
+
+[sub_resource type="Resource" id="Resource_syxbu"]
+script = ExtResource("2_oukup")
+generic = 4
+symbols = Array[int]([1])
+
+[resource]
+script = ExtResource("3_81wnj")
+name = "Thoughtcast"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_syxbu")
+abilities = Array[ExtResource("1_ingv1")]([SubResource("Resource_2v4ve"), SubResource("Resource_rb4h0")])

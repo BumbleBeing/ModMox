@@ -182,7 +182,7 @@ func test_both_players_see_a_permanents_counters() -> void:
 	Scenario.cast_and_resolve(engine, "Grow", [_object(bear)])
 
 	for viewer: MmPlayer in [engine.hero(), engine.villain()]:
-		var seen: MmObjectView = _seen(engine.view_for(viewer), bear)
+		var seen: MmObjectView = Scenario.seen(engine.view_for(viewer), bear)
 		assert_eq(seen.counters_of(PLUS), 2)
 		assert_eq(seen.counters_of(MINUS), 0)
 		assert_eq([seen.power, seen.toughness, seen.base_power, seen.base_toughness], [4, 4, 2, 2])
@@ -243,18 +243,8 @@ func _bear() -> MmCardDefinition:
 	return Scenario.creature("Bear", 2, 2)
 
 
-func _seen(view: MmPlayerView, object_id: int) -> MmObjectView:
-	for seen: MmObjectView in view.battlefield:
-		if seen.id == object_id:
-			return seen
-	return null
-
-
 func _hero_main(hero_permanents: Array[MmCardDefinition], villain_permanents: Array[MmCardDefinition],
 		hero_extras: Array[MmCardDefinition]) -> MmEngine:
-	var no_cards: Array[MmCardDefinition] = []
-	var setup: MmEncounterSetup = Scenario.combat_setup(hero_permanents, villain_permanents, hero_extras)
-	var engine: MmEngine = Scenario.permanents_ready_with(setup, hero_permanents, villain_permanents, hero_extras, no_cards, 3,
-		Step.PRECOMBAT_MAIN)
+	var engine: MmEngine = Scenario.hero_main(hero_permanents, hero_extras, villain_permanents)
 	assert_not_null(engine, "No seed gave the needed hands.")
 	return engine

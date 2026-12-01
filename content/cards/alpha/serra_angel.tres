@@ -1,10 +1,10 @@
-[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3 uid="uid://unc1lton8fbr"]
 
-[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_aey1h"]
-[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flying_ability.gd" id="2_kxqke"]
-[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/vigilance_ability.gd" id="3_bpeyh"]
-[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="4_y8dbg"]
-[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="5_ubjel"]
+[ext_resource type="Script" uid="uid://c8u6goikn74lw" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_aey1h"]
+[ext_resource type="Script" uid="uid://b8xe26wwdpi22" path="res://addons/modmox_rules/src/abilities/flying_ability.gd" id="2_kxqke"]
+[ext_resource type="Script" uid="uid://1fw3yr73gbu6" path="res://addons/modmox_rules/src/abilities/vigilance_ability.gd" id="3_bpeyh"]
+[ext_resource type="Script" uid="uid://dycbtx681p5v1" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="4_y8dbg"]
+[ext_resource type="Script" uid="uid://ck4u3vynybgci" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="5_ubjel"]
 
 [sub_resource type="Resource" id="Resource_5wsyx"]
 script = ExtResource("2_kxqke")

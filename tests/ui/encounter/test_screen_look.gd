@@ -12,6 +12,7 @@ extends GutTest
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const DefaultAnswerAgent := preload("res://addons/modmox_rules/tests/support/default_answer_agent.gd")
+const Drive := preload("res://tests/ui/encounter/support/drive.gd")
 const HERO: int = MmEncounterSetup.HERO_PLAYER_ID
 const SCREEN: Vector2 = Vector2(1920, 1080)
 const GREEN: Color = Color("#7be36a")
@@ -180,7 +181,7 @@ func test_a_card_taken_flies_from_the_window_into_the_hand_and_never_flies_a_sec
 	var card: FlightCard = _screen.flight_card_of(taken)
 	assert_not_null(card, "It flies.")
 	assert_almost_eq(card.position, from, Vector2(1, 1), "From where it was in the window.")
-	_advance(FLIGHT * 1.5)
+	Drive.advance(_screen, FLIGHT * 1.5)
 	assert_null(_screen.flight_card_of(taken))
 	assert_not_null(_screen.hand_strip().face_of(_card_id_of(taken)), "In the hand once it lands.")
 
@@ -203,7 +204,7 @@ func test_at_done_the_rest_fly_face_down_onto_the_library_pile() -> void:
 		if card != null:
 			assert_eq(card.landing_kind, FlightCard.Kind.BACK, "Face down onto the pile.")
 	_presenter.wait_until_idle()
-	_advance(FLIGHT * 1.5)
+	Drive.advance(_screen, FLIGHT * 1.5)
 	assert_eq(_screen.flight_layer().flying_ids(), [] as Array[int])
 
 
@@ -224,8 +225,8 @@ func test_a_real_click_selects() -> void:
 	var window: LookWindow = _screen.look_window()
 	var at: Vector2 = window.face_of(taken).get_global_rect().get_center()
 
-	viewport.push_input(_button(true, at))
-	viewport.push_input(_button(false, at))
+	viewport.push_input(Drive.button(true, at))
+	viewport.push_input(Drive.button(false, at))
 
 	assert_eq(BorderEffects.glow_colors(window.face_of(taken)), [Color.WHITE] as Array[Color])
 
@@ -240,10 +241,10 @@ func test_in_any_order_a_real_drag_orders_the_row_and_done_puts_the_rest_on_the_
 	var first: Vector2 = window.face_of(cards[0]).get_global_rect().get_center()
 	var second: Vector2 = window.face_of(cards[1]).get_global_rect().get_center()
 
-	viewport.push_input(_button(true, first))
+	viewport.push_input(Drive.button(true, first))
 	viewport.push_input(_motion(first + Vector2(20, 0)))
 	viewport.push_input(_motion(second + Vector2(20, 0)))
-	viewport.push_input(_button(false, second + Vector2(20, 0)))
+	viewport.push_input(Drive.button(false, second + Vector2(20, 0)))
 
 	var ordered: Array[int] = [cards[1], cards[0], cards[2]]
 	assert_eq(window.entries(), ordered, "Dragged past the second card.")
@@ -268,10 +269,10 @@ func test_in_a_random_order_a_drag_moves_nothing() -> void:
 	var first: Vector2 = window.face_of(cards[0]).get_global_rect().get_center()
 	var second: Vector2 = window.face_of(cards[1]).get_global_rect().get_center()
 
-	viewport.push_input(_button(true, first))
+	viewport.push_input(Drive.button(true, first))
 	viewport.push_input(_motion(first + Vector2(20, 0)))
 	viewport.push_input(_motion(second + Vector2(20, 0)))
-	viewport.push_input(_button(false, second + Vector2(20, 0)))
+	viewport.push_input(Drive.button(false, second + Vector2(20, 0)))
 
 	assert_eq(window.entries(), cards)
 
@@ -305,28 +306,12 @@ func _flying_to_hand() -> bool:
 	return false
 
 
-func _advance(seconds: float) -> void:
-	var frames: int = ceili(seconds / 0.01)
-	for frame: int in frames:
-		_screen.advance_motion(seconds / frames)
-	_screen.advance_motion(0.000001)
-
-
 func _motion(at: Vector2) -> InputEventMouseMotion:
 	var moved: InputEventMouseMotion = InputEventMouseMotion.new()
 	moved.position = at
 	moved.global_position = at
 	moved.button_mask = MOUSE_BUTTON_MASK_LEFT
 	return moved
-
-
-func _button(is_pressed: bool, at: Vector2) -> InputEventMouseButton:
-	var click: InputEventMouseButton = InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = is_pressed
-	click.position = at
-	click.global_position = at
-	return click
 
 
 ## Opens the screen in the Hero's first main phase holding a Bugler, with at least one card
@@ -388,7 +373,7 @@ func _open_looking(flight_seconds: float = 0.0, parent: Node = null, in_any_orde
 			break
 	for attempt: int in 10:
 		if _presenter.snapshot().decision is ChooseLookedAtCardsDecision:
-			_advance(FLIGHT * 2.0)
+			Drive.advance(_screen, FLIGHT * 2.0)
 			break
 		_presenter.pass_priority()
 		_presenter.wait_until_idle()

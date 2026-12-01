@@ -100,8 +100,7 @@ static func _from_static_abilities(state: MmGameState, event: MmEvent) -> Array[
 				# ADR 0052: unpaid, or never asked, it enters tapped.
 				found.append(ActiveReplacementEffect.of_static(unless_paid.replacement(), entering, index))
 		return found
-	var permanents: Array[MmGameObject] = state.battlefield.objects()
-	permanents.sort_custom(func(a: MmGameObject, b: MmGameObject) -> bool: return a.id < b.id)
+	var permanents: Array[MmGameObject] = MmGameObject.sort_by_id(state.battlefield.objects())
 	if event is DrawCardEvent:
 		for permanent: MmGameObject in permanents:
 			var abilities: Array[MmAbility] = state.characteristics_of(permanent).abilities
@@ -124,7 +123,7 @@ static func _from_static_abilities(state: MmGameState, event: MmEvent) -> Array[
 				found.append(ActiveReplacementEffect.of_static(protection.prevention(), permanent, index))
 	# CR 114.4: an Emblem's abilities work from the command zone, which the layer system reads too.
 	var holders: Array[MmGameObject] = permanents + state.command.objects()
-	holders.sort_custom(func(a: MmGameObject, b: MmGameObject) -> bool: return a.id < b.id)
+	MmGameObject.sort_by_id(holders)
 	for holder: MmGameObject in holders:
 		var abilities: Array[MmAbility] = state.characteristics_of(holder).abilities
 		for index: int in abilities.size():

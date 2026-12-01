@@ -5,6 +5,7 @@ extends GutTest
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const DefaultAnswerAgent := preload("res://addons/modmox_rules/tests/support/default_answer_agent.gd")
+const Drive := preload("res://tests/ui/encounter/support/drive.gd")
 const HERO: int = MmEncounterSetup.HERO_PLAYER_ID
 const SCREEN: Vector2 = Vector2(1920, 1080)
 ## A place on the board with nothing on it.
@@ -234,20 +235,20 @@ func test_while_the_game_pays_what_is_still_to_be_tapped_glows_and_the_info_pane
 func test_a_real_cursor_resting_on_a_card_brings_the_preview_and_leaving_takes_it_away() -> void:
 	_open(_forests_and(_bear(2)), 3)
 	_screen.set_process(true)
-	_window.push_input(_motion(AWAY))
+	_window.push_input(Drive.motion(AWAY))
 	await wait_process_frames(3)
 	assert_eq(_glowing_lands().size(), 3)
 
-	_window.push_input(_motion(_on_card("Bear")))
+	_window.push_input(Drive.motion(_on_card("Bear")))
 	await wait_process_frames(3)
 	# The hand parted under the cursor; point at where the card is now.
-	_window.push_input(_motion(_on_card("Bear")))
+	_window.push_input(Drive.motion(_on_card("Bear")))
 	await wait_process_frames(3)
 
 	assert_eq(_screen.previewed_answer(), _cast(), "Asked for each frame, with no call from the test.")
 	assert_eq(_glowing_lands().size(), 2)
 
-	_window.push_input(_motion(AWAY))
+	_window.push_input(Drive.motion(AWAY))
 	await wait_process_frames(3)
 	assert_eq(_screen.previewed_answer(), EncounterScreen.NO_PREVIEW)
 	assert_eq(_glowing_lands().size(), 3)
@@ -296,7 +297,7 @@ func _open(setup: MmEncounterSetup, lands: int) -> void:
 	_presenter.wait_until_idle()
 	_play_until(func() -> bool:
 		return _lands().size() >= lands and _tapped().is_empty() and _cast() != -1 and _presenter.snapshot().view.stack.is_empty())
-	_window.push_input(_motion(AWAY))
+	_window.push_input(Drive.motion(AWAY))
 	_settle()
 
 
@@ -314,7 +315,7 @@ func _play_until(is_there: Callable) -> void:
 
 ## Moves the cursor to [param at] and has the screen look at it, as each frame would.
 func _point(at: Vector2) -> void:
-	_window.push_input(_motion(at))
+	_window.push_input(Drive.motion(at))
 	_settle()
 	_screen.follow_preview(0.0)
 
@@ -322,7 +323,7 @@ func _point(at: Vector2) -> void:
 ## Rests the cursor on the card in hand named [param card_name], once the hand has parted
 ## around it.
 func _point_at_card(card_name: String) -> void:
-	_window.push_input(_motion(_on_card(card_name)))
+	_window.push_input(Drive.motion(_on_card(card_name)))
 	_settle()
 	_point(_on_card(card_name))
 	assert_eq(_screen.hand_strip().card_under(_on_card(card_name)), _in_hand(card_name).card_id, "The cursor is on the %s." % card_name)
@@ -331,13 +332,6 @@ func _point_at_card(card_name: String) -> void:
 func _settle() -> void:
 	for frame: int in 60:
 		_screen.hand_strip().frame(1.0 / 60.0, _screen.get_local_mouse_position())
-
-
-func _motion(at: Vector2) -> InputEventMouseMotion:
-	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
-	motion.position = at
-	motion.global_position = at
-	return motion
 
 
 func _forests_and(card: MmCardDefinition) -> MmEncounterSetup:

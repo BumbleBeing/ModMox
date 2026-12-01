@@ -9,6 +9,7 @@ extends GutTest
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const DefaultAnswerAgent := preload("res://addons/modmox_rules/tests/support/default_answer_agent.gd")
+const Drive := preload("res://tests/ui/encounter/support/drive.gd")
 const HERO: int = MmEncounterSetup.HERO_PLAYER_ID
 const SCREEN: Vector2 = Vector2(1920, 1080)
 const GREEN: Color = Color("#7be36a")
@@ -190,7 +191,7 @@ func test_a_card_sent_flies_from_the_window_to_the_graveyard_pile_and_counts_onc
 	assert_not_null(card, "It flies.")
 	assert_almost_eq(card.position, from, Vector2(1, 1), "From where it was in the window.")
 	assert_eq(_screen.pile_text("hero_graveyard"), "Graveyard (%d)" % graveyard, "Not yet landed.")
-	_advance(FLIGHT * 1.5)
+	Drive.advance(_screen, FLIGHT * 1.5)
 	assert_null(_screen.flight_card_of(first))
 	assert_eq(_screen.pile_text("hero_graveyard"), "Graveyard (%d)" % (graveyard + 1))
 
@@ -241,16 +242,16 @@ func test_a_real_drag_reorders_the_row_and_a_real_click_selects() -> void:
 	var first: Vector2 = window.face_of(cards[0]).get_global_rect().get_center()
 	var second: Vector2 = window.face_of(cards[1]).get_global_rect().get_center()
 
-	viewport.push_input(_button(true, first))
+	viewport.push_input(Drive.button(true, first))
 	viewport.push_input(_motion(first + Vector2(20, 0)))
 	viewport.push_input(_motion(second + Vector2(20, 0)))
-	viewport.push_input(_button(false, second + Vector2(20, 0)))
+	viewport.push_input(Drive.button(false, second + Vector2(20, 0)))
 
 	assert_eq(window.entries(), [cards[1], cards[0]] as Array[int], "Dragged past the second card.")
 	assert_eq(_surveil().card_ids, cards, "A drag answers nothing.")
 	await wait_process_frames(30)
-	viewport.push_input(_button(true, window.slot_center(0)))
-	viewport.push_input(_button(false, window.slot_center(0)))
+	viewport.push_input(Drive.button(true, window.slot_center(0)))
+	viewport.push_input(Drive.button(false, window.slot_center(0)))
 	assert_eq(BorderEffects.glow_colors(window.face_of(cards[1])), [Color.WHITE] as Array[Color], "Clicked where it rests.")
 
 
@@ -263,22 +264,6 @@ func _card_id_of(object_id: int) -> int:
 		if seen != null and (seen as MmObjectView).id == object_id:
 			return (seen as MmObjectView).card_id
 	return -1
-
-
-func _advance(seconds: float) -> void:
-	var frames: int = ceili(seconds / 0.01)
-	for frame: int in frames:
-		_screen.advance_motion(seconds / frames)
-	_screen.advance_motion(0.000001)
-
-
-func _button(is_pressed: bool, at: Vector2) -> InputEventMouseButton:
-	var click: InputEventMouseButton = InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = is_pressed
-	click.position = at
-	click.global_position = at
-	return click
 
 
 func _motion(at: Vector2) -> InputEventMouseMotion:
@@ -337,7 +322,7 @@ func _open_surveilling(amount: int, flight_seconds: float = 0.0, parent: Node = 
 			break
 	for attempt: int in 10:
 		if _presenter.snapshot().decision is SurveilDecision:
-			_advance(FLIGHT * 2.0)
+			Drive.advance(_screen, FLIGHT * 2.0)
 			return
 		_presenter.pass_priority()
 		_presenter.wait_until_idle()

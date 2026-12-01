@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3 uid="uid://ga1f3ym8t42m"]
 
-[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_g2c6k"]
-[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/defender_ability.gd" id="2_f6ta7"]
-[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="3_k2ni7"]
-[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="4_5rdbc"]
+[ext_resource type="Script" uid="uid://c8u6goikn74lw" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_g2c6k"]
+[ext_resource type="Script" uid="uid://dosvwmxyxrwin" path="res://addons/modmox_rules/src/abilities/defender_ability.gd" id="2_f6ta7"]
+[ext_resource type="Script" uid="uid://dycbtx681p5v1" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="3_k2ni7"]
+[ext_resource type="Script" uid="uid://ck4u3vynybgci" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="4_5rdbc"]
 
 [sub_resource type="Resource" id="Resource_vyny2"]
 script = ExtResource("2_f6ta7")

@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3 uid="uid://c8r33ryl3vmry"]
 
-[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_mm4ab"]
-[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/vigilance_ability.gd" id="2_vg1lc"]
-[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_cd5ef"]
+[ext_resource type="Script" uid="uid://c8u6goikn74lw" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_mm4ab"]
+[ext_resource type="Script" uid="uid://1fw3yr73gbu6" path="res://addons/modmox_rules/src/abilities/vigilance_ability.gd" id="2_vg1lc"]
+[ext_resource type="Script" uid="uid://ck4u3vynybgci" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_cd5ef"]
 
 [sub_resource type="Resource" id="Resource_vg7cs"]
 script = ExtResource("2_vg1lc")

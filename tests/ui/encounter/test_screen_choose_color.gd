@@ -8,6 +8,7 @@ extends GutTest
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const DefaultAnswerAgent := preload("res://addons/modmox_rules/tests/support/default_answer_agent.gd")
+const Drive := preload("res://tests/ui/encounter/support/drive.gd")
 const HERO: int = MmEncounterSetup.HERO_PLAYER_ID
 const SCREEN: Vector2 = Vector2(1920, 1080)
 ## A place on the board with nothing on it.
@@ -116,22 +117,22 @@ func test_a_real_click_on_a_color_row_chooses_that_color() -> void:
 	var face: Rect2 = _screen.face_of(_treasure()).get_global_rect()
 	# Low on the Treasure: the Stack Window, showing Savannah Lions, lies over its top.
 	var on_treasure: Vector2 = Vector2(face.get_center().x, face.end.y - 12.0)
-	_window.push_input(_motion(on_treasure))
-	_window.push_input(_button(true, on_treasure))
-	_window.push_input(_button(false, on_treasure))
+	_window.push_input(Drive.motion(on_treasure))
+	_window.push_input(Drive.button(true, on_treasure))
+	_window.push_input(Drive.button(false, on_treasure))
 	var menu: OptionMenu = _screen.option_menu()
 	assert_true(menu.is_open(), "A real click on the Treasure opens the menu.")
 	await wait_process_frames(2)  # The menu's list lays out its rows.
 	var at: Vector2 = menu.rows()[0].get_global_rect().get_center()
 	assert_true(menu.box_rect().has_point(at))
 
-	_window.push_input(_motion(at))
-	_window.push_input(_button(true, at))
-	_window.push_input(_button(false, at))
+	_window.push_input(Drive.motion(at))
+	_window.push_input(Drive.button(true, at))
+	_window.push_input(Drive.button(false, at))
 	_presenter.wait_until_idle()
 
 	assert_ne(_permanent("Savannah Lions"), -1, "Add {W} paid for it.")
-	_window.push_input(_motion(AWAY))
+	_window.push_input(Drive.motion(AWAY))
 	await wait_process_frames(3)
 
 
@@ -205,20 +206,12 @@ func _open_with_a_treasure() -> void:
 	_presenter.set_auto_passing(false)
 	_screen.begin(_presenter)
 	_presenter.wait_until_idle()
-	_answer_pregame()
+	Drive.answer_pregame(_presenter)
 	_play_to(1)
 	# The Hero's own spell is passed as soon as it is cast (ADR 0031), so the Hoard resolves.
 	_cast("Hoard")
 	_play_to(1)
 	assert_ne(_treasure(), -1, "The Hoard made a Treasure.")
-
-
-func _answer_pregame() -> void:
-	if _presenter.snapshot().decision is ChoosePlayOrDrawDecision:
-		_presenter.answer(ChoosePlayOrDrawDecision.Choice.PLAY)
-		_presenter.wait_until_idle()
-	_presenter.answer(KeepOrMulliganDecision.Choice.KEEP)
-	_presenter.wait_until_idle()
 
 
 ## Passes until the Hero has priority with an empty stack in the main phase of Game Turn
@@ -286,19 +279,3 @@ func _pool() -> Array[MmMana.Type]:
 	for unit: MmMana in _presenter.snapshot().view.mana_pools.get(HERO, []):
 		types.append(unit.type)
 	return types
-
-
-func _motion(at: Vector2) -> InputEventMouseMotion:
-	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
-	motion.position = at
-	motion.global_position = at
-	return motion
-
-
-func _button(is_pressed: bool, at: Vector2) -> InputEventMouseButton:
-	var click: InputEventMouseButton = InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = is_pressed
-	click.position = at
-	click.global_position = at
-	return click

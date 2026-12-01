@@ -14,7 +14,7 @@ func test_tapping_target_creature_taps_it_and_the_view_shows_it() -> void:
 
 	assert_true(engine.game_state().object(ogre).is_tapped)
 	assert_eq(_taps_of(engine, ogre), 1)
-	assert_true(_view_of(engine.view_for(engine.hero()), ogre).is_tapped, "The other player sees it tapped too.")
+	assert_true(Scenario.seen(engine.view_for(engine.hero()), ogre).is_tapped, "The other player sees it tapped too.")
 
 
 func test_tapping_an_already_tapped_creature_performs_no_tap() -> void:
@@ -109,18 +109,8 @@ func _taps_of(engine: MmEngine, object_id: int) -> int:
 	return count
 
 
-func _view_of(view: MmPlayerView, object_id: int) -> MmObjectView:
-	for permanent: MmObjectView in view.battlefield:
-		if permanent.id == object_id:
-			return permanent
-	return null
-
-
 func _hero_main(hero_permanents: Array[MmCardDefinition], villain_permanents: Array[MmCardDefinition],
 		hero_extras: Array[MmCardDefinition]) -> MmEngine:
-	var no_cards: Array[MmCardDefinition] = []
-	var setup: MmEncounterSetup = Scenario.combat_setup(hero_permanents, villain_permanents, hero_extras)
-	var engine: MmEngine = Scenario.permanents_ready_with(setup, hero_permanents, villain_permanents, hero_extras, no_cards, 3,
-		Step.PRECOMBAT_MAIN)
+	var engine: MmEngine = Scenario.hero_main(hero_permanents, hero_extras, villain_permanents)
 	assert_not_null(engine, "No seed gave the needed hands.")
 	return engine

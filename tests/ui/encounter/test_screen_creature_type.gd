@@ -7,6 +7,7 @@ extends GutTest
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const DefaultAnswerAgent := preload("res://addons/modmox_rules/tests/support/default_answer_agent.gd")
+const Drive := preload("res://tests/ui/encounter/support/drive.gd")
 const SCREEN: Vector2 = Vector2(1920, 1080)
 const TARGET: Color = Color("#ff5a2a")
 
@@ -42,13 +43,13 @@ func test_typing_then_enter_chooses_the_top_match_and_the_face_shows_it() -> voi
 	assert_false(_presenter.snapshot().decision is ChooseCreatureTypeDecision)
 	assert_false(window.is_open())
 	assert_false(window.filter_box().has_focus(), "The keyboard is the screen's again.")
-	var rally: int = _permanent("Rally the Ranks")
+	var rally: int = Drive.permanent(_presenter, "Rally the Ranks")
 	assert_eq(_view_of(rally).chosen_creature_type, "Cat")
 	var face: BattlefieldFace = _screen.face_of(rally) as BattlefieldFace
 	assert_eq(face.chosen_type_chip().shown_text, "Cat")
 	var state: Array = _presenter.snapshot().state_information.get(rally, [])
 	assert_eq((state[0] as StateEntry).title, "Chosen type: Cat")
-	assert_eq(_view_of(_permanent("Lion")).power, 3, "The Lion is a Cat.")
+	assert_eq(_view_of(Drive.permanent(_presenter, "Lion")).power, 3, "The Lion is a Cat.")
 
 
 func test_a_click_on_a_row_chooses_its_type() -> void:
@@ -57,7 +58,7 @@ func test_a_click_on_a_row_chooses_its_type() -> void:
 	_screen.creature_type_window().catcher_of("Elf").clicked.emit()
 	_presenter.wait_until_idle()
 
-	assert_eq(_view_of(_permanent("Rally the Ranks")).chosen_creature_type, "Elf")
+	assert_eq(_view_of(Drive.permanent(_presenter, "Rally the Ranks")).chosen_creature_type, "Elf")
 
 
 func test_a_redraw_keeps_what_is_typed_and_rebuilds_no_row() -> void:
@@ -76,8 +77,8 @@ func test_a_redraw_keeps_what_is_typed_and_rebuilds_no_row() -> void:
 func test_pointing_at_a_type_marks_the_heros_creatures_of_it_and_the_info_panel_only_asks() -> void:
 	_reach_choice()
 	var window: CreatureTypeWindow = _screen.creature_type_window()
-	var lion: Control = _screen.face_of(_permanent("Lion"))
-	var elf: Control = _screen.face_of(_permanent("Elf"))
+	var lion: Control = _screen.face_of(Drive.permanent(_presenter, "Lion"))
+	var elf: Control = _screen.face_of(Drive.permanent(_presenter, "Elf"))
 
 	window.catcher_of("Cat").mouse_entered.emit()
 
@@ -99,7 +100,7 @@ func test_up_and_down_light_the_next_type_and_the_board_follows() -> void:
 	assert_eq(window.lit(), window.shown_types()[1])
 	window.step_light(-1)
 	assert_eq(window.lit(), "Elf")
-	assert_not_null(BorderEffects.mark_color(_screen.face_of(_permanent("Elf"))))
+	assert_not_null(BorderEffects.mark_color(_screen.face_of(Drive.permanent(_presenter, "Elf"))))
 	assert_eq(_screen.info_panel().option_text(), "")
 
 
@@ -115,13 +116,13 @@ func test_a_real_click_on_a_row_answers() -> void:
 	await wait_process_frames(3)
 	var at: Vector2 = _screen.creature_type_window().row_of("Elf").get_global_rect().get_center()
 
-	viewport.push_input(_motion(at))
-	viewport.push_input(_button(true, at))
-	viewport.push_input(_button(false, at))
+	viewport.push_input(Drive.motion(at))
+	viewport.push_input(Drive.button(true, at))
+	viewport.push_input(Drive.button(false, at))
 	_presenter.wait_until_idle()
 
-	assert_eq(_view_of(_permanent("Rally the Ranks")).chosen_creature_type, "Elf")
-	viewport.push_input(_motion(Vector2(10, 10)))
+	assert_eq(_view_of(Drive.permanent(_presenter, "Rally the Ranks")).chosen_creature_type, "Elf")
+	viewport.push_input(Drive.motion(Vector2(10, 10)))
 	await wait_process_frames(3)
 
 
@@ -139,7 +140,7 @@ func test_real_keys_type_into_the_box_move_the_light_and_enter_answers() -> void
 	viewport.push_input(_key(KEY_ENTER))
 	_presenter.wait_until_idle()
 
-	assert_eq(_view_of(_permanent("Rally the Ranks")).chosen_creature_type, "Caitian")
+	assert_eq(_view_of(Drive.permanent(_presenter, "Rally the Ranks")).chosen_creature_type, "Caitian")
 
 
 func test_space_in_the_box_types_a_space_and_passes_nothing() -> void:
@@ -231,13 +232,6 @@ func _cast(card_name: String) -> void:
 	fail_test("Cannot cast %s." % card_name)
 
 
-func _permanent(card_name: String) -> int:
-	for permanent: MmObjectView in _presenter.snapshot().view.battlefield:
-		if permanent.name == card_name:
-			return permanent.id
-	return -1
-
-
 func _view_of(object_id: int) -> MmObjectView:
 	for seen: MmObjectView in _presenter.snapshot().visible_objects():
 		if seen.id == object_id:
@@ -253,19 +247,3 @@ func _key(keycode: Key, text: String = "") -> InputEventKey:
 	if text != "":
 		key.unicode = text.unicode_at(0)
 	return key
-
-
-func _motion(at: Vector2) -> InputEventMouseMotion:
-	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
-	motion.position = at
-	motion.global_position = at
-	return motion
-
-
-func _button(is_pressed: bool, at: Vector2) -> InputEventMouseButton:
-	var click: InputEventMouseButton = InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = is_pressed
-	click.position = at
-	click.global_position = at
-	return click

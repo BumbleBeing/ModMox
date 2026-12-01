@@ -5,6 +5,7 @@ extends GutTest
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const DefaultAnswerAgent := preload("res://addons/modmox_rules/tests/support/default_answer_agent.gd")
+const Drive := preload("res://tests/ui/encounter/support/drive.gd")
 const HERO: int = MmEncounterSetup.HERO_PLAYER_ID
 const VILLAIN: int = MmEncounterSetup.VILLAIN_PLAYER_ID
 const SCREEN: Vector2 = Vector2(1920, 1080)
@@ -44,7 +45,7 @@ func test_an_abilitys_entry_leads_with_what_it_does() -> void:
 	_cast("Wand")
 	_presenter.is_hold_key_down = true
 
-	_click(_permanent("Wand"))
+	_click(Drive.permanent(_presenter, "Wand"))
 	_choose(MmReference.to_player(VILLAIN))
 
 	var entry: StackEntry = _screen.stack_entries()[0]
@@ -73,10 +74,10 @@ func test_hovering_an_ability_marks_its_source_solid_and_its_target_player_dashe
 	_open([_wand()])
 	_cast("Wand")
 	_presenter.is_hold_key_down = true
-	_click(_permanent("Wand"))
+	_click(Drive.permanent(_presenter, "Wand"))
 	_choose(MmReference.to_player(VILLAIN))
 	var entry: StackEntry = _screen.stack_entries()[0]
-	var wand: Control = _screen.face_of(_permanent("Wand"))
+	var wand: Control = _screen.face_of(Drive.permanent(_presenter, "Wand"))
 	var portrait: Control = _screen.player_panel(VILLAIN).portrait()
 	var info: InfoPanel = _screen.info_panel()
 	var prompt: String = info.prompt_text()
@@ -105,9 +106,9 @@ func test_hovering_a_spell_marks_the_permanent_it_targets_and_no_source() -> voi
 	_open([_free_bear(), Scenario.free_shock("Zap", 2)])
 	_cast("Bear")
 	_presenter.is_hold_key_down = true
-	_cast("Zap", MmReference.to_object(_permanent("Bear")))
+	_cast("Zap", MmReference.to_object(Drive.permanent(_presenter, "Bear")))
 	var entry: StackEntry = _screen.stack_entries()[0]
-	var bear: Control = _screen.face_of(_permanent("Bear"))
+	var bear: Control = _screen.face_of(Drive.permanent(_presenter, "Bear"))
 
 	entry.hovered.emit(true)
 
@@ -136,8 +137,8 @@ func test_a_hovered_target_that_answers_a_decision_loses_its_glow_but_still_take
 	_cast("Bear")
 	_cast("Wand")
 	_presenter.is_hold_key_down = true
-	var bear_id: int = _permanent("Bear")
-	_click(_permanent("Wand"))
+	var bear_id: int = Drive.permanent(_presenter, "Bear")
+	_click(Drive.permanent(_presenter, "Wand"))
 	_choose(MmReference.to_object(bear_id))
 	_do(CastSpellAction, "Zap")
 	assert_true(_presenter.snapshot().decision is ChooseTargetDecision)
@@ -259,7 +260,7 @@ func test_triggers_to_order_stand_dashed_above_the_stack_with_their_whole_text()
 	assert_eq(_screen.info_panel().prompt_text(), "Order your triggers")
 	assert_eq(_screen.pass_button().shown_text(), "Confirm order")
 	assert_false(_screen.pass_button().disabled)
-	assert_null(BorderEffects.glow_color(_screen.face_of(_permanent("Chime"))), "Their sources take no click, so they do not glow.")
+	assert_null(BorderEffects.glow_color(_screen.face_of(Drive.permanent(_presenter, "Chime"))), "Their sources take no click, so they do not glow.")
 
 
 func test_a_modal_trigger_to_order_is_as_tall_as_any_other_with_its_modes_on_one_line() -> void:
@@ -377,16 +378,16 @@ func test_a_real_press_drag_and_release_reorder_the_triggers_through_the_input_p
 	var from: Vector2 = entries[0].get_global_rect().get_center()
 	var to: Vector2 = entries[1].get_global_rect().get_center() + Vector2(0, 12)
 
-	window.push_input(_mouse_motion(from))
-	window.push_input(_mouse_button(MOUSE_BUTTON_LEFT, true, from))
+	window.push_input(Drive.motion(from))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_LEFT, true, from))
 	assert_true(list.is_pressed(), "The press reached the entry.")
 	assert_false(list.is_holding())
-	window.push_input(_mouse_motion(from + Vector2(2, 0)))
+	window.push_input(Drive.motion(from + Vector2(2, 0)))
 	assert_false(list.is_holding(), "Not yet three pixels.")
-	window.push_input(_mouse_motion(Vector2(200, to.y)))
+	window.push_input(Drive.motion(Vector2(200, to.y)))
 	assert_true(list.is_holding(), "The mouse is followed wherever it goes, off the window too.")
 	assert_almost_eq(entries[0].position.x, 0.0, 0.01, "It moves up and down only.")
-	window.push_input(_mouse_button(MOUSE_BUTTON_LEFT, false, Vector2(200, to.y)))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_LEFT, false, Vector2(200, to.y)))
 
 	assert_false(list.is_pressed())
 	assert_eq(_screen.trigger_order().order(), [1, 0] as Array[int])
@@ -395,13 +396,13 @@ func test_a_real_press_drag_and_release_reorder_the_triggers_through_the_input_p
 	# The entries ease to their new places over the next frames.
 	await wait_seconds(0.4)
 	assert_almost_eq(entries[1].get_global_rect().get_center().y, from.y, 1.0, "The other one is on top now.")
-	window.push_input(_mouse_motion(from))
-	window.push_input(_mouse_button(MOUSE_BUTTON_LEFT, true, from))
-	window.push_input(_mouse_motion(to))
+	window.push_input(Drive.motion(from))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_LEFT, true, from))
+	window.push_input(Drive.motion(to))
 	assert_true(list.is_holding())
-	window.push_input(_mouse_button(MOUSE_BUTTON_RIGHT, true, to))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_RIGHT, true, to))
 	assert_false(list.is_pressed(), "A right-click puts it back.")
-	window.push_input(_mouse_button(MOUSE_BUTTON_LEFT, false, to))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_LEFT, false, to))
 	assert_eq(_screen.trigger_order().order(), [1, 0] as Array[int])
 	await _leave_the_window(window)
 
@@ -416,11 +417,11 @@ func test_a_real_release_counts_where_the_button_came_up_even_with_no_move_repor
 	var from: Vector2 = entries[0].get_global_rect().get_center()
 	var to: Vector2 = entries[1].get_global_rect().get_center() + Vector2(0, 12)
 
-	window.push_input(_mouse_motion(from))
-	window.push_input(_mouse_button(MOUSE_BUTTON_LEFT, true, from))
-	window.push_input(_mouse_motion(from + Vector2(0, 5)))
+	window.push_input(Drive.motion(from))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_LEFT, true, from))
+	window.push_input(Drive.motion(from + Vector2(0, 5)))
 	assert_true(_screen.trigger_list().is_holding())
-	window.push_input(_mouse_button(MOUSE_BUTTON_LEFT, false, to))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_LEFT, false, to))
 
 	assert_eq(_screen.trigger_order().order(), [1, 0] as Array[int], "Events can arrive together in a slow frame; none is lost.")
 	await _leave_the_window(window)
@@ -432,9 +433,9 @@ func test_a_real_hover_over_a_trigger_still_marks_its_source() -> void:
 	add_child_autofree(window)
 	_reach_trigger_order(window)
 	await wait_process_frames(3)
-	var bell: Control = _screen.face_of(_permanent("Bell"))
+	var bell: Control = _screen.face_of(Drive.permanent(_presenter, "Bell"))
 
-	window.push_input(_mouse_motion(_screen.trigger_entries()[1].get_global_rect().get_center()))
+	window.push_input(Drive.motion(_screen.trigger_entries()[1].get_global_rect().get_center()))
 	await wait_process_frames(2)
 
 	assert_eq(BorderEffects.mark_color(bell), Color.WHITE)
@@ -444,8 +445,8 @@ func test_a_real_hover_over_a_trigger_still_marks_its_source() -> void:
 
 func test_hovering_a_trigger_marks_its_source_in_white_and_shows_it_in_full() -> void:
 	_reach_trigger_order()
-	var chime: Control = _screen.face_of(_permanent("Chime"))
-	var bell: Control = _screen.face_of(_permanent("Bell"))
+	var chime: Control = _screen.face_of(Drive.permanent(_presenter, "Chime"))
+	var bell: Control = _screen.face_of(Drive.permanent(_presenter, "Bell"))
 
 	_screen.trigger_entries()[1].hovered.emit(true)
 
@@ -547,7 +548,7 @@ func test_clicking_a_mode_chooses_it_and_its_target_is_asked_next() -> void:
 	var decision: ChooseTargetDecision = _presenter.snapshot().decision as ChooseTargetDecision
 	assert_not_null(decision)
 	assert_eq(decision.candidates.size(), 1)
-	assert_eq(decision.candidates[0].id, _permanent("Glory"))
+	assert_eq(decision.candidates[0].id, Drive.permanent(_presenter, "Glory"))
 	assert_false(_screen.choice_window().visible)
 	assert_eq(_view_of(decision.stack_object_id).chosen_mode, 1)
 
@@ -558,8 +559,8 @@ func test_hovering_a_mode_shows_it_in_full_and_marks_what_it_could_target() -> v
 	_cast("Glory")
 	_do(CastSpellAction, "Charm")
 	_presenter.wait_until_idle()
-	var glory: Control = _screen.face_of(_permanent("Glory"))
-	var bear: Control = _screen.face_of(_permanent("Bear"))
+	var glory: Control = _screen.face_of(Drive.permanent(_presenter, "Glory"))
+	var bear: Control = _screen.face_of(Drive.permanent(_presenter, "Bear"))
 
 	_screen.choice_catcher(1).mouse_entered.emit()
 
@@ -691,7 +692,7 @@ func test_the_choice_window_is_kept_inside_the_battlefield() -> void:
 func test_clicking_an_entry_chooses_that_effect_and_the_window_goes() -> void:
 	_open([_free_bear(), Scenario.free_shield("Ward", 1), Scenario.free_shield("Aegis", 2), Scenario.free_shock("Zap", 2)])
 	_reach_choice()
-	var bear: int = _permanent("Bear")
+	var bear: int = Drive.permanent(_presenter, "Bear")
 
 	_screen.choice_catcher(1).clicked.emit()
 	_presenter.wait_until_idle()
@@ -722,8 +723,8 @@ func test_hovering_an_entry_shows_it_in_full_and_marks_a_source_on_the_battlefie
 	_open([_free_bear(), Scenario.healer("Healer"), Scenario.free_shield("Ward", 2), Scenario.free_shock("Zap", 2)])
 	_cast("Bear")
 	_cast("Healer")
-	var bear: int = _permanent("Bear")
-	var healer: int = _permanent("Healer")
+	var bear: int = Drive.permanent(_presenter, "Bear")
+	var healer: int = Drive.permanent(_presenter, "Healer")
 	_pass_until(func() -> bool:
 		var view: MmPlayerView = _presenter.snapshot().view
 		return view.game_turn >= 3 and view.step == MmTurn.Step.PRECOMBAT_MAIN and _presenter.snapshot().decision is PriorityDecision)
@@ -752,7 +753,7 @@ func test_while_an_ability_is_asked_for_ability_entries_glow_and_spell_entries_d
 	_open([_wand(), Scenario.free_shock("Zap", 2), Scenario.free_stifle("Stifle")])
 	_cast("Wand")
 	_presenter.is_hold_key_down = true
-	_click(_permanent("Wand"))
+	_click(Drive.permanent(_presenter, "Wand"))
 	_choose(MmReference.to_player(VILLAIN))
 	var ability: int = _presenter.snapshot().view.stack[0].id
 	_cast("Zap", MmReference.to_player(VILLAIN))
@@ -771,7 +772,7 @@ func test_clicking_a_glowing_ability_entry_chooses_it_and_an_arrow_runs_to_it() 
 	_open([_wand(), Scenario.free_stifle("Stifle")])
 	_cast("Wand")
 	_presenter.is_hold_key_down = true
-	_click(_permanent("Wand"))
+	_click(Drive.permanent(_presenter, "Wand"))
 	_choose(MmReference.to_player(VILLAIN))
 	var ability: int = _presenter.snapshot().view.stack[0].id
 	_do(CastSpellAction, "Stifle")
@@ -793,7 +794,7 @@ func test_a_countered_ability_leaves_the_stack_window_and_does_nothing() -> void
 	_open([_wand(), Scenario.free_stifle("Stifle")])
 	_cast("Wand")
 	_presenter.is_hold_key_down = true
-	_click(_permanent("Wand"))
+	_click(Drive.permanent(_presenter, "Wand"))
 	_choose(MmReference.to_player(VILLAIN))
 	_cast("Stifle", MmReference.to_object(_presenter.snapshot().view.stack[0].id))
 
@@ -864,30 +865,14 @@ func _drag_trigger(from: int, to: int) -> void:
 ## Takes the cursor off the Stack Window and lets the Stack Mark it left be freed, so the
 ## test does not end with a mark taken off a face but not yet gone.
 func _leave_the_window(window: SubViewport) -> void:
-	window.push_input(_mouse_motion(Vector2(700, 300)))
+	window.push_input(Drive.motion(Vector2(700, 300)))
 	await wait_process_frames(3)
-
-
-func _mouse_motion(at: Vector2) -> InputEventMouseMotion:
-	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
-	motion.position = at
-	motion.global_position = at
-	return motion
-
-
-func _mouse_button(button: MouseButton, is_pressed: bool, at: Vector2) -> InputEventMouseButton:
-	var click: InputEventMouseButton = InputEventMouseButton.new()
-	click.button_index = button
-	click.pressed = is_pressed
-	click.position = at
-	click.global_position = at
-	return click
 
 
 ## The Hero's Bear has a Ward and an Aegis on it and is about to be dealt 2 damage.
 func _reach_choice() -> void:
 	_cast("Bear")
-	var bear: MmReference = MmReference.to_object(_permanent("Bear"))
+	var bear: MmReference = MmReference.to_object(Drive.permanent(_presenter, "Bear"))
 	_cast("Ward", bear)
 	_cast("Aegis", bear)
 	_cast("Zap", bear)
@@ -954,13 +939,6 @@ func _click(object_id: int) -> void:
 	assert_not_null(catcher, "Nothing takes a click on object %d." % object_id)
 	if catcher != null:
 		catcher.clicked.emit()
-
-
-func _permanent(card_name: String) -> int:
-	for permanent: MmObjectView in _presenter.snapshot().view.battlefield:
-		if permanent.name == card_name:
-			return permanent.id
-	return -1
 
 
 func _view_of(object_id: int) -> MmObjectView:

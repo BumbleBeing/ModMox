@@ -78,6 +78,42 @@ static func printed(definition: MmCardDefinition) -> MmCharacteristics:
 	return result
 
 
+## A copy of these characteristics that may be changed without changing these. Its Adventure
+## is shared, never copied: copy that too before changing it. A new field must be copied here.
+func copy() -> MmCharacteristics:
+	var result: MmCharacteristics = MmCharacteristics.new()
+	result.name = name
+	result.card_types = card_types.duplicate()
+	result.supertypes = supertypes.duplicate()
+	result.subtypes = subtypes.duplicate()
+	result.is_every_creature_type = is_every_creature_type
+	result.chosen_x = chosen_x
+	result.mana_cost = mana_cost
+	result.colors = colors.duplicate()
+	result.base_power = base_power
+	result.base_toughness = base_toughness
+	result.power = power
+	result.toughness = toughness
+	result.is_power_variable = is_power_variable
+	result.is_toughness_variable = is_toughness_variable
+	result.abilities = abilities.duplicate()
+	result.adventure = adventure
+	return result
+
+
+## Makes every list of these characteristics, and of their Adventure's, read-only, so that
+## characteristics that are kept and shared (MmGameState.printed_of()) cannot be changed by
+## mistake: changing one is then an error, not a card that quietly prints something else.
+func freeze() -> void:
+	card_types.make_read_only()
+	supertypes.make_read_only()
+	subtypes.make_read_only()
+	colors.make_read_only()
+	abilities.make_read_only()
+	if adventure != null:
+		adventure.freeze()
+
+
 ## CR 305.6, 305.7: a land has "{T}: Add [its mana]" for each basic land type it has, in
 ## subtype order, after its other abilities. One it already has is not added again, so the
 ## layer engine calls this again after layer 4 for the types an effect added.
@@ -98,10 +134,15 @@ func has_card_type(card_type: MmCardTypes.CardType) -> bool:
 ## Whether this has an ability of [param kind] (a script such as FirstStrikeAbility),
 ## including abilities that kind's subclasses describe.
 func has_ability(kind: Script) -> bool:
+	return ability_of(kind) != null
+
+
+## The first ability of [param kind] this has, a subclass's included, or null.
+func ability_of(kind: Script) -> MmAbility:
 	for ability: MmAbility in abilities:
 		if is_instance_of(ability, kind):
-			return true
-	return false
+			return ability
+	return null
 
 
 ## CR 110.4: artifacts, creatures, enchantments and lands are permanent card types.

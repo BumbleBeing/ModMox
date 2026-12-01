@@ -2725,3 +2725,130 @@ func _fear_of_exposure_with_forests(game_turn: int, lands: int) -> MmEngine:
 				and Scenario.permanents_named(running, running.hero().id, "Forest").size() == lands)
 	assert_not_null(engine, "No seed gave the needed hand.")
 	return engine
+
+
+func test_planar_incision_returns_its_target_as_a_new_object_with_a_counter_under_its_owners_control() -> void:
+	var engine: MmEngine = Scenario.combat_ready([], [Scenario.free_copy(_alpha("savannah_lions"))],
+		[Scenario.free_copy(_card("kamigawa_neon_dynasty", "planar_incision"))])
+	assert_not_null(engine, "No seed gave the needed hand.")
+	var lions: int = Scenario.permanent_named(engine, engine.villain().id, "Savannah Lions")
+
+	assert_eq(Scenario.cast_and_resolve(engine, "Planar Incision", [MmReference.to_object(lions)]), "")
+
+	var returned: int = Scenario.permanent_named(engine, engine.villain().id, "Savannah Lions")
+	assert_ne(returned, -1, "Back under its owner's control.")
+	assert_ne(returned, lions, "ADR 0008: a new object.")
+	assert_eq(Scenario.counters_on(engine, returned, MmCounter.Kind.PLUS_ONE_PLUS_ONE), 1)
+	assert_eq(engine.game_state().exile.objects().size(), 0, "Nothing is left in exile.")
+
+
+func test_essence_capture_counters_a_creature_spell_and_puts_a_counter_on_a_creature_you_control() -> void:
+	var bears: MmCardDefinition = Scenario.free_copy(_alpha("grizzly_bears"))
+	var hand: Array[MmCardDefinition] = [Scenario.free_copy(_alpha("savannah_lions")),
+		Scenario.free_copy(_card("ravnica_allegiance", "essence_capture"))]
+	var none: Array[MmCardDefinition] = []
+	var engine: MmEngine = Scenario.permanents_ready_with(Scenario.combat_setup([bears], none, hand), [bears], none,
+		hand, none, 3, MmTurn.Step.PRECOMBAT_MAIN)
+	assert_not_null(engine, "No seed gave the needed hand.")
+	var hero: MmPlayer = engine.hero()
+	var bear: int = Scenario.permanent_named(engine, hero.id, "Grizzly Bears")
+	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, hero, "Savannah Lions")), "")
+	var lions: int = Scenario.stack_ids(engine)[0]
+
+	var capture: int = Scenario.card_in_hand(engine, hero, "Essence Capture")
+	assert_eq(engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision, capture)), "")
+	assert_eq(Scenario.choose_target(engine, MmReference.to_object(lions)), "")
+	assert_eq(Scenario.choose_targets(engine, [MmReference.to_object(bear)]), "")
+	assert_eq(Scenario.auto_pay(engine), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(Scenario.permanents_named(engine, hero.id, "Savannah Lions").size(), 0, "Countered.")
+	assert_true(Scenario.names(engine, hero.graveyard).has("Savannah Lions"))
+	assert_eq(Scenario.counters_on(engine, bear, MmCounter.Kind.PLUS_ONE_PLUS_ONE), 1)
+
+
+func test_curious_inquiry_investigates_whenever_its_creature_deals_combat_damage_to_a_player() -> void:
+	var engine: MmEngine = _bears_ready_with(Scenario.free_copy(_card("murders_at_karlov_manor", "curious_inquiry")))
+	var hero: MmPlayer = engine.hero()
+	var bear: int = Scenario.permanent_named(engine, hero.id, "Grizzly Bears")
+	assert_eq(Scenario.cast_and_resolve(engine, "Curious Inquiry", [MmReference.to_object(bear)]), "")
+	assert_eq(Scenario.pt(engine, bear), [3, 3])
+	assert_eq(Scenario.pass_until_step(engine, MmTurn.Step.DECLARE_ATTACKERS), "")
+
+	assert_eq(Scenario.declare_attackers(engine, [bear]), "")
+	assert_eq(Scenario.pass_until_step(engine, MmTurn.Step.POSTCOMBAT_MAIN), "")
+
+	assert_eq(engine.villain().life, 17)
+	assert_eq(Scenario.permanents_named(engine, hero.id, "Clue Token").size(), 1, "The ability it gave the Bears.")
+
+
+func test_aquitects_defenses_gives_hexproof_for_the_turn_and_plus_one_plus_two_for_as_long_as_it_stays() -> void:
+	var engine: MmEngine = _bears_ready_with(Scenario.free_copy(_card("lorwyn_eclipsed", "aquitects_defenses")))
+	var bear: int = Scenario.permanent_named(engine, engine.hero().id, "Grizzly Bears")
+
+	assert_eq(Scenario.cast_and_resolve(engine, "Aquitect's Defenses", [MmReference.to_object(bear)]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_true(Scenario.now(engine, bear).has_ability(HexproofAbility), "Its enters trigger reached the Bears.")
+	assert_eq(Scenario.pt(engine, bear), [3, 4])
+	Scenario.play_until_game_turn(engine, 4)
+	assert_false(Scenario.now(engine, bear).has_ability(HexproofAbility), "Only until end of turn.")
+	assert_eq(Scenario.pt(engine, bear), [3, 4])
+
+
+func test_mightstones_animation_makes_the_artifact_it_enchants_a_four_four_that_is_still_an_artifact() -> void:
+	var stone: Array[MmCardDefinition] = [Scenario.free_copy(_card("weatherlight", "mind_stone"))]
+	var hand: Array[MmCardDefinition] = [Scenario.free_copy(_card("the_brothers_war", "mightstones_animation"))]
+	var none: Array[MmCardDefinition] = []
+	var engine: MmEngine = Scenario.permanents_ready_with(Scenario.combat_setup(stone, none, hand), stone, none, hand,
+		none, 3, MmTurn.Step.PRECOMBAT_MAIN)
+	assert_not_null(engine, "No seed gave the needed hand.")
+	var hero: MmPlayer = engine.hero()
+	var mind_stone: int = Scenario.permanent_named(engine, hero.id, "Mind Stone")
+	var hand_before: int = hero.hand.size()
+
+	assert_eq(Scenario.cast_and_resolve(engine, "Mightstone's Animation", [MmReference.to_object(mind_stone)]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	var animated: MmCharacteristics = Scenario.now(engine, mind_stone)
+	assert_true(animated.has_card_type(MmCardTypes.CardType.CREATURE))
+	assert_true(animated.has_card_type(MmCardTypes.CardType.ARTIFACT), "In addition to its other types.")
+	assert_eq(Scenario.pt(engine, mind_stone), [4, 4])
+	assert_eq(hero.hand.size(), hand_before, "One card cast, one drawn.")
+
+
+func test_otterball_antics_puts_a_counter_on_its_otter_only_when_cast_from_the_graveyard() -> void:
+	# A Pearl Bird ({T}: Add {U}{U}{U}{U}) pays its flashback.
+	var bird: Array[MmCardDefinition] = [Scenario.creature("Pearl Bird", 0, 1, [Scenario.tap_for_mana(MmMana.Type.BLUE, 4)])]
+	var hand: Array[MmCardDefinition] = [Scenario.free_copy(_card("bloomburrow", "otterball_antics"))]
+	var none: Array[MmCardDefinition] = []
+	var engine: MmEngine = Scenario.permanents_ready_with(Scenario.combat_setup(bird, none, hand), bird, none, hand,
+		none, 3, MmTurn.Step.PRECOMBAT_MAIN)
+	assert_not_null(engine, "No seed gave the needed hand.")
+	var hero: MmPlayer = engine.hero()
+	assert_eq(Scenario.cast_and_resolve(engine, "Otterball Antics"), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	var first: int = Scenario.tokens_on_battlefield(engine)[0]
+	assert_eq(Scenario.counters_on(engine, first, MmCounter.Kind.PLUS_ONE_PLUS_ONE), 0, "Cast from the hand.")
+
+	assert_eq(Scenario.cast(engine, Scenario.card_in_graveyard(engine, hero, "Otterball Antics")), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	var second: int = Scenario.tokens_on_battlefield(engine)[1]
+	assert_eq(Scenario.now(engine, second).name, "Otter Token")
+	assert_true(Scenario.now(engine, second).has_ability(ProwessAbility))
+	assert_eq(Scenario.counters_on(engine, second, MmCounter.Kind.PLUS_ONE_PLUS_ONE), 1, "Cast with flashback, so from a graveyard.")
+	assert_eq(Scenario.counters_on(engine, first, MmCounter.Kind.PLUS_ONE_PLUS_ONE), 0, "Only on the Otter it created.")
+	assert_ne(Scenario.card_in_exile(engine, hero, "Otterball Antics"), -1)
+
+
+## The Hero in their main phase of Game Turn 3 with Grizzly Bears on the battlefield, cast
+## on Game Turn 1, and [param aura], costing {0}, in hand.
+func _bears_ready_with(aura: MmCardDefinition) -> MmEngine:
+	var bears: Array[MmCardDefinition] = [Scenario.free_copy(_alpha("grizzly_bears"))]
+	var hand: Array[MmCardDefinition] = [aura]
+	var none: Array[MmCardDefinition] = []
+	var engine: MmEngine = Scenario.permanents_ready_with(Scenario.combat_setup(bears, none, hand), bears, none, hand,
+		none, 3, MmTurn.Step.PRECOMBAT_MAIN)
+	assert_not_null(engine, "No seed gave the needed hand.")
+	return engine

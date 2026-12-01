@@ -61,6 +61,12 @@ func next_batch(state: MmGameState, context: MmEffectContext, step: int, worked_
 	return events
 
 
+## Whether it asks "unless its controller pays", whose payment "If they do" reads
+## (TheyDidCondition).
+func is_unless_paid() -> bool:
+	return unless_paid != null
+
+
 func selections() -> Array[MmSelection]:
 	return [selection]
 
@@ -68,9 +74,8 @@ func selections() -> Array[MmSelection]:
 ## What [member selection] finds that is still on the stack and can be countered.
 func _on_the_stack(state: MmGameState, context: MmEffectContext) -> Array[MmGameObject]:
 	var found_on_stack: Array[MmGameObject] = []
-	for found: MmReference in selection.select(state, context):
-		var countered: MmGameObject = state.object(found.id) if found.is_object() else null
-		if countered == null or countered.zone() != state.stack:
+	for countered: MmGameObject in selection.select_objects(state, context):
+		if countered.zone() != state.stack:
 			continue
 		# CR 101.2: "can't be countered" beats the counter.
 		if not CounterRules.can_be_countered(state, countered):

@@ -9,6 +9,7 @@ extends GutTest
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const DefaultAnswerAgent := preload("res://addons/modmox_rules/tests/support/default_answer_agent.gd")
+const Drive := preload("res://tests/ui/encounter/support/drive.gd")
 const HERO: int = MmEncounterSetup.HERO_PLAYER_ID
 const SCREEN: Vector2 = Vector2(1920, 1080)
 const GREEN: Color = Color("#7be36a")
@@ -76,7 +77,7 @@ func test_a_card_sent_flies_from_the_window_to_the_library_pile_once() -> void:
 	var card: FlightCard = _screen.flight_card_of(first)
 	assert_not_null(card, "It flies.")
 	assert_almost_eq(card.position, from, Vector2(1, 1), "From where it was in the window.")
-	_advance(FLIGHT * 1.5)
+	Drive.advance(_screen, FLIGHT * 1.5)
 	assert_null(_screen.flight_card_of(first), "Landed on the Library pile.")
 
 	_screen.pass_priority()
@@ -120,13 +121,6 @@ func test_undo_takes_back_the_last_card_sent() -> void:
 
 func _scry() -> ScryDecision:
 	return _presenter.snapshot().decision as ScryDecision
-
-
-func _advance(seconds: float) -> void:
-	var frames: int = ceili(seconds / 0.01)
-	for frame: int in frames:
-		_screen.advance_motion(seconds / frames)
-	_screen.advance_motion(0.000001)
 
 
 ## Opens the screen in the Hero's first main phase holding a Seer that scries
@@ -174,7 +168,7 @@ func _open_scrying(amount: int, flight_seconds: float = 0.0) -> void:
 			break
 	for attempt: int in 10:
 		if _presenter.snapshot().decision is ScryDecision:
-			_advance(FLIGHT * 2.0)
+			Drive.advance(_screen, FLIGHT * 2.0)
 			return
 		_presenter.pass_priority()
 		_presenter.wait_until_idle()

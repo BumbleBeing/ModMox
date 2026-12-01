@@ -35,9 +35,8 @@ func next_batch(state: MmGameState, context: MmEffectContext, step: int, worked_
 	var events: Array[MmEvent] = []
 	if step > 0:
 		return events
-	for found: MmReference in selection.select(state, context):
-		var card: MmGameObject = state.object(found.id) if found.is_object() else null
-		var from: MmZone = null if card == null else card.zone()
+	for card: MmGameObject in selection.select_objects(state, context):
+		var from: MmZone = card.zone()
 		if from == null or card.is_token or not (from == state.exile or from.kind == MmZone.Kind.GRAVEYARD):
 			continue
 		# A new object starts under its owner's control (CR 110.2).

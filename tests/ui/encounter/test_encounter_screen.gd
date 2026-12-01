@@ -6,6 +6,7 @@ const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const DefaultAnswerAgent := preload("res://addons/modmox_rules/tests/support/default_answer_agent.gd")
 const SlowAgent := preload("res://tests/ui/encounter/support/slow_agent.gd")
 const CombatAgent := preload("res://tests/ui/encounter/support/combat_agent.gd")
+const Drive := preload("res://tests/ui/encounter/support/drive.gd")
 const Rule := MmEncounterSetup.StartingPlayerRule
 const HERO: int = MmEncounterSetup.HERO_PLAYER_ID
 const VILLAIN: int = MmEncounterSetup.VILLAIN_PLAYER_ID
@@ -33,8 +34,8 @@ func test_lands_and_other_permanents_stand_in_separate_rows() -> void:
 	_presenter.wait_until_idle()
 
 	var regions: Dictionary[String, Rect2] = EncounterLayout.regions(SCREEN)
-	var land: Control = _screen.face_of(_permanent("Forest"))
-	var bear: Control = _screen.face_of(_permanent("Bear"))
+	var land: Control = _screen.face_of(Drive.permanent(_presenter, "Forest"))
+	var bear: Control = _screen.face_of(Drive.permanent(_presenter, "Bear"))
 
 	assert_true(land is BattlefieldFace)
 	assert_true(regions["hero_lands"].encloses(land.get_global_rect()), "The land is in the Hero's land row.")
@@ -42,15 +43,15 @@ func test_lands_and_other_permanents_stand_in_separate_rows() -> void:
 
 
 func test_other_permanents_stand_to_the_right_of_creatures_smaller_and_set_back() -> void:
-	_open(_setup_of([_free_bear(), Scenario.artifact("Orb", [])]))
+	_open(Scenario.setup_of([_free_bear(), Scenario.artifact("Orb", [])]))
 	_keep_and_reach_main()
 	_do(CastSpellAction, "Bear")
 	_presenter.wait_until_idle()
 	_do(CastSpellAction, "Orb")
 	_presenter.wait_until_idle()
 
-	var bear: Rect2 = _screen.face_of(_permanent("Bear")).get_global_rect()
-	var orb: Rect2 = _screen.face_of(_permanent("Orb")).get_global_rect()
+	var bear: Rect2 = _screen.face_of(Drive.permanent(_presenter, "Bear")).get_global_rect()
+	var orb: Rect2 = _screen.face_of(Drive.permanent(_presenter, "Orb")).get_global_rect()
 
 	assert_gt(orb.position.x, bear.end.x, "The artifact is to the creature's right.")
 	assert_almost_eq(orb.size.y / bear.size.y, EncounterLayout.OTHERS_SCALE, 0.01)
@@ -60,11 +61,11 @@ func test_other_permanents_stand_to_the_right_of_creatures_smaller_and_set_back(
 
 
 func test_a_line_of_creatures_keeps_its_faces_size_and_scrolls_when_it_overflows() -> void:
-	_open(_setup_of([_free_bear()]))
+	_open(Scenario.setup_of([_free_bear()]))
 	_keep_and_reach_main()
 	_do(CastSpellAction, "Bear")
 	_presenter.wait_until_idle()
-	var alone: Vector2 = _screen.face_of(_permanent("Bear")).size
+	var alone: Vector2 = _screen.face_of(Drive.permanent(_presenter, "Bear")).size
 	var line: ScrollRow = _screen.line("hero_creatures")
 	assert_false(line.can_scroll())
 	assert_false(line.left_arrow().visible)
@@ -74,7 +75,7 @@ func test_a_line_of_creatures_keeps_its_faces_size_and_scrolls_when_it_overflows
 		_presenter.wait_until_idle()
 
 	line = _screen.line("hero_creatures")
-	assert_eq(_screen.face_of(_permanent("Bear")).size, alone, "Seven Bears are each as big as one was.")
+	assert_eq(_screen.face_of(Drive.permanent(_presenter, "Bear")).size, alone, "Seven Bears are each as big as one was.")
 	assert_true(line.can_scroll())
 	assert_false(line.left_arrow().visible, "It starts at its left end.")
 	assert_true(line.right_arrow().visible)
@@ -94,7 +95,7 @@ func test_a_line_of_creatures_keeps_its_faces_size_and_scrolls_when_it_overflows
 
 
 func test_a_scrolled_line_keeps_its_place_when_the_screen_redraws() -> void:
-	_open(_setup_of([_free_bear()]))
+	_open(Scenario.setup_of([_free_bear()]))
 	_keep_and_reach_main()
 	for cast: int in 7:
 		_do(CastSpellAction, "Bear")
@@ -108,7 +109,7 @@ func test_a_scrolled_line_keeps_its_place_when_the_screen_redraws() -> void:
 
 
 func test_once_attackers_are_declared_the_others_shrink_and_the_attacker_steps_forward() -> void:
-	_open(_setup_of([_free_bear()]))
+	_open(Scenario.setup_of([_free_bear()]))
 	_keep_and_reach_main()
 	_do(CastSpellAction, "Bear")
 	_presenter.wait_until_idle()
@@ -153,11 +154,11 @@ func test_each_player_has_an_exile_pile_under_their_graveyard() -> void:
 
 
 func test_an_exiled_card_is_the_top_of_its_owners_exile_pile() -> void:
-	_open(_setup_of([_free_bear(), Scenario.exile_spell("Banish")]))
+	_open(Scenario.setup_of([_free_bear(), Scenario.exile_spell("Banish")]))
 	_keep_and_reach_main()
 	_do(CastSpellAction, "Bear")
 	_presenter.wait_until_idle()
-	var bear: int = _permanent("Bear")
+	var bear: int = Drive.permanent(_presenter, "Bear")
 	_do(CastSpellAction, "Banish")
 	var target: ChooseTargetDecision = _presenter.snapshot().decision as ChooseTargetDecision
 	for index: int in target.candidates.size():
@@ -409,7 +410,7 @@ func test_only_the_heros_mana_buttons_can_be_pressed_and_only_while_paying_with_
 	hero.mana_button(MmMana.Type.GREEN).pressed.emit()
 	_presenter.wait_until_idle()
 
-	assert_ne(_permanent("Bear"), -1, "The mana paid for the Bear.")
+	assert_ne(Drive.permanent(_presenter, "Bear"), -1, "The mana paid for the Bear.")
 	assert_eq(_screen.player_panel(HERO).mana_count_text(MmMana.Type.GREEN), "(0)")
 
 
@@ -481,7 +482,7 @@ func test_clicking_a_land_at_priority_taps_it_for_mana_and_undo_takes_it_back() 
 	_open(_bear_setup(Scenario.mana_cost(0, [MmMana.Type.GREEN])))
 	_keep_and_reach_main()
 	_do(PlayLandAction, "Forest")
-	var forest: int = _permanent("Forest")
+	var forest: int = Drive.permanent(_presenter, "Forest")
 	assert_eq(BorderEffects.glow_color(_screen.face_of(forest)), DecisionClicks.color_of(DecisionClicks.Kind.MANA))
 
 	_click(forest)
@@ -504,8 +505,8 @@ func test_only_what_a_click_answers_takes_the_mouse() -> void:
 	_do(PlayLandAction, "Forest")
 	_do(CastSpellAction, "Bear")
 	_presenter.wait_until_idle()
-	var forest: Control = _screen.face_of(_permanent("Forest"))
-	var bear: Control = _screen.face_of(_permanent("Bear"))
+	var forest: Control = _screen.face_of(Drive.permanent(_presenter, "Forest"))
+	var bear: Control = _screen.face_of(Drive.permanent(_presenter, "Bear"))
 	var card: Control = _screen.face_of(_presenter.snapshot().view.hand[0].id)
 
 	assert_not_null(ClickCatcher.of(forest))
@@ -520,7 +521,7 @@ func test_a_clickable_face_brightens_under_the_cursor_and_shows_the_pointing_han
 	_open(_bear_setup())
 	_keep_and_reach_main()
 	_do(PlayLandAction, "Forest")
-	var forest: Control = _screen.face_of(_permanent("Forest"))
+	var forest: Control = _screen.face_of(Drive.permanent(_presenter, "Forest"))
 	var catcher: ClickCatcher = ClickCatcher.of(forest)
 
 	assert_eq(catcher.mouse_default_cursor_shape, Control.CURSOR_POINTING_HAND)
@@ -532,11 +533,11 @@ func test_a_clickable_face_brightens_under_the_cursor_and_shows_the_pointing_han
 
 
 func test_clicking_a_permanent_activates_it_and_clicking_a_player_targets_them() -> void:
-	_open(_setup_of([_wand()]))
+	_open(Scenario.setup_of([_wand()]))
 	_keep_and_reach_main()
 	_do(CastSpellAction, "Wand")
 	_presenter.wait_until_idle()
-	var wand: int = _permanent("Wand")
+	var wand: int = Drive.permanent(_presenter, "Wand")
 	assert_eq(BorderEffects.glow_color(_screen.face_of(wand)), DecisionClicks.color_of(DecisionClicks.Kind.ABILITY))
 
 	_click(wand)
@@ -562,14 +563,14 @@ func test_clicking_a_permanent_activates_it_and_clicking_a_player_targets_them()
 
 
 func test_a_player_who_loses_life_winces_for_the_hold_and_an_undo_does_not() -> void:
-	_open(_setup_of([_wand()]))
+	_open(Scenario.setup_of([_wand()]))
 	_keep_and_reach_main()
 	_do(CastSpellAction, "Wand")
 	_presenter.wait_until_idle()
 	var villain: PlayerPanel = _screen.player_panel(VILLAIN)
 	assert_false(villain.is_wincing())
 
-	_click(_permanent("Wand"))
+	_click(Drive.permanent(_presenter, "Wand"))
 	villain.click_catcher().clicked.emit()
 	_presenter.wait_until_idle()
 
@@ -587,7 +588,7 @@ func test_a_player_who_loses_life_winces_for_the_hold_and_an_undo_does_not() -> 
 
 
 func test_holding_the_key_while_clicking_keeps_priority_and_the_hold_panel_shows_while_it_is_down() -> void:
-	_open(_setup_of([_wand()]))
+	_open(Scenario.setup_of([_wand()]))
 	_keep_and_reach_main()
 	_do(CastSpellAction, "Wand")
 	_presenter.wait_until_idle()
@@ -596,7 +597,7 @@ func test_holding_the_key_while_clicking_keeps_priority_and_the_hold_panel_shows
 	_screen.set_hold_key_down(true)
 	assert_true(_screen.hold_panel().visible, "As soon as the key is down, before anything is held (A304).")
 	assert_eq(_screen.hold_panel().get_global_rect(), EncounterLayout.regions(SCREEN)["hold"])
-	_click(_permanent("Wand"))
+	_click(Drive.permanent(_presenter, "Wand"))
 	_screen.player_panel(VILLAIN).click_catcher().clicked.emit()
 	_presenter.wait_until_idle()
 	_screen.set_hold_key_down(false)
@@ -608,14 +609,14 @@ func test_holding_the_key_while_clicking_keeps_priority_and_the_hold_panel_shows
 
 
 func test_a_clicked_target_on_the_battlefield_is_chosen() -> void:
-	_open(_setup_of([_free_bear(), _wand()]))
+	_open(Scenario.setup_of([_free_bear(), _wand()]))
 	_keep_and_reach_main()
 	_do(CastSpellAction, "Bear")
 	_presenter.wait_until_idle()
 	_do(CastSpellAction, "Wand")
 	_presenter.wait_until_idle()
-	var bear: int = _permanent("Bear")
-	_click(_permanent("Wand"))
+	var bear: int = Drive.permanent(_presenter, "Bear")
+	_click(Drive.permanent(_presenter, "Wand"))
 	assert_eq(BorderEffects.glow_color(_screen.face_of(bear)), DecisionClicks.color_of(DecisionClicks.Kind.TARGET))
 
 	_click(bear)
@@ -629,11 +630,11 @@ func test_a_creature_chosen_as_an_ability_resolves_glows_is_asked_for_in_the_inf
 	yours.whose = MmTrigger.Whose.YOU
 	var lion: MmCardDefinition = Scenario.creature("Lion", 2, 2, [Scenario.triggered(Scenario.enters(IsSourceFilter.new()),
 		[Scenario.return_to_hand(Scenario.chosen(Scenario.all_of([Scenario.of_type(MmCardTypes.CardType.CREATURE), yours])))])])
-	_open(_setup_of([_free_bear(), lion]))
+	_open(Scenario.setup_of([_free_bear(), lion]))
 	_keep_and_reach_main()
 	_do(CastSpellAction, "Bear")
 	_presenter.wait_until_idle()
-	var bear: int = _permanent("Bear")
+	var bear: int = Drive.permanent(_presenter, "Bear")
 
 	_do(CastSpellAction, "Lion")
 	_presenter.wait_until_idle()
@@ -641,32 +642,32 @@ func test_a_creature_chosen_as_an_ability_resolves_glows_is_asked_for_in_the_inf
 	assert_true(_presenter.snapshot().decision is ChooseObjectDecision, "Passed for the Hero until the ability resolved.")
 	assert_eq(_screen.info_panel().prompt_text(), "Choose a creature you control for Lion's ability")
 	assert_eq(BorderEffects.glow_color(_screen.face_of(bear)), DecisionClicks.color_of(DecisionClicks.Kind.TARGET))
-	assert_eq(BorderEffects.glow_color(_screen.face_of(_permanent("Lion"))), DecisionClicks.color_of(DecisionClicks.Kind.TARGET))
+	assert_eq(BorderEffects.glow_color(_screen.face_of(Drive.permanent(_presenter, "Lion"))), DecisionClicks.color_of(DecisionClicks.Kind.TARGET))
 	_click(bear)
 	_presenter.wait_until_idle()
-	assert_eq(_permanent("Bear"), -1)
-	assert_ne(_permanent("Lion"), -1)
+	assert_eq(Drive.permanent(_presenter, "Bear"), -1)
+	assert_ne(Drive.permanent(_presenter, "Lion"), -1)
 
 
 func test_two_copies_of_a_legend_glow_are_asked_about_in_the_info_panel_and_the_one_clicked_is_kept() -> void:
-	_open(_setup_of([Scenario.legend()]))
+	_open(Scenario.setup_of([Scenario.legend()]))
 	_keep_and_reach_main()
 	_do(CastSpellAction, "Legend")
 	_presenter.wait_until_idle()
-	var first: int = _permanent("Legend")
+	var first: int = Drive.permanent(_presenter, "Legend")
 
 	_do(CastSpellAction, "Legend")
 	_presenter.wait_until_idle()
 
 	assert_true(_presenter.snapshot().decision is ChooseLegendToKeepDecision, "Passed for the Hero until it resolved.")
 	assert_eq(_screen.info_panel().prompt_text(), "Choose which Legend to keep")
-	var legends: Array[int] = _permanents("Legend")
+	var legends: Array[int] = Drive.permanents(_presenter, "Legend")
 	assert_eq(legends.size(), 2)
 	for legend: int in legends:
 		assert_eq(BorderEffects.glow_color(_screen.face_of(legend)), DecisionClicks.color_of(DecisionClicks.Kind.TARGET))
 	_click(legends[1])
 	_presenter.wait_until_idle()
-	assert_eq(_permanents("Legend"), [legends[1]] as Array[int])
+	assert_eq(Drive.permanents(_presenter, "Legend"), [legends[1]] as Array[int])
 	assert_true(_presenter.snapshot().view.battlefield.all(func(seen: MmObjectView) -> bool: return seen.id != first))
 
 
@@ -674,7 +675,7 @@ func test_mana_is_paid_by_clicking_sources_and_the_info_panel_says_what_is_owed(
 	_open(_bear_setup(Scenario.mana_cost(1, [MmMana.Type.GREEN])))
 	_keep()
 	_reach_main_with_forests(2)
-	var forests: Array[int] = _permanents("Forest")
+	var forests: Array[int] = Drive.permanents(_presenter, "Forest")
 
 	_do(CastSpellAction, "Bear")
 
@@ -691,7 +692,7 @@ func test_mana_is_paid_by_clicking_sources_and_the_info_panel_says_what_is_owed(
 	_click(forests[1])
 	_presenter.wait_until_idle()
 
-	assert_ne(_permanent("Bear"), -1, "Paid for, passed for the Hero, and resolved.")
+	assert_ne(Drive.permanent(_presenter, "Bear"), -1, "Paid for, passed for the Hero, and resolved.")
 	assert_eq(_screen.info_panel().owed_pip_names().size(), 0)
 
 
@@ -699,7 +700,7 @@ func test_cancel_during_payment_untaps_every_land_tapped_for_it() -> void:
 	_open(_bear_setup(Scenario.mana_cost(1, [MmMana.Type.GREEN])))
 	_keep()
 	_reach_main_with_forests(2)
-	var forests: Array[int] = _permanents("Forest")
+	var forests: Array[int] = Drive.permanents(_presenter, "Forest")
 	var hand: int = _presenter.snapshot().view.hand.size()
 	_do(CastSpellAction, "Bear")
 	_click(forests[0])
@@ -711,15 +712,15 @@ func test_cancel_during_payment_untaps_every_land_tapped_for_it() -> void:
 	assert_false(_view_of(forests[0]).is_tapped)
 	assert_false(_view_of(forests[1]).is_tapped)
 	assert_eq(_presenter.snapshot().view.hand.size(), hand, "The Bear is back in hand.")
-	assert_eq(_permanent("Bear"), -1)
+	assert_eq(Drive.permanent(_presenter, "Bear"), -1)
 
 
 func test_a_permanent_with_two_abilities_opens_the_option_menu_where_it_was_clicked() -> void:
-	_open(_setup_of([_staff()]))
+	_open(Scenario.setup_of([_staff()]))
 	_keep_and_reach_main()
 	_do(CastSpellAction, "Staff")
 	_presenter.wait_until_idle()
-	var staff: int = _permanent("Staff")
+	var staff: int = Drive.permanent(_presenter, "Staff")
 	assert_eq(BorderEffects.glow_colors(_screen.face_of(staff)),
 		[DecisionClicks.color_of(DecisionClicks.Kind.ABILITY), DecisionClicks.color_of(DecisionClicks.Kind.MANA)] as Array[Color],
 		"Mana and another ability glow purple and blue.")
@@ -741,12 +742,12 @@ func test_a_permanent_with_two_abilities_opens_the_option_menu_where_it_was_clic
 
 
 func test_clicking_outside_the_option_menu_closes_it_without_answering() -> void:
-	_open(_setup_of([_staff()]))
+	_open(Scenario.setup_of([_staff()]))
 	_keep_and_reach_main()
 	_do(CastSpellAction, "Staff")
 	_presenter.wait_until_idle()
 	var before: EncounterSnapshot = _presenter.snapshot()
-	_click(_permanent("Staff"))
+	_click(Drive.permanent(_presenter, "Staff"))
 	var outside: InputEventMouseButton = InputEventMouseButton.new()
 	outside.button_index = MOUSE_BUTTON_LEFT
 	outside.pressed = true
@@ -755,16 +756,16 @@ func test_clicking_outside_the_option_menu_closes_it_without_answering() -> void
 
 	assert_false(_screen.option_menu().is_open())
 	assert_eq(_presenter.snapshot(), before)
-	assert_false(_view_of(_permanent("Staff")).is_tapped)
+	assert_false(_view_of(Drive.permanent(_presenter, "Staff")).is_tapped)
 
 
 func test_the_option_menu_shows_three_rows_of_four_and_a_new_snapshot_closes_it() -> void:
-	_open(_setup_of([_scepter()]))
+	_open(Scenario.setup_of([_scepter()]))
 	_keep_and_reach_main()
 	_do(CastSpellAction, "Scepter")
 	_presenter.wait_until_idle()
 
-	_click(_permanent("Scepter"))
+	_click(Drive.permanent(_presenter, "Scepter"))
 
 	var menu: OptionMenu = _screen.option_menu()
 	var three: Rect2 = EncounterLayout.menu_rect(Vector2.ZERO, 3, Rect2(0, 0, 4000, 4000))
@@ -778,11 +779,11 @@ func test_the_option_menu_shows_three_rows_of_four_and_a_new_snapshot_closes_it(
 
 
 func test_pointing_at_an_option_menu_row_shows_it_in_the_info_panel_in_place_of_the_prompt() -> void:
-	_open(_setup_of([_staff()]))
+	_open(Scenario.setup_of([_staff()]))
 	_keep_and_reach_main()
 	_do(CastSpellAction, "Staff")
 	_presenter.wait_until_idle()
-	_click(_permanent("Staff"))
+	_click(Drive.permanent(_presenter, "Staff"))
 	var info: InfoPanel = _screen.info_panel()
 	var prompt: String = info.prompt_text()
 
@@ -826,7 +827,7 @@ func test_the_hand_stays_centered_on_the_battlefield_clear_of_the_info_panel() -
 
 
 func test_a_glowing_permanent_scrolled_out_of_sight_colors_its_lines_arrow() -> void:
-	_open(_setup_of([_free_bear()]))
+	_open(Scenario.setup_of([_free_bear()]))
 	_keep_and_reach_main()
 	for cast: int in 7:
 		_do(CastSpellAction, "Bear")
@@ -849,7 +850,7 @@ func test_a_glowing_permanent_scrolled_out_of_sight_colors_its_lines_arrow() -> 
 
 
 func test_lands_of_the_same_name_stand_together() -> void:
-	_open(_setup_of([Scenario.basic_land("Mountain"), Scenario.basic_land("Island")]))
+	_open(Scenario.setup_of([Scenario.basic_land("Mountain"), Scenario.basic_land("Island")]))
 	_keep_and_reach_main()
 	_do(PlayLandAction, "Mountain")
 	_pass_until(_can_play_a_land)
@@ -857,8 +858,8 @@ func test_lands_of_the_same_name_stand_together() -> void:
 	_pass_until(_can_play_a_land)
 	_do(PlayLandAction, "Mountain")
 
-	var mountains: Array[int] = _permanents("Mountain")
-	var island: float = _screen.face_of(_permanent("Island")).position.x
+	var mountains: Array[int] = Drive.permanents(_presenter, "Mountain")
+	var island: float = _screen.face_of(Drive.permanent(_presenter, "Island")).position.x
 	var first: float = _screen.face_of(mountains[0]).position.x
 	var second: float = _screen.face_of(mountains[1]).position.x
 
@@ -911,7 +912,7 @@ func test_while_paused_the_board_and_the_keys_do_nothing() -> void:
 	_open(_bear_setup())
 	_keep_and_reach_main()
 	_do(PlayLandAction, "Forest")
-	var forest: int = _permanent("Forest")
+	var forest: int = Drive.permanent(_presenter, "Forest")
 	var before: EncounterSnapshot = _presenter.snapshot()
 	_screen.press_key(KEY_ESCAPE)
 
@@ -932,15 +933,15 @@ func test_while_paused_the_board_and_the_keys_do_nothing() -> void:
 	_screen.press_key(KEY_Z)
 
 	assert_false(_screen.is_paused())
-	assert_eq(_permanent("Forest"), -1, "Resumed, undo works again.")
+	assert_eq(Drive.permanent(_presenter, "Forest"), -1, "Resumed, undo works again.")
 
 
 func test_while_paused_a_click_does_not_open_the_option_menu() -> void:
-	_open(_setup_of([_staff()]))
+	_open(Scenario.setup_of([_staff()]))
 	_keep_and_reach_main()
 	_do(CastSpellAction, "Staff")
 	_presenter.wait_until_idle()
-	var staff: int = _permanent("Staff")
+	var staff: int = Drive.permanent(_presenter, "Staff")
 	_click(staff)
 	assert_true(_screen.option_menu().is_open())
 
@@ -1127,7 +1128,7 @@ func test_concede_is_shown_grayed_out_once_the_encounter_is_over() -> void:
 func test_clicking_a_creature_that_may_attack_steps_it_into_the_lane_and_again_steps_it_back() -> void:
 	_open_combat([_free_bear()])
 	_reach_attackers(3)
-	var bears: Array[int] = _permanents("Bear")
+	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
 	var rest_y: float = _screen.face_of(bears[1]).get_global_rect().get_center().y
 	var rest_x: float = _screen.face_of(bears[1]).get_global_rect().position.x
 	assert_eq(BorderEffects.glow_color(_screen.face_of(bears[1])), DecisionClicks.color_of(DecisionClicks.Kind.COMBAT))
@@ -1154,7 +1155,7 @@ func test_clicking_a_creature_that_may_attack_steps_it_into_the_lane_and_again_s
 func test_confirming_declares_the_attack_and_the_attackers_move_to_the_left_in_id_order() -> void:
 	_open_combat([_free_bear()])
 	_reach_attackers(3)
-	var bears: Array[int] = _permanents("Bear")
+	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
 	_click(bears[2])
 	_click(bears[1])
 	assert_eq(_screen.pass_button().shown_text(), "Attack with 2")
@@ -1178,7 +1179,7 @@ func test_confirming_declares_the_attack_and_the_attackers_move_to_the_left_in_i
 func test_attackers_keep_their_gold_glow_once_the_attack_is_declared() -> void:
 	_open_combat([_free_bear()])
 	_reach_attackers(3)
-	var bears: Array[int] = _permanents("Bear")
+	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
 	var gold: Color = DecisionClicks.color_of(DecisionClicks.Kind.COMBAT)
 	_click(bears[1])
 	_click(bears[2])
@@ -1199,7 +1200,7 @@ func test_an_attacker_with_an_ability_to_activate_glows_purple_split_with_gold()
 	pump.effects = [Scenario.until_end_of_turn(Scenario.modify_pt(1, 0, SourceSelection.new()))]
 	_open_combat([Scenario.creature("Bear", 2, 2, [pump], Scenario.mana_cost(0))])
 	_reach_attackers(2)
-	var bears: Array[int] = _permanents("Bear")
+	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
 	var gold: Color = DecisionClicks.color_of(DecisionClicks.Kind.COMBAT)
 	var purple: Color = DecisionClicks.color_of(DecisionClicks.Kind.ABILITY)
 	_click(bears[1])
@@ -1230,7 +1231,7 @@ func test_an_attacker_picked_as_one_of_up_to_two_targets_keeps_its_gold() -> voi
 	_pass_until(func() -> bool:
 		var attackers: DeclareAttackersDecision = _presenter.snapshot().decision as DeclareAttackersDecision
 		return attackers != null and attackers.candidate_ids.size() == 2)
-	var bears: Array[int] = _permanents("Bear")
+	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
 	var gold: Color = DecisionClicks.color_of(DecisionClicks.Kind.COMBAT)
 	var target: Color = DecisionClicks.color_of(DecisionClicks.Kind.TARGET)
 	_click(bears[1])
@@ -1259,8 +1260,8 @@ func test_the_glow_of_a_creature_in_combat_goes_when_combat_ends() -> void:
 
 	_pass_until(func() -> bool: return _presenter.snapshot().decision is PriorityDecision and _attacking("Bear") == 0)
 
-	assert_gt(_permanents("Bear").size(), 0, "A Bear lived through the combat.")
-	for bear: int in _permanents("Bear"):
+	assert_gt(Drive.permanents(_presenter, "Bear").size(), 0, "A Bear lived through the combat.")
+	for bear: int in Drive.permanents(_presenter, "Bear"):
 		assert_null(BorderEffects.glow_color(_screen.face_of(bear)), "Combat is over, and nothing is offered on a Bear.")
 
 
@@ -1295,14 +1296,14 @@ func test_all_attack_chooses_every_candidate_without_confirming() -> void:
 	_screen.press_key(KEY_SPACE)
 	_presenter.wait_until_idle()
 
-	for bear: int in _permanents("Bear"):
+	for bear: int in Drive.permanents(_presenter, "Bear"):
 		assert_true(_view_of(bear).is_attacking)
 
 
 func test_undo_takes_back_one_click_of_a_selection_before_it_undoes_an_answer() -> void:
 	_open_combat([_free_bear()])
 	_reach_attackers(2)
-	var bears: Array[int] = _permanents("Bear")
+	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
 	assert_true(_screen.undo_button().disabled, "Nothing to take back yet.")
 	_click(bears[0])
 	_click(bears[1])
@@ -1327,7 +1328,7 @@ func test_undo_takes_back_one_click_of_a_selection_before_it_undoes_an_answer() 
 func test_a_half_made_selection_survives_a_resize_and_a_pause() -> void:
 	_open_combat([_free_bear()])
 	_reach_attackers(2)
-	var bears: Array[int] = _permanents("Bear")
+	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
 	_click(bears[1])
 
 	_screen.size = Vector2(2560, 1080)
@@ -1356,7 +1357,7 @@ func test_a_half_made_selection_survives_a_resize_and_a_pause() -> void:
 func test_a_selection_is_kept_when_the_same_decision_is_handed_out_again() -> void:
 	_open_combat([_free_bear()])
 	_reach_attackers(2)
-	var bears: Array[int] = _permanents("Bear")
+	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
 	_click(bears[0])
 
 	_screen.player_panel(HERO).step_button(MmTurn.Step.UPKEEP).pressed.emit()
@@ -1369,7 +1370,7 @@ func test_a_selection_is_kept_when_the_same_decision_is_handed_out_again() -> vo
 func test_while_paused_a_blocker_in_hand_and_the_damage_steppers_stay_as_they_were() -> void:
 	_open_combat([_free_bear()])
 	_reach_blockers(2)
-	var bear: int = _permanents("Bear")[0]
+	var bear: int = Drive.permanents(_presenter, "Bear")[0]
 	_click(bear)
 	_screen.press_key(KEY_ESCAPE)
 
@@ -1384,7 +1385,7 @@ func test_while_paused_a_blocker_in_hand_and_the_damage_steppers_stay_as_they_we
 func test_while_paused_damage_cannot_be_moved() -> void:
 	_open_combat([_free_bear()])
 	_reach_division(1)
-	var ogres: Array[int] = _permanents("Ogre")
+	var ogres: Array[int] = Drive.permanents(_presenter, "Ogre")
 	_screen.press_key(KEY_ESCAPE)
 
 	_screen.stepper_of(ogres[0]).minus_button().pressed.emit()
@@ -1406,7 +1407,7 @@ func test_while_paused_a_complete_selection_is_not_confirmed_and_no_error_shows(
 func test_an_unfinished_selection_is_not_sent_when_the_hero_passes() -> void:
 	_open_combat([_free_bear()])
 	_reach_division(1)
-	_screen.stepper_of(_permanents("Ogre")[0]).minus_button().pressed.emit()
+	_screen.stepper_of(Drive.permanents(_presenter, "Ogre")[0]).minus_button().pressed.emit()
 	assert_false(_screen.selection().is_complete())
 
 	_screen.pass_priority()
@@ -1418,8 +1419,8 @@ func test_an_unfinished_selection_is_not_sent_when_the_hero_passes() -> void:
 func test_a_blocker_is_picked_up_and_paired_with_the_attacker_clicked() -> void:
 	_open_combat([_free_bear()])
 	_reach_blockers(2)
-	var bears: Array[int] = _permanents("Bear")
-	var ogres: Array[int] = _permanents("Ogre")
+	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
+	var ogres: Array[int] = Drive.permanents(_presenter, "Ogre")
 	var info: InfoPanel = _screen.info_panel()
 	assert_eq(info.prompt_text(), "Declare blockers")
 	assert_eq(info.hint_text(), "Click one or more creatures, then the attacker they block.")
@@ -1456,8 +1457,8 @@ func test_a_blocker_is_picked_up_and_paired_with_the_attacker_clicked() -> void:
 func test_blockers_clicked_one_after_another_are_all_paired_with_the_attacker_clicked() -> void:
 	_open_combat([_free_bear()])
 	_reach_blockers(2)
-	var bears: Array[int] = _permanents("Bear")
-	var ogre: int = _permanents("Ogre")[0]
+	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
+	var ogre: int = Drive.permanents(_presenter, "Ogre")[0]
 
 	_click(bears[0])
 	_click(bears[1])
@@ -1484,8 +1485,8 @@ func test_a_group_with_a_blocker_that_cannot_block_the_attacker_is_refused_with_
 	_pass_until(func() -> bool:
 		var blocks: DeclareBlockersDecision = _presenter.snapshot().decision as DeclareBlockersDecision
 		return blocks != null and _attacking("Ogre") != 0 and _attacking("Drake") != 0)
-	var bear: int = _permanents("Bear")[0]
-	var spider_id: int = _permanents("Spider")[0]
+	var bear: int = Drive.permanents(_presenter, "Bear")[0]
+	var spider_id: int = Drive.permanents(_presenter, "Spider")[0]
 	var drake_id: int = _attacking("Drake")
 	var ogre_id: int = _attacking("Ogre")
 
@@ -1513,8 +1514,8 @@ func test_a_group_with_a_blocker_that_cannot_block_the_attacker_is_refused_with_
 func test_a_block_line_runs_from_the_blocker_up_to_its_attacker() -> void:
 	_open_combat([_free_bear()])
 	_reach_blockers(2)
-	var bear: int = _permanents("Bear")[1]
-	var ogre: int = _permanents("Ogre")[0]
+	var bear: int = Drive.permanents(_presenter, "Bear")[1]
+	var ogre: int = Drive.permanents(_presenter, "Ogre")[0]
 
 	_click(bear)
 	_click(ogre)
@@ -1534,12 +1535,12 @@ func test_blockers_declared_crossing_swap_places_so_their_lines_do_not_cross() -
 	_open_combat([_free_bear()])
 	_reach_blockers(2)
 	var attackers: Array[int] = []
-	for ogre: int in _permanents("Ogre"):
+	for ogre: int in Drive.permanents(_presenter, "Ogre"):
 		if _view_of(ogre).is_attacking:
 			attackers.append(ogre)
 	attackers.sort()
 	assert_eq(attackers.size(), 2, "Two Ogres attack.")
-	var bears: Array[int] = _permanents("Bear")
+	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
 	bears.sort()
 	# The lower Bear blocks the higher Ogre: in ID order the lines would cross.
 	_click(bears[0])
@@ -1562,9 +1563,9 @@ func test_blockers_declared_crossing_swap_places_so_their_lines_do_not_cross() -
 func test_one_click_on_a_blocking_creature_takes_it_off_its_block() -> void:
 	_open_combat([_free_bear()])
 	_reach_blockers(2)
-	var bear: int = _permanents("Bear")[0]
+	var bear: int = Drive.permanents(_presenter, "Bear")[0]
 	_click(bear)
-	_click(_permanents("Ogre")[0])
+	_click(Drive.permanents(_presenter, "Ogre")[0])
 	assert_eq(_screen.block_lines().line_count(), 1)
 
 	_click(bear)
@@ -1578,7 +1579,7 @@ func test_one_click_on_a_blocking_creature_takes_it_off_its_block() -> void:
 func test_a_press_on_the_board_puts_a_picked_up_blocker_down_but_a_press_on_a_card_in_hand_does_not() -> void:
 	_open_combat([_free_bear()])
 	_reach_blockers(2)
-	var bear: int = _permanents("Bear")[0]
+	var bear: int = Drive.permanents(_presenter, "Bear")[0]
 	_click(bear)
 	assert_eq(_screen.selection().picked_ids(), [bear] as Array[int])
 	var card: Control = _screen.face_of(_presenter.snapshot().view.hand[0].id)
@@ -1600,7 +1601,7 @@ func test_a_press_on_the_board_puts_a_picked_up_blocker_down_but_a_press_on_a_ca
 func test_a_click_on_empty_board_puts_a_picked_up_blocker_down_unassigned() -> void:
 	_open_combat([_free_bear()])
 	_reach_blockers(2)
-	var bear: int = _permanents("Bear")[0]
+	var bear: int = Drive.permanents(_presenter, "Bear")[0]
 	_click(bear)
 	assert_true(BorderEffects.has_pointer(_screen.face_of(bear)))
 
@@ -1621,8 +1622,8 @@ func test_a_click_on_empty_board_puts_a_picked_up_blocker_down_unassigned() -> v
 func test_confirmed_blocks_are_declared_and_drawn_white_with_the_blockers_to_the_left() -> void:
 	_open_combat([_free_bear()])
 	_reach_blockers(3)
-	var bears: Array[int] = _permanents("Bear")
-	var ogre: int = _permanents("Ogre")[0]
+	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
+	var ogre: int = Drive.permanents(_presenter, "Ogre")[0]
 	_click(bears[2])
 	_click(ogre)
 	_click(bears[1])
@@ -1647,7 +1648,7 @@ func test_confirmed_blocks_are_declared_and_drawn_white_with_the_blockers_to_the
 func test_attackers_and_blockers_glow_gold_through_the_blocks_and_after_them() -> void:
 	_open_combat([_free_bear()])
 	_reach_blockers(3)
-	var bears: Array[int] = _permanents("Bear")
+	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
 	var ogre: int = _attacking("Ogre")
 	var gold: Color = DecisionClicks.color_of(DecisionClicks.Kind.COMBAT)
 	assert_eq(BorderEffects.glow_color(_screen.face_of(ogre)), gold, "The Villain's attacker glows while the Hero chooses blocks,")
@@ -1673,7 +1674,7 @@ func test_attackers_and_blockers_glow_gold_through_the_blocks_and_after_them() -
 func test_the_villains_blocks_are_drawn_the_same_way() -> void:
 	_open_combat([_free_bear()])
 	_reach_attackers(1)
-	var bear: int = _permanents("Bear")[0]
+	var bear: int = Drive.permanents(_presenter, "Bear")[0]
 	_click(bear)
 
 	_screen.pass_priority()
@@ -1687,15 +1688,15 @@ func test_the_villains_blocks_are_drawn_the_same_way() -> void:
 	for line: int in 2:
 		assert_almost_eq(_screen.block_lines().line_to(line).x, _screen.face_of(bear).get_global_rect().get_center().x, 0.5,
 			"Each line ends at the Hero's attacker.")
-	for ogre: int in _permanents("Ogre"):
+	for ogre: int in Drive.permanents(_presenter, "Ogre"):
 		assert_null(_screen.face_of(ogre).get_node_or_null("CombatTag"))
 
 
 func test_damage_is_divided_with_steppers_on_the_blockers() -> void:
 	_open_combat([_free_bear()])
 	_reach_division(1)
-	var bear: int = _permanents("Bear")[0]
-	var ogres: Array[int] = _permanents("Ogre")
+	var bear: int = Drive.permanents(_presenter, "Bear")[0]
+	var ogres: Array[int] = Drive.permanents(_presenter, "Ogre")
 	var first: DamageStepper = _screen.stepper_of(ogres[0])
 	assert_eq(_screen.info_panel().prompt_text(), "Divide 2 damage from Bear")
 	assert_true(BorderEffects.has_pointer(_screen.face_of(bear)), "The creature dividing has the white outline (A325).")
@@ -1732,7 +1733,7 @@ func test_damage_is_divided_with_steppers_on_the_blockers() -> void:
 func test_with_trample_the_attacked_players_portrait_has_a_stepper_too() -> void:
 	_open_combat([Scenario.creature("Trampler", 6, 6, [TrampleAbility.new()] as Array[MmAbility])])
 	_reach_division(1)
-	var ogres: Array[int] = _permanents("Ogre")
+	var ogres: Array[int] = Drive.permanents(_presenter, "Ogre")
 	var villain: DamageStepper = _screen.player_stepper(VILLAIN)
 
 	assert_not_null(villain)
@@ -1764,8 +1765,8 @@ func test_with_trample_the_attacked_players_portrait_has_a_stepper_too() -> void
 func test_a_block_line_to_a_creature_scrolled_out_of_sight_ends_on_the_arrow_toward_it() -> void:
 	_open_combat([_free_bear()])
 	_reach_blockers(4)
-	var bears: Array[int] = _permanents("Bear")
-	var ogre: int = _permanents("Ogre")[0]
+	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
+	var ogre: int = Drive.permanents(_presenter, "Ogre")[0]
 	# Narrow enough that the last Bear is out of sight at the right end of its line.
 	_screen.size = Vector2(1100, 1080)
 	var line: ScrollRow = _screen.line("hero_creatures")
@@ -1880,7 +1881,7 @@ func _reach_division(count: int) -> void:
 		_pass_until(func() -> bool:
 			var attackers: DeclareAttackersDecision = _presenter.snapshot().decision as DeclareAttackersDecision
 			return attackers != null and attackers.candidate_ids.size() == count)
-		if _permanents("Ogre").size() >= 2 and _permanents("Ogre").all(func(ogre: int) -> bool: return not _view_of(ogre).is_tapped):
+		if Drive.permanents(_presenter, "Ogre").size() >= 2 and Drive.permanents(_presenter, "Ogre").all(func(ogre: int) -> bool: return not _view_of(ogre).is_tapped):
 			break
 		_presenter.answer([] as Array[int])
 		_presenter.wait_until_idle()
@@ -1937,14 +1938,6 @@ func _attacking(card_name: String) -> int:
 	return 0
 
 
-func _permanents(card_name: String) -> Array[int]:
-	var found: Array[int] = []
-	for permanent: MmObjectView in _presenter.snapshot().view.battlefield:
-		if permanent.name == card_name:
-			found.append(permanent.id)
-	return found
-
-
 func _can_play_a_land() -> bool:
 	var priority: PriorityDecision = _presenter.snapshot().decision as PriorityDecision
 	return priority != null and priority.actions.any(func(action: MmAction) -> bool: return action is PlayLandAction)
@@ -1986,14 +1979,6 @@ func _shock_setup() -> MmEncounterSetup:
 
 func _free_bear() -> MmCardDefinition:
 	return Scenario.creature("Bear", 2, 2, [], Scenario.mana_cost(0))
-
-
-## The Hero's deck is forty cards cycling through [param cards].
-func _setup_of(cards: Array[MmCardDefinition]) -> MmEncounterSetup:
-	var deck: Array[MmCardDefinition] = []
-	for index: int in 40:
-		deck.append(cards[index % cards.size()])
-	return Scenario.setup_with(deck, Scenario.copies(Scenario.vanilla("Card"), 40))
 
 
 func _last_permanent(card_name: String) -> int:
@@ -2055,13 +2040,6 @@ func _in_hand(card_name: String) -> int:
 	for card: MmObjectView in _presenter.snapshot().view.hand:
 		if card.name == card_name:
 			return card.id
-	return -1
-
-
-func _permanent(card_name: String) -> int:
-	for permanent: MmObjectView in _presenter.snapshot().view.battlefield:
-		if permanent.name == card_name:
-			return permanent.id
 	return -1
 
 
@@ -2172,7 +2150,7 @@ func test_the_pass_button_is_always_there_gray_over_the_info_panel() -> void:
 func test_yield_turn_clicked_while_declaring_attackers_confirms_them_and_yields() -> void:
 	_open_combat([_free_bear()])
 	_reach_attackers(2)
-	var bears: Array[int] = _permanents("Bear")
+	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
 	_click(bears[0])
 
 	_screen.yield_button().pressed.emit()
@@ -2215,7 +2193,7 @@ func test_ending_a_yield_while_declaring_attackers_confirms_nothing() -> void:
 func test_all_attack_becomes_undeclare_all_while_any_attacker_is_declared() -> void:
 	_open_combat([_free_bear()])
 	_reach_attackers(3)
-	var bears: Array[int] = _permanents("Bear")
+	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
 	assert_eq(_screen.info_panel().all_attack_button().text, "Declare All")
 
 	_click(bears[0])

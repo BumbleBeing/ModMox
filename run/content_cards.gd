@@ -20,3 +20,17 @@ static func all() -> Array[MmCardDefinition]:
 			if card.ends_with(".tres"):
 				found.append(load(FOLDER + card_set + "/" + card) as MmCardDefinition)
 	return found
+
+
+## The path of every .tres file under [param folder], for the tools: each folder inside it
+## first, then its own files in name order.
+static func files_under(folder: String) -> PackedStringArray:
+	var found: PackedStringArray = []
+	for sub: String in DirAccess.get_directories_at(folder):
+		found.append_array(files_under(folder + sub + "/"))
+	var files: PackedStringArray = DirAccess.get_files_at(folder)
+	files.sort()
+	for file: String in files:
+		if file.ends_with(".tres"):
+			found.append(folder + file)
+	return found

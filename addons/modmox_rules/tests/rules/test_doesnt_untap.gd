@@ -72,7 +72,7 @@ func test_both_players_see_that_it_wont_untap() -> void:
 	assert_eq(Scenario.cast_and_resolve(engine, "Frost", [MmReference.to_object(_ogre(engine))]), "")
 
 	for player: MmPlayer in [engine.hero(), engine.villain()]:
-		var seen: MmObjectView = _seen(engine.view_for(player), _ogre(engine))
+		var seen: MmObjectView = Scenario.seen(engine.view_for(player), _ogre(engine))
 		assert_not_null(seen)
 		assert_true(seen.skips_next_untap, "It is public.")
 
@@ -121,10 +121,3 @@ func _hero_main(hand: Array[MmCardDefinition], hero_permanents: Array[MmCardDefi
 
 func _ogre(engine: MmEngine) -> int:
 	return Scenario.permanent_named(engine, engine.villain().id, "Ogre")
-
-
-func _seen(view: MmPlayerView, object_id: int) -> MmObjectView:
-	for seen: MmObjectView in view.battlefield:
-		if seen.id == object_id:
-			return seen
-	return null

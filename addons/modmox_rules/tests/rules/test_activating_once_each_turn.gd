@@ -119,9 +119,7 @@ func _fount() -> MmCardDefinition:
 ## The Hero in their main phase of Game Turn 3, with [param hero_permanents] cast on Game
 ## Turn 1 and [param hero_extras] in hand.
 func _hero_main(hero_permanents: Array[MmCardDefinition], hero_extras: Array[MmCardDefinition]) -> MmEngine:
-	var setup: MmEncounterSetup = Scenario.combat_setup(hero_permanents, NO_CARDS, hero_extras)
-	var engine: MmEngine = Scenario.permanents_ready_with(setup, hero_permanents, NO_CARDS, hero_extras, NO_CARDS,
-		3, Step.PRECOMBAT_MAIN)
+	var engine: MmEngine = Scenario.hero_main(hero_permanents, hero_extras)
 	assert_not_null(engine, "No seed gave the needed hands.")
 	return engine
 

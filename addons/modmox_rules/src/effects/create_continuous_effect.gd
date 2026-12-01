@@ -27,10 +27,8 @@ func next_batch(state: MmGameState, context: MmEffectContext, step: int, _number
 			and not ControlRules.controls_source(state, context.controller_id, context.source_object_id):
 		return []  # CR 611.2b: already over as it would begin, it does nothing.
 	var ids: Array[int] = []
-	for found: MmReference in continuous.affected.select(state, context):
-		var game_object: MmGameObject = state.object(found.id) if found.is_object() else null
-		if game_object != null and game_object.zone() == state.battlefield:
-			ids.append(found.id)
+	for permanent: MmGameObject in continuous.affected.select_permanents(state, context):
+		ids.append(permanent.id)
 	if ids.is_empty():
 		return []
 	var source: MmGameObject = state.object_or_last_known(context.source_object_id)

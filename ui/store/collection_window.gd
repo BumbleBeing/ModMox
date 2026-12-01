@@ -492,26 +492,39 @@ func _decks_of(card: DeckbuilderCard) -> Array[String]:
 
 
 ## Makes the faces of the shown cards in view and a little beyond that are not made yet, for
-## as long as FACE_BUDGET_MSEC allows this frame, one at least.
+## as long as FACE_BUDGET_MSEC allows this frame. Their art is asked for first, for worker
+## threads to load, and a face is made once its art is ready. One face at least is made each
+## frame, waiting for its art if none is ready.
 func _make_faces_near_view() -> void:
 	if _shown.is_empty():
 		return
 	var row_height: float = _card_size.y + CARD_GAP.y
 	var first_row: int = maxi(0, floori((_scroll.scroll_vertical - GRID_PAD.y) / row_height) - ROWS_AHEAD)
 	var last_row: int = ceili((_scroll.scroll_vertical + _scroll.size.y) / row_height) + ROWS_AHEAD
+	var art: ArtLibrary = ArtLibrary.shared()
+	var unmade: Array[DeckbuilderCard] = []
+	for index: int in range(first_row * _columns, mini(_shown.size(), (last_row + 1) * _columns)):
+		if not _faces.has(_shown[index].id):
+			art.request(_shown[index].art_key())
+			unmade.append(_shown[index])
 	var started: int = Time.get_ticks_msec()
 	var has_made: bool = false
-	for index: int in range(first_row * _columns, mini(_shown.size(), (last_row + 1) * _columns)):
-		var card: DeckbuilderCard = _shown[index]
-		if _faces.has(card.id):
-			continue
+	for card: DeckbuilderCard in unmade:
 		if has_made and Time.get_ticks_msec() - started >= FACE_BUDGET_MSEC:
 			return
-		var face: CardFace = DeckbuilderFace.make(card, CARD_HEIGHT)
-		_cells[card.id].add_child(face)
-		_cells[card.id].move_child(face, 0)
-		_faces[card.id] = face
-		has_made = true
+		if art.is_ready(card.art_key()):
+			_make_face(card)
+			has_made = true
+	if not has_made and not unmade.is_empty():
+		_make_face(unmade[0])
+
+
+## Makes [param card]'s face, under everything else in its cell.
+func _make_face(card: DeckbuilderCard) -> void:
+	var face: CardFace = DeckbuilderFace.make(card, CARD_HEIGHT)
+	_cells[card.id].add_child(face)
+	_cells[card.id].move_child(face, 0)
+	_faces[card.id] = face
 
 
 ## The card under the cursor, asked each frame (conventions, "Ask where the cursor is each

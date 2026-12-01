@@ -73,7 +73,7 @@ func test_both_players_see_that_it_cant_block() -> void:
 	var engine: MmEngine = _scared([Scenario.creature("Ogre", 3, 3)])
 
 	for player: MmPlayer in [engine.hero(), engine.villain()]:
-		var seen: MmObjectView = _seen(engine.view_for(player), _ogre(engine))
+		var seen: MmObjectView = Scenario.seen(engine.view_for(player), _ogre(engine))
 		assert_not_null(seen)
 		assert_true(seen.cant_block_this_turn, "It is public.")
 
@@ -124,10 +124,3 @@ func _bear(engine: MmEngine) -> int:
 
 func _ogre(engine: MmEngine) -> int:
 	return Scenario.permanent_named(engine, engine.villain().id, "Ogre")
-
-
-func _seen(view: MmPlayerView, object_id: int) -> MmObjectView:
-	for seen: MmObjectView in view.battlefield:
-		if seen.id == object_id:
-			return seen
-	return null

@@ -1,5 +1,5 @@
 class_name WorkshopScreen
-extends Control
+extends GoodsScreen
 ## The Workshop (game glossary; milestone 25, ADRs 0029, 0070 and 0071, signed off as
 ## prototypes/workshop_screen/): a full screen of its own on the Stage Intro's ground, opened on
 ## arriving at a Workshop's Node and again from the Stage Map by a click on that Node, as it
@@ -24,35 +24,16 @@ extends Control
 
 const FLAG: String = "--workshop"
 const TITLE: String = "Workshop"
-const SATCHEL: String = "Satchel"
-const DECKBOX: String = "Deckbox"
-const LEAVE: String = "Leave"
 const REMOVAL: String = "Removal"
 const REMOVAL_WORDS: String = "Takes a Mod or Hex off of a card. Mods go back into your Satchel."
 const DUPLICATION: String = "Duplication"
 const DUPLICATION_WORDS: String = "Makes an exact copy of a card, with its Mods and Hexes."
 const CHOOSE: String = "Choose a Card"
 
-## Whether the screen reads the run from RunFlow when it is ready. Tests hand it one.
-var starts_itself: bool = true
-## How the screen opens another scene. Tests replace it.
-var navigate: Callable = func(scene: String) -> void: SceneFade.change_scene(get_tree(), scene)
-## Whether tags ease and the gold counts; a screen that is not paced shows everything at once.
-var is_paced: bool = false
-var game_speed: GameSpeed.Speed = GameSpeed.Speed.NORMAL
-## The Pause Menu over the screen (milestone 21), made by begin().
-var run_pause: RunPause = null
 ## Whether a Workshop has been left, so the --workshop flag opens it only once.
 static var has_left: bool = false
 
-var _run: Run = null
-var _ground: Control = null
-var _title: Label = null
-var _count: Label = null
-var _buttons: Array[Button] = []
 var _mods: Array[StoreGood] = []
-var _spots: Dictionary[StoreGood, StoreSpot] = {}
-var _selected: StoreGood = null
 var _removal_texts: Array[String] = []
 var _removal_price: HBoxContainer = null
 var _removal_button: Button = null
@@ -60,8 +41,6 @@ var _duplication_texts: Array[String] = []
 var _duplication_button: Button = null
 ## What Duplication's panel reads at its foot once used: "Sold".
 var _duplication_sold: Label = null
-var _satchel: SatchelWindow = null
-var _window: CollectionWindow = null
 
 
 func _ready() -> void:
@@ -77,11 +56,7 @@ func _ready() -> void:
 		walk_to_a_workshop(RunFlow.run)
 		RunFlow.arrive()
 	begin(RunFlow.run)
-	if picture != "":
-		for frame: int in 3:
-			await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(picture)
-		get_tree().quit()
+	EncounterScreen.save_picture_and_quit(self, picture)
 
 
 ## Moves the Hero of [param run], on its Start Node, to the Workshop beside it, as the
@@ -95,63 +70,16 @@ static func walk_to_a_workshop(run: Run) -> void:
 
 ## Shows the Workshop [param run]'s Hero stands on, as it was left.
 func begin(run: Run) -> void:
-	_run = run
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_ground = StageIntro.ground_panel(run.stage_visit.stage)
-	add_child(_ground)
-	# A click on nothing lets the selected Mod go.
-	var catcher: Control = Control.new()
-	catcher.set_anchors_preset(Control.PRESET_FULL_RECT)
-	StoreLook.take_clicks(catcher, func() -> void: _select(null))
-	catcher.mouse_filter = Control.MOUSE_FILTER_STOP
-	catcher.mouse_default_cursor_shape = Control.CURSOR_ARROW
-	add_child(catcher)
+	_add_ground(run)
 	_mods = WorkshopLayout.mods_in_order(run.workshop_stock())
 	_add_bar()
 	_add_board()
-	_satchel = SatchelWindow.over(self, run, true)
-	_satchel.use_pace(is_paced, game_speed)
-	_satchel.sold.connect(_show_gold)
-	run_pause = RunPause.over(self, func(scene: String) -> void: navigate.call(scene),
-		GameSettings.PATH if starts_itself else "")
-
-
-func title_text() -> String:
-	return _title.text
-
-
-## The gold panel's number, as it shows now.
-func gold_text() -> String:
-	return _count.text
-
-
-## Satchel, Deckbox and Leave, in their order.
-func top_buttons() -> Array[Button]:
-	return _buttons.duplicate()
-
-
-func button_named(words: String) -> Button:
-	for each: Button in _buttons:
-		if each.text == words:
-			return each
-	return null
-
-
-## The Stage Intro's ground under everything.
-func ground() -> Control:
-	return _ground
+	_add_satchel_and_pause(run)
 
 
 ## The Mods in their row, left to right, Sold ones included.
 func mod_goods() -> Array[StoreGood]:
 	return _mods.duplicate()
-
-
-## What takes [param good]'s clicks: its tag's parchment.
-func target_of(good: StoreGood) -> Control:
-	return _spots[good].target
 
 
 ## Where [param good]'s tag stands now.
@@ -164,34 +92,9 @@ func texts_of(good: StoreGood) -> Array[String]:
 	return _spots[good].texts.duplicate()
 
 
-func price_text_of(good: StoreGood) -> String:
-	return StoreLook.amount_of(_spots[good].price_row).text
-
-
-func has_coin(good: StoreGood) -> bool:
-	var coin: Control = _spots[good].price_row.get_child(0) as Control
-	return coin is TextureRect and (coin as TextureRect).texture == load(StoreLook.COIN)
-
-
-func is_price_red(good: StoreGood) -> bool:
-	return StoreLook.is_red(_spots[good].price_row)
-
-
-func selected() -> StoreGood:
-	return _selected
-
-
 ## The Mod Icon heading [param good]'s tag.
 func icon_of(good: StoreGood) -> ModIcon:
 	return _spots[good].icon
-
-
-func is_risen(good: StoreGood) -> bool:
-	return StoreLook.is_lifted(_spots[good].lifter)
-
-
-func buy_button_of(good: StoreGood) -> Button:
-	return _spots[good].buy_button()
 
 
 ## Every Buy button showing now.
@@ -205,11 +108,6 @@ func showing_buys() -> Array[Button]:
 		if Easing.is_shown(buy) and buy.visible:
 			showing.append(buy)
 	return showing
-
-
-## The Sold space [param good] left, or null while it is for sale.
-func sold_space_of(good: StoreGood) -> Control:
-	return _spots[good].sold
 
 
 ## Removal's panel's name and words.
@@ -245,49 +143,11 @@ func duplication_status_text() -> String:
 	return _duplication_sold.text if _duplication_sold != null else ""
 
 
-## The Collection Window while it is open, or null.
-func collection_window() -> CollectionWindow:
-	return _window
-
-
-func satchel() -> SatchelWindow:
-	return _satchel
-
-
-func _ease_seconds() -> float:
-	return GameSpeed.seconds(Pacing.EASE_SECONDS, game_speed) if is_paced else 0.0
-
-
-func _count_seconds() -> float:
-	return GameSpeed.seconds(StoreLook.COUNT_SECONDS, game_speed) if is_paced else 0.0
-
-
 ## The Store's top bar: the title at its left, then the gold panel and the three buttons at its
 ## right.
 func _add_bar() -> void:
-	var bar: Panel = StoreLook.rimmed_pane(StoreLayout.BAR)
-	# A click on the bar is not a click on the ground.
-	bar.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(bar)
-	var holder: MarginContainer = StoreLook.inside(bar, 0)
-	holder.add_theme_constant_override("margin_left", 24)
 	# Leave stands as clear of the Steel Rim as the title does.
-	holder.add_theme_constant_override("margin_right", 24)
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	holder.add_child(row)
-	_title = StoreLook.text(TITLE, 36, StoreLook.TEXT, true)
-	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	row.add_child(_title)
-	var gold: Control = StoreLook.gold_panel(_run.gold)
-	_count = StoreLook.count_of(gold)
-	row.add_child(gold)
-	var gap: Control = Control.new()
-	gap.custom_minimum_size = Vector2(12, 0)
-	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(gap)
+	var row: HBoxContainer = _add_bar_on(StoreLook.rimmed_pane(StoreLayout.BAR), TITLE, 24)
 	_buttons = [StoreLook.button(SATCHEL, "satchel"), StoreLook.button(DECKBOX, "deckbox"), StoreLook.button(LEAVE)]
 	_buttons[0].pressed.connect(func() -> void: _satchel.open())
 	_buttons[1].pressed.connect(func() -> void:
@@ -325,23 +185,6 @@ func _add_board() -> void:
 	rows.add_child(services)
 	services.add_child(_removal())
 	services.add_child(_duplication())
-
-
-func _keep(spot: StoreSpot) -> void:
-	_spots[spot.good] = spot
-	var good: StoreGood = spot.good
-	spot.buy_button().pressed.connect(func() -> void: _buy(good))
-	if good.is_sold:
-		# Bought before the Workshop was left: its Sold space is there when it opens again, as
-		# large as the tag, once the tag has been laid out.
-		_show_bought.call_deferred(spot)
-		return
-	StoreLook.take_clicks(spot.target, func() -> void: _on_click(good))
-
-
-func _show_bought(spot: StoreSpot) -> void:
-	await get_tree().process_frame
-	spot.sell_out(0.0)
 
 
 ## Removal's panel: its name, what it does, its price and Choose a Card, which is off while
@@ -409,28 +252,6 @@ func _sold_words() -> Label:
 	return sold
 
 
-func _can_afford(good: StoreGood) -> bool:
-	return good.price() <= _run.gold
-
-
-## A click on [param good] selects it, or lets it go if it is the one selected.
-func _on_click(good: StoreGood) -> void:
-	if good.is_sold:
-		return
-	_select(null if good == _selected else good)
-
-
-## Selects [param good] in place of whatever was selected, or nothing for null.
-func _select(good: StoreGood) -> void:
-	if good == _selected:
-		return
-	if _selected != null:
-		_spots[_selected].set_selected(false, false, _ease_seconds())
-	_selected = good
-	if good != null:
-		_spots[good].set_selected(true, _can_afford(good), _ease_seconds())
-
-
 ## Buys [param good], if it can be afforded: the gold counts down, a Sold space takes its
 ## place, and what can no longer be afforded turns red.
 func _buy(good: StoreGood) -> void:
@@ -444,10 +265,7 @@ func _buy(good: StoreGood) -> void:
 ## The gold has changed: the panel counts to it, and each price is red or not as it covers it,
 ## Removal's included, whose Choose a Card is off while its price cannot be paid.
 func _show_gold() -> void:
-	StoreLook.count_gold(_count, _run.gold, _count_seconds())
-	for good: StoreGood in _spots:
-		if not good.is_sold:
-			_spots[good].show_price(_can_afford(good))
+	super()
 	var can_pay: bool = _run.gold >= Prices.REMOVAL
 	StoreLook.mark_price(_removal_price, can_pay, true)
 	_removal_button.disabled = not can_pay

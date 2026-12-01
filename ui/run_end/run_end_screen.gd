@@ -107,11 +107,7 @@ func _ready() -> void:
 	if RunFlow.run == null:
 		RunFlow.start(debug_run_from(arguments, is_won))
 	begin(RunFlow.run)
-	if picture != "":
-		for frame: int in 3:
-			await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(picture)
-		get_tree().quit()
+	EncounterScreen.save_picture_and_quit(self, picture)
 
 
 ## A debug run at its end, as the command line asks: --run-seed=N and --stage=red as for the

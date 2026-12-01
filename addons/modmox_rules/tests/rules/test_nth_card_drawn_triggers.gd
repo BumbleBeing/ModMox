@@ -15,15 +15,15 @@ var _setup: MmEncounterSetup = null
 func test_the_draw_steps_card_is_the_first_and_the_second_card_triggers_it_and_the_third_does_not() -> void:
 	var engine: MmEngine = _hero_main([Scenario.vandal()], [_draw_one("Peek"), _draw_one("Second Peek")])
 	assert_eq(engine.hero().cards_drawn_this_turn, 1, "CR 504.1: the card of the Hero's draw step.")
-	assert_eq(_triggers_of(engine, "Vandal"), 0)
+	assert_eq(Scenario.triggers_of(engine, "Vandal"), 0)
 
 	_cast_at_hero(engine, "Peek")
 	assert_eq(Scenario.resolve_stack(engine), "")
-	assert_eq(_triggers_of(engine, "Vandal"), 1, "The second card this turn.")
+	assert_eq(Scenario.triggers_of(engine, "Vandal"), 1, "The second card this turn.")
 	_cast_at_hero(engine, "Second Peek")
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(_triggers_of(engine, "Vandal"), 1, "The second only.")
+	assert_eq(Scenario.triggers_of(engine, "Vandal"), 1, "The second only.")
 	assert_eq(engine.hero().cards_drawn_this_turn, 3)
 
 
@@ -36,7 +36,7 @@ func test_two_cards_drawn_by_one_effect_trigger_it_once_on_the_second() -> void:
 	_cast_at_hero(engine, "Insight")
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(_triggers_of(engine, "Vandal"), 1, "CR 121.2: each card is drawn on its own, so the second triggers it.")
+	assert_eq(Scenario.triggers_of(engine, "Vandal"), 1, "CR 121.2: each card is drawn on its own, so the second triggers it.")
 	assert_eq(engine.hero().cards_drawn_this_turn, 2)
 
 
@@ -48,7 +48,7 @@ func test_a_card_drawn_before_it_was_on_the_battlefield_counts() -> void:
 	_cast_at_hero(engine, "Peek")
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(_triggers_of(engine, "Vandal"), 1, "The draw step's card, drawn before Vandal arrived, was the first.")
+	assert_eq(Scenario.triggers_of(engine, "Vandal"), 1, "The draw step's card, drawn before Vandal arrived, was the first.")
 
 
 func test_the_count_starts_again_each_turn() -> void:
@@ -62,20 +62,20 @@ func test_the_count_starts_again_each_turn() -> void:
 	_cast_at_hero(engine, "Second Peek")
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(_triggers_of(engine, "Vandal"), 1, "The second card the Hero drew on Game Turn 4.")
+	assert_eq(Scenario.triggers_of(engine, "Vandal"), 1, "The second card the Hero drew on Game Turn 4.")
 
 
 func test_whose_counts_the_drawers_own_cards() -> void:
 	var theirs: MmCardDefinition = Scenario.enchantment("Watcher", [Scenario.triggered(Scenario.draws(2, Whose.OPPONENT),
 		[Scenario.gain_life(1, Scenario.you())])])
 	var engine: MmEngine = _hero_main([], [_draw_one("Peek")], [Scenario.vandal(), theirs])
-	var vandal_before: int = _triggers_of(engine, "Vandal")
+	var vandal_before: int = Scenario.triggers_of(engine, "Vandal")
 
 	_cast_at_hero(engine, "Peek")
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(_triggers_of(engine, "Vandal"), vandal_before, "The Villain's Vandal waits for the Villain's cards.")
-	assert_eq(_triggers_of(engine, "Watcher"), 1, "The Hero is the Villain's opponent.")
+	assert_eq(Scenario.triggers_of(engine, "Vandal"), vandal_before, "The Villain's Vandal waits for the Villain's cards.")
+	assert_eq(Scenario.triggers_of(engine, "Watcher"), 1, "The Hero is the Villain's opponent.")
 
 
 func test_copies_and_replays_keep_the_count() -> void:
@@ -88,7 +88,7 @@ func test_copies_and_replays_keep_the_count() -> void:
 	assert_eq(replayed.fingerprint(), engine.fingerprint())
 	_cast_at_hero(copy, "Peek")
 	assert_eq(Scenario.resolve_stack(copy), "")
-	assert_eq(_triggers_of(copy, "Vandal"), 1, "The copy's second card is its second.")
+	assert_eq(Scenario.triggers_of(copy, "Vandal"), 1, "The copy's second card is its second.")
 
 
 func test_it_is_saved_with_its_card() -> void:
@@ -115,15 +115,6 @@ func _draw_one(card_name: String) -> MmCardDefinition:
 func _cast_at_hero(engine: MmEngine, card_name: String) -> void:
 	var card: int = Scenario.card_in_hand(engine, engine.hero(), card_name)
 	assert_eq(Scenario.cast(engine, card, [MmReference.to_player(engine.hero().id)]), "")
-
-
-## How many times an ability of a permanent named [param card_name] has triggered.
-func _triggers_of(engine: MmEngine, card_name: String) -> int:
-	var count: int = 0
-	for event: MmEvent in Scenario.events_of(engine, AbilityTriggeredEvent):
-		if (event as AbilityTriggeredEvent).pending.source_name == card_name:
-			count += 1
-	return count
 
 
 ## The Hero in their first main phase of Game Turn 3 with [param hero_permanents] cast on

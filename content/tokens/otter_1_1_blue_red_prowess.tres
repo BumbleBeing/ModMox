@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_g5bf7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_u80fi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/source_selection.gd" id="3_yvuq4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="4_w03do"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="5_law6f"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="6_3ya8y"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="7_3pr3u"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/prowess_ability.gd" id="8_y6vor"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_fv128"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="10_mpdd4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/not_filter.gd" id="11_76mv7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/spell_cast_trigger.gd" id="12_y3c23"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="13_uc6am"]
+
+[sub_resource type="Resource" id="Resource_a04ne"]
+script = ExtResource("3_yvuq4")
+
+[sub_resource type="Resource" id="Resource_7uqxg"]
+script = ExtResource("4_w03do")
+value = 1
+
+[sub_resource type="Resource" id="Resource_2g1rj"]
+script = ExtResource("4_w03do")
+value = 1
+
+[sub_resource type="Resource" id="Resource_wpf42"]
+script = ExtResource("5_law6f")
+power = SubResource("Resource_7uqxg")
+toughness = SubResource("Resource_2g1rj")
+affected = SubResource("Resource_a04ne")
+
+[sub_resource type="Resource" id="Resource_28vke"]
+script = ExtResource("6_3ya8y")
+continuous = SubResource("Resource_wpf42")
+
+[sub_resource type="Resource" id="Resource_r1hu1"]
+script = ExtResource("10_mpdd4")
+
+[sub_resource type="Resource" id="Resource_in5y1"]
+script = ExtResource("11_76mv7")
+filter = SubResource("Resource_r1hu1")
+
+[sub_resource type="Resource" id="Resource_e8xg6"]
+script = ExtResource("12_y3c23")
+filter = SubResource("Resource_in5y1")
+whose = 1
+
+[sub_resource type="Resource" id="Resource_nr1ok"]
+script = ExtResource("8_y6vor")
+trigger = SubResource("Resource_e8xg6")
+effects = Array[ExtResource("2_u80fi")]([SubResource("Resource_28vke")])
+
+[resource]
+script = ExtResource("13_uc6am")
+name = "Otter Token"
+card_types = Array[int]([1])
+subtypes = Array[String](["Otter"])
+color_indicator = Array[int]([1, 3])
+power = 1
+toughness = 1
+abilities = Array[ExtResource("1_g5bf7")]([SubResource("Resource_nr1ok")])

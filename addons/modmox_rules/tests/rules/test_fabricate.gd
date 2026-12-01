@@ -118,8 +118,6 @@ func _pass_until_its_trigger_waits(engine: MmEngine) -> void:
 
 ## The Hero in their main phase of Game Turn 3 holding [param hero_extras].
 func _hero_main(hero_extras: Array[MmCardDefinition]) -> MmEngine:
-	var setup: MmEncounterSetup = Scenario.combat_setup(NO_CARDS, NO_CARDS, hero_extras)
-	var engine: MmEngine = Scenario.permanents_ready_with(setup, NO_CARDS, NO_CARDS, hero_extras, NO_CARDS,
-		3, Step.PRECOMBAT_MAIN)
+	var engine: MmEngine = Scenario.hero_main(NO_CARDS, hero_extras)
 	assert_not_null(engine, "No seed gave the needed hands.")
 	return engine

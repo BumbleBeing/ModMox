@@ -95,7 +95,7 @@ func test_a_counter_whose_ability_was_countered_first_does_not_resolve() -> void
 	Scenario.resolve_stack(engine)
 
 	assert_eq(hero.life, 20)
-	assert_eq(_moves_with(engine, Reason.DID_NOT_RESOLVE).size(), 1, "CR 608.2b: its only target had left the stack.")
+	assert_eq(Scenario.moves_with(engine, Reason.DID_NOT_RESOLVE).size(), 1, "CR 608.2b: its only target had left the stack.")
 
 
 func test_a_spell_is_never_a_legal_ability_target() -> void:
@@ -152,13 +152,4 @@ func _abilities_left(engine: MmEngine) -> Array[AbilityLeftStackEvent]:
 	var found: Array[AbilityLeftStackEvent] = []
 	for event: MmEvent in Scenario.events_of(engine, AbilityLeftStackEvent):
 		found.append(event as AbilityLeftStackEvent)
-	return found
-
-
-func _moves_with(engine: MmEngine, reason: ZoneChangeEvent.Reason) -> Array[ZoneChangeEvent]:
-	var found: Array[ZoneChangeEvent] = []
-	for event: MmEvent in engine.event_log():
-		var moved: ZoneChangeEvent = event as ZoneChangeEvent
-		if moved != null and moved.reason == reason:
-			found.append(moved)
 	return found

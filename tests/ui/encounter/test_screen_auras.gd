@@ -28,7 +28,7 @@ func test_a_land_glows_as_the_target_of_an_aura_and_a_click_on_it_answers() -> v
 	catcher.clicked.emit()
 	_presenter.wait_until_idle()
 	_resolve()
-	assert_eq(_view_of(_hero_permanents("Aura")[0]).attached_to_object_id, forest)
+	assert_eq(Scenario.seen(_presenter.snapshot().view, _hero_permanents("Aura")[0]).attached_to_object_id, forest)
 
 
 func test_an_aura_on_a_land_lies_sideways_behind_it_in_the_lands_row() -> void:
@@ -175,13 +175,6 @@ func _resolve() -> void:
 			return
 		_presenter.pass_priority()
 		_presenter.wait_until_idle()
-
-
-func _view_of(object_id: int) -> MmObjectView:
-	for permanent: MmObjectView in _presenter.snapshot().view.battlefield:
-		if permanent.id == object_id:
-			return permanent
-	return null
 
 
 func _hero_permanents(card_name: String) -> Array[int]:

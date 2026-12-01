@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_yy5r0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_vcsk3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_x4qkm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="3_1dkwj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_xglb0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="4_5sllk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="5_jcete"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="6_hufj8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/hexproof_ability.gd" id="7_k4jm5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/gain_abilities_continuous_effect.gd" id="8_ha8n6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/untap_effect.gd" id="9_3uvwd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="10_1xeux"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="11_tryh4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="12_unnhp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="13_p35ko"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="14_defs1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/controlled_by_filter.gd" id="15_cejc4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="16_jy6ft"]
+
+[sub_resource type="Resource" id="Resource_gowww"]
+script = ExtResource("3_1dkwj")
+
+[sub_resource type="Resource" id="Resource_gplfr"]
+script = ExtResource("4_5sllk")
+value = 1
+
+[sub_resource type="Resource" id="Resource_3vv85"]
+script = ExtResource("4_5sllk")
+value = 1
+
+[sub_resource type="Resource" id="Resource_ouyhj"]
+script = ExtResource("5_jcete")
+power = SubResource("Resource_gplfr")
+toughness = SubResource("Resource_3vv85")
+affected = SubResource("Resource_gowww")
+
+[sub_resource type="Resource" id="Resource_50fue"]
+script = ExtResource("6_hufj8")
+continuous = SubResource("Resource_ouyhj")
+
+[sub_resource type="Resource" id="Resource_xucl7"]
+script = ExtResource("7_k4jm5")
+
+[sub_resource type="Resource" id="Resource_qwp5n"]
+script = ExtResource("3_1dkwj")
+
+[sub_resource type="Resource" id="Resource_nuh8n"]
+script = ExtResource("8_ha8n6")
+abilities = Array[ExtResource("1_yy5r0")]([SubResource("Resource_xucl7")])
+affected = SubResource("Resource_qwp5n")
+
+[sub_resource type="Resource" id="Resource_5ykkk"]
+script = ExtResource("6_hufj8")
+continuous = SubResource("Resource_nuh8n")
+
+[sub_resource type="Resource" id="Resource_cpar1"]
+script = ExtResource("3_1dkwj")
+
+[sub_resource type="Resource" id="Resource_xlcr8"]
+script = ExtResource("9_3uvwd")
+selection = SubResource("Resource_cpar1")
+
+[sub_resource type="Resource" id="Resource_b5vrh"]
+script = ExtResource("14_defs1")
+
+[sub_resource type="Resource" id="Resource_48ykj"]
+script = ExtResource("15_cejc4")
+
+[sub_resource type="Resource" id="Resource_ycqlp"]
+script = ExtResource("16_jy6ft")
+filters = Array[ExtResource("13_p35ko")]([SubResource("Resource_b5vrh"), SubResource("Resource_48ykj")])
+
+[sub_resource type="Resource" id="Resource_jxetw"]
+script = ExtResource("11_tryh4")
+filter = SubResource("Resource_ycqlp")
+
+[sub_resource type="Resource" id="Resource_sjxqy"]
+script = ExtResource("12_unnhp")
+targets = Array[ExtResource("11_tryh4")]([SubResource("Resource_jxetw")])
+effects = Array[ExtResource("2_x4qkm")]([SubResource("Resource_50fue"), SubResource("Resource_5ykkk"), SubResource("Resource_xlcr8")])
+
+[sub_resource type="Resource" id="Resource_idjwa"]
+script = ExtResource("2_vcsk3")
+symbols = Array[int]([1])
+
+[resource]
+script = ExtResource("3_xglb0")
+name = "Shore Up"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_idjwa")
+abilities = Array[ExtResource("1_yy5r0")]([SubResource("Resource_sjxqy")])

@@ -27,7 +27,7 @@ func test_the_card_returns_as_a_new_untapped_permanent_with_summoning_sickness()
 	assert_eq(state.object(returned).controller_id, hero.id, "CR 110.2: under its owner's control.")
 	assert_false(state.object(returned).is_tapped, "CR 110.5b: untapped unless the effect says otherwise.")
 	assert_true(state.is_summoning_sick(state.object(returned)))
-	var moves: Array[ZoneChangeEvent] = _moves_with(engine, Reason.RETURN_TO_BATTLEFIELD)
+	var moves: Array[ZoneChangeEvent] = Scenario.moves_with(engine, Reason.RETURN_TO_BATTLEFIELD)
 	assert_eq(moves.size(), 1)
 	assert_eq(moves[0].from_zone_kind, MmZone.Kind.GRAVEYARD)
 	assert_false(moves[0].tapped_on_arrival)
@@ -43,7 +43,7 @@ func test_tapped_it_enters_tapped() -> void:
 
 	var returned: int = Scenario.permanent_named(engine, hero.id, "Bear")
 	assert_true(engine.game_state().object(returned).is_tapped, "CR 110.5b")
-	assert_true(_moves_with(engine, Reason.RETURN_TO_BATTLEFIELD)[0].tapped_on_arrival)
+	assert_true(Scenario.moves_with(engine, Reason.RETURN_TO_BATTLEFIELD)[0].tapped_on_arrival)
 	assert_eq(Scenario.events_of(engine, TapEvent).filter(func(event: MmEvent) -> bool:
 		return (event as TapEvent).object_id == returned).size(), 0, "Tapped as it arrives, never tapped afterward.")
 
@@ -91,7 +91,7 @@ func test_it_does_not_resolve_if_its_target_left_the_graveyard_first() -> void:
 	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, hero, "Raise"), [bear]), "")
 	Scenario.resolve_stack(engine)
 
-	assert_eq(_moves_with(engine, Reason.RETURN_TO_BATTLEFIELD).size(), 0)
+	assert_eq(Scenario.moves_with(engine, Reason.RETURN_TO_BATTLEFIELD).size(), 0)
 	assert_eq(Scenario.permanent_named(engine, hero.id, "Bear"), -1, "CR 608.2b: the Bear in hand is a new object.")
 
 
@@ -123,15 +123,6 @@ func _graveyard_targets(engine: MmEngine, filter: MmFilter) -> Array[int]:
 	var found: Array[int] = []
 	for target: MmReference in Scenario.target_graveyard_card(filter).legal_targets(engine.game_state(), context):
 		found.append(target.id)
-	return found
-
-
-func _moves_with(engine: MmEngine, reason: ZoneChangeEvent.Reason) -> Array[ZoneChangeEvent]:
-	var found: Array[ZoneChangeEvent] = []
-	for event: MmEvent in engine.event_log():
-		var moved: ZoneChangeEvent = event as ZoneChangeEvent
-		if moved != null and moved.reason == reason:
-			found.append(moved)
 	return found
 
 

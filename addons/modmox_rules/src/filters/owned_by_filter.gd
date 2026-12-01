@@ -8,7 +8,5 @@ extends MmFilter
 
 
 func matches(state: MmGameState, candidate: MmReference, context: MmEffectContext) -> bool:
-	if not candidate.is_object():
-		return false
-	var game_object: MmGameObject = state.object_or_last_known(candidate.id)
+	var game_object: MmGameObject = object_of(state, candidate)
 	return game_object != null and MmTrigger.is_whose(whose, game_object.owner_id, context)

@@ -44,6 +44,8 @@ var hero_setup: MmPlayerSetup = null
 var villain_setup: MmPlayerSetup = null
 ## The run this encounter is part of, or null.
 var run: Run = null
+## The Villain met in a run, whose own Emblems are drawn with its picture; null outside one.
+var villain: Villain = null
 ## The Modded Name of each of the Hero's Run Cards that has one (ADR 0029), from a run's
 ## Active Deck. Empty outside a run.
 var card_names: Dictionary[MmRunCard, String] = {}
@@ -53,11 +55,11 @@ var card_names: Dictionary[MmRunCard, String] = {}
 ## playing the Active Deck, in front of the Stage's Backdrop (ADR 0035).
 static func for_run(run: Run) -> EncounterRequest:
 	var request: EncounterRequest = EncounterRequest.new()
-	var villain: Villain = run.stage_visit.meeting
-	request.villain_setup = villain.setup_for_tier(run.stage_visit.stage.tier)
-	request.villain_name = villain.name
-	request.villain_portrait = villain.sprite
-	request.villain_pain_portrait = villain.pain_sprite
+	request.villain = run.stage_visit.meeting
+	request.villain_setup = request.villain.setup_for_tier(run.stage_visit.stage.tier)
+	request.villain_name = request.villain.name
+	request.villain_portrait = request.villain.sprite
+	request.villain_pain_portrait = request.villain.pain_sprite
 	request.backdrop = run.stage_visit.stage.backdrop()
 	request.hero_setup = run.hero_setup()
 	request.card_names = run.modded_names()
@@ -149,6 +151,17 @@ func setup() -> MmEncounterSetup:
 	if not worn_armor.is_empty():
 		StartingCondition.apply_all(_wearing().starting_conditions(), encounter.hero)
 	return encounter
+
+
+## The picture of each Emblem of this encounter that was granted one (game ADR 0112): the
+## Armor Icon of the Armor Worn that grants it, in a run or by --armor=, and for the Emblems
+## that are the Villain's own, the art of the card of its name or else its Portrait.
+func emblem_pictures() -> Dictionary[MmCardDefinition, EmblemPicture]:
+	var pictures: Dictionary[MmCardDefinition, EmblemPicture] = {}
+	EmblemPicture.add_armor(pictures, run.held_armor.worn() if run != null else _wearing().worn())
+	if villain != null:
+		EmblemPicture.add_villain(pictures, villain)
+	return pictures
 
 
 ## What each player is called on the screen.

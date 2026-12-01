@@ -117,9 +117,6 @@ func _husk(card_name: String) -> MmCardDefinition:
 ## The Hero in their first main phase of Game Turn 3 with [param hero_permanents] cast on
 ## Game Turn 1, holding [param hand].
 func _hero_main(hero_permanents: Array[MmCardDefinition], hand: Array[MmCardDefinition]) -> MmEngine:
-	var no_cards: Array[MmCardDefinition] = []
-	var setup: MmEncounterSetup = Scenario.combat_setup(hero_permanents, no_cards, hand)
-	var engine: MmEngine = Scenario.permanents_ready_with(setup, hero_permanents, no_cards, hand, no_cards, 3,
-		Step.PRECOMBAT_MAIN)
+	var engine: MmEngine = Scenario.hero_main(hero_permanents, hand)
 	assert_not_null(engine, "No seed gave the needed hands.")
 	return engine

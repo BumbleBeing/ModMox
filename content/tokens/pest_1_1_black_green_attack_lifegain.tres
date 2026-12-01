@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_2o5oi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_gkw5u"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_c7b3k"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="4_526ft"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/gain_life_effect.gd" id="5_585rb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="6_pejg1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="7_lqp4h"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_j4eil"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="9_w0p6w"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/attackers_declared_trigger.gd" id="10_udlm4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="11_rkg38"]
+
+[sub_resource type="Resource" id="Resource_e0urt"]
+script = ExtResource("3_c7b3k")
+value = 1
+
+[sub_resource type="Resource" id="Resource_4fi6e"]
+script = ExtResource("4_526ft")
+
+[sub_resource type="Resource" id="Resource_71nhv"]
+script = ExtResource("5_585rb")
+amount = SubResource("Resource_e0urt")
+players = SubResource("Resource_4fi6e")
+
+[sub_resource type="Resource" id="Resource_f7dv4"]
+script = ExtResource("9_w0p6w")
+
+[sub_resource type="Resource" id="Resource_f163t"]
+script = ExtResource("10_udlm4")
+filter = SubResource("Resource_f7dv4")
+
+[sub_resource type="Resource" id="Resource_v28fe"]
+script = ExtResource("7_lqp4h")
+trigger = SubResource("Resource_f163t")
+effects = Array[ExtResource("2_gkw5u")]([SubResource("Resource_71nhv")])
+
+[resource]
+script = ExtResource("11_rkg38")
+name = "Pest Token"
+card_types = Array[int]([1])
+subtypes = Array[String](["Pest"])
+color_indicator = Array[int]([2, 4])
+power = 1
+toughness = 1
+abilities = Array[ExtResource("1_2o5oi")]([SubResource("Resource_v28fe")])

@@ -67,6 +67,13 @@ func is_you_may() -> bool:
 	return false
 
 
+## Whether this effect is an "unless [a player] pays [cost]" whose payment a later "If they
+## do" reads (TheyDidCondition): a CounterEffect with an unless_paid cost, or an effect
+## holding one, as an IfEffect or InsteadEffect, so a payment never asked is none.
+func is_unless_paid() -> bool:
+	return false
+
+
 ## Whether the spell or ability remembers the cards this effect moves, for a later effect's
 ## "from among them" (MovedCardsSelection, engine ADR 0080), as a MillEffect does.
 func remembers_moved_cards() -> bool:

@@ -140,7 +140,7 @@ func test_an_opponents_activated_ability_aimed_at_it_is_countered_unless_paid() 
 	assert_eq(Scenario.pass_to_pay_or_not(engine), "")
 	assert_eq(engine.submit(ChooseYesOrNoDecision.Choice.NO), "")
 
-	var left: AbilityLeftStackEvent = _left_stack(engine, ability)
+	var left: AbilityLeftStackEvent = Scenario.left_stack(engine, ability)
 	assert_not_null(left)
 	assert_true(left.was_countered, "CR 701.6a: a countered ability is removed from the stack.")
 
@@ -211,7 +211,7 @@ func test_nothing_is_asked_once_the_spell_has_left_the_stack() -> void:
 	assert_eq(Scenario.pass_priority(engine), "")
 
 	assert_false(engine.pending_decision() is ChooseYesOrNoDecision, "There is nothing left to pay for.")
-	assert_not_null(_left_stack(engine, trigger), "Ward resolved, doing nothing.")
+	assert_not_null(Scenario.left_stack(engine, trigger), "Ward resolved, doing nothing.")
 	assert_false(engine.game_state().object(bird).is_tapped)
 
 
@@ -342,13 +342,6 @@ func _was_countered(engine: MmEngine, spell_id: int) -> bool:
 		if moved.object_id == spell_id and moved.reason == ZoneChangeEvent.Reason.COUNTER:
 			return true
 	return false
-
-
-func _left_stack(engine: MmEngine, object_id: int) -> AbilityLeftStackEvent:
-	for event: MmEvent in Scenario.events_of(engine, AbilityLeftStackEvent):
-		if (event as AbilityLeftStackEvent).object_id == object_id:
-			return event as AbilityLeftStackEvent
-	return null
 
 
 ## An instant costing {0}: 1 damage to any target.

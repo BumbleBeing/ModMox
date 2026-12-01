@@ -5,6 +5,7 @@ extends GutTest
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const DefaultAnswerAgent := preload("res://addons/modmox_rules/tests/support/default_answer_agent.gd")
+const Drive := preload("res://tests/ui/encounter/support/drive.gd")
 const HERO: int = MmEncounterSetup.HERO_PLAYER_ID
 const VILLAIN: int = MmEncounterSetup.VILLAIN_PLAYER_ID
 const SCREEN: Vector2 = Vector2(1920, 1080)
@@ -55,7 +56,7 @@ func test_empty_space_pins_nothing() -> void:
 
 func test_a_card_in_hand_glows_in_its_rarity_and_has_its_original() -> void:
 	var dragon: MmCardDefinition = load("res://content/cards/alpha/shivan_dragon.tres") as MmCardDefinition
-	_open(_setup_of([Scenario.basic_land("Forest"), dragon]))
+	_open(Scenario.setup_of([Scenario.basic_land("Forest"), dragon]))
 
 	_screen.right_click_at(_on(_card("Shivan Dragon")))
 
@@ -68,7 +69,7 @@ func test_a_card_in_hand_glows_in_its_rarity_and_has_its_original() -> void:
 func test_a_permanent_is_inspected_with_its_state_information() -> void:
 	_open(_forests_and_bears())
 	_play("Bear")
-	var bear: int = _permanents("Bear")[0]
+	var bear: int = Drive.permanents(_presenter, "Bear")[0]
 
 	_screen.right_click_at(_on_permanent(bear))
 
@@ -79,7 +80,7 @@ func test_a_permanent_is_inspected_with_its_state_information() -> void:
 
 func test_letting_the_card_go_and_pinning_it_again_lets_both_buttons_up() -> void:
 	var dragon: MmCardDefinition = load("res://content/cards/alpha/shivan_dragon.tres") as MmCardDefinition
-	_open(_setup_of([Scenario.basic_land("Forest"), dragon]))
+	_open(Scenario.setup_of([Scenario.basic_land("Forest"), dragon]))
 	var card: int = _card("Shivan Dragon")
 	_screen.right_click_at(_on(card))
 	var inspector: Inspector = _screen.inspector()
@@ -103,7 +104,7 @@ func test_letting_the_card_go_and_pinning_it_again_lets_both_buttons_up() -> voi
 func test_a_new_snapshot_redraws_the_card_being_shown() -> void:
 	_open(_forests_and_bears())
 	_play("Bear")
-	var bear: int = _permanents("Bear")[0]
+	var bear: int = Drive.permanents(_presenter, "Bear")[0]
 	_screen.right_click_at(_on_permanent(bear))
 	var turn: int = _presenter.snapshot().view.game_turn
 
@@ -277,7 +278,7 @@ func test_an_emblem_is_inspected_from_its_window_with_no_original() -> void:
 
 
 func test_an_ability_on_the_stack_is_read_as_the_card_it_came_from() -> void:
-	_open(_setup_of([Scenario.life_land()]))
+	_open(Scenario.setup_of([Scenario.life_land()]))
 	_screen.press_hand(_on(_card("Life Land")), true)
 	_presenter.wait_until_idle()
 	var decision: PriorityDecision = _presenter.snapshot().decision as PriorityDecision
@@ -289,7 +290,7 @@ func test_an_ability_on_the_stack_is_read_as_the_card_it_came_from() -> void:
 	await wait_process_frames(2)
 	assert_eq(_presenter.snapshot().view.stack.size(), 1, "It is on the stack while its target is chosen.")
 	var ability: int = _presenter.snapshot().view.stack[0].id
-	var land: int = _permanents("Life Land")[0]
+	var land: int = Drive.permanents(_presenter, "Life Land")[0]
 	var entry: StackEntry = _screen.stack_entry_of(ability)
 
 	_screen.right_click_at(entry.get_global_rect().get_center() - _screen.global_position)
@@ -306,28 +307,28 @@ func test_a_real_right_click_pins_and_a_real_left_click_lets_go_and_still_plays(
 	var bear: int = _card("Bear")
 	var forest: int = _card("Forest")
 
-	window.push_input(_button(MOUSE_BUTTON_RIGHT, true, _on(bear)))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_RIGHT, true, _on(bear)))
 	assert_eq(_screen.inspection().pinned(), _seen(bear).id)
 	assert_true(_screen.inspector().visible)
 
-	var click: InputEventMouseButton = _button(MOUSE_BUTTON_LEFT, true, _on(forest))
+	var click: InputEventMouseButton = Drive.button_of(MOUSE_BUTTON_LEFT, true, _on(forest))
 	click.double_click = true
 	window.push_input(click)
 	_presenter.wait_until_idle()
 
 	assert_eq(_screen.inspection().pinned(), Inspection.NOTHING, "A459: a left-click anywhere else lets go.")
-	assert_eq(_permanents("Forest").size(), 1, "A461: and the click still did what it does.")
-	window.push_input(_button(MOUSE_BUTTON_LEFT, false, FIELD))
+	assert_eq(Drive.permanents(_presenter, "Forest").size(), 1, "A461: and the click still did what it does.")
+	window.push_input(Drive.button_of(MOUSE_BUTTON_LEFT, false, FIELD))
 
 
 func test_a_real_left_click_on_the_inspector_keeps_the_card_pinned() -> void:
 	var window: SubViewport = _open_in_a_viewport()
 	var bear: int = _card("Bear")
-	window.push_input(_button(MOUSE_BUTTON_RIGHT, true, _on(bear)))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_RIGHT, true, _on(bear)))
 	var at: Vector2 = _regions["sidebar"].get_center()
 
-	window.push_input(_button(MOUSE_BUTTON_LEFT, true, at))
-	window.push_input(_button(MOUSE_BUTTON_LEFT, false, at))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_LEFT, true, at))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_LEFT, false, at))
 
 	assert_eq(_screen.inspection().pinned(), _seen(bear).id)
 
@@ -335,11 +336,11 @@ func test_a_real_left_click_on_the_inspector_keeps_the_card_pinned() -> void:
 func test_a_real_right_click_while_a_card_is_held_puts_it_down_and_pins_nothing() -> void:
 	var window: SubViewport = _open_in_a_viewport()
 	var bear: int = _card("Bear")
-	window.push_input(_button(MOUSE_BUTTON_LEFT, true, _on(bear)))
-	window.push_input(_motion(FIELD))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_LEFT, true, _on(bear)))
+	window.push_input(Drive.motion(FIELD))
 	assert_true(_screen.hand_strip().is_holding())
 
-	window.push_input(_button(MOUSE_BUTTON_RIGHT, true, _on(_card("Forest"))))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_RIGHT, true, _on(_card("Forest"))))
 
 	assert_false(_screen.hand_strip().is_holding())
 	assert_eq(_screen.inspection().pinned(), Inspection.NOTHING)
@@ -348,28 +349,12 @@ func test_a_real_right_click_while_a_card_is_held_puts_it_down_and_pins_nothing(
 func test_a_real_cursor_over_a_card_shows_nothing() -> void:
 	var window: SubViewport = _open_in_a_viewport()
 
-	window.push_input(_motion(_on(_card("Bear"))))
+	window.push_input(Drive.motion(_on(_card("Bear"))))
 	await wait_process_frames(3)
 
 	assert_false(_screen.inspector().visible, "A472: only a right-click shows the Inspector.")
-	window.push_input(_motion(FIELD))
+	window.push_input(Drive.motion(FIELD))
 	await wait_process_frames(3)
-
-
-func _motion(at: Vector2) -> InputEventMouseMotion:
-	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
-	motion.position = at
-	motion.global_position = at
-	return motion
-
-
-func _button(button: MouseButton, is_pressed: bool, at: Vector2) -> InputEventMouseButton:
-	var click: InputEventMouseButton = InputEventMouseButton.new()
-	click.button_index = button
-	click.pressed = is_pressed
-	click.position = at
-	click.global_position = at
-	return click
 
 
 func _open_in_a_viewport() -> SubViewport:
@@ -407,14 +392,7 @@ func _open(setup: MmEncounterSetup, parent: Node = null) -> void:
 
 
 func _forests_and_bears() -> MmEncounterSetup:
-	return _setup_of([Scenario.basic_land("Forest"), Scenario.creature("Bear", 2, 2, [], Scenario.mana_cost(0))])
-
-
-func _setup_of(cards: Array[MmCardDefinition]) -> MmEncounterSetup:
-	var deck: Array[MmCardDefinition] = []
-	for index: int in 40:
-		deck.append(cards[index % cards.size()])
-	return Scenario.setup_with(deck, Scenario.copies(Scenario.vanilla("Card"), 40))
+	return Scenario.setup_of([Scenario.basic_land("Forest"), Scenario.creature("Bear", 2, 2, [], Scenario.mana_cost(0))])
 
 
 ## Plays or casts the card of the hand named [param card_name] and lets it resolve.
@@ -450,14 +428,6 @@ func _on(card_id: int) -> Vector2:
 func _on_permanent(object_id: int) -> Vector2:
 	var face: Control = _screen.face_of(object_id)
 	return face.get_global_rect().get_center() - _screen.global_position
-
-
-func _permanents(card_name: String) -> Array[int]:
-	var found: Array[int] = []
-	for permanent: MmObjectView in _presenter.snapshot().view.battlefield:
-		if permanent.name == card_name:
-			found.append(permanent.id)
-	return found
 
 
 func _pass_until(is_there: Callable) -> void:

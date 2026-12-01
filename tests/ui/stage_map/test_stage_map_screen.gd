@@ -320,6 +320,49 @@ func test_the_stages_scenery_is_drawn_and_scrolls_with_the_map() -> void:
 	assert_eq(_screen.scenery_rect(0).size, before.size)
 
 
+## Each Scenery Piece casts the shadow of the frame it shows, facing its way, under it.
+func test_each_piece_of_scenery_casts_its_shadow_and_it_scrolls_with_the_piece() -> void:
+	_run = Run.debug(7, load("res://content/stages/kitty_keep.tres") as StageDefinition)
+	RunFlow.start(_run)
+	RunFlow.finish_intro()
+	await _open()
+
+	var lean: Vector2 = SceneryShadow.lean_of(_run.stage_visit.stage.light_angle, SceneryShadow.LENGTH)
+	for index: int in _screen.scenery().size():
+		var piece: SceneryPiece = _screen.scenery()[index]
+		var cast: SceneryShadow = SceneryShadow.cast(piece.frame_at(0.0).get_image(), piece.is_flipped, lean)
+		assert_eq(_screen.scenery_shadow(index).image.get_data(), cast.image.get_data(), "piece %d" % index)
+		assert_eq(_screen.scenery_shadow_rect(index), cast.drawn_rect(_screen.scenery_rect(index), piece.kind.scale))
+	var before: Rect2 = _screen.scenery_rect(0)
+	_go_to(_run.stage_visit.choices()[0])
+	assert_ne(_screen.scenery_rect(0), before, "the map scrolled")
+	var piece: SceneryPiece = _screen.scenery()[0]
+	assert_eq(_screen.scenery_shadow_rect(0), _screen.scenery_shadow(0).drawn_rect(_screen.scenery_rect(0), piece.kind.scale),
+		"and the shadow with it")
+
+
+## Each Stage says where its light comes from, so its shadows fall the other way.
+func test_a_stage_lit_from_elsewhere_throws_its_shadows_the_other_way() -> void:
+	var stage: StageDefinition = (load("res://content/stages/kitty_keep.tres") as StageDefinition).duplicate()
+	stage.light_angle = 45.0
+	_run = Run.debug(7, stage)
+	RunFlow.start(_run)
+	RunFlow.finish_intro()
+	await _open()
+
+	var from_upper_right: Vector2 = SceneryShadow.lean_of(45.0, SceneryShadow.LENGTH)
+	var from_lower_left: Vector2 = SceneryShadow.lean_of(225.0, SceneryShadow.LENGTH)
+	var differs: bool = false
+	for index: int in _screen.scenery().size():
+		var piece: SceneryPiece = _screen.scenery()[index]
+		var image: Image = piece.frame_at(0.0).get_image()
+		var cast: SceneryShadow = SceneryShadow.cast(image, piece.is_flipped, from_upper_right)
+		assert_eq(_screen.scenery_shadow(index).image.get_data(), cast.image.get_data(), "piece %d" % index)
+		assert_eq(_screen.scenery_shadow(index).offset, cast.offset, "piece %d" % index)
+		differs = differs or cast.offset != SceneryShadow.cast(image, piece.is_flipped, from_lower_left).offset
+	assert_true(differs, "lit from the upper right, not as Kitty Keep is")
+
+
 ## A real click, through the input pipeline, sets the Hero off.
 func test_a_real_click_on_a_glowing_node_sets_the_hero_off() -> void:
 	var viewport: SubViewport = SubViewport.new()

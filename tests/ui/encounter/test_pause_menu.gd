@@ -230,6 +230,138 @@ func test_the_settings_page_has_an_auto_tapping_box_under_auto_pass() -> void:
 	assert_eq(menu.auto_tap_button().text, "☑  Auto-tapping")
 
 
+func test_the_settings_page_has_a_fullscreen_box_under_auto_tapping() -> void:
+	var menu: PauseMenu = _menu()
+	var chosen: Array[bool] = []
+	menu.fullscreen_chosen.connect(func(is_on: bool) -> void: chosen.append(is_on))
+	menu.open(FIELD, true)
+	assert_null(menu.fullscreen_button(), "It is on the settings page only.")
+
+	menu.button(PauseMenu.SETTINGS).pressed.emit()
+
+	var box: Button = menu.fullscreen_button()
+	assert_eq(box.text, "☐  Fullscreen", "Off until it is told otherwise.")
+	assert_gt(box.position.y, menu.auto_tap_button().position.y + menu.auto_tap_button().size.y - 1.0)
+	assert_lt(box.position.y + box.size.y, menu.button(PauseMenu.CONTROLS).position.y + 1.0)
+	assert_true(Rect2(Vector2.ZERO, menu.window_rect().size).encloses(Rect2(box.position, box.size)))
+
+	box.pressed.emit()
+
+	assert_eq(chosen, [true] as Array[bool])
+	assert_eq(menu.fullscreen_button().text, "☑  Fullscreen")
+	assert_eq(menu.auto_tap_button().text, "☑  Auto-tapping", "Each box is its own.")
+	assert_eq(menu.page(), PauseMenu.Page.SETTINGS, "The page stays up.")
+	menu.show_fullscreen(false)
+	assert_eq(menu.fullscreen_button().text, "☐  Fullscreen")
+
+
+func test_the_settings_page_has_a_dropdown_of_the_window_sizes_under_fullscreen() -> void:
+	var menu: PauseMenu = _menu()
+	menu.window_scales = [4, 5, 6]
+	menu.show_window_scale(5)
+	menu.open(FIELD, true)
+	assert_null(menu.window_size_button(), "It is on the settings page only.")
+
+	menu.button(PauseMenu.SETTINGS).pressed.emit()
+
+	var face: Button = menu.window_size_button()
+	assert_eq(face.text, "1600 × 900  ▾", "Its face shows the one in use.")
+	assert_false(face.disabled)
+	assert_false(menu.is_choosing_window_size(), "Its list is closed until it is pressed.")
+	assert_null(menu.window_size_row(5))
+	assert_gt(face.position.y, menu.fullscreen_button().position.y + menu.fullscreen_button().size.y - 1.0)
+	assert_lt(face.position.y + face.size.y, menu.button(PauseMenu.CONTROLS).position.y + 1.0)
+	assert_true(Rect2(Vector2.ZERO, menu.window_rect().size).encloses(Rect2(face.position, face.size)))
+
+
+func test_pressing_the_dropdown_opens_a_list_of_every_window_size_under_it() -> void:
+	var menu: PauseMenu = _menu()
+	menu.window_scales = [4, 5, 6]
+	menu.show_window_scale(5)
+	menu.open(FIELD, true)
+	menu.button(PauseMenu.SETTINGS).pressed.emit()
+
+	menu.window_size_button().pressed.emit()
+
+	assert_true(menu.is_choosing_window_size())
+	var names: Array[String] = []
+	var tops: Array[float] = []
+	for window_scale: int in [4, 5, 6]:
+		names.append(menu.window_size_row(window_scale).text)
+		tops.append(menu.window_size_row(window_scale).position.y)
+	assert_eq(names, ["1280 × 720", "1600 × 900", "1920 × 1080"] as Array[String])
+	assert_true(tops[0] < tops[1] and tops[1] < tops[2], "Smallest first.")
+	assert_null(menu.window_size_row(7), "Only the sizes offered have a row.")
+	var face: Button = menu.window_size_button()
+	var list: Rect2 = menu.window_size_list_rect()
+	assert_eq(list.position, menu.window_rect().position + face.position + Vector2(0, face.size.y), "Right under its face,")
+	assert_eq(list.size.x, face.size.x, "and as wide.")
+	var last: Button = menu.window_size_row(6)
+	assert_true(Rect2(Vector2.ZERO, list.size).encloses(Rect2(last.position, last.size)), "Every row is inside it.")
+
+	menu.window_size_button().pressed.emit()
+
+	assert_false(menu.is_choosing_window_size(), "Pressing the face again closes it.")
+
+
+func test_choosing_a_window_size_says_so_shows_it_and_closes_the_list() -> void:
+	var menu: PauseMenu = _menu()
+	var chosen: Array[int] = []
+	menu.window_scale_chosen.connect(func(window_scale: int) -> void: chosen.append(window_scale))
+	menu.window_scales = [4, 5, 6]
+	menu.show_window_scale(5)
+	menu.open(FIELD, true)
+	menu.button(PauseMenu.SETTINGS).pressed.emit()
+	menu.window_size_button().pressed.emit()
+
+	menu.window_size_row(6).pressed.emit()
+
+	assert_eq(chosen, [6] as Array[int], "It says which Window Scale was chosen.")
+	assert_eq(menu.window_size_button().text, "1920 × 1080  ▾")
+	assert_false(menu.is_choosing_window_size())
+	assert_eq(menu.page(), PauseMenu.Page.SETTINGS, "The page stays up.")
+	menu.show_window_scale(4)
+	assert_eq(menu.window_size_button().text, "1280 × 720  ▾")
+
+
+func test_a_click_anywhere_else_closes_the_list_without_choosing() -> void:
+	var menu: PauseMenu = _menu()
+	var chosen: Array[int] = []
+	menu.window_scale_chosen.connect(func(window_scale: int) -> void: chosen.append(window_scale))
+	menu.window_scales = [4, 5]
+	menu.open(FIELD, true)
+	menu.button(PauseMenu.SETTINGS).pressed.emit()
+	menu.window_size_button().pressed.emit()
+	var catcher: Control = menu.window_size_row(4).get_parent().get_parent() as Control
+	var click: InputEventMouseButton = InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+
+	catcher.gui_input.emit(click)
+
+	assert_false(menu.is_choosing_window_size())
+	assert_eq(chosen, [] as Array[int])
+	assert_eq(catcher.mouse_filter, Control.MOUSE_FILTER_STOP, "Nothing under the open list is pressed.")
+
+
+func test_no_window_size_can_be_chosen_while_the_game_fills_the_screen() -> void:
+	var menu: PauseMenu = _menu()
+	menu.window_scales = [4, 5]
+	menu.show_fullscreen(true)
+	menu.open(FIELD, true)
+	menu.button(PauseMenu.SETTINGS).pressed.emit()
+	assert_eq(menu.fullscreen_button().text, "☑  Fullscreen")
+	assert_true(menu.window_size_button().disabled)
+
+	menu.fullscreen_button().pressed.emit()
+
+	assert_false(menu.window_size_button().disabled)
+	menu.window_size_button().pressed.emit()
+	menu.fullscreen_button().pressed.emit()
+	assert_true(menu.window_size_button().disabled)
+	assert_false(menu.is_choosing_window_size(), "Filling the screen closes the list.")
+
+
 func test_the_auto_pass_box_shows_what_it_is_told() -> void:
 	var menu: PauseMenu = _menu()
 	menu.show_auto_pass(false)
@@ -265,6 +397,8 @@ func test_every_button_is_dithered_as_the_spoils_screens_and_keeps_its_size() ->
 		_is_dithered(menu.button(text), palette)
 	_is_dithered(menu.auto_pass_button(), palette)
 	_is_dithered(menu.auto_tap_button(), palette)
+	_is_dithered(menu.fullscreen_button(), palette)
+	_is_dithered(menu.window_size_button(), palette)
 	for speed: GameSpeed.Speed in GameSpeed.ALL:
 		_is_dithered(menu.speed_button(speed), palette)
 	menu.button(PauseMenu.CONTROLS).pressed.emit()
@@ -340,8 +474,9 @@ func test_the_settings_page_has_a_keys_button_that_opens_the_controls_page() -> 
 	assert_null(menu.key_button(PASS), "The rows are on the Controls Page only.")
 	assert_lt(menu.button(PauseMenu.CONTROLS).position.y, menu.button(PauseMenu.BACK).position.y)
 	assert_gt(menu.button(PauseMenu.CONTROLS).position.y, menu.auto_tap_button().position.y)
-	# Four rows of settings, then Controls, Open Run Logs folder (milestone 21) and Back.
-	assert_eq(menu.window_rect(), EncounterLayout.pause_rect(7, FIELD))
+	# Six rows of settings (the last two Fullscreen and the Window Sizes, game ADR 0111),
+	# then Controls, Open Run Logs folder (milestone 21) and Back.
+	assert_eq(menu.window_rect(), EncounterLayout.pause_rect(9, FIELD))
 
 	menu.button(PauseMenu.CONTROLS).pressed.emit()
 

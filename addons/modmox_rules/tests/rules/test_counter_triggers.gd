@@ -19,7 +19,7 @@ func test_a_counter_put_on_it_triggers_it_and_that_creature_is_it() -> void:
 	var engine: MmEngine = _hero_main([Scenario.counter_watcher()], [Scenario.free_counters("Grow", PLUS, 1)])
 	var watcher: int = _watcher(engine)
 	var life: int = engine.hero().life
-	assert_eq(_triggers_of(engine, "Counter Watcher"), 0, "It entered with no counters.")
+	assert_eq(Scenario.triggers_of(engine, "Counter Watcher"), 0, "It entered with no counters.")
 
 	assert_eq(Scenario.cast_and_resolve(engine, "Grow", [MmReference.to_object(watcher)]), "")
 
@@ -39,7 +39,7 @@ func test_two_counters_put_at_once_trigger_it_once() -> void:
 	assert_eq(Scenario.cast_and_resolve(engine, "Grow", [MmReference.to_object(_watcher(engine))]), "")
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(_triggers_of(engine, "Counter Watcher"), 1, "One or more.")
+	assert_eq(Scenario.triggers_of(engine, "Counter Watcher"), 1, "One or more.")
 	assert_eq(engine.hero().life, life + 1)
 
 
@@ -50,7 +50,7 @@ func test_counters_put_on_another_creature_do_not_trigger_it() -> void:
 	assert_eq(Scenario.cast_and_resolve(engine, "Grow", [MmReference.to_object(bear)]), "")
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(_triggers_of(engine, "Counter Watcher"), 0, "This creature only.")
+	assert_eq(Scenario.triggers_of(engine, "Counter Watcher"), 0, "This creature only.")
 
 
 func test_a_counter_of_another_kind_does_not_trigger_it() -> void:
@@ -60,7 +60,7 @@ func test_a_counter_of_another_kind_does_not_trigger_it() -> void:
 	assert_eq(Scenario.resolve_stack(engine), "")
 
 	assert_eq(Scenario.counters_on(engine, _watcher(engine), MINUS), 1)
-	assert_eq(_triggers_of(engine, "Counter Watcher"), 0, "+1/+1 counters only.")
+	assert_eq(Scenario.triggers_of(engine, "Counter Watcher"), 0, "+1/+1 counters only.")
 
 
 func test_entering_with_counters_triggers_it() -> void:
@@ -73,7 +73,7 @@ func test_entering_with_counters_triggers_it() -> void:
 	assert_eq(Scenario.resolve_stack(engine), "")
 
 	assert_eq(Scenario.counters_on(engine, Scenario.permanent_named(engine, engine.hero().id, "Hydra"), PLUS), 2)
-	assert_eq(_triggers_of(engine, "Hydra"), 1)
+	assert_eq(Scenario.triggers_of(engine, "Hydra"), 1)
 	assert_eq(engine.hero().life, life + 1)
 
 
@@ -88,14 +88,14 @@ func test_once_each_turn_a_second_put_that_turn_does_nothing_and_the_next_turn_t
 	assert_eq(Scenario.resolve_stack(engine), "")
 	assert_eq(Scenario.cast_and_resolve(engine, "Swell", [MmReference.to_object(duelist_id)]), "")
 	assert_eq(Scenario.resolve_stack(engine), "")
-	assert_eq(_triggers_of(engine, "Duelist"), 1, "Only once this turn.")
+	assert_eq(Scenario.triggers_of(engine, "Duelist"), 1, "Only once this turn.")
 
 	Scenario.play_until_step(engine, 4, Step.UPKEEP)
 	Scenario.pass_priority(engine)  # CR 117.3b: the Villain, as the active player, has it first.
 	assert_eq(Scenario.cast_and_resolve(engine, "Bloom", [MmReference.to_object(duelist_id)]), "")
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(_triggers_of(engine, "Duelist"), 2, "Again in the next turn.")
+	assert_eq(Scenario.triggers_of(engine, "Duelist"), 2, "Again in the next turn.")
 	assert_eq(Scenario.counters_on(engine, duelist_id, PLUS), 3)
 
 
@@ -109,8 +109,8 @@ func test_two_that_put_counters_on_each_other_trigger_once_each() -> void:
 	assert_eq(Scenario.cast_and_resolve(engine, "Grow", [MmReference.to_object(pup)]), "")
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(_triggers_of(engine, "Pup"), 1)
-	assert_eq(_triggers_of(engine, "Other Pup"), 1)
+	assert_eq(Scenario.triggers_of(engine, "Pup"), 1)
+	assert_eq(Scenario.triggers_of(engine, "Other Pup"), 1)
 	assert_eq(Scenario.counters_on(engine, pup, PLUS), 2, "Grow's, then the Other Pup's.")
 	assert_eq(Scenario.counters_on(engine, other, PLUS), 1, "The Pup's; it does not trigger the Pup again.")
 
@@ -126,11 +126,11 @@ func test_whose_compares_with_the_controller_of_the_permanent() -> void:
 
 	assert_eq(Scenario.cast_and_resolve(engine, "Grow", [MmReference.to_object(ogre)]), "")
 	assert_eq(Scenario.resolve_stack(engine), "")
-	assert_eq(_triggers_of(engine, "Keeper"), 0, "The Villain's Ogre is not the Hero's.")
+	assert_eq(Scenario.triggers_of(engine, "Keeper"), 0, "The Villain's Ogre is not the Hero's.")
 	assert_eq(Scenario.cast_and_resolve(engine, "Swell", [MmReference.to_object(bear)]), "")
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(_triggers_of(engine, "Keeper"), 1)
+	assert_eq(Scenario.triggers_of(engine, "Keeper"), 1)
 
 
 func test_you_put_triggers_on_counters_its_controller_puts_on_it() -> void:
@@ -141,7 +141,7 @@ func test_you_put_triggers_on_counters_its_controller_puts_on_it() -> void:
 	assert_eq(Scenario.cast_and_resolve(engine, "Grow", [MmReference.to_object(exemplar)]), "")
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(_triggers_of(engine, "Exemplar"), 1)
+	assert_eq(Scenario.triggers_of(engine, "Exemplar"), 1)
 	assert_eq(engine.hero().life, life + 1)
 
 
@@ -158,8 +158,8 @@ func test_you_put_does_not_trigger_on_counters_an_opponent_puts_on_it() -> void:
 	assert_eq(Scenario.resolve_stack(engine), "")
 
 	assert_eq(Scenario.counters_on(engine, exemplar, PLUS), 1)
-	assert_eq(_triggers_of(engine, "Exemplar"), 0, "The Hero put it there, not its controller.")
-	assert_eq(_triggers_of(engine, "Counter Watcher"), 1, "\"Are put on\" says nothing of who puts them.")
+	assert_eq(Scenario.triggers_of(engine, "Exemplar"), 0, "The Hero put it there, not its controller.")
+	assert_eq(Scenario.triggers_of(engine, "Counter Watcher"), 1, "\"Are put on\" says nothing of who puts them.")
 
 
 func test_an_opponent_puts_triggers_only_on_counters_its_controller_did_not_put() -> void:
@@ -173,8 +173,8 @@ func test_an_opponent_puts_triggers_only_on_counters_its_controller_did_not_put(
 	assert_eq(Scenario.cast_and_resolve(engine, "Swell", [MmReference.to_object(mine)]), "")
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(_triggers_of(engine, "Villain Envious"), 1, "The Hero is its controller's opponent.")
-	assert_eq(_triggers_of(engine, "Hero Envious"), 0, "Its own controller put the counter on it.")
+	assert_eq(Scenario.triggers_of(engine, "Villain Envious"), 1, "The Hero is its controller's opponent.")
+	assert_eq(Scenario.triggers_of(engine, "Hero Envious"), 0, "Its own controller put the counter on it.")
 
 
 func test_entering_with_counters_its_controller_puts_them_on_it() -> void:
@@ -186,7 +186,7 @@ func test_entering_with_counters_its_controller_puts_them_on_it() -> void:
 	assert_eq(Scenario.cast_with_x(engine, Scenario.card_in_hand(engine, engine.hero(), "Hydra"), 2), "")
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(_triggers_of(engine, "Hydra"), 1)
+	assert_eq(Scenario.triggers_of(engine, "Hydra"), 1)
 	assert_eq(engine.hero().life, life + 1)
 
 
@@ -203,7 +203,7 @@ func test_doubling_the_counters_on_it_puts_counters_on_it() -> void:
 	assert_eq(Scenario.resolve_stack(engine), "")
 
 	assert_eq(Scenario.counters_on(engine, exemplar, PLUS), 2)
-	assert_eq(_triggers_of(engine, "Exemplar"), 2, "Grow's, then Double's.")
+	assert_eq(Scenario.triggers_of(engine, "Exemplar"), 2, "Grow's, then Double's.")
 
 
 func test_it_is_saved_with_its_card() -> void:
@@ -260,22 +260,10 @@ func _watcher(engine: MmEngine) -> int:
 	return Scenario.permanent_named(engine, engine.hero().id, "Counter Watcher")
 
 
-## How many times an ability of a permanent named [param card_name] has triggered.
-func _triggers_of(engine: MmEngine, card_name: String) -> int:
-	var count: int = 0
-	for event: MmEvent in Scenario.events_of(engine, AbilityTriggeredEvent):
-		if (event as AbilityTriggeredEvent).pending.source_name == card_name:
-			count += 1
-	return count
-
-
 ## The Hero in their first main phase of Game Turn 3 with [param hero_permanents] cast on
 ## Game Turn 1, holding [param hand]; the Villain cast [param villain_permanents] on Game Turn 2.
 func _hero_main(hero_permanents: Array[MmCardDefinition], hand: Array[MmCardDefinition],
 		villain_permanents: Array[MmCardDefinition] = []) -> MmEngine:
-	var no_cards: Array[MmCardDefinition] = []
-	var setup: MmEncounterSetup = Scenario.combat_setup(hero_permanents, villain_permanents, hand)
-	var engine: MmEngine = Scenario.permanents_ready_with(setup, hero_permanents, villain_permanents, hand, no_cards, 3,
-		Step.PRECOMBAT_MAIN)
+	var engine: MmEngine = Scenario.hero_main(hero_permanents, hand, villain_permanents)
 	assert_not_null(engine, "No seed gave the needed hands.")
 	return engine

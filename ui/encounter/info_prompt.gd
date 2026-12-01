@@ -107,6 +107,12 @@ static func of(decision: MmPendingDecision, view: MmPlayerView, paying: PayManaD
 		# Engine ADR 0086: a spell's additional cost is asked as it is cast, which can be taken
 		# back; a triggered ability paying as it resolves can't be.
 		prompt.can_cancel = paying_for != null and not _is_trigger(view, exiling.stack_object_id)
+	elif decision is ChooseObjectDecision and (decision as ChooseObjectDecision).purpose == ChooseObjectDecision.Purpose.COPY:
+		# Engine ADR 0052's second addendum, the user's words: "Choose an artifact or
+		# enchantment for Mirrormade to copy", a permanent as it enters.
+		var copying: ChooseObjectDecision = decision as ChooseObjectDecision
+		prompt.text = "Choose %s for %s to copy" % [AbilityText.chosen_words(copying.filter),
+			stack_name(view, copying.stack_object_id)]
 	elif decision is ChooseObjectDecision:
 		var choice: ChooseObjectDecision = decision as ChooseObjectDecision
 		# Engine ADR 0080: a card among the cards just milled is "an instant or sorcery card".
@@ -168,6 +174,11 @@ static func of(decision: MmPendingDecision, view: MmPlayerView, paying: PayManaD
 		# Game ADR 0060: "Leonin Snarecaster's ability: tap target creature?"
 		var asked: ChooseYesOrNoDecision = decision as ChooseYesOrNoDecision
 		prompt.offers_no = true
+		if asked.enters_as_copy:
+			# Engine ADR 0052's second addendum, the user's words: "Have Mirrormade enter as a
+			# copy?", as "Have Temple Garden enter untapped?" asks.
+			prompt.text = "Have %s enter as a copy?" % stack_name(view, asked.stack_object_id)
+			return prompt
 		if asked.entry_cost != null:
 			# Game ADR 0067: "Have Temple Garden enter untapped?", "Pay 2 life" on the left.
 			prompt.text = "Have %s enter untapped?" % EncounterSnapshot.name_in(view, asked.entering_object_id)

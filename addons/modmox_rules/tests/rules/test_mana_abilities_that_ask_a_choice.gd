@@ -210,8 +210,6 @@ func _pool(engine: MmEngine) -> Array[MmMana.Type]:
 ## The Hero's main phase on Game Turn 3 with [param permanents] in play and [param extras]
 ## in hand, and no lands.
 func _hero_main(permanents: Array[MmCardDefinition], extras: Array[MmCardDefinition] = []) -> MmEngine:
-	var no_cards: Array[MmCardDefinition] = []
-	var setup: MmEncounterSetup = Scenario.combat_setup(permanents, no_cards, extras)
-	var engine: MmEngine = Scenario.permanents_ready_with(setup, permanents, no_cards, extras, no_cards, 3, Step.PRECOMBAT_MAIN)
+	var engine: MmEngine = Scenario.hero_main(permanents, extras)
 	assert_not_null(engine, "No seed gave the needed hands.")
 	return engine

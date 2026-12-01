@@ -54,6 +54,11 @@ func is_you_may() -> bool:
 	return effect.is_you_may()
 
 
+## An "unless its controller pays" it holds is still one, asked only when it happens.
+func is_unless_paid() -> bool:
+	return effect.is_unless_paid()
+
+
 func selections() -> Array[MmSelection]:
 	return effect.selections()
 

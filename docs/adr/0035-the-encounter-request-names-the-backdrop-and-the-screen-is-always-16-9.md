@@ -21,3 +21,7 @@ The Backdrop covers the whole screen. The sidebar keeps its opaque color over it
 ## Addendum: the main menu has a picture of its own (ADR 0081)
 
 The main menu no longer keeps the slate: it stands on the Menu Backdrop, a picture of its own the same size as a Backdrop and drawn the same way, never dimmed, with a few of its pixels flickering in a ten-second loop. The start form keeps the slate, and only the Encounter Screen shows a Backdrop.
+
+## Addendum: the window is only ever an even size (ADR 0111)
+
+The uneven pixels this ADR accepted between the even sizes are gone: the window can no longer be dragged to any size, and is only ever a whole number of times a Backdrop, chosen in the Pause Menu's settings, or fullscreen. A fullscreen window on a screen that is not 16:9 still gets the black bars described above.

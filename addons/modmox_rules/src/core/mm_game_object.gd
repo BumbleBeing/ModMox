@@ -11,6 +11,8 @@ const NO_CARD: int = -1
 const NOT_A_POTION: int = -1
 ## The source_ability_index of anything that is not an ability on the stack.
 const NO_ABILITY: int = -1
+## [member cast_from_zone_kind] of anything that was never cast.
+const NOT_CAST: int = -1
 
 ## This object's identity. Every stored, logged or answered reference uses it.
 var id: int
@@ -82,6 +84,10 @@ var is_bestowed: bool = false
 ## For a spell on the stack: cast from the top of its owner's library with a
 ## CastFromTopOfLibraryAbility's permission (ADR 0054). Both players see it.
 var cast_from_library: bool = false
+## For a spell on the stack: the MmZone.Kind it was moved to the stack from as it was cast
+## (CR 601.2a), as "If this spell was cast from a graveyard" asks (CastFromZoneCondition);
+## NOT_CAST for a copy of a spell (CR 707.10) and anything else.
+var cast_from_zone_kind: int = NOT_CAST
 ## For a spell cast from the top of a library: true from the moment it is put on the stack
 ## until it becomes cast (CR 601.2i), while its owner does not yet see the new top card.
 var is_being_cast_from_library: bool = false
@@ -192,6 +198,13 @@ func _init(object_id: int, object_card_id: int, object_owner_id: int, object_def
 	definition = object_definition
 
 
+## Sorts [param objects] into ID order, the engine's defined order (conventions, hard rule
+## 5), and returns the same Array.
+static func sort_by_id(objects: Array[MmGameObject]) -> Array[MmGameObject]:
+	objects.sort_custom(func(a: MmGameObject, b: MmGameObject) -> bool: return a.id < b.id)
+	return objects
+
+
 ## A copy of this object, not yet in any zone.
 func duplicate_object() -> MmGameObject:
 	var copy: MmGameObject = MmGameObject.new(id, card_id, owner_id, definition)
@@ -213,6 +226,7 @@ func duplicate_object() -> MmGameObject:
 	copy.is_on_adventure = is_on_adventure
 	copy.is_bestowed = is_bestowed
 	copy.cast_from_library = cast_from_library
+	copy.cast_from_zone_kind = cast_from_zone_kind
 	copy.is_being_cast_from_library = is_being_cast_from_library
 	copy.ability = ability
 	copy.source_object_id = source_object_id
@@ -467,6 +481,12 @@ func record_exiled_instead_of_graveyard() -> void:
 func record_cast_from_library() -> void:
 	cast_from_library = true
 	is_being_cast_from_library = true
+
+
+## Event-only: records the zone this spell was moved to the stack from as it was cast
+## (CR 601.2a).
+func record_cast_from(zone_kind: MmZone.Kind) -> void:
+	cast_from_zone_kind = zone_kind
 
 
 ## Event-only: the spell cast from the top of a library has become cast (CR 601.2i).

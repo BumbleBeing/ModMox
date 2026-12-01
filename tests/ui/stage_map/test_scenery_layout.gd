@@ -43,6 +43,7 @@ func test_the_same_run_seed_places_the_same_scenery() -> void:
 ## SC2: no piece breaks a rule, over many seeds.
 func test_no_piece_breaks_a_rule() -> void:
 	var kinds: Array[SceneryKind] = [_kind(32, 4, 4, 8), _kind(16, 3, 6, 12), _kind(16, 4, 4, 8)]
+	kinds[0].clustering = 1.0
 	for run_seed: int in SEEDS:
 		var visit: StageVisit = _visit(run_seed, kinds)
 		var pieces: Array[SceneryPiece] = SceneryLayout.place(visit)
@@ -112,6 +113,50 @@ func test_pieces_come_lower_last_and_some_face_the_other_way() -> void:
 	assert_gt(flipped, 0)
 
 
+## A Kind's Clustering is how likely each of its pieces is to be placed by another of its
+## Kind, within CLUSTER_REACH of it: always at 1, never by design at 0, and between.
+func test_a_clustering_kind_places_its_pieces_close_together() -> void:
+	var never: float = _share_near_their_kind(0.0)
+	var half: float = _share_near_their_kind(0.5)
+	var always: float = _share_near_their_kind(1.0)
+
+	assert_gte(always, 0.95, "every piece by another, but where none would fit")
+	assert_lte(never, 0.3, "only by chance")
+	assert_between(half, never + 0.1, always - 0.1)
+
+
+## A clustered piece goes anywhere when there is no room by its Kind.
+func test_a_clustering_kind_with_no_room_by_its_pieces_places_them_anywhere() -> void:
+	var kind: SceneryKind = _kind(16, 4, 2, 2)
+	kind.clustering = 1.0
+	var ground: Image = Image.create_empty(StageMapLayout.MAP_BACKDROP_SIZE.x, StageMapLayout.MAP_BACKDROP_SIZE.y,
+			false, Image.FORMAT_RGBA8)
+	# Islands of ground 126 screen pixels square, room for one 64-pixel piece each, 30 apart,
+	# farther than any clustered piece is placed from the one it is by.
+	for y: int in range(0, ground.get_height(), 26):
+		for x: int in range(0, ground.get_width(), 26):
+			ground.fill_rect(Rect2i(x, y, 21, 21), Color.WHITE)
+	var placed: int = 0
+	for run_seed: int in SEEDS:
+		var visit: StageVisit = _visit(run_seed, [kind] as Array[SceneryKind])
+		visit.stage.scenery_ground = ground
+		placed += SceneryLayout.place(visit).size()
+
+	assert_gt(placed, SEEDS, "a second piece placed on the other island at least once")
+
+
+## Clustering is a chance, from 0 to 1.
+func test_a_kinds_clustering_is_a_chance() -> void:
+	var kind: SceneryKind = _kind(16, 3, 1, 2)
+	kind.clustering = 1.0
+	assert_eq(kind.validate(), "")
+	kind.clustering = 1.5
+	assert_ne(kind.validate(), "", "Above 1.")
+	kind.clustering = -0.5
+	assert_ne(kind.validate(), "", "Below 0.")
+	assert_eq(SceneryKind.new().clustering, 0.0, "None unless set.")
+
+
 ## A piece's size is its Kind's picture at its Kind's scale, at whole screen pixels.
 func test_a_piece_is_its_kinds_picture_at_its_scale() -> void:
 	var kind: SceneryKind = _kind(16, 3, 2, 2)
@@ -147,6 +192,34 @@ func test_a_kind_says_why_it_cannot_be_placed() -> void:
 	var unmoving: SceneryKind = _kind(16, 3, 1, 2, 2)
 	unmoving.frames_per_second = 0.0
 	assert_ne(unmoving.validate(), "", "Frames but no rate.")
+
+
+## Of six pieces of a Kind clustering at [param clustering], over SEEDS seeds, the share
+## lying within CLUSTER_REACH of another of them.
+func _share_near_their_kind(clustering: float) -> float:
+	var kind: SceneryKind = _kind(16, 4, 6, 6)
+	kind.clustering = clustering
+	var near: int = 0
+	var total: int = 0
+	for run_seed: int in SEEDS:
+		var pieces: Array[SceneryPiece] = SceneryLayout.place(_visit(run_seed, [kind] as Array[SceneryKind]))
+		for piece: SceneryPiece in pieces:
+			total += 1
+			if _gap_to_its_kind(piece, pieces) <= SceneryLayout.CLUSTER_REACH:
+				near += 1
+	return near / float(total)
+
+
+## How far [param piece] lies from the nearest other piece of its Kind among [param pieces].
+func _gap_to_its_kind(piece: SceneryPiece, pieces: Array[SceneryPiece]) -> float:
+	var nearest: float = INF
+	for other: SceneryPiece in pieces:
+		if other == piece or other.kind != piece.kind:
+			continue
+		var across: float = maxf(0.0, maxf(piece.rect.position.x - other.rect.end.x, other.rect.position.x - piece.rect.end.x))
+		var down: float = maxf(0.0, maxf(piece.rect.position.y - other.rect.end.y, other.rect.position.y - piece.rect.end.y))
+		nearest = minf(nearest, Vector2(across, down).length())
+	return nearest
 
 
 func _count(pieces: Array[SceneryPiece], kind: SceneryKind) -> int:

@@ -3,7 +3,8 @@ extends Control
 ## The Pause Menu (game glossary): a fixed window over the battlefield, with the rest of the
 ## screen dimmed behind it and taking no clicks. It offers Resume, Concede, Settings and
 ## Quit to main menu. Concede and Quit each ask once more before they happen (A298, A300).
-## Settings is a page of its own, which holds the Game Speed, Auto-pass and Auto-tap, and
+## Settings is a page of its own, which holds the Game Speed, Auto-pass and Auto-tap, the
+## Fullscreen box and the dropdown of the Window Sizes (game ADR 0111), and
 ## a Controls button that opens the Controls Page (game glossary): a row for each action that has
 ## a key, which waits for the next key pressed once it is clicked, with "Reset controls" under
 ## them. Rows that share a key are red (ADR 0034).
@@ -29,6 +30,10 @@ signal speed_chosen(speed: GameSpeed.Speed)
 signal auto_pass_chosen(is_on: bool)
 ## The Auto-tapping box was pressed on the settings page: it is now [param is_on].
 signal auto_tap_chosen(is_on: bool)
+## The Fullscreen box was pressed on the settings page: it is now [param is_on].
+signal fullscreen_chosen(is_on: bool)
+## A Window Size was chosen from the settings page's dropdown, as its Window Scale.
+signal window_scale_chosen(window_scale: int)
 
 ## A row of the Controls Page was given another key, or every key was reset.
 signal keys_changed
@@ -62,6 +67,14 @@ const RUN_SEED_SIZE: int = 18
 const SPEED_HEADING: String = "Game speed"
 const AUTO_PASS: String = "Auto-pass"
 const AUTO_TAP: String = "Auto-tapping"
+const FULLSCREEN: String = "Fullscreen"
+## What the dropdown of the Window Sizes shows on its face: the size in use and an arrow.
+const SIZE_FACE: String = "%s  ▾"
+## The dropdown's list: the height of a row, the room round the rows, and the size of its
+## words, which is its face's.
+const SIZE_ROW: float = 36.0
+const SIZE_LIST_MARGIN: float = WindowLook.RIM_BAND * 2.0
+const SIZES_FONT_SIZE: int = 19
 ## The border of the speed in use.
 const CHOSEN: Color = Color("#f2d36b")
 const SPEED_GAP: float = 6.0
@@ -97,6 +110,16 @@ var _is_auto_passing: bool = true
 var _auto_pass: Button = null
 var _is_auto_tapping: bool = true
 var _auto_tap: Button = null
+## Every Window Scale the dropdown offers, smallest first; whoever shows the menu gives it
+## those that fit the screen.
+var window_scales: Array[int] = [GameWindow.SMALLEST]
+var _is_fullscreen: bool = false
+var _fullscreen: Button = null
+var _window_scale: int = GameWindow.SMALLEST
+var _window_sizes: Button = null
+## The dropdown's list while it is open, and its row for each Window Scale.
+var _size_list: Control = null
+var _size_rows: Dictionary[int, Button] = {}
 ## The Key Bindings the Controls Page shows and changes; the Encounter Screen gives it the
 ## ones in use.
 var key_bindings: KeyBindings = KeyBindings.new()
@@ -208,6 +231,63 @@ func auto_tap_button() -> Button:
 	return _auto_tap
 
 
+## Shows the game as filling the screen or not in the Fullscreen box. While it does, no
+## Window Size can be chosen.
+func show_fullscreen(is_on: bool) -> void:
+	_is_fullscreen = is_on
+	if _fullscreen != null:
+		_fullscreen.text = _box_text(is_on, FULLSCREEN)
+	if _window_sizes != null:
+		_window_sizes.disabled = is_on
+	if is_on:
+		_close_size_list()
+
+
+## Shows the window as [param settings] have it where there is [param room] for a window:
+## whether it fills the screen, the Window Sizes that fit, and the one in use.
+func show_window_settings(settings: GameSettings, room: Vector2i) -> void:
+	window_scales = GameWindow.scales_for(room)
+	show_fullscreen(settings.is_fullscreen)
+	show_window_scale(GameWindow.scale_in_use(settings.window_scale, room))
+
+
+## The settings page's Fullscreen box, or null on any other page.
+func fullscreen_button() -> Button:
+	return _fullscreen
+
+
+## Marks the Window Size of [param window_scale] as the one in use.
+func show_window_scale(window_scale: int) -> void:
+	_window_scale = window_scale
+	if _window_sizes != null:
+		_window_sizes.text = SIZE_FACE % GameWindow.name_of(window_scale)
+
+
+## The face of the settings page's dropdown of the Window Sizes, which shows the one in use
+## and opens and closes its list; null on any other page.
+func window_size_button() -> Button:
+	return _window_sizes
+
+
+## Whether the dropdown's list is open.
+func is_choosing_window_size() -> bool:
+	return _size_list != null
+
+
+## The open list's row for [param window_scale], or null while it is closed or offers no
+## such size.
+func window_size_row(window_scale: int) -> Button:
+	return _size_rows.get(window_scale, null) as Button
+
+
+## Where the open list is on the screen, or an empty rectangle while it is closed.
+func window_size_list_rect() -> Rect2:
+	if _size_list == null:
+		return Rect2()
+	var box: Control = _size_list.get_child(0) as Control
+	return Rect2(box.position, box.size)
+
+
 ## Whether a row of the Controls Page waits for a key: the next key pressed is its, not the
 ## game's.
 func is_waiting_for_key() -> bool:
@@ -271,6 +351,10 @@ func _show_page(shown: Page) -> void:
 	_speed_buttons.clear()
 	_auto_pass = null
 	_auto_tap = null
+	_fullscreen = null
+	_window_sizes = null
+	_size_list = null
+	_size_rows.clear()
 	_share_box = null
 	_run_seed_label = null
 	var dim: ColorRect = ColorRect.new()
@@ -300,13 +384,13 @@ func _show_page(shown: Page) -> void:
 	elif shown == Page.CONTROLS:
 		title = "Controls"
 		names = [RESET_KEYS, BACK]
-	# The settings page has four rows above its buttons: a heading, the speeds, Auto-pass
-	# and Auto-tapping. The Controls Page has a row for each action.
-	# A playtest build's settings page has the Share Run Logs box under them. The first page
-	# of a run's menu has a row under its buttons for the Run Seed.
+	# The settings page has six rows above its buttons: a heading, the speeds, Auto-pass,
+	# Auto-tapping, Fullscreen and the Window Sizes. The Controls Page has a row for each
+	# action. A playtest build's settings page has the Share Run Logs box under them. The
+	# first page of a run's menu has a row under its buttons for the Run Seed.
 	var rows_above: int = 0
 	if shown == Page.SETTINGS:
-		rows_above = 5 if has_share_box else 4
+		rows_above = 7 if has_share_box else 6
 	elif shown == Page.CONTROLS:
 		rows_above = KeyBindings.ACTIONS.size()
 	var rows_below: int = 1 if shown == Page.MENU and _is_in_run else 0
@@ -340,6 +424,8 @@ func _show_page(shown: Page) -> void:
 		_add_speeds(rect.size.x)
 		_add_auto_pass(rect.size.x)
 		_add_auto_tap(rect.size.x)
+		_add_fullscreen(rect.size.x)
+		_add_window_sizes(rect.size.x)
 		if has_share_box:
 			_add_share_box(rect.size.x)
 	elif shown == Page.CONTROLS:
@@ -437,10 +523,90 @@ func _add_auto_tap(window_width: float) -> void:
 	_window.add_child(_auto_tap)
 
 
-## The settings page's Share Run Logs box, under Auto-tapping.
+## The settings page's Fullscreen box, under Auto-tapping.
+func _add_fullscreen(window_width: float) -> void:
+	_fullscreen = _button(_box_text(_is_fullscreen, FULLSCREEN), 19)
+	_fullscreen.position = Vector2(60, EncounterLayout.PAUSE_HEADING + EncounterLayout.PAUSE_ROW * 4.0)
+	_fullscreen.size = Vector2(window_width - 120, EncounterLayout.PAUSE_ROW - 12)
+	_shade(_fullscreen)
+	_fullscreen.pressed.connect(func() -> void:
+		show_fullscreen(not _is_fullscreen)
+		fullscreen_chosen.emit(_is_fullscreen))
+	_window.add_child(_fullscreen)
+
+
+## The settings page's dropdown of the Window Sizes, under Fullscreen: a button showing the
+## one in use, which opens a list of them all under it. Grayed while the game fills the
+## screen. The list is the menu's own and not Godot's: that one is a window of its own, and
+## its words are cut short wherever the game is not drawn at its full size.
+func _add_window_sizes(window_width: float) -> void:
+	_window_sizes = _button(SIZE_FACE % GameWindow.name_of(_window_scale), SIZES_FONT_SIZE)
+	_window_sizes.position = Vector2(60, EncounterLayout.PAUSE_HEADING + EncounterLayout.PAUSE_ROW * 5.0)
+	_window_sizes.size = Vector2(window_width - 120, EncounterLayout.PAUSE_ROW - 12)
+	_shade(_window_sizes)
+	_window_sizes.disabled = _is_fullscreen
+	_window_sizes.pressed.connect(func() -> void:
+		if is_choosing_window_size():
+			_close_size_list()
+		else:
+			_open_size_list())
+	_window.add_child(_window_sizes)
+
+
+## Opens the dropdown's list under its face: a row for each Window Size offered, smallest
+## first, near-black inside an edge of the Steel Rim's steel, the row under the cursor in
+## the buttons' gray. It lies over the rest of the menu, and a click anywhere else closes
+## it without choosing.
+func _open_size_list() -> void:
+	_size_list = Control.new()
+	_size_list.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_size_list.mouse_filter = Control.MOUSE_FILTER_STOP
+	_size_list.gui_input.connect(func(event: InputEvent) -> void:
+		var click: InputEventMouseButton = event as InputEventMouseButton
+		if click != null and click.pressed:
+			_close_size_list())
+	add_child(_size_list)
+	var box: Panel = Panel.new()
+	var edge: StyleBoxFlat = StyleBoxFlat.new()
+	edge.bg_color = WindowLook.EDGE
+	edge.border_color = WindowLook.STEEL
+	edge.set_border_width_all(WindowLook.RIM_BAND)
+	box.add_theme_stylebox_override("panel", edge)
+	box.position = _window.position + _window_sizes.position + Vector2(0, _window_sizes.size.y)
+	box.size = Vector2(_window_sizes.size.x, window_scales.size() * SIZE_ROW + SIZE_LIST_MARGIN * 2.0)
+	_size_list.add_child(box)
+	for index: int in window_scales.size():
+		var window_scale: int = window_scales[index]
+		var row: Button = Button.new()
+		row.text = GameWindow.name_of(window_scale)
+		row.focus_mode = Control.FOCUS_NONE
+		row.add_theme_font_size_override("font_size", SIZES_FONT_SIZE)
+		for state: String in ["normal", "hover", "pressed"]:
+			var flat: StyleBoxFlat = StyleBoxFlat.new()
+			flat.bg_color = WindowLook.EDGE if state == "normal" else WindowLook.BUTTON
+			row.add_theme_stylebox_override(state, flat)
+		row.position = Vector2(SIZE_LIST_MARGIN, SIZE_LIST_MARGIN + index * SIZE_ROW)
+		row.size = Vector2(box.size.x - SIZE_LIST_MARGIN * 2.0, SIZE_ROW)
+		row.pressed.connect(func() -> void:
+			_close_size_list()
+			show_window_scale(window_scale)
+			window_scale_chosen.emit(window_scale))
+		box.add_child(row)
+		_size_rows[window_scale] = row
+
+
+func _close_size_list() -> void:
+	if _size_list == null:
+		return
+	_size_list.queue_free()
+	_size_list = null
+	_size_rows.clear()
+
+
+## The settings page's Share Run Logs box, under the Window Sizes.
 func _add_share_box(window_width: float) -> void:
 	_share_box = _button(_box_text(_is_sharing, SHARE_LOGS), 19)
-	_share_box.position = Vector2(60, EncounterLayout.PAUSE_HEADING + EncounterLayout.PAUSE_ROW * 4.0)
+	_share_box.position = Vector2(60, EncounterLayout.PAUSE_HEADING + EncounterLayout.PAUSE_ROW * 6.0)
 	_share_box.size = Vector2(window_width - 120, EncounterLayout.PAUSE_ROW - 12)
 	_shade(_share_box)
 	_share_box.pressed.connect(func() -> void:

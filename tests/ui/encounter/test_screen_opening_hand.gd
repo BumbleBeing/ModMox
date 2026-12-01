@@ -6,6 +6,7 @@ const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const DefaultAnswerAgent := preload("res://addons/modmox_rules/tests/support/default_answer_agent.gd")
 const SlowAgent := preload("res://tests/ui/encounter/support/slow_agent.gd")
 const MulliganAgent := preload("res://tests/ui/encounter/support/mulligan_agent.gd")
+const Drive := preload("res://tests/ui/encounter/support/drive.gd")
 const Rule := MmEncounterSetup.StartingPlayerRule
 const HERO: int = MmEncounterSetup.HERO_PLAYER_ID
 const VILLAIN: int = MmEncounterSetup.VILLAIN_PLAYER_ID
@@ -553,7 +554,7 @@ func test_a_real_cursor_lights_the_card_it_is_on_stands_it_upright_and_lets_it_g
 	var id: int = _overlay.shown_ids()[1]
 	var face: CardFace = _overlay.face_of(id)
 
-	window.push_input(_motion(_overlay.position + _overlay.center_of(id)))
+	window.push_input(Drive.motion(_overlay.position + _overlay.center_of(id)))
 	await wait_seconds(0.4)
 
 	assert_eq(_overlay.hovered_id(), id)
@@ -561,17 +562,17 @@ func test_a_real_cursor_lights_the_card_it_is_on_stands_it_upright_and_lets_it_g
 	assert_eq(face.z_index, 1)
 	assert_almost_eq(face.rotation, 0.0, 0.005, "It eased upright by itself.")
 
-	window.push_input(_motion(_center(_overlay.button("Keep 7"))))
+	window.push_input(Drive.motion(_center(_overlay.button("Keep 7"))))
 	await wait_seconds(0.4)
 
 	assert_eq(_overlay.hovered_id(), OpeningHandOverlay.NONE, "On a button the cursor is on no card.")
 	assert_null(BorderEffects.glow_color(face))
 	assert_almost_eq(face.rotation, EncounterLayout.opening_hand_turns(7, 7)[1], 0.005, "And the card leans back into the fan.")
 
-	window.push_input(_motion(_overlay.position + _overlay.center_of(id)))
+	window.push_input(Drive.motion(_overlay.position + _overlay.center_of(id)))
 	await wait_process_frames(2)
 	assert_eq(_overlay.hovered_id(), id)
-	window.push_input(_motion(EncounterLayout.regions(SCREEN)["hero_panel"].get_center()))
+	window.push_input(Drive.motion(EncounterLayout.regions(SCREEN)["hero_panel"].get_center()))
 	await wait_process_frames(2)
 	assert_eq(_overlay.hovered_id(), OpeningHandOverlay.NONE, "Nor in the sidebar.")
 
@@ -875,7 +876,7 @@ func test_real_clicks_reach_the_overlays_buttons_and_cards_with_the_cursor_resti
 
 	# Only the left button going down puts a card down: not the right one, and not a release.
 	var first: Vector2 = _overlay.position + _overlay.center_of(_overlay.shown_ids()[0])
-	window.push_input(_motion(first))
+	window.push_input(Drive.motion(first))
 	await wait_process_frames(2)
 	for is_down: bool in [true, false]:
 		var other: InputEventMouseButton = InputEventMouseButton.new()
@@ -901,7 +902,7 @@ func test_real_clicks_reach_the_overlays_buttons_and_cards_with_the_cursor_resti
 	for click: int in 2:
 		var id: int = _overlay.shown_ids()[0]
 		var at: Vector2 = _overlay.position + _overlay.center_of(id)
-		window.push_input(_motion(at))
+		window.push_input(Drive.motion(at))
 		await wait_process_frames(2)
 		assert_eq(BorderEffects.glow_color(_overlay.face_of(id)), Color.WHITE, "The cursor is resting on it.")
 		await _real_click(window, at)
@@ -989,15 +990,8 @@ func _center(control: Control) -> Vector2:
 	return control.get_global_rect().get_center()
 
 
-func _motion(at: Vector2) -> InputEventMouseMotion:
-	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
-	motion.position = at
-	motion.global_position = at
-	return motion
-
-
 func _real_click(window: SubViewport, at: Vector2) -> void:
-	window.push_input(_motion(at))
+	window.push_input(Drive.motion(at))
 	await wait_process_frames(2)
 	for is_down: bool in [true, false]:
 		var click: InputEventMouseButton = InputEventMouseButton.new()

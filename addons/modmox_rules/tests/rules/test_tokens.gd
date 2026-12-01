@@ -149,7 +149,7 @@ func test_a_token_is_no_run_card_and_both_players_see_it_is_a_token() -> void:
 	var cat: int = Scenario.tokens_on_battlefield(engine)[0]
 	assert_null(engine.game_state().run_card_of(engine.game_state().object(cat)))
 	for viewer: MmPlayer in [engine.hero(), engine.villain()]:
-		var seen: MmObjectView = _seen(engine.view_for(viewer), cat)
+		var seen: MmObjectView = Scenario.seen(engine.view_for(viewer), cat)
 		assert_true(seen.is_token)
 		assert_eq(seen.token_definition.name, "Cat Token")
 		assert_eq(seen.card_id, MmGameObject.NO_CARD)
@@ -184,18 +184,8 @@ func test_a_token_and_a_card_alike_have_different_fingerprints() -> void:
 	assert_ne(copy.fingerprint(), before)
 
 
-func _seen(view: MmPlayerView, object_id: int) -> MmObjectView:
-	for seen: MmObjectView in view.battlefield:
-		if seen.id == object_id:
-			return seen
-	return null
-
-
 func _hero_main(hero_permanents: Array[MmCardDefinition], villain_permanents: Array[MmCardDefinition],
 		hero_extras: Array[MmCardDefinition]) -> MmEngine:
-	var no_cards: Array[MmCardDefinition] = []
-	var setup: MmEncounterSetup = Scenario.combat_setup(hero_permanents, villain_permanents, hero_extras)
-	var engine: MmEngine = Scenario.permanents_ready_with(setup, hero_permanents, villain_permanents, hero_extras, no_cards, 3,
-		Step.PRECOMBAT_MAIN)
+	var engine: MmEngine = Scenario.hero_main(hero_permanents, hero_extras, villain_permanents)
 	assert_not_null(engine, "No seed gave the needed hands.")
 	return engine

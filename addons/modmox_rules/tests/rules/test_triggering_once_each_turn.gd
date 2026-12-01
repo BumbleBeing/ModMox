@@ -22,12 +22,12 @@ func test_the_first_creature_to_enter_triggers_it_and_the_second_that_turn_does_
 
 	assert_eq(Scenario.cast_and_resolve(engine, "Bear"), "")
 	assert_eq(Scenario.resolve_stack(engine), "")
-	assert_eq(_triggers_of(engine, "Welcome"), 1)
+	assert_eq(Scenario.triggers_of(engine, "Welcome"), 1)
 	assert_eq(engine.hero().hand.size(), hand, "It drew a card for the Bear it cast.")
 	assert_eq(Scenario.cast_and_resolve(engine, "Second Bear"), "")
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(_triggers_of(engine, "Welcome"), 1, "Only once this turn.")
+	assert_eq(Scenario.triggers_of(engine, "Welcome"), 1, "Only once this turn.")
 	assert_eq(engine.hero().hand.size(), hand - 1, "No card for the second.")
 
 
@@ -38,7 +38,7 @@ func test_creatures_entering_together_trigger_it_once() -> void:
 
 	assert_eq(Scenario.tokens_on_battlefield(engine).size(), 2)
 	assert_eq(Scenario.stacked_abilities(engine).size(), 1, "One trigger for both Cats.")
-	assert_eq(_triggers_of(engine, "Welcome"), 1)
+	assert_eq(Scenario.triggers_of(engine, "Welcome"), 1)
 
 
 func test_it_triggers_again_in_the_next_turn_the_other_players_too() -> void:
@@ -51,7 +51,7 @@ func test_it_triggers_again_in_the_next_turn_the_other_players_too() -> void:
 	assert_eq((engine.pending_decision() as PriorityDecision).player_id, engine.hero().id)
 	assert_eq(Scenario.cast_and_resolve(engine, "Cats"), "")
 
-	assert_eq(_triggers_of(engine, "Welcome"), 2, "Once in the Villain's turn as well.")
+	assert_eq(Scenario.triggers_of(engine, "Welcome"), 2, "Once in the Villain's turn as well.")
 
 
 func test_a_permanent_its_filter_refuses_does_not_spend_it() -> void:
@@ -59,10 +59,10 @@ func test_a_permanent_its_filter_refuses_does_not_spend_it() -> void:
 
 	Scenario.cast_and_resolve(engine, "Trinket")
 	Scenario.resolve_stack(engine)
-	assert_eq(_triggers_of(engine, "Welcome"), 0, "An artifact is not a creature.")
+	assert_eq(Scenario.triggers_of(engine, "Welcome"), 0, "An artifact is not a creature.")
 	Scenario.cast_and_resolve(engine, "Bear")
 
-	assert_eq(_triggers_of(engine, "Welcome"), 1)
+	assert_eq(Scenario.triggers_of(engine, "Welcome"), 1)
 	var bear: int = Scenario.permanent_named(engine, engine.hero().id, "Bear")
 	assert_eq(Scenario.stacked_abilities(engine)[0].triggering_object_id, bear)
 
@@ -73,10 +73,10 @@ func test_a_match_its_intervening_if_refuses_does_not_spend_it() -> void:
 
 	Scenario.cast_and_resolve(engine, "Elf")
 	Scenario.resolve_stack(engine)
-	assert_eq(_triggers_of(engine, "Bear Welcome"), 0, "The Elf is not a Bear.")
+	assert_eq(Scenario.triggers_of(engine, "Bear Welcome"), 0, "The Elf is not a Bear.")
 	Scenario.cast_and_resolve(engine, "Bear")
 
-	assert_eq(_triggers_of(engine, "Bear Welcome"), 1)
+	assert_eq(Scenario.triggers_of(engine, "Bear Welcome"), 1)
 
 
 func test_a_trigger_that_is_countered_still_spends_it() -> void:
@@ -91,7 +91,7 @@ func test_a_trigger_that_is_countered_still_spends_it() -> void:
 	Scenario.cast_and_resolve(engine, "Second Bear")
 	Scenario.resolve_stack(engine)
 
-	assert_eq(_triggers_of(engine, "Welcome"), 1, "It triggered, so it is Spent.")
+	assert_eq(Scenario.triggers_of(engine, "Welcome"), 1, "It triggered, so it is Spent.")
 
 
 func test_two_permanents_with_it_each_trigger_once() -> void:
@@ -102,8 +102,8 @@ func test_two_permanents_with_it_each_trigger_once() -> void:
 	Scenario.cast_and_resolve(engine, "Second Bear")
 	Scenario.resolve_stack(engine)
 
-	assert_eq(_triggers_of(engine, "Welcome"), 1)
-	assert_eq(_triggers_of(engine, "Second Welcome"), 1, "Each is Spent on its own object.")
+	assert_eq(Scenario.triggers_of(engine, "Welcome"), 1)
+	assert_eq(Scenario.triggers_of(engine, "Second Welcome"), 1, "Each is Spent on its own object.")
 
 
 func test_one_that_leaves_and_returns_is_a_new_object_that_may_trigger_again() -> void:
@@ -118,7 +118,7 @@ func test_one_that_leaves_and_returns_is_a_new_object_that_may_trigger_again() -
 	assert_ne(Scenario.permanent_named(engine, engine.hero().id, "Welcome"), welcome)
 	Scenario.cast_and_resolve(engine, "Second Bear")
 
-	assert_eq(_triggers_of(engine, "Welcome"), 2)
+	assert_eq(Scenario.triggers_of(engine, "Welcome"), 2)
 
 
 func test_a_leaves_the_battlefield_trigger_whose_source_leaves_with_the_others_triggers_once() -> void:
@@ -127,7 +127,7 @@ func test_a_leaves_the_battlefield_trigger_whose_source_leaves_with_the_others_t
 	var life: int = engine.hero().life
 
 	assert_eq(Scenario.cast_and_resolve(engine, "Wrath"), "")
-	assert_eq(_triggers_of(engine, "Opportunist"), 1)
+	assert_eq(Scenario.triggers_of(engine, "Opportunist"), 1)
 	assert_eq(Scenario.resolve_stack(engine), "")
 
 	assert_eq(engine.hero().life, life + 1)
@@ -184,15 +184,6 @@ func _unwelcome() -> MmCardDefinition:
 ## An instant costing {0}: "Destroy all creatures."
 func _wrath() -> MmCardDefinition:
 	return Scenario.instant("Wrath", Scenario.mana_cost(0), [], [Scenario.destroy(Scenario.each_creature())])
-
-
-## How many times an ability of a permanent named [param card_name] has triggered.
-func _triggers_of(engine: MmEngine, card_name: String) -> int:
-	var count: int = 0
-	for event: MmEvent in Scenario.events_of(engine, AbilityTriggeredEvent):
-		if (event as AbilityTriggeredEvent).pending.source_name == card_name:
-			count += 1
-	return count
 
 
 ## The Hero's Welcome as [param view] shows it.

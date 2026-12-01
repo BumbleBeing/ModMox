@@ -39,12 +39,5 @@ func pay(state: MmGameState, _source: MmGameObject, _payer_id: int, chosen: Arra
 
 ## The permanents the payer controls that may be sacrificed for it, in ID order.
 func candidates(state: MmGameState, source: MmGameObject, payer_id: int) -> Array[int]:
-	var context: MmEffectContext = MmEffectContext.new(payer_id, 0 if source == null else source.id)
-	var found: Array[int] = []
-	for permanent: MmGameObject in state.battlefield.objects():
-		if permanent.controller_id != payer_id:
-			continue  # CR 701.21a: only a permanent its player controls.
-		if filter == null or filter.matches(state, MmReference.to_object(permanent.id), context):
-			found.append(permanent.id)
-	found.sort()
-	return found
+	# CR 701.21a: only a permanent its player controls.
+	return MmFilter.permanent_ids(state, filter, MmEffectContext.new(payer_id, 0 if source == null else source.id), payer_id)

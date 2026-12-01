@@ -16,7 +16,8 @@ extends MmEvent
 ## destruction.
 ## EXPLORE is CR 701.44a: a card an explore revealed, put into its owner's hand or graveyard.
 enum Reason { DRAW, MULLIGAN, PUT_ON_BOTTOM, DISCARD, PLAY_LAND, CAST, RESOLVED, DID_NOT_RESOLVE, DESTROY, ZERO_TOUGHNESS, COUNTER, RETURN_TO_HAND,
-	EXILE, RETURN_TO_BATTLEFIELD, LEGEND_RULE, SEARCH, UNATTACHED_AURA, SURVEIL, SACRIFICE, MILL, LOOK, EXPLORE, ROLE_RULE }
+	EXILE, RETURN_TO_BATTLEFIELD, LEGEND_RULE, SEARCH, UNATTACHED_AURA, SURVEIL, SACRIFICE, MILL, LOOK, EXPLORE, ROLE_RULE,
+	SHUFFLE_INTO_LIBRARY }
 
 ## The object leaving. It stops existing once this event is applied.
 var object_id: int
@@ -60,6 +61,12 @@ var attacking_on_arrival: bool = false
 ## For a card entering the battlefield: the creature type chosen as it enters (CR 614.12,
 ## ADR 0052), or "". Recorded as it arrives, so its static abilities apply at once.
 var chosen_creature_type_on_arrival: String = ""
+## For a permanent spell entering the battlefield as a copy (EntersAsCopyAbility, CR 707.5,
+## engine ADR 0052's second addendum): the copiable values it arrives with, and what those
+## were first made from, or null. A copy effect of its own is created as it arrives, so it is
+## a copy from the moment it enters.
+var copied_values_on_arrival: MmCardDefinition = null
+var copied_from_on_arrival: MmCardDefinition = null
 ## For a card entering the battlefield: true when its controller paid what its
 ## AsEntersPayOrEntersTappedAbility asks as it enters, so it enters untapped (ADR 0052).
 var entry_cost_paid: bool = false
@@ -105,6 +112,8 @@ func copy(state: MmGameState) -> ZoneChangeEvent:
 	same.tapped_on_arrival = tapped_on_arrival
 	same.attacking_on_arrival = attacking_on_arrival
 	same.chosen_creature_type_on_arrival = chosen_creature_type_on_arrival
+	same.copied_values_on_arrival = copied_values_on_arrival
+	same.copied_from_on_arrival = copied_from_on_arrival
 	same.attached_to_on_arrival = attached_to_on_arrival
 	same.entry_cost_paid = entry_cost_paid
 	same.revealed = revealed
@@ -171,6 +180,8 @@ func apply(state: MmGameState) -> void:
 		arriving.record_on_adventure()
 	if is_bestowed and (to_zone_kind == MmZone.Kind.STACK or to_zone_kind == MmZone.Kind.BATTLEFIELD):
 		arriving.record_bestowed()
+	if reason == Reason.CAST:
+		arriving.record_cast_from(from_zone_kind)  # CR 601.2a
 	if reason == Reason.CAST and from_zone_kind == MmZone.Kind.LIBRARY:
 		arriving.record_cast_from_library()  # ADR 0054
 	for kind: MmCounter.Kind in counters_on_arrival:
@@ -179,6 +190,12 @@ func apply(state: MmGameState) -> void:
 		arriving.set_tapped(true)
 	if chosen_creature_type_on_arrival != "" and to_zone_kind == MmZone.Kind.BATTLEFIELD:
 		arriving.record_chosen_creature_type(chosen_creature_type_on_arrival)
+	if copied_values_on_arrival != null and to_zone_kind == MmZone.Kind.BATTLEFIELD:
+		# CR 707.5, 614.1c: it enters as a copy, through a copy effect (layer 1) that lasts
+		# while it is this object (ADR 0008).
+		state.add_continuous_effect(ActiveContinuousEffect.locked(BecomeCopyContinuousEffect.new(), state.next_timestamp(),
+			arriving.controller_id, arriving.id, arriving.card_id, [arriving.id], [] as Array[int],
+			CreateContinuousEffect.Duration.INDEFINITELY, copied_values_on_arrival, copied_from_on_arrival))
 	if attached_to_on_arrival != 0 and to_zone_kind == MmZone.Kind.BATTLEFIELD:
 		arriving.attach_to(attached_to_on_arrival)
 	if to_zone_kind == MmZone.Kind.BATTLEFIELD:
@@ -196,6 +213,8 @@ func describe() -> String:
 	var exiled_with: String = "" if exiled_with_object_id == 0 else " with object %d%s" % [exiled_with_object_id,
 		" until it leaves" if exiled_until_source_leaves else ""]
 	var chosen: String = "" if chosen_creature_type_on_arrival == "" else " choosing %s" % chosen_creature_type_on_arrival
+	if copied_values_on_arrival != null:
+		chosen += " as a copy of %s" % copied_values_on_arrival.name
 	var attached: String = "" if attached_to_on_arrival == 0 else " attached to object %d" % attached_to_on_arrival
 	return "%s%s: object %d (card %d) from %s to %s%s%s%s%s as object %d" % [
 		Reason.find_key(reason), "" if can_be_regenerated else " (can't be regenerated)", object_id, card_id,

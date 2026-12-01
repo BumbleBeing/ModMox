@@ -7,10 +7,7 @@ extends RefCounted
 ## The bestow ability among [param characteristics]' abilities, or null for a card without
 ## bestow.
 static func bestow_of(characteristics: MmCharacteristics) -> BestowAbility:
-	for ability: MmAbility in characteristics.abilities:
-		if ability is BestowAbility:
-			return ability as BestowAbility
-	return null
+	return characteristics.ability_of(BestowAbility) as BestowAbility
 
 
 ## Makes [param characteristics] those of a bestowed object (CR 702.103b): an Aura
@@ -39,6 +36,6 @@ static func make_bestowed(characteristics: MmCharacteristics) -> void:
 ## The characteristics [param card], in a hand, would have cast bestowed: worked out anew
 ## each time, so the card's own are never changed.
 static func as_bestowed(state: MmGameState, card: MmGameObject) -> MmCharacteristics:
-	var characteristics: MmCharacteristics = LayerEngine.outside_the_battlefield(state, card)
+	var characteristics: MmCharacteristics = LayerEngine.outside_the_battlefield(state, card).copy()
 	make_bestowed(characteristics)
 	return characteristics

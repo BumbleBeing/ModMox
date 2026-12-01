@@ -6,6 +6,7 @@ extends GutTest
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const DefaultAnswerAgent := preload("res://addons/modmox_rules/tests/support/default_answer_agent.gd")
+const Drive := preload("res://tests/ui/encounter/support/drive.gd")
 const HERO: int = MmEncounterSetup.HERO_PLAYER_ID
 const VILLAIN: int = MmEncounterSetup.VILLAIN_PLAYER_ID
 const SCREEN: Vector2 = Vector2(1920, 1080)
@@ -52,6 +53,47 @@ func test_an_emblem_without_art_shows_the_gray_square_and_its_text() -> void:
 	assert_eq((boon.picture() as ColorRect).color, ZoneEntry.NO_ART_COLOR)
 	assert_eq(boon.line_texts(), ["{R}: This emblem deals 3 damage to any target. Activate only once each game."] as Array[String])
 	assert_eq(_screen.emblems_window(HERO).title_text(), "Hero's Emblems (3)")
+
+
+## Game ADR 0112: an Emblem granted a sprite, as an Armor's is its Armor Icon, shows it on
+## its entry, on its Emblem Face and on its ability's entry in the Stack Window.
+func test_an_emblem_granted_a_sprite_shows_it_on_its_entry_its_face_and_the_stack() -> void:
+	var boon: MmCardDefinition = load("res://content/emblems/electromancers_boon.tres")
+	var icon: Texture2D = load("res://ui/sprites/armor/seers_cuirass.png")
+	_open([boon], {boon: EmblemPicture.of_sprite(icon)})
+	_play_land()
+	_screen.emblems_window(HERO).open()
+	await wait_process_frames(2)
+
+	var entry: ZoneEntry = _screen.held_entry(_emblem("Electromancer's Boon"))
+	assert_eq((entry.picture() as TextureRect).texture, icon)
+	assert_eq(entry.picture().texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST)
+	assert_eq(entry.picture().custom_minimum_size, Vector2(64, 64), "Two screen pixels to each of its 32.")
+	_screen.right_click_at(entry.get_global_rect().get_center() - _screen.global_position)
+	assert_eq(_screen.inspector().emblem_face().sprite().texture, icon)
+	assert_eq(_screen.inspector().emblem_face().sprite().size.x, floorf(_screen.inspector().emblem_face().sprite().size.x))
+
+	_presenter.is_hold_key_down = true
+	_click(_emblem("Electromancer's Boon"))
+	_target_player(VILLAIN)
+
+	var stacked: StackEntry = _screen.stack_entry_of(_presenter.snapshot().view.stack[0].id)
+	assert_eq(stacked.sprite().texture, icon)
+	assert_eq(stacked.sprite().texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST)
+
+
+func test_an_emblem_granted_a_cards_art_shows_it_on_its_entry_and_credits_it_on_its_face() -> void:
+	var boon: MmCardDefinition = load("res://content/emblems/electromancers_boon.tres")
+	_open([boon], {boon: EmblemPicture.of_art("brimaz_king_of_oreskos")})
+	_screen.emblems_window(HERO).open()
+	await wait_process_frames(2)
+
+	var entry: ZoneEntry = _screen.held_entry(_emblem("Electromancer's Boon"))
+	assert_not_null((entry.picture() as TextureRect).texture)
+	_screen.right_click_at(entry.get_global_rect().get_center() - _screen.global_position)
+	assert_true(_screen.inspector().emblem_face().has_art())
+	assert_null(_screen.inspector().emblem_face().sprite())
+	assert_eq(_screen.inspector().emblem_face().credit_text(), "Illus. " + ArtLibrary.shared().artist("brimaz_king_of_oreskos"))
 
 
 func test_clicking_an_emblem_closes_its_window_and_canceling_brings_it_back() -> void:
@@ -168,7 +210,7 @@ func test_a_menu_dismissed_for_an_emblem_does_not_claim_a_permanents_choice_late
 	var tap: int = -1
 	var decision: PriorityDecision = _presenter.snapshot().decision as PriorityDecision
 	for index: int in decision.actions.size():
-		if DecisionClicks.object_of(decision.actions[index]) == _permanent("Mountain"):
+		if DecisionClicks.object_of(decision.actions[index]) == Drive.permanent(_presenter, "Mountain"):
 			tap = index
 
 	_screen.option_menu().chosen.emit(tap)
@@ -222,9 +264,9 @@ func test_using_a_potion_closes_its_window_uses_it_up_and_grays_the_button() -> 
 
 	_click(_potion())
 	assert_false(_screen.potions_window().is_open())
-	_target_object(_permanent("Bear"))
+	_target_object(Drive.permanent(_presenter, "Bear"))
 
-	assert_eq(_presenter.snapshot().look_of(_permanent("Bear")).power, 4)
+	assert_eq(_presenter.snapshot().look_of(Drive.permanent(_presenter, "Bear")).power, 4)
 	assert_eq(_presenter.snapshot().potions_of(HERO).size(), 0)
 	assert_eq(panel.potions_button().text, "⚗  Potions (0)")
 	assert_true(panel.potions_button().disabled)
@@ -254,7 +296,7 @@ func test_a_potions_ability_on_the_stack_shows_the_potions_art() -> void:
 	_presenter.is_hold_key_down = true
 
 	_click(_potion())
-	_target_object(_permanent("Bear"))
+	_target_object(Drive.permanent(_presenter, "Bear"))
 
 	var stacked: MmObjectView = _presenter.snapshot().view.stack[0]
 	var entry: StackEntry = _screen.stack_entry_of(stacked.id)
@@ -272,7 +314,7 @@ func test_a_potions_ability_on_the_stack_is_read_in_the_inspector_as_its_potion(
 	_cast("Bear")
 	_presenter.is_hold_key_down = true
 	_click(_potion())
-	_target_object(_permanent("Bear"))
+	_target_object(Drive.permanent(_presenter, "Bear"))
 	await wait_process_frames(2)
 	var entry: StackEntry = _screen.stack_entry_of(_presenter.snapshot().view.stack[0].id)
 
@@ -312,8 +354,10 @@ func test_a_potion_and_an_emblem_are_read_in_the_inspector_from_their_windows() 
 ## The Hero's deck cycles Mountains and free 2/2 Bears and holds three Emblems (a static
 ## one and both Boons) and a Big Gulp; the Villain holds Electromancer's Boon. Stops in the
 ## Hero's first main phase, with a seed that deals a Mountain and a Bear. With
-## [param hero_emblems], the Hero holds those Emblems instead.
-func _open(hero_emblems: Array[MmCardDefinition] = []) -> void:
+## [param hero_emblems], the Hero holds those Emblems instead, and each Emblem in
+## [param pictures] is drawn with the picture it was granted.
+func _open(hero_emblems: Array[MmCardDefinition] = [],
+		pictures: Dictionary[MmCardDefinition, EmblemPicture] = {}) -> void:
 	var cards: Array[MmCardDefinition] = Scenario.cycled([Scenario.mana_land("Mountain", MmMana.Type.RED, 1), Scenario.creature("Bear", 2, 2)])
 	var chosen: MmEncounterSetup = null
 	for encounter_seed: int in range(1, 40):
@@ -333,6 +377,7 @@ func _open(hero_emblems: Array[MmCardDefinition] = []) -> void:
 	_screen.size = SCREEN
 	_presenter = EncounterPresenter.new(chosen, DefaultAnswerAgent.new())
 	_presenter.set_auto_passing(false)
+	_presenter.emblem_pictures = pictures
 	_screen.begin(_presenter)
 	_presenter.wait_until_idle()
 	_presenter.answer(KeepOrMulliganDecision.Choice.KEEP)
@@ -408,10 +453,3 @@ func _emblem(emblem_name: String) -> int:
 
 func _potion() -> int:
 	return _presenter.snapshot().potions_of(HERO)[0].id
-
-
-func _permanent(card_name: String) -> int:
-	for permanent: MmObjectView in _presenter.snapshot().view.battlefield:
-		if permanent.name == card_name:
-			return permanent.id
-	return -1

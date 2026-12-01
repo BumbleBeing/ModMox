@@ -10,7 +10,4 @@ extends RefCounted
 static func shields(state: MmGameState, permanent: MmGameObject, controller_id: int) -> bool:
 	if permanent.controller_id == controller_id:
 		return false
-	for ability: MmAbility in state.characteristics_of(permanent).abilities:
-		if ability is HexproofAbility:
-			return true
-	return false
+	return state.characteristics_of(permanent).has_ability(HexproofAbility)

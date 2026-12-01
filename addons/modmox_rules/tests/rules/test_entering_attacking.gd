@@ -25,7 +25,7 @@ func test_a_token_created_attacking_attacks_the_defending_player_though_summonin
 	assert_true(IsAttackingFilter.new().matches(state, MmReference.to_object(cat), MmEffectContext.new(engine.hero().id, cat)))
 	assert_eq(state.combat.defending_player_id, engine.villain().id)
 	for viewer: MmPlayer in [engine.hero(), engine.villain()]:
-		assert_true(_object(engine.view_for(viewer), cat).is_attacking)
+		assert_true(Scenario.seen(engine.view_for(viewer), cat).is_attacking)
 	Scenario.pass_until_step(engine, Step.POSTCOMBAT_MAIN)
 	assert_eq(engine.villain().life, 16, "Brimaz's 3 and the Cat's 1.")
 	assert_false(engine.game_state().combat.is_attacking(cat), "CR 511.3: combat has ended.")
@@ -123,10 +123,3 @@ func _combat_ready(hero_permanents: Array[MmCardDefinition], villain_permanents:
 	var engine: MmEngine = Scenario.combat_ready(hero_permanents, villain_permanents, hero_extras)
 	assert_not_null(engine, "No seed gave the needed hands.")
 	return engine
-
-
-func _object(view: MmPlayerView, object_id: int) -> MmObjectView:
-	for permanent: MmObjectView in view.battlefield:
-		if permanent.id == object_id:
-			return permanent
-	return null

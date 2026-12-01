@@ -21,11 +21,9 @@ func next_batch(state: MmGameState, context: MmEffectContext, step: int, _number
 	if step > 0:
 		return events
 	var through: int = last_game_turn(state, context.controller_id, duration)
-	for found: MmReference in selection.select(state, context):
-		var card: MmGameObject = state.object(found.id) if found.is_object() else null
-		if card == null or card.zone() != state.exile:
-			continue
-		events.append(PlayPermittedEvent.new(card.id, context.controller_id, through))
+	for card: MmGameObject in selection.select_objects(state, context):
+		if card.zone() == state.exile:
+			events.append(PlayPermittedEvent.new(card.id, context.controller_id, through))
 	return events
 
 

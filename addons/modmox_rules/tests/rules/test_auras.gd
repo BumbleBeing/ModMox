@@ -23,7 +23,7 @@ func test_an_aura_is_cast_targeting_a_land_and_enters_attached_to_it() -> void:
 	assert_ne(entered, -1)
 	assert_eq(Scenario.attached_to(engine, entered), forest)
 	for player: MmPlayer in [engine.hero(), engine.villain()]:
-		assert_eq(_seen(engine.view_for(player), entered).attached_to_object_id, forest)
+		assert_eq(Scenario.seen(engine.view_for(player), entered).attached_to_object_id, forest)
 
 
 func test_an_aura_may_enchant_an_opponents_permanent() -> void:
@@ -190,13 +190,6 @@ func _subtypes(engine: MmEngine, object_id: int) -> Array[String]:
 	var subtypes: Array[String] = []
 	subtypes.assign(engine.game_state().characteristics_of(engine.game_state().object(object_id)).subtypes)
 	return subtypes
-
-
-func _seen(view: MmPlayerView, object_id: int) -> MmObjectView:
-	for seen: MmObjectView in view.battlefield:
-		if seen.id == object_id:
-			return seen
-	return null
 
 
 ## Stops in the Hero's precombat main phase of Game Turn 3 with [param hero_permanents] and

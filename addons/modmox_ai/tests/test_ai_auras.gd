@@ -3,7 +3,9 @@ extends GutTest
 ## permanent is. One that helps what it enchants is aimed at its own permanents: the Board
 ## Evaluator values an enchanted land as any land, so a land's new types score the same on
 ## either side, and without that rule its own land would be a coin flip. One that keeps what
-## it enchants from attacking or blocking, as Cooped Up does, is aimed at the other player's.
+## it enchants from attacking or blocking, as Cooped Up does, keeps it tapped, as Dramatic
+## Accusation does, or takes away its abilities, as Eaten by Piranhas does, is aimed at the
+## other player's.
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const AiScenario := preload("res://addons/modmox_ai/tests/support/ai_scenario.gd")
@@ -115,6 +117,43 @@ func test_cooped_up_is_cast_on_the_other_players_attacker() -> void:
 	var play: int = AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.FULL, AiDifficulty.easy()))
 
 	assert_eq(AiScenario.cast_name(engine, play), "Cooped Up")
+
+
+func test_an_aura_that_takes_away_abilities_goes_on_the_other_players_best_creature_at_every_level() -> void:
+	# Eaten by Piranhas: what has lost all abilities and is a 1/1 is worth least to its controller.
+	for agent: AiAgent in [AiAgent.new(null, AiAgent.Mode.CHEAP), AiAgent.new(null, AiAgent.Mode.FULL, AiDifficulty.easy()),
+			AiAgent.new()]:
+		var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Bear", 2, 2)],
+			[Scenario.creature("Ogre", 4, 4), Scenario.creature("Cub", 1, 1)], [Scenario.piranhas()])
+		assert_not_null(engine)
+		var piranhas: int = Scenario.card_in_hand(engine, engine.hero(), "Piranhas")
+		assert_eq(engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision, piranhas)), "")
+
+		var target: MmReference = AiScenario.chosen_target(engine, AiScenario.ask(engine, agent))
+
+		assert_eq(target.id, Scenario.permanent_named(engine, engine.villain().id, "Ogre"), agent.explain_detail())
+
+
+func test_an_aura_that_keeps_a_creature_tapped_goes_on_the_other_players_best_creature_at_every_level() -> void:
+	# Dramatic Accusation: what never untaps is worth least to its controller.
+	for agent: AiAgent in [AiAgent.new(null, AiAgent.Mode.CHEAP), AiAgent.new(null, AiAgent.Mode.FULL, AiDifficulty.easy()),
+			AiAgent.new()]:
+		var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Bear", 2, 2)],
+			[Scenario.creature("Ogre", 4, 4), Scenario.creature("Cub", 1, 1)], [Scenario.accusation()])
+		assert_not_null(engine)
+		var accusation: int = Scenario.card_in_hand(engine, engine.hero(), "Accusation")
+		assert_eq(engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision, accusation)), "")
+
+		var target: MmReference = AiScenario.chosen_target(engine, AiScenario.ask(engine, agent))
+
+		assert_eq(target.id, Scenario.permanent_named(engine, engine.villain().id, "Ogre"), agent.explain_detail())
+
+
+func test_shuffling_a_creature_into_a_library_is_removal() -> void:
+	var shuffle: MmEffect = Scenario.shuffle_into_library(Scenario.attached())
+
+	assert_eq(AiTiming.tag_of_effects([shuffle]), AiTiming.Tag.REMOVAL)
+	assert_true(AiTiming.is_harmful([shuffle]))
 
 
 ## Cooped Up's first two abilities on an Aura costing {0}: "Enchant creature" and "Enchanted

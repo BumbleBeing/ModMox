@@ -10,9 +10,12 @@ extends RefCounted
 ## effect makes those of what it copies (CR 613.2a, 707.2). Layer 2, control, is not a
 ## characteristic and is ControlRules's (ADR 0109).
 ##
-## Later: layers 3 and 5 (text, color), and dependencies (CR 613.8), which override
-## timestamp order; and setting a land's subtype, which takes away the mana abilities of the
-## basic land types it loses (CR 305.7).
+## Layer 3 sets a name (SetNameContinuousEffect), to which CR 613 gives no layer, so that
+## anything in a later layer reads it (engine ADR 0018's second addendum).
+##
+## Later: text-changing effects in layer 3 (CR 612); dependencies (CR 613.8), which
+## override timestamp order; and setting a land's subtype, which takes away the mana
+## abilities of the basic land types it loses (CR 305.7).
 
 
 ## The characteristics of every object on the battlefield and in the command zone, by ID.
@@ -22,15 +25,16 @@ static func compute(state: MmGameState) -> Dictionary[int, MmCharacteristics]:
 	# characteristic-defining ability counting permanents would then ask for the layers
 	# again from inside this, without end.
 	var objects: Array[MmGameObject] = state.battlefield.objects() + state.command.objects()
-	objects.sort_custom(func(a: MmGameObject, b: MmGameObject) -> bool: return a.id < b.id)
+	MmGameObject.sort_by_id(objects)
 	var current: Dictionary[int, MmCharacteristics] = {}
 	for game_object: MmGameObject in objects:
 		# Layer 1 (CR 613.2a): its copiable values, which a copy effect fixed for a copy.
-		current[game_object.id] = MmCharacteristics.printed(state.copiable_values_of(game_object))
+		current[game_object.id] = state.printed_of(state.copiable_values_of(game_object)).copy()
 	state.begin_layer_computation(current)
 	# CR 613.6: the static abilities whose effects have started applying, by source.
 	var started: Dictionary[int, Array] = {}
-	# Later: layers 3 and 5. Layer 2 is ControlRules's (ADR 0109).
+	# Layer 2 is ControlRules's (ADR 0109).
+	_apply_layer(state, objects, current, started, MmContinuousEffect.Layer.TEXT)
 	for game_object: MmGameObject in objects:
 		# CR 702.103b, engine ADR 0089: a bestowed Aura as its own text makes it, first.
 		if game_object.is_bestowed:
@@ -41,6 +45,7 @@ static func compute(state: MmGameState) -> Dictionary[int, MmCharacteristics]:
 	# layer 6 may then take away.
 	for game_object: MmGameObject in objects:
 		current[game_object.id].add_basic_land_abilities()
+	_apply_layer(state, objects, current, started, MmContinuousEffect.Layer.COLOR)
 	_apply_layer(state, objects, current, started, MmContinuousEffect.Layer.ABILITY)
 	for game_object: MmGameObject in objects:
 		_apply_defining_abilities(state, game_object, current[game_object.id])
@@ -53,11 +58,17 @@ static func compute(state: MmGameState) -> Dictionary[int, MmCharacteristics]:
 
 
 ## The characteristics of an object in any other zone: its printed ones with its
-## characteristic-defining abilities applied (CR 604.3).
+## characteristic-defining abilities applied (CR 604.3). For an object nothing changes, they
+## are the kept ones themselves (MmGameState.printed_of()), shared and read-only.
 static func outside_the_battlefield(state: MmGameState, game_object: MmGameObject) -> MmCharacteristics:
-	var characteristics: MmCharacteristics = MmCharacteristics.printed(game_object.definition)
+	var characteristics: MmCharacteristics = state.printed_of(game_object.definition)
 	if game_object.is_adventure_spell and characteristics.adventure != null:
 		characteristics = characteristics.adventure  # CR 715.3b: the Adventure alone.
+	var has_chosen_x: bool = game_object.chosen_x != 0 and game_object.zone() == state.stack
+	if not game_object.is_bestowed and not has_chosen_x and not characteristics.is_power_variable \
+			and not characteristics.is_toughness_variable:
+		return characteristics
+	characteristics = characteristics.copy()
 	if game_object.is_bestowed:
 		BestowRules.make_bestowed(characteristics)  # CR 702.103b: a bestowed Aura spell.
 	_apply_defining_abilities(state, game_object, characteristics)
@@ -99,6 +110,8 @@ static func _apply_defining_abilities(state: MmGameState, game_object: MmGameObj
 ## the effects that modify them. Everything in this layer adds, so the order among them
 ## cannot matter and counters need no timestamp.
 static func _apply_counters(game_object: MmGameObject, characteristics: MmCharacteristics) -> void:
+	if game_object.counters.is_empty():
+		return
 	for kind: MmCounter.Kind in MmCounter.KINDS:
 		var change: int = MmCounter.power_toughness_change(kind) * game_object.counters_of(kind)
 		characteristics.power += change

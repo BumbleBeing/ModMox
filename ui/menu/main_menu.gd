@@ -75,6 +75,8 @@ var navigate: Callable = func(scene: String) -> void:
 var quit: Callable = func() -> void: get_tree().quit()
 ## The command line, as given after "--". Tests replace it.
 var arguments: PackedStringArray = OS.get_cmdline_user_args()
+## What makes the game's window what the settings say (game ADR 0111). Tests replace it.
+var show_window: Callable = func(settings: GameSettings) -> void: GameWindow.apply(get_window(), settings)
 ## Whether this is a playtest build, whose menu leaves out DEVELOPER_ENTRIES. Tests replace it.
 var is_playtest: bool = OS.has_feature(PLAYTEST_FEATURE)
 ## Where runs are saved, Run Logs written and settings kept: the game's own files, which
@@ -111,6 +113,10 @@ var _waiting: Array[MenuDialog] = []
 func _ready() -> void:
 	# Here because the game always opens on this scene, whatever it goes on to.
 	get_window().min_size = MIN_WINDOW
+	# The window is made what the player chose here too (game ADR 0111). A picture is taken
+	# in the window the project opens, whatever the player's is.
+	if EncounterScreen.screenshot_path(arguments) == "":
+		show_window.call(GameSettings.load_from(settings_path))
 	# Every button of every screen lightens under the cursor with an ease (game ADR 0066).
 	HoverEase.watch(get_tree())
 	# Only until the deckbuilder is left, so that its Exit lands here and not back in it.

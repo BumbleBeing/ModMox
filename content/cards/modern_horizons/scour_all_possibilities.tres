@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_e4fw3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_0l7l2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_ypkkg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_1jdgr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_osdkr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/scry_effect.gd" id="4_aflya"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="5_l2eyc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="6_0mnj5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="7_4lsin"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_i4rku"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="9_8er4t"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="10_kc4p8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flashback_ability.gd" id="12_e1u5w"]
+
+[sub_resource type="Resource" id="Resource_oucwg"]
+script = ExtResource("3_1jdgr")
+value = 2
+
+[sub_resource type="Resource" id="Resource_p2ap6"]
+script = ExtResource("4_aflya")
+amount = SubResource("Resource_oucwg")
+
+[sub_resource type="Resource" id="Resource_yiknx"]
+script = ExtResource("3_1jdgr")
+value = 1
+
+[sub_resource type="Resource" id="Resource_gv08a"]
+script = ExtResource("5_l2eyc")
+
+[sub_resource type="Resource" id="Resource_6bprj"]
+script = ExtResource("6_0mnj5")
+amount = SubResource("Resource_yiknx")
+players = SubResource("Resource_gv08a")
+
+[sub_resource type="Resource" id="Resource_36ykn"]
+script = ExtResource("9_8er4t")
+effects = Array[ExtResource("2_0l7l2")]([SubResource("Resource_p2ap6"), SubResource("Resource_6bprj")])
+
+[sub_resource type="Resource" id="Resource_f4j6k"]
+script = ExtResource("2_ypkkg")
+generic = 4
+symbols = Array[int]([1])
+
+[sub_resource type="Resource" id="Resource_yu3jw"]
+script = ExtResource("12_e1u5w")
+mana_cost = SubResource("Resource_f4j6k")
+
+[sub_resource type="Resource" id="Resource_su5tw"]
+script = ExtResource("2_ypkkg")
+generic = 1
+symbols = Array[int]([1])
+
+[resource]
+script = ExtResource("3_osdkr")
+name = "Scour All Possibilities"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_su5tw")
+abilities = Array[ExtResource("1_e4fw3")]([SubResource("Resource_36ykn"), SubResource("Resource_yu3jw")])

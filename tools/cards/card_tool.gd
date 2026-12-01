@@ -161,7 +161,7 @@ func _record() -> bool:
 	var library: OracleData = OracleData.new()
 	var succeeded: bool = true
 	var recorded: int = 0
-	for path: String in _card_paths(CONTENT):
+	for path: String in ContentCards.files_under(CONTENT):
 		var key: String = path.get_file().get_basename()
 		if library.entries.has(key):
 			continue
@@ -188,7 +188,7 @@ func _record() -> bool:
 func _review(file_names: PackedStringArray) -> bool:
 	var library: OracleData = OracleData.new()
 	var paths: Dictionary[String, String] = {}
-	for path: String in _card_paths(CONTENT):
+	for path: String in ContentCards.files_under(CONTENT):
 		paths[path.get_file().get_basename()] = path
 	var succeeded: bool = true
 	for file_name: String in file_names:
@@ -335,20 +335,8 @@ static func _primitive_description(path: String) -> String:
 ## Every card in Content, its name → its file.
 static func _cards_in_content() -> Dictionary[String, String]:
 	var found: Dictionary[String, String] = {}
-	for path: String in _card_paths(CONTENT):
+	for path: String in ContentCards.files_under(CONTENT):
 		var definition: MmCardDefinition = load(path) as MmCardDefinition
 		if definition != null:
 			found[definition.name] = path
-	return found
-
-
-static func _card_paths(folder: String) -> PackedStringArray:
-	var found: PackedStringArray = []
-	for sub: String in DirAccess.get_directories_at(folder):
-		found.append_array(_card_paths(folder + sub + "/"))
-	var files: PackedStringArray = DirAccess.get_files_at(folder)
-	files.sort()
-	for file: String in files:
-		if file.ends_with(".tres"):
-			found.append(folder + file)
 	return found

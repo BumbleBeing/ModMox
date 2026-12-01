@@ -77,9 +77,6 @@ func _boost() -> MmCardDefinition:
 ## Game Turn 1, holding [param hand]; the Villain cast [param villain_permanents] on Game Turn 2.
 func _hero_main(hero_permanents: Array[MmCardDefinition], hand: Array[MmCardDefinition],
 		villain_permanents: Array[MmCardDefinition]) -> MmEngine:
-	var no_cards: Array[MmCardDefinition] = []
-	var setup: MmEncounterSetup = Scenario.combat_setup(hero_permanents, villain_permanents, hand)
-	var engine: MmEngine = Scenario.permanents_ready_with(setup, hero_permanents, villain_permanents, hand, no_cards, 3,
-		Step.PRECOMBAT_MAIN)
+	var engine: MmEngine = Scenario.hero_main(hero_permanents, hand, villain_permanents)
 	assert_not_null(engine, "No seed gave the needed hands.")
 	return engine

@@ -19,7 +19,7 @@ var _definitions: Array[MmCardDefinition] = []
 func _ready() -> void:
 	var arguments: PackedStringArray = OS.get_cmdline_user_args()
 	_is_tapped = arguments.has("--tapped")
-	for path: String in _card_files(CARDS):
+	for path: String in ContentCards.files_under(CARDS):
 		_definitions.append(load(path) as MmCardDefinition)
 	_build_controls()
 	_rebuild()
@@ -157,15 +157,3 @@ func _rebuild_card(key: String) -> void:
 			_flow.move_child(fresh, index)
 			old.queue_free()
 			return
-
-
-static func _card_files(folder: String) -> PackedStringArray:
-	var found: PackedStringArray = []
-	for sub: String in DirAccess.get_directories_at(folder):
-		found.append_array(_card_files(folder + sub + "/"))
-	var files: PackedStringArray = DirAccess.get_files_at(folder)
-	files.sort()
-	for file: String in files:
-		if file.ends_with(".tres"):
-			found.append(folder + file)
-	return found

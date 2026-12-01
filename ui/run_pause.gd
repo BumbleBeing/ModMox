@@ -16,6 +16,8 @@ var settings_path: String = ""
 var is_playtest: bool = OS.has_feature(MainMenu.PLAYTEST_FEATURE)
 ## What Open Run Logs folder does. Tests replace it.
 var open_folder: Callable = func() -> void: RunLogShare.open_folder()
+## What makes the game's window what the settings say (game ADR 0111). Tests replace it.
+var show_window: Callable = func(settings: GameSettings) -> void: GameWindow.apply(get_window(), settings)
 
 var _menu: PauseMenu = null
 var _settings: GameSettings = GameSettings.new()
@@ -50,6 +52,7 @@ func _ready() -> void:
 	_menu.show_auto_pass(_settings.is_auto_passing)
 	_menu.show_auto_tap(_settings.is_auto_tapping)
 	_menu.show_share_logs(_settings.is_sharing_run_logs)
+	_menu.show_window_settings(_settings, GameWindow.room_on(get_window()))
 	_menu.resume_pressed.connect(close)
 	_menu.quit_confirmed.connect(func() -> void: navigate.call(Screens.scene(RunFlow.quit())))
 	_menu.abandon_confirmed.connect(func() -> void: navigate.call(Screens.scene(RunFlow.abandon())))
@@ -68,6 +71,14 @@ func _ready() -> void:
 		_settings.has_answered_sharing = true
 		_settings.is_sharing_run_logs = is_on
 		_keep())
+	_menu.fullscreen_chosen.connect(func(is_on: bool) -> void:
+		_settings.is_fullscreen = is_on
+		_keep()
+		show_window.call(_settings))
+	_menu.window_scale_chosen.connect(func(window_scale: int) -> void:
+		_settings.window_scale = window_scale
+		_keep()
+		show_window.call(_settings))
 	_menu.keys_changed.connect(_keep)
 	_menu.open_logs_pressed.connect(func() -> void: open_folder.call())
 	add_child(_menu)

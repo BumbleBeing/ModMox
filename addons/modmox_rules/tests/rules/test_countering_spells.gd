@@ -49,7 +49,7 @@ func test_a_countered_spell_goes_to_its_owners_graveyard_and_does_nothing() -> v
 
 	assert_eq(engine.villain().life, 20, "The Shock never resolved.")
 	assert_eq(Scenario.names(engine, hero.graveyard), ["Shock", "Counter"], "CR 701.6a, then CR 608.2n.")
-	var countered: Array[ZoneChangeEvent] = _moves_with(engine, Reason.COUNTER)
+	var countered: Array[ZoneChangeEvent] = Scenario.moves_with(engine, Reason.COUNTER)
 	assert_eq(countered.size(), 1)
 	assert_eq(countered[0].object_id, shock)
 	assert_eq(countered[0].from_zone_kind, MmZone.Kind.STACK)
@@ -92,8 +92,8 @@ func test_a_counter_whose_target_was_countered_first_does_not_resolve() -> void:
 	Scenario.resolve_stack(engine)
 
 	assert_eq(engine.villain().life, 20)
-	assert_eq(_moves_with(engine, Reason.COUNTER).size(), 1)
-	assert_eq(_moves_with(engine, Reason.DID_NOT_RESOLVE).size(), 1, "CR 608.2b: its only target had left the stack.")
+	assert_eq(Scenario.moves_with(engine, Reason.COUNTER).size(), 1)
+	assert_eq(Scenario.moves_with(engine, Reason.DID_NOT_RESOLVE).size(), 1, "CR 608.2b: its only target had left the stack.")
 	assert_eq(Scenario.names(engine, hero.graveyard), ["Shock", "Counter", "Counter"])
 
 
@@ -107,7 +107,7 @@ func test_countering_a_counter_lets_the_first_spell_resolve() -> void:
 	Scenario.resolve_stack(engine)
 
 	assert_eq(engine.villain().life, 18, "The Shock's counter was countered.")
-	assert_eq(_moves_with(engine, Reason.COUNTER).size(), 1)
+	assert_eq(Scenario.moves_with(engine, Reason.COUNTER).size(), 1)
 
 
 func test_a_filter_narrows_which_spells_may_be_targeted() -> void:
@@ -156,7 +156,7 @@ func test_casting_a_counter_can_be_undone_but_a_countered_spell_cannot_come_back
 	Scenario.cast(engine, Scenario.card_in_hand(engine, hero, "Counter"), [MmReference.to_object(shock)])
 	Scenario.pass_priority(engine)
 	Scenario.pass_priority(engine)
-	assert_eq(_moves_with(engine, Reason.COUNTER).size(), 1)
+	assert_eq(Scenario.moves_with(engine, Reason.COUNTER).size(), 1)
 	assert_false(engine.can_undo(), "ADR 0015: something left the stack, which is an undo barrier.")
 
 
@@ -172,7 +172,7 @@ func test_a_spell_with_protection_can_still_be_targeted_on_the_stack() -> void:
 		"CR 113.6: protection works only on the battlefield.")
 	Scenario.resolve_stack(engine)
 
-	assert_eq(_moves_with(engine, Reason.COUNTER).size(), 1)
+	assert_eq(Scenario.moves_with(engine, Reason.COUNTER).size(), 1)
 
 
 func test_an_ability_on_the_stack_is_never_a_legal_spell_target() -> void:
@@ -198,7 +198,7 @@ func test_only_a_spell_on_the_stack_is_countered() -> void:
 	Scenario.resolve_stack(engine)
 
 	assert_eq(Scenario.permanents_named(engine, hero.id, "Life Land").size(), 1, "A permanent cannot be countered.")
-	assert_eq(_moves_with(engine, Reason.COUNTER).size(), 0)
+	assert_eq(Scenario.moves_with(engine, Reason.COUNTER).size(), 0)
 
 
 func test_a_creature_spell_that_cant_be_countered_resolves_through_a_counter() -> void:
@@ -215,7 +215,7 @@ func test_a_creature_spell_that_cant_be_countered_resolves_through_a_counter() -
 
 	assert_eq(Scenario.permanents_named(engine, hero.id, "Greeter").size(), 1)
 	assert_eq(hero.life, 25, "It entered, and its trigger resolved.")
-	assert_eq(_moves_with(engine, Reason.COUNTER).size(), 0)
+	assert_eq(Scenario.moves_with(engine, Reason.COUNTER).size(), 0)
 	assert_eq(Scenario.names(engine, hero.graveyard), ["Counter"], "The Counter resolved and did nothing.")
 
 
@@ -230,7 +230,7 @@ func test_an_instant_that_cant_be_countered_still_does_what_it_says() -> void:
 	Scenario.resolve_stack(engine)
 
 	assert_eq(engine.villain().life, 18)
-	assert_eq(_moves_with(engine, Reason.COUNTER).size(), 0)
+	assert_eq(Scenario.moves_with(engine, Reason.COUNTER).size(), 0)
 
 
 func _creature_counter() -> MmCardDefinition:
@@ -254,12 +254,3 @@ func _engine(counter: MmCardDefinition = null, creature: MmCardDefinition = null
 			return false
 		var held: Array[String] = Scenario.names(running, running.hero().hand)
 		return held.count("Shock") >= 2 and held.count("Counter") >= 2 and held.has("Greeter"))
-
-
-func _moves_with(engine: MmEngine, reason: ZoneChangeEvent.Reason) -> Array[ZoneChangeEvent]:
-	var found: Array[ZoneChangeEvent] = []
-	for event: MmEvent in engine.event_log():
-		var moved: ZoneChangeEvent = event as ZoneChangeEvent
-		if moved != null and moved.reason == reason:
-			found.append(moved)
-	return found

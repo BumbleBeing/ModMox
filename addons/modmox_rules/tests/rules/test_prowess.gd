@@ -46,7 +46,7 @@ func test_two_instances_each_trigger() -> void:
 
 	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, engine.hero(), "Gift")), "")
 
-	assert_eq(_triggers_of(engine, "Monk"), 2, "CR 702.108b.")
+	assert_eq(Scenario.triggers_of(engine, "Monk"), 2, "CR 702.108b.")
 	assert_eq(Scenario.resolve_stack(engine), "")
 	assert_eq(Scenario.pt(engine, monk), [3, 3])
 
@@ -59,7 +59,7 @@ func test_a_copy_of_a_spell_triggers_nothing() -> void:
 	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, engine.hero(), "Twin"), [MmReference.to_object(gift)]), "")
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(_triggers_of(engine, "Monk"), 2, "The Gift and the Twin were cast; the copy of the Gift was not.")
+	assert_eq(Scenario.triggers_of(engine, "Monk"), 2, "The Gift and the Twin were cast; the copy of the Gift was not.")
 
 
 func test_prowess_is_saved_with_its_card() -> void:
@@ -91,22 +91,10 @@ func _stack_card_named(engine: MmEngine, card_name: String) -> int:
 	return 0
 
 
-## How many times an ability of a permanent named [param card_name] has triggered.
-func _triggers_of(engine: MmEngine, card_name: String) -> int:
-	var count: int = 0
-	for event: MmEvent in Scenario.events_of(engine, AbilityTriggeredEvent):
-		if (event as AbilityTriggeredEvent).pending.source_name == card_name:
-			count += 1
-	return count
-
-
 ## The Hero in their first main phase of Game Turn 3 with [param hero_permanents] cast on
 ## Game Turn 1, holding [param hand]; the Villain cast [param villain_permanents] on Game Turn 2.
 func _hero_main(hero_permanents: Array[MmCardDefinition], hand: Array[MmCardDefinition],
 		villain_permanents: Array[MmCardDefinition] = []) -> MmEngine:
-	var no_cards: Array[MmCardDefinition] = []
-	var setup: MmEncounterSetup = Scenario.combat_setup(hero_permanents, villain_permanents, hand)
-	var engine: MmEngine = Scenario.permanents_ready_with(setup, hero_permanents, villain_permanents, hand, no_cards, 3,
-		Step.PRECOMBAT_MAIN)
+	var engine: MmEngine = Scenario.hero_main(hero_permanents, hand, villain_permanents)
 	assert_not_null(engine, "No seed gave the needed hands.")
 	return engine

@@ -5,6 +5,7 @@ extends GutTest
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const DefaultAnswerAgent := preload("res://addons/modmox_rules/tests/support/default_answer_agent.gd")
 const SlowAgent := preload("res://tests/ui/encounter/support/slow_agent.gd")
+const Drive := preload("res://tests/ui/encounter/support/drive.gd")
 const HERO: int = MmEncounterSetup.HERO_PLAYER_ID
 const SCREEN: Vector2 = Vector2(1920, 1080)
 const FIELD: Vector2 = Vector2(1000, 500)
@@ -23,12 +24,12 @@ func test_a_double_click_plays_a_land_and_casts_a_spell() -> void:
 
 	_screen.press_hand(_on(_card("Forest")), true)
 	_presenter.wait_until_idle()
-	assert_eq(_permanents("Forest").size(), 1)
+	assert_eq(Drive.permanents(_presenter, "Forest").size(), 1)
 	assert_false(_screen.hand_strip().is_pressing(), "A double-click starts no drag.")
 
 	_screen.press_hand(_on(_card("Bear")), true)
 	_presenter.wait_until_idle()
-	assert_eq(_permanents("Bear").size(), 1, "The Bear was cast, and the Hero's own spell is passed for them.")
+	assert_eq(Drive.permanents(_presenter, "Bear").size(), 1, "The Bear was cast, and the Hero's own spell is passed for them.")
 
 
 func test_a_playable_card_let_go_above_the_strip_is_played() -> void:
@@ -39,7 +40,7 @@ func test_a_playable_card_let_go_above_the_strip_is_played() -> void:
 	_screen.release_hand(FIELD)
 	_presenter.wait_until_idle()
 
-	assert_eq(_permanents("Forest").size(), 1)
+	assert_eq(Drive.permanents(_presenter, "Forest").size(), 1)
 	assert_false(_screen.hand_strip().order().has(forest))
 	assert_null(_screen.hand_strip().face_of(_screen.hand_strip().held()), "Nothing is left under the cursor (A378).")
 	assert_false((_screen.hand_strip().held() != DragCard.NONE))
@@ -49,7 +50,7 @@ func test_a_playable_card_let_go_above_the_strip_is_played() -> void:
 	_screen.press_hand(_on(bear), false)
 	_screen.release_hand(_regions["hero_graveyard"].get_center())
 	_presenter.wait_until_idle()
-	assert_eq(_permanents("Bear").size(), 1, "Anywhere above the strip counts, the piles too (A372).")
+	assert_eq(Drive.permanents(_presenter, "Bear").size(), 1, "Anywhere above the strip counts, the piles too (A372).")
 
 
 func test_a_card_let_go_while_the_villain_thinks_goes_back_to_its_place() -> void:
@@ -172,7 +173,7 @@ func test_the_mouse_presses_drags_and_lets_go_where_its_events_say() -> void:
 	var at: Vector2 = _on(forest)
 	var grabbed: Vector2 = at - _face(forest).position
 
-	_screen._input(_button(MOUSE_BUTTON_LEFT, true, at + Vector2(40, 0)))
+	_screen._input(Drive.button_of(MOUSE_BUTTON_LEFT, true, at + Vector2(40, 0)))
 	assert_true(_screen.hand_strip().is_pressing(), "Events come in the window's coordinates, and the screen is 40 px in.")
 	assert_eq(_screen.hand_strip().pressed(), forest)
 	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
@@ -180,13 +181,13 @@ func test_the_mouse_presses_drags_and_lets_go_where_its_events_say() -> void:
 	_screen._input(motion)
 	assert_eq(_screen.hand_strip().face_of(_screen.hand_strip().held()).position, FIELD - grabbed, "What follows comes in the window's coordinates, and the screen is 40 px in.")
 
-	_screen._input(_button(MOUSE_BUTTON_RIGHT, false, FIELD))
-	_screen._input(_button(MOUSE_BUTTON_LEFT, true, FIELD))
+	_screen._input(Drive.button_of(MOUSE_BUTTON_RIGHT, false, FIELD))
+	_screen._input(Drive.button_of(MOUSE_BUTTON_LEFT, true, FIELD))
 	assert_true(_screen.hand_strip().is_holding(), "Only the left button coming up lets go, and only the right going down cancels.")
-	_screen._input(_button(MOUSE_BUTTON_LEFT, false, FIELD + Vector2(40, 0)))
+	_screen._input(Drive.button_of(MOUSE_BUTTON_LEFT, false, FIELD + Vector2(40, 0)))
 	_presenter.wait_until_idle()
 
-	assert_eq(_permanents("Forest").size(), 1)
+	assert_eq(Drive.permanents(_presenter, "Forest").size(), 1)
 	assert_false(_screen.hand_strip().is_holding())
 
 
@@ -197,8 +198,8 @@ func test_mouse_events_are_left_alone_while_no_card_is_pressed_or_held() -> void
 	motion.position = FIELD
 
 	_screen._input(motion)
-	_screen._input(_button(MOUSE_BUTTON_LEFT, false, FIELD))
-	_screen._input(_button(MOUSE_BUTTON_RIGHT, true, FIELD))
+	_screen._input(Drive.button_of(MOUSE_BUTTON_LEFT, false, FIELD))
+	_screen._input(Drive.button_of(MOUSE_BUTTON_RIGHT, true, FIELD))
 	_screen._input(InputEventKey.new())
 
 	assert_null(_screen.hand_strip().face_of(_screen.hand_strip().held()))
@@ -207,20 +208,20 @@ func test_mouse_events_are_left_alone_while_no_card_is_pressed_or_held() -> void
 
 func test_a_double_click_from_the_mouse_plays_the_card_and_a_press_off_the_hand_is_a_click_on_the_board() -> void:
 	_open(_forests_and_bears())
-	var click: InputEventMouseButton = _button(MOUSE_BUTTON_LEFT, true, _on(_card("Forest")))
+	var click: InputEventMouseButton = Drive.button_of(MOUSE_BUTTON_LEFT, true, _on(_card("Forest")))
 	click.double_click = true
 
 	_screen._input(click)
 	_presenter.wait_until_idle()
-	assert_eq(_permanents("Forest").size(), 1)
+	assert_eq(Drive.permanents(_presenter, "Forest").size(), 1)
 
-	_screen._input(_button(MOUSE_BUTTON_RIGHT, true, _on(_card("Bear"))))
-	_screen._input(_button(MOUSE_BUTTON_LEFT, false, _on(_card("Bear"))))
+	_screen._input(Drive.button_of(MOUSE_BUTTON_RIGHT, true, _on(_card("Bear"))))
+	_screen._input(Drive.button_of(MOUSE_BUTTON_LEFT, false, _on(_card("Bear"))))
 	_screen._input(InputEventKey.new())
 	_screen._gui_input(InputEventKey.new())
 	assert_false(_screen.hand_strip().is_pressing(), "Only the left button going down presses a card.")
-	_screen._input(_button(MOUSE_BUTTON_LEFT, true, FIELD))
-	_screen._gui_input(_button(MOUSE_BUTTON_LEFT, true, FIELD))
+	_screen._input(Drive.button_of(MOUSE_BUTTON_LEFT, true, FIELD))
+	_screen._gui_input(Drive.button_of(MOUSE_BUTTON_LEFT, true, FIELD))
 	assert_false(_screen.hand_strip().is_pressing())
 
 
@@ -235,17 +236,17 @@ func test_a_card_under_a_window_or_the_option_menu_is_not_pressed_through_it() -
 		cover.position = at - Vector2(40, 40)
 		cover.size = Vector2(300, 200)
 		cover.show()
-		_screen._input(_button(MOUSE_BUTTON_LEFT, true, at))
+		_screen._input(Drive.button_of(MOUSE_BUTTON_LEFT, true, at))
 		assert_false(_screen.hand_strip().is_pressing(), "Under the %s." % cover.name)
-		_screen._input(_button(MOUSE_BUTTON_LEFT, true, at - Vector2(41, 0)))
+		_screen._input(Drive.button_of(MOUSE_BUTTON_LEFT, true, at - Vector2(41, 0)))
 		assert_true(_screen.hand_strip().is_pressing(), "Just beside it, a card is pressed as usual.")
 		_screen.cancel_drag()
 		cover.hide()
-		_screen._input(_button(MOUSE_BUTTON_LEFT, true, at))
+		_screen._input(Drive.button_of(MOUSE_BUTTON_LEFT, true, at))
 		assert_true(_screen.hand_strip().is_pressing(), "A hidden window covers nothing.")
 		_screen.cancel_drag()
 	_screen.option_menu().open([ClickOption.new(0, "One"), ClickOption.new(1, "Two")] as Array[ClickOption], FIELD, _regions["battlefield"])
-	_screen._input(_button(MOUSE_BUTTON_LEFT, true, at))
+	_screen._input(Drive.button_of(MOUSE_BUTTON_LEFT, true, at))
 	assert_false(_screen.hand_strip().is_pressing(), "While the Option Menu is open, a click anywhere is the menu's.")
 	_screen.option_menu().close()
 
@@ -259,13 +260,13 @@ func test_a_real_press_drag_and_release_reach_the_hand_through_the_input_pipelin
 	var at: Vector2 = _on(cards[3])
 	var down: Vector2 = _regions["hero_hand"].position + Vector2(20, 100)
 
-	window.push_input(_button(MOUSE_BUTTON_LEFT, true, at))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_LEFT, true, at))
 	assert_true(_screen.hand_strip().is_pressing(), "The press reached the hand.")
-	window.push_input(_motion(FIELD))
+	window.push_input(Drive.motion(FIELD))
 	assert_true(_screen.hand_strip().is_holding())
 	assert_not_null(_screen.hand_strip().face_of(_screen.hand_strip().held()))
-	window.push_input(_motion(down))
-	window.push_input(_button(MOUSE_BUTTON_LEFT, false, down))
+	window.push_input(Drive.motion(down))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_LEFT, false, down))
 
 	assert_false(_screen.hand_strip().is_holding())
 	assert_eq(_screen.hand_strip().order()[0], cards[3], "It was put down at the left end.")
@@ -273,22 +274,22 @@ func test_a_real_press_drag_and_release_reach_the_hand_through_the_input_pipelin
 
 func test_a_real_double_click_plays_a_card_and_a_real_right_click_cancels_a_drag() -> void:
 	var window: SubViewport = _open_in_a_viewport()
-	var click: InputEventMouseButton = _button(MOUSE_BUTTON_LEFT, true, _on(_card("Forest")))
+	var click: InputEventMouseButton = Drive.button_of(MOUSE_BUTTON_LEFT, true, _on(_card("Forest")))
 	click.double_click = true
 
 	window.push_input(click)
 	_presenter.wait_until_idle()
-	assert_eq(_permanents("Forest").size(), 1)
+	assert_eq(Drive.permanents(_presenter, "Forest").size(), 1)
 
 	var cards: Array[int] = _screen.hand_strip().order()
-	window.push_input(_button(MOUSE_BUTTON_LEFT, false, FIELD))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_LEFT, false, FIELD))
 	# The hand parted around the double-click; with the mouse away it closes up again.
-	window.push_input(_motion(FIELD))
+	window.push_input(Drive.motion(FIELD))
 	_settle_hand()
-	window.push_input(_button(MOUSE_BUTTON_LEFT, true, _on(cards[2])))
-	window.push_input(_motion(FIELD))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_LEFT, true, _on(cards[2])))
+	window.push_input(Drive.motion(FIELD))
 	assert_true(_screen.hand_strip().is_holding())
-	window.push_input(_button(MOUSE_BUTTON_RIGHT, true, FIELD))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_RIGHT, true, FIELD))
 	assert_false(_screen.hand_strip().is_holding())
 	assert_eq(_row_cards(), cards)
 
@@ -300,11 +301,11 @@ func test_a_real_press_on_a_card_that_has_risen_over_a_land_picks_up_the_card() 
 	var window: SubViewport = _open_in_a_viewport()
 	_screen.press_hand(_on(_card("Forest")), true)
 	_presenter.wait_until_idle()
-	var forest: Control = _screen.face_of(_permanents("Forest")[0])
-	assert_not_null(_screen.click_catcher(_permanents("Forest")[0]), "The Forest can be tapped for mana.")
+	var forest: Control = _screen.face_of(Drive.permanents(_presenter, "Forest")[0])
+	assert_not_null(_screen.click_catcher(Drive.permanents(_presenter, "Forest")[0]), "The Forest can be tapped for mana.")
 	var land: Rect2 = Rect2(forest.get_global_rect().position - _screen.global_position, forest.size)
 	var over: Vector2 = Vector2(land.get_center().x, 950)
-	window.push_input(_motion(over))
+	window.push_input(Drive.motion(over))
 	_settle_hand()
 	var card_id: int = _screen.hand_strip().card_under(over)
 	var card: Rect2 = Rect2(_face(card_id).position, _face(card_id).size)
@@ -314,13 +315,13 @@ func test_a_real_press_on_a_card_that_has_risen_over_a_land_picks_up_the_card() 
 	assert_eq(_screen.hand_strip().card_under(at), card_id)
 	var before: EncounterSnapshot = _presenter.snapshot()
 
-	window.push_input(_motion(at))
-	window.push_input(_button(MOUSE_BUTTON_LEFT, true, at))
+	window.push_input(Drive.motion(at))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_LEFT, true, at))
 
 	assert_true(_screen.hand_strip().is_pressing())
 	assert_eq(_screen.hand_strip().pressed(), card_id)
 	assert_eq(_presenter.snapshot(), before, "The land under it was not tapped.")
-	window.push_input(_button(MOUSE_BUTTON_LEFT, false, at))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_LEFT, false, at))
 
 
 func test_a_real_press_made_before_the_hand_has_caught_up_with_the_cursor_still_picks_up_the_card() -> void:
@@ -328,20 +329,20 @@ func test_a_real_press_made_before_the_hand_has_caught_up_with_the_cursor_still_
 	# A press made on arriving, on the strip a card is about to rise into, used to miss: it
 	# was tested against where the card was still drawn, not where the cursor was sending it.
 	var window: SubViewport = _open_in_a_viewport()
-	window.push_input(_motion(FIELD))
+	window.push_input(Drive.motion(FIELD))
 	_settle_hand()
 	var cards: Array[int] = _screen.hand_strip().order()
 	var rest: Vector2 = _face(cards[3]).position
 	var at: Vector2 = rest + Vector2(30, -20)
 	assert_false(Rect2(rest, _face(cards[3]).size).grow(8.0).has_point(at), "Above where the card is drawn at rest,")
 
-	window.push_input(_motion(at))
-	window.push_input(_button(MOUSE_BUTTON_LEFT, true, at))
-	window.push_input(_motion(FIELD))
+	window.push_input(Drive.motion(at))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_LEFT, true, at))
+	window.push_input(Drive.motion(FIELD))
 
 	assert_true(_screen.hand_strip().is_holding(), "All three arrived in one slow frame, and the card is held.")
 	assert_eq(_screen.hand_strip().held(), cards[3])
-	window.push_input(_button(MOUSE_BUTTON_LEFT, false, FIELD))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_LEFT, false, FIELD))
 
 
 func test_a_real_second_try_right_after_a_first_is_still_a_drag() -> void:
@@ -350,19 +351,19 @@ func test_a_real_second_try_right_after_a_first_is_still_a_drag() -> void:
 	var window: SubViewport = _open_in_a_viewport()
 	_screen.press_hand(_on(_card("Forest")), true)
 	_presenter.wait_until_idle()
-	window.push_input(_motion(FIELD))
+	window.push_input(Drive.motion(FIELD))
 	_settle_hand()
 	var cards: Array[int] = _screen.hand_strip().order()
 	var second: int = _card("Forest")
 	var at: Vector2 = _on(second)
-	var again: InputEventMouseButton = _button(MOUSE_BUTTON_LEFT, true, at)
+	var again: InputEventMouseButton = Drive.button_of(MOUSE_BUTTON_LEFT, true, at)
 	again.double_click = true
 	var before: EncounterSnapshot = _presenter.snapshot()
 
 	window.push_input(again)
-	window.push_input(_motion(_regions["hero_hand"].position + Vector2(20, 100)))
+	window.push_input(Drive.motion(_regions["hero_hand"].position + Vector2(20, 100)))
 	assert_true(_screen.hand_strip().is_holding())
-	window.push_input(_button(MOUSE_BUTTON_LEFT, false, _regions["hero_hand"].position + Vector2(20, 100)))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_LEFT, false, _regions["hero_hand"].position + Vector2(20, 100)))
 
 	assert_eq(_screen.hand_strip().order()[0], second)
 	assert_ne(_screen.hand_strip().order(), cards)
@@ -378,11 +379,11 @@ func test_a_real_press_on_a_window_over_the_hand_is_the_windows() -> void:
 	emblems.position = at - Vector2(100, 100)
 	emblems.size = Vector2(300, 220)
 
-	window.push_input(_button(MOUSE_BUTTON_LEFT, true, at))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_LEFT, true, at))
 
 	assert_false(_screen.hand_strip().is_pressing(), "A card under a window is not picked up through it.")
 	emblems.hide()
-	window.push_input(_button(MOUSE_BUTTON_LEFT, true, at))
+	window.push_input(Drive.button_of(MOUSE_BUTTON_LEFT, true, at))
 	assert_true(_screen.hand_strip().is_pressing(), "With the window gone, it is.")
 
 
@@ -410,7 +411,7 @@ func test_a_held_card_stays_held_while_the_board_is_rebuilt_under_it() -> void:
 	assert_eq(_row_cards().size(), 6, "and the row is drawn without it.")
 	_screen.release_hand(FIELD)
 	_presenter.wait_until_idle()
-	assert_eq(_permanents("Forest").size(), 1, "It can still be played.")
+	assert_eq(Drive.permanents(_presenter, "Forest").size(), 1, "It can still be played.")
 
 
 func test_a_held_card_that_leaves_the_hand_is_no_longer_held() -> void:
@@ -426,7 +427,7 @@ func test_a_held_card_that_leaves_the_hand_is_no_longer_held() -> void:
 	assert_null(_screen.hand_strip().face_of(_screen.hand_strip().held()))
 	assert_eq(_row_cards().size(), 6)
 	_screen.release_hand(FIELD)
-	assert_eq(_permanents("Forest").size(), 1, "Letting go afterwards plays nothing more.")
+	assert_eq(Drive.permanents(_presenter, "Forest").size(), 1, "Letting go afterwards plays nothing more.")
 
 
 func test_choosing_from_the_option_menu_plays_the_waiting_card() -> void:
@@ -439,7 +440,7 @@ func test_choosing_from_the_option_menu_plays_the_waiting_card() -> void:
 	_screen.option_menu().rows()[1].pressed.emit()
 	_presenter.wait_until_idle()
 
-	assert_eq(_permanents("Forest").size(), 1)
+	assert_eq(Drive.permanents(_presenter, "Forest").size(), 1)
 	assert_null(_screen.hand_strip().face_of(_screen.hand_strip().held()))
 	assert_false((_screen.hand_strip().held() != DragCard.NONE))
 	assert_false(_screen.option_menu().is_open())
@@ -473,11 +474,11 @@ func test_a_double_click_on_a_card_with_several_ways_opens_the_option_menu_at_th
 	assert_eq(_row_cards().size(), 7)
 	_screen.option_menu().rows()[0].pressed.emit()
 	_presenter.wait_until_idle()
-	assert_eq(_permanents("Forest").size(), 1)
+	assert_eq(Drive.permanents(_presenter, "Forest").size(), 1)
 
 
 func test_a_canceled_cast_and_an_undo_put_the_card_back_where_it_was() -> void:
-	_open(_setup_of([Scenario.basic_land("Forest"), Scenario.free_shock("Zap", 2)]))
+	_open(Scenario.setup_of([Scenario.basic_land("Forest"), Scenario.free_shock("Zap", 2)]))
 	var cards: Array[int] = _screen.hand_strip().order()
 	var zap: int = _card("Zap")
 	var place: int = cards.find(zap)
@@ -502,13 +503,6 @@ func test_a_canceled_cast_and_an_undo_put_the_card_back_where_it_was() -> void:
 	assert_eq(_screen.hand_strip().order(), moved, "The undo brings the card back, and does not undo the rearranging (A374).")
 
 
-func _motion(at: Vector2) -> InputEventMouseMotion:
-	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
-	motion.position = at
-	motion.global_position = at
-	return motion
-
-
 ## Opens the screen in a viewport of its own, so that events pushed into it go through
 ## Godot's own picking of what is under the mouse, clear of the test runner's windows.
 func _open_in_a_viewport() -> SubViewport:
@@ -517,15 +511,6 @@ func _open_in_a_viewport() -> SubViewport:
 	add_child_autofree(window)
 	_open(_forests_and_bears(), DefaultAnswerAgent.new(), window)
 	return window
-
-
-func _button(button: MouseButton, is_pressed: bool, at: Vector2) -> InputEventMouseButton:
-	var click: InputEventMouseButton = InputEventMouseButton.new()
-	click.button_index = button
-	click.pressed = is_pressed
-	click.position = at
-	click.global_position = at
-	return click
 
 
 func _open(setup: MmEncounterSetup, agent: MmAgent = DefaultAnswerAgent.new(), parent: Node = null) -> void:
@@ -551,18 +536,11 @@ func _open(setup: MmEncounterSetup, agent: MmAgent = DefaultAnswerAgent.new(), p
 
 ## The Hero's deck alternates Forests and free 2/2 Bears.
 func _forests_and_bears() -> MmEncounterSetup:
-	return _setup_of([Scenario.basic_land("Forest"), _bear()])
+	return Scenario.setup_of([Scenario.basic_land("Forest"), _bear()])
 
 
 func _bear() -> MmCardDefinition:
 	return Scenario.creature("Bear", 2, 2, [], Scenario.mana_cost(0))
-
-
-func _setup_of(cards: Array[MmCardDefinition]) -> MmEncounterSetup:
-	var deck: Array[MmCardDefinition] = []
-	for index: int in 40:
-		deck.append(cards[index % cards.size()])
-	return Scenario.setup_with(deck, Scenario.copies(Scenario.vanilla("Card"), 40))
 
 
 ## The Hero's view of the card in hand with Card Identity [param card_id].
@@ -624,14 +602,6 @@ func _two_ways(card_id: int) -> void:
 	clicks._hand_options[_seen(card_id).id] = [options[0], ClickOption.new(options[0].answer, options[0].text + " another way")]
 	# The Hand Strip is shown what each card offers, so it is shown the hand again.
 	_screen._show_hand()
-
-
-func _permanents(card_name: String) -> Array[int]:
-	var found: Array[int] = []
-	for permanent: MmObjectView in _presenter.snapshot().view.battlefield:
-		if permanent.name == card_name:
-			found.append(permanent.id)
-	return found
 
 
 func _pass_until(is_there: Callable) -> void:

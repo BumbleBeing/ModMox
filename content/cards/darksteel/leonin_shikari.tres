@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3 uid="uid://crrnudknr3r18"]
 
-[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_73jq7"]
-[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_mp7v4"]
-[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/instant_speed_equip_ability.gd" id="2_uwlmy"]
-[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_uwlmy"]
+[ext_resource type="Script" uid="uid://c8u6goikn74lw" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_73jq7"]
+[ext_resource type="Script" uid="uid://dycbtx681p5v1" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_mp7v4"]
+[ext_resource type="Script" uid="uid://rsl3qlim03ut" path="res://addons/modmox_rules/src/abilities/instant_speed_equip_ability.gd" id="2_uwlmy"]
+[ext_resource type="Script" uid="uid://ck4u3vynybgci" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_uwlmy"]
 
 [sub_resource type="Resource" id="Resource_0deam"]
 script = ExtResource("2_uwlmy")

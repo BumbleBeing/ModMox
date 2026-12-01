@@ -276,6 +276,26 @@ func test_choosing_a_creature_type_names_the_spell_and_cannot_be_canceled() -> v
 	assert_false(prompt.can_cancel, "It is chosen as the spell resolves, after the cast.")
 
 
+func test_entering_as_a_copy_asks_yes_or_no_then_what_to_copy() -> void:
+	# Engine ADR 0052's second addendum, the user's words for Mirrormade.
+	var view: MmPlayerView = _view()
+	view.stack = [_object(20, "Mirrormade", 5)]
+	var filter: MmFilter = Scenario.any_of([Scenario.of_type(MmCardTypes.CardType.ARTIFACT),
+		Scenario.of_type(MmCardTypes.CardType.ENCHANTMENT)])
+	var which: ChooseObjectDecision = ChooseObjectDecision.new(HERO, 20, ChooseObjectDecision.NO_CHOICE_INDEX, filter,
+		[MmReference.to_object(30)] as Array[MmReference])
+	which.purpose = ChooseObjectDecision.Purpose.COPY
+
+	var asked: InfoPrompt = InfoPrompt.of(ChooseYesOrNoDecision.as_entering_copy(HERO, 20), view)
+	var choosing: InfoPrompt = InfoPrompt.of(which, view)
+
+	assert_eq(asked.text, "Have Mirrormade enter as a copy?")
+	assert_true(asked.offers_no)
+	assert_eq(asked.affirmative, "", "Yes, as a \"you may\" says it.")
+	assert_eq(choosing.text, "Choose an artifact or enchantment for Mirrormade to copy")
+	assert_false(choosing.can_cancel, "It is chosen as the spell resolves, after the cast.")
+
+
 func test_an_ability_whose_source_is_out_of_sight_keeps_its_own_name() -> void:
 	var view: MmPlayerView = _view()
 	var ability: MmObjectView = _object(21, "Boon ability", MmGameObject.NO_CARD)

@@ -34,10 +34,7 @@ func numbers(state: MmGameState, context: MmEffectContext) -> Array[int]:
 
 ## The object IDs of the cards chosen.
 func numbers_with_answer(_state: MmGameState, _context: MmEffectContext, answer: Variant) -> Array[int]:
-	var chosen: Array[int] = []
-	for id: Variant in answer as Array:
-		chosen.append(id as int)
-	return chosen
+	return MmPendingDecision.ids_of(answer)
 
 
 func next_batch(state: MmGameState, context: MmEffectContext, step: int, numbers: Array[int]) -> Array[MmEvent]:

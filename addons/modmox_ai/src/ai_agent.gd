@@ -960,8 +960,12 @@ static func _is_helpful_aura(world: MmGameState, stack_object_id: int) -> bool:
 
 ## Whether [param stack_object_id] is an Aura spell that keeps what it enchants from attacking
 ## or blocking, as Cooped Up's "Enchanted creature can't attack or block." does (CR 508.1a,
-## 509.1a), so it is aimed at the other player's permanents, as any harmful effect is.
-# Later: an Aura that shrinks what it enchants, or takes its abilities, once a card has one.
+## 509.1a), keeps it tapped, as Dramatic Accusation's "Enchanted creature doesn't untap
+## during its controller's untap step." does (CR 502.3), or takes away all its abilities, as
+## Eaten by Piranhas's "Enchanted creature loses all abilities and is a black Skeleton
+## creature with base power and toughness 1/1." does, so it is aimed at the other player's
+## permanents, as any harmful effect is.
+# Later: an Aura that only shrinks what it enchants, once a card has one.
 static func _is_harmful_aura(world: MmGameState, stack_object_id: int) -> bool:
 	var item: MmGameObject = world.object(stack_object_id)
 	if item == null or not item.is_card():
@@ -974,11 +978,14 @@ static func _is_harmful_aura(world: MmGameState, stack_object_id: int) -> bool:
 		if anthem == null:
 			continue
 		for continuous: MmContinuousEffect in anthem.effects:
+			if continuous is LoseAllAbilitiesContinuousEffect and continuous.affected is AttachedToSelection:
+				return true
 			var gain: GainAbilitiesContinuousEffect = continuous as GainAbilitiesContinuousEffect
 			if gain == null or not gain.affected is AttachedToSelection:
 				continue
 			for granted: MmAbility in gain.abilities:
-				if granted is CantAttackAbility or granted is CantBlockAbility or granted is DefenderAbility:
+				if granted is CantAttackAbility or granted is CantBlockAbility or granted is DefenderAbility \
+						or granted is DoesntUntapAbility:
 					return true
 	return false
 
@@ -1073,7 +1080,9 @@ func _order_triggers(decision: OrderTriggersDecision, source: MmSimulationSource
 ## that are not permanents, such as the cards just milled (engine ADR 0080), is going to
 ## its hand, so CHEAP takes the one with the greatest mana value. A card of its graveyard
 ## exiled to pay a cost (engine ADR 0088) is the one with the least mana value, in both
-## modes, since no simulation sees a graveyard.
+## modes, since no simulation sees a graveyard. What a permanent enters as a copy of (engine
+## ADR 0052's second addendum) is worth what it copies, so CHEAP takes the most valuable,
+## whoever controls it.
 func _choose_object(decision: ChooseObjectDecision, world: MmGameState, source: MmSimulationSource, rng: MmRng) -> int:
 	if decision.candidates.size() == 1:
 		_reason = Reason.ONLY_CHOICE
@@ -1086,6 +1095,8 @@ func _choose_object(decision: ChooseObjectDecision, world: MmGameState, source: 
 		for index: int in decision.candidates.size():
 			options.append(index)
 		return _best_option(options, _simulate_each(source, rng, options, decision.player_id), rng, 0)
+	if decision.purpose == ChooseObjectDecision.Purpose.COPY:
+		return _most_valuable(decision.candidates, world)
 	var first: MmGameObject = world.object(decision.candidates[0].id)
 	if first != null and first.zone() != world.battlefield:
 		return _greatest_mana_value(decision.candidates, world)
@@ -1100,6 +1111,20 @@ func _choose_object(decision: ChooseObjectDecision, world: MmGameState, source: 
 			least = index
 			least_value = value
 	return least
+
+
+## The index of the permanent in [param candidates] the Board Evaluator values most, the
+## first of those tied.
+func _most_valuable(candidates: Array[MmReference], world: MmGameState) -> int:
+	var best: int = 0
+	var best_value: int = -1
+	for index: int in candidates.size():
+		var candidate: MmGameObject = world.object(candidates[index].id)
+		var value: int = AiBoardEvaluator.permanent_value(world, candidate, profile) if candidate != null else -1
+		if value > best_value:
+			best = index
+			best_value = value
+	return best
 
 
 ## The index of the card in [param candidates] with the least mana value, the first of
@@ -1277,12 +1302,16 @@ func _choose_mode(decision: ChooseModeDecision, world: MmGameState, source: MmSi
 ## both, with paying the default.
 ## Whether to pay for a land to enter untapped (engine ADR 0052): CHEAP as _pays_to_enter()
 ## says; FULL simulates both, with that answer the default.
+## Whether a permanent enters as a copy (engine ADR 0052's second addendum): CHEAP says yes,
+## since it is asked only with something to copy; FULL simulates both, with yes the default.
 func _yes_or_no(decision: ChooseYesOrNoDecision, world: MmGameState, source: MmSimulationSource, rng: MmRng) -> int:
 	_reason = Reason.BEST_SCORE
 	var cheap: int = ChooseYesOrNoDecision.Choice.YES
 	if decision.entry_cost != null:
 		var pays: bool = _pays_to_enter(world, world.object(decision.entering_object_id))
 		cheap = ChooseYesOrNoDecision.Choice.YES if pays else ChooseYesOrNoDecision.Choice.NO
+	elif decision.enters_as_copy:
+		cheap = ChooseYesOrNoDecision.Choice.YES  # Asked only with something to copy.
 	elif decision.cost == null:
 		cheap = _cheap_yes_or_no(decision, world)
 	if mode == Mode.CHEAP:

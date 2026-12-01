@@ -139,9 +139,6 @@ func _hush() -> MmCardDefinition:
 ## The Hero's [param hero_permanents] on the battlefield, with [param hero_extras] in hand, in
 ## the Hero's main phase.
 func _main_with(hero_permanents: Array[MmCardDefinition], hero_extras: Array[MmCardDefinition]) -> MmEngine:
-	var no_cards: Array[MmCardDefinition] = []
-	var setup: MmEncounterSetup = Scenario.combat_setup(hero_permanents, no_cards, hero_extras)
-	var engine: MmEngine = Scenario.permanents_ready_with(setup, hero_permanents, no_cards, hero_extras, no_cards, 3,
-		Step.PRECOMBAT_MAIN)
+	var engine: MmEngine = Scenario.hero_main(hero_permanents, hero_extras)
 	assert_not_null(engine, "No seed gave the needed hand.")
 	return engine

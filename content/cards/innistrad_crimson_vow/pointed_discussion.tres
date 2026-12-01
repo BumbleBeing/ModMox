@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_mv7f5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_04vt8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_k2e3n"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_aveoy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_h726c"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="4_gkys3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="5_rahi0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/lose_life_effect.gd" id="6_i8nql"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="7_k7tf7"]
+[ext_resource type="Resource" path="res://content/tokens/blood.tres" id="8_dwkls"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="9_hal4n"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_w6grr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="11_hwv8p"]
+
+[sub_resource type="Resource" id="Resource_nhkp3"]
+script = ExtResource("3_aveoy")
+value = 2
+
+[sub_resource type="Resource" id="Resource_0mus2"]
+script = ExtResource("4_gkys3")
+
+[sub_resource type="Resource" id="Resource_ve3kl"]
+script = ExtResource("5_rahi0")
+amount = SubResource("Resource_nhkp3")
+players = SubResource("Resource_0mus2")
+
+[sub_resource type="Resource" id="Resource_kfcpg"]
+script = ExtResource("3_aveoy")
+value = 2
+
+[sub_resource type="Resource" id="Resource_845qq"]
+script = ExtResource("4_gkys3")
+
+[sub_resource type="Resource" id="Resource_7ndws"]
+script = ExtResource("6_i8nql")
+amount = SubResource("Resource_kfcpg")
+players = SubResource("Resource_845qq")
+
+[sub_resource type="Resource" id="Resource_ohdqm"]
+script = ExtResource("7_k7tf7")
+token = ExtResource("8_dwkls")
+
+[sub_resource type="Resource" id="Resource_7f67q"]
+script = ExtResource("11_hwv8p")
+effects = Array[ExtResource("2_k2e3n")]([SubResource("Resource_ve3kl"), SubResource("Resource_7ndws"), SubResource("Resource_ohdqm")])
+
+[sub_resource type="Resource" id="Resource_p0xe3"]
+script = ExtResource("2_04vt8")
+generic = 2
+symbols = Array[int]([2])
+
+[resource]
+script = ExtResource("3_h726c")
+name = "Pointed Discussion"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_p0xe3")
+abilities = Array[ExtResource("1_mv7f5")]([SubResource("Resource_7f67q")])

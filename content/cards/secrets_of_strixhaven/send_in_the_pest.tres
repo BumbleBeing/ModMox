@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_aaoww"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_g7lic"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_yyvbi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_4s83i"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_xk76e"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/each_opponent_selection.gd" id="4_sxgg6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/discard_effect.gd" id="5_tea87"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="6_v0ydc"]
+[ext_resource type="Resource" path="res://content/tokens/pest_1_1_black_green_attack_lifegain.tres" id="7_8olr5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="8_8h0u2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_gohfc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="10_l1fnr"]
+
+[sub_resource type="Resource" id="Resource_rrmfh"]
+script = ExtResource("3_xk76e")
+value = 1
+
+[sub_resource type="Resource" id="Resource_q1k3u"]
+script = ExtResource("4_sxgg6")
+
+[sub_resource type="Resource" id="Resource_3mken"]
+script = ExtResource("5_tea87")
+amount = SubResource("Resource_rrmfh")
+players = SubResource("Resource_q1k3u")
+
+[sub_resource type="Resource" id="Resource_ochu2"]
+script = ExtResource("6_v0ydc")
+token = ExtResource("7_8olr5")
+
+[sub_resource type="Resource" id="Resource_4u32s"]
+script = ExtResource("10_l1fnr")
+effects = Array[ExtResource("2_yyvbi")]([SubResource("Resource_3mken"), SubResource("Resource_ochu2")])
+
+[sub_resource type="Resource" id="Resource_xbpex"]
+script = ExtResource("2_g7lic")
+generic = 1
+symbols = Array[int]([2])
+
+[resource]
+script = ExtResource("3_4s83i")
+name = "Send in the Pest"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_xbpex")
+abilities = Array[ExtResource("1_aaoww")]([SubResource("Resource_4u32s")])

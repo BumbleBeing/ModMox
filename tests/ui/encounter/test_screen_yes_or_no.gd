@@ -52,7 +52,7 @@ func test_the_pass_button_answers_yes() -> void:
 	_screen.pass_priority()
 	_presenter.wait_until_idle()
 
-	assert_true(_permanent(target).is_tapped)
+	assert_true(Scenario.seen(_presenter.snapshot().view, target).is_tapped)
 	assert_null(_screen.info_panel().no_button(), "Nothing is asked any more.")
 	assert_false(BorderEffects.mark_color(_screen.face_of(target)) != null, "Nor marked.")
 
@@ -65,7 +65,7 @@ func test_a_click_on_no_answers_no_at_once() -> void:
 	_presenter.wait_until_idle()
 
 	assert_false(_presenter.snapshot().decision is ChooseYesOrNoDecision, "One click answers.")
-	assert_false(_permanent(target).is_tapped)
+	assert_false(Scenario.seen(_presenter.snapshot().view, target).is_tapped)
 	assert_true(_presenter.snapshot().view.stack.is_empty(), "The ability resolved all the same.")
 
 
@@ -77,7 +77,7 @@ func test_a_click_on_yes_answers_yes_at_once() -> void:
 	_screen.info_panel().affirmative_button().pressed.emit()
 	_presenter.wait_until_idle()
 
-	assert_true(_permanent(target).is_tapped, "The answer clicked is given, not the one selected before.")
+	assert_true(Scenario.seen(_presenter.snapshot().view, target).is_tapped, "The answer clicked is given, not the one selected before.")
 	assert_null(_screen.info_panel().no_button(), "Nothing is asked any more.")
 
 
@@ -109,7 +109,7 @@ func test_the_selected_no_is_lit_and_the_pass_key_gives_it() -> void:
 	_screen.press_key(KEY_SPACE)
 	_presenter.wait_until_idle()
 
-	assert_false(_permanent(target).is_tapped)
+	assert_false(Scenario.seen(_presenter.snapshot().view, target).is_tapped)
 	assert_true(_presenter.snapshot().view.stack.is_empty(), "The ability resolved all the same.")
 
 
@@ -148,13 +148,6 @@ func _target_id() -> int:
 		if item.id == asked.stack_object_id:
 			return item.targets[0].id
 	return -1
-
-
-func _permanent(object_id: int) -> MmObjectView:
-	for permanent: MmObjectView in _presenter.snapshot().view.battlefield:
-		if permanent.id == object_id:
-			return permanent
-	return null
 
 
 ## Opens the screen in the Hero's first main phase holding Snarer, casts it, and lets its

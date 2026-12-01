@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_5ffqu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_nwn2l"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flash_ability.gd" id="2_ouq8q"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="3_ovna4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_xfgh3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/enchant_ability.gd" id="4_l83c5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/mm_continuous_effect.gd" id="5_rjsxs"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/attached_to_selection.gd" id="6_x3mct"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/lose_all_abilities_continuous_effect.gd" id="7_8idc8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/set_colors_continuous_effect.gd" id="8_ls83g"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/set_card_types_continuous_effect.gd" id="9_ye0sd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/set_creature_types_continuous_effect.gd" id="10_30a3k"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="11_ho6rm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/set_power_toughness_continuous_effect.gd" id="12_rn3rc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/continuous_static_ability.gd" id="13_0266b"]
+
+[sub_resource type="Resource" id="Resource_bxq3p"]
+script = ExtResource("2_ouq8q")
+
+[sub_resource type="Resource" id="Resource_xi40i"]
+script = ExtResource("3_ovna4")
+
+[sub_resource type="Resource" id="Resource_omvcj"]
+script = ExtResource("4_l83c5")
+filter = SubResource("Resource_xi40i")
+
+[sub_resource type="Resource" id="Resource_tek1l"]
+script = ExtResource("6_x3mct")
+
+[sub_resource type="Resource" id="Resource_qg83w"]
+script = ExtResource("7_8idc8")
+affected = SubResource("Resource_tek1l")
+
+[sub_resource type="Resource" id="Resource_ehos8"]
+script = ExtResource("6_x3mct")
+
+[sub_resource type="Resource" id="Resource_oy08p"]
+script = ExtResource("8_ls83g")
+colors = Array[int]([2])
+affected = SubResource("Resource_ehos8")
+
+[sub_resource type="Resource" id="Resource_isp71"]
+script = ExtResource("6_x3mct")
+
+[sub_resource type="Resource" id="Resource_o4yyv"]
+script = ExtResource("9_ye0sd")
+card_types = Array[int]([1])
+affected = SubResource("Resource_isp71")
+
+[sub_resource type="Resource" id="Resource_3ap0q"]
+script = ExtResource("6_x3mct")
+
+[sub_resource type="Resource" id="Resource_a1m0m"]
+script = ExtResource("10_30a3k")
+creature_types = Array[String](["Skeleton"])
+affected = SubResource("Resource_3ap0q")
+
+[sub_resource type="Resource" id="Resource_grt8u"]
+script = ExtResource("6_x3mct")
+
+[sub_resource type="Resource" id="Resource_d0wvj"]
+script = ExtResource("11_ho6rm")
+value = 1
+
+[sub_resource type="Resource" id="Resource_urrbo"]
+script = ExtResource("11_ho6rm")
+value = 1
+
+[sub_resource type="Resource" id="Resource_2gbrg"]
+script = ExtResource("12_rn3rc")
+power = SubResource("Resource_d0wvj")
+toughness = SubResource("Resource_urrbo")
+affected = SubResource("Resource_grt8u")
+
+[sub_resource type="Resource" id="Resource_m8tou"]
+script = ExtResource("13_0266b")
+effects = Array[ExtResource("5_rjsxs")]([SubResource("Resource_qg83w"), SubResource("Resource_oy08p"), SubResource("Resource_o4yyv"), SubResource("Resource_a1m0m"), SubResource("Resource_2gbrg")])
+
+[sub_resource type="Resource" id="Resource_8qejo"]
+script = ExtResource("2_nwn2l")
+generic = 1
+symbols = Array[int]([1])
+
+[resource]
+script = ExtResource("3_xfgh3")
+name = "Eaten by Piranhas"
+card_types = Array[int]([2])
+subtypes = Array[String](["Aura"])
+mana_cost = SubResource("Resource_8qejo")
+abilities = Array[ExtResource("1_5ffqu")]([SubResource("Resource_bxq3p"), SubResource("Resource_omvcj"), SubResource("Resource_m8tou")])
+rarity = 1

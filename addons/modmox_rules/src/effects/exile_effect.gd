@@ -24,11 +24,8 @@ func next_batch(state: MmGameState, context: MmEffectContext, step: int, _number
 		return events
 	if until_source_leaves and not _source_is_on_the_battlefield(state, context):
 		return events  # CR 610.3c
-	for found: MmReference in selection.select(state, context):
-		var exiled: MmGameObject = state.object(found.id) if found.is_object() else null
-		if exiled == null or exiled.zone() == null:
-			continue
-		if exiled.zone() != state.battlefield and exiled.zone().kind != MmZone.Kind.GRAVEYARD:
+	for exiled: MmGameObject in selection.select_objects(state, context):
+		if exiled.zone() == null or (exiled.zone() != state.battlefield and exiled.zone().kind != MmZone.Kind.GRAVEYARD):
 			continue
 		var move: ZoneChangeEvent = ZoneChangeEvent.new(exiled, state.exile, MmZone.BOTTOM, ZoneChangeEvent.Reason.EXILE)
 		if links_to_source or until_source_leaves:

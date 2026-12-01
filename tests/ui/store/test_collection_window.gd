@@ -156,6 +156,25 @@ func test_sell_takes_the_card_out_and_counts_the_gold_up() -> void:
 	assert_false(_screen.is_price_red(cards[0]))
 
 
+## The art of the cards near the view is asked for at once, for worker threads to load, and
+## is kept when the window closes: opening it again loads none.
+func test_its_cards_art_is_loaded_on_threads_and_kept_after_it_closes() -> void:
+	var library: ArtLibrary = ArtLibrary.shared()
+	library.forget_kept()
+	await _open_window()
+
+	for file: String in FILES:
+		assert_true(library.is_kept(file) or library.is_loading(file), "%s is asked for" % file)
+	await wait_until(func() -> bool: return FILES.all(
+			func(file: String) -> bool: return _window().face_of(_cards[file]) != null), 5.0)
+	await _click(_center(_window().close_button()))
+	await wait_process_frames(2)
+
+	assert_null(_screen.collection_window())
+	for file: String in FILES:
+		assert_true(library.is_kept(file), "%s is kept" % file)
+
+
 ## The run's Collection made small and known: twelve cards in three Decks. Grizzly Bears is in
 ## Aggro and Control, Serra Angel in Control alone, and Shatter in none.
 func _hold_sample() -> void:

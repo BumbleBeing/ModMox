@@ -4,6 +4,11 @@ extends RefCounted
 ## in content/art/, named by the definition's file name, and one manifest holding each
 ## image's Scryfall credits and focus point (A233). Art belongs to the Card Definition, so a
 ## renamed Run Card keeps its art.
+##
+## Loading a picture takes about 7 ms, too long for a frame that makes several faces. So a
+## picture asked for is kept loaded, up to KEPT of them, and a screen that is about to show
+## cards can request() their art first: worker threads load it, and is_ready() says when a
+## face can be made from it without waiting.
 
 const FOLDER: String = "res://content/art/"
 const MANIFEST: String = "res://content/art/art.json"
@@ -17,9 +22,19 @@ const EMBLEM_MANIFEST: String = "res://content/art/emblems/art.json"
 ## ADR 0045): "tokens/cat_1_1_white".
 const TOKENS: String = "tokens/"
 const MIDDLE: Vector2 = Vector2(0.5, 0.5)
+## How many pictures are kept loaded. A screenful of the Collection and a Deck are about a
+## hundred; a picture is about 1.5 MB loaded.
+const KEPT: int = 128
 
 ## Card file name → {"set", "collector_number", "artist", "scryfall_id", "focus": [x, y]}.
 var entries: Dictionary = {}
+## The most pictures kept loaded. Tests replace it.
+var kept_limit: int = KEPT
+
+## Art key → its picture, kept loaded: the one asked for longest ago first.
+var _kept: Dictionary[String, Texture2D] = {}
+## The art keys a worker thread is loading, or has loaded and not yet handed over.
+var _loading: Dictionary[String, bool] = {}
 
 static var _shared: ArtLibrary = null
 
@@ -39,15 +54,86 @@ func _init() -> void:
 
 
 ## The art for [param key], or null when the card has none (a Card Face then shows its name
-## in the art window).
+## in the art window). It is kept loaded. Art a worker thread is still loading is waited for.
 func texture(key: String) -> Texture2D:
-	var path: String = FOLDER + key + ".jpg"
-	return load(path) as Texture2D if key != "" and ResourceLoader.exists(path) else null
+	if _kept.has(key):
+		var kept: Texture2D = _kept[key]
+		# Asked for again, it is the last to be let go.
+		_kept.erase(key)
+		_kept[key] = kept
+		return kept
+	if not has_art(key):
+		return null
+	var art: Texture2D = null
+	if _loading.has(key):
+		_loading.erase(key)
+		art = ResourceLoader.load_threaded_get(_path(key)) as Texture2D
+	else:
+		art = load(_path(key)) as Texture2D
+	_keep(key, art)
+	return art
+
+
+## Starts loading [param key]'s art on a worker thread, unless it is kept, is loading
+## already or the card has none. texture() then answers without loading once is_ready().
+func request(key: String) -> void:
+	if _kept.has(key) or _loading.has(key) or not has_art(key):
+		return
+	_take_loaded()
+	if ResourceLoader.load_threaded_request(_path(key)) == OK:
+		_loading[key] = true
+
+
+## Whether texture() would answer for [param key] without loading or waiting: its art is
+## kept, a worker thread has finished with it, or the card has none.
+func is_ready(key: String) -> bool:
+	if _kept.has(key):
+		return true
+	if _loading.has(key):
+		return ResourceLoader.load_threaded_get_status(_path(key)) != ResourceLoader.THREAD_LOAD_IN_PROGRESS
+	return not has_art(key)
+
+
+## Whether a worker thread is loading [param key]'s art, or has loaded it and no one has
+## asked for it since.
+func is_loading(key: String) -> bool:
+	return _loading.has(key)
+
+
+## Whether [param key]'s art is kept loaded.
+func is_kept(key: String) -> bool:
+	return _kept.has(key)
+
+
+## How many pictures are kept loaded.
+func kept_count() -> int:
+	return _kept.size()
+
+
+## Lets every kept picture go: each stays loaded only while something else holds it.
+func forget_kept() -> void:
+	_kept.clear()
 
 
 ## Whether [param key]'s image is in content/art/, imported or not.
 func has_image(key: String) -> bool:
 	return key != "" and FileAccess.file_exists(FOLDER + key + ".jpg")
+
+
+## Whether [param key] has art that can be loaded.
+func has_art(key: String) -> bool:
+	return key != "" and ResourceLoader.exists(_path(key))
+
+
+## The art key of the card named [param card_name]: what its Card Definition's file is
+## named, its name in lower case with apostrophes left out and every other run of marks and
+## spaces made one underscore. "Brimaz, King of Oreskos" is brimaz_king_of_oreskos.
+static func card_key(card_name: String) -> String:
+	var plain: String = card_name.to_lower().replace("'", "").replace("’", "")
+	var words: PackedStringArray = []
+	for found: RegExMatch in RegEx.create_from_string("[a-z0-9]+").search_all(plain):
+		words.append(found.get_string())
+	return "_".join(words)
 
 
 ## The art key of the Emblem authored in the file named [param file_name].
@@ -113,6 +199,31 @@ static func crop(art_size: Vector2, box_size: Vector2, point: Vector2) -> Rect2:
 	var scale: Vector2 = Vector2(box_aspect / art_aspect, 1.0) if art_aspect > box_aspect else Vector2(1.0, art_aspect / box_aspect)
 	var corner: Vector2 = (point - scale / 2.0).clamp(Vector2.ZERO, Vector2.ONE - scale)
 	return Rect2(corner, scale)
+
+
+func _path(key: String) -> String:
+	return FOLDER + key + ".jpg"
+
+
+
+
+## Keeps [param art] loaded as [param key]'s, and lets go of those asked for longest ago
+## while there are more than kept_limit.
+func _keep(key: String, art: Texture2D) -> void:
+	if art == null:
+		return
+	_kept[key] = art
+	while _kept.size() > kept_limit:
+		_kept.erase(_kept.keys()[0])
+
+
+## Takes from the worker threads the art they have finished loading, and keeps it. Art that
+## no one came back for (its cards scrolled away) would otherwise stay loaded uncounted.
+func _take_loaded() -> void:
+	for key: String in _loading.keys():
+		if ResourceLoader.load_threaded_get_status(_path(key)) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			_loading.erase(key)
+			_keep(key, ResourceLoader.load_threaded_get(_path(key)) as Texture2D)
 
 
 ## The manifest at [param path] as a Dictionary; empty if there is none or it is not one.

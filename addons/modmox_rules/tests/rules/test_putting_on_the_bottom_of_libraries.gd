@@ -16,7 +16,7 @@ func test_it_puts_the_target_from_the_opponents_graveyard_into_their_library() -
 	assert_eq(Scenario.resolve_stack(engine), "")
 
 	assert_eq(Scenario.card_in_graveyard(engine, villain, "Ogre"), -1)
-	var moved: Array[ZoneChangeEvent] = _moves_with(engine, Reason.PUT_ON_BOTTOM)
+	var moved: Array[ZoneChangeEvent] = Scenario.moves_with(engine, Reason.PUT_ON_BOTTOM)
 	assert_eq(moved.size(), 1)
 	assert_eq(moved[0].from_zone_kind, MmZone.Kind.GRAVEYARD)
 	assert_eq(moved[0].to_zone_kind, MmZone.Kind.LIBRARY)
@@ -65,7 +65,7 @@ func test_with_its_target_gone_from_the_graveyard_nothing_is_put_into_the_librar
 	assert_eq(Scenario.resolve_stack(engine), "")
 
 	assert_eq(Scenario.exiled_by_owner(engine, villain).size(), 1, "The Scavenger exiled it first.")
-	assert_eq(_moves_with(engine, Reason.PUT_ON_BOTTOM).size(), 0)
+	assert_eq(Scenario.moves_with(engine, Reason.PUT_ON_BOTTOM).size(), 0)
 	assert_eq(villain.library.size(), size)
 
 
@@ -99,15 +99,6 @@ func _kill_ogre(engine: MmEngine) -> int:
 
 func _scavenger(engine: MmEngine) -> int:
 	return Scenario.permanent_named(engine, engine.hero().id, "Scavenger")
-
-
-func _moves_with(engine: MmEngine, reason: ZoneChangeEvent.Reason) -> Array[ZoneChangeEvent]:
-	var found: Array[ZoneChangeEvent] = []
-	for event: MmEvent in engine.event_log():
-		var moved: ZoneChangeEvent = event as ZoneChangeEvent
-		if moved != null and moved.reason == reason:
-			found.append(moved)
-	return found
 
 
 ## The Hero's main phase on Game Turn 3, with a Scavenger on their battlefield and an Ogre

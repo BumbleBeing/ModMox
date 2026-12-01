@@ -10,6 +10,7 @@ extends GutTest
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const DefaultAnswerAgent := preload("res://addons/modmox_rules/tests/support/default_answer_agent.gd")
+const Drive := preload("res://tests/ui/encounter/support/drive.gd")
 const HERO: int = MmEncounterSetup.HERO_PLAYER_ID
 const VILLAIN: int = MmEncounterSetup.VILLAIN_PLAYER_ID
 const SCREEN: Vector2 = Vector2(1920, 1080)
@@ -99,11 +100,11 @@ func test_the_cursor_on_the_card_in_the_window_says_what_a_click_does() -> void:
 	await wait_process_frames(3)
 	var on_card: Vector2 = window.face_of(_top_id()).get_global_rect().get_center()
 
-	_window.push_input(_motion(on_card))
+	_window.push_input(Drive.motion(on_card))
 	await wait_process_frames(2)
 
 	assert_eq(_screen.info_panel().option_text(), "Cast Cub from the top of your library")
-	_window.push_input(_motion(AWAY))
+	_window.push_input(Drive.motion(AWAY))
 	await wait_process_frames(2)
 	assert_eq(_screen.info_panel().option_text(), "")
 
@@ -119,12 +120,12 @@ func test_the_cursor_on_the_card_in_the_window_previews_what_paying_for_it_taps(
 	var window: PileWindow = _screen.pile_window(MINE)
 	await wait_process_frames(3)
 
-	_window.push_input(_motion(window.face_of(_top_id()).get_global_rect().get_center()))
+	_window.push_input(Drive.motion(window.face_of(_top_id()).get_global_rect().get_center()))
 	await wait_process_frames(2)
 	_screen.follow_preview(0.0)
 
 	assert_eq(_screen.previewed_answer(), cast, "Paid for like a card in hand.")
-	_window.push_input(_motion(AWAY))
+	_window.push_input(Drive.motion(AWAY))
 	await wait_process_frames(2)
 	_screen.follow_preview(0.0)
 	assert_eq(_screen.previewed_answer(), EncounterScreen.NO_PREVIEW)
@@ -181,7 +182,7 @@ func _open(cards: Array[MmCardDefinition], top_name: String, in_a_viewport: bool
 		_presenter.pass_priority()
 		_presenter.wait_until_idle()
 	if in_a_viewport:
-		_window.push_input(_motion(AWAY))
+		_window.push_input(Drive.motion(AWAY))
 
 
 ## Casts the card named [param card_name] from the hand and lets it resolve.
@@ -237,10 +238,3 @@ func _names_on_battlefield() -> Array[String]:
 	for seen: MmObjectView in _presenter.snapshot().view.battlefield:
 		names.append(seen.name)
 	return names
-
-
-func _motion(at: Vector2) -> InputEventMouseMotion:
-	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
-	motion.position = at
-	motion.global_position = at
-	return motion

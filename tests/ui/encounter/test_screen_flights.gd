@@ -5,6 +5,7 @@ extends GutTest
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const DefaultAnswerAgent := preload("res://addons/modmox_rules/tests/support/default_answer_agent.gd")
+const Drive := preload("res://tests/ui/encounter/support/drive.gd")
 const HERO: int = MmEncounterSetup.HERO_PLAYER_ID
 const VILLAIN: int = MmEncounterSetup.VILLAIN_PLAYER_ID
 const SCREEN: Vector2 = Vector2(1920, 1080)
@@ -38,7 +39,7 @@ func test_with_flights_off_a_card_is_simply_where_it_belongs() -> void:
 
 	_play("Forest")
 
-	var forest: int = _permanents("Forest")[0]
+	var forest: int = Drive.permanents(_presenter, "Forest")[0]
 	assert_eq(_screen.flight_layer().flying_ids(), [] as Array[int])
 	assert_null(_screen.flight_card_of(forest))
 
@@ -55,17 +56,17 @@ func test_a_land_played_flies_from_its_place_in_the_hand_to_its_place_in_the_row
 
 	_play("Forest")
 
-	var forest: int = _permanents("Forest")[0]
+	var forest: int = Drive.permanents(_presenter, "Forest")[0]
 	var card: FlightCard = _screen.flight_card_of(forest)
 	var to: Vector2 = _screen.face_motion().rest_of(forest).center
 	assert_almost_eq(card.position, from, NEAR, "It starts where it was in the hand.")
 	assert_true(card.leaving_face() is CardFace)
 	assert_true(card.landing_face() is BattlefieldFace)
 	assert_eq(_screen.face_of(forest).modulate.a, 0.0, "Its place in the row shows nothing until it lands.")
-	_advance(FLIGHT / 2.0)
+	Drive.advance(_screen, FLIGHT / 2.0)
 	assert_almost_eq(card.position, (from + to) / 2.0, NEAR)
 	assert_eq(_screen.face_of(forest).modulate.a, 0.0)
-	_advance(FLIGHT / 2.0)
+	Drive.advance(_screen, FLIGHT / 2.0)
 
 	assert_null(_screen.flight_card_of(forest))
 	assert_true(card.is_queued_for_deletion())
@@ -76,7 +77,7 @@ func test_a_land_played_flies_from_its_place_in_the_hand_to_its_place_in_the_row
 func test_a_flying_card_is_over_every_window_and_takes_no_clicks() -> void:
 	_open(_bears())
 	_play("Forest")
-	var card: FlightCard = _screen.flight_card_of(_permanents("Forest")[0])
+	var card: FlightCard = _screen.flight_card_of(Drive.permanents(_presenter, "Forest")[0])
 	var layer: Control = card.get_parent() as Control
 
 	_screen.stack_window().move_to_front()
@@ -90,9 +91,9 @@ func test_a_flying_card_is_over_every_window_and_takes_no_clicks() -> void:
 func test_a_redraw_mid_flight_carries_the_card_on_from_where_it_had_got_to() -> void:
 	_open(_bears())
 	_play("Forest")
-	var forest: int = _permanents("Forest")[0]
+	var forest: int = Drive.permanents(_presenter, "Forest")[0]
 	var card: FlightCard = _screen.flight_card_of(forest)
-	_advance(FLIGHT / 2.0)
+	Drive.advance(_screen, FLIGHT / 2.0)
 	var before: Vector2 = card.position
 	var face: Control = _screen.face_of(forest)
 
@@ -102,17 +103,17 @@ func test_a_redraw_mid_flight_carries_the_card_on_from_where_it_had_got_to() -> 
 	assert_same(_screen.flight_card_of(forest), card)
 	assert_almost_eq(card.position, before, NEAR)
 	assert_eq(_screen.face_of(forest).modulate.a, 0.0, "The new face shows nothing either.")
-	_advance(FLIGHT / 2.0)
+	Drive.advance(_screen, FLIGHT / 2.0)
 	assert_null(_screen.flight_card_of(forest))
 	assert_eq(_screen.face_of(forest).modulate.a, 1.0)
 
 
 func test_a_creature_that_dies_flies_to_its_owners_graveyard_and_leaves_no_ghost() -> void:
-	_open(_setup_of([_bear(), Scenario.free_shock("Zap", 2)]))
+	_open(Scenario.setup_of([_bear(), Scenario.free_shock("Zap", 2)]))
 	_cast("Bear")
 	_resolve()
 	_settle()
-	var bear: int = _permanents("Bear")[0]
+	var bear: int = Drive.permanents(_presenter, "Bear")[0]
 	var place: Vector2 = _middle(_screen.face_of(bear))
 
 	_cast("Zap")
@@ -136,11 +137,11 @@ func test_a_creature_that_dies_flies_to_its_owners_graveyard_and_leaves_no_ghost
 
 func test_a_token_that_dies_fades_where_it_stood_and_flies_nowhere() -> void:
 	# Game ADR 0045: a token ceases to exist (CR 704.5d), so it is a ghost, never a flight.
-	_open(_setup_of([Scenario.free_tokens("Kitten", Scenario.cat()), Scenario.free_shock("Zap", 2)]))
+	_open(Scenario.setup_of([Scenario.free_tokens("Kitten", Scenario.cat()), Scenario.free_shock("Zap", 2)]))
 	_cast("Kitten")
 	_resolve()
 	_settle()
-	var cat: int = _permanents("Cat Token")[0]
+	var cat: int = Drive.permanents(_presenter, "Cat Token")[0]
 
 	_cast("Zap")
 	_target(cat)
@@ -153,12 +154,12 @@ func test_a_token_that_dies_fades_where_it_stood_and_flies_nowhere() -> void:
 
 
 func test_a_pile_shows_the_card_under_the_one_still_in_the_air() -> void:
-	_open(_setup_of([_bear(), Scenario.free_shock("Zap", 2)]))
+	_open(Scenario.setup_of([_bear(), Scenario.free_shock("Zap", 2)]))
 	_cast("Bear")
 	_resolve()
 	_settle()
 	_cast("Zap")
-	_target(_permanents("Bear")[0])
+	_target(Drive.permanents(_presenter, "Bear")[0])
 	_resolve()
 	_settle()
 	_cast("Bear")
@@ -166,7 +167,7 @@ func test_a_pile_shows_the_card_under_the_one_still_in_the_air() -> void:
 	_settle()
 	var under: int = _presenter.snapshot().view.graveyards[HERO].back().id
 	_cast("Zap")
-	_target(_permanents("Bear")[0])
+	_target(Drive.permanents(_presenter, "Bear")[0])
 	_resolve()
 
 	assert_eq(_screen.face_of(under).modulate.a, 1.0, "The card that was on top is still seen")
@@ -187,13 +188,13 @@ func test_a_spell_cast_flies_to_the_art_of_its_entry_in_the_stack_window_and_fad
 	var card: FlightCard = _screen.flight_card_of(spell)
 	assert_almost_eq(card.position, from, NEAR)
 	assert_null(card.landing_face(), "A card all the way.")
-	_advance(FLIGHT / 2.0)
+	Drive.advance(_screen, FLIGHT / 2.0)
 	assert_eq(card.modulate.a, 1.0, "Solid for most of the way.")
-	_advance(FLIGHT * 0.45)
+	Drive.advance(_screen, FLIGHT * 0.45)
 	assert_lt(card.modulate.a, 0.2)
 	assert_almost_eq(card.position, _art_of(spell), Vector2(6, 6))
 	assert_almost_eq(card.leaving_face().scale.y * card.leaving_face().size.y, StackEntry.ART_SIZE, 3.0, "As small as the art.")
-	_advance(FLIGHT * 0.05)
+	Drive.advance(_screen, FLIGHT * 0.05)
 	assert_null(_screen.flight_card_of(spell))
 
 
@@ -208,20 +209,20 @@ func test_a_permanent_spell_that_resolves_fades_in_at_its_entry_and_flies_to_its
 
 	_resolve()
 
-	var bear: int = _permanents("Bear")[0]
+	var bear: int = Drive.permanents(_presenter, "Bear")[0]
 	var card: FlightCard = _screen.flight_card_of(bear)
 	assert_almost_eq(card.position, from, NEAR)
 	assert_eq(card.modulate.a, 0.0, "It appears from nothing.")
 	assert_true(card.landing_face() is BattlefieldFace)
-	_advance(FLIGHT / 2.0)
+	Drive.advance(_screen, FLIGHT / 2.0)
 	assert_eq(card.modulate.a, 1.0)
-	_advance(FLIGHT / 2.0)
+	Drive.advance(_screen, FLIGHT / 2.0)
 	assert_null(_screen.flight_card_of(bear))
 	assert_eq(_screen.face_of(bear).modulate.a, 1.0)
 
 
 func test_a_spell_that_resolves_while_on_its_way_to_the_stack_flies_on_from_where_it_had_got_to() -> void:
-	_open(_setup_of([Scenario.instant("Spark", Scenario.mana_cost(0), [], [])]))
+	_open(Scenario.setup_of([Scenario.instant("Spark", Scenario.mana_cost(0), [], [])]))
 	var from: Vector2 = _middle(_screen.face_of(_in_hand("Spark")))
 
 	# The Hero's own spell is passed for them and the Villain passes, before the card has
@@ -237,7 +238,7 @@ func test_a_spell_that_resolves_while_on_its_way_to_the_stack_flies_on_from_wher
 
 
 func test_an_instant_that_resolves_from_the_stack_flies_from_its_entry_to_the_graveyard() -> void:
-	_open(_setup_of([Scenario.instant("Spark", Scenario.mana_cost(0), [], [])]))
+	_open(Scenario.setup_of([Scenario.instant("Spark", Scenario.mana_cost(0), [], [])]))
 	_presenter.is_hold_key_down = true
 	_cast("Spark")
 	_presenter.is_hold_key_down = false
@@ -306,13 +307,13 @@ func test_a_drawn_card_landing_leaves_an_open_option_menu_alone() -> void:
 
 	assert_true(_screen.option_menu().is_open(), "The card landing is no new board: the menu stays.")
 	_screen.option_menu().close()
-	_advance(0.01)
+	Drive.advance(_screen, 0.01)
 	assert_not_null(_screen.face_of(drawn), "The card joins the hand once the menu has closed.")
 	assert_eq(_screen.face_of(drawn).modulate.a, 1.0)
 
 
 func test_cards_drawn_together_leave_the_library_one_at_a_time() -> void:
-	_open(_setup_of([Scenario.free_draw("Insight", 3)]))
+	_open(Scenario.setup_of([Scenario.free_draw("Insight", 3)]))
 	_screen.flight_layer().gap_seconds = 0.1
 	_settle()
 	var held: Array[int] = _hand_ids()
@@ -338,14 +339,14 @@ func test_cards_drawn_together_leave_the_library_one_at_a_time() -> void:
 	drawn.sort()
 	assert_eq(drawn.size(), 3)
 	var library: Vector2 = _pile("hero_library")
-	_advance(0.05)
+	Drive.advance(_screen, 0.05)
 	assert_gt(_screen.flight_card_of(drawn[0]).position.distance_to(library), 2.0, "The first has left,")
 	assert_almost_eq(_screen.flight_card_of(drawn[1]).position, library, NEAR, "the second has not,")
 	assert_almost_eq(_screen.flight_card_of(drawn[2]).position, library, NEAR, "nor the third.")
-	_advance(0.1)
+	Drive.advance(_screen, 0.1)
 	assert_gt(_screen.flight_card_of(drawn[1]).position.distance_to(library), 2.0, "Then the second,")
 	assert_almost_eq(_screen.flight_card_of(drawn[2]).position, library, NEAR)
-	_advance(0.1)
+	Drive.advance(_screen, 0.1)
 	assert_gt(_screen.flight_card_of(drawn[2]).position.distance_to(library), 2.0, "then the third.")
 	var other: int = -1
 	for object_id: int in _hand_ids():
@@ -354,16 +355,16 @@ func test_cards_drawn_together_leave_the_library_one_at_a_time() -> void:
 	var other_at: Vector2 = _screen.face_of(other).position
 	for object_id: int in drawn:
 		assert_null(_screen.face_of(object_id), "None is in the hand while it is in the air.")
-	_advance(0.2)
+	Drive.advance(_screen, 0.2)
 	assert_not_null(_screen.face_of(drawn[0]), "The first joins the hand as it lands,")
 	assert_eq(_screen.face_of(drawn[0]).modulate.a, 1.0)
 	assert_null(_screen.face_of(drawn[1]), "and the second is still on its way.")
 	assert_eq(_screen.face_of(other).position, other_at, "The hand does not jump to make room: it eases from where it was.")
-	_advance(0.1)
+	Drive.advance(_screen, 0.1)
 	assert_not_null(_screen.face_of(drawn[1]))
 	assert_null(_screen.face_of(drawn[2]))
 	var last: FlightCard = _screen.flight_card_of(drawn[2])
-	_advance(FLIGHT * 1.5)
+	Drive.advance(_screen, FLIGHT * 1.5)
 	assert_almost_eq(last.position, _middle(_screen.face_of(drawn[2])), NEAR, "Each lands on the place it takes.")
 	for object_id: int in drawn:
 		assert_eq(_screen.face_of(object_id).modulate.a, 1.0, "Each is in the hand once it lands.")
@@ -389,7 +390,7 @@ func test_a_discarded_card_flies_from_the_hand_to_the_graveyard() -> void:
 func test_an_undo_takes_every_card_out_of_the_air_and_flies_nothing() -> void:
 	_open(_bears())
 	_play("Forest")
-	var card: FlightCard = _screen.flight_card_of(_permanents("Forest")[0])
+	var card: FlightCard = _screen.flight_card_of(Drive.permanents(_presenter, "Forest")[0])
 
 	_screen.undo()
 
@@ -398,13 +399,13 @@ func test_an_undo_takes_every_card_out_of_the_air_and_flies_nothing() -> void:
 	assert_eq(_screen.face_of(_in_hand("Forest")).modulate.a, 1.0, "The card is back in the hand at once.")
 
 	_play("Forest")
-	assert_not_null(_screen.flight_card_of(_permanents("Forest")[0]), "What happens after an undo flies as usual.")
+	assert_not_null(_screen.flight_card_of(Drive.permanents(_presenter, "Forest")[0]), "What happens after an undo flies as usual.")
 
 
 func test_a_window_of_another_size_lands_every_card_at_once() -> void:
 	_open(_bears())
 	_play("Forest")
-	var forest: int = _permanents("Forest")[0]
+	var forest: int = Drive.permanents(_presenter, "Forest")[0]
 
 	_screen.size = Vector2(1600, 1000)
 
@@ -414,7 +415,7 @@ func test_a_window_of_another_size_lands_every_card_at_once() -> void:
 
 
 func test_a_permanent_that_leaves_while_scrolled_out_of_sight_flies_from_the_arrow_at_that_end_of_its_line() -> void:
-	_open(_setup_of([_bear(), _bear(), Scenario.free_shock("Zap", 2)]))
+	_open(Scenario.setup_of([_bear(), _bear(), Scenario.free_shock("Zap", 2)]))
 	for bear: int in 4:
 		_cast("Bear")
 		_resolve()
@@ -423,7 +424,7 @@ func test_a_permanent_that_leaves_while_scrolled_out_of_sight_flies_from_the_arr
 	_screen.size = Vector2(1100, 1080)
 	_screen.line("hero_creatures").scroll_to(0.0)
 	var arrow: Vector2 = _screen.line("hero_creatures").right_arrow().get_global_rect().get_center() - _screen.global_position
-	var bears: Array[int] = _permanents("Bear")
+	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
 
 	_cast("Zap")
 	_target(bears[3])
@@ -444,12 +445,12 @@ func test_a_card_returned_from_a_graveyard_flies_from_its_pile_with_its_window_o
 
 
 func _check_a_raised_bear_flies_from_the_pile(is_window_open: bool) -> void:
-	_open(_setup_of([_bear(), Scenario.free_shock("Zap", 2), Scenario.free_raise("Raise")]))
+	_open(Scenario.setup_of([_bear(), Scenario.free_shock("Zap", 2), Scenario.free_raise("Raise")]))
 	_cast("Bear")
 	_resolve()
 	_settle()
 	_cast("Zap")
-	_target(_permanents("Bear")[0])
+	_target(Drive.permanents(_presenter, "Bear")[0])
 	_resolve()
 	_settle()
 	if is_window_open:
@@ -482,7 +483,7 @@ func _ids_in_hand() -> Array[int]:
 
 ## Opens a screen whose faces take MOVE seconds to move and whose cards take
 ## [param flight_seconds] to fly, with the Hero in their first main phase, auto-pass off.
-## The screen does not run by itself: only _advance() lets time go by.
+## The screen does not run by itself: only Drive.advance(_screen) lets time go by.
 func _open(setup: MmEncounterSetup, flight_seconds: float = FLIGHT) -> void:
 	_screen = EncounterScreen.new()
 	_screen.starts_itself = false
@@ -508,31 +509,16 @@ func _open(setup: MmEncounterSetup, flight_seconds: float = FLIGHT) -> void:
 
 ## The Hero's deck alternates Forests and free 2/2 Bears.
 func _bears() -> MmEncounterSetup:
-	return _setup_of([Scenario.basic_land("Forest"), _bear()])
+	return Scenario.setup_of([Scenario.basic_land("Forest"), _bear()])
 
 
 func _bear() -> MmCardDefinition:
 	return Scenario.creature("Bear", 2, 2, [], Scenario.mana_cost(0))
 
 
-func _setup_of(cards: Array[MmCardDefinition]) -> MmEncounterSetup:
-	var deck: Array[MmCardDefinition] = []
-	for index: int in 40:
-		deck.append(cards[index % cards.size()])
-	return Scenario.setup_with(deck, Scenario.copies(Scenario.vanilla("Card"), 40))
-
-
-## Lets [param seconds] go by in short frames, and a hair more.
-func _advance(seconds: float) -> void:
-	var frames: int = ceili(seconds / 0.01)
-	for frame: int in frames:
-		_screen.advance_motion(seconds / frames)
-	_screen.advance_motion(0.000001)
-
-
 ## Lets every move and flight finish.
 func _settle() -> void:
-	_advance(FLIGHT * 1.5)
+	Drive.advance(_screen, FLIGHT * 1.5)
 
 
 ## Where the middle of [param face] is drawn, in the screen's coordinates.
@@ -613,14 +599,6 @@ func _resolve() -> void:
 			return
 		_presenter.pass_priority()
 		_presenter.wait_until_idle()
-
-
-func _permanents(card_name: String) -> Array[int]:
-	var found: Array[int] = []
-	for permanent: MmObjectView in _presenter.snapshot().view.battlefield:
-		if permanent.name == card_name:
-			found.append(permanent.id)
-	return found
 
 
 ## Passes, one answer at a time, until [param is_there] says to stop.

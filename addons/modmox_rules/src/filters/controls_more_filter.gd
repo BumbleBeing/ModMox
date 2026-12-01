@@ -17,9 +17,4 @@ func matches(state: MmGameState, candidate: MmReference, context: MmEffectContex
 
 ## How many permanents [param player_id] controls that match [member filter].
 func _count_controlled_by(state: MmGameState, player_id: int, context: MmEffectContext) -> int:
-	var count: int = 0
-	for permanent: MmGameObject in state.battlefield.objects():
-		if permanent.controller_id == player_id \
-				and (filter == null or filter.matches(state, MmReference.to_object(permanent.id), context)):
-			count += 1
-	return count
+	return permanent_ids(state, filter, context, player_id).size()

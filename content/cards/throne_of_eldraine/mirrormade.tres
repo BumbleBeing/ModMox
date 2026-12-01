@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_uxkd7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_im6i1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="2_msh6j"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_jiqlg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="3_tx8ml"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/any_of_filter.gd" id="4_euatu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/enters_as_copy_ability.gd" id="5_8jckk"]
+
+[sub_resource type="Resource" id="Resource_cm525"]
+script = ExtResource("3_tx8ml")
+card_type = 0
+
+[sub_resource type="Resource" id="Resource_krhve"]
+script = ExtResource("3_tx8ml")
+card_type = 2
+
+[sub_resource type="Resource" id="Resource_k30th"]
+script = ExtResource("4_euatu")
+filters = Array[ExtResource("2_msh6j")]([SubResource("Resource_cm525"), SubResource("Resource_krhve")])
+
+[sub_resource type="Resource" id="Resource_u0wci"]
+script = ExtResource("5_8jckk")
+filter = SubResource("Resource_k30th")
+
+[sub_resource type="Resource" id="Resource_tug68"]
+script = ExtResource("2_im6i1")
+generic = 1
+symbols = Array[int]([1, 1])
+
+[resource]
+script = ExtResource("3_jiqlg")
+name = "Mirrormade"
+card_types = Array[int]([2])
+mana_cost = SubResource("Resource_tug68")
+abilities = Array[ExtResource("1_uxkd7")]([SubResource("Resource_u0wci")])
+rarity = 2

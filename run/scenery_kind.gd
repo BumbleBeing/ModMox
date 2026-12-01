@@ -18,6 +18,10 @@ extends Resource
 ## How many of it are placed, at fewest and at most; fewer where there is no room.
 @export var least: int = 1
 @export var most: int = 1
+## Its Clustering: how likely each of its pieces is to be placed close by one of its Kind
+## already placed, from 0 (anywhere) to 1 (always close by one, where there is room), so
+## trees stand in groves.
+@export_range(0.0, 1.0) var clustering: float = 0.0
 
 
 ## Why it cannot be placed, or "" if it can.
@@ -33,4 +37,6 @@ func validate() -> String:
 		return "%s has no scale." % name
 	if least < 0 or least > most:
 		return "%s places from %d to %d." % [name, least, most]
+	if clustering < 0.0 or clustering > 1.0:
+		return "%s clusters at %s, not a chance from 0 to 1." % [name, clustering]
 	return ""

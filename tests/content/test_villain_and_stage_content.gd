@@ -1,16 +1,10 @@
 extends GutTest
-## The authored Villains and placeholder Stages (ADR 0024, milestone 17): a Villain for
-## each deck in content/decks/, and a Tier 1 Stage of each color whose Boss is the Villain
-## with that color, each Villain in at most one list of a Stage.
+## The authored Villains and Stages (ADR 0024, milestone 17): a Villain for each deck in
+## content/decks/, and a Tier 1 Stage of each color, each Villain in at most one list of a
+## Stage.
 
 const VILLAINS: String = "res://content/villains/"
 const STAGES: String = "res://content/stages/"
-## The Villain each placeholder Stage has as its Boss, by the Stage's color.
-const BOSSES: Dictionary[MmCardTypes.CardColor, String] = {
-	MmCardTypes.CardColor.WHITE: "white_black", MmCardTypes.CardColor.BLACK: "white_black",
-	MmCardTypes.CardColor.BLUE: "blue_red", MmCardTypes.CardColor.RED: "blue_red",
-	MmCardTypes.CardColor.GREEN: "red_green",
-}
 
 
 ## Every deck in content/decks/ is a setup of exactly one Villain. A Villain's setups are its
@@ -78,6 +72,65 @@ func test_a_villain_with_another_number_of_setups_is_invalid() -> void:
 	assert_ne(villain.validate(), "")
 
 
+## Game ADR 0112: a Villain's own Emblems, each a title and its abilities authored in the
+## Villain's file, are held at every Tier after any its setup holds, on a copy of the setup.
+func test_a_villains_own_emblems_are_held_at_every_tier_after_its_setups() -> void:
+	var villain: Villain = Villain.new()
+	for index: int in 5:
+		var setup: MmPlayerSetup = MmPlayerSetup.new()
+		setup.starting_life = 20 + index
+		villain.setups.append(setup)
+	var decks: MmCardDefinition = _emblem("The Deck's Own")
+	villain.setups[2].emblems = [decks] as Array[MmCardDefinition]
+	var own: MmCardDefinition = _emblem("Lion's Roar")
+	villain.emblems = [own] as Array[MmCardDefinition]
+
+	assert_eq(villain.setup_for_tier(1).emblems, [own] as Array[MmCardDefinition])
+	assert_eq(villain.setup_for_tier(3).emblems, [decks, own] as Array[MmCardDefinition])
+	assert_eq(villain.setup_for_tier(3).starting_life, 22)
+	assert_eq(villain.setups[2].emblems, [decks] as Array[MmCardDefinition], "The setup itself is left alone.")
+	assert_eq(villain.setups[0].emblems.size(), 0)
+	assert_eq(villain.validate(), "")
+
+
+func test_a_villains_emblem_needs_a_title_and_an_ability() -> void:
+	var villain: Villain = Villain.new()
+	villain.setups.append(MmPlayerSetup.new())
+	villain.emblems = [_emblem("")] as Array[MmCardDefinition]
+	assert_ne(villain.validate(), "", "No title.")
+
+	villain.emblems = [_emblem("Lion's Roar")] as Array[MmCardDefinition]
+	villain.emblems[0].abilities.clear()
+	assert_ne(villain.validate(), "", "No ability.")
+
+	villain.emblems = [null] as Array[MmCardDefinition]
+	assert_ne(villain.validate(), "", "No Emblem.")
+
+
+func test_every_villain_in_content_is_valid() -> void:
+	for villain: Villain in ContentStages.all_villains():
+		assert_eq(villain.validate(), "", villain.resource_path)
+
+
+## Game ADR 0112: a Villain's Emblem is drawn with the art of the Magic card of the
+## Villain's name, or with its Portrait when Content holds no such art.
+func test_a_villains_emblem_is_drawn_with_the_art_of_the_card_of_its_name_or_its_portrait() -> void:
+	var brimaz: Villain = load(VILLAINS + "brimaz_king_of_oreskos.tres")
+	var placeholder: Villain = load(VILLAINS + "white_black.tres")
+
+	assert_eq(EmblemPicture.of_villain(brimaz).art_key, "brimaz_king_of_oreskos")
+	assert_null(EmblemPicture.of_villain(brimaz).sprite)
+	assert_eq(EmblemPicture.of_villain(placeholder).art_key, "", "There is no card named White-Black.")
+	assert_eq(EmblemPicture.of_villain(placeholder).sprite, placeholder.sprite)
+
+
+func _emblem(emblem_name: String) -> MmCardDefinition:
+	var emblem: MmCardDefinition = MmCardDefinition.new()
+	emblem.name = emblem_name
+	emblem.abilities = [FlyingAbility.new()] as Array[MmAbility]
+	return emblem
+
+
 ## One Stage of each color at each Tier: Tier 1's since milestone 17, and Tiers 2 to 5's
 ## placeholders since milestone 19.
 func test_there_is_one_stage_of_each_color_at_each_tier() -> void:
@@ -92,14 +145,12 @@ func test_there_is_one_stage_of_each_color_at_each_tier() -> void:
 			MmCardTypes.CardColor.RED, MmCardTypes.CardColor.GREEN] as Array[MmCardTypes.CardColor], "Tier %d" % tier)
 
 
-## T10: every Stage is valid under ADR 0024, and has its color's placeholder Villain as a
-## Boss. Villains added since are listed wherever they were put.
-func test_each_stage_is_valid_with_its_colors_placeholder_villain_as_a_boss() -> void:
+## T10: every Stage is valid under ADR 0024. Which Villains it lists is its own: a Stage
+## need not keep its color's placeholder Villain once it has Villains of its own, as Kitty
+## Keep does not.
+func test_each_stage_is_valid() -> void:
 	for stage: StageDefinition in ContentStages.all():
-		var boss: String = BOSSES[stage.color]
-
 		assert_eq(stage.validate(), "", stage.name)
-		assert_has(_files(stage.bosses), boss, stage.name)
 
 
 func test_a_stage_with_a_villain_in_two_lists_is_invalid() -> void:
@@ -157,8 +208,34 @@ func test_kitty_keep_has_six_valid_scenery_kinds() -> void:
 	assert_eq(Vector2i(keep.scenery_ground.get_size()), StageMapLayout.MAP_BACKDROP_SIZE)
 
 
-func _files(villains: Array[Villain]) -> Array[String]:
-	var files: Array[String] = []
-	for villain: Villain in villains:
-		files.append(villain.resource_path.get_file().get_basename())
-	return files
+## Kitty Keep's trees stand thick, most of them in groves.
+func test_kitty_keeps_trees_stand_thick_and_in_groves() -> void:
+	var tree: SceneryKind = (load(STAGES + "kitty_keep.tres") as StageDefinition).scenery[0]
+
+	assert_eq([tree.least, tree.most], [12, 21], "three times the 4 to 7 it began with")
+	assert_eq(tree.clustering, 0.75)
+
+
+## ADR 0038: each Stage says where the light its Scenery Shadows are cast by comes from,
+## the lower left of the screen unless it says otherwise, as Kitty Keep's does.
+func test_a_stages_light_comes_from_the_lower_left_unless_it_says_otherwise() -> void:
+	assert_eq(StageDefinition.new().light_angle, 225.0)
+	assert_eq((load(STAGES + "kitty_keep.tres") as StageDefinition).light_angle, 225.0)
+
+
+## ADR 0038: Kitty Keep's Scenery Ground is clear all along its path, so no Scenery stands on it.
+func test_kitty_keeps_scenery_keeps_off_its_path() -> void:
+	var keep: StageDefinition = load(STAGES + "kitty_keep.tres")
+	var picture: Image = keep.map_backdrop.get_image()
+	# The path's fill and its darker edge.
+	var path: Array[Color] = [Color8(226, 206, 160), Color8(198, 176, 128)]
+	var on_path: int = 0
+	var path_ground: int = 0
+	for y: int in picture.get_height():
+		for x: int in picture.get_width():
+			if path.has(picture.get_pixel(x, y)):
+				on_path += 1
+				path_ground += 1 if keep.scenery_ground.get_pixel(x, y).a >= 0.5 else 0
+
+	assert_gt(on_path, 5000, "the path is found")
+	assert_eq(path_ground, 0, "none of the path is ground")

@@ -63,10 +63,7 @@ func _ready() -> void:
 	var picture: String = EncounterScreen.screenshot_path(arguments)
 	if picture != "":
 		set_process(false)
-		for frame: int in 3:
-			await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(picture)
-		get_tree().quit()
+	EncounterScreen.save_picture_and_quit(self, picture)
 
 
 ## Builds the roll, Art Attribution and the two buttons, the roll at its start.

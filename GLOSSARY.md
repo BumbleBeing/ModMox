@@ -79,16 +79,24 @@ The sprites placed at random over a Stage's Map Backdrop, such as mountains, tre
 _Avoid_: Decorations, props, doodads
 
 **Scenery Kind**:
-One kind of Scenery a Stage can have, such as Kitty Keep's tree or its cat: its picture, or the frames it loops through, the size of its pixels, and how many of it are placed.
+One kind of Scenery a Stage can have, such as Kitty Keep's tree or its cat: its picture, or the frames it loops through, the size of its pixels, how many of it are placed and its Clustering.
 _Avoid_: Scenery type, prop definition
 
+**Clustering**:
+How likely each piece of a Scenery Kind is to be placed close by one of its Kind already placed, from 0 (anywhere) to 1 (always close by one, where there is room), so that trees stand in groves. Kitty Keep's trees cluster at 0.75.
+_Avoid_: Grouping, density, spread
+
 **Scenery Ground**:
-Where a Stage's Scenery may stand: a mask the size of its Map Backdrop, painted over the meadow and left clear over what Scenery must keep off, such as Kitty Keep's castle and sky.
+Where a Stage's Scenery may stand: a mask the size of its Map Backdrop, painted over the meadow and left clear over what Scenery must keep off, such as Kitty Keep's castle, sky and path.
 _Avoid_: Mask, placement area, spawn zone
 
 **Scenery Piece**:
 One Scenery Kind placed on one Stage Map, at a spot of its own and perhaps facing the other way.
 _Avoid_: Scenery object, instance, decoration
+
+**Scenery Shadow**:
+The shadow a Scenery Piece casts on the Map Backdrop: its sprite laid on the ground away from the light, which comes from where its Stage says, the lower left of the screen unless it says otherwise, each pixel's shadow falling farther from its foot the higher it stands, so the shadow is the sprite sheared and stretched or squashed, in the sprite's own pixels. It follows a creature's frames, and a piece facing the other way still throws it away from the light. Every shadow lies under every piece.
+_Avoid_: Drop shadow, cast shadow
 
 **Path**:
 Any walk the Hero could take across a Stage Map from the Node they stand on: forward along links, either way along a link between Nodes of the same row, and never back to a Node already visited.
@@ -215,7 +223,7 @@ Said of an Armor that is in its Armor Slot. An Armor is put on and taken off, an
 _Avoid_: Attached (a rules term, for an Aura or an Equipment), equipped (equip is a rules keyword), active
 
 **Armor Icon**:
-An Armor's picture: a 32 × 32 pixel icon, shown on its entry in the Satchel and in its Armor Slot while it is Worn. It has no ground of its own: on its entry it is drawn straight on the parchment, and in its Armor Slot on the slot's dark square. A Potion Icon, unlike it, stands on its Rarity's plate. An empty Armor Slot shows a faint outline of a helm, cuirass or greaves in its place.
+An Armor's picture: a 32 × 32 pixel icon, shown on its entry in the Satchel and in its Armor Slot while it is Worn, and in an encounter as the Emblem Picture of the Emblem its Armor grants. It has no ground of its own: on its entry it is drawn straight on the parchment, and in its Armor Slot on the slot's dark square. A Potion Icon, unlike it, stands on its Rarity's plate. An empty Armor Slot shows a faint outline of a helm, cuirass or greaves in its place.
 _Avoid_: Armor art, armor sprite, Armor Slot (the place, not the picture)
 
 **Heart**:
@@ -476,7 +484,7 @@ The standing setting that passes priority for the Hero when there is nothing to 
 _Avoid_: Auto-skip, smart pass, auto-yield
 
 **Auto-tap**:
-The standing setting that pays the Hero's mana costs for them. When a spell or ability reaches payment the game taps the sources and spends the pool mana itself, choosing as the Villain does and showing each tap for a moment, and the Hero is not asked. Mana already in the pool is spent first, so tapping lands by hand before casting chooses them. It is on unless turned off with the Auto-tapping box in the Pause Menu's settings, and a cast that reaches payment with the Hold Key down is paid by hand.
+The standing setting that pays the Hero's mana costs for them. When a spell or ability reaches payment the game taps the sources and spends the pool mana itself, choosing as the Villain does and showing each tap for a moment, and the Hero is not asked. Of the ways to pay, it takes the one that leaves the most to do with what stays untapped: as many of the Hero's other cards castable as it can, then their activated abilities payable, then their creatures untapped, then the most colors of mana. Mana already in the pool is spent first, so tapping lands by hand before casting chooses them. It is on unless turned off with the Auto-tapping box in the Pause Menu's settings, and a cast that reaches payment with the Hold Key down is paid by hand.
 _Avoid_: Auto-pay, smart tap, auto-mana
 
 **Tap Preview**:
@@ -612,8 +620,12 @@ The dropdown that opens where a card was clicked when the click could mean more 
 _Avoid_: Ability menu, context menu, popup
 
 **Pause Menu**:
-The fixed window over the battlefield that Escape opens and closes. While it is open nothing in the encounter moves or can be clicked. It offers Resume, Concede, Settings, Quit to main menu and Abandon Run, and it can be opened on the Stage Map and at any Node too, where it has no Concede. Quitting keeps the run saved, and an encounter quit starts over on Continue; Abandon Run, once confirmed, ends the run as lost and deletes its save. In a run, the Run Seed is shown at its foot. Settings is a page of its own, which holds the Game Speed, Auto-pass and Auto-tap, and the Controls button that opens the Controls Page.
+The fixed window over the battlefield that Escape opens and closes. While it is open nothing in the encounter moves or can be clicked. It offers Resume, Concede, Settings, Quit to main menu and Abandon Run, and it can be opened on the Stage Map and at any Node too, where it has no Concede. Quitting keeps the run saved, and an encounter quit starts over on Continue; Abandon Run, once confirmed, ends the run as lost and deletes its save. In a run, the Run Seed is shown at its foot. Settings is a page of its own, which holds the Game Speed, Auto-pass and Auto-tap, the Fullscreen box, the dropdown of the Window Sizes, and the Controls button that opens the Controls Page.
 _Avoid_: Escape menu, options screen, system menu
+
+**Window Size**:
+One of the sizes the game's window may be: a whole number of times a Backdrop's 320 × 180 picture, from 1280 × 720 (four times) up, so that every pixel of the pixel art is as large as every other and text is sharp. That whole number is its **Window Scale**. Only the sizes that fit the screen beside the window's title bar are offered, in a dropdown on the Pause Menu's settings page, and the window cannot be dragged to any other size. A player who has chosen none gets the largest that fits. The Fullscreen box above the dropdown makes the game fill the screen instead, and while it is ticked no Window Size can be chosen. Both are kept between runs.
+_Avoid_: Resolution, screen size, display mode
 
 **Opening-Hand Overlay**:
 The scrim over everything right of the sidebar through the pregame, with the Hero's hand drawn large on it, fanned as it is in play; the card under the cursor comes to the front and stands upright to be read. Playing first or drawing, keeping or mulliganing, and putting cards on the bottom are all answered there, and it says who plays first and what the Villain has decided. A new hand is dealt onto it from the library a card at a time, and a card put on the bottom, or a hand that is mulliganed, flies back there. When the first turn begins the hand flies down to its strip and the overlay goes.
@@ -632,8 +644,12 @@ The side of a card the Hero cannot see, drawn for each card in the Villain's han
 _Avoid_: Back face, face-down card
 
 **Emblem Face**:
-An Emblem drawn in full, in the Inspector: its art in a border of its own, its name, a type line that reads "Emblem", its rules text with any spent ability gray and marked "(used)", and the artist's credit. It is the size of a Card Face and has no Rarity glow.
+An Emblem drawn in full, in the Inspector: its name, under it its Emblem Picture as wide as the face, and under that a type line that reads "Emblem" and the artist's credit where the picture is a card's art. It has no border, no Rarity glow and no rules text of its own: its Card Text is right under it, any spent ability gray and marked "(used)". It is shorter than a Card Face.
 _Avoid_: Emblem card, Boon card, Status card
+
+**Emblem Picture**:
+What an Emblem is drawn with, given by what granted it: on its Emblem Face, on its entry in the Emblems window and on its abilities' entries in the Stack Window. An Armor's Emblem has its Armor Icon, and the Armor's name as its title. A Villain's has the art of the Magic card of the Villain's name, or the Villain's Portrait when there is no such card, under the title its Villain's file gives it. A Dilemma's has the picture shown with what happened as it was granted, the Choice's own where it has one and otherwise the Dilemma's, under the name the Dilemma gives it. An Armor Icon or a Portrait is drawn with hard edges, whole screen pixels to each of its own. An Emblem granted none, such as a Boon, has art of its own or a gray box.
+_Avoid_: Emblem art (only what an Emblem granted no picture has), Emblem icon
 
 **Battlefield Face**:
 How a permanent is drawn on the battlefield: the top of its Frame (name box or crown) and a border around its art, a large power/toughness box, and a chip for each keyword it has. It shows no other text, and turns sideways and darkens when tapped. A summoning sick creature's is darkened a little, less than a tapped one's, under its Sickness Spiral.
@@ -652,7 +668,7 @@ The 16 × 16 pixel picture on a Keyword Chip that identifies its keyword.
 _Avoid_: Sprite, glyph, symbol (mana symbols are a different thing)
 
 **Inspector**:
-Where one card is read in full, down the side of the screen, in an encounter (the pregame included) and in the deckbuilder, laid out alike in both. It shows the card's Card Face and, under it, its Card Text and a second panel: its State Information in an encounter, its Mods in the deckbuilder. While Reminders is pressed, its Reminders stand in place of both. In an encounter it takes the sidebar's place while a card is pinned, and hovering over a card shows nothing; in the deckbuilder it is always there and shows the card selected, or the card under the cursor while none is. An ability on the stack is read as the card it came from. A pinned Emblem is shown on its Emblem Face, and a pinned Potion as its Potion Icon enlarged, with its name and a type line of its Rarity and "Potion", such as "Rare Potion"; either has its Card Text under it and Reminders, but no View Original or State Information.
+Where one card is read in full, down the side of the screen, in an encounter (the pregame included) and in the deckbuilder, laid out alike in both. It shows the card's Card Face and, under it, its Card Text and a second panel: its State Information in an encounter, its Mods in the deckbuilder. While Reminders is pressed, its Reminders stand in place of both. In an encounter it takes the sidebar's place while a card is pinned, and hovering over a card shows nothing; in the deckbuilder it is always there and shows the card selected, or the card under the cursor while none is. An ability on the stack is read as the card it came from. A pinned Emblem is shown on its Emblem Face, its name and Emblem Picture with no border, and a pinned Potion as its Potion Icon enlarged, with its name and a type line of its Rarity and "Potion", such as "Rare Potion"; either has its Card Text under it and Reminders, but no View Original or State Information.
 _Avoid_: Card viewer, tooltip, preview (a Tap Preview is a different thing), zoom
 
 **Pinned card**:

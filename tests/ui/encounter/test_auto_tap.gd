@@ -79,6 +79,42 @@ func test_generic_mana_comes_from_the_land_whose_color_the_hand_needs_least() ->
 	assert_eq(tapped, ["Mountain"] as Array[String], "The Elf in hand still needs green.")
 
 
+func test_the_tap_preview_and_the_payment_keep_the_land_another_card_in_hand_needs() -> void:
+	var bear: MmCardDefinition = Scenario.creature("Bear", 2, 2, [], Scenario.mana_cost(1, [MmMana.Type.GREEN]))
+	var thrull: MmCardDefinition = Scenario.creature("Thrull", 1, 1, [], Scenario.mana_cost(0, [MmMana.Type.BLACK]))
+	var savage: MmCardDefinition = Scenario.choice_land("Savage", [MmMana.Type.BLACK, MmMana.Type.RED, MmMana.Type.GREEN])
+	var cards: Array[MmCardDefinition] = []
+	for index: int in 8:
+		cards.append_array([Scenario.basic_land("Forest"), Scenario.basic_land("Mountain"), savage, bear, thrull])
+	var presenter: EncounterPresenter = null
+	for encounter_seed: int in range(1, 40):
+		var started: EncounterPresenter = _started(Scenario.setup_with(cards, Scenario.copies(Scenario.vanilla("Card"), 40),
+			MmEncounterSetup.StartingPlayerRule.HERO_STARTS, encounter_seed))
+		# One Savage, the only land that makes black, a Forest for the Bear's green, and a third land.
+		var is_ready: Callable = func(snapshot: EncounterSnapshot) -> bool:
+			var names: Array[String] = _names_on_battlefield(started)
+			return names.count("Savage") == 1 and names.has("Forest") and _untapped_lands(started).size() >= 3 \
+					and _tapped(started).is_empty() and _cast_named(snapshot, "Bear") != -1 \
+					and _hand_names(snapshot).has("Thrull") and snapshot.view.stack.is_empty()
+		if _plays_to(started, is_ready):
+			presenter = started
+			break
+	assert_not_null(presenter, "No seed gave the lands and the hand.")
+	if presenter == null:
+		return
+	var only_black_source: int = _named(presenter, "Savage")
+	var cast: int = _cast_named(presenter.snapshot(), "Bear")
+
+	var planned: Array[int] = presenter.payment_plan(cast).source_ids.duplicate()
+	presenter.answer(cast)
+	presenter.wait_until_idle()
+
+	assert_eq(planned.size(), 2)
+	assert_does_not_have(planned, only_black_source, "The Tap Preview leaves the Savage for the Thrull.")
+	assert_does_not_have(_tapped(presenter), only_black_source, "And so does the payment.")
+	assert_eq(_tapped(presenter).size(), 2)
+
+
 func test_with_the_hold_key_down_as_the_cast_reaches_payment_the_hero_pays_all_of_it() -> void:
 	var presenter: EncounterPresenter = _ready_to_cast(_bear_setup(2), 2)
 	presenter.is_hold_key_down = true
@@ -472,6 +508,20 @@ func _play_until(presenter: EncounterPresenter, is_there: Callable) -> void:
 		presenter.answer(Scenario.default_answer(snapshot.decision, true))
 		presenter.wait_until_idle()
 	fail_test("The game never got there.")
+
+
+## The Hero plays a land when they can and otherwise passes, until [param is_there].
+## Returns false if the game ends or reaches Game Turn 12 first.
+func _plays_to(presenter: EncounterPresenter, is_there: Callable) -> bool:
+	for step: int in 600:
+		var snapshot: EncounterSnapshot = presenter.snapshot()
+		if snapshot.decision is PriorityDecision and is_there.call(snapshot):
+			return true
+		if snapshot.is_over() or snapshot.view.game_turn >= 12:
+			return false
+		presenter.answer(Scenario.default_answer(snapshot.decision, true))
+		presenter.wait_until_idle()
+	return false
 
 
 ## Every answer to the Hero's priority that has a plan.
