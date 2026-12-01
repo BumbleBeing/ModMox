@@ -217,10 +217,11 @@ func test_kitty_keeps_trees_stand_thick_and_in_groves() -> void:
 
 
 ## ADR 0038: each Stage says where the light its Scenery Shadows are cast by comes from,
-## the lower left of the screen unless it says otherwise, as Kitty Keep's does.
+## the lower left of the screen unless it says otherwise, as Kitty Keep's does: 220, a little
+## nearer the left than the default.
 func test_a_stages_light_comes_from_the_lower_left_unless_it_says_otherwise() -> void:
 	assert_eq(StageDefinition.new().light_angle, 225.0)
-	assert_eq((load(STAGES + "kitty_keep.tres") as StageDefinition).light_angle, 225.0)
+	assert_eq((load(STAGES + "kitty_keep.tres") as StageDefinition).light_angle, 220.0)
 
 
 ## ADR 0038: Kitty Keep's Scenery Ground is clear all along its path, so no Scenery stands on it.

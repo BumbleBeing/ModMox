@@ -1,8 +1,8 @@
 class_name PlayerPortraits
 extends RefCounted
 ## Which Portrait and Pain Portrait (game glossary) each player's panel shows when it was
-## given none of its own. Until Heroes have their own, the Hero is Urza, Academy Headmaster;
-## a Villain met outside a run is Charmed Stray, for testing (A474).
+## given none of its own: outside a run, the Hero is Urza, Academy Headmaster, as a debug run's
+## Hero is (milestone 22); a Villain met outside a run is Charmed Stray, for testing (A474).
 
 const PATHS: Dictionary[int, String] = {
 	MmEncounterSetup.HERO_PLAYER_ID: "res://ui/sprites/portraits/urza_academy_headmaster.png",

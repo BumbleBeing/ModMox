@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_ctq2l"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_iole4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_jaj0b"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_phqpv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="3_ypkub"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="4_j2c2x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="5_da5e6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="6_5uue4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="7_8kqpi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_amolc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="9_6xgs3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="10_pcytn"]
+
+[sub_resource type="Resource" id="Resource_8vefx"]
+script = ExtResource("3_ypkub")
+
+[sub_resource type="Resource" id="Resource_7y5jt"]
+script = ExtResource("4_j2c2x")
+value = -4
+
+[sub_resource type="Resource" id="Resource_pdgeu"]
+script = ExtResource("4_j2c2x")
+value = -4
+
+[sub_resource type="Resource" id="Resource_vtlb2"]
+script = ExtResource("5_da5e6")
+power = SubResource("Resource_7y5jt")
+toughness = SubResource("Resource_pdgeu")
+affected = SubResource("Resource_8vefx")
+
+[sub_resource type="Resource" id="Resource_v1lis"]
+script = ExtResource("6_5uue4")
+continuous = SubResource("Resource_vtlb2")
+
+[sub_resource type="Resource" id="Resource_r265w"]
+script = ExtResource("10_pcytn")
+
+[sub_resource type="Resource" id="Resource_61rhh"]
+script = ExtResource("8_amolc")
+filter = SubResource("Resource_r265w")
+
+[sub_resource type="Resource" id="Resource_cscei"]
+script = ExtResource("9_6xgs3")
+targets = Array[ExtResource("8_amolc")]([SubResource("Resource_61rhh")])
+effects = Array[ExtResource("2_iole4")]([SubResource("Resource_v1lis")])
+
+[sub_resource type="Resource" id="Resource_srbid"]
+script = ExtResource("2_jaj0b")
+symbols = Array[int]([2, 2])
+
+[resource]
+script = ExtResource("3_phqpv")
+name = "Grasp of Darkness"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_srbid")
+abilities = Array[ExtResource("1_ctq2l")]([SubResource("Resource_cscei")])

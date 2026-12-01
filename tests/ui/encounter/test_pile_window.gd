@@ -169,6 +169,37 @@ func test_a_card_that_answers_glows_and_is_clicked() -> void:
 	assert_eq(_clicked, [9] as Array[int])
 
 
+func test_up_to_targets_glow_as_targets_until_picked_white_and_each_takes_a_click() -> void:
+	# Engine ADR 0014's addendum, game ADR 0032's: Blood Fountain's "up to two target creature
+	# cards from your graveyard", picked one click at a time as targets on the board are.
+	var window: PileWindow = _window(PileWindow.Arrangement.GRID)
+	var cards: Array = _cards([4, 9, 12])
+	_snapshot.view.graveyards = {HERO: cards}
+	var decision: ChooseTargetsDecision = ChooseTargetsDecision.new(HERO, 20, 0,
+		[MmReference.to_object(9), MmReference.to_object(12)] as Array[MmReference], 2)
+	var clicks: DecisionClicks = DecisionClicks.of(decision, _snapshot.view)
+	var picks: CardPicks = CardPicks.new(decision)
+	assert_true(picks.pick(9))
+
+	window.show_cards("Hero's Graveyard", cards, _snapshot, clicks, picks)
+
+	var target: Color = DecisionClicks.color_of(DecisionClicks.Kind.TARGET)
+	assert_eq(BorderEffects.glow_colors(window.face_of(9)), [PileWindow.PICKED_GLOW] as Array[Color])
+	assert_eq(BorderEffects.glow_colors(window.face_of(12)), [target] as Array[Color])
+	assert_eq(BorderEffects.glow_colors(window.face_of(4)), [] as Array[Color])
+	assert_null(window.catcher_of(4))
+	window.catcher_of(9).clicked.emit()
+	window.catcher_of(12).clicked.emit()
+	assert_eq(_clicked, [9, 12] as Array[int], "A click picks a card or lets it go.")
+	assert_eq(window.entries(), [12, 9, 4] as Array[int], "Newest first, as ever: not a search's order.")
+
+	var face: CardFace = window.face_of(12)
+	assert_true(picks.pick(12))
+	window.show_cards("Hero's Graveyard", cards, _snapshot, clicks, picks)
+	assert_not_same(window.face_of(12), face, "A pick changes what is drawn.")
+	assert_eq(BorderEffects.glow_colors(window.face_of(12)), [PileWindow.PICKED_GLOW] as Array[Color])
+
+
 func test_every_card_has_room_around_it_for_its_glow() -> void:
 	for arrangement: PileWindow.Arrangement in [PileWindow.Arrangement.GRID, PileWindow.Arrangement.ROW]:
 		var window: PileWindow = _window(arrangement)

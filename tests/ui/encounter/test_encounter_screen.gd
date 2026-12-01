@@ -2337,3 +2337,47 @@ func _kinds_logged(run: Run) -> Array[String]:
 	for line: Dictionary in run.run_log.lines():
 		kinds.append(str(line["kind"]))
 	return kinds
+
+
+func test_a_spells_counters_are_divided_with_steppers_on_its_targets() -> void:
+	# Game ADR 0113: targets are chosen as ever, then each carries a stepper, already divided.
+	_open_combat([_free_bear(), Scenario.free_storm()])
+	_keep_and_reach_main()
+	for bear: int in 2:
+		_do(CastSpellAction, "Bear")
+		_presenter.wait_until_idle()
+		_pass_until(func() -> bool: return _presenter.snapshot().decision is PriorityDecision and _presenter.snapshot().view.stack.is_empty())
+	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
+	assert_eq(bears.size(), 2)
+	_do(CastSpellAction, "Storm")
+	_presenter.wait_until_idle()
+	var choice: ChooseTargetsDecision = _presenter.snapshot().decision as ChooseTargetsDecision
+	assert_not_null(choice)
+	if choice == null:
+		return
+	assert_eq(_presenter.answer([0, 1]), "")
+	_presenter.wait_until_idle()
+
+	assert_eq(_screen.info_panel().prompt_text(), "Distribute four +1/+1 counters among your targets")
+	assert_eq((_screen.info_panel().left_chip().get_node("Text") as Label).text, "0 left")
+	assert_eq(_screen.pass_button().shown_text(), "Distribute counters")
+	assert_false(_screen.pass_button().disabled)
+	for bear: int in bears:
+		assert_true(BorderEffects.has_pointer(_screen.face_of(bear)), "Each target has the white outline.")
+		assert_eq(_screen.stepper_of(bear).amount_text(), "2")
+		assert_true(_screen.stepper_of(bear).plus_button().disabled, "Nothing is left to give.")
+
+	_screen.stepper_of(bears[0]).minus_button().pressed.emit()
+
+	assert_true(_screen.stepper_of(bears[0]).minus_button().disabled, "CR 601.2d: one is the least.")
+	assert_eq((_screen.info_panel().left_chip().get_node("Text") as Label).text, "1 left")
+	assert_true(_screen.pass_button().disabled, "Grayed out until all of it is given.")
+
+	_screen.stepper_of(bears[1]).plus_button().pressed.emit()
+	_screen.pass_button().pressed.emit()
+	_presenter.wait_until_idle()
+	_pass_until(func() -> bool: return _presenter.snapshot().view.stack.is_empty())
+
+	assert_eq(_view_of(bears[0]).counters, {MmCounter.Kind.PLUS_ONE_PLUS_ONE: 1})
+	assert_eq(_view_of(bears[1]).counters, {MmCounter.Kind.PLUS_ONE_PLUS_ONE: 3})
+	assert_null(_screen.stepper_of(bears[0]), "The steppers go with the decision.")

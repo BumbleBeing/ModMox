@@ -42,6 +42,9 @@ var _ability_resolutions: Array[AbilityResolution] = []
 ## it had there, in the order they went. Each is found as it last existed with
 ## object_or_last_known(). Cleared as each turn begins.
 var _died_this_turn: Array[int] = []
+## Engine ADR 0050's fourth addendum: every spell cast this turn, frozen as it became cast
+## (CR 601.2i), by its ID on the stack, in the order cast. Cleared as each turn begins.
+var _spells_cast_this_turn: Dictionary[int, MmGameObject] = {}
 ## CR 615.12: the Game Turn in which damage can't be prevented, as Stomp says; 0 for none.
 ## Read with can_damage_be_prevented().
 var damage_unpreventable_in_game_turn: int = 0
@@ -131,6 +134,7 @@ func duplicate_state() -> MmGameState:
 	copy._departed = _departed.duplicate()  # Departed objects are frozen.
 	copy._ability_resolutions = _ability_resolutions.duplicate()  # Resolutions never change.
 	copy._died_this_turn = _died_this_turn.duplicate()
+	copy._spells_cast_this_turn = _spells_cast_this_turn.duplicate()  # Frozen, so shared.
 	copy.damage_unpreventable_in_game_turn = damage_unpreventable_in_game_turn
 	copy._next_batch = _next_batch
 	copy.continuous_effects = continuous_effects.duplicate()  # Active effects never change.
@@ -412,10 +416,15 @@ func choose_replacement_effect(index: int) -> void:
 
 
 ## The object with [param id], or its frozen last-known version if it has left the
-## battlefield (CR 608.2h), or null.
+## battlefield (CR 608.2h), or a spell cast this turn that has left the stack as it became
+## cast (engine ADR 0050's fourth addendum), or null.
 func object_or_last_known(id: int) -> MmGameObject:
 	var live: MmGameObject = object(id)
-	return live if live != null else _departed.get(id, null) as MmGameObject
+	if live != null:
+		return live
+	if _departed.has(id):
+		return _departed[id]
+	return _spells_cast_this_turn.get(id, null) as MmGameObject
 
 
 ## Cache only, for LayerEngine: answer characteristics queries from [param in_progress]
@@ -551,6 +560,28 @@ func record_death(object_id: int) -> void:
 	_died_this_turn.append(object_id)
 
 
+## The spells cast this turn, each frozen as it became cast (CR 601.2i), in the order cast,
+## by every player: "if you've cast another instant or sorcery spell this turn" (engine ADR
+## 0050's fourth addendum). Its controller is who cast it.
+func spells_cast_this_turn() -> Array[MmGameObject]:
+	var spells: Array[MmGameObject] = []
+	spells.assign(_spells_cast_this_turn.values())
+	return spells
+
+
+## Event-only: keeps the spell [param spell], frozen with its characteristics now, as it
+## becomes cast.
+func record_spell_cast(spell: MmGameObject) -> void:
+	var kept: MmGameObject = spell.duplicate_object()
+	kept.freeze_last_known(characteristics_of(spell))
+	_spells_cast_this_turn[spell.id] = kept
+
+
+## Event-only: a new turn forgets the spells cast in the last one.
+func clear_spells_cast() -> void:
+	_spells_cast_this_turn.clear()
+
+
 ## Event-only: a new turn forgets what died in the last one.
 func clear_deaths() -> void:
 	_died_this_turn.clear()
@@ -641,6 +672,8 @@ func fingerprint() -> String:
 		lines.append("resolved " + resolution.describe())
 	for object_id: int in _died_this_turn:
 		lines.append("died %d" % object_id)
+	for spell_id: int in _spells_cast_this_turn:
+		lines.append("cast %d" % spell_id)
 	if damage_unpreventable_in_game_turn != 0:
 		lines.append("damage unpreventable in %d" % damage_unpreventable_in_game_turn)
 	for active: ActiveContinuousEffect in continuous_effects:
@@ -727,6 +760,10 @@ func fingerprint() -> String:
 				entries.append("%d chose %s" % [game_object.id, game_object.chosen_creature_type])
 			if game_object.chosen_x != 0:
 				entries.append("%d X %d" % [game_object.id, game_object.chosen_x])
+			if not game_object.divided_shares.is_empty():
+				entries.append("%d divided %s" % [game_object.id, game_object.divided_shares])
+			if not game_object.overloaded_amounts.is_empty():
+				entries.append("%d overloaded amounts %s" % [game_object.id, game_object.overloaded_amounts])
 			if not game_object.sacrificed_object_ids.is_empty():
 				entries.append("%d sacrificed %s" % [game_object.id, game_object.sacrificed_object_ids])
 		lines.append("%s [%s]" % [each_zone.describe(), ", ".join(entries)])

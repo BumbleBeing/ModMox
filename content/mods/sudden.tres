@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_vd8ec"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flash_ability.gd" id="2_vjtwu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="3_o7aaq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="4_bhn1o"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_mana_cost_modification.gd" id="5_64sy1"]
+[ext_resource type="Script" path="res://run/mod.gd" id="6_m6qq0"]
+
+[sub_resource type="Resource" id="Resource_w2vsm"]
+script = ExtResource("2_vjtwu")
+
+[sub_resource type="Resource" id="Resource_3ad0p"]
+script = ExtResource("3_o7aaq")
+ability = SubResource("Resource_w2vsm")
+
+[sub_resource type="Resource" id="Resource_i0x08"]
+script = ExtResource("4_bhn1o")
+
+[sub_resource type="Resource" id="Resource_v1xmy"]
+script = ExtResource("5_64sy1")
+cost = SubResource("Resource_i0x08")
+
+[resource]
+script = ExtResource("6_m6qq0")
+name = "Sudden"
+rarity = 2
+augmentation = Array[ExtResource("1_vd8ec")]([SubResource("Resource_3ad0p")])
+mod_cost = SubResource("Resource_v1xmy")
+card_types = Array[int]([5])

@@ -10,6 +10,9 @@ extends MmPendingDecision
 ## untapped, asked before it moves (CR 614.12, ADR 0052). Or, with [member enters_as_copy],
 ## the controller of a resolving permanent spell with an EntersAsCopyAbility, whether it
 ## enters as a copy, asked before it leaves the stack (engine ADR 0052's second addendum).
+## Or, with a [member found_object_id], the searcher of a resolving search, whether the card
+## they found goes to [member instead_zone_kind] instead, as Caravan Vigil's morbid offers
+## (engine ADR 0057's third addendum).
 ## Answer: a Choice value; yes to a
 ## [member cost] is paid one PayManaDecision at a time, as a cast's mana is, and yes to an
 ## [member entry_cost] at once.
@@ -35,6 +38,10 @@ var entry_cost: MmCost = null
 var resolution_cost: MmCost = null
 ## Whether it asks if the spell [member stack_object_id] enters as a copy (EntersAsCopyAbility).
 var enters_as_copy: bool = false
+## The card a search found, still in its library, asked about, or 0.
+var found_object_id: int = 0
+## Where yes puts [member found_object_id] instead.
+var instead_zone_kind: MmZone.Kind = MmZone.Kind.BATTLEFIELD
 
 
 func _init(deciding_player_id: int, object_id: int, offered: MmEffect, to_pay: MmManaCost = null) -> void:
@@ -60,6 +67,16 @@ static func as_entering_copy(deciding_player_id: int, spell_id: int) -> ChooseYe
 	return asked
 
 
+## Whether the card [param found_id] that the search [param search] found goes to
+## [param zone_kind] instead (engine ADR 0057's third addendum).
+static func as_putting_instead(deciding_player_id: int, object_id: int, search: MmEffect, found_id: int,
+		zone_kind: MmZone.Kind) -> ChooseYesOrNoDecision:
+	var asked: ChooseYesOrNoDecision = new(deciding_player_id, object_id, search)
+	asked.found_object_id = found_id
+	asked.instead_zone_kind = zone_kind
+	return asked
+
+
 func validate(answer: Variant) -> String:
 	return _check_choice(answer, Choice.size())
 
@@ -69,6 +86,9 @@ func describe() -> String:
 		return "player %d: pay or not as object %d enters" % [player_id, entering_object_id]
 	if enters_as_copy:
 		return "player %d: enter as a copy or not for object %d" % [player_id, stack_object_id]
+	if found_object_id != 0:
+		return "player %d: put object %d into zone %d instead or not for object %d" % [player_id, found_object_id,
+			instead_zone_kind, stack_object_id]
 	if cost != null:
 		return "player %d: pay %s or not for object %d" % [player_id, cost.describe(), stack_object_id]
 	return "player %d: yes or no for object %d" % [player_id, stack_object_id]

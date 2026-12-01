@@ -52,6 +52,12 @@ var answered_yes: bool = false
 ## Disaster's "unless its controller pays {2}": "If they do" (TheyDidCondition). False before
 ## any is asked.
 var unless_cost_paid: bool = false
+## Each target's share of what the spell or ability divides among its targets, in the place
+## of that target in [member targets] (CR 601.2d, engine ADR 0115).
+var divided_shares: Array[int] = []
+## For an overloaded spell: the whole each overloaded requirement would have divided, by its
+## number, read as the spell was cast (engine ADR 0115's addendum).
+var overloaded_amounts: Array[int] = []
 
 
 func _init(controlling_player_id: int, source_id: int, chosen_targets: Array[MmReference] = [],
@@ -77,6 +83,8 @@ static func of_stack_object(stack_object: MmGameObject, chosen_targets: Array[Mm
 	context.sacrificed_ids = stack_object.sacrificed_object_ids.duplicate()
 	context.moved_ids = stack_object.moved_object_ids.duplicate()  # Engine ADR 0103.
 	context.paid_x = stack_object.paid_x  # Engine ADR 0088's fifth addendum.
+	context.divided_shares = stack_object.divided_shares.duplicate()  # Engine ADR 0115.
+	context.overloaded_amounts = stack_object.overloaded_amounts.duplicate()
 	return context
 
 
@@ -97,6 +105,28 @@ func targets_of(requirement_index: int) -> Array[MmReference]:
 		if targets[place] != null:
 			found.append(targets[place])
 	return found
+
+
+## What [param recipient], found by a divided effect's [param recipients], is given: its
+## share of the division (engine ADR 0115), or, where an overload made the targets "each",
+## the whole amount.
+func divided_share_of(recipients: MmSelection, recipient: MmReference) -> int:
+	var overloaded: OverloadedSelection = recipients as OverloadedSelection
+	if overloaded == null:
+		return divided_share(recipient)
+	# Engine ADR 0115's addendum, the user's ruling: overloaded, each one it finds gets all
+	# of it, as though it were the only target chosen.
+	var index: int = overloaded.overloaded_index
+	return overloaded_amounts[index] if index < overloaded_amounts.size() else 0
+
+
+## The share of what is divided among the targets that [param target] was given as the spell
+## or ability was cast (engine ADR 0115), or 0 if it is not one of them.
+func divided_share(target: MmReference) -> int:
+	for place: int in mini(targets.size(), divided_shares.size()):
+		if targets[place] != null and targets[place].equals(target):
+			return divided_shares[place]
+	return 0
 
 
 ## What overloaded requirement [param overloaded_index] found as the spell began to resolve,
@@ -187,6 +217,8 @@ func _copy() -> MmEffectContext:
 	copy.sacrificed_ids = sacrificed_ids.duplicate()
 	copy.answered_yes = answered_yes
 	copy.unless_cost_paid = unless_cost_paid
+	copy.divided_shares = divided_shares.duplicate()
+	copy.overloaded_amounts = overloaded_amounts.duplicate()
 	copy.overloaded = overloaded.duplicate()
 	copy.overloaded_counts = overloaded_counts.duplicate()
 	return copy

@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_v325k"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_ddgvl"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_i61yt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/destroy_effect.gd" id="3_gw0lk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_nkju7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_uob5x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="5_qkfa5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="6_esrsl"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/lose_life_effect.gd" id="7_bq3pd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="8_6cmut"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_44cn6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="10_sjs4a"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="11_2idia"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="12_u0rht"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/any_of_filter.gd" id="13_13lqw"]
+
+[sub_resource type="Resource" id="Resource_qwyq7"]
+script = ExtResource("4_uob5x")
+
+[sub_resource type="Resource" id="Resource_41r70"]
+script = ExtResource("3_gw0lk")
+selection = SubResource("Resource_qwyq7")
+
+[sub_resource type="Resource" id="Resource_y6g22"]
+script = ExtResource("5_qkfa5")
+value = 2
+
+[sub_resource type="Resource" id="Resource_gu2tr"]
+script = ExtResource("6_esrsl")
+
+[sub_resource type="Resource" id="Resource_pnchc"]
+script = ExtResource("7_bq3pd")
+amount = SubResource("Resource_y6g22")
+players = SubResource("Resource_gu2tr")
+
+[sub_resource type="Resource" id="Resource_fc024"]
+script = ExtResource("12_u0rht")
+
+[sub_resource type="Resource" id="Resource_ymnyo"]
+script = ExtResource("12_u0rht")
+card_type = 2
+
+[sub_resource type="Resource" id="Resource_vldcx"]
+script = ExtResource("13_13lqw")
+filters = Array[ExtResource("11_2idia")]([SubResource("Resource_fc024"), SubResource("Resource_ymnyo")])
+
+[sub_resource type="Resource" id="Resource_3wseg"]
+script = ExtResource("9_44cn6")
+filter = SubResource("Resource_vldcx")
+
+[sub_resource type="Resource" id="Resource_w61pr"]
+script = ExtResource("10_sjs4a")
+targets = Array[ExtResource("9_44cn6")]([SubResource("Resource_3wseg")])
+effects = Array[ExtResource("2_ddgvl")]([SubResource("Resource_41r70"), SubResource("Resource_pnchc")])
+
+[sub_resource type="Resource" id="Resource_aom3e"]
+script = ExtResource("2_i61yt")
+generic = 2
+symbols = Array[int]([2])
+
+[resource]
+script = ExtResource("3_nkju7")
+name = "Withering Torment"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_aom3e")
+abilities = Array[ExtResource("1_v325k")]([SubResource("Resource_w61pr")])
+rarity = 1

@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_iedwl"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_3e6a7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_74ejm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="3_jbgcc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_mavjt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/sacrifice_permanents_cost.gd" id="4_ymq0d"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/additional_cost_ability.gd" id="5_puq0g"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="6_3jkw0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/conditions/additional_cost_paid_condition.gd" id="7_iwbou"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="8_k7igu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="9_eb3yx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/deal_damage_effect.gd" id="10_ywhio"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/instead_effect.gd" id="11_g23lg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="12_l7kh2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="13_7hve1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="14_veo6h"]
+
+[sub_resource type="Resource" id="Resource_6q0mw"]
+script = ExtResource("3_jbgcc")
+card_type = 0
+
+[sub_resource type="Resource" id="Resource_dmfwq"]
+script = ExtResource("4_ymq0d")
+filter = SubResource("Resource_6q0mw")
+
+[sub_resource type="Resource" id="Resource_k73dt"]
+script = ExtResource("5_puq0g")
+costs = Array[ExtResource("2_74ejm")]([SubResource("Resource_dmfwq")])
+is_optional = true
+
+[sub_resource type="Resource" id="Resource_13dkg"]
+script = ExtResource("7_iwbou")
+
+[sub_resource type="Resource" id="Resource_vqe6c"]
+script = ExtResource("8_k7igu")
+value = 2
+
+[sub_resource type="Resource" id="Resource_aq7i3"]
+script = ExtResource("9_eb3yx")
+
+[sub_resource type="Resource" id="Resource_bjfsc"]
+script = ExtResource("10_ywhio")
+amount = SubResource("Resource_vqe6c")
+recipients = SubResource("Resource_aq7i3")
+
+[sub_resource type="Resource" id="Resource_4fq2f"]
+script = ExtResource("8_k7igu")
+value = 4
+
+[sub_resource type="Resource" id="Resource_5d3h1"]
+script = ExtResource("9_eb3yx")
+
+[sub_resource type="Resource" id="Resource_7ag3w"]
+script = ExtResource("10_ywhio")
+amount = SubResource("Resource_4fq2f")
+recipients = SubResource("Resource_5d3h1")
+
+[sub_resource type="Resource" id="Resource_fqs76"]
+script = ExtResource("11_g23lg")
+condition = SubResource("Resource_13dkg")
+effect = SubResource("Resource_bjfsc")
+instead = SubResource("Resource_7ag3w")
+
+[sub_resource type="Resource" id="Resource_d2u18"]
+script = ExtResource("3_jbgcc")
+
+[sub_resource type="Resource" id="Resource_xaco1"]
+script = ExtResource("13_7hve1")
+filter = SubResource("Resource_d2u18")
+
+[sub_resource type="Resource" id="Resource_fgsoy"]
+script = ExtResource("14_veo6h")
+targets = Array[ExtResource("13_7hve1")]([SubResource("Resource_xaco1")])
+effects = Array[ExtResource("6_3jkw0")]([SubResource("Resource_fqs76")])
+
+[sub_resource type="Resource" id="Resource_oy7vx"]
+script = ExtResource("2_3e6a7")
+symbols = Array[int]([3])
+
+[resource]
+script = ExtResource("3_mavjt")
+name = "Voltage Surge"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_oy7vx")
+abilities = Array[ExtResource("1_iedwl")]([SubResource("Resource_k73dt"), SubResource("Resource_fgsoy")])

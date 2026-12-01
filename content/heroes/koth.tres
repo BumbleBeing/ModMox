@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="NamedHero" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/sprites/portraits/koth_of_the_hammer_pain.png" id="1_mlb1n"]
+[ext_resource type="Texture2D" path="res://ui/sprites/portraits/koth_of_the_hammer.png" id="2_e167t"]
+[ext_resource type="Script" path="res://run/named_hero.gd" id="3_enmp7"]
+
+[resource]
+script = ExtResource("3_enmp7")
+name = "Koth"
+hero_color = 3
+portrait = ExtResource("2_e167t")
+pain_portrait = ExtResource("1_mlb1n")

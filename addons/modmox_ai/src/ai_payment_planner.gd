@@ -99,6 +99,8 @@ static func types_wanted_by(cost: MmManaCost) -> Array[MmMana.Type]:
 static func mana_type_of(state: MmGameState, action: MmAction, pool: Array[MmMana]) -> int:
 	if action is ImproviseAction:
 		return -1  # It pays generic mana, of no type.
+	if action is ConvokeAction:
+		return (action as ConvokeAction).mana_type  # Engine ADR 0113: its color, or none for generic.
 	if action is PayWithManaAction:
 		return pool[(action as PayWithManaAction).unit_index].type
 	if action is ActivateAbilityAction and (action as ActivateAbilityAction).mana_type != MmMana.NO_TYPE:
@@ -121,7 +123,9 @@ static func _rank(state: MmGameState, decision: PayManaDecision, action: MmActio
 	var is_pool: bool = action is PayWithManaAction
 	if action is ImproviseAction:
 		return [_improvise_kind(state, (action as ImproviseAction).object_id), 0, 0, (action as ImproviseAction).object_id]
-	var kind: int = _POOL if is_pool else _kind_of(state, action as ActivateAbilityAction)
+	# Engine ADR 0113: a creature tapped for convoke can neither attack nor block, so it pays
+	# as a creature's mana ability does, last but a sacrifice.
+	var kind: int = _POOL if is_pool else (_CREATURE if action is ConvokeAction else _kind_of(state, action as ActivateAbilityAction))
 	if decision.remaining_symbols.has(produced as MmMana.Type) \
 			or MmManaCost.hybrid_index_in(decision.remaining_hybrid_symbols, produced as MmMana.Type) != -1:
 		return [_POOL_FOR_COLOR if is_pool else _SOURCE_FOR_COLOR, kind, demand, _object_id(action)]
@@ -171,4 +175,6 @@ static func _has_tap_ability(characteristics: MmCharacteristics) -> bool:
 
 
 static func _object_id(action: MmAction) -> int:
+	if action is ConvokeAction:
+		return (action as ConvokeAction).object_id
 	return (action as ActivateAbilityAction).object_id if action is ActivateAbilityAction else 0

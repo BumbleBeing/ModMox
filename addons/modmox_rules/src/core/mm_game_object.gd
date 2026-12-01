@@ -52,6 +52,15 @@ var chosen_mode: int = SpellAbility.NO_MODE
 ## For a spell on the stack with {X} in its mana cost: the X chosen as it was cast (CR 107.3a,
 ## ADR 0076). 0 for anything else.
 var chosen_x: int = 0
+## For a spell or ability on the stack that divides an amount among its targets: each
+## target's share, in the place of that target in [member targets] (CR 601.2d, engine
+## ADR 0115), 0 in every other place. Empty for anything else.
+var divided_shares: Array[int] = []
+## For an overloaded spell on the stack: for each overloaded requirement that would have
+## divided among its targets, the whole it would have divided, read as it was cast, which each
+## object it finds gets all of (engine ADR 0115's addendum); 0 for one that divides nothing.
+## Empty for anything else.
+var overloaded_amounts: Array[int] = []
 ## For a spell or ability on the stack: the permanents sacrificed to pay its cost, by the IDs
 ## they had on the battlefield, so "the sacrificed creature" finds them as they last existed
 ## (CR 608.2h, engine ADR 0098). Empty for anything else.
@@ -67,6 +76,9 @@ var paid_x: int = MmEffectContext.NONE_PAID
 ## For a spell on the stack: cast from a graveyard for its flashback cost, so it is exiled
 ## instead of going anywhere else as it leaves the stack (CR 702.34a).
 var cast_with_flashback: bool = false
+## For a spell on the stack: cast paying its optional additional cost, "you may [costs]" or
+## kicker, so it was kicked (CR 702.33d, engine ADR 0086's third addendum).
+var paid_optional_additional_cost: bool = false
 ## For a spell on the stack: cast by an effect that exiles it if it would be put into its
 ## owner's graveyard, as Goblin Dark-Dwellers' does (engine ADR 0104). Unlike flashback's,
 ## it changes only a move to the graveyard.
@@ -217,10 +229,13 @@ func duplicate_object() -> MmGameObject:
 	copy.targets = targets.duplicate()  # MmReferences never change, so sharing them is safe.
 	copy.chosen_mode = chosen_mode
 	copy.chosen_x = chosen_x
+	copy.divided_shares = divided_shares.duplicate()
+	copy.overloaded_amounts = overloaded_amounts.duplicate()
 	copy.sacrificed_object_ids = sacrificed_object_ids.duplicate()
 	copy.moved_object_ids = moved_object_ids.duplicate()
 	copy.paid_x = paid_x
 	copy.cast_with_flashback = cast_with_flashback
+	copy.paid_optional_additional_cost = paid_optional_additional_cost
 	copy.exiled_instead_of_graveyard = exiled_instead_of_graveyard
 	copy.is_adventure_spell = is_adventure_spell
 	copy.is_on_adventure = is_on_adventure
@@ -330,11 +345,14 @@ func become_copy() -> void:
 
 
 ## Event-only: gives this copy of a spell the choices [param original] was cast with: its
-## mode, its X and its targets (CR 707.10).
+## mode, its X, its targets and their division, and whether its optional additional cost was paid (CR 707.10).
 ## Later: whether it is an Adventure (CR 715.3), once a card can copy one (engine ADR 0078).
 func record_copied_choices(original: MmGameObject) -> void:
 	chosen_mode = original.chosen_mode
 	chosen_x = original.chosen_x
+	divided_shares = original.divided_shares.duplicate()
+	overloaded_amounts = original.overloaded_amounts.duplicate()
+	paid_optional_additional_cost = original.paid_optional_additional_cost
 	targets = original.targets.duplicate()  # MmReferences never change, so sharing them is safe.
 
 
@@ -470,6 +488,12 @@ func record_cast_with_flashback() -> void:
 	cast_with_flashback = true
 
 
+## Event-only: marks a spell as cast paying its optional additional cost (CR 702.33d, engine
+## ADR 0086's third addendum), as it is put on the stack.
+func record_paid_optional_additional_cost() -> void:
+	paid_optional_additional_cost = true
+
+
 ## Event-only: marks a spell as exiled if it would be put into its owner's graveyard (engine
 ## ADR 0104), as it is put on the stack.
 func record_exiled_instead_of_graveyard() -> void:
@@ -526,6 +550,21 @@ func set_chosen_mode(mode_index: int) -> void:
 
 func set_chosen_x(x: int) -> void:
 	chosen_x = x
+
+
+## Event-only: records [param amounts], one for each overloaded requirement (engine ADR
+## 0115's addendum).
+func set_overloaded_amounts(amounts: Array[int]) -> void:
+	overloaded_amounts = amounts.duplicate()
+
+
+## Event-only: records [param shares], one for each target from place [param first_place] on
+## (engine ADR 0115).
+func set_divided_shares(first_place: int, shares: Array[int]) -> void:
+	while divided_shares.size() < first_place + shares.size():
+		divided_shares.append(0)
+	for index: int in shares.size():
+		divided_shares[first_place + index] = shares[index]
 
 
 ## Event-only: records [param ids] as permanents sacrificed to pay this spell's or ability's

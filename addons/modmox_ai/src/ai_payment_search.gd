@@ -103,6 +103,21 @@ func _find_sources() -> bool:
 			if source.kind == AiManaSource.Kind.TAPS_ANOTHER:
 				continue
 			is_weighed = source.add_improvise(index)
+		elif action is ConvokeAction:
+			# Engine ADR 0113: a creature tapped for convoke, as its color or generic mana.
+			var convoking: ConvokeAction = action as ConvokeAction
+			var creature: MmGameObject = _state.object(convoking.object_id)
+			source = _source_of(creature)
+			if source == null:
+				source = AiManaSource.of_convoker(creature)
+				_by_object[creature.id] = source
+			if source.kind == AiManaSource.Kind.TAPS_ANOTHER:
+				continue
+			if convoking.mana_type == MmMana.NO_TYPE:
+				is_weighed = source.add_improvise(index)
+			else:
+				var made: Array[MmMana.Type] = [convoking.mana_type as MmMana.Type]
+				is_weighed = source.add_action(index, made)
 		if source == null or not is_weighed:
 			return false
 		if source.pays_now() and not paying.has(source):

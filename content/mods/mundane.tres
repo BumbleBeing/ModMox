@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_qh1a2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/mm_continuous_effect.gd" id="2_j4a1s"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/source_selection.gd" id="3_ebhpk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/lose_all_abilities_continuous_effect.gd" id="4_w1lpj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/continuous_static_ability.gd" id="5_rf1lc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="6_hg3im"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="7_uo5ra"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_mana_cost_modification.gd" id="8_x4hf7"]
+[ext_resource type="Script" path="res://run/mod.gd" id="9_f0qc4"]
+
+[sub_resource type="Resource" id="Resource_non6g"]
+script = ExtResource("3_ebhpk")
+
+[sub_resource type="Resource" id="Resource_jlbwm"]
+script = ExtResource("4_w1lpj")
+affected = SubResource("Resource_non6g")
+
+[sub_resource type="Resource" id="Resource_e5urk"]
+script = ExtResource("5_rf1lc")
+effects = Array[ExtResource("2_j4a1s")]([SubResource("Resource_jlbwm")])
+
+[sub_resource type="Resource" id="Resource_bcfqx"]
+script = ExtResource("6_hg3im")
+ability = SubResource("Resource_e5urk")
+
+[sub_resource type="Resource" id="Resource_eewmt"]
+script = ExtResource("7_uo5ra")
+
+[sub_resource type="Resource" id="Resource_ljvfs"]
+script = ExtResource("8_x4hf7")
+cost = SubResource("Resource_eewmt")
+
+[resource]
+script = ExtResource("9_f0qc4")
+name = "Mundane"
+is_hex = true
+augmentation = Array[ExtResource("1_qh1a2")]([SubResource("Resource_bcfqx")])
+mod_cost = SubResource("Resource_ljvfs")
+card_types = Array[int]([1])

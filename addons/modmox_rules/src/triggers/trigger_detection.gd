@@ -115,7 +115,7 @@ static func _detect_delayed(state: MmGameState, events: Array[MmEvent]) -> void:
 			if event is AbilityTriggeredEvent:
 				continue
 			var trigger: MmTrigger = delayed.ability.trigger
-			var object_ids: Array[int] = trigger.triggering_object_ids(state, event, delayed.context())
+			var object_ids: Array[int] = delayed.watched_among(trigger.triggering_object_ids(state, event, delayed.context()))
 			if object_ids.is_empty():
 				continue
 			fired.append(delayed)

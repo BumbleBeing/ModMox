@@ -166,7 +166,7 @@ func begin(run: Run) -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	for kind: StageMap.Kind in ICON_NAMES:
 		_icons[kind] = load(ICONS % ICON_NAMES[kind]) as Texture2D
-	_portrait = PlayerPortraits.texture_of(MmEncounterSetup.HERO_PLAYER_ID)
+	_portrait = run.hero.portrait
 	_build_label()
 	_bar = RunBar.new()
 	_bar.set_anchors_preset(Control.PRESET_TOP_WIDE)

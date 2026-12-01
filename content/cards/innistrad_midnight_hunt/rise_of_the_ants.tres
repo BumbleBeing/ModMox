@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_1chye"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_6d60i"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_t0u84"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="3_8oasg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_g5er8"]
+[ext_resource type="Resource" path="res://content/tokens/insect_3_3_green.tres" id="4_pmcv0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="5_3o0pw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="6_iltxt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/gain_life_effect.gd" id="7_xrmt7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="8_ac44g"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_r2kth"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="10_vh20f"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="11_t5xs6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flashback_ability.gd" id="13_47p62"]
+
+[sub_resource type="Resource" id="Resource_774y5"]
+script = ExtResource("3_8oasg")
+token = ExtResource("4_pmcv0")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_qdfpu"]
+script = ExtResource("5_3o0pw")
+value = 2
+
+[sub_resource type="Resource" id="Resource_3ystg"]
+script = ExtResource("6_iltxt")
+
+[sub_resource type="Resource" id="Resource_sxj58"]
+script = ExtResource("7_xrmt7")
+amount = SubResource("Resource_qdfpu")
+players = SubResource("Resource_3ystg")
+
+[sub_resource type="Resource" id="Resource_yu7xv"]
+script = ExtResource("10_vh20f")
+effects = Array[ExtResource("2_6d60i")]([SubResource("Resource_774y5"), SubResource("Resource_sxj58")])
+
+[sub_resource type="Resource" id="Resource_afsp2"]
+script = ExtResource("2_t0u84")
+generic = 6
+symbols = Array[int]([4, 4])
+
+[sub_resource type="Resource" id="Resource_vttdf"]
+script = ExtResource("13_47p62")
+mana_cost = SubResource("Resource_afsp2")
+
+[sub_resource type="Resource" id="Resource_131br"]
+script = ExtResource("2_t0u84")
+generic = 4
+symbols = Array[int]([4, 4])
+
+[resource]
+script = ExtResource("3_g5er8")
+name = "Rise of the Ants"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_131br")
+abilities = Array[ExtResource("1_1chye")]([SubResource("Resource_yu7xv"), SubResource("Resource_vttdf")])
+rarity = 1

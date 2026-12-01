@@ -40,7 +40,8 @@ var _faces: Dictionary[int, CardFace] = {}
 var _shown: String = ""
 ## The arrangement it was made with, kept while a search lays it out as a grid.
 var _usual: Arrangement
-## The cards being selected in a search shown here, or null when it shows no search.
+## The cards being selected in a search shown here, or the "up to" targets being picked
+## among its cards (game ADR 0032's addendum), or null when it shows neither.
 var _picks: CardPicks = null
 ## Whether it is a graveyard's, whose cards show their flashback chips.
 var _is_graveyard: bool
@@ -61,14 +62,17 @@ func _init(arrangement: Arrangement, tint: Color, is_graveyard: bool = false) ->
 ## MmObjectView in the zone's own order, or null for a card the Hero does not know.
 ## [param snapshot] has each card's look, and a card [param clicks] has an answer on glows
 ## and takes a click.
-## With [param picks] for a search, it shows the search instead (game ADR 0058).
+## With [param picks] for a search, it shows the search instead (game ADR 0058); with
+## [param picks] for "up to" targets, each target glows as one until it is picked
+## (game ADR 0032's addendum).
 func show_cards(title: String, cards: Array, snapshot: EncounterSnapshot, clicks: DecisionClicks,
 		picks: CardPicks = null) -> void:
 	show_title("%s (%d)" % [title, cards.size()])
-	_picks = picks if picks != null and picks.is_searching() else null
-	_set_arrangement(Arrangement.GRID if _picks != null else _usual)
+	_picks = picks if picks != null and (picks.is_searching() or picks.is_targeting()) else null
+	var is_search: bool = _picks != null and _picks.is_searching()
+	_set_arrangement(Arrangement.GRID if is_search else _usual)
 	var ordered: Array = cards.duplicate()
-	if _picks != null:
+	if is_search:
 		ordered = searched_order(cards, _picks)
 	elif _arrangement == Arrangement.GRID:
 		ordered.reverse()
@@ -196,7 +200,7 @@ func _holder(seen: MmObjectView, snapshot: EncounterSnapshot, clicks: DecisionCl
 	holder.add_child(face)
 	_faces[seen.id] = face
 	if _picks != null:
-		_add_search_answer(seen.id, face, card)
+		_add_pick_answer(seen.id, face, card)
 		return holder
 	if not clicks.options_of(seen.id).is_empty():
 		BorderEffects.add_glow_of(face, card, clicks.colors_of(seen.id), glow_seconds)
@@ -207,14 +211,16 @@ func _holder(seen: MmObjectView, snapshot: EncounterSnapshot, clicks: DecisionCl
 	return holder
 
 
-## A card a search may find: white while selected, green while it may be selected, and
-## nothing once as many are selected as may be; a click selects it or lets it go.
-func _add_search_answer(object_id: int, face: CardFace, card: Vector2) -> void:
+## A card a search may find, or an "up to" target: white while selected, green while it
+## may be selected (a target's color for a target), and nothing once as many are selected
+## as may be; a click selects it or lets it go.
+func _add_pick_answer(object_id: int, face: CardFace, card: Vector2) -> void:
 	var color: Color = Color.TRANSPARENT
 	if _picks.is_picked(object_id):
 		color = PICKED_GLOW
 	elif _picks.can_pick(object_id):
-		color = DecisionClicks.color_of(DecisionClicks.Kind.OTHER)
+		var kind: DecisionClicks.Kind = DecisionClicks.Kind.TARGET if _picks.is_targeting() else DecisionClicks.Kind.OTHER
+		color = DecisionClicks.color_of(kind)
 	if color == Color.TRANSPARENT:
 		return
 	BorderEffects.add_glow_of(face, card, [color], glow_seconds)
@@ -235,7 +241,7 @@ func _set_arrangement(arrangement: Arrangement) -> void:
 func _signature(ordered: Array, clicks: DecisionClicks) -> String:
 	var parts: PackedStringArray = PackedStringArray()
 	if _picks != null:
-		parts.append("search %s" % [_picks.picked()])
+		parts.append("picks %s" % [_picks.picked()])
 	for entry: Variant in ordered:
 		var seen: MmObjectView = entry as MmObjectView
 		if seen == null:

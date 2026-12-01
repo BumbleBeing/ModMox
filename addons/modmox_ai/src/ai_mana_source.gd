@@ -111,6 +111,14 @@ static func of_improviser(state: MmGameState, object: MmGameObject) -> AiManaSou
 	return source
 
 
+## The source a creature with no mana ability is, tapped for convoke (engine ADR 0113).
+static func of_convoker(object: MmGameObject) -> AiManaSource:
+	var source: AiManaSource = new()
+	source.object_id = object.id
+	source.kind = Kind.CREATURE
+	return source
+
+
 ## The source a unit of [param type] in the pool is.
 static func of_pool_unit(type: MmMana.Type) -> AiManaSource:
 	var source: AiManaSource = new()

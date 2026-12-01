@@ -1,0 +1,10 @@
+# The Starting Pool's multicolored list (milestone 22): one card to a line, its path under content/cards/.
+
+# Common
+shadowmoor/cultbrand_cinder
+
+# Uncommon
+dominaria_united/zar_ojanen_scion_of_efrava
+
+# Rare
+ikoria_lair_of_behemoths/frondland_felidar

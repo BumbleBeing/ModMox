@@ -38,6 +38,13 @@ func put(deck: Deck) -> void:
 	})
 
 
+## Saves [param deck], as the deckbuilder's Save does, and makes it the Active Deck, whichever
+## was active before (milestone 22).
+func save(deck: Deck) -> void:
+	put(deck)
+	set_active(deck)
+
+
 ## The Active Deck, or null when there is none.
 func active() -> Deck:
 	return _active

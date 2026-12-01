@@ -29,6 +29,7 @@ const CARD_TYPES: Dictionary[String, MmCardTypes.CardType] = {
 	"Creature": MmCardTypes.CardType.CREATURE,
 	"Enchantment": MmCardTypes.CardType.ENCHANTMENT,
 	"Instant": MmCardTypes.CardType.INSTANT,
+	"Kindred": MmCardTypes.CardType.KINDRED,  # CR 308, engine ADR 0114.
 	"Land": MmCardTypes.CardType.LAND,
 	"Sorcery": MmCardTypes.CardType.SORCERY,
 }

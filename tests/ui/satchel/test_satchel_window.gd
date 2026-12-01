@@ -175,13 +175,25 @@ func test_an_empty_page_says_nothing_is_held() -> void:
 	assert_eq(_satchel().empty_words(), "No Potions held.")
 
 
-## The Worn column: the Hero's Portrait and name, then the Armor Slots head to foot, an empty
-## one showing the faint outline of its kind, its Armor Slot's template.
+## CH12 (milestone 22): the Worn column shows whichever Named Hero the run plays as.
+func test_the_worn_column_shows_the_runs_own_named_hero() -> void:
+	var koth: NamedHero = ContentHeroes.named("koth")
+	_run.hero = koth
+
+	await _open_satchel()
+
+	assert_eq(_satchel().hero_name(), "Koth")
+	assert_eq(_satchel().hero_portrait(), koth.portrait)
+
+
+## The Worn column: the Hero's Portrait and name, the run's Named Hero's (CH12, milestone 22),
+## Urza's in a debug run, then the Armor Slots head to foot, an empty one showing the faint
+## outline of its kind, its Armor Slot's template.
 func test_the_worn_column_shows_the_hero_and_empty_slots_as_outlines() -> void:
 	await _open_satchel()
 
-	assert_eq(_satchel().hero_name(), "Hero")
-	assert_eq(_satchel().hero_portrait(), PlayerPortraits.texture_of(MmEncounterSetup.HERO_PLAYER_ID))
+	assert_eq(_satchel().hero_name(), "Urza")
+	assert_eq(_satchel().hero_portrait(), ContentHeroes.urza().portrait)
 	for slot: Armor.Slot in Armor.Slot.values():
 		assert_null(_satchel().slot_armor(slot))
 		var outline: Image = _satchel().slot_picture(slot).texture.get_image()

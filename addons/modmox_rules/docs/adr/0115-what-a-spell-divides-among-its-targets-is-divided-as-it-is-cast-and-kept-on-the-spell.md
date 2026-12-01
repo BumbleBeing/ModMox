@@ -1,0 +1,31 @@
+# What a spell divides among its targets is divided as it is cast and kept on the spell
+
+Storm the Seedcore says "Distribute four +1/+1 counters among up to four target creatures you control." Monstrous Onslaught says "Monstrous Onslaught deals X damage divided as you choose among any number of target creatures, where X is the greatest power among creatures you control as you cast this spell." Both divide an amount among their targets, which the rules have the caster announce as the spell is cast, each target given at least one (CR 601.2d).
+
+**What is divided belongs to the word "target"**, as `TargetRequirement.divided`, an `MmValue`. Null means nothing is divided. It is read once that requirement's targets are chosen, and its number then is the whole of what is divided: Monstrous Onslaught's X is the greatest power as it is cast, so a pump in response changes nothing. Since each target must have at least one, the `ChooseTargetsDecision` lets no more targets be chosen than there is to divide (`TargetChoice`), so six damage takes at most six targets, and none at all with no creature to give it. Only an "up to" requirement may divide for now; an exact number waits for a card (ADR 0001).
+
+**The division is asked right after those targets, before any cost** (`CastProcedure`). With two targets or more the caster answers a `DivideAmongTargetsDecision`: one amount for each target, in the order chosen, each at least one, adding up to the whole. One target is given it all, and nothing is asked; no target divides nothing. The decision says whether damage or counters are divided, the counters' kind, and for damage how much is lethal to each target, so the Encounter Screen and the Agent need not work them out. The cast can be canceled while it is asked, as any step of a cast can (CR 728).
+
+**The shares are kept on the spell.** A `DivisionChosenEvent` records them as `MmGameObject.divided_shares`, one in the place of each target among its targets (ADR 0014) and 0 in every other place, as `XChosenEvent` keeps X. They go with the spell into its effect context (`MmEffectContext.divided_share()`), its view, its copies (CR 707.10), its replays and its fingerprint.
+
+**A divided effect gives each target its own share.** `PutCountersEffect` and `DealDamageEffect` have `is_divided`: each recipient gets the share it was given, and `amount` is not read. Divided damage is dealt all at once, as one batch. A target that has become illegal by the time the spell resolves is not affected (CR 608.2b), and its share is lost, not handed to the others.
+
+**`GreatestPowerValue`** is "the greatest power among [selection]", 0 when it finds nothing.
+
+`AbilityText` words them "distribute four +1/+1 counters among up to four target creatures you control" and "[it] deals X damage divided as you choose among any number of target creatures, where X is the greatest power among creatures you control as you cast this spell".
+
+**The Agent** gives one to each target, as it must, then divides damage as it divides combat damage, lethal to the most valuable first and the rest onto the most valuable still standing, and puts the rest of the counters on its most valuable target. Which targets to choose it weighs by simulation, with the cast played out by CHEAP Agents, which divide the same.
+
+A Value or Selection that read a share was rejected: a Value is one number for the whole effect, and the share differs from one recipient to the next. Keeping the shares on the requirement's decision alone was rejected too, since the spell resolves long after the decision is gone, and a copy of it must divide the same.
+
+Left out until a card needs them (ADR 0001): a triggered ability that divides among its targets (CR 603.3d), dividing among players, and dividing among an exact number of targets.
+
+## Addendum: overloaded, each one found gets all of it
+
+The Overloaded Mod accepts any instant or sorcery, and overload changes "target" to "each" (CR 702.96b, ADR 0014), so an overloaded spell that divides has no targets to divide among. The user ruled that it acts as though each thing it finds were the only target chosen, and so gets the whole amount. Overloaded Storm the Seedcore puts four +1/+1 counters on each creature you control. Overloaded Monstrous Onslaught deals X damage to each creature, its own controller's too.
+
+The whole is still read as the spell is cast. Once its targets would have been chosen, `CastProcedure` reads what each overloaded requirement would have divided, and an `OverloadedAmountsEvent` keeps it as `MmGameObject.overloaded_amounts`, one for each overloaded requirement by its number. So Monstrous Onslaught's X is fixed then, as its card says. The amounts go with the spell as its shares do: into its effect context, its copies, its replays and its fingerprint. A divided effect whose recipients are an `OverloadedSelection` gives each one found that whole (`MmEffectContext.divided_share_of()`). Nothing is asked.
+
+`AbilityText` words them as the whole amount: "Put four +1/+1 counters on each creature you control" and "Monstrous Onslaught deals X damage to each creature, where X is the greatest power among creatures you control as you cast this spell".
+
+Refusing such spells in the Overloaded Mod was rejected by the user, and so was dividing among everything found.

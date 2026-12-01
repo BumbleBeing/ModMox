@@ -6,6 +6,9 @@ extends GutTest
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 
+## The setup _vigil_main() last started from, for a replay.
+var _setup: MmEncounterSetup = null
+
 
 func test_a_found_card_goes_to_the_hand_and_then_the_library_is_shuffled() -> void:
 	var engine: MmEngine = _hero_main()
@@ -250,6 +253,131 @@ func test_a_simulation_copy_made_while_searching_keeps_the_searchers_library() -
 	assert_eq(copy.game_state().object(search.candidate_ids[0]), null, "The copy found the card the decision named.")
 
 
+func test_a_target_player_who_casts_it_searches_their_own_library() -> void:
+	var engine: MmEngine = _hero_main(_free_favor(), _forests())
+
+	assert_eq(_cast_favor_at(engine, engine.hero().id), "")
+
+	var search: ChooseCardsInLibraryDecision = engine.pending_decision() as ChooseCardsInLibraryDecision
+	assert_not_null(search)
+	if search == null:
+		return
+	assert_eq(search.player_id, engine.hero().id)
+	var found_card: int = engine.game_state().object(search.candidate_ids[0]).card_id
+	assert_eq(engine.submit([search.candidate_ids[0]]), "")
+	var arrived: MmGameObject = _on_battlefield(engine, found_card)
+	assert_eq(arrived.controller_id, engine.hero().id)
+	assert_true(arrived.is_tapped)
+
+
+func test_a_target_opponent_searches_their_own_library_and_the_card_found_is_theirs() -> void:
+	var engine: MmEngine = _hero_main(_free_favor(), _forests())
+	var hero_shuffles: int = _shuffles_of(engine, engine.hero().id)
+	var villain_shuffles: int = _shuffles_of(engine, engine.villain().id)
+
+	assert_eq(_cast_favor_at(engine, engine.villain().id), "")
+
+	var search: ChooseCardsInLibraryDecision = engine.pending_decision() as ChooseCardsInLibraryDecision
+	assert_not_null(search)
+	if search == null:
+		return
+	assert_eq(search.player_id, engine.villain().id, "The target player searches (CR 701.23).")
+	assert_false(search.candidate_ids.is_empty())
+	for candidate: int in search.candidate_ids:
+		assert_eq(engine.game_state().object(candidate).zone(), engine.villain().library, "From their own library.")
+	var found_card: int = engine.game_state().object(search.candidate_ids[0]).card_id
+	assert_eq(engine.submit([search.candidate_ids[0]]), "")
+	var arrived: MmGameObject = _on_battlefield(engine, found_card)
+	assert_eq(arrived.controller_id, engine.villain().id, "It enters under the searcher's control.")
+	assert_true(arrived.is_tapped)
+	assert_eq(_shuffles_of(engine, engine.villain().id), villain_shuffles + 1, "Then they shuffle.")
+	assert_eq(_shuffles_of(engine, engine.hero().id), hero_shuffles, "The caster's library is left alone.")
+
+
+func test_while_a_target_opponent_searches_only_they_see_their_library() -> void:
+	var engine: MmEngine = _hero_main(_free_favor(), _forests())
+
+	assert_eq(_cast_favor_at(engine, engine.villain().id), "")
+
+	var villain_sees: Array = engine.view_for(engine.villain()).libraries[engine.villain().id]
+	var hero_sees: Array = engine.view_for(engine.hero()).libraries[engine.villain().id]
+	assert_eq(villain_sees.size(), engine.villain().library.size())
+	assert_false(villain_sees.has(null), "Every card face up to the searcher.")
+	assert_eq(hero_sees.filter(func(seen: Variant) -> bool: return seen != null).size(), 0, "Nothing to the caster.")
+	assert_false(engine.can_undo(), "ADR 0015: the searcher has seen their library.")
+
+
+func test_after_a_creature_died_the_found_card_may_go_onto_the_battlefield_instead() -> void:
+	# Engine ADR 0057's third addendum, after Caravan Vigil's morbid.
+	var engine: MmEngine = _vigil_main(true)
+	var forest: int = _find_with_vigil(engine)
+
+	var asked: ChooseYesOrNoDecision = engine.pending_decision() as ChooseYesOrNoDecision
+	assert_not_null(asked, "Asked once the card is found.")
+	if asked == null:
+		return
+	assert_eq(asked.player_id, engine.hero().id)
+	assert_eq(asked.found_object_id, forest)
+	assert_eq(asked.instead_zone_kind, MmZone.Kind.BATTLEFIELD)
+	var found_card: int = engine.game_state().object(forest).card_id
+	assert_eq(engine.submit(ChooseYesOrNoDecision.Choice.YES), "")
+
+	var arrived: MmGameObject = _on_battlefield(engine, found_card)
+	assert_not_null(arrived, "Onto the battlefield instead of into the hand.")
+	assert_eq(arrived.controller_id, engine.hero().id)
+	assert_false(arrived.is_tapped)
+	assert_false(_hand_card_ids(engine, engine.hero()).has(found_card))
+
+
+func test_saying_no_puts_the_found_card_into_the_hand() -> void:
+	var engine: MmEngine = _vigil_main(true)
+	var found_card: int = engine.game_state().object(_find_with_vigil(engine)).card_id
+
+	assert_eq(engine.submit(ChooseYesOrNoDecision.Choice.NO), "")
+
+	assert_true(_hand_card_ids(engine, engine.hero()).has(found_card))
+	assert_null(_on_battlefield(engine, found_card))
+
+
+func test_with_no_creature_dead_nothing_more_is_asked_and_the_card_goes_into_the_hand() -> void:
+	var engine: MmEngine = _vigil_main(false)
+	assert_eq(Scenario.cast_to_search(engine, "Vigil"), "")
+	var forest: int = (engine.pending_decision() as ChooseCardsInLibraryDecision).candidate_ids[0]
+	var found_card: int = engine.game_state().object(forest).card_id
+
+	assert_eq(engine.submit([forest]), "")
+
+	assert_false(engine.pending_decision() is ChooseYesOrNoDecision, "Morbid does not hold.")
+	assert_true(_hand_card_ids(engine, engine.hero()).has(found_card))
+
+
+func test_finding_nothing_asks_nothing_more() -> void:
+	var engine: MmEngine = _vigil_main(true)
+	assert_eq(Scenario.cast_to_search(engine, "Vigil"), "")
+	var shuffles_before: int = _shuffles_of(engine, engine.hero().id)
+
+	assert_eq(engine.submit([]), "")
+
+	assert_false(engine.pending_decision() is ChooseYesOrNoDecision)
+	assert_eq(_shuffles_of(engine, engine.hero().id), shuffles_before + 1)
+
+
+func test_a_copy_and_a_replay_keep_the_card_found_while_asking_where_it_goes() -> void:
+	var engine: MmEngine = _vigil_main(true)
+	var found_card: int = engine.game_state().object(_find_with_vigil(engine)).card_id
+
+	var copy: MmEngine = engine.simulation_copy(engine.hero().id, MmRng.new(3))
+	var replayed: MmEngine = MmEngine.replay(_setup, engine.decision_log())
+
+	assert_eq(replayed.fingerprint(), engine.fingerprint())
+	assert_eq(copy.submit(ChooseYesOrNoDecision.Choice.YES), "")
+	var arrived: MmGameObject = null
+	for permanent: MmGameObject in copy.game_state().battlefield.objects():
+		if permanent.card_id == found_card:
+			arrived = permanent
+	assert_not_null(arrived, "The copy puts the same Forest onto the battlefield.")
+
+
 func test_a_basic_filter_matches_basic_lands_only() -> void:
 	var engine: MmEngine = _hero_main()
 	var basic: HasSupertypeFilter = HasSupertypeFilter.new()
@@ -268,20 +396,72 @@ func test_a_basic_filter_matches_basic_lands_only() -> void:
 
 ## The Hero in their first main phase holding [param seek] (by default "Search your
 ## library for a basic land card, reveal it, put it into your hand, then shuffle." for
-## {0}), Put Back and Gift, with Forests and Grove (a nonbasic land) in their library.
-func _hero_main(seek: MmCardDefinition = null) -> MmEngine:
+## {0}), Put Back and Gift, with Forests and Grove (a nonbasic land) in their library. The
+## Villain's deck cycles through [param villain_cards].
+func _hero_main(seek: MmCardDefinition = null, villain_cards: Array[MmCardDefinition] = []) -> MmEngine:
 	var seeking: MmCardDefinition = seek if seek != null else Scenario.free_seek()
 	var gift: MmCardDefinition = Scenario.instant("Gift", Scenario.mana_cost(0), [], [Scenario.gain_life(1, Scenario.you())])
 	var grove: MmCardDefinition = Scenario.mana_land("Grove", MmMana.Type.GREEN, 1)
 	var cards: Array[MmCardDefinition] = Scenario.cycled([seeking, Scenario.basic_land("Forest"), Scenario.free_put_back(),
 		grove, gift, Scenario.basic_land("Forest")])
-	var engine: MmEngine = Scenario.find_engine(Scenario.setup_with(cards, Scenario.cycled([])), func(running: MmEngine) -> bool:
-		if not Scenario.ready_in_main(running, 1, 0, "Seek"):
+	var engine: MmEngine = Scenario.find_engine(Scenario.setup_with(cards, Scenario.cycled(villain_cards)), func(running: MmEngine) -> bool:
+		if not Scenario.ready_in_main(running, 1, 0, seeking.name):
 			return false
 		var held: Array[String] = Scenario.names(running, running.hero().hand)
 		return held.has("Put Back") and held.has("Gift") and held.size() >= 4)
 	assert_not_null(engine)
 	return engine
+
+
+## "Target player searches their library for a basic land card, puts it onto the
+## battlefield tapped, then shuffles.", after Fertilid's Favor, as a sorcery costing {0}.
+func _free_favor() -> MmCardDefinition:
+	var searching: SearchLibraryEffect = Scenario.search(Scenario.basic_land_card(), 1, MmZone.Kind.BATTLEFIELD, false, true)
+	searching.players = Scenario.targeted(0)
+	return Scenario.sorcery("Favor", Scenario.mana_cost(0), [Scenario.target_player()], [searching])
+
+
+## A Villain's deck of Forests and vanilla creatures.
+func _forests() -> Array[MmCardDefinition]:
+	return [Scenario.basic_land("Forest"), Scenario.creature("Bear", 2, 2)]
+
+
+## Casts the Hero's Favor at the player [param player_id] and passes until the search is
+## asked.
+func _cast_favor_at(engine: MmEngine, player_id: int) -> String:
+	var error: String = Scenario.cast(engine, Scenario.card_in_hand(engine, engine.hero(), "Favor"))
+	if error != "":
+		return error
+	error = Scenario.choose_target(engine, MmReference.to_player(player_id))
+	return error if error != "" else Scenario.pass_to_search(engine)
+
+
+## The Hero in their first main phase holding a Vigil, Caravan Vigil as a sorcery costing
+## {0}, with Forests in their library; with [param has_died] they have cast a Wisp, a 0/0
+## creature costing {0} that dies as it enters, so a creature has died this turn.
+func _vigil_main(has_died: bool) -> MmEngine:
+	var searching: SearchLibraryEffect = Scenario.search(Scenario.basic_land_card())
+	searching.instead_condition = Scenario.died_this_turn(Scenario.of_type(MmCardTypes.CardType.CREATURE), MmTrigger.Whose.ANY)
+	var vigil: MmCardDefinition = Scenario.sorcery("Vigil", Scenario.mana_cost(0), [], [searching])
+	var wisp: MmCardDefinition = Scenario.creature("Wisp", 0, 0)
+	var cards: Array[MmCardDefinition] = Scenario.cycled([vigil, Scenario.basic_land("Forest"), wisp, Scenario.basic_land("Forest")])
+	_setup = Scenario.setup_with(cards, Scenario.cycled([]))
+	var engine: MmEngine = Scenario.find_engine(_setup, func(running: MmEngine) -> bool:
+		return Scenario.ready_in_main(running, 1, 0, "Vigil") and Scenario.card_in_hand(running, running.hero(), "Wisp") != -1)
+	assert_not_null(engine)
+	if has_died:
+		assert_eq(Scenario.cast_and_resolve(engine, "Wisp"), "")
+		assert_eq(engine.game_state().died_this_turn().size(), 1, "The 0/0 Wisp died as it entered.")
+	return engine
+
+
+## Casts the Vigil and finds the first Forest it may. Returns the Forest's ID in the library.
+func _find_with_vigil(engine: MmEngine) -> int:
+	assert_eq(Scenario.cast_to_search(engine, "Vigil"), "")
+	var search: ChooseCardsInLibraryDecision = engine.pending_decision() as ChooseCardsInLibraryDecision
+	var forest: int = search.candidate_ids[0]
+	assert_eq(engine.submit([forest]), "")
+	return forest
 
 
 ## _hero_main() with a Forest found and revealed into the Hero's hand.

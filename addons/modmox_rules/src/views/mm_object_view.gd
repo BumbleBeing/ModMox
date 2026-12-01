@@ -43,6 +43,9 @@ var is_every_creature_type: bool = false
 var mana_cost: MmManaCost = null
 ## For a spell or ability on the stack: its chosen targets, in order (null if not chosen).
 var targets: Array[MmReference] = []
+## For a spell or ability on the stack that divides an amount among its targets: each
+## target's share, in the place of that target in [member targets] (engine ADR 0115).
+var divided_shares: Array[int] = []
 ## For a modal spell or modal triggered ability on the stack: its chosen mode, which both
 ## players see (CR 700.2).
 ## SpellAbility.NO_MODE otherwise.
@@ -165,6 +168,7 @@ static func of(state: MmGameState, game_object: MmGameObject) -> MmObjectView:
 	view.skips_next_untap = game_object.skips_next_untap
 	view.cant_block_this_turn = game_object.cant_block_in_game_turn == state.game_turn
 	view.targets = game_object.targets.duplicate()
+	view.divided_shares = game_object.divided_shares.duplicate()
 	view.chosen_mode = game_object.chosen_mode
 	view.cast_with_flashback = game_object.cast_with_flashback
 	view.cast_from_library = game_object.cast_from_library

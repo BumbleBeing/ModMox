@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_0o10t"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_aonja"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_snkeo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_5uwlk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="3_oq6j1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="4_sfy2k"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="5_82crx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="6_udmug"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="7_dorms"]
+[ext_resource type="Resource" path="res://content/tokens/eldrazi_horror_3_2_colorless.tres" id="8_dl66b"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="9_nl0kj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="10_6lny2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="11_2m8wn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="12_yyjlm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_delayed_trigger_effect.gd" id="13_2vmh0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="14_frx66"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="15_ijfx4"]
+
+[sub_resource type="Resource" id="Resource_8omgn"]
+script = ExtResource("3_oq6j1")
+
+[sub_resource type="Resource" id="Resource_blhfx"]
+script = ExtResource("4_sfy2k")
+value = 1
+
+[sub_resource type="Resource" id="Resource_tjory"]
+script = ExtResource("4_sfy2k")
+
+[sub_resource type="Resource" id="Resource_nnahw"]
+script = ExtResource("5_82crx")
+power = SubResource("Resource_blhfx")
+toughness = SubResource("Resource_tjory")
+affected = SubResource("Resource_8omgn")
+
+[sub_resource type="Resource" id="Resource_y5su1"]
+script = ExtResource("6_udmug")
+continuous = SubResource("Resource_nnahw")
+
+[sub_resource type="Resource" id="Resource_8jp4x"]
+script = ExtResource("7_dorms")
+token = ExtResource("8_dl66b")
+
+[sub_resource type="Resource" id="Resource_vwcel"]
+script = ExtResource("12_yyjlm")
+any_from_zone = false
+to_zone = 2
+
+[sub_resource type="Resource" id="Resource_orcfu"]
+script = ExtResource("10_6lny2")
+trigger = SubResource("Resource_vwcel")
+effects = Array[ExtResource("2_snkeo")]([SubResource("Resource_8jp4x")])
+
+[sub_resource type="Resource" id="Resource_6qaj6"]
+script = ExtResource("3_oq6j1")
+
+[sub_resource type="Resource" id="Resource_gddos"]
+script = ExtResource("13_2vmh0")
+ability = SubResource("Resource_orcfu")
+watched = SubResource("Resource_6qaj6")
+is_this_turn_only = true
+
+[sub_resource type="Resource" id="Resource_26ray"]
+script = ExtResource("15_ijfx4")
+
+[sub_resource type="Resource" id="Resource_p27xr"]
+script = ExtResource("11_2m8wn")
+filter = SubResource("Resource_26ray")
+
+[sub_resource type="Resource" id="Resource_t38fd"]
+script = ExtResource("14_frx66")
+targets = Array[ExtResource("11_2m8wn")]([SubResource("Resource_p27xr")])
+effects = Array[ExtResource("2_snkeo")]([SubResource("Resource_y5su1"), SubResource("Resource_gddos")])
+
+[sub_resource type="Resource" id="Resource_37bje"]
+script = ExtResource("2_aonja")
+symbols = Array[int]([3])
+
+[resource]
+script = ExtResource("3_5uwlk")
+name = "Otherworldly Outburst"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_37bje")
+abilities = Array[ExtResource("1_0o10t")]([SubResource("Resource_t38fd")])

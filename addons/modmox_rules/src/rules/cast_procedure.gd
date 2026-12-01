@@ -40,6 +40,10 @@ var _paid_cost_indexes: Array[int] = []
 ## How many cards the cost at [member _next_cost] has exiled so far, for a cost that exiles
 ## several (ExileFromGraveyardCost.count).
 var _exiled_for_next_cost: int = 0
+## The target requirement whose targets are still to be divided among (CR 601.2d, engine
+## ADR 0115), or -1, and the amount read as they were chosen.
+var _dividing: int = -1
+var _divided_amount: int = 0
 
 
 ## Begins casting [param card] from [param player_id]'s hand, from their graveyard for its
@@ -91,12 +95,14 @@ static func cast_spell(state: MmGameState, player_id: int, card: MmGameObject, a
 	procedure._costs = costs
 	procedure._payment = ManaPaymentProgress.of_cost(player_id, mana)
 	procedure._payment.improvises = improvises(characteristics)
+	procedure._payment.convokes = convokes(characteristics)
 	if card.zone().kind == MmZone.Kind.LIBRARY:
 		var permission: Array[int] = top_of_library_permission(state, player_id, card)
 		assert(not permission.is_empty(), "Nothing lets player %d cast %s from their library." % [player_id, characteristics.name])
 		state.perform(CastPermissionUsedEvent.new(permission[0], permission[1], characteristics.name))
 	var move: ZoneChangeEvent = ZoneChangeEvent.new(card, state.stack, MmZone.BOTTOM, ZoneChangeEvent.Reason.CAST)
 	move.cast_with_flashback = is_flashback
+	move.paid_optional_additional_cost = for_other_additional_cost and has_optional_additional_cost(characteristics)
 	move.exiled_instead_of_graveyard = exiled_instead_of_graveyard
 	move.cast_as_adventure = as_adventure
 	move.is_bestowed = bestowed
@@ -257,10 +263,11 @@ static func can_choose_targets(state: MmGameState, spell: SpellAbility, context:
 
 ## The largest X [param player_id] could pay now for [param cost], a cost with {X}, with the
 ## rest of it (ADR 0076), with improvise's artifacts too for a spell with [param improvises]
-## (engine ADR 0099).
-static func most_x(state: MmGameState, player_id: int, cost: MmManaCost, improvises: bool = false) -> int:
+## (engine ADR 0099), and convoke's creatures for one with [param convokes] (engine ADR 0113).
+static func most_x(state: MmGameState, player_id: int, cost: MmManaCost, improvises: bool = false,
+		convokes: bool = false) -> int:
 	var x: int = 0
-	while ManaPayment.can_afford(state, player_id, cost.with_x(x + 1), 0, improvises):
+	while ManaPayment.can_afford(state, player_id, cost.with_x(x + 1), 0, improvises, convokes):
 		x += 1
 	return x
 
@@ -269,6 +276,12 @@ static func most_x(state: MmGameState, player_id: int, cost: MmManaCost, improvi
 ## mana (CR 702.126a, engine ADR 0099).
 static func improvises(characteristics: MmCharacteristics) -> bool:
 	return characteristics.has_ability(ImproviseAbility)
+
+
+## Whether a spell with [param characteristics] has convoke, so its caster's creatures help
+## pay its mana (CR 702.51a, engine ADR 0113).
+static func convokes(characteristics: MmCharacteristics) -> bool:
+	return characteristics.has_ability(ConvokeAbility)
 
 
 ## Every additional cost of a spell with [param characteristics] (CR 601.2f, 118.8) but its
@@ -284,12 +297,22 @@ static func additional_costs_of(characteristics: MmCharacteristics, other: bool 
 
 
 ## Whether a spell with [param characteristics] has an additional cost with a choice, "[costs]
-## or [the other costs]", so its card is offered a cast for each (engine ADR 0086's third
+## or [the other costs]", so its card is offered a cast for each (engine ADR 0086's second
 ## addendum).
 static func has_additional_cost_choice(characteristics: MmCharacteristics) -> bool:
 	for ability: MmAbility in characteristics.abilities:
 		var additional: AdditionalCostAbility = ability as AdditionalCostAbility
 		if additional != null and additional.has_choice():
+			return true
+	return false
+
+
+## Whether a spell with [param characteristics] has an optional additional cost, "you may
+## [costs]" or kicker, which its other cast pays (engine ADR 0086's third addendum).
+static func has_optional_additional_cost(characteristics: MmCharacteristics) -> bool:
+	for ability: MmAbility in characteristics.abilities:
+		var additional: AdditionalCostAbility = ability as AdditionalCostAbility
+		if additional != null and additional.is_optional:
 			return true
 	return false
 
@@ -339,6 +362,8 @@ func copy_for(state: MmGameState) -> CastProcedure:
 	copy._exiled_for_next_cost = _exiled_for_next_cost
 	copy._stage = _stage
 	copy._x_cost = _x_cost
+	copy._dividing = _dividing
+	copy._divided_amount = _divided_amount
 	return copy
 
 
@@ -363,9 +388,13 @@ func next_decision() -> MmPendingDecision:
 					return decision
 				_choose_mode(decision.modes[0])  # The only mode that can be chosen needs no asking.
 			Stage.CHOOSE_X:
-				return ChooseXDecision.new(_player_id, _stack_object_id, most_x(_state, _player_id, _x_cost, _payment.improvises))
+				return ChooseXDecision.new(_player_id, _stack_object_id, most_x(_state, _player_id, _x_cost, _payment.improvises,
+					_payment.convokes))
 			Stage.CHOOSE_TARGETS:
+				if _dividing >= 0:
+					return _division_decision()
 				if _next_target >= _target_requirements.size():
+					_fix_overloaded_amounts()
 					_take_off_reductions_for_targets()
 					_stage = Stage.PAY_COSTS
 				else:
@@ -430,7 +459,14 @@ func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
 		return
 	if decision is ChooseTargetsDecision:
 		TargetChoice.perform_answer(_state, decision, answer, _target_requirements)
+		_begin_division(_next_target)
 		_next_target += 1
+		return
+	if decision is DivideAmongTargetsDecision:
+		var shares: Array[int] = []
+		shares.assign(answer)
+		_state.perform(DivisionChosenEvent.new(_stack_object_id, TargetRequirement.first_place(_target_requirements, _dividing), shares))
+		_dividing = -1
 		return
 	var index: int = answer
 	if decision is ChooseModeDecision:
@@ -474,6 +510,73 @@ func _choose_mode(mode_index: int) -> void:
 	_stage = Stage.CHOOSE_X if _x_cost != null else Stage.CHOOSE_TARGETS
 
 
+## CR 601.2d, engine ADR 0115: once requirement [param index]'s targets are chosen, what it
+## divides is read. One target is given it all; two or more are asked how to divide it.
+func _begin_division(index: int) -> void:
+	var requirement: TargetRequirement = _target_requirements[index]
+	if requirement.divided == null:
+		return
+	var amount: int = maxi(requirement.divided.evaluate(_state, _context()), 0)
+	var chosen: Array[MmReference] = _chosen_targets(index)
+	if chosen.size() == 1:
+		_state.perform(DivisionChosenEvent.new(_stack_object_id, TargetRequirement.first_place(_target_requirements, index), [amount]))
+	elif chosen.size() > 1:
+		_dividing = index
+		_divided_amount = amount
+
+
+## Engine ADR 0115's addendum: an overloaded spell divides among nothing, so what each of its
+## overloaded requirements would have divided is read now, as it is cast, and each object it
+## finds gets all of it.
+func _fix_overloaded_amounts() -> void:
+	var spell: SpellAbility = _ability as SpellAbility
+	if spell == null:
+		return
+	var amounts: Array[int] = []
+	var divides: bool = false
+	for requirement: TargetRequirement in spell.overloaded_targets_for(_state.object(_stack_object_id).chosen_mode):
+		divides = divides or requirement.divided != null
+		amounts.append(maxi(requirement.divided.evaluate(_state, _context()), 0) if requirement.divided != null else 0)
+	if divides:
+		_state.perform(OverloadedAmountsEvent.new(_stack_object_id, amounts))
+
+
+## The targets requirement [param index] chose, in order.
+func _chosen_targets(index: int) -> Array[MmReference]:
+	var first: int = TargetRequirement.first_place(_target_requirements, index)
+	var targets: Array[MmReference] = _state.object(_stack_object_id).targets
+	var chosen: Array[MmReference] = []
+	for place: int in range(first, mini(first + _target_requirements[index].place_count(), targets.size())):
+		if targets[place] != null:
+			chosen.append(targets[place])
+	return chosen
+
+
+func _division_decision() -> DivideAmongTargetsDecision:
+	var chosen: Array[MmReference] = _chosen_targets(_dividing)
+	var is_damage: bool = false
+	var kind: MmCounter.Kind = MmCounter.Kind.PLUS_ONE_PLUS_ONE
+	for effect: MmEffect in _effects():
+		is_damage = is_damage or (effect is DealDamageEffect and (effect as DealDamageEffect).is_divided)
+		if effect is PutCountersEffect and (effect as PutCountersEffect).is_divided:
+			kind = (effect as PutCountersEffect).kind
+	var lethal: Array[int] = []
+	if is_damage:
+		for target: MmReference in chosen:
+			var creature: MmGameObject = _state.object(target.id)
+			lethal.append(maxi(_state.characteristics_of(creature).toughness - creature.damage_marked, 1))
+	return DivideAmongTargetsDecision.new(_player_id, _stack_object_id, _dividing, _divided_amount, chosen, is_damage, lethal, kind)
+
+
+## The effects of the spell or ability being cast: its chosen mode's, for a modal spell.
+func _effects() -> Array[MmEffect]:
+	var spell: SpellAbility = _ability as SpellAbility
+	if spell == null:
+		return (_ability as ActivatedAbility).effects if _ability is ActivatedAbility else [] as Array[MmEffect]
+	var mode: int = _state.object(_stack_object_id).chosen_mode
+	return spell.modes[mode].effects if mode != SpellAbility.NO_MODE else spell.effects
+
+
 ## The choice the next of [member _costs] before [param end] asks, or null once each has been
 ## asked or asks none. One that can no longer be paid makes the procedure stuck.
 func _next_cost_choice(end: int) -> MmPendingDecision:
@@ -510,6 +613,18 @@ func _pay_remaining_costs() -> void:
 				# Engine ADR 0098's addendum: Heartfire Immolator's "its power" is the
 				# sacrificed creature's, read as it last existed.
 				_state.perform(SacrificedForCostEvent.new(_stack_object_id, [source.id] as Array[int]))
+			if _costs[index] is DiscardThisCardCost and _ability is CyclingAbility:
+				_perform_cycled(source)
+
+
+## CR 702.29: discarding [param card] to pay a cycling cost is cycling it, which "When you
+## cycle this card" waits for (engine ADR 0059's addendum). ADR 0008: the card is a new object
+## in its owner's graveyard, found by its Card Identity.
+func _perform_cycled(card: MmGameObject) -> void:
+	for discarded: MmGameObject in _state.player(card.owner_id).graveyard.objects():
+		if discarded.card_id == card.card_id:
+			_state.perform(CardCycledEvent.new(_player_id, discarded.id))
+			return
 
 
 ## CR 601.2h and 602.2b: pay the remaining, non-mana costs. The spell or ability is now

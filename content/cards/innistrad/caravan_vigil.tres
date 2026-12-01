@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_bb0gp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_ufh66"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_wp250"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_0qk18"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_eeg2x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="4_d32er"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_supertype_filter.gd" id="5_od3i4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="6_uxjcy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="7_mw0dc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/conditions/died_this_turn_condition.gd" id="8_o6pkj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/search_library_effect.gd" id="9_tf6dk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="10_ojo1m"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="11_gqd83"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="12_gv74q"]
+
+[sub_resource type="Resource" id="Resource_ixygj"]
+script = ExtResource("3_eeg2x")
+value = 1
+
+[sub_resource type="Resource" id="Resource_8ipxe"]
+script = ExtResource("5_od3i4")
+
+[sub_resource type="Resource" id="Resource_8xke1"]
+script = ExtResource("6_uxjcy")
+card_type = 4
+
+[sub_resource type="Resource" id="Resource_m5w3e"]
+script = ExtResource("7_mw0dc")
+filters = Array[ExtResource("4_d32er")]([SubResource("Resource_8ipxe"), SubResource("Resource_8xke1")])
+
+[sub_resource type="Resource" id="Resource_d2mwh"]
+script = ExtResource("6_uxjcy")
+
+[sub_resource type="Resource" id="Resource_t28s8"]
+script = ExtResource("8_o6pkj")
+filter = SubResource("Resource_d2mwh")
+
+[sub_resource type="Resource" id="Resource_rfmn5"]
+script = ExtResource("9_tf6dk")
+filter = SubResource("Resource_m5w3e")
+amount = SubResource("Resource_ixygj")
+instead_condition = SubResource("Resource_t28s8")
+
+[sub_resource type="Resource" id="Resource_foys5"]
+script = ExtResource("12_gv74q")
+effects = Array[ExtResource("2_wp250")]([SubResource("Resource_rfmn5")])
+
+[sub_resource type="Resource" id="Resource_5cs24"]
+script = ExtResource("2_ufh66")
+symbols = Array[int]([4])
+
+[resource]
+script = ExtResource("3_0qk18")
+name = "Caravan Vigil"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_5cs24")
+abilities = Array[ExtResource("1_bb0gp")]([SubResource("Resource_foys5")])

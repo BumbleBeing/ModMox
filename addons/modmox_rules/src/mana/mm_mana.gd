@@ -26,5 +26,20 @@ func _init(mana_type: Type, source_id: int) -> void:
 	source_object_id = source_id
 
 
+## The type of mana of [param color], as a creature tapped for convoke pays it (CR 702.51a,
+## engine ADR 0113).
+static func of_color(color: MmCardTypes.CardColor) -> Type:
+	match color:
+		MmCardTypes.CardColor.WHITE:
+			return Type.WHITE
+		MmCardTypes.CardColor.BLUE:
+			return Type.BLUE
+		MmCardTypes.CardColor.BLACK:
+			return Type.BLACK
+		MmCardTypes.CardColor.RED:
+			return Type.RED
+	return Type.GREEN
+
+
 func describe() -> String:
 	return "%s from object %d" % [Type.find_key(type), source_object_id]

@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_hd7yo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_bv47d"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_vmd30"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="3_fmiwt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_wai37"]
+[ext_resource type="Resource" path="res://content/tokens/zombie_2_2_black.tres" id="4_2ym48"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_h13d0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="6_v4dyd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="7_lkgnp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="8_cbwrq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_token_filter.gd" id="9_vfbr4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/not_filter.gd" id="10_yhmjb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="11_epdsa"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="12_55dok"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="13_d0kls"]
+
+[sub_resource type="Resource" id="Resource_1mf87"]
+script = ExtResource("3_fmiwt")
+token = ExtResource("4_2ym48")
+
+[sub_resource type="Resource" id="Resource_2xcdk"]
+script = ExtResource("9_vfbr4")
+
+[sub_resource type="Resource" id="Resource_xcwc0"]
+script = ExtResource("10_yhmjb")
+filter = SubResource("Resource_2xcdk")
+
+[sub_resource type="Resource" id="Resource_rfxhn"]
+script = ExtResource("11_epdsa")
+
+[sub_resource type="Resource" id="Resource_k8dtl"]
+script = ExtResource("12_55dok")
+filters = Array[ExtResource("8_cbwrq")]([SubResource("Resource_xcwc0"), SubResource("Resource_rfxhn")])
+
+[sub_resource type="Resource" id="Resource_cuei7"]
+script = ExtResource("13_d0kls")
+any_from_zone = false
+to_zone = 2
+filter = SubResource("Resource_k8dtl")
+whose = 1
+
+[sub_resource type="Resource" id="Resource_7wpk1"]
+script = ExtResource("6_v4dyd")
+trigger = SubResource("Resource_cuei7")
+effects = Array[ExtResource("2_vmd30")]([SubResource("Resource_1mf87")])
+
+[sub_resource type="Resource" id="Resource_12kd1"]
+script = ExtResource("2_bv47d")
+generic = 3
+symbols = Array[int]([2, 2])
+
+[resource]
+script = ExtResource("3_wai37")
+name = "Open the Graves"
+card_types = Array[int]([2])
+mana_cost = SubResource("Resource_12kd1")
+abilities = Array[ExtResource("1_hd7yo")]([SubResource("Resource_7wpk1")])
+rarity = 2

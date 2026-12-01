@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="NamedHero" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/sprites/portraits/jace_wielder_of_mysteries_pain.png" id="1_74qnb"]
+[ext_resource type="Texture2D" path="res://ui/sprites/portraits/jace_wielder_of_mysteries.png" id="2_jnktw"]
+[ext_resource type="Script" path="res://run/named_hero.gd" id="3_ctq30"]
+
+[resource]
+script = ExtResource("3_ctq30")
+name = "Jace"
+hero_color = 1
+portrait = ExtResource("2_jnktw")
+pain_portrait = ExtResource("1_74qnb")

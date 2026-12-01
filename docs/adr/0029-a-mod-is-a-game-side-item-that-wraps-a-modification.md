@@ -15,3 +15,7 @@ A Hex is a Mod like any other in data, but the Hero never holds or applies one. 
 **Unique is a Mod's fifth Rarity**, where a card has Power-9. A Unique Mod is won only from a Unique Villain or a Rare Dilemma: no other Spoils hold one and no Workshop sells one. It has no price, so it cannot be sold, though a Workshop removes one like any other. Amended in milestone 27's design round: a Workshop had bought one as it buys a Mythic (ADR 0070).
 
 The alternative was to ask the engine's Modification whether it can apply to a card, since it knows what it changes. It was rejected because which cards may take an item, how many a card may carry, and whether an item is a Hex are rules of the roguelike, not of Magic, and the engine never refers to the game. Keeping them game-side also lets two Mods share one Modification and differ only in what they accept.
+
+## Addendum: a Hex may have no Augmentation
+
+Complex is a Hex that only makes its card cost {1} more to cast. Its Mod Cost is the whole of it, so it has no Augmentation, which a Mod had always needed. Only a Hex may have none: a Mod the Hero applies with nothing but a cost would only hurt them, so `Mod.problems()` still asks every other Mod for one. With no Augmentation, `ModText` says only what the Hex costs, of the card: "Modified card costs {1} more to cast.", where one with an Augmentation says "It costs {1} more to cast." after it. Nothing else reads whether a Mod has an Augmentation, and applying one adds its Mod Cost alone.

@@ -16,6 +16,9 @@ var tapping_source_id: int = 0
 ## Whether this is the mana of a spell with improvise (CR 702.126a, engine ADR 0099), so
 ## each untapped artifact the payer controls may pay {1} of the generic mana owed.
 var improvises: bool = false
+## Whether this is the mana of a spell with convoke (CR 702.51a, engine ADR 0113), so each
+## untapped creature the payer controls may pay one mana of a color it has, or {1}.
+var convokes: bool = false
 ## A mana ability activated to pay whose cost waits for a choice (engine ADR 0105), or null,
 ## and how much mana the pool held before it.
 var _activation: ManaAbilityActivation = null
@@ -42,6 +45,7 @@ func copy() -> ManaPaymentProgress:
 		remaining_hybrid_symbols)
 	progress.tapping_source_id = tapping_source_id
 	progress.improvises = improvises
+	progress.convokes = convokes
 	progress._activation = null if _activation == null else _activation.copy()
 	progress._pool_size_before = _pool_size_before
 	return progress
@@ -91,6 +95,11 @@ func apply_answer(state: MmGameState, paying: PayManaDecision, index: int) -> vo
 		# CR 702.126a: the artifact taps and pays for {1}.
 		state.perform(TapEvent.new((action as ImproviseAction).object_id))
 		remaining_generic -= 1
+	elif action is ConvokeAction:
+		# CR 702.51a: the creature taps and pays for {1} or one mana of its color.
+		var convoking: ConvokeAction = action as ConvokeAction
+		state.perform(TapEvent.new(convoking.object_id))
+		_pay_as(convoking.mana_type)
 
 
 ## Unit spends from the pool first, then mana abilities, then improvise's artifacts, each in
@@ -124,6 +133,20 @@ func _options(state: MmGameState) -> Array[MmAction]:
 		# changes nothing.
 		for artifact: MmGameObject in ManaPayment.improvisers_of(state, player_id):
 			options.append(ImproviseAction.new(artifact.id))
+	if convokes:
+		# CR 702.51a, engine ADR 0113: each color the creature has that pays something, but
+		# only one way to pay generic mana alone.
+		for creature: MmGameObject in ManaPayment.convokers_of(state, player_id):
+			var pays_generic_already: bool = false
+			for convoked: int in ManaPayment.convoke_types_of(state, creature):
+				var paid: int = ManaPayment.PAYS_GENERIC if convoked == MmMana.NO_TYPE else _paid_by(convoked as MmMana.Type)
+				if paid == ManaPayment.CANNOT_PAY or (paid == ManaPayment.PAYS_GENERIC and remaining_generic <= 0):
+					continue
+				if paid == ManaPayment.PAYS_GENERIC:
+					if pays_generic_already:
+						continue
+					pays_generic_already = true
+				options.append(ConvokeAction.new(creature.id, convoked))
 	return options
 
 
@@ -177,6 +200,19 @@ func _spend_new_mana(state: MmGameState, pool_size_before: int) -> void:
 			unit_index += 1
 		else:
 			_spend(state, unit_index)
+
+
+## Takes off what a creature tapped for convoke pays as [param mana_type]: what a unit of
+## that color would, or {1} for MmMana.NO_TYPE (engine ADR 0113).
+func _pay_as(mana_type: int) -> void:
+	var paid: int = ManaPayment.PAYS_GENERIC if mana_type == MmMana.NO_TYPE else _paid_by(mana_type as MmMana.Type)
+	assert(paid != ManaPayment.CANNOT_PAY, "That convoke cannot pay anything still owed.")
+	if paid == ManaPayment.PAYS_GENERIC:
+		remaining_generic -= 1
+	elif paid == ManaPayment.PAYS_HYBRID:
+		remaining_hybrid_symbols.remove_at(MmManaCost.hybrid_index_in(remaining_hybrid_symbols, mana_type as MmMana.Type))
+	else:
+		remaining_symbols.remove_at(paid)
 
 
 ## What a unit of [param type] would pay of what is still owed (ManaPayment.symbol_paid_by()).

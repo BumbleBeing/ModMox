@@ -4,7 +4,8 @@ extends RefCounted
 ## blocks paired so far, or how much damage each recipient has been given. Declaring
 ## attackers, declaring blockers and dividing combat damage are each answered all at once
 ## (ADR 0016), so the clicks that build an answer change this and nothing else, until the
-## Hero confirms. The Encounter Screen keeps it outside the nodes it redraws, and makes a
+## Hero confirms. Dividing what a spell divides among its targets is answered the same way,
+## with a stepper on each target (engine ADR 0115, game ADR 0113). The Encounter Screen keeps it outside the nodes it redraws, and makes a
 ## new one when the decision changes (A322).
 
 var _decision: MmPendingDecision = null
@@ -22,7 +23,8 @@ var _history: Array = []
 
 ## Whether [param decision] is of a kind answered through a selection.
 static func covers(decision: MmPendingDecision) -> bool:
-	return decision is DeclareAttackersDecision or decision is DeclareBlockersDecision or decision is DivideCombatDamageDecision
+	return decision is DeclareAttackersDecision or decision is DeclareBlockersDecision or decision is DivideCombatDamageDecision \
+		or decision is DivideAmongTargetsDecision
 
 
 ## An empty selection for [param decision], or one that selects nothing if the decision is
@@ -31,6 +33,8 @@ func _init(decision: MmPendingDecision = null) -> void:
 	_decision = decision if covers(decision) else null
 	if _decision is DivideCombatDamageDecision:
 		_amounts = default_split(_decision as DivideCombatDamageDecision)
+	elif _decision is DivideAmongTargetsDecision:
+		_amounts = target_split(_decision as DivideAmongTargetsDecision)
 
 
 ## How to divide the damage before the Hero changes anything: lethal damage to as many
@@ -58,6 +62,33 @@ static func default_split(divide: DivideCombatDamageDecision) -> Array[int]:
 					onto = index
 					break
 		amounts[onto] += left
+	return amounts
+
+
+## How a spell's division among its targets starts (game ADR 0113): one to each target, as
+## each must have, then counters one at a time from the first chosen, and damage lethal to
+## each in the order chosen with what is left onto the first still alive, or the first of all.
+static func target_split(divide: DivideAmongTargetsDecision) -> Array[int]:
+	var amounts: Array[int] = []
+	for target: MmReference in divide.targets:
+		amounts.append(1)
+	var left: int = divide.amount - amounts.size()
+	if amounts.is_empty() or left <= 0:
+		return amounts
+	if not divide.is_damage:
+		for given: int in left:
+			amounts[given % amounts.size()] += 1
+		return amounts
+	for index: int in amounts.size():
+		var more: int = mini(maxi(divide.lethal_amounts[index] - amounts[index], 0), left)
+		amounts[index] += more
+		left -= more
+	var onto: int = 0
+	for index: int in amounts.size():
+		if amounts[index] < divide.lethal_amounts[index]:
+			onto = index
+			break
+	amounts[onto] += left
 	return amounts
 
 
@@ -93,6 +124,21 @@ func refused() -> Array:
 
 func amounts() -> Array[int]:
 	return _amounts.duplicate()
+
+
+## What the amounts are given to: the recipients of combat damage, or the targets of a spell
+## that divides among them. Empty for any other decision.
+func recipients() -> Array[MmReference]:
+	if _decision is DivideCombatDamageDecision:
+		return (_decision as DivideCombatDamageDecision).recipients.duplicate()
+	if _decision is DivideAmongTargetsDecision:
+		return (_decision as DivideAmongTargetsDecision).targets.duplicate()
+	return []
+
+
+## Whether a spell's division among its targets is being answered, rather than combat.
+func is_dividing_targets() -> bool:
+	return _decision is DivideAmongTargetsDecision
 
 
 ## The attackers [param blocker_id] has been paired with.
@@ -214,10 +260,13 @@ func clear_attackers() -> bool:
 
 ## How much of the damage has not been given to anyone yet.
 func left_to_assign() -> int:
-	var divide: DivideCombatDamageDecision = _decision as DivideCombatDamageDecision
-	if divide == null:
+	var left: int = 0
+	if _decision is DivideCombatDamageDecision:
+		left = (_decision as DivideCombatDamageDecision).amount
+	elif _decision is DivideAmongTargetsDecision:
+		left = (_decision as DivideAmongTargetsDecision).amount
+	else:
 		return 0
-	var left: int = divide.amount
 	for amount: int in _amounts:
 		left -= amount
 	return left
@@ -226,6 +275,8 @@ func left_to_assign() -> int:
 ## Whether recipient [param index] can be given one more: there is damage left, and for the
 ## attacked player, every blocker already has lethal damage (CR 702.19b).
 func can_raise(index: int) -> bool:
+	if _decision is DivideAmongTargetsDecision:
+		return index >= 0 and index < _amounts.size() and left_to_assign() > 0
 	var divide: DivideCombatDamageDecision = _decision as DivideCombatDamageDecision
 	if divide == null or index < 0 or index >= _amounts.size() or left_to_assign() <= 0:
 		return false
@@ -237,8 +288,11 @@ func can_raise(index: int) -> bool:
 
 
 ## Whether recipient [param index] can be given one less. A blocker cannot drop below
-## lethal while the attacked player has been given damage.
+## lethal while the attacked player has been given damage, nor a spell's target below one
+## (CR 601.2d).
 func can_lower(index: int) -> bool:
+	if _decision is DivideAmongTargetsDecision:
+		return index >= 0 and index < _amounts.size() and _amounts[index] > 1
 	var divide: DivideCombatDamageDecision = _decision as DivideCombatDamageDecision
 	if divide == null or index < 0 or index >= _amounts.size() or _amounts[index] <= 0:
 		return false
@@ -258,17 +312,21 @@ func change_amount(index: int, change: int) -> bool:
 
 ## Whether recipient [param index] has been given at least lethal damage (A319).
 func is_lethal(index: int) -> bool:
-	var divide: DivideCombatDamageDecision = _decision as DivideCombatDamageDecision
-	if divide == null or index < 0 or index >= divide.lethal_amounts.size():
+	var lethal: Array[int] = []
+	if _decision is DivideCombatDamageDecision:
+		lethal = (_decision as DivideCombatDamageDecision).lethal_amounts
+	elif _decision is DivideAmongTargetsDecision:
+		lethal = (_decision as DivideAmongTargetsDecision).lethal_amounts
+	if index < 0 or index >= lethal.size():
 		return false
-	return divide.lethal_amounts[index] > 0 and _amounts[index] >= divide.lethal_amounts[index]
+	return lethal[index] > 0 and _amounts[index] >= lethal[index]
 
 
 ## Whether the answer can be given: always for attackers, for blockers unless an attacker
 ## has fewer blockers than it needs (menace, CR 702.111b), and for a division once all of
 ## the damage is assigned.
 func is_complete() -> bool:
-	if _decision is DivideCombatDamageDecision:
+	if _decision is DivideCombatDamageDecision or _decision is DivideAmongTargetsDecision:
 		return left_to_assign() == 0
 	if _decision is DeclareBlockersDecision:
 		return _short_blocked_ids().is_empty()
@@ -295,6 +353,8 @@ func confirm_text() -> String:
 		return "No blocks" if _pairs.is_empty() else "Confirm blocks"
 	if _decision is DivideCombatDamageDecision:
 		return "Assign damage"
+	if _decision is DivideAmongTargetsDecision:
+		return "Assign damage" if (_decision as DivideAmongTargetsDecision).is_damage else "Distribute counters"  # Game ADR 0113.
 	return ""
 
 

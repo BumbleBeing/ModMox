@@ -72,6 +72,9 @@ enum Reason {
 	LAND_COSTS_TOO_MUCH,
 	## A card was taken from another player's graveyard for what they could still do with it.
 	MOST_USEFUL_TO_THEM,
+	## Counters divided among targets went one to each and the rest to the most valuable
+	## (engine ADR 0115).
+	MOST_VALUABLE_GETS_THE_REST,
 }
 
 var profile: AiProfile
@@ -153,6 +156,8 @@ func _answer(decision: MmPendingDecision, source: MmSimulationSource) -> Variant
 		return _blockers(decision as DeclareBlockersDecision, world, source, rng)
 	if decision is DivideCombatDamageDecision:
 		return _divide_damage(decision as DivideCombatDamageDecision, world)
+	if decision is DivideAmongTargetsDecision:
+		return _divide_among_targets(decision as DivideAmongTargetsDecision, world)
 	if decision is KeepOrMulliganDecision:
 		return _keep_or_mulligan(decision as KeepOrMulliganDecision, world)
 	if decision is ChoosePlayOrDrawDecision:
@@ -689,11 +694,12 @@ static func _unlocks_a_spell(world: MmGameState, player_id: int, made: Array[MmM
 	for card: MmGameObject in world.player(player_id).hand.objects():
 		var cost: MmManaCost = CastProcedure.least_mana_to_pay(world, player_id, card)
 		var improvises: bool = CastProcedure.improvises(world.characteristics_of(card))  # Engine ADR 0099.
+		var convokes: bool = CastProcedure.convokes(world.characteristics_of(card))  # Engine ADR 0113.
 		if world.characteristics_of(card).has_card_type(MmCardTypes.CardType.LAND) or cost == null \
-				or ManaPayment.can_afford(world, player_id, cost, 0, improvises):
+				or ManaPayment.can_afford(world, player_id, cost, 0, improvises, convokes):
 			continue
 		for type: MmMana.Type in made:
-			if ManaPayment.can_afford(world, player_id, _less_one(cost, type), 0, improvises):
+			if ManaPayment.can_afford(world, player_id, _less_one(cost, type), 0, improvises, convokes):
 				return true
 	return false
 
@@ -892,6 +898,36 @@ static func _is_target(selection: MmSelection, target_index: int) -> bool:
 	return targeted != null and targeted.target_index == target_index
 
 
+## Whether the targets of requirement [param target_index] each deal damage equal to their
+## power, as Coordinated Clobbering's do (engine ADR 0014's third addendum): what they are
+## chosen for is to deal it, whatever else the effects do to them.
+static func _deals_damage_from_targets(effects: Array[MmEffect], target_index: int) -> bool:
+	for effect: MmEffect in effects:
+		var damage: DealDamageEffect = effect as DealDamageEffect
+		if damage != null and damage.is_each_source and _is_target(damage.source, target_index):
+			return true
+	return false
+
+
+## The candidates of [param decision] that are its chooser's own creatures, the most power
+## first, the most toughness breaking a tie: as many as may deal damage, so the most is dealt.
+func _strongest_own_fighters(decision: ChooseTargetsDecision, world: MmGameState) -> Array:
+	var own: Array[int] = []
+	for index: int in decision.candidates.size():
+		if _is_own_object(decision.candidates[index], world, decision.player_id):
+			own.append(index)
+	var strength: Callable = func(index: int) -> Vector2i:
+		var seen: MmCharacteristics = world.characteristics_of(world.object(decision.candidates[index].id))
+		return Vector2i(seen.power, seen.toughness)
+	own.sort_custom(func(a: int, b: int) -> bool:
+		var first: Vector2i = strength.call(a)
+		var second: Vector2i = strength.call(b)
+		return first > second or (first == second and a < b))
+	var answer: Array = []
+	answer.assign(own)
+	return answer
+
+
 ## The candidate of [param decision] that is its chooser's own creature with the most
 ## power, the most toughness breaking a tie: it deals the most and is likeliest to live.
 func _strongest_own_fighter(decision: ChooseTargetDecision, world: MmGameState) -> int:
@@ -940,13 +976,14 @@ static func _leaves_it_unpaid(world: MmGameState, player_id: int, stack_object_i
 		return false
 	var cost: MmManaCost = CastProcedure.mana_to_pay(world, player_id, spell)
 	var improvises: bool = CastProcedure.improvises(characteristics)  # Engine ADR 0099.
-	if cost == null or ManaPayment.can_afford(world, player_id, cost, 0, improvises):
+	var convokes: bool = CastProcedure.convokes(characteristics)  # Engine ADR 0113.
+	if cost == null or ManaPayment.can_afford(world, player_id, cost, 0, improvises, convokes):
 		return false
 	var context: MmEffectContext = MmEffectContext.new(player_id, stack_object_id)
 	for reducing: CostReductionAbility in for_targets:
 		if (reducing.condition as TargetsCondition).filter.matches(world, candidate, context):
 			cost = cost.reduced_by(reducing.reduction_while_met(world, spell, player_id))
-	return not ManaPayment.can_afford(world, player_id, cost, 0, improvises)
+	return not ManaPayment.can_afford(world, player_id, cost, 0, improvises, convokes)
 
 
 ## Whether [param stack_object_id] is an Aura spell (CR 303.4a) whose enchanting helps what
@@ -1016,7 +1053,10 @@ func _up_to_targets(decision: ChooseTargetsDecision, world: MmGameState, source:
 		or AiTiming.untaps(effects)
 	var chosen: Array = []
 	while chosen.size() < most:
-		var answers: Array = [chosen.duplicate()]
+		# Engine ADR 0014's third addendum: "one or two targets" may stop only once one is
+		# chosen.
+		var may_stop: bool = chosen.size() >= decision.least
+		var answers: Array = [chosen.duplicate()] if may_stop else []
 		for index: int in decision.candidates.size():
 			if not chosen.has(index):
 				var added: Array = chosen.duplicate()
@@ -1028,8 +1068,8 @@ func _up_to_targets(decision: ChooseTargetsDecision, world: MmGameState, source:
 		var scores: Array[int] = _simulate_each(source, rng, answers, decision.player_id,
 			lasts_the_turn and difficulty.judges_tricks_after_the_turn)
 		# Stopping is the default: another target must score better to be added.
-		var best: int = _best_option(options, scores, rng, 1)
-		if best == 0:
+		var best: int = _best_option(options, scores, rng, 1 if may_stop else 0)
+		if may_stop and best == 0:
 			break
 		chosen = answers[best]
 	return chosen
@@ -1040,6 +1080,8 @@ func _up_to_targets(decision: ChooseTargetsDecision, world: MmGameState, source:
 func _cheap_up_to_targets(decision: ChooseTargetsDecision, world: MmGameState) -> Array:
 	var me: int = decision.player_id
 	var effects: Array[MmEffect] = _effects_of_stack_object(world, decision.stack_object_id)
+	if _deals_damage_from_targets(effects, decision.target_index):
+		return _strongest_own_fighters(decision, world)
 	var harmful: bool = AiTiming.is_harmful(effects)
 	var taps: bool = AiTiming.taps(effects)
 	var untaps: bool = AiTiming.untaps(effects)
@@ -1055,6 +1097,17 @@ func _cheap_up_to_targets(decision: ChooseTargetsDecision, world: MmGameState) -
 		values[index] = AiBoardEvaluator.creature_value(world, target)
 		ranked.append(index)
 	ranked.sort_custom(func(a: int, b: int) -> bool: return values[a] > values[b] or (values[a] == values[b] and a < b))
+	if ranked.size() < decision.least:
+		# Engine ADR 0014's third addendum: "one or two targets" must choose one, though its
+		# effects read as harmful, as Coordinated Clobbering's tap of the creatures that deal
+		# its damage does: topped up with the most valuable candidates left.
+		var rest: Array[int] = []
+		for index: int in decision.candidates.size():
+			if not ranked.has(index):
+				values[index] = AiBoardEvaluator.creature_value(world, world.object(decision.candidates[index].id))
+				rest.append(index)
+		rest.sort_custom(func(a: int, b: int) -> bool: return values[a] > values[b] or (values[a] == values[b] and a < b))
+		ranked.append_array(rest.slice(0, decision.least - ranked.size()))
 	var answer: Array = []
 	answer.assign(ranked)
 	return answer
@@ -1618,6 +1671,38 @@ func _divide_damage(decision: DivideCombatDamageDecision, world: MmGameState) ->
 	return amounts
 
 
+## Engine ADR 0115: one to each target, as each must have. Damage is then lethal to each,
+## the most valuable first, as combat damage is, and the rest goes onto the most valuable
+## still standing; counters all go onto the most valuable. Which targets to choose was weighed
+## already, with the cast played out by CHEAP Agents, which divide the same.
+func _divide_among_targets(decision: DivideAmongTargetsDecision, world: MmGameState) -> Array[int]:
+	var shares: Array[int] = []
+	var order: Array[int] = []
+	for index: int in decision.targets.size():
+		shares.append(1)
+		order.append(index)
+	order.sort_custom(func(first: int, second: int) -> bool:
+		return _reference_value(world, decision.targets[first]) > _reference_value(world, decision.targets[second]))
+	var left: int = decision.amount - shares.size()
+	if not decision.is_damage:
+		shares[order[0]] += left
+		_reason = Reason.MOST_VALUABLE_GETS_THE_REST
+		return shares
+	for index: int in order:
+		var more: int = mini(maxi(decision.lethal_amounts[index] - shares[index], 0), left)
+		shares[index] += more
+		left -= more
+	if left > 0:
+		var onto: int = order[0]
+		for index: int in order:
+			if shares[index] < decision.lethal_amounts[index]:
+				onto = index
+				break
+		shares[onto] += left
+	_reason = Reason.KILL_MOST_VALUABLE
+	return shares
+
+
 ## Blocks a CHEAP Agent assumes possible: flying attackers only by flying or reach, skulking
 ## ones only by creatures with no greater power (CR 702.118b), and none of an attacker that
 ## can't be blocked.
@@ -1807,6 +1892,15 @@ func _damage_of(effects: Array[MmEffect], world: MmGameState, stack_object_id: i
 	var item: MmGameObject = world.object(stack_object_id)
 	for effect: MmEffect in effects:
 		var damage: DealDamageEffect = effect as DealDamageEffect
+		if damage != null and damage.is_divided:
+			continue  # Engine ADR 0115: divided among "up to" targets, never one target's damage.
+		if damage != null and item != null and damage.is_each_source:
+			# Engine ADR 0014's third addendum: each source's power, added up.
+			var total: int = 0
+			var numbers: Array[int] = damage.numbers(world, MmEffectContext.of_stack_object(item))
+			for pair: int in range(0, numbers.size(), 2):
+				total += maxi(0, numbers[pair])
+			return total
 		if damage != null and item != null:
 			return damage.amount.evaluate(world, MmEffectContext.of_stack_object(item))
 	return 0

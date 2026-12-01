@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="NamedHero" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/sprites/portraits/elspeth_suns_champion_pain.png" id="1_ewhxs"]
+[ext_resource type="Texture2D" path="res://ui/sprites/portraits/elspeth_suns_champion.png" id="2_rguqi"]
+[ext_resource type="Script" path="res://run/named_hero.gd" id="3_cu7lv"]
+
+[resource]
+script = ExtResource("3_cu7lv")
+name = "Elspeth"
+hero_color = 0
+portrait = ExtResource("2_rguqi")
+pain_portrait = ExtResource("1_ewhxs")

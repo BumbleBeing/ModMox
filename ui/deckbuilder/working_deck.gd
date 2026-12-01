@@ -179,7 +179,7 @@ func save() -> String:
 	_deck.name = trimmed
 	_deck.card_ids = _collection_ids()
 	_deck.basic_lands = _basic_land_counts()
-	_deckbox.put(_deck)
+	_deckbox.save(_deck)
 	_saved = _signature()
 	return ""
 

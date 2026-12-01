@@ -128,7 +128,7 @@ func test_start_new_run_replaces_the_saved_one() -> void:
 
 	menu.dialog().button("Start new run").pressed.emit()
 
-	assert_eq(_went_to, [Screens.DECKBOX] as Array[String])
+	assert_eq(_went_to, [Screens.STAGE_INTRO] as Array[String])
 	assert_ne(int(SavedRun.read(SAVE)["run"]["run_seed"]), 12)
 
 
@@ -139,7 +139,56 @@ func test_with_no_saved_run_start_run_starts_at_once() -> void:
 	menu.button("Start Run (debug)").pressed.emit()
 
 	assert_null(menu.dialog())
-	assert_eq(_went_to, [Screens.DECKBOX] as Array[String])
+	assert_eq(_went_to, [Screens.STAGE_INTRO] as Array[String])
+
+
+## CH7 (milestone 22): New Run with a run saved asks first, and Back keeps the run.
+func test_new_run_asks_before_replacing_the_saved_one() -> void:
+	_save_a_run()
+	var menu: MainMenu = _menu()
+
+	menu.button("New Run").pressed.emit()
+
+	var dialog: MenuDialog = menu.dialog()
+	assert_not_null(dialog)
+	assert_eq(dialog.title_text(), "Start a new run?")
+	assert_eq(dialog.body_text(), "Your saved run will be lost.")
+	dialog.button("Back").pressed.emit()
+	assert_eq(_went_to, [] as Array[String])
+	assert_eq(int(SavedRun.read(SAVE)["run"]["run_seed"]), 12, "The saved run is kept.")
+
+
+## CH7: Start new run opens Choose your Hero with the saved run still kept, to be lost only at
+## Begin Run; backing out of Choose your Hero leaves it to Continue.
+func test_start_new_run_opens_choose_your_hero_and_keeps_the_saved_run() -> void:
+	_save_a_run()
+	var menu: MainMenu = _menu()
+	menu.button("New Run").pressed.emit()
+
+	menu.dialog().button("Start new run").pressed.emit()
+
+	assert_eq(_went_to, [Screens.CHOOSE_HERO] as Array[String])
+	assert_eq(int(SavedRun.read(SAVE)["run"]["run_seed"]), 12, "Kept until Begin Run.")
+	assert_null(RunFlow.run)
+
+
+## Milestone 22: with no saved run, New Run opens Choose your Hero at once.
+func test_with_no_saved_run_new_run_opens_choose_your_hero_at_once() -> void:
+	var menu: MainMenu = _menu()
+
+	menu.button("New Run").pressed.emit()
+
+	assert_null(menu.dialog())
+	assert_eq(_went_to, [Screens.CHOOSE_HERO] as Array[String])
+
+
+## Milestone 22: New Run stands under Continue.
+func test_new_run_stands_under_continue() -> void:
+	_save_a_run()
+
+	var menu: MainMenu = _menu()
+
+	assert_eq(menu.button("New Run").get_parent().get_index(), menu.button(MainMenu.CONTINUE).get_parent().get_index() + 1)
 
 
 ## S4: a saved run of another format is refused with a notice naming both builds, and
@@ -204,6 +253,7 @@ func test_a_playtest_build_offers_continue() -> void:
 	var menu: MainMenu = _menu(true)
 
 	assert_not_null(menu.button(MainMenu.CONTINUE))
+	assert_not_null(menu.button("New Run"), "CH10: every build offers New Run.")
 	assert_not_null(menu.button("Quit Game"))
 
 

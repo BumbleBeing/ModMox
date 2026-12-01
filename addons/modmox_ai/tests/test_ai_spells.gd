@@ -723,6 +723,25 @@ func test_up_to_two_counters_go_on_its_own_two_creatures() -> void:
 	assert_eq(cheap, expected)
 
 
+func test_any_number_of_counters_go_on_each_of_its_own_creatures() -> void:
+	# Rabid Attack's "any number of target creatures you control": as many as help, here all three.
+	var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Bear", 2, 2), Scenario.creature("Lion", 2, 1),
+		Scenario.creature("Elf", 1, 1)], [Scenario.creature("Ogre", 3, 3)], [Scenario.free_rally()])
+	assert_not_null(engine)
+	var agent: AiAgent = AiAgent.new(null, AiAgent.Mode.FULL, AiDifficulty.easy())
+	var rally: int = Scenario.card_in_hand(engine, engine.hero(), "Rally")
+	assert_eq(engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision, rally)), "")
+
+	var full: Array = _chosen_ids(engine, AiScenario.ask(engine, agent))
+	var cheap: Array = _chosen_ids(engine, AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.CHEAP)))
+
+	var expected: Array = []
+	for creature_name: String in ["Bear", "Lion", "Elf"]:
+		expected.append(Scenario.permanent_named(engine, engine.hero().id, creature_name))
+	expected.sort()
+	assert_eq(full, expected, "Each of its own.")
+	assert_eq(cheap, expected)
+
 func test_the_saviors_trigger_puts_its_counter_on_the_one_other_creature() -> void:
 	var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Bear", 2, 2)], [Scenario.creature("Ogre", 3, 3)],
 		[Scenario.savior()])
@@ -933,3 +952,48 @@ func _engine_holding_a_cycler(game_turn: int, step: Step, cycler: MmCardDefiniti
 		in_library.append(Scenario.basic_land("Forest"))
 	var setup: MmEncounterSetup = Scenario.combat_setup(elves, no_cards, in_library)
 	return Scenario.permanents_ready_with(setup, elves, no_cards, held, no_cards, game_turn, step)
+
+
+func test_coordinated_clobbering_taps_both_bears_to_kill_the_creature_they_beat_together() -> void:
+	# Engine ADR 0014's third addendum: one Bears alone deals 2 to the 4/4 Ogre; both deal 4.
+	var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Bears", 2, 2), Scenario.creature("Cub", 2, 2)],
+		[Scenario.creature("Ogre", 4, 4)], [Scenario.free_clobber()])
+	assert_not_null(engine)
+	var agent: AiAgent = AiAgent.new()
+
+	var casts_clobber: bool = false
+	for answered: int in 6:
+		if not engine.pending_decision() is PriorityDecision or engine.pending_decision().player_id != engine.hero().id:
+			break
+		var play: int = AiScenario.ask(engine, agent)
+		casts_clobber = AiScenario.cast_name(engine, play) == "Clobber"
+		assert_eq(engine.submit(play), "")
+		if casts_clobber:
+			break
+		Scenario.resolve_stack(engine)
+	assert_true(casts_clobber, "It casts the Clobber in its main phase.")
+	if not casts_clobber:
+		return
+
+	var yours: ChooseTargetsDecision = engine.pending_decision() as ChooseTargetsDecision
+	assert_not_null(yours)
+	if yours == null:
+		return
+	var chosen: Array = AiScenario.ask(engine, agent)
+	assert_eq(chosen.size(), 2, "Both, since one alone kills nothing.")
+	assert_eq(engine.submit(chosen), "")
+	var ogre: int = Scenario.permanent_named(engine, engine.villain().id, "Ogre")
+	assert_eq(AiScenario.chosen_target(engine, AiScenario.ask(engine, agent)).id, ogre)
+
+
+func test_a_cheap_agent_chooses_one_of_its_own_creatures_for_one_or_two_targets() -> void:
+	var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Bears", 2, 2)], [Scenario.creature("Ogre", 4, 4)],
+		[Scenario.free_clobber()])
+	assert_not_null(engine)
+	assert_eq(engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision,
+		Scenario.card_in_hand(engine, engine.hero(), "Clobber"))), "")
+
+	var chosen: Array = AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.CHEAP))
+
+	assert_eq(chosen.size(), 1, "One or two, never none, though tapping reads as harmful.")
+	assert_eq(engine.submit(chosen), "")

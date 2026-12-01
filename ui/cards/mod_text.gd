@@ -40,8 +40,12 @@ static func type_line_of(mod: Mod) -> String:
 
 
 ## The whole text of [param mod]: its Augmentation's sentence, then its Mod Cost's if it has
-## one that costs anything. A Mod Cost of {0} adds nothing to say.
+## one that costs anything. A Mod Cost of {0} adds nothing to say. A Hex with no Augmentation
+## says only what it costs, of the card: "Modified card costs {1} more to cast." (ADR 0029's
+## addendum).
 static func of(mod: Mod) -> String:
+	if mod.augmentation.is_empty() and mod.mod_cost != null:
+		return "%s costs %s more to cast." % [SUBJECT, mod.mod_cost.cost.describe()]
 	var text: String = augmentation_of(mod)
 	if mod.mod_cost != null and (mod.mod_cost.cost.mana_value() > 0 or mod.mod_cost.cost.x_count > 0):
 		text += " " + mod_cost_of(mod.mod_cost)
@@ -118,6 +122,8 @@ static func _signed(amount: int) -> String:
 static func _accepted_by(mod: Mod) -> String:
 	var missing: Array[MmCardTypes.CardType] = []
 	for card_type: int in MmCardTypes.CardType.values():
+		if card_type == MmCardTypes.CardType.KINDRED:
+			continue  # Engine ADR 0114: no Mod accepts Kindred alone; a Kindred card has another type.
 		if not mod.card_types.has(card_type):
 			missing.append(card_type as MmCardTypes.CardType)
 	if missing.is_empty():

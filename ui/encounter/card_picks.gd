@@ -5,8 +5,8 @@ extends RefCounted
 ## battlefield, such as creatures to tap for a cost (ChoosePermanentsDecision); or up to
 ## some number of cards in the Hero's library, found by a search (ChooseCardsInLibraryDecision,
 ## game ADR 0058), any number of which up to that answers; or up to some number of target
-## permanents (ChooseTargetsDecision, game ADR 0022), any number of which up to that
-## answers too. Cards are picked one
+## permanents or cards in a graveyard (ChooseTargetsDecision, game ADR 0022, 0032's
+## addendum), any number of which up to that answers too. Cards are picked one
 ## click at a time, and the answer lists them in the order picked, so the last card put on
 ## the bottom ends up lowest. Kept by the Encounter Screen outside the nodes it redraws, as
 ## a CombatSelection is, and confirmed with a button.
@@ -17,6 +17,9 @@ extends RefCounted
 var _decision: MmPendingDecision = null
 var _candidates: Array[int] = []
 var _count: int = 0
+## The least that must be picked: 1 for "one or two targets" (engine ADR 0014's third
+## addendum), 0 for anything else that may be confirmed with fewer than the count.
+var _least: int = 0
 var _picked: Array[int] = []
 ## The picks before each click, for undo.
 var _history: Array = []
@@ -51,6 +54,7 @@ func _init(decision: MmPendingDecision = null) -> void:
 		for candidate: MmReference in (decision as ChooseTargetsDecision).candidates:
 			_candidates.append(candidate.id)
 		_count = (decision as ChooseTargetsDecision).most
+		_least = (decision as ChooseTargetsDecision).least
 
 
 ## Whether these are the picks being made for [param decision]: a new decision needs new ones.
@@ -80,7 +84,8 @@ func is_picking_permanents() -> bool:
 	return _decision is ChoosePermanentsDecision
 
 
-## Whether the picks are "up to" some number of target permanents, clicked on the battlefield.
+## Whether the picks are "up to" some number of targets: permanents clicked on the
+## battlefield, or cards clicked in a Graveyard window (game ADR 0032's addendum).
 func is_targeting() -> bool:
 	return _decision is ChooseTargetsDecision
 
@@ -154,7 +159,7 @@ func undo() -> bool:
 ## to that.
 func is_complete() -> bool:
 	if is_searching() or is_targeting():
-		return _picked.size() <= _count
+		return _picked.size() >= _least and _picked.size() <= _count
 	return is_active() and _picked.size() == _count
 
 
@@ -177,7 +182,8 @@ func search_confirm_text(view: MmPlayerView) -> String:
 ## What confirming targets does, on the pass button: "No targets" with none picked, and
 ## otherwise "Confirm targets".
 func targets_confirm_text() -> String:
-	return "No targets" if _picked.is_empty() else "Confirm targets"
+	# "One or two targets" can't be confirmed with none: it waits, greyed, for one.
+	return "No targets" if _picked.is_empty() and _least == 0 else "Confirm targets"
 
 
 ## The decision's answer: the picked cards' IDs, in the order picked; for targets, their

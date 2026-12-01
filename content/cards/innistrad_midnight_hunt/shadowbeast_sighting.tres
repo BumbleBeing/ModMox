@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_lgj6t"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_bms4v"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_uk7gd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_lffiu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="3_t7jra"]
+[ext_resource type="Resource" path="res://content/tokens/beast_4_4_green.tres" id="4_ofee5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_e67df"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="6_4pyye"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="7_ng4iu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="8_oq3uq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flashback_ability.gd" id="10_j5cpq"]
+
+[sub_resource type="Resource" id="Resource_em6jw"]
+script = ExtResource("3_t7jra")
+token = ExtResource("4_ofee5")
+
+[sub_resource type="Resource" id="Resource_56hnm"]
+script = ExtResource("7_ng4iu")
+effects = Array[ExtResource("2_uk7gd")]([SubResource("Resource_em6jw")])
+
+[sub_resource type="Resource" id="Resource_c864h"]
+script = ExtResource("2_bms4v")
+generic = 6
+symbols = Array[int]([4])
+
+[sub_resource type="Resource" id="Resource_nrrt5"]
+script = ExtResource("10_j5cpq")
+mana_cost = SubResource("Resource_c864h")
+
+[sub_resource type="Resource" id="Resource_1qeoq"]
+script = ExtResource("2_bms4v")
+generic = 3
+symbols = Array[int]([4])
+
+[resource]
+script = ExtResource("3_lffiu")
+name = "Shadowbeast Sighting"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_1qeoq")
+abilities = Array[ExtResource("1_lgj6t")]([SubResource("Resource_56hnm"), SubResource("Resource_nrrt5")])

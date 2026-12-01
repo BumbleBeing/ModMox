@@ -345,13 +345,12 @@ func _build_worn_column() -> void:
 	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_theme_stylebox_override("panel", SatchelLook.set_in_style(SatchelLook.SLOT_GROUND, 6))
-	_hero_portrait = _picture(PlayerPortraits.texture_of(MmEncounterSetup.HERO_PLAYER_ID))
+	_hero_portrait = _picture(_run.hero.portrait)
 	_hero_portrait.position = Vector2(4, 4)
 	_hero_portrait.size = Vector2(side, side)
 	frame.add_child(_hero_portrait)
 	rows.add_child(frame)
-	# Until the Hero has a name of their own (milestone 22), they go by their part.
-	_hero_name = _text(PlayerNames.new().of(PlayerNames.HERO), 28, SatchelLook.CREAM, true)
+	_hero_name = _text(_run.hero_name(), 28, SatchelLook.CREAM, true)
 	_hero_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rows.add_child(_hero_name)
 	for slot: Armor.Slot in Armor.Slot.values():

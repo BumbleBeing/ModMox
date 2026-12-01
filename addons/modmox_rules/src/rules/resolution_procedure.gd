@@ -33,6 +33,11 @@ var _copied_id: int = 0
 ## search's (ADR 0057) or a "you may"'s, and whether it has one yet.
 var _begin_answer: Variant = null
 var _has_begin_answer: bool = false
+## The answer to the one more decision the current effect asked once its first was answered
+## (MmEffect.decision_once_answered(), engine ADR 0057's third addendum), and whether it has
+## one yet.
+var _later_answer: Variant = null
+var _has_later_answer: bool = false
 ## The X still being paid for a "you may pay {X}" (ADR 0061), or the cost a yes was said
 ## to (ADR 0062), or null when nothing is being paid.
 var _payment: ManaPaymentProgress = null
@@ -137,6 +142,8 @@ func copy_for(state: MmGameState) -> ResolutionProcedure:
 	copy._copied_id = _copied_id
 	copy._begin_answer = _begin_answer  # Plain data, never changed.
 	copy._has_begin_answer = _has_begin_answer
+	copy._later_answer = _later_answer  # Plain data, never changed.
+	copy._has_later_answer = _has_later_answer
 	copy._payment = null if _payment == null else _payment.copy()
 	copy._x_being_paid = _x_being_paid
 	copy._is_paying_for_yes = _is_paying_for_yes
@@ -188,7 +195,14 @@ func next_decision() -> MmPendingDecision:
 				var asked: MmPendingDecision = effect.decision_as_it_begins(_state, _context, _object_id)
 				if asked != null:
 					return asked
-			_numbers = effect.numbers_with_answer(_state, _context, _begin_answer) if _has_begin_answer else effect.numbers(_state, _context)
+			elif not _has_later_answer:
+				var asked_later: MmPendingDecision = effect.decision_once_answered(_state, _context, _begin_answer, _object_id)
+				if asked_later != null:
+					return asked_later
+			if _has_later_answer:
+				_numbers = effect.numbers_with_answers(_state, _context, _begin_answer, _later_answer)
+			else:
+				_numbers = effect.numbers_with_answer(_state, _context, _begin_answer) if _has_begin_answer else effect.numbers(_state, _context)
 			if effect.is_you_may():
 				# What "If you do" reads (YouDidCondition). A cost that could not be paid,
 				# or a "you may" an IfEffect did not ask, was never asked, which is no yes.
@@ -214,6 +228,8 @@ func next_decision() -> MmPendingDecision:
 			_step = 0
 			_begin_answer = null
 			_has_begin_answer = false
+			_later_answer = null
+			_has_later_answer = false
 			_effect_in_place = null
 			continue
 		_step += 1
@@ -259,6 +275,10 @@ func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
 		_chosen_creature_type = creature_type.creature_types[answer as int]
 		return
 	var asked_copy: ChooseYesOrNoDecision = decision as ChooseYesOrNoDecision
+	if asked_copy != null and asked_copy.found_object_id != 0:
+		_later_answer = answer as int  # Engine ADR 0057's third addendum: where a found card goes.
+		_has_later_answer = true
+		return
 	if asked_copy != null and asked_copy.enters_as_copy:
 		var is_yes: bool = (answer as int) == ChooseYesOrNoDecision.Choice.YES
 		_copy_stage = CopyStage.CHOOSING if is_yes else CopyStage.DONE

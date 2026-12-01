@@ -10,6 +10,7 @@ func test_it_covers_the_three_combat_decisions_and_nothing_else() -> void:
 	assert_true(CombatSelection.covers(_attack()))
 	assert_true(CombatSelection.covers(_blocks()))
 	assert_true(CombatSelection.covers(_divide()))
+	assert_true(CombatSelection.covers(_divide_targets(4, [], false)))
 	assert_false(CombatSelection.covers(PriorityDecision.new(HERO, [PassAction.new()] as Array[MmAction])))
 	assert_false(CombatSelection.covers(null))
 
@@ -560,3 +561,58 @@ func _menace_blocks() -> DeclareBlockersDecision:
 	return DeclareBlockersDecision.new(HERO, [1, 2] as Array[int], [20, 21] as Array[int],
 		{1: [20, 21], 2: [20, 21]} as Dictionary[int, Array], {1: 1, 2: 1} as Dictionary[int, int],
 		{20: 2} as Dictionary[int, int])
+
+
+# --- Dividing among a spell's targets (engine ADR 0115, game ADR 0113) ---------------------
+
+
+func test_counters_start_one_to_each_then_one_at_a_time_from_the_first_chosen() -> void:
+	assert_eq(CombatSelection.new(_divide_targets(4, [0, 0, 0], false)).amounts(), [2, 1, 1] as Array[int])
+	assert_eq(CombatSelection.new(_divide_targets(5, [0, 0], false)).amounts(), [3, 2] as Array[int])
+
+
+func test_damage_starts_lethal_in_the_order_chosen_and_the_rest_onto_the_first_still_alive() -> void:
+	assert_eq(CombatSelection.new(_divide_targets(6, [4, 3], true)).amounts(), [4, 2] as Array[int],
+		"Lethal to the first, and what is left to the second, which it can't kill.")
+	assert_eq(CombatSelection.new(_divide_targets(6, [1, 2], true)).amounts(), [4, 2] as Array[int],
+		"Both die, so the rest goes onto the first of all.")
+
+
+func test_a_target_never_drops_below_one_and_the_rest_must_all_be_given() -> void:
+	var decision: DivideAmongTargetsDecision = _divide_targets(4, [0, 0, 0], false)
+	var selection: CombatSelection = CombatSelection.new(decision)
+	assert_true(selection.is_dividing_targets())
+	assert_eq(selection.confirm_text(), "Distribute counters")
+	assert_true(selection.is_complete())
+	assert_false(selection.can_raise(1), "All four are given.")
+	assert_false(selection.can_lower(1), "CR 601.2d: each target keeps one.")
+
+	assert_true(selection.change_amount(0, -1))
+
+	assert_eq(selection.left_to_assign(), 1)
+	assert_false(selection.is_complete())
+	assert_false(selection.can_lower(0))
+	assert_true(selection.change_amount(2, 1))
+	assert_eq(selection.amounts(), [1, 1, 2] as Array[int])
+	assert_eq(decision.validate(selection.answer()), "")
+	assert_eq(selection.recipients().size(), 3)
+
+
+func test_divided_damage_reads_assign_damage_and_is_lethal_as_combat_damage_is() -> void:
+	var selection: CombatSelection = CombatSelection.new(_divide_targets(6, [4, 3], true))
+
+	assert_eq(selection.confirm_text(), "Assign damage")
+	assert_true(selection.is_lethal(0))
+	assert_false(selection.is_lethal(1))
+
+
+## [param amount] divided among one target for each of [param lethal], damage with
+## [param is_damage] and +1/+1 counters otherwise.
+func _divide_targets(amount: int, lethal: Array, is_damage: bool) -> DivideAmongTargetsDecision:
+	var targets: Array[MmReference] = []
+	var lethal_amounts: Array[int] = []
+	for index: int in lethal.size():
+		targets.append(MmReference.to_object(20 + index))
+		if is_damage:
+			lethal_amounts.append(lethal[index])
+	return DivideAmongTargetsDecision.new(HERO, 1, 0, amount, targets, is_damage, lethal_amounts)

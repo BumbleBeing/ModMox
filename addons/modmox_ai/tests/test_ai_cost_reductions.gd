@@ -139,3 +139,36 @@ func test_a_spell_cheaper_for_a_tapped_target_is_cast_when_one_is_there() -> voi
 	var play: int = AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.FULL, AiDifficulty.easy()))
 
 	assert_eq(AiScenario.cast_name(engine, play), "Rebuke")
+
+
+func test_a_duel_made_cheaper_by_a_sorcery_cast_this_turn_is_cast_at_the_creature_it_beats() -> void:
+	# Engine ADR 0050's fourth addendum, after Mage Duel: once the Study has been cast, the one
+	# Elf pays the Duel's {2}{W} as {W}, and either creature of the Hero's, +1/+2 for the turn,
+	# kills the Wolf and lives.
+	var another: CastAnotherSpellThisTurnCondition = CastAnotherSpellThisTurnCondition.new()
+	another.filter = Scenario.any_of([Scenario.of_type(MmCardTypes.CardType.INSTANT), Scenario.of_type(MmCardTypes.CardType.SORCERY)])
+	var duel: MmCardDefinition = Scenario.sorcery("Duel", Scenario.mana_cost(2, [W]),
+		[Scenario.target(Scenario.creature_you_control()), Scenario.target(Scenario.creature_you_dont_control())],
+		[Scenario.until_end_of_turn(Scenario.modify_pt(1, 2, Scenario.targeted(0))), Scenario.fight(Scenario.targeted(0), Scenario.targeted(1))])
+	duel.abilities.push_front(Scenario.cost_reduction_if(2, another))
+	var study: MmCardDefinition = Scenario.sorcery("Study", Scenario.mana_cost(0), [], [Scenario.gain_life(1, Scenario.you())])
+	var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Bear", 2, 2), Scenario.elf()], [Scenario.creature("Wolf", 2, 2)],
+		[duel, study])
+	assert_not_null(engine)
+	assert_false(Scenario.offers_cast(engine, Scenario.card_in_hand(engine, engine.hero(), "Duel")), "One Elf can't pay {2}{W}.")
+	assert_eq(Scenario.cast_and_resolve(engine, "Study"), "")
+	var agent: AiAgent = AiAgent.new()
+
+	var play: int = AiScenario.ask(engine, agent)
+	assert_eq(AiScenario.cast_name(engine, play), "Duel")
+	assert_eq(engine.submit(play), "")
+
+	var fighter: MmReference = AiScenario.chosen_target(engine, AiScenario.ask(engine, agent))
+	assert_eq(engine.game_state().object(fighter.id).controller_id, engine.hero().id)
+	assert_eq(AiScenario.let_answer(engine, agent), "")
+	assert_eq(AiScenario.chosen_target(engine, AiScenario.ask(engine, agent)).id, Scenario.permanent_named(engine, engine.villain().id, "Wolf"))
+	assert_eq(AiScenario.let_answer(engine, agent), "")
+	assert_eq(Scenario.auto_pay(engine), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	assert_eq(Scenario.permanents_named(engine, engine.villain().id, "Wolf").size(), 0)
+	assert_not_null(engine.game_state().object(fighter.id), "It lives.")

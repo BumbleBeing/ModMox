@@ -194,6 +194,34 @@ func test_edit_deck_opens_the_selected_deck_in_the_deckbuilder() -> void:
 	assert_true(RunFlow.is_editing)
 
 
+## CH15 (milestone 22): at the first encounter of a new run, with no Deck yet, the Deckbox
+## opens against the Villain with Start disabled; New Deck, then a legal Deck built and saved
+## in the deckbuilder, bring the Hero back to it with that Deck Active and Start enabled.
+func test_the_first_encounter_of_a_new_run_opens_an_empty_deckbox_until_a_deck_is_saved() -> void:
+	_run = Run.begin(11, ContentHeroes.named("elspeth"))
+	RunFlow.start(_run)
+	RunFlow.finish_intro()
+	while not _run.stage_visit.must_play():
+		_run.move_to(_run.stage_visit.choices()[0])
+	assert_eq(RunFlow.arrive(), RunFlow.Screen.DECKBOX)
+	await _open()
+	assert_eq(_screen.row_names(), [] as Array[String])
+	assert_true(_screen.button("Start").disabled)
+
+	_screen.button("New Deck").pressed.emit()
+	var building: WorkingDeck = WorkingDeck.new(_run.collection, _run.deckbox, _run.basic_lands, RunFlow.deck_to_edit)
+	for card: DeckbuilderCard in _run.collection.cards().slice(0, Deckbox.MINIMUM_SIZE):
+		building.add_to_own_column(card)
+	building.name = "Elspeth's"
+	assert_eq(building.save(), "")
+	assert_eq(RunFlow.finish_editing(), RunFlow.Screen.DECKBOX)
+	await _open()
+
+	assert_eq(_screen.row_names(), ["Elspeth's"] as Array[String])
+	assert_true(_screen.row_has_star(0))
+	assert_false(_screen.button("Start").disabled)
+
+
 func test_new_deck_opens_the_deckbuilder_on_a_new_deck() -> void:
 	await _open()
 	_screen.button("New Deck").pressed.emit()

@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_j77py"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_3wh60"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_stfue"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_1cmhv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_35yjw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="4_b87qp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="5_1g1es"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/lose_life_effect.gd" id="6_2cypq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="7_7ertc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="8_ibbf5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_yolm6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/step_began_trigger.gd" id="10_rhi18"]
+
+[sub_resource type="Resource" id="Resource_mn47h"]
+script = ExtResource("3_35yjw")
+value = 1
+
+[sub_resource type="Resource" id="Resource_h1bat"]
+script = ExtResource("4_b87qp")
+
+[sub_resource type="Resource" id="Resource_1dfqa"]
+script = ExtResource("5_1g1es")
+amount = SubResource("Resource_mn47h")
+players = SubResource("Resource_h1bat")
+
+[sub_resource type="Resource" id="Resource_y3dl7"]
+script = ExtResource("3_35yjw")
+value = 1
+
+[sub_resource type="Resource" id="Resource_n3vch"]
+script = ExtResource("4_b87qp")
+
+[sub_resource type="Resource" id="Resource_jmlqw"]
+script = ExtResource("6_2cypq")
+amount = SubResource("Resource_y3dl7")
+players = SubResource("Resource_n3vch")
+
+[sub_resource type="Resource" id="Resource_yitj4"]
+script = ExtResource("10_rhi18")
+
+[sub_resource type="Resource" id="Resource_fh88p"]
+script = ExtResource("8_ibbf5")
+trigger = SubResource("Resource_yitj4")
+effects = Array[ExtResource("2_3wh60")]([SubResource("Resource_1dfqa"), SubResource("Resource_jmlqw")])
+
+[sub_resource type="Resource" id="Resource_o8esj"]
+script = ExtResource("2_stfue")
+generic = 1
+symbols = Array[int]([2, 2])
+
+[resource]
+script = ExtResource("3_1cmhv")
+name = "Phyrexian Arena"
+card_types = Array[int]([2])
+mana_cost = SubResource("Resource_o8esj")
+abilities = Array[ExtResource("1_j77py")]([SubResource("Resource_fh88p")])
+rarity = 2

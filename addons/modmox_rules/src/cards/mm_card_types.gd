@@ -5,7 +5,9 @@ extends RefCounted
 ## cards can have subtypes nobody planned for.
 
 ## Saved card files store these as numbers: never change or reuse a value, only add new ones.
-enum CardType { ARTIFACT = 0, CREATURE = 1, ENCHANTMENT = 2, INSTANT = 3, LAND = 4, SORCERY = 5 }
+## KINDRED (CR 308, engine ADR 0114) is always beside another card type, and its subtypes
+## are creature types, as a creature's are (CR 308.3, 205.3d).
+enum CardType { ARTIFACT = 0, CREATURE = 1, ENCHANTMENT = 2, INSTANT = 3, LAND = 4, SORCERY = 5, KINDRED = 6 }
 ## Saved card files store these as numbers: never change or reuse a value, only add new ones.
 enum Supertype { BASIC = 0, LEGENDARY = 1 }
 ## The five colors (CR 105.1). Colorless is the absence of color, not a color.

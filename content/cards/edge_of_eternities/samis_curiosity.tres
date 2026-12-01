@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_bkcib"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_enbbu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_ic5pk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_igb1t"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_sn5l1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="4_cskkl"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/gain_life_effect.gd" id="5_7y1ch"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="6_rpcpa"]
+[ext_resource type="Resource" path="res://content/tokens/lander.tres" id="7_vv0qx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="8_56aq8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_amg2w"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="10_7183w"]
+
+[sub_resource type="Resource" id="Resource_07608"]
+script = ExtResource("3_igb1t")
+value = 2
+
+[sub_resource type="Resource" id="Resource_8oxpt"]
+script = ExtResource("4_cskkl")
+
+[sub_resource type="Resource" id="Resource_i2rnh"]
+script = ExtResource("5_7y1ch")
+amount = SubResource("Resource_07608")
+players = SubResource("Resource_8oxpt")
+
+[sub_resource type="Resource" id="Resource_nn8n0"]
+script = ExtResource("6_rpcpa")
+token = ExtResource("7_vv0qx")
+
+[sub_resource type="Resource" id="Resource_qnncg"]
+script = ExtResource("10_7183w")
+effects = Array[ExtResource("2_ic5pk")]([SubResource("Resource_i2rnh"), SubResource("Resource_nn8n0")])
+
+[sub_resource type="Resource" id="Resource_wa56a"]
+script = ExtResource("2_enbbu")
+symbols = Array[int]([4])
+
+[resource]
+script = ExtResource("3_sn5l1")
+name = "Sami's Curiosity"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_wa56a")
+abilities = Array[ExtResource("1_bkcib")]([SubResource("Resource_qnncg")])

@@ -8,7 +8,9 @@ extends RefCounted
 ##
 ## The kinds of line, each with what it holds:
 ## - run_log: format, build, run_seed, time.
-## - run_started: how the run began ("debug"), and what it began with.
+## - run_started: how the run began ("new" from Choose your Hero, or "debug"), and what it
+##   began with: hero, the path of the Named Hero it plays as (milestone 22), and for a debug
+##   run, stage and tier.
 ## - node_chosen: node, the Node walked to, and options, those it could have been.
 ## - deck_saved: deck, its place in the Deckbox, and its name, card_ids and basic_lands.
 ## - deck_duplicated and deck_deleted: deck, its place. active_deck: deck, its place.
@@ -41,8 +43,9 @@ extends RefCounted
 
 ## Bump it whenever a line changes what it holds. 2: encounter_ended holds potions_used
 ## (milestone 24). 3: store_bought and card_sold (milestone 24). 4: workshop_bought,
-## mod_removed, card_duplicated and item_sold (milestone 25).
-const FORMAT: int = 4
+## mod_removed, card_duplicated and item_sold (milestone 25). 5: run_started names the Hero,
+## and a run begins "new" (milestone 22).
+const FORMAT: int = 5
 ## Where the game keeps its Run Logs. Tests use another.
 const FOLDER: String = "user://run_logs/"
 const EXTENSION: String = ".jsonl"

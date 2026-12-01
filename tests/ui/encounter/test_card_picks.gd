@@ -183,6 +183,21 @@ func test_up_to_targets_have_nothing_left_to_pick_once_every_candidate_is() -> v
 	assert_true(picks.has_nothing_left_to_pick(), "Up to two, but only one could be targeted.")
 
 
+func test_one_or_two_targets_wait_for_one_before_they_can_be_confirmed() -> void:
+	# Engine ADR 0014's third addendum: the pass button reads "Confirm targets", greyed, until
+	# one is picked.
+	var candidates: Array[MmReference] = [MmReference.to_object(3), MmReference.to_object(4)]
+	var decision: ChooseTargetsDecision = ChooseTargetsDecision.new(HERO, 20, 0, candidates, 2, 1)
+	var picks: CardPicks = CardPicks.new(decision)
+	assert_false(picks.is_complete(), "None is no answer.")
+	assert_eq(picks.targets_confirm_text(), "Confirm targets")
+
+	assert_true(picks.toggle(4))
+
+	assert_true(picks.is_complete())
+	assert_eq(decision.validate(picks.answer()), "")
+
+
 func _bottom(count: int) -> ChooseCardsToBottomDecision:
 	return ChooseCardsToBottomDecision.new(HERO, count, HAND)
 

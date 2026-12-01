@@ -17,6 +17,8 @@ func _init(spell_object_id: int, caster_id: int) -> void:
 func apply(state: MmGameState) -> void:
 	state.player(player_id).record_spell_cast()
 	var spell: MmGameObject = state.object(spell_id)
+	if spell != null:
+		state.record_spell_cast(spell)
 	if spell != null and spell.is_being_cast_from_library:
 		spell.finish_cast_from_library()
 

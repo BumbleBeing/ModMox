@@ -38,6 +38,9 @@ var most_x: int = 0
 ## The affirmative answer's words when they are neither "Yes" nor paying what is owed:
 ## "Pay 2 life", for a land that may be paid for to enter untapped (game ADR 0067).
 var affirmative: String = ""
+## While what a spell divides among its targets is divided: the panel's Answer Row shows how
+## much is left on its left and Cancel on its right (game ADR 0113).
+var divides: bool = false
 
 
 ## What the panel says while a card is held where letting go would play it, from the
@@ -91,8 +94,17 @@ static func of(decision: MmPendingDecision, view: MmPlayerView, paying: PayManaD
 	elif decision is ChooseTargetsDecision:
 		# "Choose up to two targets for Gird for Battle"; the screen adds how many are picked.
 		var several: ChooseTargetsDecision = decision as ChooseTargetsDecision
-		prompt.text = "Choose %s for %s" % [AbilityText.up_to_targets_words(several.most), stack_name(view, several.stack_object_id)]
+		prompt.text = "Choose %s for %s" % [AbilityText.up_to_targets_words(several.most, several.least),
+			stack_name(view, several.stack_object_id)]
 		prompt.can_cancel = not _is_trigger(view, several.stack_object_id)
+	elif decision is DivideAmongTargetsDecision:
+		# Game ADR 0113, the user's words: "Distribute four +1/+1 counters among your
+		# targets" or "Divide 6 damage among your targets", with no hint under it.
+		var dividing: DivideAmongTargetsDecision = decision as DivideAmongTargetsDecision
+		prompt.text = "Divide %d damage among your targets" % dividing.amount if dividing.is_damage \
+			else "Distribute %s among your targets" % AbilityText.counters_words(dividing.amount, dividing.counter_kind)
+		prompt.can_cancel = not _is_trigger(view, dividing.stack_object_id)
+		prompt.divides = true
 	elif decision is ChooseObjectDecision and (decision as ChooseObjectDecision).purpose \
 			== ChooseObjectDecision.Purpose.EXILE_FROM_GRAVEYARD:
 		# Engine ADR 0088, the user's words: "Exile a creature card from your graveyard for
@@ -178,6 +190,12 @@ static func of(decision: MmPendingDecision, view: MmPlayerView, paying: PayManaD
 			# Engine ADR 0052's second addendum, the user's words: "Have Mirrormade enter as a
 			# copy?", as "Have Temple Garden enter untapped?" asks.
 			prompt.text = "Have %s enter as a copy?" % stack_name(view, asked.stack_object_id)
+			return prompt
+		if asked.found_object_id != 0:
+			# Engine ADR 0057's third addendum, the user's words: "Put Forest onto the
+			# battlefield instead?"
+			prompt.text = "Put %s %s instead?" % [EncounterSnapshot.name_in(view, asked.found_object_id),
+				AbilityText.put_instead_words(asked.instead_zone_kind)]
 			return prompt
 		if asked.entry_cost != null:
 			# Game ADR 0067: "Have Temple Garden enter untapped?", "Pay 2 life" on the left.

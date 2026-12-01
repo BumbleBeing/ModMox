@@ -87,8 +87,12 @@ Whatever answers Pending Decisions on behalf of a player: the human through the 
 _Avoid_: Controller, input, brain
 
 **Target Requirement**:
-One instance of the word "target" on a spell or ability, with a Filter saying what may be chosen for it. An "up to" one, as in "up to two target creatures", chooses any number of different objects from none to its most, and can always be chosen, since none is a legal choice.
+One instance of the word "target" on a spell or ability, with a Filter saying what may be chosen for it. An "up to" one, as in "up to two target creatures", chooses any number of different objects from none to its most, and can always be chosen, since none is a legal choice. An "any number" one, as in "any number of target creatures you control", is an "up to" with no number: from none to every legal target.
 _Avoid_: Target slot, targeting rule
+
+**Division**:
+How a spell divides an amount among the targets of one Target Requirement, as "Distribute four +1/+1 counters among up to four target creatures you control" does: announced by its caster as it is cast, once those targets are chosen, each target given at least one, so no more targets may be chosen than there is to divide (CR 601.2d, engine ADR 0115). The spell keeps each target's share, and as it resolves each target still legal gets its own; a target gone loses its share. One target is given it all unasked, and an overloaded spell gives each thing it finds all of it, read as it is cast.
+_Avoid_: Split, distribution (the card's verb, not the term), assignment (combat damage's)
 
 **Overload**:
 A Modification that changes every "target" on an instant or sorcery to "each" (CR 702.96b), so the spell affects everything it could have targeted: overloaded Lightning Bolt deals 3 damage to each creature and each player. Its Target Requirements become Overloaded Requirements, and the spell targets nothing, so ward never triggers, protection keeps nothing out of what it finds, and it always resolves. An Adventure is a card of its own and keeps its targets, and so do an ability the spell grants and a token it creates. An overloaded "its controller" names a player once for each object of theirs, so "its controller gains 3 life" gains 3 for each.
@@ -193,7 +197,7 @@ A triggered ability that a resolving ability creates as its controller takes the
 _Avoid_: Follow-up ability, "if you do" (an effect of the same ability, which uses no stack), delayed trigger
 
 **Delayed Triggered Ability**:
-A triggered ability that a resolving spell or ability creates to trigger later, as Harried Dronesmith's "Sacrifice it at the beginning of your next end step" (CR 603.7). It waits in the game, not on its source, so it triggers whatever has become of the source since. It triggers only the next time its trigger is met, then is gone, so one created in your end step waits for your next turn's. It is bound to what the ability that created it remembered, so its "it" is the token created just before it, never another permanent (ADR 0103).
+A triggered ability that a resolving spell or ability creates to trigger later, as Harried Dronesmith's "Sacrifice it at the beginning of your next end step" (CR 603.7). It waits in the game, not on its source, so it triggers whatever has become of the source since. It triggers only the next time its trigger is met, then is gone, so one created in your end step waits for your next turn's. It is bound to what the ability that created it remembered, so its "it" is the token created just before it, never another permanent (ADR 0103). One may wait for one object alone and for this turn only, as Otherworldly Outburst's "When that creature dies this turn" waits for its target, found as the spell resolved; it is gone at cleanup if it has not triggered (ADR 0103's addendum).
 _Avoid_: Reflexive trigger (which triggers at once, as its action is taken), "until end of turn" (a duration, not a trigger)
 
 **Batch**:
@@ -233,12 +237,24 @@ A keyword that lets its card be cast from its owner's graveyard by paying its fl
 _Avoid_: Recast, graveyard cast, rebuy
 
 **Cycling**:
-A keyword, "Cycling [cost]": "[Cost], Discard this card: Draw a card", an activated ability that works only while its card is in its owner's hand, whenever they have priority (CR 702.29). Discarding the card is part of the cost, paid once the mana is, so the card is gone even if the ability is countered (ADR 0059). Every other activated ability works anywhere but the hand. Typecycling, such as "Basic landcycling [cost]", is cycling that searches your library for a card of that quality, reveals it and puts it into your hand instead of drawing (CR 702.29e).
+A keyword, "Cycling [cost]": "[Cost], Discard this card: Draw a card", an activated ability that works only while its card is in its owner's hand, whenever they have priority (CR 702.29). Discarding the card is part of the cost, paid once the mana is, so the card is gone even if the ability is countered (ADR 0059). Every other activated ability works anywhere but the hand. Typecycling, such as "Basic landcycling [cost]", is cycling that searches your library for a card of that quality, reveals it and puts it into your hand instead of drawing (CR 702.29e). "When you cycle this card" means "when you discard this card to pay a cycling cost", and triggers from the graveyard the card went to, so the card there is its source (CR 702.29c, ADR 0059's addendum).
 _Avoid_: Cycle away, recycle, loot (a different action: draw, then discard)
+
+**Kindred**:
+A card type that always stands beside another, as in "Kindred Sorcery — Elf" (CR 308). Its subtypes are creature types, so a Kindred card is an Elf card wherever it is, though it is cast, and is a permanent or not, by its other card type (engine ADR 0114).
+_Avoid_: Tribal (its old name)
+
+**Reinforce**:
+A keyword, "Reinforce N—[cost]": "[Cost], Discard this card: Put N +1/+1 counters on target creature", an activated ability that works only while its card is in its owner's hand, whenever they have priority, as cycling does (CR 702.77a, engine ADR 0114).
+_Avoid_: Bolster, support (other keywords that put counters)
 
 **Improvise**:
 A keyword of a spell: "Your artifacts can help cast this spell. Each artifact you tap after you're done activating mana abilities pays for {1}" (CR 702.126a). While its mana is paid, each untapped artifact its caster controls may be tapped to pay one generic mana, never a colored symbol. It is not the artifact's {T}, so one with summoning sickness may (engine ADR 0099).
 _Avoid_: Convoke (creatures, and colored mana too), tap for mana (an artifact need have no mana ability)
+
+**Convoke**:
+A keyword of a spell: "Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color" (CR 702.51a). While its mana is paid, each untapped creature its caster controls may be tapped to pay one mana of a color it has, or one generic mana if it has none, never a {C} symbol. It is not the creature's {T}, so one with summoning sickness may (engine ADR 0113).
+_Avoid_: Improvise (artifacts, and generic mana only), tap for mana (a creature need have no mana ability)
 
 **Undying**:
 A keyword: "When this creature dies, if it had no +1/+1 counters on it, return it to the battlefield under its owner's control with a +1/+1 counter on it" (CR 702.93a). "It" is the card the creature became in the graveyard, so a card that has left the graveyard since stays where it is, and a token never comes back (engine ADR 0096).
@@ -249,8 +265,12 @@ A keyword, "Fabricate N": "When this permanent enters, you may put N +1/+1 count
 _Avoid_: Servo ability, choose counters or tokens (the choice is a "you may", not a mode)
 
 **Additional Cost**:
-A cost a spell asks for besides its mana cost or alternative cost, "As an additional cost to cast this spell, [cost]" (CR 601.2f, 118.8), as Fear of Isolation's "return a permanent you control to its owner's hand". The spell may be cast only while it can be paid. Its choice is asked once the mana is paid, so a land just tapped for mana may be returned for it (ADR 0086), and it stays paid whatever becomes of the spell. One with a choice, as Bayou Groff's "sacrifice a creature or pay {3}", is offered as two casts from the hand, one for each choice (ADR 0086's second addendum).
-_Avoid_: Extra cost, kicker (an optional one), cost increase
+A cost a spell asks for besides its mana cost or alternative cost, "As an additional cost to cast this spell, [cost]" (CR 601.2f, 118.8), as Fear of Isolation's "return a permanent you control to its owner's hand". The spell may be cast only while it can be paid. Its choice is asked once the mana is paid, so a land just tapped for mana may be returned for it (ADR 0086), and it stays paid whatever becomes of the spell. One with a choice, as Bayou Groff's "sacrifice a creature or pay {3}", is offered as two casts from the hand, one for each choice (ADR 0086's second addendum). An optional one, "you may sacrifice an artifact", is the same choice with nothing on one side, and the spell remembers whether it was paid, as "If this spell's additional cost was paid" asks (ADR 0086's third addendum).
+_Avoid_: Extra cost, cost increase
+
+**Kicker**:
+A keyword, "Kicker [cost]": "You may pay an additional [cost] as you cast this spell" (CR 702.33a), an optional Additional Cost paid in mana. Its card is offered a second cast from the hand that pays it, and a spell cast that way is kicked (CR 702.33d), as "If it was kicked" asks; a copy of a kicked spell is kicked too (CR 707.10). Its mana value is still its mana cost's (ADR 0086's third addendum).
+_Avoid_: Bonus cost, overload (which changes "target" to "each"), multikicker
 
 **Alternative Cost**:
 A cost paid instead of a spell's mana cost (CR 118.9). Flashback's and bestow's are alternative costs that come with their keywords; "You may pay {3}{U} and tap an untapped artifact you control rather than pay this spell's mana cost" is one on its own, a static ability of the spell. Its card is then offered a second cast from the hand, for that cost, whose choices are asked before the mana is paid (ADR 0093). Cost reductions take mana off it as they do off a mana cost, and the spell's mana value is still its mana cost's.

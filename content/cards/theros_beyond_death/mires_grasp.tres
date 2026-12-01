@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_dvwjj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="2_iio4l"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_v0wyi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_8raaj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/enchant_ability.gd" id="3_iw6lq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/mm_continuous_effect.gd" id="4_ybhcf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/attached_to_selection.gd" id="5_mhbed"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="6_manns"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="7_nqjs1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/continuous_static_ability.gd" id="8_vvvfp"]
+
+[sub_resource type="Resource" id="Resource_gagcm"]
+script = ExtResource("2_iio4l")
+
+[sub_resource type="Resource" id="Resource_wsnkj"]
+script = ExtResource("3_iw6lq")
+filter = SubResource("Resource_gagcm")
+
+[sub_resource type="Resource" id="Resource_k5fe1"]
+script = ExtResource("5_mhbed")
+
+[sub_resource type="Resource" id="Resource_qe40t"]
+script = ExtResource("6_manns")
+value = -3
+
+[sub_resource type="Resource" id="Resource_rmysk"]
+script = ExtResource("6_manns")
+value = -3
+
+[sub_resource type="Resource" id="Resource_81bj8"]
+script = ExtResource("7_nqjs1")
+power = SubResource("Resource_qe40t")
+toughness = SubResource("Resource_rmysk")
+affected = SubResource("Resource_k5fe1")
+
+[sub_resource type="Resource" id="Resource_io5hd"]
+script = ExtResource("8_vvvfp")
+effects = Array[ExtResource("4_ybhcf")]([SubResource("Resource_81bj8")])
+
+[sub_resource type="Resource" id="Resource_ksfrp"]
+script = ExtResource("2_v0wyi")
+generic = 1
+symbols = Array[int]([2])
+
+[resource]
+script = ExtResource("3_8raaj")
+name = "Mire's Grasp"
+card_types = Array[int]([2])
+subtypes = Array[String](["Aura"])
+mana_cost = SubResource("Resource_ksfrp")
+abilities = Array[ExtResource("1_dvwjj")]([SubResource("Resource_wsnkj"), SubResource("Resource_io5hd")])

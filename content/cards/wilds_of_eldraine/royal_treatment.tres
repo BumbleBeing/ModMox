@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_3i817"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_bx3me"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_s168p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/hexproof_ability.gd" id="3_3rby4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_wcp1a"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_p7rjk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/gain_abilities_continuous_effect.gd" id="5_jf20q"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="6_8ra5o"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="7_x2gpa"]
+[ext_resource type="Resource" path="res://content/tokens/royal_role.tres" id="8_7ya8a"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="9_umcum"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_xv3c5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="11_6483x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="12_b3gdu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="13_xwrmc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/controlled_by_filter.gd" id="14_nfh1o"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="15_ca5rl"]
+
+[sub_resource type="Resource" id="Resource_jk4w8"]
+script = ExtResource("3_3rby4")
+
+[sub_resource type="Resource" id="Resource_5xuvc"]
+script = ExtResource("4_p7rjk")
+
+[sub_resource type="Resource" id="Resource_3ax54"]
+script = ExtResource("5_jf20q")
+abilities = Array[ExtResource("1_3i817")]([SubResource("Resource_jk4w8")])
+affected = SubResource("Resource_5xuvc")
+
+[sub_resource type="Resource" id="Resource_d6mhl"]
+script = ExtResource("6_8ra5o")
+continuous = SubResource("Resource_3ax54")
+
+[sub_resource type="Resource" id="Resource_1cfbk"]
+script = ExtResource("4_p7rjk")
+
+[sub_resource type="Resource" id="Resource_6rnp7"]
+script = ExtResource("7_x2gpa")
+token = ExtResource("8_7ya8a")
+attached_to = SubResource("Resource_1cfbk")
+
+[sub_resource type="Resource" id="Resource_xmkhf"]
+script = ExtResource("13_xwrmc")
+
+[sub_resource type="Resource" id="Resource_hfh73"]
+script = ExtResource("14_nfh1o")
+
+[sub_resource type="Resource" id="Resource_nd7y7"]
+script = ExtResource("15_ca5rl")
+filters = Array[ExtResource("12_b3gdu")]([SubResource("Resource_xmkhf"), SubResource("Resource_hfh73")])
+
+[sub_resource type="Resource" id="Resource_vrf0y"]
+script = ExtResource("10_xv3c5")
+filter = SubResource("Resource_nd7y7")
+
+[sub_resource type="Resource" id="Resource_y8ukv"]
+script = ExtResource("11_6483x")
+targets = Array[ExtResource("10_xv3c5")]([SubResource("Resource_vrf0y")])
+effects = Array[ExtResource("2_s168p")]([SubResource("Resource_d6mhl"), SubResource("Resource_6rnp7")])
+
+[sub_resource type="Resource" id="Resource_4b1gs"]
+script = ExtResource("2_bx3me")
+symbols = Array[int]([4])
+
+[resource]
+script = ExtResource("3_wcp1a")
+name = "Royal Treatment"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_4b1gs")
+abilities = Array[ExtResource("1_3i817")]([SubResource("Resource_y8ukv")])
+rarity = 1

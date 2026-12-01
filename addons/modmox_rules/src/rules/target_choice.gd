@@ -21,7 +21,11 @@ static func decision_for(state: MmGameState, player_id: int, stack_object_id: in
 		return ChooseTargetDecision.new(player_id, stack_object_id, index, legal)
 	if legal.is_empty() and not asks_with_nothing_to_choose:
 		return null
-	return ChooseTargetsDecision.new(player_id, stack_object_id, index, legal, requirement.most)
+	var most: int = requirement.most_to_choose(legal.size())
+	if requirement.divided != null:
+		# CR 601.2d, engine ADR 0115: each target is given at least one of what is divided.
+		most = mini(most, maxi(requirement.divided.evaluate(state, context), 0))
+	return ChooseTargetsDecision.new(player_id, stack_object_id, index, legal, most, requirement.least)
 
 
 ## Performs the choice an already-validated [param answer] to [param decision] makes, one

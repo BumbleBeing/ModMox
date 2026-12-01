@@ -80,6 +80,10 @@ var _affirmative: Button = null
 var _no: Button = null
 var _x_stepper: XStepper = null
 var _x: int = 0
+## While a spell's division among its targets is answered: the chip saying how much is left
+## (game ADR 0113), and that amount, or -1.
+var _left_chip: Control = null
+var _left: int = -1
 var _selected: int = NOTHING
 
 
@@ -100,6 +104,7 @@ func show_snapshot(snapshot: EncounterSnapshot, error: String, box: Rect2, hint:
 	_affirmative = null
 	_no = null
 	_x_stepper = null
+	_left_chip = null
 	_option = null
 	position = box.position
 	size = box.size
@@ -138,6 +143,22 @@ func show_snapshot(snapshot: EncounterSnapshot, error: String, box: Rect2, hint:
 	add_child(_option)
 	_show_flash(box.size, snapshot.decision if is_asked else null)
 	_arrange()
+
+
+## Shows [param left], how much of what a spell divides among its targets is still to give,
+## in a chip on the left of the Answer Row (game ADR 0113). -1 shows none.
+func show_left(left: int) -> void:
+	if _left == left and (_left_chip != null) == (left >= 0):
+		return
+	_left = left
+	if _asked != null:
+		_build_row()
+		_arrange()
+
+
+## The chip saying how much is left to divide, or null.
+func left_chip() -> Control:
+	return _left_chip
 
 
 ## Lights answer [param index] of the Answer Row as the Selected Answer, or none of them
@@ -303,11 +324,15 @@ func _build_row() -> void:
 		if old != null:
 			remove_child(old)
 			old.queue_free()
+	if _left_chip != null:
+		remove_child(_left_chip)
+		_left_chip.queue_free()
 	_cancel = null
 	_all_attack = null
 	_affirmative = null
 	_no = null
 	_x_stepper = null
+	_left_chip = null
 	var row: Rect2 = row_rect()
 	var half: float = (row.size.x - ROW_GAP) / 2.0
 	var left: Rect2 = Rect2(row.position, Vector2(half, row.size.y))
@@ -315,8 +340,11 @@ func _build_row() -> void:
 	if _asked.can_cancel:
 		# Engine ADR 0076: X chosen as a spell is cast has its stepper on the left and Cancel
 		# where No would be.
-		_cancel = _button(CANCEL_FORMAT % _cancel_key, right if _asked.chooses_x else row, false)
+		_cancel = _button(CANCEL_FORMAT % _cancel_key, right if _asked.chooses_x or _asked.divides else row, false)
 		_cancel.pressed.connect(func() -> void: cancel_pressed.emit())
+	if _asked.divides and _left >= 0:
+		_left_chip = DamageStepper.left_chip(left, _left)
+		add_child(_left_chip)
 	if _asked.offers_all_attack:
 		_all_attack = _button(UNDECLARE_ALL if _is_undeclaring else ALL_ATTACK, row, false)
 		_all_attack.pressed.connect(func() -> void:
@@ -424,6 +452,8 @@ func _arrange() -> void:
 	for button: Button in [_cancel, _all_attack, _affirmative, _no, _x_stepper]:
 		if button != null:
 			button.visible = not is_option
+	if _left_chip != null:
+		_left_chip.visible = not is_option
 
 
 ## How many lines [param text] takes in the panel at [param font_size].

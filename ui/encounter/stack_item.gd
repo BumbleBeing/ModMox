@@ -16,6 +16,10 @@ var full_text: String = ""
 var target_object_ids: Array[int] = []
 var target_player_ids: Array[int] = []
 var target_stack_ids: Array[int] = []
+## For a spell or ability that divides among its targets (engine ADR 0115): each target
+## permanent's share, by its ID, and whether damage is divided rather than counters.
+var target_shares: Dictionary[int, int] = {}
+var divides_damage: bool = false
 ## For an ability: the permanent or Emblem it came from, or NONE once that has gone.
 var source_object_id: int = NONE
 
@@ -63,9 +67,12 @@ static func of(seen: MmObjectView, view: MmPlayerView, names: PlayerNames = null
 				% seen.adventurer.name
 	item.second_line = called.of(seen.controller_id)
 	var target_names: PackedStringArray = []
-	for target: MmReference in seen.targets:
+	for place: int in seen.targets.size():
+		var target: MmReference = seen.targets[place]
 		if target == null:
 			continue
+		if place < seen.divided_shares.size() and seen.divided_shares[place] > 0 and target.is_object():
+			item.target_shares[target.id] = seen.divided_shares[place]
 		if target.is_player():
 			item.target_player_ids.append(target.id)
 			target_names.append(called.of(target.id))
@@ -86,7 +93,22 @@ static func of(seen: MmObjectView, view: MmPlayerView, names: PlayerNames = null
 					target_names.append(card.name)
 	if not target_names.is_empty():
 		item.second_line += " → " + ", ".join(target_names)
+	item.divides_damage = _divides_damage(seen)
 	return item
+
+
+## Whether [param seen] divides damage among its targets, rather than counters.
+static func _divides_damage(seen: MmObjectView) -> bool:
+	var effects: Array[MmEffect] = []
+	if seen.ability is ActivatedAbility:
+		effects = (seen.ability as ActivatedAbility).effects
+	var spell: SpellAbility = spell_of(seen)
+	if spell != null:
+		effects = spell.modes[seen.chosen_mode].effects if spell.is_modal() and seen.chosen_mode != SpellAbility.NO_MODE else spell.effects
+	for effect: MmEffect in effects:
+		if effect is DealDamageEffect and (effect as DealDamageEffect).is_divided:
+			return true
+	return false
 
 
 static func _find(object_id: int, among: Array) -> MmObjectView:

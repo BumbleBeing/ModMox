@@ -1,6 +1,7 @@
 class_name Run
 extends RefCounted
-## One run's state: its Run Seed, the Collection, the Deckbox and its Active Deck, the Mods,
+## One run's state: its Run Seed, the Named Hero it plays as (milestone 22), the Collection,
+## the Deckbox and its Active Deck, the Mods,
 ## Armor and Potions held (the Satchel), Hearts and gold (milestone 16), the Stage being walked (milestone 17) and the
 ## Stages beaten before it (milestone 19). A run plays five Stages, Tiers 1 to 5 in order,
 ## each rolled on entering it among the colors not yet played; everything the Hero holds
@@ -26,6 +27,9 @@ const FIRST_TIER: int = 1
 const LAST_TIER: int = Villain.TIERS
 
 var run_seed: int
+## The Named Hero the run plays as, chosen on Choose your Hero (milestone 22): Urza unless
+## another is chosen, as in every debug run.
+var hero: NamedHero = null
 var collection: Collection = Collection.new()
 var deckbox: Deckbox = Deckbox.new()
 var held_mods: HeldMods = HeldMods.new()
@@ -60,11 +64,27 @@ var _beaten: Array[StageVisit] = []
 func _init(seed_of_run: int) -> void:
 	run_seed = seed_of_run
 	_random = RunRandom.new(seed_of_run)
+	hero = ContentHeroes.urza()
 	for land: String in BASIC_LAND_FILES:
 		basic_lands.append(load(BASIC_LANDS % land) as MmCardDefinition)
 
 
-## The run the main menu's Start Run (debug) begins, for playtesting: at least
+## The run Choose your Hero's Begin Run begins (milestone 22), playing as [param chosen]: the
+## Collection the 90 cards the Starting Pool deals for it from the Run Seed, no Deck, nothing
+## else held, and a Tier 1 Stage rolled from the Run Seed, entered.
+static func begin(seed_of_run: int, chosen: NamedHero) -> Run:
+	var run: Run = Run.new(seed_of_run)
+	run.hero = chosen
+	run.beginning = {"how": "new", "hero": SavedRun.path_of(chosen)}
+	for card: MmCardDefinition in StartingPool.of_content().deal(chosen, run._random):
+		var run_card: MmRunCard = MmRunCard.new()
+		run_card.base = card
+		run.collection.add(run_card)
+	run.enter_stage(run.roll_stage(FIRST_TIER))
+	return run
+
+
+## The run the main menu's Start Run (debug) begins, for playtesting, playing as Urza: at least
 ## [constant DEBUG_COPIES] copies of every nonland card in Content, more of a card some
 ## Villain's deck has more of; a Deck built from each Villain's deck, named after it, with
 ## the one built from red_green first as the Active Deck; the Playtest Bolt; one of every
@@ -75,7 +95,10 @@ func _init(seed_of_run: int) -> void:
 ## and nothing paid), for pictures and playtesting.
 static func debug(seed_of_run: int, stage: StageDefinition = null, tier: int = FIRST_TIER) -> Run:
 	var run: Run = Run.new(seed_of_run)
-	run.beginning = {"how": "debug", "stage": stage.resource_path if stage != null else "", "tier": tier}
+	run.beginning = {
+		"how": "debug", "stage": stage.resource_path if stage != null else "", "tier": tier,
+		"hero": SavedRun.path_of(run.hero),
+	}
 	var red_green: MmPlayerSetup = ContentDecks.load_deck(DEBUG_DECK)
 	var lists: Array[MmPlayerSetup] = [red_green]
 	var names: Array[String] = [DEBUG_DECK_NAME]
@@ -434,6 +457,7 @@ func to_data() -> Dictionary:
 		spoils = {"gold": last_spoils.gold, "cards": ids}
 	return {
 		"run_seed": run_seed,
+		"hero": SavedRun.path_of(hero),
 		"random": _random.to_data(),
 		"collection": collection.to_data(),
 		"deckbox": deckbox.to_data(),
@@ -455,6 +479,9 @@ func to_data() -> Dictionary:
 ## reached.
 static func from_data(data: Dictionary) -> Run:
 	var run: Run = Run.new(int(data["run_seed"]))
+	# A run saved before Heroes names none, and played as Urza, as Run.new() leaves it.
+	if str(data.get("hero", "")) != "":
+		run.hero = load(str(data["hero"])) as NamedHero
 	run._random.restore(data["random"])
 	run.collection = Collection.from_data(data["collection"])
 	run.deckbox = Deckbox.from_data(data["deckbox"])
@@ -493,6 +520,11 @@ func _pay(spoils: Spoils) -> void:
 	for card: MmRunCard in spoils.cards:
 		collection.add(card)
 	last_spoils = spoils
+
+
+## What the Hero is called in the run: its Named Hero's name, the Hero's Player Name.
+func hero_name() -> String:
+	return hero.name
 
 
 ## Whether the run is won: the fifth Boss, the last Tier's, has been beaten.

@@ -1,8 +1,9 @@
 class_name RunFlow
 extends RefCounted
-## Where the debug run goes between screens (milestones 16 and 17), kept here because a
-## scene is made afresh each time it is opened. The run opens on the Deckbox, whose Close
-## leads to the Stage Intro and on to the Stage Map. Arriving at an encounter there opens
+## Where a run goes between screens (milestones 16 and 17), kept here because a scene is made
+## afresh each time it is opened. A run opens on the Stage Intro, where it is first saved, and
+## goes on to the Stage Map, with no visit to the Deckbox (milestone 22, ADR 0037 amended): the
+## first Deck is built through the Deckbox like every other. Arriving at an encounter there opens
 ## the Deckbox against its Villain, with Start; after a won encounter the Spoils screen
 ## (milestone 18) and then the Stage Map open, after a lost one the Stage Map at once, or
 ## the Deckbox against the Boss after losing to it. A beaten Boss's Spoils lead to the next
@@ -70,7 +71,7 @@ static func clear() -> void:
 
 
 ## Begins [param new_run], in place of any run saved, with a Run Log of its own, and says
-## which Screen opens: the Deckbox, with Close, which leads to the Stage Intro.
+## which Screen opens: the Stage Intro, where the run is first saved (milestone 22).
 static func start(new_run: Run) -> Screen:
 	clear()
 	SavedRun.delete(save_path)
@@ -78,8 +79,8 @@ static func start(new_run: Run) -> Screen:
 	run = new_run
 	run.use_log(RunLog.begin(log_folder, run.run_seed))
 	run.run_log.record("run_started", run.beginning)
-	back_from_deckbox = Screen.STAGE_INTRO
-	return _saved_on(Screen.DECKBOX)
+	back_from_deckbox = Screen.STAGE_MAP
+	return _saved_on(Screen.STAGE_INTRO)
 
 
 ## Takes up the run saved as [param data], which is of this build's format

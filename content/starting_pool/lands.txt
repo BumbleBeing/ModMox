@@ -1,0 +1,29 @@
+# The Starting Pool's lands list (milestone 22): one card to a line, its path under content/cards/.
+
+# Common
+commander_2016/ash_barrens
+dominaria_united/contaminated_aquifer
+dominaria_united/geothermal_bog
+dominaria_united/haunted_mire
+dominaria_united/idyllic_beachfront
+dominaria_united/molten_tributary
+dominaria_united/radiant_grove
+dominaria_united/sacred_peaks
+dominaria_united/sunlit_marsh
+dominaria_united/tangled_islet
+dominaria_united/wooded_ridgeline
+
+# Uncommon
+duel_decks_speed_vs_cunning/mystic_monastery
+duel_decks_speed_vs_cunning/nomad_outpost
+khans_of_tarkir/frontier_bivouac
+khans_of_tarkir/opulent_palace
+khans_of_tarkir/sandsteppe_citadel
+shards_of_alara/arcane_sanctum
+shards_of_alara/crumbling_necropolis
+shards_of_alara/jungle_shrine
+shards_of_alara/savage_lands
+shards_of_alara/seaside_citadel
+
+# Rare
+ravnica_city_of_guilds/temple_garden

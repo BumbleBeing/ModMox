@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="NamedHero" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/sprites/portraits/urza_academy_headmaster_pain.png" id="1_s40qk"]
+[ext_resource type="Texture2D" path="res://ui/sprites/portraits/urza_academy_headmaster.png" id="2_p2n7d"]
+[ext_resource type="Script" path="res://run/named_hero.gd" id="3_mig1s"]
+
+[resource]
+script = ExtResource("3_mig1s")
+name = "Urza"
+portrait = ExtResource("2_p2n7d")
+pain_portrait = ExtResource("1_s40qk")

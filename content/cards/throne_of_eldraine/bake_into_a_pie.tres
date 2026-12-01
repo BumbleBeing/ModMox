@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_xaa8c"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_gwbga"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_tr2pb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_2qvod"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/destroy_effect.gd" id="3_yal01"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_3y4qn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="5_0b2nh"]
+[ext_resource type="Resource" path="res://content/tokens/food.tres" id="6_vgdwl"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="7_3w5uu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_616qr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="9_ie54j"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="10_yi7pr"]
+
+[sub_resource type="Resource" id="Resource_xelu2"]
+script = ExtResource("4_3y4qn")
+
+[sub_resource type="Resource" id="Resource_s6ysw"]
+script = ExtResource("3_yal01")
+selection = SubResource("Resource_xelu2")
+
+[sub_resource type="Resource" id="Resource_1fied"]
+script = ExtResource("5_0b2nh")
+token = ExtResource("6_vgdwl")
+
+[sub_resource type="Resource" id="Resource_11dsg"]
+script = ExtResource("10_yi7pr")
+
+[sub_resource type="Resource" id="Resource_b2qxu"]
+script = ExtResource("8_616qr")
+filter = SubResource("Resource_11dsg")
+
+[sub_resource type="Resource" id="Resource_lt63h"]
+script = ExtResource("9_ie54j")
+targets = Array[ExtResource("8_616qr")]([SubResource("Resource_b2qxu")])
+effects = Array[ExtResource("2_tr2pb")]([SubResource("Resource_s6ysw"), SubResource("Resource_1fied")])
+
+[sub_resource type="Resource" id="Resource_k2qwk"]
+script = ExtResource("2_gwbga")
+generic = 2
+symbols = Array[int]([2, 2])
+
+[resource]
+script = ExtResource("3_2qvod")
+name = "Bake into a Pie"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_k2qwk")
+abilities = Array[ExtResource("1_xaa8c")]([SubResource("Resource_lt63h")])

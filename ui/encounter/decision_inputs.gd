@@ -15,6 +15,7 @@ static func kinds() -> Dictionary[Script, String]:
 		DeclareAttackersDecision: "the Hero's creatures (CombatSelection)",
 		DeclareBlockersDecision: "the Hero's creatures and the attackers (CombatSelection)",
 		DivideCombatDamageDecision: "steppers on the recipients (CombatSelection)",
+		DivideAmongTargetsDecision: "steppers on the targets (CombatSelection)",
 		OrderTriggersDecision: "the Stack Window (TriggerOrder)",
 		ChooseReplacementEffectDecision: "the choice window",
 		ChooseModeDecision: "the choice window, an entry for each mode",

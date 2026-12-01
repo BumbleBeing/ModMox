@@ -463,8 +463,7 @@ func _ready() -> void:
 	is_in_run = request.run != null
 	if is_in_run:
 		_pause_menu.show_run(request.run.run_seed)
-	_panels[VILLAIN].portrait_override = request.villain_portrait
-	_panels[VILLAIN].pain_override = request.villain_pain_portrait
+	show_portraits(request)
 	show_backdrop(request.backdrop)
 	var setup: MmEncounterSetup = request.setup()
 	# Behind the Scene Fade's black, so the first card drawn costs no more than any other.
@@ -1312,6 +1311,16 @@ func face_of(object_id: int) -> Control:
 	return null
 
 
+## Gives each player's panel the Portrait and Pain Portrait [param from] names: a run's Named
+## Hero and Villain (milestone 22), or for either it names none, the placeholder
+## (PlayerPortraits). Each Blink Portrait is found beside its Portrait.
+func show_portraits(from: EncounterRequest) -> void:
+	_panels[HERO].portrait_override = from.hero_portrait
+	_panels[HERO].pain_override = from.hero_pain_portrait
+	_panels[VILLAIN].portrait_override = from.villain_portrait
+	_panels[VILLAIN].pain_override = from.villain_pain_portrait
+
+
 func player_panel(player_id: int) -> PlayerPanel:
 	return _panels[player_id]
 
@@ -1833,7 +1842,9 @@ func _fill_pile_window(key: String) -> void:
 	elif key.ends_with("library"):
 		cards = view.libraries.get(player_id, [])
 		zone_name = "Library"
-	var picks: CardPicks = _picks if key == "hero_library" and _picks.is_searching() else null
+	var picks: CardPicks = null
+	if (key == "hero_library" and _picks.is_searching()) or (key.ends_with("_graveyard") and _picks.is_targeting()):
+		picks = _picks  # A search (game ADR 0058), or "up to" targets there (game ADR 0032's addendum).
 	_pile_windows[key].show_cards("%s %s" % [_snapshot.names.possessive(player_id), zone_name], cards, _snapshot, _clicks, picks)
 
 
@@ -2181,6 +2192,7 @@ func _redraw() -> void:
 	_fill_look_window(regions)
 	_info.show_snapshot(_snapshot, _error, regions["info"], _selection.hint())
 	_info.show_x(_x_to_pay)
+	_info.show_left(_selection.left_to_assign() if _selection.is_dividing_targets() else -1)
 	_info.show_selected(_selected_answer)
 	if _answer_asked != null:
 		# After the panel: a ward cost's answer reads as the panel's own does.
@@ -2444,13 +2456,48 @@ func _is_drawn_tapped(permanent: MmObjectView) -> bool:
 ## The look [param permanent]'s face is drawn from: the snapshot's, tapped for one picked to
 ## be tapped, so the face turns and sizes itself as its place in the row does, and its Glow
 ## stays on it.
+## While a spell's division among its targets is answered, a target is drawn with what it
+## would be given: the counters, its power and toughness raised by +1/+1 counters, or the
+## damage (game ADR 0113).
 func _board_look(permanent: MmObjectView) -> CardLook:
 	var look: CardLook = _snapshot.look_of(permanent.id)
-	if look == null or look.is_tapped or not _is_drawn_tapped(permanent):
+	if look == null:
+		return look
+	var share: int = _divided_share_of(permanent.id)
+	if share > 0:
+		look = _given_share(look, share)
+	if look.is_tapped or not _is_drawn_tapped(permanent):
 		return look
 	var turned: CardLook = look.copy()
 	turned.is_tapped = true
 	return turned
+
+
+## What Game Object [param object_id] is given while the Hero divides among a spell's
+## targets, or 0.
+func _divided_share_of(object_id: int) -> int:
+	if not _selection.is_dividing_targets():
+		return 0
+	var targets: Array[MmReference] = _selection.recipients()
+	for index: int in targets.size():
+		if targets[index].is_object() and targets[index].id == object_id:
+			return _selection.amounts()[index]
+	return 0
+
+
+func _given_share(look: CardLook, share: int) -> CardLook:
+	var divide: DivideAmongTargetsDecision = _snapshot.decision as DivideAmongTargetsDecision
+	var given: CardLook = look.copy()
+	if divide.is_damage:
+		given.damage_marked += share
+		return given
+	var counters: Dictionary[MmCounter.Kind, int] = look.counters.duplicate()
+	counters[divide.counter_kind] = counters.get(divide.counter_kind, 0) + share
+	given.counters = counters
+	if divide.counter_kind == MmCounter.Kind.PLUS_ONE_PLUS_ONE:
+		given.power += share
+		given.toughness += share
+	return given
 
 
 ## Whether [param permanent] stands forward in the lane: attacking or blocking, or chosen
@@ -2635,8 +2682,18 @@ func _permanent_under(cursor: Vector2) -> int:
 
 ## What combat input draws on a face: a white outline on each blocker picked up and on the
 ## creature whose damage is being divided (A313, A325), how much that creature has left to
-## give, and a stepper on each creature it can give damage to.
+## give, and a stepper on each creature it can give damage to. While a spell's division among
+## its targets is answered, each target has the white outline and a stepper (game ADR 0113).
 func _add_combat_marks(object_id: int, face: Control, face_size: Vector2) -> void:
+	if _selection.is_dividing_targets():
+		var targets: Array[MmReference] = _selection.recipients()
+		for index: int in targets.size():
+			if targets[index].is_object() and targets[index].id == object_id:
+				BorderEffects.add_pointer(face, face_size)
+				var target_stepper: DamageStepper = _stepper(index, EncounterLayout.stepper_rect(face_size))
+				face.add_child(target_stepper)
+				_steppers[object_id] = target_stepper
+		return
 	var divide: DivideCombatDamageDecision = _snapshot.decision as DivideCombatDamageDecision
 	var is_source: bool = divide != null and _selection.is_active() and divide.source_id == object_id
 	if is_source or (_selection.is_active() and _selection.picked_ids().has(object_id)):
@@ -3102,7 +3159,7 @@ func _show_picks() -> void:
 		return
 	if _picks.is_targeting():
 		_panels[HERO].show_undo(_picks.can_undo() or (_snapshot.can_undo and not _snapshot.is_villain_thinking))
-		_show_confirm(_picks.targets_confirm_text(), true, _picks.can_undo())
+		_show_confirm(_picks.targets_confirm_text(), _picks.is_complete(), _picks.can_undo())
 		_info.show_prompt("%s (%d of %d)" % [InfoPrompt.of(_snapshot.decision, _snapshot.view).text, _picks.picked().size(),
 			_picks.count()])
 		return
@@ -3391,6 +3448,7 @@ func _on_stack_entry_hovered(is_over: bool, object_id: int) -> void:
 	_mark_face(item.source_object_id, color, false)
 	for target_id: int in item.target_object_ids:
 		_mark_face(target_id, color, true)
+	_show_shares(item)
 	for player_id: int in item.target_player_ids:
 		var portrait: Control = _panels[player_id].portrait()
 		BorderEffects.add_mark(portrait, portrait.size, color, true, _ease_seconds)
@@ -3420,6 +3478,19 @@ func _mark_asked_targets() -> void:
 		var portrait: Control = _panels[player_id].portrait()
 		BorderEffects.add_mark(portrait, portrait.size, color, true, _ease_seconds)
 		_marked.append(portrait)
+	_show_shares(item)
+
+
+## Where a spell's targets carry its Stack Mark, each it divides among carries a chip with
+## its share too (game ADR 0113).
+func _show_shares(item: StackItem) -> void:
+	for target_id: int in item.target_shares:
+		if _faces.has(target_id):
+			var face: Control = _faces[target_id]
+			face.add_child(DamageStepper.share_chip(EncounterLayout.stepper_rect(_face_sizes[target_id]),
+				item.target_shares[target_id], item.divides_damage))
+			if not _marked.has(face):
+				_marked.append(face)
 
 
 func _on_trigger_hovered(is_over: bool, number: int) -> void:
@@ -3458,6 +3529,10 @@ func _clear_marks() -> void:
 	for host: Control in _marked:
 		if is_instance_valid(host):
 			BorderEffects.remove_mark(host, _ease_seconds)
+			var chip: Node = host.get_node_or_null(DamageStepper.SHARE_CHIP)
+			if chip != null:
+				host.remove_child(chip)
+				chip.queue_free()
 	_marked.clear()
 
 

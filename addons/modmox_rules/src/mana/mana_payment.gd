@@ -35,9 +35,11 @@ static func symbol_paid_by(type: MmMana.Type, symbols: Array[MmMana.Type], gener
 ## no mana of its own (engine ADR 0105). [param tapping_source_id] is the permanent whose own {T} the same cost will
 ## pay, or 0: it cannot tap for the mana too (pays_while_paying()). With [param improvises]
 ## it is the mana of a spell with improvise, which each untapped artifact the player controls
-## may pay {1} of (CR 702.126a, engine ADR 0099).
+## may pay {1} of (CR 702.126a, engine ADR 0099). With [param convokes] it is the mana of a
+## spell with convoke, which each untapped creature the player controls may pay one mana of,
+## of a color it has or generic (CR 702.51a, engine ADR 0113).
 static func can_afford(state: MmGameState, player_id: int, cost: MmManaCost, tapping_source_id: int = 0,
-		improvises: bool = false) -> bool:
+		improvises: bool = false, convokes: bool = false) -> bool:
 	if cost == null:
 		return false
 	var available: Array[MmMana.Type] = []
@@ -74,6 +76,11 @@ static func can_afford(state: MmGameState, player_id: int, cost: MmManaCost, tap
 		# generic mana (engine ADR 0099).
 		if improvises and is_improviser(state, source, player_id):
 			choices.append([[MmMana.NO_TYPE], 0])
+		# CR 702.51a: an untapped creature may instead tap for convoke, which pays one mana of
+		# a color it has, or generic mana only for one with none (engine ADR 0113).
+		if convokes and is_convoker(state, source, player_id):
+			for convoked: int in convoke_types_of(state, source):
+				choices.append([[convoked], 0])
 		if not choices.is_empty():
 			choices_per_source.append(choices)
 			source_ids.append(source.id)
@@ -110,6 +117,38 @@ static func improvisers_of(state: MmGameState, player_id: int) -> Array[MmGameOb
 static func is_improviser(state: MmGameState, object: MmGameObject, player_id: int) -> bool:
 	return object.zone() == state.battlefield and object.controller_id == player_id and not object.is_tapped \
 		and state.characteristics_of(object).has_card_type(MmCardTypes.CardType.ARTIFACT)
+
+
+## The untapped creatures [param player_id] controls, which may each be tapped for convoke
+## (CR 702.51a, engine ADR 0113), in ID order.
+static func convokers_of(state: MmGameState, player_id: int) -> Array[MmGameObject]:
+	var creatures: Array[MmGameObject] = []
+	for permanent: MmGameObject in sorted_permanents_of(state, player_id):
+		if is_convoker(state, permanent, player_id):
+			creatures.append(permanent)
+	return creatures
+
+
+## Whether [param object] is an untapped creature on the battlefield that [param player_id]
+## controls, which may be tapped for convoke.
+static func is_convoker(state: MmGameState, object: MmGameObject, player_id: int) -> bool:
+	return object.zone() == state.battlefield and object.controller_id == player_id and not object.is_tapped \
+		and state.characteristics_of(object).has_card_type(MmCardTypes.CardType.CREATURE)
+
+
+## What [param creature] may pay as, tapped for convoke: a type of mana for each of its
+## colors, in WUBRG order, or MmMana.NO_TYPE, generic mana only, for one with no color
+## (CR 702.51a).
+static func convoke_types_of(state: MmGameState, creature: MmGameObject) -> Array[int]:
+	var types: Array[int] = []
+	var colors: Array[MmCardTypes.CardColor] = state.characteristics_of(creature).colors
+	for type: MmMana.Type in MmMana.COLORS:
+		for color: MmCardTypes.CardColor in colors:
+			if MmMana.of_color(color) == type:
+				types.append(type)
+	if types.is_empty():
+		types.append(MmMana.NO_TYPE)
+	return types
 
 
 ## The types of mana [param ability] would add, one entry per unit, with the color

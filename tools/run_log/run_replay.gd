@@ -41,12 +41,21 @@ func _play(lines: Array[Dictionary]) -> void:
 		_stop(0, "The log is of format %s; this build replays format %d." % [lines[0].get("format"), RunLog.FORMAT])
 		return
 	var begun: Dictionary = lines[1]
-	if begun.get("how") != "debug":
-		_stop(1, "A run begun as \"%s\" cannot be replayed yet." % begun.get("how"))
+	var hero_path: String = str(begun.get("hero", ""))
+	if not ResourceLoader.exists(hero_path) or not load(hero_path) is NamedHero:
+		_stop(1, "There is no Named Hero at \"%s\"." % hero_path)
 		return
-	var stage_path: String = str(begun.get("stage", ""))
-	var stage: StageDefinition = load(stage_path) as StageDefinition if stage_path != "" else null
-	var begun_run: Run = Run.debug(int(lines[0]["run_seed"]), stage, int(begun.get("tier", Run.FIRST_TIER)))
+	var begun_run: Run = null
+	match str(begun.get("how")):
+		"new":
+			begun_run = Run.begin(int(lines[0]["run_seed"]), load(hero_path) as NamedHero)
+		"debug":
+			var stage_path: String = str(begun.get("stage", ""))
+			var stage: StageDefinition = load(stage_path) as StageDefinition if stage_path != "" else null
+			begun_run = Run.debug(int(lines[0]["run_seed"]), stage, int(begun.get("tier", Run.FIRST_TIER)))
+		_:
+			_stop(1, "A run begun as \"%s\" cannot be replayed." % begun.get("how"))
+			return
 	_screen = RunFlow.start(begun_run)
 	for index: int in range(2, lines.size()):
 		var refusal: String = _replay_line(lines[index])

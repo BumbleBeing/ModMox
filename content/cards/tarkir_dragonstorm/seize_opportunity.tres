@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_ry5a4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_03e7l"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_qhovm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="3_48x0r"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_myh3x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="4_60bwk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="5_64hia"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/exile_top_of_library_effect.gd" id="6_m5qt5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/may_play_exiled_effect.gd" id="7_6fu2o"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/moved_cards_selection.gd" id="8_qapw3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_meqmo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="10_hwfbv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="11_hmrpn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="12_rtanv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="13_fuq8k"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="14_vcg1o"]
+
+[sub_resource type="Resource" id="Resource_q7ltg"]
+script = ExtResource("4_60bwk")
+value = 2
+
+[sub_resource type="Resource" id="Resource_wug1u"]
+script = ExtResource("5_64hia")
+
+[sub_resource type="Resource" id="Resource_tjpmk"]
+script = ExtResource("6_m5qt5")
+amount = SubResource("Resource_q7ltg")
+players = SubResource("Resource_wug1u")
+
+[sub_resource type="Resource" id="Resource_46ubk"]
+script = ExtResource("8_qapw3")
+
+[sub_resource type="Resource" id="Resource_duh61"]
+script = ExtResource("7_6fu2o")
+selection = SubResource("Resource_46ubk")
+
+[sub_resource type="Resource" id="Resource_3u15u"]
+script = ExtResource("3_48x0r")
+effects = Array[ExtResource("2_03e7l")]([SubResource("Resource_tjpmk"), SubResource("Resource_duh61")])
+
+[sub_resource type="Resource" id="Resource_moa4l"]
+script = ExtResource("10_hwfbv")
+
+[sub_resource type="Resource" id="Resource_y2o4u"]
+script = ExtResource("4_60bwk")
+value = 2
+
+[sub_resource type="Resource" id="Resource_ib4h1"]
+script = ExtResource("4_60bwk")
+value = 1
+
+[sub_resource type="Resource" id="Resource_pk8l2"]
+script = ExtResource("11_hmrpn")
+power = SubResource("Resource_y2o4u")
+toughness = SubResource("Resource_ib4h1")
+affected = SubResource("Resource_moa4l")
+
+[sub_resource type="Resource" id="Resource_i77uc"]
+script = ExtResource("12_rtanv")
+continuous = SubResource("Resource_pk8l2")
+
+[sub_resource type="Resource" id="Resource_qa5im"]
+script = ExtResource("13_fuq8k")
+
+[sub_resource type="Resource" id="Resource_r8vma"]
+script = ExtResource("9_meqmo")
+filter = SubResource("Resource_qa5im")
+most = 2
+is_up_to = true
+
+[sub_resource type="Resource" id="Resource_02xxa"]
+script = ExtResource("3_48x0r")
+targets = Array[ExtResource("9_meqmo")]([SubResource("Resource_r8vma")])
+effects = Array[ExtResource("2_03e7l")]([SubResource("Resource_i77uc")])
+
+[sub_resource type="Resource" id="Resource_2vent"]
+script = ExtResource("14_vcg1o")
+modes = Array[ExtResource("3_48x0r")]([SubResource("Resource_3u15u"), SubResource("Resource_02xxa")])
+
+[sub_resource type="Resource" id="Resource_enhpw"]
+script = ExtResource("2_qhovm")
+generic = 2
+symbols = Array[int]([3])
+
+[resource]
+script = ExtResource("3_myh3x")
+name = "Seize Opportunity"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_enhpw")
+abilities = Array[ExtResource("1_ry5a4")]([SubResource("Resource_2vent")])

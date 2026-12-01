@@ -27,4 +27,4 @@ name = "Flashy"
 rarity = 2
 augmentation = Array[ExtResource("1_7g615")]([SubResource("Resource_7xjn8")])
 mod_cost = SubResource("Resource_7gk6u")
-card_types = Array[int]([0, 1, 2, 5])
+card_types = Array[int]([0, 1, 2])

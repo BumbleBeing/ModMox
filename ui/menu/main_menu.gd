@@ -9,8 +9,9 @@ extends Control
 ## the Satchel open (milestone 24), --store the Store beside its Start Node (milestone 24),
 ## --workshop the Workshop beside it (milestone 25), and --spoils the Spoils
 ## screen of a win in one (--rank=lesser, elite or boss). --run-won and --run-lost open the
-## end of a debug run, and --credits the Credits (milestone 19). Start Run (debug) begins a debug
-## run at the Deckbox, in Kitty Keep, the Stage being built first (milestones 16 and 17).
+## end of a debug run, and --credits the Credits (milestone 19). --choose-hero opens Choose your
+## Hero (milestone 22). Start Run (debug) begins a debug run on the Stage Intro, in Kitty Keep,
+## the Stage being built first (milestones 16 and 17), playing as Urza.
 ## A playtest build (the playtest feature its export sets, milestone 20) hides those
 ## developer entries, though every flag above still works in it; every build shows its
 ## version at the screen's bottom right. Behind it all is the Menu Backdrop, a castle tower at
@@ -23,7 +24,9 @@ extends Control
 ## he takes each effect on, its Effect Callout floats off from him.
 ##
 ## Continue heads the menu while a run of this build's format is saved (milestone 21), and
-## takes it up where it was saved; starting a new run asks before replacing one. A saved run
+## takes it up where it was saved. New Run, in every build, stands under it and opens Choose
+## your Hero (milestone 22), where Begin Run begins the run; starting a new run asks before
+## replacing a saved one, which is lost only at Begin Run. A saved run
 ## of another format is refused with a notice and deleted. A playtest build asks once, on its
 ## first launch, whether to share Run Logs. Questions and notices are MenuDialogs.
 
@@ -51,6 +54,7 @@ const VERSION_INSET: int = 32
 const PLAYTEST_FEATURE: String = "playtest"
 const DEVELOPER_ENTRIES: Array[String] = ["Start Encounter", "Start Run (debug)", "Card Gallery"]
 const CONTINUE: String = "Continue"
+const NEW_RUN: String = "New Run"
 const START_RUN: String = "Start Run (debug)"
 const REPLACE_TITLE: String = "Start a new run?"
 const REPLACE_BODY: String = "Your saved run will be lost."
@@ -162,6 +166,10 @@ func _ready() -> void:
 		_is_skipping = true
 		navigate.call_deferred(Screens.CREDITS)
 		return
+	if arguments.has(ChooseHeroScreen.FLAG) and not ChooseHeroScreen.has_left:
+		_is_skipping = true
+		navigate.call_deferred(Screens.CHOOSE_HERO)
+		return
 	var asked_for: EncounterRequest = EncounterRequest.from_arguments(arguments)
 	if asked_for != null:
 		_refusal = asked_for.validate()
@@ -240,6 +248,7 @@ func _ready() -> void:
 		column.add_child(reason)
 	if not _saved.is_empty():
 		_add(column, CONTINUE, func() -> void: navigate.call(Screens.scene(RunFlow.continue_run(_saved))))
+	_add(column, NEW_RUN, _ask_to_choose_hero)
 	if not is_playtest:
 		_add(column, "Start Encounter", func() -> void: navigate.call(START_FORM))
 		_add(column, START_RUN, _ask_to_start_run)
@@ -400,11 +409,22 @@ func _read_saved_run() -> void:
 		func(_answer: String) -> void: pass)
 
 
+## New Run: Choose your Hero opens at once, or once the player agrees to lose the saved run,
+## which is kept until Begin Run there.
+func _ask_to_choose_hero() -> void:
+	_ask_to_replace(func() -> void: navigate.call(Screens.CHOOSE_HERO))
+
+
 ## Start Run (debug): a debug run begins at once, or once the player agrees to lose the saved
 ## one.
 func _ask_to_start_run() -> void:
-	var start: Callable = func() -> void:
-		navigate.call(Screens.scene(RunFlow.start(Run.debug(randi(), load(DEMO_STAGE) as StageDefinition))))
+	_ask_to_replace(func() -> void:
+		navigate.call(Screens.scene(RunFlow.start(Run.debug(randi(), load(DEMO_STAGE) as StageDefinition)))))
+
+
+## Calls [param start] at once with no run saved, or once the player agrees to lose the saved
+## run.
+func _ask_to_replace(start: Callable) -> void:
 	if _saved.is_empty():
 		start.call()
 		return

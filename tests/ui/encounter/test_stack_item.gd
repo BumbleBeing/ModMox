@@ -285,3 +285,34 @@ func _ability(id: int, source_name: String, source_id: int, controller: int, tar
 	seen.ability = ability
 	seen.targets = targets
 	return seen
+
+
+func test_a_spell_that_divides_among_its_targets_gives_each_its_share() -> void:
+	# Engine ADR 0115, game ADR 0113: the shares go on the targets with their Stack Marks.
+	var view: MmPlayerView = _view()
+	var storm: MmObjectView = _spell(20, "Storm", HERO, [MmReference.to_object(SORCERER), MmReference.to_object(BEARS), null, null])
+	storm.card_types = [MmCardTypes.CardType.SORCERY]
+	storm.abilities = [Scenario.free_storm().abilities[0]]
+	storm.divided_shares = [3, 1, 0, 0]
+	var onslaught: MmObjectView = _spell(21, "Onslaught", VILLAIN, [MmReference.to_object(BEARS)])
+	onslaught.abilities = [Scenario.free_onslaught().abilities[0]]
+	onslaught.divided_shares = [2]
+	view.stack = [storm, onslaught]
+
+	var counters: StackItem = StackItem.of(storm, view)
+	var damage: StackItem = StackItem.of(onslaught, view)
+
+	assert_eq(counters.target_shares, {SORCERER: 3, BEARS: 1} as Dictionary[int, int])
+	assert_false(counters.divides_damage)
+	assert_eq(damage.target_shares, {BEARS: 2} as Dictionary[int, int])
+	assert_true(damage.divides_damage)
+	assert_eq(StackItem.of(_spell(22, "Bolt", VILLAIN, [MmReference.to_object(BEARS)]), view).target_shares, {} as Dictionary[int, int])
+
+
+func test_a_share_chip_says_plus_for_counters_and_the_number_for_damage() -> void:
+	var counters: Control = autofree(DamageStepper.share_chip(Rect2(0, 0, 112, 36), 2, false))
+	var damage: Control = autofree(DamageStepper.share_chip(Rect2(0, 0, 112, 36), 3, true))
+
+	assert_eq((counters.get_node("Text") as Label).text, "+2")
+	assert_eq((damage.get_node("Text") as Label).text, "3")
+	assert_eq(counters.name, DamageStepper.SHARE_CHIP)

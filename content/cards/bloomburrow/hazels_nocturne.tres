@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_dpx5w"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_27su0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_yx4j7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_fok46"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/return_to_hand_effect.gd" id="3_xw63c"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_m5vk8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="5_c10ay"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/each_opponent_selection.gd" id="6_chgrr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/lose_life_effect.gd" id="7_xrk5g"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="8_ntlfr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/gain_life_effect.gd" id="9_tbv3j"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="10_tn28x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="11_xabsd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="12_11n72"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="13_scnc0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="14_m27kw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/owned_by_filter.gd" id="15_6vtgy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="16_deq8e"]
+
+[sub_resource type="Resource" id="Resource_mkjpi"]
+script = ExtResource("4_m5vk8")
+
+[sub_resource type="Resource" id="Resource_0elcn"]
+script = ExtResource("3_xw63c")
+selection = SubResource("Resource_mkjpi")
+
+[sub_resource type="Resource" id="Resource_4rfdf"]
+script = ExtResource("5_c10ay")
+value = 2
+
+[sub_resource type="Resource" id="Resource_jnuj3"]
+script = ExtResource("6_chgrr")
+
+[sub_resource type="Resource" id="Resource_dfsbk"]
+script = ExtResource("7_xrk5g")
+amount = SubResource("Resource_4rfdf")
+players = SubResource("Resource_jnuj3")
+
+[sub_resource type="Resource" id="Resource_po37c"]
+script = ExtResource("5_c10ay")
+value = 2
+
+[sub_resource type="Resource" id="Resource_5ahko"]
+script = ExtResource("8_ntlfr")
+
+[sub_resource type="Resource" id="Resource_f7hqn"]
+script = ExtResource("9_tbv3j")
+amount = SubResource("Resource_po37c")
+players = SubResource("Resource_5ahko")
+
+[sub_resource type="Resource" id="Resource_asypt"]
+script = ExtResource("14_m27kw")
+
+[sub_resource type="Resource" id="Resource_epmgo"]
+script = ExtResource("15_6vtgy")
+
+[sub_resource type="Resource" id="Resource_yj2ue"]
+script = ExtResource("16_deq8e")
+filters = Array[ExtResource("13_scnc0")]([SubResource("Resource_asypt"), SubResource("Resource_epmgo")])
+
+[sub_resource type="Resource" id="Resource_s1bfc"]
+script = ExtResource("11_xabsd")
+filter = SubResource("Resource_yj2ue")
+among = 2
+most = 2
+is_up_to = true
+
+[sub_resource type="Resource" id="Resource_tevq2"]
+script = ExtResource("12_11n72")
+targets = Array[ExtResource("11_xabsd")]([SubResource("Resource_s1bfc")])
+effects = Array[ExtResource("2_27su0")]([SubResource("Resource_0elcn"), SubResource("Resource_dfsbk"), SubResource("Resource_f7hqn")])
+
+[sub_resource type="Resource" id="Resource_xuboj"]
+script = ExtResource("2_yx4j7")
+generic = 3
+symbols = Array[int]([2])
+
+[resource]
+script = ExtResource("3_fok46")
+name = "Hazel's Nocturne"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_xuboj")
+abilities = Array[ExtResource("1_dpx5w")]([SubResource("Resource_tevq2")])
+rarity = 1

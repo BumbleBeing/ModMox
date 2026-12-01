@@ -2,6 +2,8 @@ extends RefCounted
 ## Builders and shortcuts for encounter scenarios shared by tests.
 
 const Rule := MmEncounterSetup.StartingPlayerRule
+## convoke_with()'s "whatever it is first offered as" (convoke, CR 702.51a).
+const ANY_CONVOKE: int = -2
 
 
 ## A deck of [param size] vanilla cards named "<prefix> 1", "<prefix> 2", ...
@@ -2273,11 +2275,58 @@ static func up_to_targets(filter: MmFilter, most: int) -> TargetRequirement:
 	return requirement
 
 
+## "Any number of target [filter]" (CR 115.1d, 601.2c): from none to every legal target
+## (engine ADR 0014's second addendum).
+static func any_number_of_targets(filter: MmFilter) -> TargetRequirement:
+	var requirement: TargetRequirement = target(filter)
+	requirement.is_up_to = true
+	requirement.is_any_number = true
+	return requirement
+
+
+## An instant costing {0}, after Rabid Attack's targets: "Put a +1/+1 counter on each of any
+## number of target creatures you control."
+static func free_rally(card_name: String = "Rally") -> MmCardDefinition:
+	return instant(card_name, mana_cost(0), [any_number_of_targets(creature_you_control())],
+		[put_counters(MmCounter.Kind.PLUS_ONE_PLUS_ONE, 1, targeted(0))])
+
+
 ## A sorcery costing {0}, after Gird for Battle: "Put a +1/+1 counter on each of up to two
 ## target creatures."
 static func free_gird(card_name: String = "Gird") -> MmCardDefinition:
 	return sorcery(card_name, mana_cost(0), [up_to_targets(of_type(MmCardTypes.CardType.CREATURE), 2)],
 		[put_counters(MmCounter.Kind.PLUS_ONE_PLUS_ONE, 1, targeted(0))])
+
+
+## "One or two target [param filter]" (CR 601.2c, engine ADR 0014's third addendum): an
+## "up to two" that chooses at least one.
+static func one_or_two_targets(filter: MmFilter) -> TargetRequirement:
+	var requirement: TargetRequirement = up_to_targets(filter, 2)
+	requirement.least = 1
+	return requirement
+
+
+## "[param sources] each deal damage equal to their power to [param recipients]" (CR 120,
+## engine ADR 0014's third addendum).
+static func each_deals_damage_equal_to_power(sources: MmSelection, recipients: MmSelection) -> DealDamageEffect:
+	var effect: DealDamageEffect = DealDamageEffect.new()
+	effect.source = sources
+	effect.recipients = recipients
+	effect.is_each_source = true
+	return effect
+
+
+## Coordinated Clobbering as a sorcery costing {0}: "Tap one or two target untapped
+## creatures you control. They each deal damage equal to their power to target creature an
+## opponent controls."
+static func free_clobber(card_name: String = "Clobber") -> MmCardDefinition:
+	var yours: ControlledByFilter = ControlledByFilter.new()
+	var theirs: ControlledByFilter = ControlledByFilter.new()
+	theirs.whose = MmTrigger.Whose.OPPONENT
+	var untapped_yours: AllOfFilter = all_of([of_type(MmCardTypes.CardType.CREATURE), is_not(IsTappedFilter.new()), yours])
+	return sorcery(card_name, mana_cost(0),
+		[one_or_two_targets(untapped_yours), target(all_of([of_type(MmCardTypes.CardType.CREATURE), theirs]))],
+		[tap(targeted(0)), each_deals_damage_equal_to_power(targeted(0), targeted(1))])
 
 
 ## "Other creature you control", Felidar Savior's targets.
@@ -2369,6 +2418,31 @@ static func conscript(card_name: String = "Conscript", mana: MmManaCost = null) 
 static func cycling(mana: MmManaCost) -> CyclingAbility:
 	var ability: CyclingAbility = CyclingAbility.new()
 	ability.mana_cost = mana
+	return ability
+
+
+## "Reinforce [param count]—[param mana]" (CR 702.77a, engine ADR 0114): "[mana], Discard
+## this card: Put [count] +1/+1 counters on target creature."
+static func reinforce(count: int, mana: MmManaCost) -> ReinforceAbility:
+	var ability: ReinforceAbility = ReinforceAbility.new()
+	ability.mana_cost = mana
+	ability.count = count
+	return ability
+
+
+## A sorcery costing {0}, "You gain 1 life", with reinforce [param count]—{0} unless another
+## cost is given.
+static func reinforcer(card_name: String = "Reinforcer", count: int = 3, mana: MmManaCost = null) -> MmCardDefinition:
+	var definition: MmCardDefinition = sorcery(card_name, mana_cost(0), [], [gain_life(1, you())])
+	definition.abilities.append(reinforce(count, mana if mana != null else mana_cost(0)))
+	return definition
+
+
+## "When you cycle this card, [param effects]" (CR 702.29), a triggered ability that works
+## from the graveyard the card is cycled into (engine ADR 0059's addendum).
+static func when_you_cycle(effects: Array[MmEffect], targets: Array[TargetRequirement] = []) -> TriggeredAbility:
+	var ability: TriggeredAbility = triggered(CycledTrigger.new(), effects, targets)
+	ability.is_triggered_from_graveyard = true
 	return ability
 
 
@@ -3996,6 +4070,26 @@ static func groff(card_name: String = "Groff", cost: MmManaCost = null) -> MmCar
 	return creature(card_name, 5, 4, [additional_cost_or(costs, mana_cost(3))], cost)
 
 
+## "As an additional cost to cast this spell, you may [param costs]" (CR 601.2b, engine ADR
+## 0086's third addendum), as Voltage Surge's "you may sacrifice an artifact".
+static func optional_additional_cost(costs: Array[MmCost]) -> AdditionalCostAbility:
+	var ability: AdditionalCostAbility = additional_cost(costs)
+	ability.is_optional = true
+	return ability
+
+
+## "Kicker [param cost]" (CR 702.33a).
+static func kicker(cost: MmManaCost) -> KickerAbility:
+	var ability: KickerAbility = KickerAbility.new()
+	ability.mana_cost = cost
+	return ability
+
+
+## "If this spell's additional cost was paid", or "If it was kicked" (CR 702.33d).
+static func additional_cost_paid() -> AdditionalCostPaidCondition:
+	return AdditionalCostPaidCondition.new()
+
+
 ## The index of [param object_id]'s cast from the hand for its other additional cost
 ## ([param other]) or its first, neither bestowed, as an Adventure nor for an alternative cost.
 static func cast_index_other_additional(decision: PriorityDecision, object_id: int, other: bool = true) -> int:
@@ -4171,6 +4265,52 @@ static func improvisers_offered(engine: MmEngine) -> Array[int]:
 	return offered
 
 
+# --- Card track: convoke ------------------------------------------------------------------------
+
+
+## An instant costing [param cost] with convoke (CR 702.51a): "You gain 1 life."
+static func convoker(card_name: String, cost: MmManaCost) -> MmCardDefinition:
+	var definition: MmCardDefinition = instant(card_name, cost, [], [gain_life(1, you())])
+	definition.abilities.push_front(ConvokeAbility.new())
+	return definition
+
+
+## A creature costing {0} of [param colors] by its color indicator, so it is cast without
+## lands and still has them (CR 204, 105.2).
+static func colored_creature(card_name: String, colors: Array[MmCardTypes.CardColor], power: int = 1,
+		toughness: int = 1, abilities: Array[MmAbility] = []) -> MmCardDefinition:
+	var definition: MmCardDefinition = creature(card_name, power, toughness, abilities)
+	definition.color_indicator = colors
+	return definition
+
+
+## Pays one step of the pending payment by tapping [param object_id] for convoke, as mana of
+## [param mana_type] (MmMana.NO_TYPE for generic), or as the first type offered for it when
+## [param mana_type] is ANY_CONVOKE.
+static func convoke_with(engine: MmEngine, object_id: int, mana_type: int = ANY_CONVOKE) -> String:
+	var decision: PayManaDecision = engine.pending_decision() as PayManaDecision
+	if decision == null:
+		return "Not a payment decision."
+	var index: int = action_index(decision_as_actions(decision), func(action: MmAction) -> bool:
+		var convoking: ConvokeAction = action as ConvokeAction
+		return convoking != null and convoking.object_id == object_id \
+			and (mana_type == ANY_CONVOKE or convoking.mana_type == mana_type))
+	return "Object %d cannot convoke that way." % object_id if index == -1 else engine.submit(index)
+
+
+## Each tap for convoke the pending payment offers, as [object ID, mana type].
+static func convokes_offered(engine: MmEngine) -> Array:
+	var offered: Array = []
+	var decision: PayManaDecision = engine.pending_decision() as PayManaDecision
+	if decision == null:
+		return offered
+	for action: MmAction in decision.actions:
+		var convoking: ConvokeAction = action as ConvokeAction
+		if convoking != null:
+			offered.append([convoking.object_id, convoking.mana_type])
+	return offered
+
+
 # --- Card track: delayed triggers -----------------------------------------------------------
 
 
@@ -4180,6 +4320,17 @@ static func improvisers_offered(engine: MmEngine) -> Array[int]:
 static func delayed(effects: Array[MmEffect], step: MmTurn.Step = MmTurn.Step.END) -> CreateDelayedTriggerEffect:
 	var effect: CreateDelayedTriggerEffect = CreateDelayedTriggerEffect.new()
 	effect.ability = triggered(at_step(step, MmTrigger.Whose.YOU), effects)
+	return effect
+
+
+## "When [param watched] dies this turn, [param effects]" (CR 603.7), as Otherworldly Outburst
+## says of "that creature": a delayed triggered ability bound to what [param watched] finds as
+## it is created, gone as the turn ends (engine ADR 0103's addendum).
+static func when_dies_this_turn(watched: MmSelection, effects: Array[MmEffect]) -> CreateDelayedTriggerEffect:
+	var effect: CreateDelayedTriggerEffect = CreateDelayedTriggerEffect.new()
+	effect.ability = triggered(dies(null), effects)
+	effect.watched = watched
+	effect.is_this_turn_only = true
 	return effect
 
 
@@ -4388,3 +4539,76 @@ static func free_malfunction(card_name: String = "Malfunction", amount: int = 2)
 static func free_last_rites(card_name: String = "Last Rites") -> MmCardDefinition:
 	return instant(card_name, mana_cost(0), [target(of_type(MmCardTypes.CardType.CREATURE))],
 		[exile_instead_of_dying(targeted(0))])
+
+
+# --- Card track: dividing among targets ------------------------------------------------------
+
+
+## [param requirement] with [param amount] divided among its targets as the spell is cast,
+## each given at least one (CR 601.2d, engine ADR 0115).
+static func divided(requirement: TargetRequirement, amount: MmValue) -> TargetRequirement:
+	requirement.divided = amount
+	return requirement
+
+
+## "The greatest power among [param selection]".
+static func greatest_power(selection: MmSelection) -> GreatestPowerValue:
+	var value: GreatestPowerValue = GreatestPowerValue.new()
+	value.selection = selection
+	return value
+
+
+## "Distribute [the amount divided] [param kind] counters among [param recipients]": each
+## gets its share.
+static func divided_counters(kind: MmCounter.Kind, recipients: MmSelection) -> PutCountersEffect:
+	var effect: PutCountersEffect = PutCountersEffect.new()
+	effect.kind = kind
+	effect.recipients = recipients
+	effect.is_divided = true
+	return effect
+
+
+## "Deals [the amount divided] damage divided as you choose among [param recipients]".
+static func divided_damage(recipients: MmSelection) -> DealDamageEffect:
+	var effect: DealDamageEffect = DealDamageEffect.new()
+	effect.recipients = recipients
+	effect.is_divided = true
+	return effect
+
+
+## A sorcery costing {0} after Storm the Seedcore's first sentence: "Distribute four +1/+1
+## counters among up to four target creatures you control."
+static func free_storm(card_name: String = "Storm") -> MmCardDefinition:
+	return sorcery(card_name, mana_cost(0), [divided(up_to_targets(creature_you_control(), 4), constant(4))],
+		[divided_counters(MmCounter.Kind.PLUS_ONE_PLUS_ONE, targeted(0))])
+
+
+## A sorcery costing {0} after Monstrous Onslaught: "This spell deals X damage divided as you
+## choose among any number of target creatures, where X is the greatest power among
+## creatures you control as you cast this spell."
+static func free_onslaught(card_name: String = "Onslaught") -> MmCardDefinition:
+	var amount: GreatestPowerValue = greatest_power(each(creature_you_control()))
+	return sorcery(card_name, mana_cost(0), [divided(any_number_of_targets(of_type(MmCardTypes.CardType.CREATURE)), amount)],
+		[divided_damage(targeted(0))])
+
+
+## Answers the pending division with [param shares], one for each target in the order
+## chosen.
+static func divide(engine: MmEngine, shares: Array[int]) -> String:
+	if not engine.pending_decision() is DivideAmongTargetsDecision:
+		return "Not a division among targets."
+	return engine.submit(shares)
+
+
+## Casts the Hero's [param card_name] from their hand choosing [param chosen] for its one
+## divided requirement, divides it as [param shares] when that is asked, and pays.
+static func cast_divided(engine: MmEngine, card_name: String, chosen: Array[MmReference], shares: Array[int]) -> String:
+	var index: int = cast_index(engine.pending_decision() as PriorityDecision, card_in_hand(engine, engine.hero(), card_name))
+	if index == -1:
+		return "%s cannot be cast." % card_name
+	var error: String = engine.submit(index)
+	if error == "":
+		error = choose_targets(engine, chosen)
+	if error == "" and engine.pending_decision() is DivideAmongTargetsDecision:
+		error = divide(engine, shares)
+	return error if error != "" else auto_pay(engine)

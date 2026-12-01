@@ -131,11 +131,19 @@ func test_a_card_with_no_subtypes_has_none() -> void:
 	assert_eq(definition.subtypes, [])
 
 
+func test_a_kindred_card_is_kindred_and_of_its_other_card_type_with_its_creature_types() -> void:
+	# CR 308, engine ADR 0114: Hunting Triad's "Kindred Sorcery — Elf".
+	var reading: OracleReading = _reading({"type_line": "Kindred Sorcery — Elf"})
+
+	assert_eq(reading.refusals.size(), 0)
+	assert_eq(reading.definition.card_types, [CardType.KINDRED, CardType.SORCERY])
+	assert_eq(reading.definition.subtypes, ["Elf"])
+
+
 func test_a_type_the_engine_lacks_is_refused_by_name() -> void:
 	var lacking: Dictionary[String, String] = {
 		"Legendary Planeswalker — Jace": "Planeswalker",
 		"Battle — Siege": "Battle",
-		"Kindred Instant — Goblin": "Kindred",
 		"Snow Creature — Bear": "Snow",
 	}
 	for type_line: String in lacking:

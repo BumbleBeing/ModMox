@@ -293,6 +293,9 @@ func _remove_damage() -> void:
 		ending = ending or active.duration == CreateContinuousEffect.Duration.UNTIL_END_OF_TURN
 	if ending:
 		removals.append(ContinuousEffectsEndedEvent.new(CreateContinuousEffect.Duration.UNTIL_END_OF_TURN))
+	for delayed: DelayedTrigger in _state.delayed_triggers:
+		if delayed.is_this_turn_only:
+			removals.append(DelayedTriggerEndedEvent.new(delayed))  # Engine ADR 0103's addendum.
 	if not removals.is_empty():
 		_state.perform_together(removals)
 
@@ -523,7 +526,8 @@ func _may_cast(player: MmPlayer, card: MmGameObject, as_adventure: bool = false,
 		for_alternative_cost, for_other_additional_cost)
 	# Later: a tap cost and the mana are each checked alone, so an artifact that would both be
 	# tapped and pay mana is offered, and its cast then rewinds as stuck (ADR 0015).
-	return to_pay == null or ManaPayment.can_afford(_state, player.id, to_pay, 0, CastProcedure.improvises(characteristics))
+	return to_pay == null or ManaPayment.can_afford(_state, player.id, to_pay, 0, CastProcedure.improvises(characteristics),
+		CastProcedure.convokes(characteristics))
 
 
 ## Only where it works (CR 113.6). Mana abilities whenever their cost can be paid; other

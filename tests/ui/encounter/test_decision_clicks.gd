@@ -389,6 +389,26 @@ func test_while_paying_an_artifact_improvises_blue_and_one_with_mana_offers_both
 	assert_eq(DecisionClicks.object_of(ImproviseAction.new(6)), 6)
 
 
+func test_while_paying_a_creature_convokes_blue_with_a_row_for_each_color_it_is_offered_as() -> void:
+	# Engine ADR 0113, the user's words: "Convoke", "Convoke {G}", "Convoke: Tap this creature
+	# to pay {G}."
+	var view: MmPlayerView = _view()
+	view.battlefield.append_array([_permanent(6, []), _permanent(7, []), _permanent(8, [])])
+	var decision: PayManaDecision = PayManaDecision.new(HERO, [
+		ConvokeAction.new(6, MmMana.Type.GREEN), ConvokeAction.new(7, MmMana.Type.WHITE), ConvokeAction.new(7, MmMana.Type.GREEN),
+		ConvokeAction.new(8, MmMana.NO_TYPE),
+	] as Array[MmAction], 1, [MmMana.Type.GREEN, MmMana.Type.WHITE] as Array[MmMana.Type])
+
+	var clicks: DecisionClicks = DecisionClicks.of(decision, view)
+
+	assert_eq(clicks.options_of(6)[0].row_text, "Convoke")
+	assert_eq(clicks.options_of(6)[0].text, "Convoke: Tap this creature to pay {G}.")
+	assert_eq(clicks.options_of(7).map(func(option: ClickOption) -> String: return option.row_text), ["Convoke {W}", "Convoke {G}"])
+	assert_eq(clicks.options_of(8)[0].text, "Convoke: Tap this creature to pay {1}.")
+	assert_eq(_kinds(clicks)[6], [DecisionClicks.Kind.MANA])
+	assert_eq(DecisionClicks.object_of(ConvokeAction.new(7, MmMana.Type.WHITE)), 7)
+
+
 func test_the_tap_preview_keeps_blue_only_on_what_the_plan_taps() -> void:
 	var view: MmPlayerView = _view()
 	var staff: MmObjectView = _permanent(31, [_ping(), Scenario.tap_for_mana(MmMana.Type.RED, 1)])
@@ -596,6 +616,43 @@ func test_a_card_with_a_choice_of_additional_costs_offers_a_row_for_each_choice(
 	assert_eq(clicks.hand_options_of(30)[1].answer, 2)
 
 
+func test_a_card_with_an_optional_additional_cost_offers_a_second_row_that_pays_it() -> void:
+	# Engine ADR 0086's third addendum, the user's words: "Cast Voltage Surge" and "Cast
+	# Voltage Surge by sacrificing an artifact".
+	var view: MmPlayerView = _view()
+	var surge: MmObjectView = _card(30, "Voltage Surge")
+	var costs: Array[MmCost] = [Scenario.sacrifice_permanents(1, Scenario.of_type(MmCardTypes.CardType.ARTIFACT))]
+	surge.abilities = [Scenario.optional_additional_cost(costs)]
+	view.hand = [surge]
+	var decision: PriorityDecision = PriorityDecision.new(HERO, [PassAction.new(), CastSpellAction.new(30),
+		CastSpellAction.new(30, false, false, false, true)] as Array[MmAction])
+
+	var clicks: DecisionClicks = DecisionClicks.of(decision, view)
+
+	var rows: Array[String] = []
+	for option: ClickOption in clicks.hand_options_of(30):
+		rows.append(option.text)
+	assert_eq(rows, ["Cast Voltage Surge", "Cast Voltage Surge by sacrificing an artifact"] as Array[String])
+	assert_eq(clicks.hand_options_of(30)[1].answer, 2)
+
+
+func test_a_card_with_kicker_offers_a_second_row_that_casts_it_kicked() -> void:
+	# Engine ADR 0086's third addendum, the user's words: "Cast Cinderclasm with kicker".
+	var view: MmPlayerView = _view()
+	var clasm: MmObjectView = _card(30, "Cinderclasm")
+	clasm.abilities = [Scenario.kicker(Scenario.mana_cost(0, [MmMana.Type.RED]))]
+	view.hand = [clasm]
+	var decision: PriorityDecision = PriorityDecision.new(HERO, [PassAction.new(), CastSpellAction.new(30),
+		CastSpellAction.new(30, false, false, false, true)] as Array[MmAction])
+
+	var clicks: DecisionClicks = DecisionClicks.of(decision, view)
+
+	var rows: Array[String] = []
+	for option: ClickOption in clicks.hand_options_of(30):
+		rows.append(option.text)
+	assert_eq(rows, ["Cast Cinderclasm", "Cast Cinderclasm with kicker"] as Array[String])
+
+
 func test_a_card_with_an_alternative_cost_offers_a_second_row_that_casts_it_for_that_cost() -> void:
 	# Engine ADR 0093, the user's words.
 	var view: MmPlayerView = _view()
@@ -710,6 +767,22 @@ func test_up_to_targets_glow_as_targets_and_are_picked_on_the_board() -> void:
 	var clicks: DecisionClicks = DecisionClicks.of(decision, _view())
 
 	assert_eq(_kinds(clicks), {3: [DecisionClicks.Kind.TARGET], 4: [DecisionClicks.Kind.TARGET]})
+	assert_eq(clicks.clickable_ids().size(), 0, "A click picks it (CardPicks), and answers nothing alone.")
+
+
+func test_up_to_targets_in_a_graveyard_glow_as_targets_and_mark_the_pile_they_are_in() -> void:
+	# Blood Fountain's "up to two target creature cards from your graveyard" (engine ADR 0014's
+	# addendum): picked in the Graveyard window, which opens by itself (game ADR 0032's addendum).
+	var view: MmPlayerView = _view()
+	view.graveyards = {HERO: [_card(30, "Scathe Zombies"), _card(31, "Terror"), _card(32, "Hill Giant")], VILLAIN: []}
+	var candidates: Array[MmReference] = [MmReference.to_object(30), MmReference.to_object(32)]
+	var decision: ChooseTargetsDecision = ChooseTargetsDecision.new(HERO, 20, 0, candidates, 2)
+
+	var clicks: DecisionClicks = DecisionClicks.of(decision, view)
+
+	assert_eq(clicks.piles(), ["hero_graveyard"] as Array[String])
+	assert_true(clicks.is_only_in_piles(), "Every answer is a card in a pile.")
+	assert_eq(_kinds(clicks), {30: [DecisionClicks.Kind.TARGET], 32: [DecisionClicks.Kind.TARGET]})
 	assert_eq(clicks.clickable_ids().size(), 0, "A click picks it (CardPicks), and answers nothing alone.")
 
 

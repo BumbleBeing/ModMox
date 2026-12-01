@@ -111,6 +111,15 @@ func test_a_mod_needs_an_augmentation() -> void:
 	assert_eq(mod.problems(), ["A Mod needs an Augmentation."] as Array[String])
 
 
+func test_a_hex_may_have_no_augmentation_its_mod_cost_being_the_whole_of_it() -> void:
+	# Complex: a Hex whose only downside is "It costs {1} more to cast" (ADR 0029's addendum).
+	var mod: Mod = Fixture.violent()
+	mod.augmentation = []
+	mod.is_hex = true
+
+	assert_eq(mod.problems(), [] as Array[String])
+
+
 func test_a_mod_needs_a_card_type() -> void:
 	var mod: Mod = Fixture.violent()
 	mod.card_types = []

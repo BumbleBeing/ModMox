@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_un07c"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_g05g3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_url3l"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_qmngw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="3_woeau"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="4_r6yue"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/any_of_filter.gd" id="5_kwgyp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/sacrifice_permanents_cost.gd" id="6_dc5jb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/additional_cost_ability.gd" id="8_1n1ms"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="9_mbc18"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="10_nsq3g"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="11_e4tpb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/deal_damage_effect.gd" id="12_osarc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/exile_instead_of_dying_effect.gd" id="13_1psmr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="14_x4tw3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="15_td03q"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="16_6ex15"]
+
+[sub_resource type="Resource" id="Resource_51t6q"]
+script = ExtResource("4_r6yue")
+
+[sub_resource type="Resource" id="Resource_frwqf"]
+script = ExtResource("4_r6yue")
+card_type = 2
+
+[sub_resource type="Resource" id="Resource_gcey6"]
+script = ExtResource("5_kwgyp")
+filters = Array[ExtResource("3_woeau")]([SubResource("Resource_51t6q"), SubResource("Resource_frwqf")])
+
+[sub_resource type="Resource" id="Resource_128pp"]
+script = ExtResource("6_dc5jb")
+filter = SubResource("Resource_gcey6")
+
+[sub_resource type="Resource" id="Resource_pe7oy"]
+script = ExtResource("2_g05g3")
+generic = 2
+
+[sub_resource type="Resource" id="Resource_xiv4m"]
+script = ExtResource("8_1n1ms")
+costs = Array[ExtResource("2_url3l")]([SubResource("Resource_128pp")])
+or_mana_cost = SubResource("Resource_pe7oy")
+
+[sub_resource type="Resource" id="Resource_rkhek"]
+script = ExtResource("10_nsq3g")
+value = 5
+
+[sub_resource type="Resource" id="Resource_03l30"]
+script = ExtResource("11_e4tpb")
+
+[sub_resource type="Resource" id="Resource_ffnfr"]
+script = ExtResource("12_osarc")
+amount = SubResource("Resource_rkhek")
+recipients = SubResource("Resource_03l30")
+
+[sub_resource type="Resource" id="Resource_wv8ye"]
+script = ExtResource("11_e4tpb")
+
+[sub_resource type="Resource" id="Resource_dijwx"]
+script = ExtResource("13_1psmr")
+affected = SubResource("Resource_wv8ye")
+
+[sub_resource type="Resource" id="Resource_w25op"]
+script = ExtResource("4_r6yue")
+
+[sub_resource type="Resource" id="Resource_xv0pj"]
+script = ExtResource("15_td03q")
+filter = SubResource("Resource_w25op")
+
+[sub_resource type="Resource" id="Resource_ac8hs"]
+script = ExtResource("16_6ex15")
+targets = Array[ExtResource("15_td03q")]([SubResource("Resource_xv0pj")])
+effects = Array[ExtResource("9_mbc18")]([SubResource("Resource_ffnfr"), SubResource("Resource_dijwx")])
+
+[sub_resource type="Resource" id="Resource_pyp1g"]
+script = ExtResource("2_g05g3")
+generic = 1
+symbols = Array[int]([3])
+
+[resource]
+script = ExtResource("3_qmngw")
+name = "Betrayer's Bargain"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_pyp1g")
+abilities = Array[ExtResource("1_un07c")]([SubResource("Resource_xiv4m"), SubResource("Resource_ac8hs")])
+rarity = 1

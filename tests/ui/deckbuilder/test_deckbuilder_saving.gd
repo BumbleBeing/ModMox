@@ -105,6 +105,20 @@ func test_a_name_another_deck_has_is_refused() -> void:
 	assert_string_contains(_screen.notice(), "already named")
 
 
+## CH16 (milestone 22): saving a Deck makes it the Active Deck, even while another is.
+func test_saving_a_deck_makes_it_the_active_deck() -> void:
+	var other: Deck = Deck.new()
+	other.name = "Blue Skies"
+	_sample.deckbox.put(other)
+	_sample.deckbox.set_active(other)
+	_screen.land_button("Forest").pressed.emit()
+
+	_screen.save_button().pressed.emit()
+
+	assert_eq(_sample.deckbox.active(), _saved())
+	assert_eq(_sample.deckbox.active().name, "Red-Green Stompy")
+
+
 func test_the_notice_fades_away() -> void:
 	_screen.land_button("Forest").pressed.emit()
 	_screen.save_button().pressed.emit()

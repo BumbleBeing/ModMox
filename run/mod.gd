@@ -12,7 +12,8 @@ enum Rarity { COMMON = 0, UNCOMMON = 1, RARE = 2, MYTHIC = 3, UNIQUE = 4 }
 @export var name: String = ""
 @export var is_hex: bool = false
 @export var rarity: Rarity = Rarity.COMMON
-## What the Mod does to the card, such as "+1/+1" and trample: one or more Modifications.
+## What the Mod does to the card, such as "+1/+1" and trample: one or more Modifications,
+## or none for a Hex whose Mod Cost is the whole of it (ADR 0029's addendum).
 @export var augmentation: Array[MmModification] = []
 ## What the Mod adds to the card's mana cost, or null for none, as for a Mod that accepts
 ## lands. Later: additional costs, once the engine casts with them.
@@ -59,7 +60,8 @@ func problems() -> Array[String]:
 	var found: Array[String] = []
 	if name == "":
 		found.append("A Mod needs a name.")
-	if augmentation.is_empty():
+	# ADR 0029's addendum: a Hex may have none, its Mod Cost being the whole of it (Complex).
+	if augmentation.is_empty() and not is_hex:
 		found.append("A Mod needs an Augmentation.")
 	if card_types.is_empty():
 		found.append("A Mod needs at least one card type.")

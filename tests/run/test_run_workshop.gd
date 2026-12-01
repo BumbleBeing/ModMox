@@ -462,7 +462,6 @@ func _at_a_store(run_seed: int) -> Run:
 func _on_the_map(run_seed: int) -> Run:
 	var run: Run = Run.debug(run_seed)
 	RunFlow.start(run)
-	RunFlow.close_deckbox()
 	RunFlow.finish_intro()
 	return run
 

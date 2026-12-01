@@ -32,6 +32,17 @@ func test_a_target_only_in_a_graveyard_opens_its_window() -> void:
 	assert_true(windows.closes_with_target(MINE))
 
 
+func test_up_to_targets_only_in_a_graveyard_open_its_window() -> void:
+	var windows: PileWindows = PileWindows.new()
+	var decision: ChooseTargetsDecision = ChooseTargetsDecision.new(HERO, 20, 0,
+		[MmReference.to_object(30)] as Array[MmReference], 2)
+
+	windows.follow(decision, DecisionClicks.of(decision, _view), NONE)
+
+	assert_eq(windows.to_open, [MINE] as Array[String])
+	assert_true(windows.closes_with_target(MINE))
+
+
 func test_it_closes_once_the_target_is_chosen_or_the_cast_is_canceled() -> void:
 	var windows: PileWindows = PileWindows.new()
 	var decision: ChooseTargetDecision = _target([30])

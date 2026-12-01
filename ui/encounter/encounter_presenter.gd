@@ -649,7 +649,8 @@ func _plan_on(copy: MmEngine) -> PaymentPlan:
 			copy.submit(0)
 			continue
 		if decision is ChooseTargetsDecision:
-			copy.submit([])
+			# Engine ADR 0014's third addendum: "one or two targets" chooses at least one.
+			copy.submit(range((decision as ChooseTargetsDecision).least))
 			continue
 		if _is_mana_ability_choice(decision):
 			var chosen: Array[int] = AiPaymentPlanner.choose_tapped(copy.game_state(), decision as ChoosePermanentsDecision,

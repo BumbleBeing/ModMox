@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_6uju5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_7ttvy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_yet3d"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_fainn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_sl8jh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="4_13vcd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_supertype_filter.gd" id="5_1ytek"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="6_ol3qf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="7_5xh30"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/search_library_effect.gd" id="8_vh2me"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="9_lcgc4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_p404x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="11_e8huy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="12_xdg5r"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/discard_this_card_cost.gd" id="13_677gi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="14_svyav"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="15_rv5q0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/cycling_ability.gd" id="17_cc0qs"]
+
+[sub_resource type="Resource" id="Resource_lm8pr"]
+script = ExtResource("3_fainn")
+value = 2
+
+[sub_resource type="Resource" id="Resource_85whd"]
+script = ExtResource("5_1ytek")
+
+[sub_resource type="Resource" id="Resource_v4x64"]
+script = ExtResource("6_ol3qf")
+card_type = 4
+
+[sub_resource type="Resource" id="Resource_eqhni"]
+script = ExtResource("7_5xh30")
+filters = Array[ExtResource("4_13vcd")]([SubResource("Resource_85whd"), SubResource("Resource_v4x64")])
+
+[sub_resource type="Resource" id="Resource_cf1l8"]
+script = ExtResource("8_vh2me")
+filter = SubResource("Resource_eqhni")
+amount = SubResource("Resource_lm8pr")
+reveal = false
+destination = 3
+tapped = true
+
+[sub_resource type="Resource" id="Resource_enwik"]
+script = ExtResource("11_e8huy")
+effects = Array[ExtResource("2_yet3d")]([SubResource("Resource_cf1l8")])
+
+[sub_resource type="Resource" id="Resource_ar2xr"]
+script = ExtResource("13_677gi")
+
+[sub_resource type="Resource" id="Resource_j1lom"]
+script = ExtResource("3_fainn")
+value = 1
+
+[sub_resource type="Resource" id="Resource_ynwps"]
+script = ExtResource("14_svyav")
+
+[sub_resource type="Resource" id="Resource_78eg8"]
+script = ExtResource("15_rv5q0")
+amount = SubResource("Resource_j1lom")
+players = SubResource("Resource_ynwps")
+
+[sub_resource type="Resource" id="Resource_7tsfv"]
+script = ExtResource("2_7ttvy")
+generic = 2
+
+[sub_resource type="Resource" id="Resource_3b7s3"]
+script = ExtResource("17_cc0qs")
+mana_cost = SubResource("Resource_7tsfv")
+costs = Array[ExtResource("12_xdg5r")]([SubResource("Resource_ar2xr")])
+effects = Array[ExtResource("2_yet3d")]([SubResource("Resource_78eg8")])
+is_activated_from_hand = true
+
+[sub_resource type="Resource" id="Resource_7ue8t"]
+script = ExtResource("2_7ttvy")
+generic = 3
+symbols = Array[int]([4])
+
+[resource]
+script = ExtResource("3_sl8jh")
+name = "Migration Path"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_7ue8t")
+abilities = Array[ExtResource("1_6uju5")]([SubResource("Resource_enwik"), SubResource("Resource_3b7s3")])
+rarity = 1

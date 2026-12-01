@@ -100,6 +100,8 @@ func test_up_to_targets_say_how_many_and_for_what() -> void:
 	assert_eq(triggered.text, "Choose up to two targets for Wand's ability")
 	assert_false(triggered.can_cancel, "CR 603.3: a trigger on the stack can't be taken back.")
 	assert_eq(one.text, "Choose up to one target for Gird for Battle")
+	var one_or_two: InfoPrompt = InfoPrompt.of(ChooseTargetsDecision.new(HERO, 20, 0, candidates, 2, 1), view)
+	assert_eq(one_or_two.text, "Choose one or two targets for Gird for Battle", "Engine ADR 0014's third addendum.")
 
 
 func test_a_choice_made_on_resolution_says_what_to_choose_and_for_what_and_cannot_be_canceled() -> void:
@@ -347,6 +349,21 @@ func test_the_combat_decisions_have_prompts_of_their_own() -> void:
 
 
 ## A view with a Wand (1) on the battlefield.
+func test_a_card_found_that_may_go_elsewhere_instead_is_asked_about_by_name() -> void:
+	# Engine ADR 0057's third addendum, the user's words: "Put Forest onto the battlefield
+	# instead?", the found card face up to its searcher in their library.
+	var view: MmPlayerView = _view()
+	view.stack = [_object(20, "Caravan Vigil", 5)]
+	view.libraries = {HERO: [null, _object(31, "Forest", 9), null]}
+	var asked: ChooseYesOrNoDecision = ChooseYesOrNoDecision.as_putting_instead(HERO, 20, SearchLibraryEffect.new(), 31,
+		MmZone.Kind.BATTLEFIELD)
+
+	var prompt: InfoPrompt = InfoPrompt.of(asked, view)
+
+	assert_eq(prompt.text, "Put Forest onto the battlefield instead?")
+	assert_true(prompt.offers_no)
+
+
 func _view() -> MmPlayerView:
 	var view: MmPlayerView = MmPlayerView.new()
 	view.viewer_id = HERO
@@ -592,3 +609,19 @@ func test_a_scry_asks_in_the_words_the_user_approved() -> void:
 	assert_eq(InfoPrompt.of(one, view).text, "Scry: put any of these on the bottom.", "Game ADR 0069's addendum.")
 	assert_eq(InfoPrompt.of(two, view).text, "Scry: put any of these on the bottom, and order the rest. The leftmost will be on top.")
 	assert_false(InfoPrompt.of(two, view).can_cancel, "A resolving trigger cannot be canceled.")
+
+
+func test_a_division_among_targets_says_what_is_divided_with_no_hint_and_can_be_canceled() -> void:
+	# Game ADR 0113, the user's words.
+	var view: MmPlayerView = _view()
+	view.stack = [_object(20, "Storm the Seedcore", 5)]
+	var targets: Array[MmReference] = [MmReference.to_object(3), MmReference.to_object(4)]
+	var none: Array[int] = []
+
+	var counters: InfoPrompt = InfoPrompt.of(DivideAmongTargetsDecision.new(HERO, 20, 0, 4, targets, false, none), view)
+	var damage: InfoPrompt = InfoPrompt.of(DivideAmongTargetsDecision.new(HERO, 20, 0, 6, targets, true, [3, 4] as Array[int]), view)
+
+	assert_eq(counters.text, "Distribute four +1/+1 counters among your targets")
+	assert_eq(damage.text, "Divide 6 damage among your targets")
+	assert_true(counters.can_cancel, "A step of the cast.")
+	assert_true(counters.divides)

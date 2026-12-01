@@ -1,4 +1,13 @@
 {
+	"abrade": {
+		"mana_cost": "{1}{R}",
+		"name": "Abrade",
+		"oracle_id": "f9db72dc-9a5b-48a4-a86e-7464d9a2166a",
+		"oracle_text": "Choose one —\n• Abrade deals 3 damage to target creature.\n• Destroy target artifact.",
+		"rarity": "uncommon",
+		"set_name": "Hour of Devastation",
+		"type_line": "Instant"
+	},
 	"adaptive_gemguard": {
 		"mana_cost": "{3}{W}",
 		"name": "Adaptive Gemguard",
@@ -58,6 +67,15 @@
 		"set_name": "Theros",
 		"toughness": "2",
 		"type_line": "Creature — Human Assassin"
+	},
+	"aggressive_urge": {
+		"mana_cost": "{1}{G}",
+		"name": "Aggressive Urge",
+		"oracle_id": "43f5a93b-0f8d-48d2-ab9d-275d44cf88b5",
+		"oracle_text": "Target creature gets +1/+1 until end of turn.\nDraw a card.",
+		"rarity": "common",
+		"set_name": "Invasion",
+		"type_line": "Instant"
 	},
 	"akki_ember_keeper": {
 		"mana_cost": "{1}{R}",
@@ -375,6 +393,15 @@
 		"set_name": "Murders at Karlov Manor",
 		"type_line": "Instant"
 	},
+	"bake_into_a_pie": {
+		"mana_cost": "{2}{B}{B}",
+		"name": "Bake into a Pie",
+		"oracle_id": "1b9ec782-0ba1-41f1-bc39-d3302494ecb3",
+		"oracle_text": "Destroy target creature. Create a Food token. (It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")",
+		"rarity": "common",
+		"set_name": "Throne of Eldraine",
+		"type_line": "Instant"
+	},
 	"banehound": {
 		"mana_cost": "{B}",
 		"name": "Banehound",
@@ -394,6 +421,15 @@
 		"rarity": "uncommon",
 		"set_name": "Lorwyn Eclipsed",
 		"type_line": "Artifact — Equipment"
+	},
+	"bastion_of_remembrance": {
+		"mana_cost": "{2}{B}",
+		"name": "Bastion of Remembrance",
+		"oracle_id": "c7f33cea-2ec8-4081-9208-a5b1d86721b3",
+		"oracle_text": "When this enchantment enters, create a 1/1 white Human Soldier creature token.\nWhenever a creature you control dies, each opponent loses 1 life and you gain 1 life.",
+		"rarity": "uncommon",
+		"set_name": "Ikoria: Lair of Behemoths",
+		"type_line": "Enchantment"
 	},
 	"bat_whisperer": {
 		"mana_cost": "{3}{B}",
@@ -507,6 +543,15 @@
 		"toughness": "3",
 		"type_line": "Creature — Human Knight"
 	},
+	"betrayers_bargain": {
+		"mana_cost": "{1}{R}",
+		"name": "Betrayer's Bargain",
+		"oracle_id": "bfb3d862-d92d-4a4f-9a22-671b55d954fd",
+		"oracle_text": "As an additional cost to cast this spell, sacrifice a creature or enchantment or pay {2}.\nBetrayer's Bargain deals 5 damage to target creature. If that creature would die this turn, exile it instead.",
+		"rarity": "uncommon",
+		"set_name": "Duskmourn: House of Horror",
+		"type_line": "Instant"
+	},
 	"bishop_of_rebirth": {
 		"mana_cost": "{3}{W}{W}",
 		"name": "Bishop of Rebirth",
@@ -518,6 +563,15 @@
 		"toughness": "4",
 		"type_line": "Creature — Vampire Cleric"
 	},
+	"bite_down": {
+		"mana_cost": "{1}{G}",
+		"name": "Bite Down",
+		"oracle_id": "623903de-3c04-4745-9af3-d7ec9fb2574d",
+		"oracle_text": "Target creature you control deals damage equal to its power to target creature or planeswalker you don't control.",
+		"rarity": "common",
+		"set_name": "Dominaria United",
+		"type_line": "Instant"
+	},
 	"black_knight": {
 		"mana_cost": "{B}{B}",
 		"name": "Black Knight",
@@ -528,6 +582,24 @@
 		"set_name": "Limited Edition Alpha",
 		"toughness": "2",
 		"type_line": "Creature — Human Knight"
+	},
+	"black_suns_twilight": {
+		"mana_cost": "{X}{B}",
+		"name": "Black Sun's Twilight",
+		"oracle_id": "af105cda-1f7c-4868-9407-a97c46bd762d",
+		"oracle_text": "Up to one target creature gets -X/-X until end of turn. If X is 5 or more, return a creature card with mana value X or less from your graveyard to the battlefield tapped.",
+		"rarity": "rare",
+		"set_name": "Phyrexia: All Will Be One",
+		"type_line": "Instant"
+	},
+	"bladed_battle_fan": {
+		"mana_cost": "{1}{B}",
+		"name": "Bladed Battle-Fan",
+		"oracle_id": "c4614b6c-5e77-465f-996f-504121ea8eff",
+		"oracle_text": "Flash\nWhen this Equipment enters, attach it to target creature you control. That creature gains indestructible until end of turn.\nEquipped creature gets +1/+0.\nEquip {1} ({1}: Attach to target creature you control. Equip only as a sorcery.)",
+		"rarity": "common",
+		"set_name": "March of the Machine",
+		"type_line": "Artifact — Equipment"
 	},
 	"blightcaster": {
 		"mana_cost": "{3}{B}",
@@ -549,6 +621,15 @@
 		"set_name": "Core Set 2019",
 		"type_line": "Sorcery"
 	},
+	"blood_fountain": {
+		"mana_cost": "{B}",
+		"name": "Blood Fountain",
+		"oracle_id": "abfa5753-8c02-4e2f-8f98-b0636907293a",
+		"oracle_text": "When this artifact enters, create a Blood token. (It's an artifact with \"{1}, {T}, Discard a card, Sacrifice this token: Draw a card.\")\n{3}{B}, {T}, Sacrifice this artifact: Return up to two target creature cards from your graveyard to your hand.",
+		"rarity": "common",
+		"set_name": "Innistrad: Crimson Vow",
+		"type_line": "Artifact"
+	},
 	"blood_scrivener": {
 		"mana_cost": "{1}{B}",
 		"name": "Blood Scrivener",
@@ -559,6 +640,15 @@
 		"set_name": "Dragon's Maze",
 		"toughness": "1",
 		"type_line": "Creature — Zombie Wizard"
+	},
+	"bloodline_culling": {
+		"mana_cost": "{1}{B}{B}",
+		"name": "Bloodline Culling",
+		"oracle_id": "0b7fabe8-bc44-47b1-93bb-b895a1bd0aa9",
+		"oracle_text": "Choose one —\n• Target creature gets -5/-5 until end of turn.\n• Creature tokens get -2/-2 until end of turn.",
+		"rarity": "rare",
+		"set_name": "Innistrad: Midnight Hunt",
+		"type_line": "Instant"
 	},
 	"bloodsky_berserker": {
 		"mana_cost": "{1}{B}",
@@ -714,6 +804,15 @@
 		"toughness": "2",
 		"type_line": "Creature — Human Scout"
 	},
+	"call_of_the_herd": {
+		"mana_cost": "{2}{G}",
+		"name": "Call of the Herd",
+		"oracle_id": "ee243f81-f51c-4d9a-a396-f7cef84b46c1",
+		"oracle_text": "Create a 3/3 green Elephant creature token.\nFlashback {3}{G} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+		"rarity": "rare",
+		"set_name": "Odyssey",
+		"type_line": "Sorcery"
+	},
 	"captivating_unicorn": {
 		"mana_cost": "{4}{W}",
 		"name": "Captivating Unicorn",
@@ -735,6 +834,15 @@
 		"set_name": "Scars of Mirrodin",
 		"toughness": "2",
 		"type_line": "Creature — Elf Artificer"
+	},
+	"caravan_vigil": {
+		"mana_cost": "{G}",
+		"name": "Caravan Vigil",
+		"oracle_id": "925a3ded-b7bc-4384-8684-79c20c59ab12",
+		"oracle_text": "Search your library for a basic land card, reveal it, put it into your hand, then shuffle.\nMorbid — You may put that card onto the battlefield instead of putting it into your hand if a creature died this turn.",
+		"rarity": "common",
+		"set_name": "Innistrad",
+		"type_line": "Sorcery"
 	},
 	"celebrity_fencer": {
 		"mana_cost": "{3}{W}",
@@ -827,6 +935,15 @@
 		"set_name": "Ixalan",
 		"type_line": "Sorcery"
 	},
+	"chatter_of_the_squirrel": {
+		"mana_cost": "{G}",
+		"name": "Chatter of the Squirrel",
+		"oracle_id": "b0aaa4b1-5188-43a6-997d-7a9b2ad452bc",
+		"oracle_text": "Create a 1/1 green Squirrel creature token.\nFlashback {1}{G} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+		"rarity": "common",
+		"set_name": "Odyssey",
+		"type_line": "Sorcery"
+	},
 	"chimney_rabble": {
 		"mana_cost": "{3}{R}",
 		"name": "Chimney Rabble",
@@ -860,6 +977,15 @@
 		"toughness": "2",
 		"type_line": "Creature — Shapeshifter"
 	},
+	"cinderclasm": {
+		"mana_cost": "{1}{R}",
+		"name": "Cinderclasm",
+		"oracle_id": "d7b49bee-2cb0-48e1-91c1-1e150a0da6ed",
+		"oracle_text": "Kicker {R} (You may pay an additional {R} as you cast this spell.)\nCinderclasm deals 1 damage to each creature. If it was kicked, it deals 2 damage to each creature instead.",
+		"rarity": "uncommon",
+		"set_name": "Zendikar Rising",
+		"type_line": "Instant"
+	},
 	"citizens_crowbar": {
 		"mana_cost": "{1}{W}",
 		"name": "Citizen's Crowbar",
@@ -879,6 +1005,15 @@
 		"set_name": "Kaldheim",
 		"toughness": "2",
 		"type_line": "Creature — Spirit"
+	},
+	"clawing_torment": {
+		"mana_cost": "{B}",
+		"name": "Clawing Torment",
+		"oracle_id": "0ac5c149-f6af-46b6-974e-14689e9a583d",
+		"oracle_text": "Enchant artifact or creature\nAs long as enchanted permanent is a creature, it gets -1/-1 and can't block.\nEnchanted permanent has \"At the beginning of your upkeep, you lose 1 life.\"",
+		"rarity": "common",
+		"set_name": "Kamigawa: Neon Dynasty",
+		"type_line": "Enchantment — Aura"
 	},
 	"claws_out": {
 		"mana_cost": "{3}{W}{W}",
@@ -995,6 +1130,15 @@
 		"set_name": "Wilds of Eldraine",
 		"type_line": "Enchantment — Aura"
 	},
+	"coordinated_clobbering": {
+		"mana_cost": "{G}",
+		"name": "Coordinated Clobbering",
+		"oracle_id": "b2b65b17-1fb4-42d6-9c6a-376d3f18851b",
+		"oracle_text": "Tap one or two target untapped creatures you control. They each deal damage equal to their power to target creature an opponent controls.",
+		"rarity": "uncommon",
+		"set_name": "Duskmourn: House of Horror",
+		"type_line": "Sorcery"
+	},
 	"coordinated_maneuver": {
 		"mana_cost": "{1}{W}",
 		"name": "Coordinated Maneuver",
@@ -1014,6 +1158,15 @@
 		"set_name": "Murders at Karlov Manor",
 		"toughness": "4",
 		"type_line": "Creature — Lizard Warrior"
+	},
+	"costly_plunder": {
+		"mana_cost": "{1}{B}",
+		"name": "Costly Plunder",
+		"oracle_id": "8cdfd9df-4783-4138-a286-828a97f516aa",
+		"oracle_text": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nDraw two cards.",
+		"rarity": "common",
+		"set_name": "Ixalan",
+		"type_line": "Instant"
 	},
 	"counterspell": {
 		"mana_cost": "{U}{U}",
@@ -1188,6 +1341,15 @@
 		"toughness": "3",
 		"type_line": "Creature — Angel"
 	},
+	"deem_worthy": {
+		"mana_cost": "{4}{R}",
+		"name": "Deem Worthy",
+		"oracle_id": "008c92bc-3022-4d34-aa04-584576ff8f8e",
+		"oracle_text": "Deem Worthy deals 7 damage to target creature.\nCycling {3}{R} ({3}{R}, Discard this card: Draw a card.)\nWhen you cycle this card, you may have it deal 2 damage to target creature.",
+		"rarity": "uncommon",
+		"set_name": "Amonkhet",
+		"type_line": "Instant"
+	},
 	"deep_analysis": {
 		"mana_cost": "{3}{U}",
 		"name": "Deep Analysis",
@@ -1217,6 +1379,15 @@
 		"set_name": "Khans of Tarkir",
 		"type_line": "Instant"
 	},
+	"demand_answers": {
+		"mana_cost": "{1}{R}",
+		"name": "Demand Answers",
+		"oracle_id": "c11e84a1-dbda-429b-8cd6-fd0deaefc689",
+		"oracle_text": "As an additional cost to cast this spell, sacrifice an artifact or discard a card.\nDraw two cards.",
+		"rarity": "common",
+		"set_name": "Murders at Karlov Manor",
+		"type_line": "Instant"
+	},
 	"depths_of_desire": {
 		"mana_cost": "{2}{U}",
 		"name": "Depths of Desire",
@@ -1224,6 +1395,15 @@
 		"oracle_text": "Return target creature to its owner's hand. Create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
 		"rarity": "common",
 		"set_name": "Ixalan",
+		"type_line": "Instant"
+	},
+	"desperate_measures": {
+		"mana_cost": "{B}",
+		"name": "Desperate Measures",
+		"oracle_id": "f1f3df1c-5c51-445a-b66d-eee4aab23691",
+		"oracle_text": "Target creature gets +1/-1 until end of turn. When it dies under your control this turn, draw two cards.",
+		"rarity": "uncommon",
+		"set_name": "Tarkir: Dragonstorm",
 		"type_line": "Instant"
 	},
 	"destiny_spinner": {
@@ -1256,6 +1436,15 @@
 		"set_name": "Tarkir: Dragonstorm",
 		"toughness": "1",
 		"type_line": "Creature — Goblin Monk"
+	},
+	"devouring_tendrils": {
+		"mana_cost": "{1}{G}",
+		"name": "Devouring Tendrils",
+		"oracle_id": "c0112586-3826-452e-9e44-7e6edd197f78",
+		"oracle_text": "Target creature you control deals damage equal to its power to target creature or planeswalker you don't control. When the permanent you don't control dies this turn, you gain 2 life.",
+		"rarity": "uncommon",
+		"set_name": "Strixhaven: School of Mages",
+		"type_line": "Sorcery"
 	},
 	"diregraf_ghoul": {
 		"mana_cost": "{B}",
@@ -1828,6 +2017,15 @@
 		"toughness": "3",
 		"type_line": "Creature — Zombie Knight // Sorcery — Adventure"
 	},
+	"felling_blow": {
+		"mana_cost": "{2}{G}",
+		"name": "Felling Blow",
+		"oracle_id": "fbfa19ca-98bb-4c7d-a04e-920a8aafb031",
+		"oracle_text": "Put a +1/+1 counter on target creature you control. Then that creature deals damage equal to its power to target creature an opponent controls.",
+		"rarity": "uncommon",
+		"set_name": "Foundations",
+		"type_line": "Sorcery"
+	},
 	"ferocious_werefox": {
 		"card_faces": [
 			{
@@ -1862,6 +2060,24 @@
 		"set_name": "Wilds of Eldraine",
 		"toughness": "3",
 		"type_line": "Creature — Elf Fox Warrior // Instant — Adventure"
+	},
+	"fertilids_favor": {
+		"mana_cost": "{3}{G}",
+		"name": "Fertilid's Favor",
+		"oracle_id": "e2da8c3e-6ffc-41dd-a68a-62e64f7e9c60",
+		"oracle_text": "Target player searches their library for a basic land card, puts it onto the battlefield tapped, then shuffles. Put two +1/+1 counters on up to one target artifact or creature.",
+		"rarity": "common",
+		"set_name": "March of the Machine",
+		"type_line": "Instant"
+	},
+	"fiery_fall": {
+		"mana_cost": "{5}{R}",
+		"name": "Fiery Fall",
+		"oracle_id": "f014b1a1-20ef-475c-bf83-f1a82e68ab97",
+		"oracle_text": "Fiery Fall deals 5 damage to target creature.\nBasic landcycling {1}{R} ({1}{R}, Discard this card: Search your library for a basic land card, reveal it, put it into your hand, then shuffle.)",
+		"rarity": "common",
+		"set_name": "Conflux",
+		"type_line": "Instant"
 	},
 	"filigree_attendant": {
 		"mana_cost": "{2}{U}{U}",
@@ -2071,6 +2287,15 @@
 		"toughness": "3",
 		"type_line": "Creature — Giant Wizard // Instant — Adventure"
 	},
+	"galvanize": {
+		"mana_cost": "{1}{R}",
+		"name": "Galvanize",
+		"oracle_id": "9b44c005-6799-47fd-8b0d-7179b5281d78",
+		"oracle_text": "Galvanize deals 3 damage to target creature. If you've drawn two or more cards this turn, Galvanize deals 5 damage to that creature instead.",
+		"rarity": "common",
+		"set_name": "Murders at Karlov Manor",
+		"type_line": "Instant"
+	},
 	"garrison_cat": {
 		"mana_cost": "{W}",
 		"name": "Garrison Cat",
@@ -2123,6 +2348,36 @@
 		"rarity": "common",
 		"set_name": "Dominaria United",
 		"type_line": "Land — Swamp Mountain"
+	},
+	"ghost_lantern": {
+		"card_faces": [
+			{
+				"artist": "Julian Kok Joon Wen",
+				"artist_id": "7f1868e3-325f-4df9-8f27-a381fed4f0fc",
+				"illustration_id": "bac44aed-e876-47b4-9e4b-ea9cca265088",
+				"mana_cost": "{B}",
+				"name": "Ghost Lantern",
+				"object": "card_face",
+				"oracle_text": "Whenever a creature you control dies, put a +1/+1 counter on equipped creature.\nEquip {1}",
+				"type_line": "Artifact — Equipment"
+			},
+			{
+				"artist": "Julian Kok Joon Wen",
+				"artist_id": "7f1868e3-325f-4df9-8f27-a381fed4f0fc",
+				"mana_cost": "{1}{B}",
+				"name": "Bind Spirit",
+				"object": "card_face",
+				"oracle_text": "Return target creature card from your graveyard to your hand. (Then exile this card. You may cast the artifact later from exile.)",
+				"type_line": "Instant — Adventure"
+			}
+		],
+		"layout": "adventure",
+		"mana_cost": "{B} // {1}{B}",
+		"name": "Ghost Lantern // Bind Spirit",
+		"oracle_id": "4af03564-1d1c-4582-9248-cfe9551bad30",
+		"rarity": "uncommon",
+		"set_name": "Commander Legends: Battle for Baldur's Gate",
+		"type_line": "Artifact — Equipment // Instant — Adventure"
 	},
 	"giant_growth": {
 		"mana_cost": "{G}",
@@ -2206,6 +2461,15 @@
 		"toughness": "4",
 		"type_line": "Creature — Rhino"
 	},
+	"go_forth": {
+		"mana_cost": "{G}",
+		"name": "Go Forth",
+		"oracle_id": "a4f3df30-383b-47ad-8576-0ee69349faf5",
+		"oracle_text": "Choose one —\n• Search your library for a basic land card, reveal it, put it into your hand, then shuffle.\n• Target creature gets +2/+2 until end of turn.",
+		"rarity": "common",
+		"set_name": "Foundations Jumpstart",
+		"type_line": "Instant"
+	},
 	"goblin_balloon_brigade": {
 		"mana_cost": "{R}",
 		"name": "Goblin Balloon Brigade",
@@ -2261,6 +2525,15 @@
 		"toughness": "1",
 		"type_line": "Creature — Goblin Rogue"
 	},
+	"goblin_surprise": {
+		"mana_cost": "{2}{R}",
+		"name": "Goblin Surprise",
+		"oracle_id": "79cd09e8-d738-47c0-9473-b6281bec6935",
+		"oracle_text": "Choose one —\n• Creatures you control get +2/+0 until end of turn.\n• Create two 1/1 red Goblin creature tokens.",
+		"rarity": "uncommon",
+		"set_name": "Foundations Jumpstart",
+		"type_line": "Instant"
+	},
 	"grabby_giant": {
 		"card_faces": [
 			{
@@ -2295,6 +2568,15 @@
 		"toughness": "3",
 		"type_line": "Creature — Giant // Instant — Adventure"
 	},
+	"grasp_of_darkness": {
+		"mana_cost": "{B}{B}",
+		"name": "Grasp of Darkness",
+		"oracle_id": "494c819d-7d73-432b-8c96-4cb9dcd31094",
+		"oracle_text": "Target creature gets -4/-4 until end of turn.",
+		"rarity": "common",
+		"set_name": "Scars of Mirrodin",
+		"type_line": "Instant"
+	},
 	"gray_ogre": {
 		"mana_cost": "{2}{R}",
 		"name": "Gray Ogre",
@@ -2316,6 +2598,15 @@
 		"set_name": "Kamigawa: Neon Dynasty",
 		"toughness": "5",
 		"type_line": "Enchantment Creature — Dog"
+	},
+	"grim_bauble": {
+		"mana_cost": "{B}",
+		"name": "Grim Bauble",
+		"oracle_id": "431d6a2b-e22c-4921-a5f1-dd672f764f78",
+		"oracle_text": "When this artifact enters, target creature an opponent controls gets -2/-2 until end of turn.\n{2}{B}, {T}, Sacrifice this artifact: Surveil 2. (Look at the top two cards of your library, then put any number of them into your graveyard and the rest on top of your library in any order.)",
+		"rarity": "common",
+		"set_name": "Aetherdrift",
+		"type_line": "Artifact"
 	},
 	"grim_guardian": {
 		"mana_cost": "{2}{B}",
@@ -2347,6 +2638,15 @@
 		"rarity": "uncommon",
 		"set_name": "Secrets of Strixhaven",
 		"type_line": "Sorcery"
+	},
+	"growth_cycle": {
+		"mana_cost": "{1}{G}",
+		"name": "Growth Cycle",
+		"oracle_id": "ec714e79-10ec-43ea-a0ff-f8c9083fe015",
+		"oracle_text": "Target creature gets +3/+3 until end of turn. It gets an additional +2/+2 until end of turn for each card named Growth Cycle in your graveyard.",
+		"rarity": "common",
+		"set_name": "Core Set 2020",
+		"type_line": "Instant"
 	},
 	"guarded_heir": {
 		"mana_cost": "{5}{W}",
@@ -2431,6 +2731,15 @@
 		"rarity": "common",
 		"set_name": "Dominaria United",
 		"type_line": "Land — Swamp Forest"
+	},
+	"hazels_nocturne": {
+		"mana_cost": "{3}{B}",
+		"name": "Hazel's Nocturne",
+		"oracle_id": "2a74a055-ff7f-434b-8dfb-d9fb72579cee",
+		"oracle_text": "Return up to two target creature cards from your graveyard to your hand. Each opponent loses 2 life and you gain 2 life.",
+		"rarity": "uncommon",
+		"set_name": "Bloomburrow",
+		"type_line": "Instant"
 	},
 	"headless_rider": {
 		"mana_cost": "{2}{B}",
@@ -2592,6 +2901,15 @@
 		"set_name": "Bloomburrow",
 		"type_line": "Sorcery"
 	},
+	"hopeless_nightmare": {
+		"mana_cost": "{B}",
+		"name": "Hopeless Nightmare",
+		"oracle_id": "5e63b69c-d901-4a01-8dfa-88e044856239",
+		"oracle_text": "When this enchantment enters, each opponent discards a card and loses 2 life.\nWhen this enchantment is put into a graveyard from the battlefield, scry 2.\n{2}{B}: Sacrifice this enchantment.",
+		"rarity": "common",
+		"set_name": "Wilds of Eldraine",
+		"type_line": "Enchantment"
+	},
 	"howling_mine": {
 		"mana_cost": "{2}",
 		"name": "Howling Mine",
@@ -2611,6 +2929,15 @@
 		"set_name": "Foundations",
 		"toughness": "2",
 		"type_line": "Creature — Zombie"
+	},
+	"hunting_triad": {
+		"mana_cost": "{3}{G}",
+		"name": "Hunting Triad",
+		"oracle_id": "66bf0c4b-0c36-4d63-a929-5a7427a07279",
+		"oracle_text": "Create three 1/1 green Elf Warrior creature tokens.\nReinforce 3—{3}{G} ({3}{G}, Discard this card: Put three +1/+1 counters on target creature.)",
+		"rarity": "uncommon",
+		"set_name": "Morningtide",
+		"type_line": "Kindred Sorcery — Elf"
 	},
 	"hurloon_minotaur": {
 		"mana_cost": "{1}{R}{R}",
@@ -2694,6 +3021,15 @@
 		"rarity": "common",
 		"set_name": "Champions of Kamigawa",
 		"type_line": "Enchantment — Aura"
+	},
+	"infuriate": {
+		"mana_cost": "{R}",
+		"name": "Infuriate",
+		"oracle_id": "d23119ca-73d1-4a48-a8d0-dab8919d891f",
+		"oracle_text": "Target creature gets +3/+2 until end of turn.",
+		"rarity": "common",
+		"set_name": "Core Set 2020",
+		"type_line": "Instant"
 	},
 	"ingenious_prodigy": {
 		"mana_cost": "{X}{U}",
@@ -3138,6 +3474,15 @@
 		"set_name": "Foundations",
 		"type_line": "Instant"
 	},
+	"mage_duel": {
+		"mana_cost": "{2}{G}",
+		"name": "Mage Duel",
+		"oracle_id": "763882f9-a7ad-4fb1-bdf4-c9a158d4b68e",
+		"oracle_text": "This spell costs {2} less to cast if you've cast another instant or sorcery spell this turn.\nTarget creature you control gets +1/+2 until end of turn. Then it fights target creature you don't control. (Each deals damage equal to its power to the other.)",
+		"rarity": "common",
+		"set_name": "Strixhaven: School of Mages",
+		"type_line": "Sorcery"
+	},
 	"makeshift_mauler": {
 		"mana_cost": "{3}{U}",
 		"name": "Makeshift Mauler",
@@ -3275,6 +3620,15 @@
 		"set_name": "Aether Revolt",
 		"type_line": "Instant"
 	},
+	"might_of_the_masses": {
+		"mana_cost": "{G}",
+		"name": "Might of the Masses",
+		"oracle_id": "f73416a8-40e5-4791-948f-147ef2221ee7",
+		"oracle_text": "Target creature gets +1/+1 until end of turn for each creature you control.",
+		"rarity": "common",
+		"set_name": "Rise of the Eldrazi",
+		"type_line": "Instant"
+	},
 	"mightstones_animation": {
 		"mana_cost": "{3}{U}",
 		"name": "Mightstone's Animation",
@@ -3283,6 +3637,15 @@
 		"rarity": "common",
 		"set_name": "The Brothers' War",
 		"type_line": "Enchantment — Aura"
+	},
+	"migration_path": {
+		"mana_cost": "{3}{G}",
+		"name": "Migration Path",
+		"oracle_id": "db4907f3-4071-47c4-9329-96b4813435be",
+		"oracle_text": "Search your library for up to two basic land cards, put them onto the battlefield tapped, then shuffle.\nCycling {2} ({2}, Discard this card: Draw a card.)",
+		"rarity": "uncommon",
+		"set_name": "Ikoria: Lair of Behemoths",
+		"type_line": "Sorcery"
 	},
 	"mild_mannered_librarian": {
 		"mana_cost": "{G}",
@@ -3361,6 +3724,15 @@
 		"toughness": "2",
 		"type_line": "Creature — Dwarf Knight // Instant — Adventure"
 	},
+	"mires_grasp": {
+		"mana_cost": "{1}{B}",
+		"name": "Mire's Grasp",
+		"oracle_id": "1009d2a2-a145-46e1-ba14-7a42735062fc",
+		"oracle_text": "Enchant creature\nEnchanted creature gets -3/-3.",
+		"rarity": "common",
+		"set_name": "Theros Beyond Death",
+		"type_line": "Enchantment — Aura"
+	},
 	"mirrormade": {
 		"mana_cost": "{1}{U}{U}",
 		"name": "Mirrormade",
@@ -3390,6 +3762,15 @@
 		"set_name": "Dominaria United",
 		"type_line": "Land — Island Mountain"
 	},
+	"moment_of_defiance": {
+		"mana_cost": "{2}{B}",
+		"name": "Moment of Defiance",
+		"oracle_id": "257f81fb-b3c9-4ebe-9889-dd0ef960bba3",
+		"oracle_text": "Target creature gets +2/+1 and gains lifelink until end of turn.\nDraw a card.",
+		"rarity": "common",
+		"set_name": "The Brothers' War",
+		"type_line": "Instant"
+	},
 	"moment_of_valor": {
 		"mana_cost": "{2}{W}",
 		"name": "Moment of Valor",
@@ -3409,6 +3790,15 @@
 		"set_name": "Edge of Eternities",
 		"toughness": "4",
 		"type_line": "Artifact Creature — Nautilus"
+	},
+	"monstrous_onslaught": {
+		"mana_cost": "{3}{G}{G}",
+		"name": "Monstrous Onslaught",
+		"oracle_id": "52be3da7-1e55-44c4-88bc-fb578a635ec0",
+		"oracle_text": "Monstrous Onslaught deals X damage divided as you choose among any number of target creatures, where X is the greatest power among creatures you control as you cast this spell.",
+		"rarity": "uncommon",
+		"set_name": "Aether Revolt",
+		"type_line": "Sorcery"
 	},
 	"most_decrepit_old_bird": {
 		"card_faces": [
@@ -3708,6 +4098,15 @@
 		"toughness": "4",
 		"type_line": "Creature — Human Artificer"
 	},
+	"omen_of_the_dead": {
+		"mana_cost": "{B}",
+		"name": "Omen of the Dead",
+		"oracle_id": "0aa9ee99-69a8-452b-a0d5-001384bdff3c",
+		"oracle_text": "Flash\nWhen this enchantment enters, return target creature card from your graveyard to your hand.\n{2}{B}, Sacrifice this enchantment: Scry 2.",
+		"rarity": "common",
+		"set_name": "Theros Beyond Death",
+		"type_line": "Enchantment"
+	},
 	"omen_of_the_sea": {
 		"mana_cost": "{1}{U}",
 		"name": "Omen of the Sea",
@@ -3745,6 +4144,15 @@
 		"set_name": "Rise of the Eldrazi",
 		"toughness": "4",
 		"type_line": "Creature — Giant Druid"
+	},
+	"open_the_graves": {
+		"mana_cost": "{3}{B}{B}",
+		"name": "Open the Graves",
+		"oracle_id": "28778958-a1f9-4fea-b551-c193d1257f18",
+		"oracle_text": "Whenever a nontoken creature you control dies, create a 2/2 black Zombie creature token.",
+		"rarity": "rare",
+		"set_name": "Core Set 2019",
+		"type_line": "Enchantment"
 	},
 	"opulent_palace": {
 		"mana_cost": "",
@@ -3798,6 +4206,15 @@
 		"set_name": "Antiquities",
 		"toughness": "2",
 		"type_line": "Artifact Creature — Thopter"
+	},
+	"otherworldly_outburst": {
+		"mana_cost": "{R}",
+		"name": "Otherworldly Outburst",
+		"oracle_id": "43feb61f-5de0-41b6-b678-9785c476dc08",
+		"oracle_text": "Target creature gets +1/+0 until end of turn. When that creature dies this turn, create a 3/2 colorless Eldrazi Horror creature token.",
+		"rarity": "common",
+		"set_name": "Eldritch Moon",
+		"type_line": "Instant"
 	},
 	"otterball_antics": {
 		"mana_cost": "{1}{U}",
@@ -3912,6 +4329,15 @@
 		"toughness": "1",
 		"type_line": "Creature — Phoenix"
 	},
+	"phyrexian_arena": {
+		"mana_cost": "{1}{B}{B}",
+		"name": "Phyrexian Arena",
+		"oracle_id": "ee579a32-a048-4335-b966-231ba731cdea",
+		"oracle_text": "At the beginning of your upkeep, you draw a card and lose 1 life.",
+		"rarity": "rare",
+		"set_name": "Apocalypse",
+		"type_line": "Enchantment"
+	},
 	"pirates_prize": {
 		"mana_cost": "{3}{U}",
 		"name": "Pirate's Prize",
@@ -4006,6 +4432,15 @@
 		"set_name": "The Brothers' War",
 		"type_line": "Sorcery"
 	},
+	"prey_upon": {
+		"mana_cost": "{G}",
+		"name": "Prey Upon",
+		"oracle_id": "b3c12848-528d-4005-878f-4f950a07240a",
+		"oracle_text": "Target creature you control fights target creature you don't control. (Each deals damage equal to its power to the other.)",
+		"rarity": "common",
+		"set_name": "Innistrad",
+		"type_line": "Sorcery"
+	},
 	"pride_sovereign": {
 		"mana_cost": "{2}{G}",
 		"name": "Pride Sovereign",
@@ -4027,6 +4462,15 @@
 		"set_name": "Foundations",
 		"toughness": "2",
 		"type_line": "Creature — Cat"
+	},
+	"primal_might": {
+		"mana_cost": "{X}{G}",
+		"name": "Primal Might",
+		"oracle_id": "58d7b8b3-ac47-4805-8259-4ba8e70d7dc3",
+		"oracle_text": "Target creature you control gets +X/+X until end of turn. Then it fights up to one target creature you don't control. (Each deals damage equal to its power to the other.)",
+		"rarity": "rare",
+		"set_name": "Core Set 2021",
+		"type_line": "Sorcery"
 	},
 	"prodigal_sorcerer": {
 		"mana_cost": "{2}{U}",
@@ -4058,6 +4502,24 @@
 		"set_name": "Zendikar Rising",
 		"toughness": "3",
 		"type_line": "Creature — Cat Beast"
+	},
+	"rabid_attack": {
+		"mana_cost": "{1}{B}",
+		"name": "Rabid Attack",
+		"oracle_id": "4db02b34-efec-437c-ab28-aa318b8879ad",
+		"oracle_text": "Until end of turn, any number of target creatures you control each get +1/+0 and gain \"When this creature dies, draw a card.\"",
+		"rarity": "uncommon",
+		"set_name": "Secrets of Strixhaven",
+		"type_line": "Instant"
+	},
+	"rabid_gnaw": {
+		"mana_cost": "{1}{R}",
+		"name": "Rabid Gnaw",
+		"oracle_id": "077ae62d-ed94-4365-a8b7-97fd99cff028",
+		"oracle_text": "Target creature you control gets +1/+0 until end of turn. Then it deals damage equal to its power to target creature you don't control.",
+		"rarity": "uncommon",
+		"set_name": "Bloomburrow",
+		"type_line": "Instant"
 	},
 	"radiant_grove": {
 		"mana_cost": "",
@@ -4204,6 +4666,15 @@
 		"toughness": "1",
 		"type_line": "Creature — Dwarf Knight // Instant — Adventure"
 	},
+	"rise_of_the_ants": {
+		"mana_cost": "{4}{G}{G}",
+		"name": "Rise of the Ants",
+		"oracle_id": "d9d33dcd-3352-478e-afc4-40f2ff369c39",
+		"oracle_text": "Create two 3/3 green Insect creature tokens. You gain 2 life.\nFlashback {6}{G}{G} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+		"rarity": "uncommon",
+		"set_name": "Innistrad: Midnight Hunt",
+		"type_line": "Sorcery"
+	},
 	"rousing_read": {
 		"mana_cost": "{2}{U}",
 		"name": "Rousing Read",
@@ -4223,6 +4694,15 @@
 		"set_name": "Commander Legends: Battle for Baldur's Gate",
 		"toughness": "2",
 		"type_line": "Creature — Elf Scout"
+	},
+	"royal_treatment": {
+		"mana_cost": "{G}",
+		"name": "Royal Treatment",
+		"oracle_id": "fd0f8fdc-4065-41f4-b8fb-ecb8f185774d",
+		"oracle_text": "Target creature you control gains hexproof until end of turn. Create a Royal Role token attached to that creature. (If you control another Role on it, put that one into the graveyard. Enchanted creature gets +1/+1 and has ward {1}.)",
+		"rarity": "uncommon",
+		"set_name": "Wilds of Eldraine",
+		"type_line": "Instant"
 	},
 	"sabertooth_mauler": {
 		"mana_cost": "{3}{G}",
@@ -4276,6 +4756,15 @@
 		"set_name": "Tarkir: Dragonstorm",
 		"toughness": "3",
 		"type_line": "Creature — Beast"
+	},
+	"samis_curiosity": {
+		"mana_cost": "{G}",
+		"name": "Sami's Curiosity",
+		"oracle_id": "5f532b7f-cb76-4be7-b361-0106c561dcb2",
+		"oracle_text": "You gain 2 life. Create a Lander token. (It's an artifact with \"{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.\")",
+		"rarity": "common",
+		"set_name": "Edge of Eternities",
+		"type_line": "Sorcery"
 	},
 	"samite_healer": {
 		"mana_cost": "{1}{W}",
@@ -4339,6 +4828,15 @@
 		"set_name": "Shards of Alara",
 		"type_line": "Land"
 	},
+	"savage_punch": {
+		"mana_cost": "{1}{G}",
+		"name": "Savage Punch",
+		"oracle_id": "3ca58e01-21c6-4314-ab3d-280ba6f9f509",
+		"oracle_text": "Target creature you control fights target creature you don't control.\nFerocious — The creature you control gets +2/+2 until end of turn before it fights if you control a creature with power 4 or greater.",
+		"rarity": "common",
+		"set_name": "Khans of Tarkir",
+		"type_line": "Sorcery"
+	},
 	"savannah_lions": {
 		"mana_cost": "{W}",
 		"name": "Savannah Lions",
@@ -4349,6 +4847,15 @@
 		"set_name": "Limited Edition Alpha",
 		"toughness": "1",
 		"type_line": "Creature — Cat"
+	},
+	"savor": {
+		"mana_cost": "{1}{B}",
+		"name": "Savor",
+		"oracle_id": "dfc1dc36-0cc2-47cc-b0dd-1cc7c31057aa",
+		"oracle_text": "Target creature gets -2/-2 until end of turn. Create a Food token. (It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")",
+		"rarity": "common",
+		"set_name": "Bloomburrow",
+		"type_line": "Instant"
 	},
 	"scathe_zombies": {
 		"mana_cost": "{2}{B}",
@@ -4439,6 +4946,15 @@
 		"set_name": "Innistrad: Midnight Hunt",
 		"type_line": "Instant"
 	},
+	"seed_of_hope": {
+		"mana_cost": "{G}",
+		"name": "Seed of Hope",
+		"oracle_id": "863d6607-912b-4186-9874-87d5473ec481",
+		"oracle_text": "Mill two cards. You may put a permanent card from among the milled cards into your hand. You gain 2 life. (To mill two cards, put the top two cards of your library into your graveyard.)",
+		"rarity": "common",
+		"set_name": "March of the Machine",
+		"type_line": "Instant"
+	},
 	"seedship_agrarian": {
 		"mana_cost": "{3}{G}",
 		"name": "Seedship Agrarian",
@@ -4449,6 +4965,15 @@
 		"set_name": "Edge of Eternities",
 		"toughness": "3",
 		"type_line": "Creature — Insect Scientist"
+	},
+	"seize_opportunity": {
+		"mana_cost": "{2}{R}",
+		"name": "Seize Opportunity",
+		"oracle_id": "d0458ffe-9a61-443f-8e80-3d2dde224a4d",
+		"oracle_text": "Choose one —\n• Exile the top two cards of your library. Until the end of your next turn, you may play those cards.\n• Up to two target creatures each get +2/+1 until end of turn.",
+		"rarity": "common",
+		"set_name": "Tarkir: Dragonstorm",
+		"type_line": "Instant"
 	},
 	"selfcraft_mechan": {
 		"mana_cost": "{3}{U}",
@@ -4503,6 +5028,15 @@
 		"toughness": "3",
 		"type_line": "Creature — Human Warrior"
 	},
+	"shadowbeast_sighting": {
+		"mana_cost": "{3}{G}",
+		"name": "Shadowbeast Sighting",
+		"oracle_id": "f05d5632-0a82-45bf-b66e-22cf4080ed5e",
+		"oracle_text": "Create a 4/4 green Beast creature token.\nFlashback {6}{G} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+		"rarity": "common",
+		"set_name": "Innistrad: Midnight Hunt",
+		"type_line": "Sorcery"
+	},
 	"shatter": {
 		"mana_cost": "{1}{R}",
 		"name": "Shatter",
@@ -4543,6 +5077,15 @@
 		"toughness": "5",
 		"type_line": "Creature — Dragon"
 	},
+	"shock": {
+		"mana_cost": "{R}",
+		"name": "Shock",
+		"oracle_id": "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d",
+		"oracle_text": "Shock deals 2 damage to any target.",
+		"rarity": "common",
+		"set_name": "Stronghold",
+		"type_line": "Instant"
+	},
 	"shore_up": {
 		"mana_cost": "{U}",
 		"name": "Shore Up",
@@ -4578,6 +5121,15 @@
 		"rarity": "uncommon",
 		"set_name": "Dragons of Tarkir",
 		"type_line": "Enchantment"
+	},
+	"sinister_monolith": {
+		"mana_cost": "{3}{B}",
+		"name": "Sinister Monolith",
+		"oracle_id": "ae8003eb-9f19-4f23-be3b-0ac3ddc03a72",
+		"oracle_text": "At the beginning of combat on your turn, each opponent loses 1 life and you gain 1 life.\n{T}, Pay 2 life, Sacrifice this artifact: Draw two cards. Activate only as a sorcery.",
+		"rarity": "uncommon",
+		"set_name": "Bloomburrow",
+		"type_line": "Artifact"
 	},
 	"sizzling_changeling": {
 		"mana_cost": "{2}{R}",
@@ -4665,6 +5217,15 @@
 		"toughness": "3",
 		"type_line": "Creature — Vampire Warlock"
 	},
+	"something_worth_saving": {
+		"mana_cost": "{1}{G}",
+		"name": "Something Worth Saving",
+		"oracle_id": "46cf0e3e-3c3e-4eb8-a71a-4b4b87744ced",
+		"oracle_text": "Mill four cards. You may put a permanent card from among them into your hand. You gain 1 life. (To mill four cards, put the top four cards of your library into your graveyard.)",
+		"rarity": "common",
+		"set_name": "Reality Fracture",
+		"type_line": "Instant"
+	},
 	"soul_read": {
 		"mana_cost": "{3}{U}",
 		"name": "Soul Read",
@@ -4729,6 +5290,24 @@
 		"toughness": "1",
 		"type_line": "Artifact Creature — Toy"
 	},
+	"sprouting_renewal": {
+		"mana_cost": "{2}{G}",
+		"name": "Sprouting Renewal",
+		"oracle_id": "674202f0-6832-4392-a118-d513162bcd03",
+		"oracle_text": "Convoke (Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color.)\nChoose one —\n• Create a 2/2 green and white Elf Knight creature token with vigilance.\n• Destroy target artifact or enchantment.",
+		"rarity": "uncommon",
+		"set_name": "Guilds of Ravnica",
+		"type_line": "Sorcery"
+	},
+	"stab": {
+		"mana_cost": "{B}",
+		"name": "Stab",
+		"oracle_id": "b4ee6843-bb79-4665-9763-83f656863dc5",
+		"oracle_text": "Target creature gets -2/-2 until end of turn.",
+		"rarity": "common",
+		"set_name": "Foundations",
+		"type_line": "Instant"
+	},
 	"stand_up_for_yourself": {
 		"mana_cost": "{2}{W}",
 		"name": "Stand Up for Yourself",
@@ -4757,6 +5336,15 @@
 		"rarity": "rare",
 		"set_name": "Scourge",
 		"type_line": "Instant"
+	},
+	"storm_the_seedcore": {
+		"mana_cost": "{2}{G}{G}",
+		"name": "Storm the Seedcore",
+		"oracle_id": "ae7643ea-ef1c-43a3-9605-4e8585239ea3",
+		"oracle_text": "Distribute four +1/+1 counters among up to four target creatures you control. Creatures you control gain vigilance and trample until end of turn.",
+		"rarity": "uncommon",
+		"set_name": "March of the Machine",
+		"type_line": "Sorcery"
 	},
 	"sunlit_marsh": {
 		"mana_cost": "",
@@ -5203,6 +5791,15 @@
 		"toughness": "1",
 		"type_line": "Artifact Creature — Insect"
 	},
+	"voltage_surge": {
+		"mana_cost": "{R}",
+		"name": "Voltage Surge",
+		"oracle_id": "1779af8e-38fc-4043-b5fa-ee16a7ea840c",
+		"oracle_text": "As an additional cost to cast this spell, you may sacrifice an artifact.\nVoltage Surge deals 2 damage to target creature or planeswalker. If this spell's additional cost was paid, Voltage Surge deals 4 damage instead.",
+		"rarity": "common",
+		"set_name": "Kamigawa: Neon Dynasty",
+		"type_line": "Instant"
+	},
 	"voracious_wurm": {
 		"mana_cost": "{1}{G}",
 		"name": "Voracious Wurm",
@@ -5388,6 +5985,24 @@
 		"set_name": "Throne of Eldraine",
 		"type_line": "Artifact"
 	},
+	"witchs_cauldron": {
+		"mana_cost": "{B}",
+		"name": "Witch's Cauldron",
+		"oracle_id": "cb65ee08-bfdb-4c18-8967-8bcf31fcabfa",
+		"oracle_text": "{1}{B}, {T}, Sacrifice a creature: You gain 1 life and draw a card.",
+		"rarity": "uncommon",
+		"set_name": "Core Set 2021",
+		"type_line": "Artifact"
+	},
+	"withering_torment": {
+		"mana_cost": "{2}{B}",
+		"name": "Withering Torment",
+		"oracle_id": "ffce81c5-1b58-4882-a4e7-6f8d7cb170de",
+		"oracle_text": "Destroy target creature or enchantment. You lose 2 life.",
+		"rarity": "uncommon",
+		"set_name": "Duskmourn: House of Horror",
+		"type_line": "Instant"
+	},
 	"witness_protection": {
 		"mana_cost": "{U}",
 		"name": "Witness Protection",
@@ -5427,6 +6042,15 @@
 		"rarity": "common",
 		"set_name": "Dominaria United",
 		"type_line": "Land — Mountain Forest"
+	},
+	"world_weary": {
+		"mana_cost": "{3}{B}{B}",
+		"name": "World-Weary",
+		"oracle_id": "de6e0f80-3a9e-4499-aec1-2513a0264538",
+		"oracle_text": "Enchant creature\nEnchanted creature gets -4/-4.\nBasic landcycling {1}{B} ({1}{B}, Discard this card: Search your library for a basic land card, reveal it, put it into your hand, then shuffle.)",
+		"rarity": "common",
+		"set_name": "Modern Horizons 2",
+		"type_line": "Enchantment — Aura"
 	},
 	"wrecking_gecko": {
 		"mana_cost": "{4}{G}",

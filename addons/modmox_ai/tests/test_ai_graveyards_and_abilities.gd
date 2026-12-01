@@ -156,6 +156,53 @@ func _hero_with_two_dead_creatures() -> MmEngine:
 	return engine
 
 
+func test_an_agent_sacrifices_a_fountain_to_return_both_of_its_creature_cards() -> void:
+	# Blood Fountain's "{T}, Sacrifice this artifact: Return up to two target creature cards
+	# from your graveyard to your hand." (engine ADR 0014's addendum), at {0}.
+	var dead: TargetRequirement = Scenario.your_dead_creature()
+	dead.most = 2
+	dead.is_up_to = true
+	var fountain: MmCardDefinition = Scenario.artifact("Fountain", [Scenario.activated(Scenario.mana_cost(0),
+		[TapCost.new(), SacrificeThisCost.new()], [Scenario.return_to_hand(Scenario.targeted(0))], [dead])])
+	var giant: MmCardDefinition = Scenario.creature("Giant", 5, 5)
+	var runt: MmCardDefinition = Scenario.creature("Runt", 1, 1)
+	var wrath: MmCardDefinition = Scenario.instant("Wrath", Scenario.mana_cost(0), [], [Scenario.destroy(Scenario.each_creature())])
+	var engine: MmEngine = AiScenario.ready_with([runt, giant, fountain], [], [wrath])
+	assert_not_null(engine, "No seed gave the needed hand.")
+	var hero: MmPlayer = engine.hero()
+	assert_eq(Scenario.cast_and_resolve(engine, "Wrath"), "")
+	var expected: Array = [Scenario.card_in_graveyard(engine, hero, "Giant"), Scenario.card_in_graveyard(engine, hero, "Runt")]
+	expected.sort()
+	var fountain_id: int = Scenario.permanent_named(engine, hero.id, "Fountain")
+	var agent: AiAgent = AiAgent.new()
+
+	# Its hand holds free creatures too, which it may cast first.
+	var activated: bool = false
+	for attempt: int in 4:
+		var play: int = AiScenario.ask(engine, agent)
+		var activation: ActivateAbilityAction = AiScenario.action_at(engine, play) as ActivateAbilityAction
+		assert_eq(engine.submit(play), "")
+		if activation != null and activation.object_id == fountain_id:
+			activated = true
+			break
+		assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_true(activated, "It sacrifices the Fountain in its main phase.")
+	assert_true(engine.pending_decision() is ChooseTargetsDecision)
+	assert_eq(_chosen_ids(engine, AiScenario.ask(engine, agent)), expected, "Both, the Runt too.")
+	assert_eq(_chosen_ids(engine, AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.CHEAP))), expected)
+
+
+## The object IDs an answer to the pending ChooseTargetsDecision chose, in ID order.
+func _chosen_ids(engine: MmEngine, answer: Variant) -> Array:
+	var decision: ChooseTargetsDecision = engine.pending_decision() as ChooseTargetsDecision
+	var ids: Array = []
+	for index: Variant in answer as Array:
+		ids.append(decision.candidates[index as int].id)
+	ids.sort()
+	return ids
+
+
 func test_returning_a_card_to_the_battlefield_tapped_is_considered_whenever_it_may_be_cast() -> void:
 	var unearth: MmCardDefinition = Scenario.free_reanimate("Unearth", true)
 

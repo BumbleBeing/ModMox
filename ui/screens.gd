@@ -4,6 +4,9 @@ extends RefCounted
 ## GUI knows the scene tree, so the run never names a scene file.
 
 const MENU: String = "res://ui/menu/main_menu.tscn"
+## Choose your Hero (milestone 22): where a new run begins, before the run exists, so it is no
+## Screen of RunFlow's.
+const CHOOSE_HERO: String = "res://ui/choose_hero/choose_hero_screen.tscn"
 const DECKBOX: String = "res://ui/deckbox/deckbox_screen.tscn"
 const DECKBUILDER: String = "res://ui/deckbuilder/deckbuilder_screen.tscn"
 const STAGE_INTRO: String = "res://ui/stage_map/stage_intro.tscn"

@@ -41,6 +41,70 @@ func test_with_nothing_to_find_the_agent_finds_nothing() -> void:
 	assert_eq(cheap.explain(), AiAgent.Reason.ONLY_CHOICE)
 
 
+func test_the_agent_names_itself_as_the_target_player_who_searches_and_counters_its_own_creature() -> void:
+	# Engine ADR 0057's second addendum, after Fertilid's Favor: nothing in it is harmful,
+	# so the Agent aims it all at its own side.
+	var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Bear", 2, 2)], [Scenario.creature("Wolf", 2, 2)],
+		[_free_favor(), Scenario.basic_land("Forest")])
+	assert_not_null(engine)
+	var agent: AiAgent = AiAgent.new()
+
+	var casts_favor: bool = false
+	for answered: int in 6:
+		if not engine.pending_decision() is PriorityDecision or engine.pending_decision().player_id != engine.hero().id:
+			break
+		var play: int = AiScenario.ask(engine, agent)
+		casts_favor = AiScenario.cast_name(engine, play) == "Favor"
+		assert_eq(engine.submit(play), "")
+		if casts_favor:
+			break
+		Scenario.resolve_stack(engine)
+	assert_true(casts_favor, "It casts the Favor in its main phase.")
+	if not casts_favor:
+		return
+
+	assert_eq(AiScenario.chosen_target(engine, AiScenario.ask(engine, agent)).id, engine.hero().id, "It searches its own library.")
+	assert_eq(AiScenario.let_answer(engine, agent), "")
+	var counters_on: ChooseTargetsDecision = engine.pending_decision() as ChooseTargetsDecision
+	assert_not_null(counters_on)
+	if counters_on == null:
+		return
+	var chosen: Array = AiScenario.ask(engine, agent)
+	assert_eq(chosen.size(), 1)
+	assert_eq(counters_on.candidates[chosen[0]].id, Scenario.permanent_named(engine, engine.hero().id, "Bear"))
+
+
+## "Target player searches their library for a basic land card, puts it onto the
+## battlefield tapped, then shuffles. Put two +1/+1 counters on up to one target artifact or
+## creature.", Fertilid's Favor as a sorcery costing {0}.
+func _free_favor() -> MmCardDefinition:
+	var searching: SearchLibraryEffect = Scenario.search(Scenario.basic_land_card(), 1, MmZone.Kind.BATTLEFIELD, false, true)
+	searching.players = Scenario.targeted(0)
+	var artifact_or_creature: MmFilter = Scenario.any_of([Scenario.of_type(MmCardTypes.CardType.ARTIFACT), Scenario.of_type(MmCardTypes.CardType.CREATURE)])
+	return Scenario.sorcery("Favor", Scenario.mana_cost(0), [Scenario.target_player(), Scenario.up_to_targets(artifact_or_creature, 1)],
+		[searching, Scenario.put_counters(MmCounter.Kind.PLUS_ONE_PLUS_ONE, 2, Scenario.targeted(1))])
+
+
+func test_after_a_creature_died_the_agent_puts_the_land_it_found_onto_the_battlefield() -> void:
+	# Engine ADR 0057's third addendum, after Caravan Vigil: a land on the battlefield beats one
+	# in hand, by either Agent.
+	for mode: AiAgent.Mode in [AiAgent.Mode.FULL, AiAgent.Mode.CHEAP]:
+		var searching: SearchLibraryEffect = Scenario.search(Scenario.basic_land_card())
+		searching.instead_condition = Scenario.died_this_turn(Scenario.of_type(MmCardTypes.CardType.CREATURE), MmTrigger.Whose.ANY)
+		var vigil: MmCardDefinition = Scenario.sorcery("Vigil", Scenario.mana_cost(0), [], [searching])
+		var cards: Array[MmCardDefinition] = Scenario.cycled([vigil, Scenario.basic_land("Forest"), Scenario.creature("Wisp", 0, 0)])
+		var engine: MmEngine = Scenario.find_engine(Scenario.setup_with(cards, Scenario.cycled([])), func(running: MmEngine) -> bool:
+			return Scenario.ready_in_main(running, 1, 0, "Vigil") and Scenario.card_in_hand(running, running.hero(), "Wisp") != -1)
+		assert_not_null(engine)
+		assert_eq(Scenario.cast_and_resolve(engine, "Wisp"), "", "A 0/0: it dies as it enters.")
+		assert_eq(Scenario.cast_to_search(engine, "Vigil"), "")
+		var agent: AiAgent = AiAgent.new(null, mode)
+		assert_eq(AiScenario.let_answer(engine, agent), "", "It finds a Forest.")
+		assert_true(engine.pending_decision() is ChooseYesOrNoDecision)
+
+		assert_eq(AiScenario.ask(engine, agent), ChooseYesOrNoDecision.Choice.YES)
+
+
 ## The Hero searching with a Seek in their first main phase, holding a Knight costing
 ## {W}{W}, having played a Forest, with Forests and Plains in their library.
 func _searching_with_white_in_hand(effect: SearchLibraryEffect = null) -> MmEngine:

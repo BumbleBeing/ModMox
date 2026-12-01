@@ -22,14 +22,15 @@ func after_each() -> void:
 	DirAccess.remove_absolute(FOLDER)
 
 
-## S2: starting a run saves it on the Deckbox, whose Close leads to the Stage Intro.
-func test_starting_a_run_saves_it_on_the_deckbox() -> void:
+## S2, amended in milestone 22: starting a run saves it on the Stage Intro, with no visit to the
+## Deckbox.
+func test_starting_a_run_saves_it_on_the_stage_intro() -> void:
 	var run: Run = _run()
 
 	RunFlow.start(run)
 
-	assert_eq(_saved_screen(), "DECKBOX")
-	assert_eq(_saved()["back_from_deckbox"], "STAGE_INTRO")
+	assert_eq(_saved_screen(), "STAGE_INTRO")
+	assert_eq(_saved()["back_from_deckbox"], "STAGE_MAP")
 
 
 ## S2: the run is saved as each of its Screens opens: the Stage Intro, the Stage Map, the
@@ -37,9 +38,8 @@ func test_starting_a_run_saves_it_on_the_deckbox() -> void:
 ## Map after them, and the Deckbox again after the deckbuilder.
 func test_the_run_is_saved_as_each_of_its_screens_opens() -> void:
 	var run: Run = _run()
-	RunFlow.start(run)
 
-	assert_eq(RunFlow.close_deckbox(), RunFlow.Screen.STAGE_INTRO)
+	assert_eq(RunFlow.start(run), RunFlow.Screen.STAGE_INTRO)
 	assert_eq(_saved_screen(), "STAGE_INTRO")
 	RunFlow.finish_intro()
 	assert_eq(_saved_screen(), "STAGE_MAP")

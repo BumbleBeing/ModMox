@@ -24,6 +24,21 @@ func numbers_with_answer(state: MmGameState, context: MmEffectContext, _answer: 
 	return numbers(state, context)
 
 
+## One more decision this effect asks once decision_as_it_begins() has been answered with
+## [param answer], or null for none, such as whether a card a search found goes somewhere
+## else instead (engine ADR 0057's third addendum). Its answer comes back to
+## numbers_with_answers().
+func decision_once_answered(_state: MmGameState, _context: MmEffectContext, _answer: Variant,
+		_stack_object_id: int) -> MmPendingDecision:
+	return null
+
+
+## The numbers this effect works out as it begins, once decision_as_it_begins() has been
+## answered with [param answer] and decision_once_answered() with [param later_answer].
+func numbers_with_answers(state: MmGameState, context: MmEffectContext, answer: Variant, _later_answer: Variant) -> Array[int]:
+	return numbers_with_answer(state, context, answer)
+
+
 ## The events this effect proposes at [param step], counting from 0, as one simultaneous
 ## batch worked out from the game as it is now. An empty batch means the effect is done.
 ## Effects never perform events themselves: resolution performs each batch, and can stop

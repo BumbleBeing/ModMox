@@ -69,6 +69,9 @@ var _card_name: String = ""
 var _granting_name: String = ""
 ## What an Aura's "enchanted" names, from its enchant ability: "enchanted land", or "".
 var _enchanted: String = ""
+## Whether the card has kicker, so its optional additional cost being paid is its being
+## kicked: "If it was kicked" (CR 702.33d).
+var _kicks: bool = false
 var _targets: Array[TargetRequirement] = []
 var _trigger: MmTrigger = null
 ## The target requirements an overload changed to "each" (CR 702.96b), by number.
@@ -80,6 +83,9 @@ var _named_overloaded: Dictionary[int, bool] = {}
 var _for_each_of: String = ""
 ## Whether the spell exiled what an overload found, so "the exiled card" is several cards.
 var _exiles_several: bool = false
+## Whether the top of the library the spell exiled is several cards, so "it" is "them", as
+## Seize Opportunity's "you may play them".
+var _exiles_several_from_top: bool = false
 ## The target requirements already named, which are "it" from then on.
 var _named: Dictionary[int, bool] = {}
 ## Whether a target already named is "that creature" rather than "it", as it is in what an
@@ -164,7 +170,8 @@ static func of_card(abilities: Array[MmAbility], card_types: Array[MmCardTypes.C
 		if keyword != "" and was_keyword:
 			lines[lines.size() - 1] += ", " + keyword.to_lower()
 		else:
-			lines.append(of_ability(ability, noun, enchanted_words(abilities), card_name, granting_names.get(index, "")))
+			lines.append(of_ability(ability, noun, enchanted_words(abilities), card_name, granting_names.get(index, ""),
+				_has_kicker(abilities)))
 		was_keyword = keyword != ""
 	if supertypes.has(MmCardTypes.Supertype.BASIC):
 		for index: int in lines.size():
@@ -184,24 +191,37 @@ static func lines_of(abilities: Array[MmAbility], noun: String) -> Array[String]
 ## [param ability] as a card prints it, with its cost or its trigger. [param noun] is what
 ## its source calls itself (see self_noun()), and [param enchanted] what an Aura's
 ## "enchanted" names (see enchanted_words()).
+## [param kicks] says the card has kicker, so "If it was kicked" (CR 702.33d).
 static func of_ability(ability: MmAbility, noun: String, enchanted: String = "", card_name: String = "",
-		granting_name: String = "") -> String:
+		granting_name: String = "", kicks: bool = false) -> String:
 	var writer: AbilityText = AbilityText.new(noun)
 	writer._enchanted = enchanted
+	writer._kicks = kicks
 	writer._card_name = card_name
 	writer._granting_name = granting_name
 	return writer._ability(ability)
 
 
+## Whether [param abilities] has kicker (CR 702.33a).
+static func _has_kicker(abilities: Array[MmAbility]) -> bool:
+	for ability: MmAbility in abilities:
+		if ability is KickerAbility:
+			return true
+	return false
+
+
 ## What "enchanted" names on a card with [param abilities]: "enchanted land" for one with
 ## "Enchant land" (CR 303.4), or "" for a card with no enchant ability. Oracle names it by its
 ## kind alone, as Aquitect's Defenses's "Enchant creature you control" says "enchanted
-## creature".
+## creature". One that enchants more than one kind, as Clawing Torment's "Enchant artifact or
+## creature", says "enchanted permanent".
 static func enchanted_words(abilities: Array[MmAbility]) -> String:
 	for ability: MmAbility in abilities:
 		if ability is EnchantAbility:
 			var writer: AbilityText = AbilityText.new("")
 			var filter: MmFilter = (ability as EnchantAbility).filter
+			if filter is AnyOfFilter:
+				return "enchanted permanent"
 			var kind: String = writer._filter_words(filter).noun
 			return "enchanted " + (kind if kind != "" else writer._noun_phrase(filter, false))
 		if ability is BestowAbility:
@@ -413,9 +433,27 @@ static func searched_words(most: int, is_up_to: bool, filter: MmFilter) -> Strin
 
 
 ## How many targets an "up to" choice asks for, as its prompt says it: "up to two targets",
-## "up to one target".
-static func up_to_targets_words(most: int) -> String:
+## "up to one target", or with [param least] "one or two targets" (engine ADR 0014's third
+## addendum).
+static func up_to_targets_words(most: int, least: int = 0) -> String:
+	if least > 0:
+		return "%s targets" % _least_to_most(least, most)
 	return "up to %s target%s" % [_number_word(most), "" if most == 1 else "s"]
+
+
+## "four +1/+1 counters" or "a +1/+1 counter": [param count] counters of [param kind], as
+## Storm the Seedcore's are counted.
+static func counters_words(count: int, kind: MmCounter.Kind) -> String:
+	if count == 1:
+		return "a %s counter" % MmCounter.label(kind)
+	return "%s %s counters" % [_number_word(count), MmCounter.label(kind)]
+
+
+## "One or two", as Coordinated Clobbering's targets are counted; "one to three" for a range
+## no card words yet.
+static func _least_to_most(least: int, most: int) -> String:
+	var joined: String = " or " if most == least + 1 else " to "
+	return _number_word(least) + joined + _number_word(most)
 
 
 ## The words of [param cost], as a cost of an ability of [param noun] reads them: "Pay 2
@@ -461,14 +499,26 @@ func _ability(ability: MmAbility) -> String:
 		var cycling: PackedStringArray = _cost_parts((ability as CyclingAbility).mana_cost, [])
 		return _capitalized(_cycling_word((ability as CyclingAbility).search)) + " " \
 			+ (", ".join(cycling) if not cycling.is_empty() else "{0}")
+	if ability is ReinforceAbility:
+		# CR 702.77a, engine ADR 0114: "Reinforce 3—{3}{G}", its count and its cost alone.
+		var reinforcing: PackedStringArray = _cost_parts((ability as ReinforceAbility).mana_cost, [])
+		return "Reinforce %d—%s" % [(ability as ReinforceAbility).count, ", ".join(reinforcing) if not reinforcing.is_empty() else "{0}"]
 	if ability is FlashbackAbility:
 		return _flashback(ability as FlashbackAbility)
+	if ability is KickerAbility:
+		# CR 702.33a: as cycling does, it prints its cost alone.
+		var kicker: PackedStringArray = _cost_parts((ability as KickerAbility).mana_cost, [])
+		return "Kicker " + (", ".join(kicker) if not kicker.is_empty() else "{0}")
 	if ability is AdditionalCostAbility:
 		# CR 601.2f: "As an additional cost to cast this spell, return a permanent you control
 		# to its owner's hand."
 		var additional: AdditionalCostAbility = ability as AdditionalCostAbility
 		var parts: PackedStringArray = _cost_parts(null, additional.costs)
 		var words: String = _uncapitalized(" and ".join(parts))
+		if additional.is_optional:
+			# Engine ADR 0086's third addendum, as Voltage Surge words it: "you may sacrifice
+			# an artifact".
+			return "As an additional cost to cast this spell, you may %s." % words
 		if additional.has_choice():
 			# Engine ADR 0086's second addendum, as Bayou Groff words it: "sacrifice a creature
 			# or pay {3}".
@@ -639,7 +689,7 @@ func _cycling_word(search: MmFilter) -> String:
 static func is_keyword(ability: MmAbility) -> bool:
 	return _keyword(ability) != "" or ability is ProtectionAbility or ability is EquipAbility or ability is FlashbackAbility \
 		or ability is AffinityAbility or ability is CyclingAbility or ability is ReconfigureAbility or ability is WardAbility \
-		or ability is EnchantAbility or ability is BestowAbility or ability is FabricateAbility
+		or ability is ReinforceAbility or ability is EnchantAbility or ability is BestowAbility or ability is FabricateAbility or ability is KickerAbility
 
 
 ## Whether a second instance of [param ability] on an object does nothing more, as a
@@ -677,6 +727,8 @@ static func _keyword(ability: MmAbility) -> String:
 		return "Skulk"
 	if ability is ImproviseAbility:
 		return "Improvise"  # CR 702.126a, without its reminder text (engine ADR 0099).
+	if ability is ConvokeAbility:
+		return "Convoke"  # CR 702.51a, without its reminder text (engine ADR 0113).
 	if ability is LifelinkAbility:
 		return "Lifelink"
 	if ability is IndestructibleAbility:
@@ -850,6 +902,19 @@ func _delayed_words(delayed: CreateDelayedTriggerEffect) -> String:
 	for effect: MmEffect in delayed.ability.effects:
 		var one: Array[MmEffect] = [effect]
 		clauses.append(_sentences(one, false).trim_suffix("."))
+	var dies: ZoneChangeTrigger = delayed.ability.trigger as ZoneChangeTrigger
+	if delayed.watched != null and dies != null and not dies.any_from_zone and dies.from_zone == MmZone.Kind.BATTLEFIELD \
+			and dies.to_zone == MmZone.Kind.GRAVEYARD:
+		# Engine ADR 0103's addendum, as Otherworldly Outburst words it: "When that creature dies
+		# this turn, create a 3/2 colorless Eldrazi Horror creature token."
+		var naming_again: bool = _names_again_with_that
+		_names_again_with_that = true
+		var watched: String = _selection(delayed.watched)
+		_names_again_with_that = naming_again
+		# Desperate Measures's "When it dies under your control this turn".
+		var under: String = {MmTrigger.Whose.ANY: "", MmTrigger.Whose.YOU: " under your control",
+			MmTrigger.Whose.OPPONENT: " under an opponent's control"}[dies.whose]
+		return "when %s dies%s%s, %s" % [watched, under, " this turn" if delayed.is_this_turn_only else "", _listed(clauses)]
 	var step: StepBeganTrigger = delayed.ability.trigger as StepBeganTrigger
 	if step == null:
 		return "%s %s" % [_listed(clauses), _fallback(delayed.ability.trigger, "_trigger")]
@@ -970,6 +1035,8 @@ func _trigger_text(trigger: MmTrigger, is_one_or_more: bool = false) -> String:
 		elif cast.whose == MmTrigger.Whose.OPPONENT:
 			whose_spell = "an opponent casts their"
 		return "whenever %s %s spell each turn%s" % [whose_spell, _ordinal(cast.nth_each_turn), _during_turn(cast)]
+	if trigger is CycledTrigger:
+		return "when you cycle this card"  # Deem Worthy's (CR 702.29, engine ADR 0059's addendum).
 	var drawn: CardDrawnTrigger = trigger as CardDrawnTrigger
 	if drawn != null:
 		# Faerie Vandal's "Whenever you draw your second card each turn".
@@ -1142,6 +1209,8 @@ func _condition(condition: MmCondition) -> String:
 		# Spinehorn Minotaur's "you've drawn two or more cards this turn".
 		return "%s drawn %s or more cards this turn" % [_drawers((at_least.value as CardsDrawnThisTurnValue).players),
 			_number_word(at_least.amount)]
+	if at_least != null and (at_least.value is ChosenXValue or at_least.value is PaidXValue):
+		return "X is %d or more" % at_least.amount  # Black Sun's Twilight's "If X is 5 or more".
 	var at_most: ValueAtMostCondition = condition as ValueAtMostCondition
 	if at_most != null and at_most.value is HandSizeValue and at_most.amount == 0:
 		# Blood Scrivener's "you have no cards in hand" (engine ADR 0097).
@@ -1162,7 +1231,9 @@ func _condition(condition: MmCondition) -> String:
 			loser = "you" if whose == MmTrigger.Whose.YOU else "an opponent"
 		return loser + " lost life this turn"
 	if condition is CastAnotherSpellThisTurnCondition:
-		return "you've cast another spell this turn"
+		# Mage Duel's "another instant or sorcery spell" (engine ADR 0050's fourth addendum).
+		var another: MmFilter = (condition as CastAnotherSpellThisTurnCondition).filter
+		return "you've cast another %s this turn" % ("spell" if another == null else _spell_phrase(another))
 	if condition is AttackedThisTurnCondition:
 		return "you attacked this turn"  # Raid's (engine ADR 0095's addendum).
 	if condition is GainedLifeThisTurnCondition:
@@ -1185,6 +1256,9 @@ func _condition(condition: MmCondition) -> String:
 		# "anywhere other than your hand": only its owner's own hand is ever cast from.
 		var place: String = "your hand" if cast_from.zone == MmZone.Kind.HAND else ZONE_NAMES[cast_from.zone]
 		return "this spell was cast from %s%s" % ["anywhere other than " if cast_from.is_anywhere_but else "", place]
+	if condition is AdditionalCostPaidCondition:
+		# CR 702.33d: Cinderclasm's "it was kicked", and Voltage Surge's words otherwise.
+		return "it was kicked" if _kicks else "this spell's additional cost was paid"
 	if condition is TimesResolvedThisTurnCondition:
 		return "this is the %s time this ability has resolved this turn" % _ordinal((condition as TimesResolvedThisTurnCondition).times)
 	var matches: SelectionMatchesCondition = condition as SelectionMatchesCondition
@@ -1340,7 +1414,13 @@ func _static(ability: ContinuousStaticAbility) -> String:
 			clauses.append(_continuous(continuous, true))
 		return _ended(_capitalized(_listed(clauses)) + " as long as " + condition)
 	var noun: String = _noun
+	var enchanted: String = _enchanted
 	_noun = "it"
+	# Clawing Torment's "As long as enchanted permanent is a creature, it gets -1/-1": what
+	# the condition named is "it" after, as the source is.
+	var matches: SelectionMatchesCondition = ability.condition as SelectionMatchesCondition
+	if matches != null and matches.selection is AttachedToSelection:
+		_enchanted = "it"
 	var subject: String = ""
 	for continuous: MmContinuousEffect in ability.effects:
 		var clause: String = _continuous(continuous, true)
@@ -1353,6 +1433,7 @@ func _static(ability: ContinuousStaticAbility) -> String:
 			clause = clause.substr(subject.length() + 1)
 		clauses.append(clause)
 	_noun = noun
+	_enchanted = enchanted
 	return _ended("As long as %s, %s" % [condition, _listed(clauses)])
 
 
@@ -1451,6 +1532,10 @@ func _sentences(effects: Array[MmEffect], starts_sentence: bool) -> String:
 		_for_each = ""
 		_for_each_of = ""
 		var clause: String = ""
+		# Bladed Battle-Fan's "attach it to target creature you control. That creature gains
+		# indestructible": after an attach, "it" could be either permanent.
+		var after_attach: bool = index >= 2 and effects[index - 2] is AttachEffect
+		_names_again_with_that = after_attach
 		var becoming: int = _becomes_run(effects, index - 1)
 		if becoming > 0:
 			clause = _becomes(effects.slice(index - 1, index - 1 + becoming))
@@ -1461,6 +1546,8 @@ func _sentences(effects: Array[MmEffect], starts_sentence: bool) -> String:
 				index += 1  # The second effect is said in the same clause.
 		if clause == "":
 			clause = _effect(effect)
+		if after_attach:
+			_names_again_with_that = false
 		if _for_each != "":
 			clause += " for each " + _for_each
 		if _where != "":
@@ -1483,6 +1570,22 @@ func _effect(effect: MmEffect) -> String:
 			dealer = "it"  # Oracle wording: "Whenever a creature you control enters, it deals ...".
 		elif damage.source != null:
 			dealer = _selection(damage.source)
+		if damage.is_divided:
+			# Monstrous Onslaught's "deals X damage divided as you choose among any number of
+			# target creatures", what is divided fixed as it is cast (engine ADR 0115).
+			var divided: MmValue = _divided_of(damage.recipients)
+			# Overloaded, each one it finds is dealt all of it (engine ADR 0115's addendum).
+			var how: String = "to" if damage.recipients is OverloadedSelection else "divided as you choose among"
+			var words: String = "%s deals %s damage %s %s" % [dealer, _amount(divided), how, _selection(damage.recipients)]
+			if _where != "":
+				_where += " as you cast this spell"
+			return words
+		if damage.is_each_source:
+			# Coordinated Clobbering's "They each deal damage to target creature an opponent
+			# controls equal to their power", its targets named already.
+			if _is_several_targets(damage.source) and dealer == "it":
+				dealer = "they"
+			return "%s each deal damage to %s equal to their power" % [dealer, _selection(damage.recipients)]
 		if not damage.amount is ConstantValue:
 			# Oracle wording: "deals damage to target creature equal to the number of ...".
 			return "%s deals damage to %s equal to %s" % [dealer, _selection(damage.recipients), _value_phrase(damage.amount)]
@@ -1547,6 +1650,7 @@ func _effect(effect: MmEffect) -> String:
 		var constant: ConstantValue = exiling.amount as ConstantValue
 		var top: String = "the top card" if constant != null and constant.value == 1 \
 			else "the top %s" % _cards(exiling.amount)
+		_exiles_several_from_top = top != "the top card"
 		if exiling.players is YouSelection:
 			return "exile %s of your library" % top
 		return "%s %s %s of %s library" % [_selection(exiling.players), _verb(exiling.players, "exile"), top,
@@ -1554,7 +1658,9 @@ func _effect(effect: MmEffect) -> String:
 	if effect is MayPlayExiledEffect:
 		# Engine ADR 0100: "You may play it until the end of your next turn", or "this turn".
 		var playing: MayPlayExiledEffect = effect as MayPlayExiledEffect
-		var it: String = "it" if playing.selection is MovedCardsSelection else _selection(playing.selection)
+		var it: String = _selection(playing.selection)
+		if playing.selection is MovedCardsSelection:
+			it = "them" if _exiles_several_from_top else "it"
 		if playing.duration == MayPlayExiledEffect.Duration.THIS_TURN:
 			return "you may play %s this turn" % it
 		return "you may play %s until the end of your next turn" % it
@@ -1630,6 +1736,11 @@ func _effect(effect: MmEffect) -> String:
 			_additional_counters(entering.amount, entering.kind)]
 	if effect is PutCountersEffect:
 		var put: PutCountersEffect = effect as PutCountersEffect
+		if put.is_divided:
+			# Storm the Seedcore's "distribute four +1/+1 counters among up to four target
+			# creatures you control" (engine ADR 0115).
+			var verb: String = "put %s on %s" if put.recipients is OverloadedSelection else "distribute %s among %s"
+			return verb % [_counters(_divided_of(put.recipients), put.kind), _selection(put.recipients)]
 		# "On each of up to two target creatures": the counters go on every one chosen.
 		var each_of: String = "each of " if _is_several_targets(put.recipients) else ""
 		return "put %s on %s%s" % [_counters(put.amount, put.kind), each_of, _selection(put.recipients)]
@@ -1725,7 +1836,10 @@ func _effect(effect: MmEffect) -> String:
 
 
 ## CR 701.23, as Oracle words it: "search your library for a basic land card, reveal it,
-## put it into your hand, then shuffle", or "up to two Plains cards ... reveal them".
+## put it into your hand, then shuffle", or "up to two Plains cards ... reveal them". With a
+## searcher, as Fertilid's Favor: "target player searches their library for a basic land
+## card, puts it onto the battlefield tapped, then shuffles" (engine ADR 0057's second
+## addendum).
 func _search(effect: SearchLibraryEffect) -> String:
 	var constant: ConstantValue = effect.amount as ConstantValue
 	var is_one: bool = constant != null and constant.value == 1
@@ -1735,19 +1849,46 @@ func _search(effect: SearchLibraryEffect) -> String:
 	else:
 		var how_many: String = _number_word(constant.value) if constant != null else _amount(effect.amount)
 		found = "up to %s %s" % [how_many, _card_phrase(effect.filter, true)]
+	var searcher: MmSelection = effect.players if effect.players != null else YouSelection.new()
+	var whose: String = "your" if searcher is YouSelection else "their"
 	var them: String = "it" if is_one else "them"
 	var put: String = ""
 	match effect.destination:
 		MmZone.Kind.HAND:
-			put = "put %s into your hand" % them
+			put = "%s %s into %s hand" % [_verb(searcher, "put"), them, whose]
 		MmZone.Kind.BATTLEFIELD:
-			put = "put %s onto the battlefield%s" % [them, " tapped" if effect.tapped else ""]
+			put = "%s %s onto the battlefield%s" % [_verb(searcher, "put"), them, " tapped" if effect.tapped else ""]
 		MmZone.Kind.GRAVEYARD:
-			put = "put %s into your graveyard" % them
+			put = "%s %s into %s graveyard" % [_verb(searcher, "put"), them, whose]
 		MmZone.Kind.EXILE:
-			put = "exile " + them
-	var reveal: String = ("reveal %s, " % them) if effect.reveal else ""
-	return "search your library for %s, %s%s, then shuffle" % [found, reveal, put]
+			put = "%s %s" % [_verb(searcher, "exile"), them]
+	var reveal: String = ("%s %s, " % [_verb(searcher, "reveal"), them]) if effect.reveal else ""
+	var search: String = "search" if searcher is YouSelection else "searches"
+	var subject: String = "" if searcher is YouSelection else _selection(searcher) + " "
+	var searching: String = "%s%s %s library for %s, %s%s, then %s" % [subject, search, whose, found, reveal, put,
+		_verb(searcher, "shuffle")]
+	if effect.instead_condition == null:
+		return searching
+	# Engine ADR 0057's third addendum, Caravan Vigil's morbid: "You may put that card onto
+	# the battlefield instead of putting it into your hand if a creature died this turn."
+	return "%s. You may put that card %s instead of putting it %s if %s" % [searching,
+		put_instead_words(effect.instead_destination, whose), put_instead_words(effect.destination, whose),
+		_condition(effect.instead_condition)]
+
+
+## Where a card is put, as "put it [words]" says it: "onto the battlefield", "into your hand"
+## (engine ADR 0057's third addendum). [param whose] is the zone's owner's possessive.
+static func put_instead_words(zone_kind: MmZone.Kind, whose: String = "your") -> String:
+	match zone_kind:
+		MmZone.Kind.BATTLEFIELD:
+			return "onto the battlefield"
+		MmZone.Kind.HAND:
+			return "into %s hand" % whose
+		MmZone.Kind.GRAVEYARD:
+			return "into %s graveyard" % whose
+		MmZone.Kind.EXILE:
+			return "into exile"
+	return "into %s library" % whose
 
 
 ## CR 701.20e, as Militia Bugler words it: "look at the top four cards of your library. You
@@ -1888,7 +2029,10 @@ func _continuous(continuous: MmContinuousEffect, is_static: bool, is_bare: bool 
 	var affected: String = _selection(continuous.affected)
 	if continuous is ModifyPowerToughnessContinuousEffect:
 		var modify: ModifyPowerToughnessContinuousEffect = continuous as ModifyPowerToughnessContinuousEffect
-		return "%s %s %s" % [affected, _bare_or_verb(continuous.affected, is_bare, "get"), _change(modify.power, modify.toughness)]
+		var get: String = _bare_or_verb(continuous.affected, is_bare, "get")
+		if not is_bare and _is_several_targets(continuous.affected):
+			get = "each get"  # Seize Opportunity's "up to two target creatures each get +2/+1".
+		return "%s %s %s" % [affected, get, _change(modify.power, modify.toughness)]
 	if continuous is SetPowerToughnessContinuousEffect:
 		var set_to: SetPowerToughnessContinuousEffect = continuous as SetPowerToughnessContinuousEffect
 		return "%s %s base power and toughness %s/%s" % [affected, "have" if affected == "you" or is_bare else "has",
@@ -2108,7 +2252,6 @@ func _gets_and_gains(first: MmEffect, second: MmEffect) -> String:
 	var gained: String = _continuous(gaining, false)
 	var gains: String = gained.substr(gained.find(" gain") + 1)
 	if _is_several_targets(modify.affected):
-		gets = gets.replace(" gets ", " each get ")
 		gains = "gain " + gains.trim_prefix("gains ")
 	return gets + " and " + gains + _duration_words(pump.duration)
 
@@ -2204,7 +2347,13 @@ func _selection(selection: MmSelection) -> String:
 	if selection is EachSelection:
 		return "each " + _noun_phrase((selection as EachSelection).filter, false)
 	if selection is ChosenSelection:
-		return _with_article(_noun_phrase((selection as ChosenSelection).filter, false))
+		var chosen: ChosenSelection = selection as ChosenSelection
+		var in_zone: CardsInZoneSelection = chosen.from_among as CardsInZoneSelection
+		if in_zone != null:
+			# Black Sun's Twilight's "a creature card with mana value X or less from your graveyard".
+			return "%s from %s %s" % [_with_article(_card_phrase(chosen.filter, false)), _whose_words(in_zone.whose),
+				(ZONE_NAMES[in_zone.zone] as String).trim_prefix("a ")]
+		return _with_article(_noun_phrase(chosen.filter, false))
 	if selection is TargetSelection:
 		return _target((selection as TargetSelection).target_index)
 	if selection is OverloadedSelection:
@@ -2287,11 +2436,30 @@ func _is_several(selection: MmSelection) -> bool:
 ## "Up to two target creatures", "up to two other target creatures you control": "other"
 ## comes before "target", as "another" does.
 func _up_to_targets(spec: TargetRequirement) -> String:
-	var phrase: String = _noun_phrase(spec.filter, spec.most != 1)
+	if spec.among == TargetRequirement.Among.GRAVEYARD_CARDS:
+		# Blood Fountain's "up to two target creature cards from your graveyard".
+		return "up to %s target %s" % [_number_word(spec.most), _graveyard_phrase(spec.filter, spec.most != 1)]
+	var phrase: String = _noun_phrase(spec.filter, spec.is_any_number or spec.most != 1)
 	var target: String = "target " + phrase
 	if phrase.begins_with(OTHER + " "):
 		target = "other target " + phrase.trim_prefix(OTHER + " ")
+	if spec.is_any_number:
+		return "any number of " + target  # Rabid Attack's "any number of target creatures you control".
+	if spec.least > 0:
+		return "%s %s" % [_least_to_most(spec.least, spec.most), target]  # "one or two target creatures"
 	return "up to %s %s" % [_number_word(spec.most), target]
+
+
+## What the requirement [param selection] targets for divides among its targets (engine
+## ADR 0115).
+func _divided_of(selection: MmSelection) -> MmValue:
+	var overloaded: OverloadedSelection = selection as OverloadedSelection
+	if overloaded != null:
+		return _overloaded[overloaded.overloaded_index].divided
+	var targeted: TargetSelection = selection as TargetSelection
+	assert(targeted != null and targeted.target_index < _targets.size() and _targets[targeted.target_index].divided != null,
+		"A divided effect's recipients are the targets of a divided requirement.")
+	return _targets[targeted.target_index].divided
 
 
 ## Whether [param selection] is the targets of an "up to" requirement that may choose more
@@ -2300,7 +2468,8 @@ func _is_several_targets(selection: MmSelection) -> bool:
 	var targeted: TargetSelection = selection as TargetSelection
 	if targeted == null or targeted.target_index >= _targets.size():
 		return false
-	return _targets[targeted.target_index].is_up_to and _targets[targeted.target_index].most > 1
+	var spec: TargetRequirement = _targets[targeted.target_index]
+	return spec.is_up_to and (spec.is_any_number or spec.most > 1)
 
 
 ## Whether [param selection] is a targeted card that can only be one its controller owns,
@@ -2308,9 +2477,12 @@ func _is_several_targets(selection: MmSelection) -> bool:
 func _is_yours(selection: MmSelection) -> bool:
 	if selection is SourceSelection and _is_from_graveyard:
 		return true  # Only a card's owner activates its ability in their graveyard.
-	var in_zone: CardsInZoneSelection = selection as CardsInZoneSelection
+	var chosen: ChosenSelection = selection as ChosenSelection
+	var in_zone: CardsInZoneSelection = chosen.from_among as CardsInZoneSelection if chosen != null \
+		else selection as CardsInZoneSelection
 	if in_zone != null:
-		return in_zone.whose == MmTrigger.Whose.YOU  # Raise the Past's cards are your own.
+		# Raise the Past's cards are your own, as is the card Black Sun's Twilight chooses.
+		return in_zone.whose == MmTrigger.Whose.YOU
 	var overloaded: OverloadedSelection = selection as OverloadedSelection
 	if overloaded != null:
 		return overloaded.overloaded_index < _overloaded.size() \
@@ -2485,15 +2657,15 @@ func _spell_phrase(filter: MmFilter) -> String:
 	return phrase if after.is_empty() else phrase + " " + " ".join(after)
 
 
-## "Creature card from your graveyard", or "card from a graveyard" for no filter. What
-## else follows the noun comes before the graveyard: "creature card with mana value 3 or
-## less from your graveyard".
-func _graveyard_phrase(filter: MmFilter) -> String:
+## "Creature card from your graveyard", or "card from a graveyard" for no filter, or with
+## [param is_plural] "creature cards from your graveyard". What else follows the noun comes
+## before the graveyard: "creature card with mana value 3 or less from your graveyard".
+func _graveyard_phrase(filter: MmFilter, is_plural: bool = false) -> String:
 	var words: FilterWords = _filter_words(filter)
 	var parts: PackedStringArray = PackedStringArray(words.adjectives)
 	if words.noun != "":
 		parts.append(words.noun)
-	parts.append("card")
+	parts.append("cards" if is_plural else "card")
 	var after: Array[String] = words.after.duplicate()
 	var whose: String = "a graveyard"
 	if after.has(YOU_OWN):
@@ -2714,6 +2886,11 @@ func _amount(value: MmValue) -> String:
 		# Goblin Gaveleer's "+2/+0 for each Equipment attached to it".
 		_for_each = _noun_phrase(((product.value as CountValue).selection as EachSelection).filter, false)
 		return str(product.factor)
+	if product != null and product.value is CardsInZoneValue:
+		# Growth Cycle's "+2/+2 until end of turn for each card originally named Growth
+		# Cycle in your graveyard".
+		_for_each = _cards_in_zone(product.value as CardsInZoneValue, false)
+		return str(product.factor)
 	# ADR 0061: "pay {X}" says what X is already, as {X} in a mana cost does (ADR 0076).
 	if not value is PaidXValue and not value is ChosenXValue:
 		_where = _value_phrase(value)
@@ -2773,7 +2950,7 @@ func _toughness_bound(filter: ToughnessFilter, is_negated: bool) -> String:
 func _bound(amount: int, value: MmValue, is_or_less: bool, is_negated: bool) -> String:
 	var or_less: bool = is_or_less != is_negated
 	var constant: ConstantValue = value as ConstantValue
-	if value is PaidXValue:
+	if value is PaidXValue or value is ChosenXValue:
 		if not is_negated:
 			return "X %s" % ("or less" if or_less else "or greater")
 		return "less than X" if or_less else "greater than X"
@@ -2814,6 +2991,10 @@ func _value_phrase(value: MmValue) -> String:
 		var named: EachSelection = (value as DifferentlyNamedCountValue).selection as EachSelection
 		if named != null:
 			return "the number of differently named " + _noun_phrase(named.filter, true)  # CR 201.2a.
+	if value is GreatestPowerValue:
+		var among_power: EachSelection = (value as GreatestPowerValue).selection as EachSelection
+		if among_power != null:
+			return "the greatest power among " + _noun_phrase(among_power.filter, true)  # Monstrous Onslaught.
 	if value is HandSizeValue:
 		return "the number of cards in %s hand" % _possessive(_selection((value as HandSizeValue).players))
 	if value is CardsDrawnThisTurnValue:
@@ -2847,9 +3028,8 @@ func _value_phrase(value: MmValue) -> String:
 ## "cards in your graveyard", or with a filter "artifact or creature cards in your
 ## graveyard" (engine ADR 0080): what [param counted] counts, plural with [param is_plural].
 func _cards_in_zone(counted: CardsInZoneValue, is_plural: bool) -> String:
-	var cards: String = "cards" if is_plural else "card"
-	if counted.filter != null:
-		cards = _noun_phrase(counted.filter, false) + " " + cards
+	# Growth Cycle's "card originally named Growth Cycle": a card, whatever its filter names.
+	var cards: String = _card_phrase(counted.filter, is_plural) if counted.filter != null else ("cards" if is_plural else "card")
 	return "%s in %s %s" % [cards, _whose_words(counted.whose), (ZONE_NAMES[counted.zone] as String).trim_prefix("a ")]
 
 

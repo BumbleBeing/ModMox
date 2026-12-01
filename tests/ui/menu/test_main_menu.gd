@@ -72,22 +72,64 @@ func test_each_menu_button_leads_where_it_says() -> void:
 		assert_true(ResourceLoader.exists(scene), "%s exists." % scene)
 
 
-func test_start_run_debug_begins_a_debug_run_at_the_deckbox_with_close() -> void:
+## CH13 (milestone 22): Start Run (debug) begins a debug run, playing as Urza, on the Stage
+## Intro, with no visit to the Deckbox.
+func test_start_run_debug_begins_a_debug_run_on_the_stage_intro() -> void:
 	var menu: MainMenu = _menu(PackedStringArray())
 	RunFlow.clear()
 
 	menu.button("Start Run (debug)").pressed.emit()
 
-	assert_eq(_went_to, [Screens.DECKBOX] as Array[String])
+	assert_eq(_went_to, [Screens.STAGE_INTRO] as Array[String])
 	assert_not_null(RunFlow.run)
+	assert_eq(RunFlow.run.hero, ContentHeroes.urza())
 	assert_not_null(RunFlow.run.deckbox.active())
-	assert_null(RunFlow.villain, "The run opens on the Deckbox with Close.")
-	assert_eq(RunFlow.back_from_deckbox, RunFlow.Screen.STAGE_INTRO)
+	assert_eq(RunFlow.back_from_deckbox, RunFlow.Screen.STAGE_MAP)
 	assert_eq(RunFlow.run.stage_visit.stage.name, "Kitty Keep", "The demo's Stage.")
-	var screen: Node = (load(Screens.DECKBOX) as PackedScene).instantiate()
-	assert_true(screen is DeckboxScreen)
+	var screen: Node = (load(Screens.STAGE_INTRO) as PackedScene).instantiate()
+	assert_true(screen is StageIntro)
 	screen.free()
 	RunFlow.clear()
+
+
+## Milestone 22: New Run opens Choose your Hero, and begins nothing yet.
+func test_new_run_opens_choose_your_hero() -> void:
+	var menu: MainMenu = _menu(PackedStringArray())
+	RunFlow.clear()
+
+	menu.button("New Run").pressed.emit()
+
+	assert_eq(_went_to, [Screens.CHOOSE_HERO] as Array[String])
+	assert_null(RunFlow.run, "The run begins at Begin Run.")
+	var screen: Node = (load(Screens.CHOOSE_HERO) as PackedScene).instantiate()
+	assert_true(screen is ChooseHeroScreen)
+	screen.free()
+
+
+## Milestone 22: New Run stands above the developer entries and Quit Game.
+func test_new_run_heads_the_menu_with_no_run_saved() -> void:
+	var menu: MainMenu = _menu(PackedStringArray())
+
+	assert_eq(_texts_of(menu), ["New Run", "Start Encounter", "Start Run (debug)", "Card Gallery", "Quit Game"] as Array[String])
+
+
+## CH11 (milestone 22): --choose-hero opens Choose your Hero.
+func test_the_choose_hero_flag_opens_choose_your_hero() -> void:
+	_menu(PackedStringArray(["--choose-hero"]))
+	await wait_process_frames(2)
+
+	assert_eq(_went_to, [Screens.CHOOSE_HERO] as Array[String])
+
+
+func test_the_choose_hero_flag_no_longer_skips_the_menu_once_left() -> void:
+	ChooseHeroScreen.has_left = true
+
+	var menu: MainMenu = _menu(PackedStringArray(["--choose-hero"]))
+	await wait_process_frames(2)
+	ChooseHeroScreen.has_left = false
+
+	assert_eq(_went_to, [] as Array[String])
+	assert_not_null(menu.button("New Run"))
 
 
 func test_there_is_no_deckbuilder_button_any_more() -> void:
@@ -534,13 +576,14 @@ func test_the_main_menu_shows_the_demo_version_at_its_bottom_right() -> void:
 	assert_eq(Vector2(label.anchor_left, label.anchor_top), Vector2.ONE, "Anchored at the bottom right.")
 
 
-## Milestone 20's T3: a playtest build's main menu offers Quit Game alone, its developer
-## entries hidden.
-func test_a_playtest_menu_offers_quit_game_alone() -> void:
+## Milestone 20's T3: a playtest build's main menu hides its developer entries; and CH10
+## (milestone 22): it offers New Run above Quit Game.
+func test_a_playtest_menu_offers_new_run_and_quit_game() -> void:
 	var menu: MainMenu = _menu(PackedStringArray(), true)
 
 	for entry: String in MainMenu.DEVELOPER_ENTRIES:
 		assert_null(menu.button(entry), "%s is hidden." % entry)
+	assert_eq(_texts_of(menu), ["New Run", "Quit Game"] as Array[String])
 	menu.button("Quit Game").pressed.emit()
 	assert_true(_has_quit)
 
@@ -566,6 +609,14 @@ func _menu(arguments: PackedStringArray, is_playtest: bool = false) -> MainMenu:
 	menu.is_playtest = is_playtest
 	add_child_autofree(menu)
 	return menu
+
+
+## The menu's buttons' words, top to bottom.
+func _texts_of(menu: MainMenu) -> Array[String]:
+	var texts: Array[String] = []
+	for found: Node in menu.window().find_children("*", "Button", true, false):
+		texts.append((found as Button).text)
+	return texts
 
 
 func _go(scene: String) -> void:

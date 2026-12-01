@@ -16,4 +16,15 @@ A copy of the game shares its delayed triggers, which never change once made, an
 
 **The Agent's attack planner knows a creature is doomed.** Simulation plays the sacrifice, but `AiAttackPlanner` judges each attacker by its own bar and holds creatures back for the swing back. A creature its player's own delayed trigger will sacrifice at the beginning of a step still to come this turn can never block in the other player's turn. So it always attacks, and is never kept home or counted as a defender.
 
-Left out until a card needs them (ADR 0001): a delayed trigger with an intervening "if" or targets of its own; one waiting for something other than a step to begin, such as "when that creature leaves the battlefield"; one that exiles or destroys "it" rather than sacrificing it, which the attack planner would also count as doomed; "them" in `AbilityText` for several tokens created; and showing a waiting delayed trigger on screen.
+Left out until a card needs them (ADR 0001): a delayed trigger with an intervening "if" or targets of its own; one waiting for something other than a step to begin or a creature to die, such as "when that creature leaves the battlefield"; one that exiles or destroys "it" rather than sacrificing it, which the attack planner would also count as doomed; "them" in `AbilityText` for several tokens created; and showing a waiting delayed trigger on screen.
+
+## Addendum: "When that creature dies this turn"
+
+Otherworldly Outburst says "Target creature gets +1/+0 until end of turn. When that creature dies this turn, create a 3/2 colorless Eldrazi Horror creature token." It is a delayed triggered ability (CR 603.7) that waits for one creature, and for this turn only.
+
+**`CreateDelayedTriggerEffect.watched` names what it waits for**, a Selection worked out as the effect happens and locked then, as a target's prevention shield is (ADR 0008): the delayed trigger keeps the IDs it found (`DelayedTrigger.watched_ids`) and triggers only for an event about one of them, here a `ZoneChangeTrigger` from the battlefield to a graveyard. A creature exiled never dies (CR 700.4), and one that has left and come back is a new object it does not wait for. With nothing found, as when the target became illegal, no delayed trigger is created.
+
+**`CreateDelayedTriggerEffect.is_this_turn_only` ends it with the turn**: at cleanup, with "until end of turn" effects (CR 514.2), every such delayed trigger still waiting is ended (`DelayedTriggerEndedEvent`). Its controller is the spell's, so the token is theirs whoever controlled the creature (CR 603.7d).
+
+`AbilityText` says it trigger first, as Oracle does: "When that creature dies this turn, create a 3/2 colorless Eldrazi Horror creature token." The Agent needs nothing of its own: a rollout in which the creature dies makes the token, so it pumps a blocker that is going to die anyway.
+

@@ -40,6 +40,27 @@ func test_a_run_log_replays_to_the_same_run() -> void:
 	assert_eq(_state_of(replay.run), _state_of(played))
 
 
+## CH8 (milestone 22): a run begun from Choose your Hero replays from its Run Log, dealt the
+## same Collection for the same Hero.
+func test_a_new_run_replays_with_the_same_hero_and_deal() -> void:
+	var run: Run = Run.begin(33, ContentHeroes.named("liliana"))
+	RunFlow.start(run)
+	RunFlow.finish_intro()
+	var deck: Deck = Deck.new()
+	deck.name = "Liliana's"
+	for card: DeckbuilderCard in run.collection.cards().slice(0, 40):
+		deck.card_ids.append(card.id)
+	run.deckbox.save(deck)
+	_walk_to_an_encounter(run)
+	_play(run, true)
+
+	var replay: RunReplay = RunReplay.replay(_log())
+
+	assert_eq(replay.reason, "", "The replay holds at every line.")
+	assert_eq(replay.run.hero, run.hero)
+	assert_eq(_state_of(replay.run), _state_of(run))
+
+
 ## S8: a log whose Encounter Seed was changed is caught at that line.
 func test_a_changed_encounter_seed_is_caught_at_its_line() -> void:
 	_play_a_short_run()
@@ -146,7 +167,6 @@ func test_shopping_at_a_workshop_replays() -> void:
 func test_selling_from_the_satchel_at_a_store_replays() -> void:
 	var run: Run = Run.debug(21, load(KITTY_KEEP) as StageDefinition)
 	RunFlow.start(run)
-	RunFlow.close_deckbox()
 	RunFlow.finish_intro()
 	_walk_to(run, StageMap.Kind.STORE)
 	assert_eq(RunFlow.arrive(), RunFlow.Screen.STORE)
@@ -192,7 +212,6 @@ func test_a_workshop_line_that_does_not_hold_is_caught_at_its_line() -> void:
 func _work_and_play_on() -> Run:
 	var run: Run = Run.debug(21, load(KITTY_KEEP) as StageDefinition)
 	RunFlow.start(run)
-	RunFlow.close_deckbox()
 	RunFlow.finish_intro()
 	_walk_to(run, StageMap.Kind.WORKSHOP)
 	assert_eq(RunFlow.arrive(), RunFlow.Screen.WORKSHOP)
@@ -265,7 +284,6 @@ func _forest() -> MmRunCard:
 func _shop_and_play_on() -> Run:
 	var run: Run = Run.debug(21, load(KITTY_KEEP) as StageDefinition)
 	RunFlow.start(run)
-	RunFlow.close_deckbox()
 	RunFlow.finish_intro()
 	for id: int in run.stage_visit.choices():
 		if run.stage_visit.map.nodes[id].kind == StageMap.Kind.STORE:
@@ -312,7 +330,6 @@ func _cheapest(run: Run) -> StoreGood:
 func _play_a_short_run() -> Run:
 	var run: Run = Run.debug(21, load(KITTY_KEEP) as StageDefinition)
 	RunFlow.start(run)
-	RunFlow.close_deckbox()
 	RunFlow.finish_intro()
 	var deck: Deck = run.deckbox.decks()[0]
 	deck.basic_lands["Forest"] = deck.basic_lands.get("Forest", 0) + 1

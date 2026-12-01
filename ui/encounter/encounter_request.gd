@@ -15,6 +15,11 @@ var difficulty: String = "easy"
 ## What each player is called; "" for a player who goes by their part.
 var hero_name: String = ""
 var villain_name: String = ""
+## The Hero's own Portrait, from a run's Named Hero (milestone 22); null for the placeholder,
+## Urza (PlayerPortraits).
+var hero_portrait: Texture2D = null
+## Its Pain Portrait, given with its Portrait; null for none.
+var hero_pain_portrait: Texture2D = null
 ## The Villain's own Portrait, from a run's Villain; null for the placeholder (PlayerPortraits).
 var villain_portrait: Texture2D = null
 ## Its Pain Portrait, given with its Portrait; null for none.
@@ -52,9 +57,13 @@ var card_names: Dictionary[MmRunCard, String] = {}
 
 
 ## The encounter against the Villain the Hero of [param run] is meeting, with the Hero
-## playing the Active Deck, in front of the Stage's Backdrop (ADR 0035).
+## playing the Active Deck, named and drawn as the run's Named Hero (milestone 22), in front
+## of the Stage's Backdrop (ADR 0035).
 static func for_run(run: Run) -> EncounterRequest:
 	var request: EncounterRequest = EncounterRequest.new()
+	request.hero_name = run.hero_name()
+	request.hero_portrait = run.hero.portrait
+	request.hero_pain_portrait = run.hero.pain_portrait
 	request.villain = run.stage_visit.meeting
 	request.villain_setup = request.villain.setup_for_tier(run.stage_visit.stage.tier)
 	request.villain_name = request.villain.name
@@ -72,7 +81,8 @@ static func for_run(run: Run) -> EncounterRequest:
 ## --hero=red_green --villain=white_black --seed=7 --difficulty=normal --emblems --potions
 ## --hero-name=Jackson --villain-name=Mishra --backdrop=red --armor=seers_cuirass
 ## --potions=big_gulp,big_gulp. Null when
-## they name no deck and no seed, which means "show the start form".
+## they name no deck and no seed, which means "show the start form". The Hero is Urza, named
+## "Urza" unless --hero-name= names it otherwise (milestone 22).
 static func from_arguments(arguments: PackedStringArray) -> EncounterRequest:
 	var request: EncounterRequest = EncounterRequest.new()
 	var is_asked_for: bool = false
@@ -104,6 +114,8 @@ static func from_arguments(arguments: PackedStringArray) -> EncounterRequest:
 		elif argument.begins_with("--armor="):
 			for armor: String in argument.trim_prefix("--armor=").split(",", false):
 				request.worn_armor.append(armor)
+	if is_asked_for and request.hero_name == "":
+		request.hero_name = ContentHeroes.urza().name
 	return request if is_asked_for else null
 
 

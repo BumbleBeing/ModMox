@@ -10,6 +10,10 @@ signal raised
 
 const LETHAL: Color = Color("#ff5648")
 const LEFT: Color = Color("#f3e9a0")
+## A share of +1/+1 counters, as a counter is light green.
+const COUNTERS: Color = Color("#9be38a")
+const SHARE_CHIP: String = "ShareChip"
+const SHARE_WIDTH: float = 56.0
 
 var _amount: Label
 var _minus: Button
@@ -36,6 +40,21 @@ static func left_chip(box: Rect2, left: int) -> Control:
 	chip.name = "LeftChip"
 	chip.position = box.position
 	var text: Label = _label("%d left" % left, Rect2(Vector2.ZERO, box.size), 17, LEFT if left > 0 else Color(1, 1, 1, 0.6))
+	text.name = "Text"
+	chip.add_child(text)
+	return chip
+
+
+## The chip on a target of a spell on the stack that divides among its targets, saying its
+## share: "+2" counters, or "3" damage (game ADR 0113).
+static func share_chip(box: Rect2, share: int, is_damage: bool) -> Control:
+	var width: float = SHARE_WIDTH
+	var chip: Panel = CardShapes.rounded(Vector2(width, box.size.y), 7, Color(0, 0, 0, 0.82))
+	chip.name = SHARE_CHIP
+	chip.position = Vector2(box.position.x + (box.size.x - width) / 2.0, box.position.y)
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var text: Label = _label(("%d" if is_damage else "+%d") % share, Rect2(Vector2.ZERO, chip.size), 24,
+		Color.WHITE if is_damage else COUNTERS)
 	text.name = "Text"
 	chip.add_child(text)
 	return chip

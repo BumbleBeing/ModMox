@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_kkddc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_giwdd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_l56mc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_bx63k"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/tap_cost.gd" id="3_eu77j"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="4_l01yu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/sacrifice_permanents_cost.gd" id="5_w1a57"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="6_betnh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="7_tr12e"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="8_3vuym"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/gain_life_effect.gd" id="9_3fol1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="10_pdr3b"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="12_ybveo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="13_kc5q7"]
+
+[sub_resource type="Resource" id="Resource_kr13i"]
+script = ExtResource("3_eu77j")
+
+[sub_resource type="Resource" id="Resource_7ohbh"]
+script = ExtResource("4_l01yu")
+
+[sub_resource type="Resource" id="Resource_mngpe"]
+script = ExtResource("5_w1a57")
+filter = SubResource("Resource_7ohbh")
+
+[sub_resource type="Resource" id="Resource_we4tf"]
+script = ExtResource("7_tr12e")
+value = 1
+
+[sub_resource type="Resource" id="Resource_l2lur"]
+script = ExtResource("8_3vuym")
+
+[sub_resource type="Resource" id="Resource_fsetk"]
+script = ExtResource("9_3fol1")
+amount = SubResource("Resource_we4tf")
+players = SubResource("Resource_l2lur")
+
+[sub_resource type="Resource" id="Resource_34a4x"]
+script = ExtResource("7_tr12e")
+value = 1
+
+[sub_resource type="Resource" id="Resource_5030d"]
+script = ExtResource("8_3vuym")
+
+[sub_resource type="Resource" id="Resource_3eh76"]
+script = ExtResource("10_pdr3b")
+amount = SubResource("Resource_34a4x")
+players = SubResource("Resource_5030d")
+
+[sub_resource type="Resource" id="Resource_pyko0"]
+script = ExtResource("2_giwdd")
+generic = 1
+symbols = Array[int]([2])
+
+[sub_resource type="Resource" id="Resource_lw7b5"]
+script = ExtResource("12_ybveo")
+mana_cost = SubResource("Resource_pyko0")
+costs = Array[ExtResource("2_l56mc")]([SubResource("Resource_kr13i"), SubResource("Resource_mngpe")])
+effects = Array[ExtResource("6_betnh")]([SubResource("Resource_fsetk"), SubResource("Resource_3eh76")])
+
+[sub_resource type="Resource" id="Resource_mtdsw"]
+script = ExtResource("2_giwdd")
+symbols = Array[int]([2])
+
+[resource]
+script = ExtResource("3_bx63k")
+name = "Witch's Cauldron"
+card_types = Array[int]([0])
+mana_cost = SubResource("Resource_mtdsw")
+abilities = Array[ExtResource("1_kkddc")]([SubResource("Resource_lw7b5")])
+rarity = 1

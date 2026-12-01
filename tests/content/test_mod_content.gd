@@ -10,6 +10,7 @@ const ACCEPTED: Dictionary[String, String] = {
 	"brazen": "Modified card gets +2/+1. It costs {1} more to cast.",
 	"bulky": "Modified card gets +1/+1. It costs {1} more to cast.",
 	"built": "Modified card gets +2/+2. It costs {2} more to cast.",
+	"complex": "Modified card costs {1} more to cast.",
 	"erupting": "Modified card gains \"Each creature you control has haste.\" and \"Whenever a creature you control enters, "
 		+ "it deals 1 damage to each opponent.\" It costs {R} more to cast.",
 	"finessing": "Modified card gains double strike. It costs {R/W} more to cast.",
@@ -19,7 +20,8 @@ const ACCEPTED: Dictionary[String, String] = {
 	"immaterial": "Modified card gains \"This creature can't be blocked.\"",
 	"mirroring": "Modified card gains \"{2}: This creature becomes a copy of another target creature, except it has "
 		+ "this ability. Activate only as a sorcery.\"",
-	"nomads": "Modified card gains \"{W}, {T}, Sacrifice this land: You gain 4 life.\"",
+	"mundane": "Modified card gains \"This creature loses all abilities.\"",
+	"nomads":"Modified card gains \"{W}, {T}, Sacrifice this land: You gain 4 life.\"",
 	"overloaded": "Modified card has every \"target\" in its text changed to \"each.\" It costs {3} more to cast.",
 	"overgrown": "Modified card gets +2/+2. It costs {G} more to cast.",
 	"protective": "Modified card gets +0/+1 and gains vigilance and lifelink. It costs {W} more to cast.",
@@ -28,6 +30,7 @@ const ACCEPTED: Dictionary[String, String] = {
 	"spiny": "Modified card gets +0/+2. It costs {1} more to cast.",
 	"steely": "Modified card gets +1/+2. It costs {1} more to cast.",
 	"strong": "Modified card gets +1/+0.",
+	"sudden": "Modified card gains flash.",
 	"titanic": "Modified card gets +4/+3. It costs {1}{G} more to cast.",
 	"tough": "Modified card gets +0/+1.",
 	"unstoppable": "Modified card gets +1/+1 and gains trample and deathtouch. It costs {G} more to cast.",

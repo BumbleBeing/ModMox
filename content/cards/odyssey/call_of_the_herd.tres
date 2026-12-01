@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_wck3o"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_g6464"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_suhr2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_5aace"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="3_o2npe"]
+[ext_resource type="Resource" path="res://content/tokens/elephant_3_3_green.tres" id="4_hfvdy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_2xh8u"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="6_4eueh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="7_0yukn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="8_8pb5f"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flashback_ability.gd" id="10_mkuoc"]
+
+[sub_resource type="Resource" id="Resource_je3xx"]
+script = ExtResource("3_o2npe")
+token = ExtResource("4_hfvdy")
+
+[sub_resource type="Resource" id="Resource_fu3q7"]
+script = ExtResource("7_0yukn")
+effects = Array[ExtResource("2_g6464")]([SubResource("Resource_je3xx")])
+
+[sub_resource type="Resource" id="Resource_s3kq7"]
+script = ExtResource("2_suhr2")
+generic = 3
+symbols = Array[int]([4])
+
+[sub_resource type="Resource" id="Resource_ta4bm"]
+script = ExtResource("10_mkuoc")
+mana_cost = SubResource("Resource_s3kq7")
+
+[sub_resource type="Resource" id="Resource_bynbj"]
+script = ExtResource("2_suhr2")
+generic = 2
+symbols = Array[int]([4])
+
+[resource]
+script = ExtResource("3_5aace")
+name = "Call of the Herd"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_bynbj")
+abilities = Array[ExtResource("1_wck3o")]([SubResource("Resource_fu3q7"), SubResource("Resource_ta4bm")])
+rarity = 2

@@ -65,6 +65,14 @@ func test_a_hex_takes_power_and_toughness_away() -> void:
 	assert_eq(ModText.of(mod), "Modified card gets -1/-1. It costs {1} more to cast.")
 
 
+func test_a_hex_with_no_augmentation_says_only_what_it_costs() -> void:
+	# Complex (ADR 0029's addendum): its Mod Cost is the whole of it, so it is the subject's.
+	var mod: Mod = _creature_mod([], Fixture.mana_cost(1))
+	mod.is_hex = true
+
+	assert_eq(ModText.of(mod), "Modified card costs {1} more to cast.")
+
+
 func test_a_land_mod_has_no_cost_sentence() -> void:
 	var tap: ActivatedAbility = ActivatedAbility.new()
 	tap.costs = [TapCost.new()] as Array[MmCost]

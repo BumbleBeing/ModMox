@@ -1,6 +1,7 @@
 extends GutTest
-## How the debug run moves between screens (milestones 16 and 17): the Deckbox first, the
-## Stage Intro, the Stage Map, the Deckbox before each encounter met there, the encounter,
+## How a run moves between screens (milestones 16 and 17): the Stage Intro first, with no
+## visit to the Deckbox (milestone 22), the Stage Map, the Deckbox before each encounter met
+## there, the encounter,
 ## and back to the Stage Map, through the Spoils screen after a win (milestone 18); the Boss
 ## again after losing to it. A beaten Boss's Spoils lead to the next Tier's Stage Intro, and
 ## the fifth Boss's to Run Won, the Credits and the main menu; the last Heart lost leads to
@@ -15,14 +16,14 @@ func after_each() -> void:
 	RunFlow.clear()
 
 
-## T11: the debug run opens the Deckbox with Close, then the Stage Intro, then the Stage Map.
-func test_a_run_opens_the_deckbox_with_close_then_the_stage_intro_then_the_stage_map() -> void:
+## T11, amended in milestone 22 (ADR 0037): a run opens on the Stage Intro, with no visit to
+## the Deckbox, then the Stage Map.
+func test_a_run_opens_on_the_stage_intro_then_the_stage_map() -> void:
 	var run: Run = Run.debug(4)
 
-	assert_eq(RunFlow.start(run), RunFlow.Screen.DECKBOX)
+	assert_eq(RunFlow.start(run), RunFlow.Screen.STAGE_INTRO)
 	assert_eq(RunFlow.run, run)
-	assert_null(RunFlow.villain, "No Villain: the Deckbox has Close.")
-	assert_eq(RunFlow.back_from_deckbox, RunFlow.Screen.STAGE_INTRO)
+	assert_null(RunFlow.villain)
 	assert_eq(RunFlow.finish_intro(), RunFlow.Screen.STAGE_MAP)
 	assert_eq(RunFlow.back_from_deckbox, RunFlow.Screen.STAGE_MAP)
 

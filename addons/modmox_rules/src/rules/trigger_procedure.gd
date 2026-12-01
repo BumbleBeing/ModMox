@@ -61,6 +61,8 @@ func next_decision() -> MmPendingDecision:
 			continue
 		if _stack_object_id != 0 and _next_target < _target_requirements.size():
 			var context: MmEffectContext = MmEffectContext.of_stack_object(_state.object(_stack_object_id))
+			assert(_target_requirements[_next_target].divided == null,
+				"Later: a triggered ability dividing among its targets (CR 603.3d), when a card needs it (engine ADR 0115).")
 			var choice: MmPendingDecision = TargetChoice.decision_for(_state, _controller_id, _stack_object_id,
 				_target_requirements, _next_target, context, false)
 			if choice != null:

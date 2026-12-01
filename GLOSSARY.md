@@ -183,11 +183,11 @@ An Item the Hero holds (a Hex aside) and can apply, in the deckbuilder only, to 
 _Avoid_: Modification (the engine's term), upgrade, enchantment
 
 **Hex**:
-A Mod that harms the card it is on. It has everything a Mod has, and its Augmentation may be a downside, such as "this enters tapped". The Hero never holds or applies one: it arrives already on a card, and takes one of that card's three Mod Slots.
+A Mod that harms the card it is on. It has everything a Mod has, and its Augmentation may be a downside, such as "this enters tapped", or none, when its Mod Cost is its downside. The Hero never holds or applies one: it arrives already on a card, and takes one of that card's three Mod Slots.
 _Avoid_: Curse, bad mod, downgrade
 
 **Augmentation**:
-What a Mod does to the card it is on, such as "+1/+1 and trample": one or more changes to its characteristics or abilities. A Hex's may be a downside.
+What a Mod does to the card it is on, such as "+1/+1 and trample": one or more changes to its characteristics or abilities. A Hex's may be a downside, or none at all when its Mod Cost is the whole of it, as Complex's "Modified card costs {1} more to cast."
 _Avoid_: Effect (a rules term), bonus, stats
 
 **Mod Cost**:
@@ -239,7 +239,7 @@ An authored set of cards that joins one or more Pools once it is unlocked, named
 _Avoid_: Expansion, unlock pool, bonus pool
 
 **Starting Pool**:
-The cards a run's first Collection is dealt from, authored as one Pool. Each card falls in one of its groups by what the card is: lands, then the five colors, colorless cards and multicolored cards; a multicolored card is in the multicolored group, whatever its colors. The deal is semi-random: about a third of it is of the Hero Color, and the rest is spread over the other groups. Achievements can add cards to it, some of them new and powerful.
+The cards a run's first Collection is dealt from, authored as one Pool. Each card falls in one of its groups by what the card is: lands, then the five colors, colorless cards and multicolored cards; a multicolored card is in the multicolored group, whatever its colors. The deal is random but for a head start: a few cards from the Hero Color's group first, then the rest from the whole Pool, that group included. Achievements can add cards to it, some of them new and powerful.
 _Avoid_: Starter deck, card pool, starting collection
 
 **Store Pool**:
@@ -255,15 +255,19 @@ The screen a new run starts on, where the player chooses the Hero to play as: a 
 _Avoid_: Hero Selection, character select, Hero screen
 
 **Named Hero**:
-A Hero that is a Magic planeswalker, offered on Choose your Hero. Its name, its Hero Color, its Portrait and its Statuses are its own, and the player changes none of them. Some of its Statuses are no one else's, and one may bar Armor Slots.
+A Hero that is a Magic planeswalker, offered on Choose your Hero. Its name, its Hero Color, its Portrait, its Statuses and its Starting Items are its own, and the player changes none of them. Some of its Statuses are no one else's, and one may bar Armor Slots.
 _Avoid_: Character, class, preset
+
+**Starting Items**:
+The Items a Hero begins a run holding, its own as its Statuses are.
+_Avoid_: Loadout, starting gear, kit
 
 **Custom Hero**:
 The Hero the player makes on Choose your Hero. The player gives its name and, alone among Heroes, chooses its Hero Color, or none, and the Statuses it takes. Its Portrait is one of a set kept for Custom Heroes, some of them drawn after planeswalkers, so a Named Hero may share its Portrait with that set.
 _Avoid_: Custom character, blank Hero, player-made Hero
 
 **Hero Color**:
-The one color of mage the Hero plays as. A Named Hero's is its own; the Custom Hero's is chosen on Choose your Hero, and may be none. It weights the deal from the Starting Pool toward that color, and with none the deal favors no color; the Hero can still play cards of any color.
+The one color of mage the Hero plays as, or none. A Named Hero's is its own; the Custom Hero's is chosen on Choose your Hero. It weights the deal from the Starting Pool toward that color, and with none the deal favors no color; the Hero can still play cards of any color.
 _Avoid_: Class, mage type, deck color
 
 **Vault**:
@@ -337,7 +341,7 @@ The Decks the Hero has saved in the run, and the screen that lists them, sets th
 _Avoid_: Deck list, deck slots, saved decks
 
 **Active Deck**:
-The one Deck in the Deckbox that the Hero takes into encounters.
+The one Deck in the Deckbox that the Hero takes into encounters: the one last saved or set active.
 _Avoid_: Current deck, equipped deck, main deck
 
 **Basic land**:
@@ -612,11 +616,15 @@ The line across the middle of the board from a blocker to the attacker it blocks
 _Avoid_: Arrow, connector, link
 
 **Damage Stepper**:
-The "− 3 +" on a creature, or on a player's portrait, that says how much combat damage it is being given while damage is divided. The number is red once it is lethal.
+The "− 3 +" on a creature, or on a player's portrait, that says how much combat damage it is being given while damage is divided. The number is red once it is lethal. While a spell's Division is made, each of its targets carries one too, never below one, and the Answer Row's left half says how much is left (ADR 0113).
 _Avoid_: Spinner, counter (a rules term), slider
 
+**Share Chip**:
+The dark chip on a target of a spell on the stack that divides among its targets, saying what that target was given: "+2" for counters, "3" for damage (ADR 0113). It comes and goes with the target's dashed Stack Mark.
+_Avoid_: Share badge, division tag
+
 **Option Menu**:
-The dropdown that opens where a card was clicked when the click could mean more than one thing, with a row for each: a permanent's abilities now, and later choices such as kicker or which half of an adventure card to cast. It shows three rows and scrolls for more, except that a choice of the color of mana of any color shows all five, a row each, "Add {W}" to "Add {G}" (ADR 0073). A row draws its mana symbols as pips, and while the Hero pays by hand a color that pays something still owed glows green. It closes without choosing at a click anywhere else, or a press of the cancel key, which then cancels nothing more.
+The dropdown that opens where a card was clicked when the click could mean more than one thing, with a row for each: a permanent's abilities, and a card's casts, such as "Cast Cinderclasm" and "Cast Cinderclasm with kicker" (engine ADR 0086's third addendum), or which half of an adventure card to cast. It shows three rows and scrolls for more, except that a choice of the color of mana of any color shows all five, a row each, "Add {W}" to "Add {G}" (ADR 0073). A row draws its mana symbols as pips, and while the Hero pays by hand a color that pays something still owed glows green. It closes without choosing at a click anywhere else, or a press of the cancel key, which then cancels nothing more.
 _Avoid_: Ability menu, context menu, popup
 
 **Pause Menu**:

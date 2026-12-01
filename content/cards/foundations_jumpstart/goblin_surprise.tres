@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_el7hj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_e5kaa"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_mgwek"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="3_k8peb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_msine"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="4_ielhv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="5_a2ol5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/controlled_by_filter.gd" id="6_1frjv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="7_6gd5l"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/each_selection.gd" id="8_jjj1w"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="9_7sdvk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="10_gt7o6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="11_rqxg5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="12_b46km"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="13_en5du"]
+[ext_resource type="Resource" path="res://content/tokens/goblin_1_1_red.tres" id="14_ebn15"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="15_bgape"]
+
+[sub_resource type="Resource" id="Resource_j6ovm"]
+script = ExtResource("5_a2ol5")
+
+[sub_resource type="Resource" id="Resource_mip1g"]
+script = ExtResource("6_1frjv")
+
+[sub_resource type="Resource" id="Resource_f6arw"]
+script = ExtResource("7_6gd5l")
+filters = Array[ExtResource("4_ielhv")]([SubResource("Resource_j6ovm"), SubResource("Resource_mip1g")])
+
+[sub_resource type="Resource" id="Resource_mc3d0"]
+script = ExtResource("8_jjj1w")
+filter = SubResource("Resource_f6arw")
+
+[sub_resource type="Resource" id="Resource_xydi2"]
+script = ExtResource("9_7sdvk")
+value = 2
+
+[sub_resource type="Resource" id="Resource_wp4gn"]
+script = ExtResource("9_7sdvk")
+
+[sub_resource type="Resource" id="Resource_wdcis"]
+script = ExtResource("10_gt7o6")
+power = SubResource("Resource_xydi2")
+toughness = SubResource("Resource_wp4gn")
+affected = SubResource("Resource_mc3d0")
+
+[sub_resource type="Resource" id="Resource_m3su5"]
+script = ExtResource("11_rqxg5")
+continuous = SubResource("Resource_wdcis")
+
+[sub_resource type="Resource" id="Resource_s4sgn"]
+script = ExtResource("3_k8peb")
+effects = Array[ExtResource("2_mgwek")]([SubResource("Resource_m3su5")])
+
+[sub_resource type="Resource" id="Resource_dy8ie"]
+script = ExtResource("13_en5du")
+token = ExtResource("14_ebn15")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_n0i8x"]
+script = ExtResource("3_k8peb")
+effects = Array[ExtResource("2_mgwek")]([SubResource("Resource_dy8ie")])
+
+[sub_resource type="Resource" id="Resource_cm47m"]
+script = ExtResource("15_bgape")
+modes = Array[ExtResource("3_k8peb")]([SubResource("Resource_s4sgn"), SubResource("Resource_n0i8x")])
+
+[sub_resource type="Resource" id="Resource_8gk4j"]
+script = ExtResource("2_e5kaa")
+generic = 2
+symbols = Array[int]([3])
+
+[resource]
+script = ExtResource("3_msine")
+name = "Goblin Surprise"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_8gk4j")
+abilities = Array[ExtResource("1_el7hj")]([SubResource("Resource_cm47m")])
+rarity = 1

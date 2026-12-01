@@ -17,6 +17,8 @@ const SCENERY: String = "scenery"
 const STORE_STOCK: String = "store_stock"
 ## What a Workshop stocks (milestone 25).
 const WORKSHOP_STOCK: String = "workshop_stock"
+## A new run's Collection, dealt from the Starting Pool (milestone 22).
+const STARTING_POOL: String = "starting_pool"
 
 var _run_seed: int
 var _streams: Dictionary[String, RandomNumberGenerator] = {}

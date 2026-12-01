@@ -4,7 +4,10 @@ extends Resource
 ## (CR 115.1), with a Filter saying what may be chosen. Effects refer to the chosen target
 ## through a TargetSelection with this requirement's index (ADR 0014). "Up to two target
 ## creatures" is one requirement too, choosing from none to two different objects
-## (CR 115.1d, 115.3, 601.2c), and its TargetSelection selects each one chosen.
+## (CR 115.1d, 115.3, 601.2c), and its TargetSelection selects each one chosen. "Any number
+## of target creatures you control" is an "up to" with no number (engine ADR 0014's second
+## addendum). "One or two target creatures" is an "up to two" with [member least] 1 (engine
+## ADR 0014's third addendum).
 
 ## Where the targets are. Saved in Content, so values are explicit and only ever added.
 ## SPELLS is "target spell": a spell on the stack, never an ability (CR 115.1, 112.1).
@@ -23,21 +26,51 @@ enum Among { PLAYERS_AND_PERMANENTS = 0, SPELLS = 1, GRAVEYARD_CARDS = 2, ABILIT
 ## "Up to [member most] target ...": any number from none to [member most] may be chosen
 ## (CR 601.2c), so it can always be chosen, even with nothing to target.
 @export var is_up_to: bool = false
+## With [member is_up_to], "any number of target ...", as Rabid Attack's: from none to every
+## legal target, and [member most] is not read. It takes ANY_NUMBER_PLACES places, more than
+## an encounter ever has legal targets, since a stack object's places are fixed (ADR 0014).
+@export var is_any_number: bool = false
+## With [member is_up_to], the least number that must be chosen: 1 for "one or two target
+## creatures" (CR 601.2c). 0 for a plain "up to", which may choose none.
+@export var least: int = 0
+## "[amount] divided among" this requirement's targets, as "Distribute four +1/+1 counters
+## among up to four target creatures you control" (CR 601.2d, engine ADR 0115): read once its
+## targets are chosen, and divided then among them by the caster, each given at least one, so
+## no more targets may be chosen than it is. A divided PutCountersEffect or DealDamageEffect
+## gives each target its share. Null for anything not divided.
+@export var divided: MmValue = null
+
+## The places an "any number" requirement takes, and so the most it may choose.
+const ANY_NUMBER_PLACES: int = 64
 
 
 ## How many places this requirement takes in a stack object's targets: one for each object
 ## it may choose (ADR 0014).
 func place_count() -> int:
 	assert(most >= 1 and (most == 1 or is_up_to), "Only \"up to\" may choose more than one target (ADR 0001).")
-	assert(not is_up_to or among == Among.PLAYERS_AND_PERMANENTS,
-		"Later: \"up to\" spells, abilities or cards in graveyards, when a card needs them.")
-	return most
+	assert(not is_any_number or is_up_to, "\"Any number\" is an \"up to\" with no number.")
+	assert(least == 0 or (is_up_to and least <= most), "A least number of targets belongs to an \"up to\" (ADR 0014).")
+	assert(divided == null or is_up_to, "Later: dividing among an exact number of targets, when a card needs it (ADR 0001).")
+	# Blood Fountain's "up to two target creature cards from your graveyard" (ADR 0014's addendum).
+	assert(not is_up_to or among == Among.PLAYERS_AND_PERMANENTS or among == Among.GRAVEYARD_CARDS,
+		"Later: \"up to\" spells or abilities, when a card needs them.")
+	return ANY_NUMBER_PLACES if is_any_number else most
+
+
+## The most targets it may choose from [param legal_count] legal ones: [member most], or for
+## "any number" every one, though never fewer than one, so its choice still says "up to one"
+## with none to choose.
+func most_to_choose(legal_count: int) -> int:
+	return clampi(legal_count, 1, ANY_NUMBER_PLACES) if is_any_number else most
 
 
 ## Whether its targets can be chosen right now: there is a legal target, or it is "up to"
-## and may choose none (CR 601.2c, 603.3d, 700.2a).
+## and may choose none (CR 601.2c, 603.3d, 700.2a), or there are as many as its
+## [member least].
 func can_be_chosen(state: MmGameState, context: MmEffectContext) -> bool:
-	return is_up_to or not legal_targets(state, context).is_empty()
+	if is_up_to and least <= 0:
+		return true
+	return legal_targets(state, context).size() >= maxi(least, 1)
 
 
 ## Whether every one of [param requirements] can be chosen right now.

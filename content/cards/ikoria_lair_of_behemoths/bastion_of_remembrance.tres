@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_qo0j3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_1rktj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_r8t6x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_13ckv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="3_c3y2o"]
+[ext_resource type="Resource" path="res://content/tokens/human_soldier_1_1_white.tres" id="4_seilf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_0b7rs"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="6_7fhsj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="7_56n7x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="8_o430n"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="9_ci4y0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="10_mhns0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/each_opponent_selection.gd" id="11_jgqct"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/lose_life_effect.gd" id="12_vj008"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="13_3rtbv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/gain_life_effect.gd" id="14_336aw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="15_w0fks"]
+
+[sub_resource type="Resource" id="Resource_cqhlw"]
+script = ExtResource("3_c3y2o")
+token = ExtResource("4_seilf")
+
+[sub_resource type="Resource" id="Resource_0p2qc"]
+script = ExtResource("8_o430n")
+
+[sub_resource type="Resource" id="Resource_nsf25"]
+script = ExtResource("9_ci4y0")
+filter = SubResource("Resource_0p2qc")
+
+[sub_resource type="Resource" id="Resource_bhfcq"]
+script = ExtResource("6_7fhsj")
+trigger = SubResource("Resource_nsf25")
+effects = Array[ExtResource("2_1rktj")]([SubResource("Resource_cqhlw")])
+
+[sub_resource type="Resource" id="Resource_s6rj7"]
+script = ExtResource("10_mhns0")
+value = 1
+
+[sub_resource type="Resource" id="Resource_2vmni"]
+script = ExtResource("11_jgqct")
+
+[sub_resource type="Resource" id="Resource_koui1"]
+script = ExtResource("12_vj008")
+amount = SubResource("Resource_s6rj7")
+players = SubResource("Resource_2vmni")
+
+[sub_resource type="Resource" id="Resource_6a5n5"]
+script = ExtResource("10_mhns0")
+value = 1
+
+[sub_resource type="Resource" id="Resource_scksh"]
+script = ExtResource("13_3rtbv")
+
+[sub_resource type="Resource" id="Resource_13tye"]
+script = ExtResource("14_336aw")
+amount = SubResource("Resource_6a5n5")
+players = SubResource("Resource_scksh")
+
+[sub_resource type="Resource" id="Resource_4itw3"]
+script = ExtResource("15_w0fks")
+
+[sub_resource type="Resource" id="Resource_6s4bj"]
+script = ExtResource("9_ci4y0")
+any_from_zone = false
+to_zone = 2
+filter = SubResource("Resource_4itw3")
+whose = 1
+
+[sub_resource type="Resource" id="Resource_wjk4f"]
+script = ExtResource("6_7fhsj")
+trigger = SubResource("Resource_6s4bj")
+effects = Array[ExtResource("2_1rktj")]([SubResource("Resource_koui1"), SubResource("Resource_13tye")])
+
+[sub_resource type="Resource" id="Resource_jxdlh"]
+script = ExtResource("2_r8t6x")
+generic = 2
+symbols = Array[int]([2])
+
+[resource]
+script = ExtResource("3_13ckv")
+name = "Bastion of Remembrance"
+card_types = Array[int]([2])
+mana_cost = SubResource("Resource_jxdlh")
+abilities = Array[ExtResource("1_qo0j3")]([SubResource("Resource_bhfcq"), SubResource("Resource_wjk4f")])
+rarity = 1

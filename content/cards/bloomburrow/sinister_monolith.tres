@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_b1smy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_ip3mi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_yvpv8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_bxxlo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_uej2p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/each_opponent_selection.gd" id="4_nntsi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/lose_life_effect.gd" id="5_sahpy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="6_07lro"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/gain_life_effect.gd" id="7_o3yin"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="8_5a3qx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="9_i6ql2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_qlvn1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/step_began_trigger.gd" id="11_n3bbp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="12_rugkf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/tap_cost.gd" id="13_vasat"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/pay_life_cost.gd" id="14_0d3m8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/sacrifice_this_cost.gd" id="15_igk3b"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="16_n3o3x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="17_irljs"]
+
+[sub_resource type="Resource" id="Resource_ncqnx"]
+script = ExtResource("3_uej2p")
+value = 1
+
+[sub_resource type="Resource" id="Resource_163t2"]
+script = ExtResource("4_nntsi")
+
+[sub_resource type="Resource" id="Resource_hy4xe"]
+script = ExtResource("5_sahpy")
+amount = SubResource("Resource_ncqnx")
+players = SubResource("Resource_163t2")
+
+[sub_resource type="Resource" id="Resource_jmqus"]
+script = ExtResource("3_uej2p")
+value = 1
+
+[sub_resource type="Resource" id="Resource_xo1cx"]
+script = ExtResource("6_07lro")
+
+[sub_resource type="Resource" id="Resource_r623e"]
+script = ExtResource("7_o3yin")
+amount = SubResource("Resource_jmqus")
+players = SubResource("Resource_xo1cx")
+
+[sub_resource type="Resource" id="Resource_ab0p1"]
+script = ExtResource("11_n3bbp")
+step = 4
+
+[sub_resource type="Resource" id="Resource_lafuy"]
+script = ExtResource("9_i6ql2")
+trigger = SubResource("Resource_ab0p1")
+effects = Array[ExtResource("2_yvpv8")]([SubResource("Resource_hy4xe"), SubResource("Resource_r623e")])
+
+[sub_resource type="Resource" id="Resource_aq02c"]
+script = ExtResource("13_vasat")
+
+[sub_resource type="Resource" id="Resource_m4dgv"]
+script = ExtResource("14_0d3m8")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_h1gcn"]
+script = ExtResource("15_igk3b")
+
+[sub_resource type="Resource" id="Resource_wtjpb"]
+script = ExtResource("3_uej2p")
+value = 2
+
+[sub_resource type="Resource" id="Resource_sy245"]
+script = ExtResource("6_07lro")
+
+[sub_resource type="Resource" id="Resource_uet47"]
+script = ExtResource("16_n3o3x")
+amount = SubResource("Resource_wtjpb")
+players = SubResource("Resource_sy245")
+
+[sub_resource type="Resource" id="Resource_om6hv"]
+script = ExtResource("17_irljs")
+costs = Array[ExtResource("12_rugkf")]([SubResource("Resource_aq02c"), SubResource("Resource_m4dgv"), SubResource("Resource_h1gcn")])
+effects = Array[ExtResource("2_yvpv8")]([SubResource("Resource_uet47")])
+is_sorcery_speed = true
+
+[sub_resource type="Resource" id="Resource_nerkf"]
+script = ExtResource("2_ip3mi")
+generic = 3
+symbols = Array[int]([2])
+
+[resource]
+script = ExtResource("3_bxxlo")
+name = "Sinister Monolith"
+card_types = Array[int]([0])
+mana_cost = SubResource("Resource_nerkf")
+abilities = Array[ExtResource("1_b1smy")]([SubResource("Resource_lafuy"), SubResource("Resource_om6hv")])
+rarity = 1

@@ -47,8 +47,11 @@ func test_continue_opens_the_stage_map() -> void:
 	assert_eq(RunFlow.back_from_deckbox, RunFlow.Screen.STAGE_MAP)
 
 
-func test_the_deckboxs_close_at_the_start_of_a_run_leads_here() -> void:
-	assert_eq(RunFlow.back_from_deckbox, RunFlow.Screen.STAGE_INTRO)
+## Milestone 22 (ADR 0037 amended): a run opens here, with no visit to the Deckbox first.
+func test_a_run_opens_here() -> void:
+	RunFlow.clear()
+	assert_eq(RunFlow.start(Run.debug(7)), RunFlow.Screen.STAGE_INTRO)
+	assert_eq(Screens.scene(RunFlow.Screen.STAGE_INTRO), Screens.STAGE_INTRO)
 	assert_true(ResourceLoader.exists(Screens.STAGE_INTRO))
 	var scene: Node = (load(Screens.STAGE_INTRO) as PackedScene).instantiate()
 	assert_true(scene is StageIntro)

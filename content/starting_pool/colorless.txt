@@ -1,0 +1,23 @@
+# The Starting Pool's colorless list (milestone 22): one card to a line, its path under content/cards/.
+
+# Common
+antiquities/ornithopter
+dominaria/short_sword
+dominaria/sparring_construct
+modern_horizons/universal_automaton
+modern_horizons_2/myr_scrapling
+rise_of_the_eldrazi/prophetic_prism
+streets_of_new_capenna/ominous_parcel
+the_brothers_war/aeronauts_wings
+weatherlight/mind_stone
+zendikar/adventuring_gear
+
+# Uncommon
+dominaria_united/jodahs_codex
+mirrodin_besieged/viridian_claw
+scars_of_mirrodin/darksteel_axe
+
+# Rare
+alpha/ankh_of_mishra
+alpha/howling_mine
+alpha/ivory_tower

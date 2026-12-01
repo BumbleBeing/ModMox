@@ -36,3 +36,15 @@ The Agent needs nothing of its own: the simulation sees the creature sacrificed 
 
 Left out until a card needs them (ADR 0001): the choice for a card cast from anywhere but the hand, or cast for an alternative cost or bestowed.
 
+## Addendum: an optional additional cost, and kicker
+
+Voltage Surge says "As an additional cost to cast this spell, you may sacrifice an artifact." and "If this spell's additional cost was paid, Voltage Surge deals 4 damage instead."; Cinderclasm says "Kicker {R}" and "If it was kicked, it deals 2 damage to each creature instead." Kicker is the keyword for an optional additional cost (CR 702.33a), and "kicked" means it was paid (CR 702.33d).
+
+**An optional additional cost is a choice of paying it or not**, so it is the choice above with nothing on one side: `AdditionalCostAbility.is_optional`, false by default, makes `has_choice()` true, the first cast pay nothing more and the other pay `costs`. **`KickerAbility` is an `AdditionalCostAbility`** with `is_optional` set and a `mana_cost` of its own, which the kicked cast adds to the mana cost (CR 601.2f); the spell's mana value is still its mana cost's (CR 202.3). Both are offered as the two casts from the hand above, so nothing new is asked on screen and the Agent weighs them as any two plays.
+
+**The spell remembers that it was paid for**: the cast's move to the stack marks it (`MmGameObject.paid_optional_additional_cost`), and a copy of it has that choice too (CR 707.10). **`AdditionalCostPaidCondition` reads it**, for an `InsteadEffect`: true for a spell cast paying its optional cost, and for one whose additional cost is not optional, which every cast pays. `AbilityText` words it "it was kicked" on a card with kicker and "this spell's additional cost was paid" otherwise, the ability "As an additional cost to cast this spell, you may sacrifice an artifact." and the keyword "Kicker {R}", its cost alone, as cycling's is. Kicker has no Keyword Chip.
+
+The Option Menu says what each cast pays, in the user's words: "Cast Voltage Surge" and "Cast Voltage Surge by sacrificing an artifact"; "Cast Cinderclasm" and "Cast Cinderclasm with kicker".
+
+Left out until a card needs them (ADR 0001): kicker with costs besides mana, multikicker (CR 702.33c), and a card with two kickers (CR 702.33e).
+

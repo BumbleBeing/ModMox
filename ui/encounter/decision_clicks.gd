@@ -49,6 +49,12 @@ const COLOR_ROW: String = "Add {%s}"
 ## ADR 0099), as the user chose them.
 const IMPROVISE_ROW: String = "Improvise"
 const IMPROVISE_TEXT: String = "Improvise: Tap this artifact to pay {1}."
+## The Option Menu row and the Info Panel text of tapping a creature for convoke (engine ADR
+## 0113), as the user chose them: "Convoke", or "Convoke {G}" for each color of a creature
+## offered as more than one, and "Convoke: Tap this creature to pay {G}." or "{1}".
+const CONVOKE_ROW: String = "Convoke"
+const CONVOKE_COLOR_ROW: String = "Convoke {%s}"
+const CONVOKE_TEXT: String = "Convoke: Tap this creature to pay {%s}."
 
 ## Player ID → the kind of Glow that player's panel has.
 var players: Dictionary[int, Kind] = {}
@@ -100,6 +106,8 @@ static func of(decision: MmPendingDecision, view: MmPlayerView) -> DecisionClick
 			var spend: PayWithManaAction = actions[index] as PayWithManaAction
 			if actions[index] is ImproviseAction:
 				clicks._add_improvise(index, actions[index] as ImproviseAction)
+			elif actions[index] is ConvokeAction:
+				clicks._add_convoke(index, actions[index] as ConvokeAction, actions)
 			elif spend == null:
 				clicks._add_ability(index, actions[index] as ActivateAbilityAction, view,
 					decision as PayManaDecision)
@@ -142,11 +150,15 @@ static func of(decision: MmPendingDecision, view: MmPlayerView) -> DecisionClick
 		clicks._add_ids((decision as ChooseCardsToDiscardDecision).candidate_ids, Kind.OTHER)
 	elif decision is ChooseTargetsDecision:
 		# "Up to two targets": picked one click at a time with a CardPicks, answered by the
-		# pick that leaves nothing more to pick or by the pass button. Only permanents, so far.
+		# pick that leaves nothing more to pick or by the pass button. Cards in a graveyard,
+		# as Blood Fountain's, are picked in its window, which opens by itself (game ADR
+		# 0032's addendum).
+		var candidates: Array[MmReference] = (decision as ChooseTargetsDecision).candidates
 		var targetable: Array[int] = []
-		for candidate: MmReference in (decision as ChooseTargetsDecision).candidates:
+		for candidate: MmReference in candidates:
 			targetable.append(candidate.id)
 		clicks._add_ids(targetable, Kind.TARGET)
+		clicks._find_piles(candidates, view)
 	elif decision is ChoosePermanentsDecision:
 		# Picked one click at a time with a CardPicks, and confirmed with the pass button.
 		clicks._add_ids((decision as ChoosePermanentsDecision).candidate_ids, Kind.OTHER)
@@ -218,6 +230,8 @@ static func object_of(action: MmAction) -> int:
 		return (action as ActivateAbilityAction).object_id
 	if action is ImproviseAction:
 		return (action as ImproviseAction).object_id
+	if action is ConvokeAction:
+		return (action as ConvokeAction).object_id
 	return -1
 
 
@@ -360,6 +374,22 @@ func _add_improvise(answer: int, action: ImproviseAction) -> void:
 	_append(_options, action.object_id, option)
 
 
+## Tapping a creature for convoke (engine ADR 0113), which [param answer] does: clicked on
+## the creature, which glows blue as a mana source does, with a row of its own beside any
+## mana ability it has, one for each color when it is offered as more than one among
+## [param actions].
+func _add_convoke(answer: int, action: ConvokeAction, actions: Array[MmAction]) -> void:
+	var symbol: String = "1" if action.mana_type == MmMana.NO_TYPE else MmMana.SYMBOLS[action.mana_type as MmMana.Type]
+	var option: ClickOption = ClickOption.new(answer, CONVOKE_TEXT % symbol, true)
+	var ways: int = 0
+	for other: MmAction in actions:
+		if other is ConvokeAction and (other as ConvokeAction).object_id == action.object_id:
+			ways += 1
+	option.row_text = CONVOKE_COLOR_ROW % symbol if ways > 1 else CONVOKE_ROW
+	_add_kind(action.object_id, Kind.MANA)
+	_append(_options, action.object_id, option)
+
+
 ## Casting a card or playing it as a land, which [param answer] does. A card in the
 ## graveyard is cast with flashback, and the top card of the library cast or played as a
 ## land with a permission, each clicked in its pile's window (game ADR 0049, 0055).
@@ -396,7 +426,12 @@ func _add_play(answer: int, action: MmAction, view: MmPlayerView) -> void:
 		_append(_hand_options, object_id, ClickOption.new(answer, "Cast %s for its alternative cost" % card_name))
 		return
 	var choice: AdditionalCostAbility = null if cast == null or in_hand == null else _additional_cost_choice(in_hand)
-	if choice != null:
+	if choice is KickerAbility and cast.is_for_other_additional_cost:
+		# Engine ADR 0086's third addendum, the user's words: "Cast Cinderclasm with kicker",
+		# after "Cast Cinderclasm", as "Cast Nimbus Naiad with bestow" reads.
+		_append(_hand_options, object_id, ClickOption.new(answer, "Cast %s with kicker" % card_name))
+		return
+	if choice != null and (cast.is_for_other_additional_cost or not choice.is_optional):
 		# Engine ADR 0086's second addendum, the user's words: "Cast Bayou Groff by sacrificing a
 		# creature" and "Cast Bayou Groff by paying {3}".
 		_append(_hand_options, object_id, ClickOption.new(answer, "Cast %s by %s" % [card_name,
