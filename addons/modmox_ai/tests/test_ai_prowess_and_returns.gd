@@ -2,8 +2,8 @@ extends GutTest
 ## How the AI plays prowess (CR 702.108a), a cost that returns a permanent to its owner's hand
 ## (Fear of Isolation's), a cost that taps creatures and/or lands (Fear of Exposure's), and an
 ## ability that returns its own creature (Dour Port-Mage's). None of them needs anything of its
-## own: the simulation sees the pump, scores each pick, sees a cast that can't be paid rewind
-## (ADR 0015) and scores the save.
+## own: the simulation sees the pump, scores each pick and scores the save, and the engine
+## never offers a cast whose taps and mana can't both be paid (engine ADR 0093's addendum).
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const AiScenario := preload("res://addons/modmox_ai/tests/support/ai_scenario.gd")
@@ -48,16 +48,7 @@ func test_both_agents_return_their_least_valuable_permanent_to_cast_fear_of_isol
 
 
 func test_a_full_agent_with_three_forests_and_nothing_else_does_not_cast_fear_of_exposure() -> void:
-	# Its mana takes all three Forests, which leaves none to tap for its additional cost. The
-	# cast is offered all the same, since a tap cost and the mana are each checked alone
-	# (TurnProcedure), and it would rewind as stuck (CR 728, ADR 0015).
-	var fear: MmCardDefinition = _card("duskmourn_house_of_horror", "fear_of_exposure")
-	var forest: MmCardDefinition = _card("alpha", "forest")
-	var engine: MmEngine = Scenario.find_engine(Scenario.setup_with(Scenario.deck_of(forest, 20, fear, 20),
-		Scenario.copies(forest, 40)),
-		func(running: MmEngine) -> bool:
-			return Scenario.ready_in_main(running, 5, 3, fear.name) \
-				and Scenario.permanents_named(running, running.hero().id, "Forest").size() == 3)
+	var engine: MmEngine = _fear_of_exposure_and_three_forests()
 	assert_not_null(engine, "No seed gave the needed hand.")
 	var agent: AiAgent = AiAgent.new()
 
@@ -72,6 +63,40 @@ func test_a_full_agent_with_three_forests_and_nothing_else_does_not_cast_fear_of
 
 	assert_eq(engine.game_state().game_turn, 6, "The Agent's turn ends.")
 	assert_ne(Scenario.card_in_hand(engine, engine.hero(), "Fear of Exposure"), -1)
+
+
+func test_cheap_agents_play_through_the_turn_with_fear_of_exposure_and_three_forests() -> void:
+	var engine: MmEngine = _fear_of_exposure_and_three_forests()
+	assert_not_null(engine, "No seed gave the needed hand.")
+	var copy: MmEngine = engine.simulation_copy(engine.hero().id, MmRng.new(1))
+	var agents: Dictionary[int, MmAgent] = {}
+	agents[engine.hero().id] = AiAgent.new(null, AiAgent.Mode.CHEAP)
+	agents[engine.villain().id] = AiAgent.new(null, AiAgent.Mode.CHEAP)
+	var driver: MmEncounterDriver = MmEncounterDriver.new(copy, agents)
+	driver.builds_views = false
+	driver.decision_cap = 200
+
+	var status: MmEncounterDriver.Status = driver.run_until(func(running: MmEngine) -> bool:
+		return running.game_state().game_turn > 5)
+
+	assert_eq(status, MmEncounterDriver.Status.STOPPED,
+		"The cast is not offered, so the Hero's CHEAP Agent can't cast it, have it rewound, and cast it again for ever.")
+	assert_eq(copy.game_state().game_turn, 6)
+
+
+## The Hero in its precombat main phase on Game Turn 5 with exactly three Forests and Fear of
+## Exposure in hand. Its mana takes all three Forests, which leaves none to tap for its
+## additional cost, so it is not offered (engine ADR 0093's addendum). When it was, its cast
+## rewound as stuck (CR 728, ADR 0015), and CHEAP Agents cast it again until a rollout's cap.
+func _fear_of_exposure_and_three_forests() -> MmEngine:
+	var fear: MmCardDefinition = _card("duskmourn_house_of_horror", "fear_of_exposure")
+	var forest: MmCardDefinition = _card("alpha", "forest")
+	return Scenario.find_engine(Scenario.setup_with(Scenario.deck_of(forest, 20, fear, 20),
+		Scenario.copies(forest, 40)),
+		func(running: MmEngine) -> bool:
+			return Scenario.ready_in_main(running, 5, 3, fear.name) \
+				and Scenario.permanents_named(running, running.hero().id, "Forest").size() == 3)
+
 
 func test_a_full_agent_returns_its_creature_with_dour_port_mage_in_answer_to_removal() -> void:
 	var port_mage: MmCardDefinition = Scenario.free_copy(_card("bloomburrow", "dour_port_mage"))

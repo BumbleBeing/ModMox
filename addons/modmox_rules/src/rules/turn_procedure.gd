@@ -458,7 +458,8 @@ func _sorcery_timing(player: MmPlayer) -> bool:
 
 ## Whether [param card], in hand, in its owner's graveyard or on top of their library,
 ## could be cast right now from start to finish: its timing, a legal target for every
-## requirement (CR 601.2c), and a cost that can be paid. From the hand that cost is its
+## requirement (CR 601.2c), and a cost that can be paid, any permanents it taps besides
+## those its mana takes (CR 601.2g-h, engine ADR 0093's addendum). From the hand that cost is its
 ## mana cost; from the graveyard only a card with flashback may be cast, for its flashback
 ## cost (CR 702.34a); from the top of the library only with a permission not yet Spent
 ## this turn (CR 601.3, ADR 0054), for its mana cost; each is less any cost reduction
@@ -524,10 +525,44 @@ func _may_cast(player: MmPlayer, card: MmGameObject, as_adventure: bool = false,
 	# addendum): a target that does not earn it leaves a cost the cast may then rewind.
 	var to_pay: MmManaCost = CastProcedure.least_mana_to_pay(_state, player.id, card, as_adventure, bestowed,
 		for_alternative_cost, for_other_additional_cost)
-	# Later: a tap cost and the mana are each checked alone, so an artifact that would both be
-	# tapped and pay mana is offered, and its cast then rewinds as stuck (ADR 0015).
-	return to_pay == null or ManaPayment.can_afford(_state, player.id, to_pay, 0, CastProcedure.improvises(characteristics),
-		CastProcedure.convokes(characteristics))
+	if to_pay == null:
+		return true
+	var improvises: bool = CastProcedure.improvises(characteristics)
+	var convokes: bool = CastProcedure.convokes(characteristics)
+	if not ManaPayment.can_afford(_state, player.id, to_pay, 0, improvises, convokes):
+		return false
+	# CR 601.2g-h, engine ADR 0093's addendum: a permanent tapped for a cost can't be tapped
+	# for its mana too, so the cast is offered only if both can be paid together.
+	var taps: Array[TapCreaturesCost] = []
+	for cost: MmCost in costs:
+		var tapping: TapCreaturesCost = cost as TapCreaturesCost
+		if tapping != null:
+			for _picked: int in tapping.count:
+				taps.append(tapping)
+	var kept: Array[int] = []
+	return taps.is_empty() or _pays_mana_beside_taps(player.id, card, to_pay, taps, improvises, convokes, kept)
+
+
+## Whether [param to_pay] can be paid with permanents of [param player_id]'s other than
+## those [param taps] tap: [param taps] holds each tap cost once for every permanent it taps,
+## and [param kept] the permanents chosen for the first of them so far. Every choice is tried,
+## in ID order within each cost, until one leaves the mana payable (ManaPayment.can_afford()).
+func _pays_mana_beside_taps(player_id: int, card: MmGameObject, to_pay: MmManaCost, taps: Array[TapCreaturesCost],
+		improvises: bool, convokes: bool, kept: Array[int]) -> bool:
+	if kept.size() == taps.size():
+		return ManaPayment.can_afford(_state, player_id, to_pay, 0, improvises, convokes, kept)
+	var tapping: TapCreaturesCost = taps[kept.size()]
+	var same_cost: bool = not kept.is_empty() and taps[kept.size() - 1] == tapping
+	var after_id: int = kept[kept.size() - 1] if same_cost else 0  # Each set of one cost's picks is tried once.
+	for candidate_id: int in tapping.candidates(_state, card, player_id):
+		if candidate_id <= after_id or kept.has(candidate_id):
+			continue
+		kept.push_back(candidate_id)
+		var pays: bool = _pays_mana_beside_taps(player_id, card, to_pay, taps, improvises, convokes, kept)
+		kept.pop_back()
+		if pays:
+			return true
+	return false
 
 
 ## Only where it works (CR 113.6). Mana abilities whenever their cost can be paid; other
@@ -549,6 +584,8 @@ func _may_activate(player: MmPlayer, source: MmGameObject, ability: ActivatedAbi
 	if ability.mana_cost != null:
 		if ability.is_mana_ability():
 			return false  # Later: mana abilities with mana in their cost, such as "{1}: Add {R}".
+		# Later: a tap cost and the mana are each checked alone here, as a cast's were before
+		# engine ADR 0093's addendum; no ability has both yet.
 		var mana: MmManaCost = ability.mana_to_pay(_state, source)
 		if not ManaPayment.can_afford(_state, player.id, mana, ability.tapping_source_id(source)):
 			return false
