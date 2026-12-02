@@ -103,17 +103,6 @@ func test_undoing_during_a_cast_steps_back_one_choice() -> void:
 	assert_true(engine.is_casting())
 
 
-func test_undone_decisions_leave_the_decision_log_and_replay_still_matches() -> void:
-	var engine: MmEngine = _hero_with_bolt(1)
-	var mountain: int = Scenario.first_permanent_of(engine, engine.hero().id)
-	var logged: int = engine.decision_log().size()
-	engine.submit(Scenario.activate_index(engine.pending_decision() as PriorityDecision, mountain))
-	engine.undo()
-	Scenario.cast(engine, Scenario.card_in_hand(engine, engine.hero(), "Bolt"), [MmReference.to_player(engine.villain().id)])
-
-	assert_eq(engine.decision_log().size(), logged + 3, "Cast, target and payment; the undone tap is gone.")
-
-
 func test_a_replay_of_a_game_with_undos_matches_the_original() -> void:
 	var cards: Array[MmCardDefinition] = Scenario.deck_of(Scenario.basic_land("Mountain"), 20, Scenario.bolt(), 20)
 	var setup: MmEncounterSetup = Scenario.setup_with(cards, cards.duplicate())

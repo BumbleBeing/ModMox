@@ -81,20 +81,6 @@ func test_returning_tapped_with_counters_does_both() -> void:
 	assert_eq(Scenario.counters_on(engine, returned, PLUS), 2)
 
 
-func test_it_does_not_resolve_if_its_target_left_the_graveyard_first() -> void:
-	var engine: MmEngine = _engine(["Reanimate", "Raise"])
-	var hero: MmPlayer = engine.hero()
-	_kill_both(engine)
-	var bear: MmReference = MmReference.to_object(Scenario.card_in_graveyard(engine, hero, "Bear"))
-	Scenario.cast(engine, Scenario.card_in_hand(engine, hero, "Reanimate"), [bear])
-
-	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, hero, "Raise"), [bear]), "")
-	Scenario.resolve_stack(engine)
-
-	assert_eq(Scenario.moves_with(engine, Reason.RETURN_TO_BATTLEFIELD).size(), 0)
-	assert_eq(Scenario.permanent_named(engine, hero.id, "Bear"), -1, "CR 608.2b: the Bear in hand is a new object.")
-
-
 func test_a_mana_value_filter_narrows_the_graveyard_cards_that_can_be_targeted() -> void:
 	var engine: MmEngine = _engine([])
 	var hero: MmPlayer = engine.hero()

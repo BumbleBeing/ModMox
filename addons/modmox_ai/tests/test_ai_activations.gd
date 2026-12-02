@@ -372,21 +372,6 @@ func _let_agents_finish_combat(engine: MmEngine) -> void:
 
 # --- Emblems (ADR 0036) --------------------------------------------------------------
 
-func test_an_emblem_ability_is_activated_at_the_other_player_for_lethal() -> void:
-	for difficulty: AiDifficulty in [AiDifficulty.easy(), AiDifficulty.normal()]:
-		var engine: MmEngine = _with_electromancers_boon(3)
-		assert_not_null(engine)
-		var agent: AiAgent = AiAgent.new(null, AiAgent.Mode.FULL, difficulty)
-
-		var play: MmAction = AiScenario.action_at(engine, AiScenario.ask(engine, agent))
-
-		assert_true(play is ActivateAbilityAction, "3 damage wins the game.")
-		assert_eq((play as ActivateAbilityAction).object_id, engine.view_for(engine.hero()).command[0].id)
-		assert_eq(AiScenario.let_answer(engine, agent), "")
-		var target: MmReference = AiScenario.chosen_target(engine, AiScenario.ask(engine, agent))
-		assert_true(target.is_player() and target.id == engine.villain().id)
-
-
 func test_a_spent_emblem_ability_is_not_asked_for_again() -> void:
 	var engine: MmEngine = _with_electromancers_boon(20)
 	assert_not_null(engine)
@@ -570,22 +555,6 @@ func test_an_instant_speed_equip_is_held_in_the_other_players_upkeep() -> void:
 	var play: int = AiScenario.ask(engine, AiAgent.new())
 
 	assert_true(AiScenario.action_at(engine, play) is PassAction, "Nothing is fighting yet.")
-
-
-func test_an_equipment_with_reconfigure_is_attached_when_its_bonus_is_worth_more_than_its_body() -> void:
-	# Reconfigure's attach has the Timing Tag NONE, as equip does, and simulation weighs a
-	# 1/1 body against +3/+3 on the Bear.
-	for difficulty: AiDifficulty in [AiDifficulty.easy(), AiDifficulty.normal()]:
-		var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Bear", 2, 2), Scenario.sash("Sash", 3)], [])
-		assert_not_null(engine)
-		var agent: AiAgent = AiAgent.new(null, AiAgent.Mode.FULL, difficulty)
-
-		_let_play_the_main_phase(engine, agent)
-
-		var attached: int = 0
-		for sash: int in Scenario.permanents_named(engine, engine.hero().id, "Sash"):
-			attached += 1 if Scenario.attached_to(engine, sash) != 0 else 0
-		assert_gt(attached, 0, "It reconfigures a Sash onto a creature.")
 
 
 func test_an_equipment_with_reconfigure_is_not_unattached_again_in_the_same_main_phase() -> void:

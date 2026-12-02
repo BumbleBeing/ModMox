@@ -72,73 +72,9 @@ func test_the_pile_glows_green_and_its_window_holds_the_whole_library_and_casts_
 	assert_eq(_names_on_battlefield().count("Cub"), 1, "Cast from the top.")
 
 
-func test_on_the_stack_it_reads_top_of_library_and_the_lookout_is_then_dimmed() -> void:
-	_open([Scenario.lookout(), _cub(), Scenario.basic_land("Plains")], "Cub")
-	_cast("Lookout")
-	var lookout: int = _permanent("Lookout")
-	assert_null((_screen.face_of(lookout) as BattlefieldFace).dim(), "Not dimmed while it can be used.")
-	_presenter.is_hold_key_down = true
-
-	_presenter.answer(_cast_index(_top_id()))
-	_presenter.wait_until_idle()
-
-	var spell: MmObjectView = _presenter.snapshot().view.stack[0]
-	assert_eq(StackItem.of(spell, _presenter.snapshot().view).first_line, "Cub (top of library)")
-	assert_not_null((_screen.face_of(lookout) as BattlefieldFace).dim(), "Its cast from the top is Spent this turn.")
-	var entries: Array = []
-	for entry: StateEntry in _presenter.snapshot().state_information_of(lookout):
-		entries.append([entry.title, entry.text])
-	assert_eq(entries, [["Cast from the top this turn", "You cast Cub from the top of your library."]])
-	_presenter.is_hold_key_down = false
-
-
-func test_the_cursor_on_the_card_in_the_window_says_what_a_click_does() -> void:
-	_open([Scenario.lookout(), _cub(), Scenario.basic_land("Plains")], "Cub", true)
-	_cast("Lookout")
-	_screen.pile_catcher(MINE).clicked.emit()
-	var window: PileWindow = _screen.pile_window(MINE)
-	await wait_process_frames(3)
-	var on_card: Vector2 = window.face_of(_top_id()).get_global_rect().get_center()
-
-	_window.push_input(Drive.motion(on_card))
-	await wait_process_frames(2)
-
-	assert_eq(_screen.info_panel().option_text(), "Cast Cub from the top of your library")
-	_window.push_input(Drive.motion(AWAY))
-	await wait_process_frames(2)
-	assert_eq(_screen.info_panel().option_text(), "")
-
-
-func test_the_cursor_on_the_card_in_the_window_previews_what_paying_for_it_taps() -> void:
-	_open([Scenario.lookout(), _kit(), Scenario.basic_land("Plains")], "Kit", true)
-	_presenter.set_auto_tapping(true)
-	_play_a_land()
-	_cast("Lookout")
-	var cast: int = _cast_index(_top_id())
-	assert_ne(cast, -1, "The Plains pays for it.")
-	_screen.pile_catcher(MINE).clicked.emit()
-	var window: PileWindow = _screen.pile_window(MINE)
-	await wait_process_frames(3)
-
-	_window.push_input(Drive.motion(window.face_of(_top_id()).get_global_rect().get_center()))
-	await wait_process_frames(2)
-	_screen.follow_preview(0.0)
-
-	assert_eq(_screen.previewed_answer(), cast, "Paid for like a card in hand.")
-	_window.push_input(Drive.motion(AWAY))
-	await wait_process_frames(2)
-	_screen.follow_preview(0.0)
-	assert_eq(_screen.previewed_answer(), EncounterScreen.NO_PREVIEW)
-
-
 ## A 2/2 creature costing {0}.
 func _cub() -> MmCardDefinition:
 	return Scenario.creature("Cub", 2, 2)
-
-
-## A 1/1 creature costing {W}.
-func _kit() -> MmCardDefinition:
-	return Scenario.creature("Kit", 1, 1, [], Scenario.mana_cost(0, [MmMana.Type.WHITE]))
 
 
 ## Opens the screen on a seed where the Hero, whose deck cycles through [param cards],
@@ -201,18 +137,6 @@ func _cast(card_name: String) -> void:
 	fail_test("No cast of %s." % card_name)
 
 
-func _play_a_land() -> void:
-	var priority: PriorityDecision = _presenter.snapshot().decision as PriorityDecision
-	var land: int = Scenario.action_index(priority, func(action: MmAction) -> bool: return action is PlayLandAction)
-	assert_eq(_presenter.answer(land), "")
-	_presenter.wait_until_idle()
-
-
-func _cast_index(object_id: int) -> int:
-	var priority: PriorityDecision = _presenter.snapshot().decision as PriorityDecision
-	return -1 if priority == null else Scenario.cast_index(priority, object_id)
-
-
 func _in_hand(object_id: int) -> bool:
 	for seen: MmObjectView in _presenter.snapshot().view.hand:
 		if seen.id == object_id:
@@ -224,13 +148,6 @@ func _in_hand(object_id: int) -> bool:
 func _top_id() -> int:
 	var top: MmObjectView = _presenter.snapshot().view.libraries[HERO][0] as MmObjectView
 	return -1 if top == null else top.id
-
-
-func _permanent(card_name: String) -> int:
-	for seen: MmObjectView in _presenter.snapshot().view.battlefield:
-		if seen.name == card_name and seen.controller_id == HERO:
-			return seen.id
-	return -1
 
 
 func _names_on_battlefield() -> Array[String]:

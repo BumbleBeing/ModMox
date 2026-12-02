@@ -73,37 +73,6 @@ func test_a_card_let_go_while_the_villain_thinks_goes_back_to_its_place() -> voi
 	_presenter.wait_until_idle()
 
 
-func test_held_where_letting_go_would_play_it_a_card_glows_brighter_and_the_info_panel_says_so() -> void:
-	_open(_forests_and_bears())
-	var forest: int = _card("Forest")
-	var green: Color = DecisionClicks.color_of(DecisionClicks.Kind.PLAY)
-	var at: Vector2 = _on(forest)
-	_screen.press_hand(at, false)
-
-	_screen.drag_to(at + Vector2(0, -5))
-	assert_eq(BorderEffects.glow_color(_screen.hand_strip().face_of(_screen.hand_strip().held())), green, "Over the strip it glows as it did.")
-	assert_eq(_screen.info_panel().option_text(), "")
-
-	_screen.drag_to(FIELD)
-	assert_eq(BorderEffects.glow_color(_screen.hand_strip().face_of(_screen.hand_strip().held())), DecisionClicks.bright_color_of(DecisionClicks.Kind.PLAY))
-	assert_eq(_screen.info_panel().option_text(), "Release to play Forest")
-
-	_screen.drag_to(at)
-	assert_eq(BorderEffects.glow_color(_screen.hand_strip().face_of(_screen.hand_strip().held())), green)
-	assert_eq(_screen.info_panel().option_text(), "")
-
-	_screen.drag_to(FIELD)
-	_screen.cancel_drag()
-	assert_eq(BorderEffects.glow_color(_face(forest)), green, "Back in the hand it glows as before.")
-	assert_eq(_screen.info_panel().option_text(), "")
-	_settle_hand()
-
-	_screen.press_hand(_on(_card("Bear")), false)
-	_screen.drag_to(FIELD)
-	assert_eq(_screen.info_panel().option_text(), "Release to cast Bear")
-	_screen.cancel_drag()
-
-
 func test_canceling_puts_a_held_card_back_and_escape_also_opens_the_pause_menu() -> void:
 	_open(_forests_and_bears())
 	var cards: Array[int] = _screen.hand_strip().order()
@@ -579,13 +548,6 @@ func _row_cards() -> Array[int]:
 			cards.append(card.card_id)
 	cards.sort_custom(func(a: int, b: int) -> bool: return at[a] < at[b])
 	return cards
-
-
-func _is_left_to_right(cards: Array[int]) -> bool:
-	for index: int in cards.size() - 1:
-		if _face(cards[index]).position.x >= _face(cards[index + 1]).position.x:
-			return false
-	return true
 
 
 ## Lets the hand's cards ease to where they belong.

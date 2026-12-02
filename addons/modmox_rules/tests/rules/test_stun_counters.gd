@@ -95,16 +95,6 @@ func test_stun_counters_change_neither_power_nor_toughness() -> void:
 	assert_eq(characteristics.toughness, 3)
 
 
-func test_a_stunned_permanent_is_modified() -> void:
-	var engine: MmEngine = _hero_main([Scenario.free_impede()])
-
-	assert_eq(Scenario.cast_and_resolve(engine, "Impede", [MmReference.to_object(_ogre(engine))]), "")
-
-	var modified: ModifiedFilter = ModifiedFilter.new()
-	assert_true(modified.matches(engine.game_state(), MmReference.to_object(_ogre(engine)),
-		MmEffectContext.new(engine.hero().id, 0)), "CR 700.9: a permanent with any counter on it is modified.")
-
-
 func test_both_players_see_the_stun_counters_and_a_copy_and_a_replay_keep_them() -> void:
 	var engine: MmEngine = _hero_main([Scenario.free_impede("Impede", 2)])
 

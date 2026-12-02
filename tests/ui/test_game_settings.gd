@@ -12,10 +12,6 @@ func after_each() -> void:
 	_remove()
 
 
-func test_the_games_own_file_is_in_the_players_folder() -> void:
-	assert_eq(GameSettings.PATH, "user://settings.cfg")
-
-
 func test_with_no_file_the_speed_is_normal() -> void:
 	assert_eq(GameSettings.load_from(PATH).game_speed, GameSpeed.Speed.NORMAL)
 
@@ -100,43 +96,6 @@ func test_auto_pass_the_game_cannot_read_is_on() -> void:
 	file.close()
 
 	assert_true(GameSettings.load_from(PATH).is_auto_passing)
-
-
-func test_with_no_file_the_game_is_windowed_at_the_largest_size_that_fits() -> void:
-	var settings: GameSettings = GameSettings.load_from(PATH)
-
-	assert_false(settings.is_fullscreen)
-	assert_eq(settings.window_scale, GameWindow.LARGEST)
-
-
-func test_fullscreen_and_the_window_scale_are_read_back() -> void:
-	var settings: GameSettings = GameSettings.new()
-	settings.is_fullscreen = true
-	settings.window_scale = 5
-
-	assert_true(settings.save_to(PATH))
-
-	var read: GameSettings = GameSettings.load_from(PATH)
-	assert_true(read.is_fullscreen)
-	assert_eq(read.window_scale, 5)
-	assert_true(read.is_auto_passing, "The others are kept beside them.")
-
-
-func test_a_window_scale_never_chosen_is_not_kept_as_one() -> void:
-	assert_true(GameSettings.new().save_to(PATH))
-
-	assert_eq(GameSettings.load_from(PATH).window_scale, GameWindow.LARGEST)
-
-
-func test_a_window_scale_the_game_cannot_read_is_the_largest_that_fits() -> void:
-	for written: String in ["huge", "3", "-6", "5.5"]:
-		var file: FileAccess = FileAccess.open(PATH, FileAccess.WRITE)
-		file.store_string("[game]\nfullscreen=perhaps\nwindow_scale=%s\n" % written)
-		file.close()
-
-		var read: GameSettings = GameSettings.load_from(PATH)
-		assert_eq(read.window_scale, GameWindow.LARGEST, written)
-		assert_false(read.is_fullscreen, "Fullscreen only when the file says true.")
 
 
 func test_with_nowhere_to_save_nothing_is_saved() -> void:

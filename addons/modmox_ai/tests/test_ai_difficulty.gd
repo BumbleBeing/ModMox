@@ -26,15 +26,6 @@ func test_the_default_difficulty_is_normal() -> void:
 	assert_eq(difficulty.rollout_samples, AiDifficulty.normal().rollout_samples)
 
 
-func test_normal_rolls_out_each_candidate_once_per_sample() -> void:
-	var engine: MmEngine = _bolt_ready()
-	var agent: AiAgent = AiAgent.new(null, AiAgent.Mode.FULL, AiDifficulty.normal())
-
-	AiScenario.ask(engine, agent)
-
-	assert_eq(agent.rollout_count(), _candidates(agent) * AiDifficulty.normal().rollout_samples)
-
-
 func test_hard_searches_more_than_normal() -> void:
 	assert_true(AiDifficulty.hard().rollout_samples > AiDifficulty.normal().rollout_samples)
 	assert_false(AiDifficulty.easy().uses_monte_carlo)

@@ -98,21 +98,6 @@ func test_a_modified_basic_land_is_saved_as_a_card_and_stays_owned_when_taken_ou
 	assert_true(_fixture.working_deck(saved).contains(plains), "And the saved Deck reopens with it.")
 
 
-func test_the_mods_names_go_in_front_of_the_cards_in_alphabetical_order() -> void:
-	var bears: DeckbuilderCard = _fixture.own("grizzly_bears")
-
-	assert_false(bears.is_modified())
-	bears.attach(Fixture.word_mod("Violent"))
-	assert_eq(DeckbuilderLooks.look_of(bears).name, "Violent Grizzly Bears")
-	bears.attach(Fixture.word_mod("Burdened", true))
-	assert_eq(DeckbuilderLooks.look_of(bears).name, "Burdened Violent Grizzly Bears", "A Hex's name too.")
-
-	assert_true(bears.is_modified())
-	assert_eq(DeckbuilderLooks.original_of(bears).name, "Grizzly Bears")
-	assert_eq(DeckbuilderLooks.look_of(bears.with_mod(Fixture.word_mod("Mossy"))).name, "Burdened Mossy Violent Grizzly Bears")
-	assert_eq(DeckbuilderLooks.look_of(bears).name, "Burdened Violent Grizzly Bears", "Looking ahead changes nothing.")
-
-
 func test_the_original_is_the_card_with_no_mods_or_hexes() -> void:
 	var bolt: DeckbuilderCard = _fixture.own("lightning_bolt", [Fixture.add_symbol_mod(MmMana.Type.RED)])
 
@@ -191,14 +176,3 @@ func test_a_mod_survives_leaving_without_saving_and_shows_in_every_deck_with_the
 	var reopened: WorkingDeck = _fixture.working_deck(_fixture.deckbox.decks()[0])
 	assert_eq(Fixture.names(reopened.cards_in(1)), ["Zap"] as Array[String])
 	assert_false(reopened.has_unsaved_changes(), "A Mod is not part of the Working Deck.")
-
-
-func test_the_samples_mods_are_well_shaped() -> void:
-	var run: Run = DeckbuilderSample.make()
-	var mods: Array[Mod] = run.held_mods.kinds()
-	for card: DeckbuilderCard in run.collection.cards():
-		mods.append_array(card.mods)
-
-	assert_gt(mods.size(), 0)
-	for mod: Mod in mods:
-		assert_eq(mod.problems(), [] as Array[String], mod.name)

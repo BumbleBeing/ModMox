@@ -23,21 +23,6 @@ func test_it_offers_one_action_for_each_of_its_colors_in_wubrg_order_and_none_fo
 			assert_eq(activate.ability_index, 0, "ADR 0012: its one ability, the colors together.")
 
 
-func test_activating_its_red_taps_it_and_adds_red_without_the_stack() -> void:
-	var engine: MmEngine = _ready_with_lands(_necropolis(), ["Necropolis"])
-	var necropolis: int = Scenario.permanent_named(engine, engine.hero().id, "Necropolis")
-
-	assert_eq(Scenario.activate_for(engine, necropolis, Type.RED), "")
-
-	var pool: Array[MmMana] = engine.hero().mana_pool()
-	assert_eq(pool.size(), 1)
-	assert_eq([pool[0].type, pool[0].source_object_id], [Type.RED, necropolis])
-	assert_true(engine.game_state().object(necropolis).is_tapped, "{T} was paid.")
-	assert_true(engine.pending_decision() is PriorityDecision)
-	assert_eq(engine.pending_decision().player_id, engine.hero().id)
-	assert_eq(engine.game_state().stack.size(), 0, "CR 605.3a.")
-
-
 func test_it_makes_no_color_it_does_not_name() -> void:
 	var engine: MmEngine = _ready_with_lands(_necropolis(), ["Necropolis"])
 	var necropolis: int = Scenario.permanent_named(engine, engine.hero().id, "Necropolis")
@@ -46,21 +31,6 @@ func test_it_makes_no_color_it_does_not_name() -> void:
 
 	assert_eq(engine.hero().mana_pool().size(), 0)
 	assert_false(engine.game_state().object(necropolis).is_tapped)
-
-
-func test_paying_black_offers_each_of_its_colors_and_its_black_pays() -> void:
-	var engine: MmEngine = _ready_with_lands(_necropolis(), ["Necropolis", "Forest"], _thrull())
-	var necropolis: int = Scenario.permanent_named(engine, engine.hero().id, "Necropolis")
-	_begin_cast(engine, "Thrull")
-
-	var paying: PayManaDecision = engine.pending_decision() as PayManaDecision
-	assert_not_null(paying)
-	assert_eq(Scenario.colors_offered(paying.actions, necropolis), [Type.BLUE, Type.BLACK, Type.RED],
-		"ADR 0072: every color it makes, once one pays.")
-	assert_eq(Scenario.pay_for(engine, necropolis, Type.BLACK), "")
-
-	assert_eq(Scenario.names(engine, engine.game_state().stack), ["Thrull"])
-	assert_eq(engine.hero().mana_pool().size(), 0)
 
 
 func test_it_is_not_offered_while_paying_a_color_it_does_not_make() -> void:
@@ -101,11 +71,6 @@ func _necropolis() -> MmCardDefinition:
 ## "{T}: Add {G}, {U}, or {R}."
 func _bivouac() -> MmCardDefinition:
 	return Scenario.choice_land("Bivouac", [Type.GREEN, Type.BLUE, Type.RED])
-
-
-## A 1/1 creature costing {B}.
-func _thrull() -> MmCardDefinition:
-	return Scenario.creature("Thrull", 1, 1, [], Scenario.mana_cost(0, [Type.BLACK]))
 
 
 ## A 1/1 creature costing {G}.

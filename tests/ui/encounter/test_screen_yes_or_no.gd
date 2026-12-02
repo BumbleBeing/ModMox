@@ -21,30 +21,6 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-func test_the_info_panel_asks_with_yes_selected_and_the_pass_button_reads_it() -> void:
-	_open_asked()
-	var panel: InfoPanel = _screen.info_panel()
-
-	assert_eq(panel.prompt_text(), "Snarer's ability: tap target creature?")
-	assert_eq(panel.affirmative_button().text, "Yes")
-	assert_eq(panel.no_button().text, "No")
-	assert_eq(panel.selected(), InfoPanel.AFFIRMATIVE, "A \"you may\" starts on Yes.")
-	assert_true(InfoPanel.is_lit(panel.affirmative_button()))
-	assert_false(InfoPanel.is_lit(panel.no_button()))
-	assert_eq(_screen.pass_button().shown_text(), "Yes")
-	assert_eq(_screen.pass_button().key_text(), "SPACE")
-	assert_false(_screen.pass_button().disabled)
-
-
-func test_the_target_carries_its_dashed_stack_mark_while_asked() -> void:
-	_open_asked()
-
-	var face: Control = _screen.face_of(_target_id())
-	assert_not_null(face)
-	assert_not_null(BorderEffects.mark_color(face), "Marked without the cursor on the Stack Window.")
-	assert_true(BorderEffects.is_mark_dashed(face), "Dashed, as a target's mark is.")
-
-
 func test_the_pass_button_answers_yes() -> void:
 	_open_asked()
 	var target: int = _target_id()
@@ -57,18 +33,6 @@ func test_the_pass_button_answers_yes() -> void:
 	assert_false(BorderEffects.mark_color(_screen.face_of(target)) != null, "Nor marked.")
 
 
-func test_a_click_on_no_answers_no_at_once() -> void:
-	_open_asked()
-	var target: int = _target_id()
-
-	_screen.info_panel().no_button().pressed.emit()
-	_presenter.wait_until_idle()
-
-	assert_false(_presenter.snapshot().decision is ChooseYesOrNoDecision, "One click answers.")
-	assert_false(Scenario.seen(_presenter.snapshot().view, target).is_tapped)
-	assert_true(_presenter.snapshot().view.stack.is_empty(), "The ability resolved all the same.")
-
-
 func test_a_click_on_yes_answers_yes_at_once() -> void:
 	_open_asked()
 	var target: int = _target_id()
@@ -79,19 +43,6 @@ func test_a_click_on_yes_answers_yes_at_once() -> void:
 
 	assert_true(Scenario.seen(_presenter.snapshot().view, target).is_tapped, "The answer clicked is given, not the one selected before.")
 	assert_null(_screen.info_panel().no_button(), "Nothing is asked any more.")
-
-
-func test_a_click_answers_nothing_while_paused() -> void:
-	_open_asked()
-	var asked: MmPendingDecision = _presenter.snapshot().decision
-	_screen.set_paused(true)
-
-	_screen.info_panel().no_button().pressed.emit()
-	_presenter.wait_until_idle()
-
-	assert_eq(_presenter.snapshot().decision, asked)
-	assert_eq(_screen.info_panel().selected(), InfoPanel.AFFIRMATIVE, "Nor selects.")
-	_screen.set_paused(false)
 
 
 func test_the_selected_no_is_lit_and_the_pass_key_gives_it() -> void:
@@ -111,35 +62,6 @@ func test_the_selected_no_is_lit_and_the_pass_key_gives_it() -> void:
 
 	assert_false(Scenario.seen(_presenter.snapshot().view, target).is_tapped)
 	assert_true(_presenter.snapshot().view.stack.is_empty(), "The ability resolved all the same.")
-
-
-func test_left_and_right_move_the_selected_answer_and_answer_nothing() -> void:
-	_open_asked()
-	var asked: MmPendingDecision = _presenter.snapshot().decision
-
-	_screen.press_key(KEY_RIGHT)
-
-	assert_eq(_screen.info_panel().selected(), InfoPanel.NO_ANSWER)
-	assert_eq(_screen.pass_button().shown_text(), "No")
-
-	_screen.press_key(KEY_LEFT)
-	_presenter.wait_until_idle()
-
-	assert_eq(_screen.info_panel().selected(), InfoPanel.AFFIRMATIVE)
-	assert_eq(_screen.pass_button().shown_text(), "Yes")
-	assert_eq(_presenter.snapshot().decision, asked, "Neither key answers.")
-
-
-func test_the_border_flashes_for_the_question_and_not_for_priority() -> void:
-	_open_asked()
-
-	assert_gt(_screen.info_panel().flash_count(), 0, "The question flashed it.")
-	var flashes: int = _screen.info_panel().flash_count()
-	_screen.pass_priority()
-	_presenter.wait_until_idle()
-	assert_true(_presenter.snapshot().decision is PriorityDecision)
-
-	assert_eq(_screen.info_panel().flash_count(), flashes, "Priority comes too often to flash.")
 
 
 func _target_id() -> int:

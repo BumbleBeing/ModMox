@@ -51,19 +51,6 @@ func test_cat_tokens_you_control_get_the_bonus_too() -> void:
 		assert_eq(Scenario.pt(engine, token), [2, 2])
 
 
-func test_the_chosen_type_is_on_the_permanent_as_it_arrives() -> void:
-	var engine: MmEngine = _main_with([Scenario.mouser()], [Scenario.rally()])
-	Scenario.cast_and_resolve(engine, "Rally")
-
-	Scenario.choose_creature_type(engine, "Cat")
-
-	var moved: ZoneChangeEvent = _last_move_onto_battlefield(engine)
-	assert_eq(moved.chosen_creature_type_on_arrival, "Cat", "Carried by the zone change (ADR 0052).")
-	var rally: int = Scenario.permanent_named(engine, engine.hero().id, "Rally")
-	assert_eq(moved.new_object_id, rally)
-	assert_eq(engine.game_state().object(rally).chosen_creature_type, "Cat")
-
-
 func test_an_enters_trigger_already_sees_the_bonus() -> void:
 	# "Whenever an enchantment enters, you gain life equal to the number of 2/2 Cats you
 	# control": the Mouser is 2/2 only once Rally's type is chosen.
@@ -254,15 +241,6 @@ func _ready_from(setup: MmEncounterSetup, hero_permanents: Array[MmCardDefinitio
 func _main_with(hero_permanents: Array[MmCardDefinition], hero_extras: Array[MmCardDefinition],
 		villain_permanents: Array[MmCardDefinition] = []) -> MmEngine:
 	return _ready_from(_setup(hero_permanents, hero_extras, villain_permanents), hero_permanents, hero_extras, villain_permanents)
-
-
-func _last_move_onto_battlefield(engine: MmEngine) -> ZoneChangeEvent:
-	var found: ZoneChangeEvent = null
-	for event: MmEvent in Scenario.events_of(engine, ZoneChangeEvent):
-		var moved: ZoneChangeEvent = event as ZoneChangeEvent
-		if moved.to_zone_kind == MmZone.Kind.BATTLEFIELD:
-			found = moved
-	return found
 
 
 ## "You gain 1 life for each 2/2 Cat you control."

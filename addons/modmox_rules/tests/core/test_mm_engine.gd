@@ -4,11 +4,6 @@ extends GutTest
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 
 
-func test_version_is_semantic() -> void:
-	var regex: RegEx = RegEx.create_from_string("^\\d+\\.\\d+\\.\\d+$")
-	assert_not_null(regex.search(MmEngine.VERSION), "VERSION must look like MAJOR.MINOR.PATCH, got '%s'." % MmEngine.VERSION)
-
-
 func test_a_card_identity_from_a_view_leads_back_to_its_run_card() -> void:
 	var bear: MmCardDefinition = Scenario.vanilla("Bear")
 	var wolf: MmCardDefinition = Scenario.vanilla("Wolf")

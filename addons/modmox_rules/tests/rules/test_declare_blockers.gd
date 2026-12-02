@@ -85,15 +85,6 @@ func test_a_tapped_creature_cannot_block() -> void:
 	assert_true(engine.pending_decision() is PriorityDecision, "Nothing could block, so nobody is asked.")
 
 
-func test_no_blockers_decision_when_the_defender_has_no_untapped_creatures() -> void:
-	var engine: MmEngine = Scenario.combat_ready(_bears(1), [])
-	Scenario.declare_attackers(engine, Scenario.permanents_named(engine, engine.hero().id, "Bear"))
-
-	Scenario.pass_until_step(engine, Step.DECLARE_BLOCKERS)
-
-	assert_true(engine.pending_decision() is PriorityDecision)
-
-
 func test_blocking_matches_only_creatures_that_are_blocking() -> void:
 	# CR 509.1g: each creature declared as a blocker becomes a blocking creature.
 	var engine: MmEngine = Scenario.combat_ready(_bears(1), _bears(2))

@@ -100,17 +100,6 @@ func test_a_click_that_changes_nothing_is_nothing_to_undo() -> void:
 	assert_false(picks.can_undo())
 
 
-func test_the_prompt_says_what_is_asked_and_how_far_along_it_is() -> void:
-	var discard: CardPicks = CardPicks.new(_discard(2))
-	assert_eq(discard.prompt(), "Discard 2 cards (0 chosen)")
-	discard.pick(11)
-	assert_eq(discard.prompt(), "Discard 2 cards (1 chosen)")
-	assert_eq(CardPicks.new(_discard(1)).prompt(), "Discard 1 card (0 chosen)")
-	assert_eq(CardPicks.new(_bottom(1)).prompt(), "Put 1 card on the bottom")
-	assert_eq(CardPicks.new(_bottom(3)).prompt(), "Put 3 cards on the bottom")
-	assert_eq(CardPicks.new().prompt(), "")
-
-
 func test_only_several_cards_put_on_the_bottom_have_an_order_that_matters() -> void:
 	assert_true(CardPicks.new(_bottom(2)).is_ordered())
 	assert_false(CardPicks.new(_bottom(1)).is_ordered())

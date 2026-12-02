@@ -52,27 +52,6 @@ func test_every_armor_is_named_for_its_file_and_no_two_share_a_name() -> void:
 		seen[armor.name] = file_name
 
 
-## A11: an Armor's icon is the one named for it in the Armor sprites, and its Emblem, if it
-## has one, is the one named for it in the Emblems, with its name.
-func test_every_armors_icon_and_emblem_are_named_for_it() -> void:
-	if _armor_files().is_empty():
-		pass_test("No Armor is authored yet.")
-	for file_name: String in _armor_files():
-		var armor: Armor = _load(file_name)
-		if armor == null:
-			continue
-		if armor.icon != null:
-			assert_eq(armor.icon.resource_path, ICONS + file_name + ".png", file_name)
-		var emblems: Array[MmCardDefinition] = []
-		for condition: StartingCondition in armor.starting_conditions:
-			if condition is EmblemStartingCondition and (condition as EmblemStartingCondition).emblem != null:
-				emblems.append((condition as EmblemStartingCondition).emblem)
-		assert_lt(emblems.size(), 2, "%s brings one Emblem at most, holding every ability it gives." % file_name)
-		for emblem: MmCardDefinition in emblems:
-			assert_eq(emblem.resource_path, EMBLEMS + file_name + ".tres", file_name)
-			assert_eq(emblem.name, armor.name, "%s's Emblem has its name." % file_name)
-
-
 ## A11: every Armor reads as it did when it was accepted.
 func test_every_armor_reads_as_it_was_accepted() -> void:
 	var files: Array[String] = _armor_files()

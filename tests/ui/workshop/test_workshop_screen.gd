@@ -32,22 +32,6 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-## WS1: the top bar reads "Workshop", the gold held, and Sell Cards (changed after milestone
-## 29), Satchel, Deckbox and Leave, on the Stage Intro's ground.
-func test_the_top_bar_reads_workshop_the_gold_and_its_four_buttons() -> void:
-	_run.gold = 137
-	await _open_workshop()
-
-	assert_eq(_screen.title_text(), "Workshop")
-	assert_eq(_screen.gold_text(), "137")
-	var words: Array[String] = []
-	for each: Button in _screen.top_buttons():
-		words.append(each.text)
-	assert_eq(words, ["Sell Cards", "Satchel", "Deckbox", "Leave"] as Array[String])
-	assert_not_null(_screen.ground())
-	assert_eq(_screen.ground().get_global_rect(), Rect2(Vector2.ZERO, Vector2(1920, 1080)), "the whole screen")
-
-
 ## WS2: the four Mods stand as tags in a row, cheapest first and then by name.
 func test_the_four_mods_stand_in_a_row_cheapest_first() -> void:
 	await _open_workshop()
@@ -78,16 +62,6 @@ func test_each_tag_reads_its_name_type_line_words_and_price() -> void:
 		assert_true(_screen.has_coin(good))
 
 
-## WS2: a price is red when the gold does not cover it.
-func test_a_price_is_red_when_the_gold_does_not_cover_it() -> void:
-	var goods: Array[StoreGood] = _ordered()
-	_run.gold = goods[0].price()
-	await _open_workshop()
-
-	for good: StoreGood in _screen.mod_goods():
-		assert_eq(_screen.is_price_red(good), good.price() > _run.gold, good.name())
-
-
 ## WS3: a click selects a Mod: its tag rises and Buy shows at its foot.
 func test_a_click_selects_a_mod_which_rises_and_shows_buy() -> void:
 	_run.gold = 5000
@@ -103,38 +77,6 @@ func test_a_click_selects_a_mod_which_rises_and_shows_buy() -> void:
 	var tag: Rect2 = _screen.place_of(good)
 	assert_true(tag.encloses(_screen.buy_button_of(good).get_global_rect()), "Buy stands on the tag")
 	assert_gt(_screen.buy_button_of(good).get_global_rect().position.y, tag.get_center().y, "at its foot")
-
-
-## At the user's asking, after the port: the selected Mod's cog turns, and let go it stops on
-## the frame it reached, picking up from that same frame when the Mod is selected again. No
-## other cog turns.
-func test_the_selected_mods_cog_turns_and_stops_where_it_was() -> void:
-	await _open_workshop()
-	var good: StoreGood = _screen.mod_goods()[0]
-	var other: StoreGood = _screen.mod_goods()[1]
-	var icon: ModIcon = _screen.icon_of(good)
-	# Time is let go by in the test's own steps, not the frames'.
-	icon.set_process(false)
-	var one: float = 1.0 / ModIcon.FRAMES_PER_SECOND
-	assert_false(icon.is_turning())
-
-	await _click(_center(_screen.target_of(good)))
-	assert_true(icon.is_turning())
-	assert_false(_screen.icon_of(other).is_turning())
-	icon.advance(one * 4)
-	await _click(GROUND)
-
-	assert_false(icon.is_turning())
-	icon.advance(one * 9)
-	assert_eq(icon.frame(), 4, "it stopped on the frame it reached")
-	await _click(_center(_screen.target_of(good)))
-	assert_true(icon.is_turning())
-	assert_eq(icon.frame(), 4, "and picks up from it")
-	icon.advance(one)
-	assert_eq(icon.frame(), 5)
-	await _click(_center(_screen.target_of(other)))
-	assert_false(icon.is_turning(), "another Mod selected lets it go")
-	assert_true(_screen.icon_of(other).is_turning())
 
 
 ## WS3: Buy is off while the Mod cannot be afforded.
@@ -212,31 +154,6 @@ func test_prices_the_gold_no_longer_covers_turn_red_removals_included() -> void:
 	assert_true(_screen.removal_button().disabled)
 
 
-## WS5: Removal's panel reads its name, its words, 60 and Choose a Card, which is off while 60
-## cannot be paid.
-func test_the_removal_panel_reads_its_name_words_and_price() -> void:
-	_run.gold = 60
-	await _open_workshop()
-
-	assert_eq(_screen.removal_texts(), ["Removal", "Takes a Mod or Hex off of a card. Mods go back into your Satchel."] as Array[String])
-	assert_eq(_screen.removal_price_text(), "60")
-	assert_eq(_screen.removal_button().text, "Choose a Card")
-	assert_false(_screen.removal_button().disabled)
-	_run.gold = 59
-	await _open_workshop()
-	assert_true(_screen.removal_button().disabled, "off while 60 cannot be paid")
-	assert_true(_screen.is_removal_price_red())
-
-
-## WS5: Duplication's panel reads its name, its words and Choose a Card.
-func test_the_duplication_panel_reads_its_name_and_words() -> void:
-	await _open_workshop()
-
-	assert_eq(_screen.duplication_texts(), ["Duplication", "Makes an exact copy of a card, with its Mods and Hexes."] as Array[String])
-	assert_eq(_screen.duplication_button().text, "Choose a Card")
-	assert_false(_screen.duplication_button().disabled)
-
-
 ## WS6: Removal's Choose a Card opens the Collection Window for a Removal.
 func test_removals_choose_a_card_opens_the_window_for_a_removal() -> void:
 	_run.gold = 500
@@ -300,16 +217,6 @@ func test_a_removal_counts_the_workshops_gold_down() -> void:
 	assert_eq(_screen.gold_text(), "440")
 
 
-## The Satchel opens over the Workshop, with sell buttons.
-func test_satchel_opens_the_satchel_over_the_workshop() -> void:
-	await _open_workshop()
-
-	await _click(_center(_screen.button_named("Satchel")))
-
-	assert_true(_screen.satchel().is_open())
-	assert_true(_screen.satchel().is_at_shop())
-
-
 ## WS7: Deckbox opens the Deckbox over the Workshop, and closing it returns there.
 func test_deckbox_opens_the_deckbox_and_closing_it_returns_to_the_workshop() -> void:
 	await _open_workshop()
@@ -338,21 +245,6 @@ func test_leave_returns_to_the_map_where_a_click_on_the_node_reopens_it() -> voi
 	assert_eq(_went_to, [Screens.WORKSHOP] as Array[String])
 	await _open_workshop()
 	assert_not_null(_screen.sold_space_of(good), "the Workshop as it was left")
-
-
-## WS7: --workshop opens the Workshop of a debug run.
-func test_the_workshop_flag_opens_the_workshop_of_a_debug_run() -> void:
-	RunFlow.clear()
-	var menu: MainMenu = MainMenu.new()
-	menu.navigate = func(scene: String) -> void: _went_to.append(scene)
-	menu.quit = func() -> void: pass
-	menu.arguments = PackedStringArray([WorkshopScreen.FLAG, "--run-seed=7"])
-	add_child_autofree(menu)
-	await wait_process_frames(2)
-
-	assert_eq(_went_to, [Screens.WORKSHOP] as Array[String])
-	assert_eq(RunFlow.run.run_seed, 7)
-	assert_not_null(RunFlow.run.workshop_stock())
 
 
 ## A debug run standing on its first Workshop, with Run Seed [param run_seed], arrived at

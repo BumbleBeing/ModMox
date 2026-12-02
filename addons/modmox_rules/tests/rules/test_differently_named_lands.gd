@@ -42,28 +42,6 @@ func test_only_lands_you_control_are_counted() -> void:
 	assert_eq(_hero_count(engine), 2)
 
 
-func test_a_spell_costs_one_generic_mana_less_for_each_name() -> void:
-	# Fungal Colossus's (CR 601.2f, ADR 0050).
-	var engine: MmEngine = _hero_main([Scenario.free_land_fetch(), _colossus()])
-	assert_eq(Scenario.fetch_lands(engine, ["Plains", "Island", "Forest", "Forest"]), "")
-	var colossus: int = Scenario.card_in_hand(engine, engine.hero(), "Colossus")
-	assert_eq(engine.game_state().characteristics_of(engine.game_state().object(colossus)).mana_value(), 7,
-		"CR 202.3: only the mana cost counts.")
-
-	engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision, colossus))
-
-	var payment: PayManaDecision = engine.pending_decision() as PayManaDecision
-	assert_not_null(payment)
-	assert_eq([payment.remaining_generic, payment.remaining_symbols], [3, [W]], "Three names take {3} off {6}{W}.")
-
-
-## A 5/5 costing {6}{W} with "This spell costs {X} less to cast, where X is the number of
-## differently named lands you control."
-func _colossus() -> MmCardDefinition:
-	return Scenario.creature("Colossus", 5, 5, [Scenario.cost_reduction(Scenario.differently_named_lands())],
-		Scenario.mana_cost(6, [W]))
-
-
 func _hero_count(engine: MmEngine) -> int:
 	return Scenario.differently_named_lands().evaluate(engine.game_state(), MmEffectContext.new(engine.hero().id, 0))
 

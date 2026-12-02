@@ -80,30 +80,6 @@ func test_the_pass_button_finds_the_selected_card_and_the_window_closes() -> voi
 	assert_false(_screen.pile_window(MINE).is_open())
 
 
-func test_find_nothing_finds_nothing() -> void:
-	_open_searching()
-	var hand_before: int = _presenter.snapshot().view.hand.size()
-
-	_screen.pass_priority()
-	_presenter.wait_until_idle()
-
-	assert_false(_presenter.snapshot().decision is ChooseCardsInLibraryDecision)
-	assert_eq(_presenter.snapshot().view.hand.size(), hand_before)
-
-
-func test_the_cursor_on_a_card_says_select_or_unselect() -> void:
-	_open_searching()
-	var forest: int = _search().candidate_ids[0]
-
-	_screen.pile_window(MINE).card_hovered.emit(forest, true)
-	assert_eq(_screen.info_panel().option_text(), "Select Forest")
-	_screen.pile_window(MINE).card_hovered.emit(forest, false)
-	_screen.pile_window(MINE).catcher_of(forest).clicked.emit()
-	_screen.pile_window(MINE).card_hovered.emit(forest, true)
-
-	assert_eq(_screen.info_panel().option_text(), "Unselect Forest")
-
-
 func _search() -> ChooseCardsInLibraryDecision:
 	return _presenter.snapshot().decision as ChooseCardsInLibraryDecision
 

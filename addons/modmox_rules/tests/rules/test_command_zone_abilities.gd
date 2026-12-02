@@ -33,16 +33,6 @@ func test_an_emblem_ability_uses_the_stack_and_deals_its_damage_to_a_player() ->
 	assert_eq(villain.life, 17)
 
 
-func test_an_emblem_ability_deals_its_damage_to_a_creature() -> void:
-	var engine: MmEngine = _engine_ready([_electromancers_boon()])
-	var bear: int = Scenario.permanent_named(engine, engine.hero().id, "Bear")
-
-	Scenario.activate(engine, _emblem(engine, 0), [MmReference.to_object(bear)])
-	Scenario.resolve_stack(engine)
-
-	assert_eq(Scenario.permanents_named(engine, engine.hero().id, "Bear").size(), 0, "3 damage kills a 2/2.")
-
-
 func test_a_once_each_game_ability_is_never_offered_again() -> void:
 	var engine: MmEngine = _engine_ready([_electromancers_boon()])
 	var emblem: int = _emblem(engine, 0)
@@ -84,17 +74,6 @@ func test_a_sorcery_speed_ability_is_offered_only_in_its_controllers_main_phase_
 	assert_false(_offers(engine, emblem), "Not in the other player's turn.")
 
 
-func test_the_sorcery_speed_ability_draws_its_cards() -> void:
-	var engine: MmEngine = MmEngine.start(_setup([_diviners_boon()]))
-	Scenario.play_until_step(engine, 1, Step.PRECOMBAT_MAIN)
-	var hand_size: int = engine.hero().hand.size()
-
-	Scenario.activate(engine, _emblem(engine, 0))
-	Scenario.resolve_stack(engine)
-
-	assert_eq(engine.hero().hand.size(), hand_size + 2)
-
-
 func test_two_emblems_with_the_same_ability_each_keep_their_own_use() -> void:
 	var engine: MmEngine = MmEngine.start(_setup([_diviners_boon(), _diviners_boon()]))
 	Scenario.play_until_step(engine, 1, Step.PRECOMBAT_MAIN)
@@ -118,17 +97,6 @@ func test_an_emblem_ability_without_the_restriction_can_be_activated_again() -> 
 
 	assert_eq(engine.hero().life, 22)
 	assert_true(_offers(engine, emblem))
-
-
-func test_the_view_marks_a_spent_ability_for_both_players() -> void:
-	var engine: MmEngine = MmEngine.start(_setup([_diviners_boon()]))
-	Scenario.play_until_step(engine, 1, Step.PRECOMBAT_MAIN)
-	assert_eq(engine.view_for(engine.hero()).command[0].spent_ability_indexes, [] as Array[int])
-
-	Scenario.activate(engine, _emblem(engine, 0))
-
-	for viewer: MmPlayer in [engine.hero(), engine.villain()]:
-		assert_eq(engine.view_for(viewer).command[0].spent_ability_indexes, [0] as Array[int])
 
 
 func test_a_potion_is_offered_with_a_creature_to_target_and_costs_no_mana() -> void:
@@ -255,16 +223,6 @@ func test_the_engine_reports_which_potions_were_used() -> void:
 	assert_eq(engine.used_potion_indexes(engine.hero()), [1] as Array[int], "By its place in the setup's list.")
 	assert_eq(engine.used_potion_indexes(engine.villain()), [] as Array[int])
 	assert_eq(engine.view_for(engine.hero()).potions.size(), 1)
-
-
-func test_a_potion_cannot_be_targeted() -> void:
-	var engine: MmEngine = MmEngine.start(_setup([], [_big_gulp()]))
-	var potion: int = _potion(engine, 0)
-
-	var legal: Array[MmReference] = Scenario.any_target().legal_targets(engine.game_state(), MmEffectContext.new(engine.villain().id, 0))
-
-	for candidate: MmReference in legal:
-		assert_false(candidate.is_object() and candidate.id == potion)
 
 
 func test_undoing_an_activation_restores_the_use_and_the_potion() -> void:

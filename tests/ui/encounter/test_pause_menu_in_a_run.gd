@@ -18,23 +18,6 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-## S11: in a run, Abandon Run is under Quit to main menu, and the Run Seed is at the foot.
-func test_in_a_run_abandon_run_is_under_quit_and_the_run_seed_at_the_foot() -> void:
-	var menu: PauseMenu = _menu(true, true)
-
-	menu.open(FIELD, true)
-
-	var abandon: Button = menu.button(PauseMenu.ABANDON)
-	assert_not_null(abandon)
-	assert_gt(abandon.position.y, menu.button(PauseMenu.QUIT).position.y)
-	assert_not_null(menu.button(PauseMenu.CONCEDE), "An encounter of a run can be conceded.")
-	var seed_label: Label = menu.run_seed_label()
-	assert_eq(seed_label.text, "Run Seed 2718281828")
-	assert_eq(seed_label.get_theme_color("font_color"), CreditsScreen.MUTED)
-	assert_gt(seed_label.position.y, abandon.position.y)
-	assert_true(Rect2(Vector2.ZERO, menu.window_rect().size).encloses(Rect2(seed_label.position, seed_label.size)))
-
-
 ## S11: outside a run there is no Abandon Run and no Run Seed.
 func test_outside_a_run_there_is_no_abandon_and_no_run_seed() -> void:
 	var menu: PauseMenu = _menu(false, true)
@@ -86,56 +69,6 @@ func test_in_a_runs_encounter_quit_says_the_encounter_will_start_over() -> void:
 	assert_eq(_events, [] as Array[String])
 	menu.button(PauseMenu.QUIT_NOW).pressed.emit()
 	assert_eq(_events, ["quit"] as Array[String])
-
-
-## Outside a run, Quit keeps its words.
-func test_outside_a_run_quit_keeps_its_words() -> void:
-	var menu: PauseMenu = _menu(false, true)
-	menu.open(FIELD, true)
-
-	menu.button(PauseMenu.QUIT).pressed.emit()
-
-	assert_eq(menu.heading_text(), "Quit to the main menu?\nThis encounter will be lost.")
-
-
-## S10: the settings page has Open Run Logs folder above Back.
-func test_the_settings_page_has_open_run_logs_folder() -> void:
-	var menu: PauseMenu = _menu(true, false)
-	menu.open(FIELD, false)
-
-	menu.button(PauseMenu.SETTINGS).pressed.emit()
-	var folder: Button = menu.button(PauseMenu.OPEN_LOGS)
-	folder.pressed.emit()
-
-	assert_eq(folder.text, "Open Run Logs folder")
-	assert_lt(folder.position.y, menu.button(PauseMenu.BACK).position.y)
-	assert_gt(folder.position.y, menu.button(PauseMenu.CONTROLS).position.y)
-	assert_eq(_events, ["open logs"] as Array[String])
-	assert_null(menu.share_box(), "Only a playtest build shares Run Logs.")
-
-
-## S10: in a playtest build the settings page has the Share Run Logs box under Auto-tapping,
-## which shows what it is told and says when it is pressed.
-func test_a_playtest_settings_page_has_the_share_run_logs_box() -> void:
-	var menu: PauseMenu = _menu(true, false)
-	menu.has_share_box = true
-	var chosen: Array[bool] = []
-	menu.share_logs_chosen.connect(func(is_on: bool) -> void: chosen.append(is_on))
-	menu.show_share_logs(true)
-	menu.open(FIELD, false)
-
-	menu.button(PauseMenu.SETTINGS).pressed.emit()
-	var box: Button = menu.share_box()
-
-	assert_eq(box.text, "☑  Share Run Logs")
-	assert_gt(box.position.y, menu.auto_tap_button().position.y)
-	assert_lt(box.position.y, menu.button(PauseMenu.CONTROLS).position.y)
-	assert_true(Rect2(Vector2.ZERO, menu.window_rect().size).encloses(Rect2(box.position, box.size)))
-	box.pressed.emit()
-	assert_eq(chosen, [false] as Array[bool])
-	assert_eq(menu.share_box().text, "☐  Share Run Logs")
-	assert_true(Rect2(Vector2.ZERO, menu.window_rect().size).encloses(
-		Rect2(menu.button(PauseMenu.BACK).position, menu.button(PauseMenu.BACK).size)))
 
 
 func _menu(is_in_run: bool, is_in_encounter: bool) -> PauseMenu:

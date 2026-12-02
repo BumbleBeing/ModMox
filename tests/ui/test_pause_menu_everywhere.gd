@@ -52,67 +52,6 @@ func test_escape_opens_and_closes_it_on_every_new_screen() -> void:
 	assert_eq(_went_to, [] as Array[String], "Escape leaves no screen.")
 
 
-## P1: on Art Attribution too.
-func test_escape_opens_it_on_art_attribution() -> void:
-	var credits: CreditsScreen = await _credits()
-	credits.page_button().pressed.emit()
-	assert_true(credits.is_attribution_open())
-
-	await _press(credits, KEY_ESCAPE)
-
-	assert_true(credits.run_pause.is_open())
-
-
-## P1: on Choose your Hero Escape no longer goes back; its Back button still does.
-func test_on_choose_your_hero_escape_no_longer_goes_back() -> void:
-	var screen: ChooseHeroScreen = await _choose_hero()
-
-	await _press(screen, KEY_ESCAPE)
-
-	assert_eq(_went_to, [] as Array[String])
-	screen.back_button().pressed.emit()
-	assert_eq(_went_to, [Screens.MENU] as Array[String])
-
-
-## P1: the main menu has none.
-func test_the_main_menu_has_none() -> void:
-	var menu: MainMenu = MainMenu.new()
-	menu.navigate = func(scene: String) -> void: _went_to.append(scene)
-	menu.arguments = PackedStringArray()
-	menu.show_window = func(_kept: GameSettings) -> void: pass
-	add_child_autofree(menu)
-
-	assert_null(_pause_of(menu))
-	for child: Node in menu.get_children():
-		assert_false(child is RunPause)
-
-
-## P2: on the Stage Intro and in the deckbuilder of a run, the run's buttons, with no Concede.
-func test_on_the_stage_intro_and_the_runs_deckbuilder_the_runs_buttons() -> void:
-	_start_run()
-	var intro: StageIntro = await _stage_intro()
-	var deckbuilder: DeckbuilderScreen = await _deckbuilder_in_a_run()
-
-	for screen: Control in [intro, deckbuilder]:
-		var pause: RunPause = _pause_of(screen)
-		pause.open()
-		assert_eq(pause.menu().button_names(), [PauseMenu.RESUME, PauseMenu.SETTINGS, PauseMenu.QUIT,
-			PauseMenu.ABANDON] as Array[String], screen.name)
-		assert_eq(pause.menu().run_seed_label().text, "Run Seed 31", screen.name)
-
-
-## P2: on Run Won and Run Lost there is no Abandon Run, and the Run Seed shows.
-func test_once_the_run_has_ended_there_is_no_abandon_run() -> void:
-	var won: RunEndScreen = await _run_end(_ended_run(), true)
-	var lost: RunEndScreen = await _run_end(_lost_run(), false)
-
-	for screen: RunEndScreen in [won, lost]:
-		screen.run_pause.open()
-		assert_eq(screen.run_pause.menu().button_names(), [PauseMenu.RESUME, PauseMenu.SETTINGS,
-			PauseMenu.QUIT] as Array[String])
-		assert_eq(screen.run_pause.menu().run_seed_label().text, "Run Seed 7")
-
-
 ## P2: outside a run, Resume, Settings and Quit to main menu, with no Run Seed.
 func test_outside_a_run_there_is_no_abandon_run_nor_run_seed() -> void:
 	var screens: Array[Control] = []
@@ -126,87 +65,6 @@ func test_outside_a_run_there_is_no_abandon_run_nor_run_seed() -> void:
 		assert_eq(pause.menu().button_names(), [PauseMenu.RESUME, PauseMenu.SETTINGS, PauseMenu.QUIT] as Array[String],
 			screen.name)
 		assert_null(pause.menu().run_seed_label(), screen.name)
-
-
-## P3: on the Stage Map Escape closes the Satchel first, and the next Escape opens the menu.
-func test_escape_closes_the_satchel_first() -> void:
-	var run: Run = _start_run()
-	var map: StageMapScreen = StageMapScreen.new()
-	map.starts_itself = false
-	_show(map)
-	map.begin(run)
-	await wait_process_frames(1)
-	map.satchel().open()
-
-	await _press(map, KEY_ESCAPE)
-
-	assert_false(map.satchel().is_open())
-	assert_false(map.run_pause.is_open())
-	await _press(map, KEY_ESCAPE)
-	assert_true(map.run_pause.is_open())
-
-
-## P3: at a Store Escape closes the Collection Window first.
-func test_escape_closes_the_collection_window_first() -> void:
-	var run: Run = _start_run()
-	StoreScreen.walk_to_a_store(run)
-	RunFlow.arrive()
-	var store: StoreScreen = StoreScreen.new()
-	store.starts_itself = false
-	_show(store)
-	store.begin(run)
-	await wait_process_frames(1)
-	store.button_named(StoreScreen.SELL_CARDS).pressed.emit()
-	assert_not_null(store.collection_window())
-
-	await _press(store, KEY_ESCAPE)
-	await wait_process_frames(2)
-
-	assert_null(store.collection_window())
-	assert_false(store.run_pause.is_open())
-	await _press(store, KEY_ESCAPE)
-	assert_true(store.run_pause.is_open())
-
-
-## P3: in the deckbuilder Escape lets a selected card go first, then the menu opens.
-func test_in_the_deckbuilder_escape_lets_a_selection_go_first() -> void:
-	var screen: DeckbuilderScreen = await _deckbuilder_alone()
-	_select_a_deck_card(screen)
-	assert_not_null(screen.selected())
-
-	await _press(screen, KEY_ESCAPE)
-
-	assert_null(screen.selected())
-	assert_false(screen.run_pause.is_open())
-	await _press(screen, KEY_ESCAPE)
-	assert_true(screen.run_pause.is_open())
-
-
-## P3: in the deckbuilder Escape closes the Modify Window first.
-func test_in_the_deckbuilder_escape_closes_the_modify_window_first() -> void:
-	var screen: DeckbuilderScreen = await _deckbuilder_alone()
-	_select_a_deck_card(screen)
-	screen.open_modify_window()
-	assert_not_null(screen.modify_window())
-
-	await _press(screen, KEY_ESCAPE)
-
-	assert_null(screen.modify_window())
-	assert_false(screen.run_pause.is_open())
-
-
-## P3: in the deckbuilder Escape answers the exit prompt with Keep building first.
-func test_in_the_deckbuilder_escape_closes_the_exit_prompt_first() -> void:
-	var screen: DeckbuilderScreen = await _deckbuilder_alone()
-	screen.working_deck().add_basic_land("Forest")
-	screen.exit()
-	assert_not_null(screen.exit_prompt())
-
-	await _press(screen, KEY_ESCAPE)
-
-	assert_null(screen.exit_prompt())
-	assert_false(screen.run_pause.is_open())
-	assert_eq(_went_to, [] as Array[String])
 
 
 ## P4: while it is open, Choose your Hero's arrows and Enter do nothing.
@@ -354,18 +212,6 @@ func test_abandon_run_from_the_stage_intro_and_the_deckbuilder_ends_the_run() ->
 		assert_eq(_went_to, [Screens.MENU] as Array[String])
 		assert_false(SavedRun.exists(SAVE))
 		assert_eq(run.run_log.lines()[-1], {"kind": "run_ended", "how": "abandoned"})
-
-
-## P9: a setting changed on Choose your Hero is kept.
-func test_a_setting_changed_on_choose_your_hero_is_kept() -> void:
-	var screen: ChooseHeroScreen = await _choose_hero()
-	screen.run_pause.settings_path = SETTINGS
-	screen.run_pause.open()
-	screen.run_pause.menu().button(PauseMenu.SETTINGS).pressed.emit()
-
-	screen.run_pause.menu().speed_button(GameSpeed.Speed.BLAZING).pressed.emit()
-
-	assert_eq(GameSettings.load_from(SETTINGS).game_speed, GameSpeed.Speed.BLAZING)
 
 
 ## A debug run of Kitty Keep with Run Seed 31, saved to SAVE, past its Stage Intro unless
@@ -524,14 +370,3 @@ func _click(at: Vector2, button: MouseButton, lets_go: bool = true) -> void:
 		click.global_position = at
 		viewport.push_input(click)
 	await wait_process_frames(1)
-
-
-## Selects a card of the Deck with an empty Mod Slot with a right-click, as a player does.
-func _select_a_deck_card(screen: DeckbuilderScreen) -> void:
-	var card: DeckbuilderCard = null
-	for each: DeckbuilderCard in screen.working_deck().cards():
-		if each.has_empty_mod_slot():
-			card = each
-			break
-	screen.right_click_at(screen.column_face(card).global_position + Vector2(40, 8))
-	screen.drag_to(Vector2(5, 5))

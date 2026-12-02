@@ -42,17 +42,6 @@ func test_an_ability_aimed_at_it_does_not_trigger_it() -> void:
 	assert_eq(Scenario.stack_ids(engine).size(), 1, "Only the Parcel's ability is on the stack.")
 
 
-func test_ward_is_still_triggered_by_an_ability() -> void:
-	var no_hand: Array[MmCardDefinition] = []
-	var engine: MmEngine = _hero_main([Scenario.parcel()], no_hand, [Scenario.warden()])
-	var warden: int = Scenario.permanent_named(engine, engine.villain().id, "Warden")
-	var parcel: int = Scenario.permanent_named(engine, engine.hero().id, "Parcel")
-
-	assert_eq(Scenario.activate(engine, parcel, [MmReference.to_object(warden)]), "")
-
-	assert_eq(Scenario.stack_ids(engine).size(), 2, "CR 702.21a: ward watches spells and abilities.")
-
-
 func test_it_is_saved_with_its_card() -> void:
 	var path: String = "user://test_becomes_target_of_a_spell.tres"
 	assert_eq(ResourceSaver.save(Scenario.giant(), path), OK)

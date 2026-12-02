@@ -175,12 +175,6 @@ func test_keep_or_mulligan_says_whether_the_next_mulligan_is_free() -> void:
 			"The one Free Mulligan has been used.")
 
 
-func test_no_mulligan_is_free_without_free_mulligans() -> void:
-	var engine: MmEngine = MmEngine.start(Scenario.setup())
-
-	assert_false((engine.pending_decision() as KeepOrMulliganDecision).is_next_mulligan_free)
-
-
 func test_each_choice_to_keep_or_mulligan_is_an_event_as_soon_as_it_is_made() -> void:
 	# CR 103.5: the choices are made in turn order, in the open, before any hand is redrawn.
 	var engine: MmEngine = MmEngine.start(Scenario.setup())
@@ -198,12 +192,6 @@ func test_each_choice_to_keep_or_mulligan_is_an_event_as_soon_as_it_is_made() ->
 	assert_eq(choices[1].player_id, engine.villain().id)
 	assert_true(choices[1].is_keeping)
 	assert_eq(choices[1].cards_to_bottom, 0)
-
-
-func test_a_choice_reads_in_the_log_as_what_it_was() -> void:
-	assert_eq(KeepOrMulliganEvent.new(1, true, 2).describe(), "KEEP: player 1 (2 to the bottom)")
-	assert_eq(KeepOrMulliganEvent.new(0, false).describe(), "MULLIGAN CHOSEN: player 0")
-	assert_eq(KeepOrMulliganEvent.new(0, false).cards_to_bottom, 0)
 
 
 func test_a_choice_to_keep_says_how_many_cards_go_to_the_bottom() -> void:

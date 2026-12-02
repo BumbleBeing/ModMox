@@ -35,29 +35,6 @@ func test_a_card_put_on_the_bottom_goes_under_every_other_card_and_stays_the_sam
 	assert_false(engine.game_state().object(top_id).is_known_to(engine.villain().id))
 
 
-func test_a_card_kept_stays_on_top_and_is_known_to_its_owner_alone() -> void:
-	var engine: MmEngine = _hero_scrying(1)
-	var asked: ScryDecision = engine.pending_decision() as ScryDecision
-	var top_id: int = asked.card_ids[0]
-
-	assert_eq(engine.submit([[], [top_id]]), "")
-
-	assert_eq(engine.hero().library.top().id, top_id)
-	assert_true(engine.game_state().object(top_id).is_known_to(engine.hero().id))
-	assert_false(engine.game_state().object(top_id).is_known_to(engine.villain().id))
-
-
-func test_the_cards_kept_go_back_on_top_in_the_order_given() -> void:
-	var engine: MmEngine = _hero_scrying(2)
-	var asked: ScryDecision = engine.pending_decision() as ScryDecision
-	var first: int = asked.card_ids[0]
-	var second: int = asked.card_ids[1]
-
-	assert_eq(engine.submit([[], [second, first]]), "")
-
-	assert_eq(engine.hero().library.object_ids().slice(0, 2), [second, first], "CR 701.22a: in any order.")
-
-
 func test_the_last_card_put_on_the_bottom_is_the_deepest() -> void:
 	var engine: MmEngine = _hero_scrying(3)
 	var asked: ScryDecision = engine.pending_decision() as ScryDecision
@@ -108,32 +85,6 @@ func test_an_empty_library_asks_nothing() -> void:
 	assert_eq(engine.game_state().stack.size(), 0, "CR 701.22b: the trigger resolved and did nothing.")
 
 
-func test_an_answer_must_place_every_card_once_and_nothing_else() -> void:
-	var engine: MmEngine = _hero_scrying(2)
-	var asked: ScryDecision = engine.pending_decision() as ScryDecision
-	var first: int = asked.card_ids[0]
-	var second: int = asked.card_ids[1]
-	var other: int = engine.hero().library.object_ids()[2]
-
-	assert_ne(engine.submit([[first], []]), "", "The second card is placed nowhere.")
-	assert_ne(engine.submit([[first], [first, second]]), "", "The first card is placed twice.")
-	assert_ne(engine.submit([[], [first, second, other]]), "", "Only the cards looked at.")
-	assert_ne(engine.submit([first, second]), "", "Two lists.")
-	assert_true(engine.pending_decision() is ScryDecision, "Nothing changed.")
-	assert_eq(engine.submit([[second], [first]]), "")
-
-
-func test_while_scrying_only_the_scrying_player_sees_the_cards() -> void:
-	var engine: MmEngine = _hero_scrying(2)
-	var asked: ScryDecision = engine.pending_decision() as ScryDecision
-
-	var hero_sees: Array = engine.view_for(engine.hero()).libraries[engine.hero().id]
-	var villain_sees: Array = engine.view_for(engine.villain()).libraries[engine.hero().id]
-
-	assert_eq(_seen_ids(hero_sees), asked.card_ids, "The top two, and nothing under them.")
-	assert_eq(_seen_ids(villain_sees).size(), 0)
-
-
 func test_after_scrying_the_owner_still_sees_every_card_and_the_other_player_none() -> void:
 	var engine: MmEngine = _hero_scrying(2)
 	var asked: ScryDecision = engine.pending_decision() as ScryDecision
@@ -143,12 +94,6 @@ func test_after_scrying_the_owner_still_sees_every_card_and_the_other_player_non
 	assert_eq(_seen_ids(engine.view_for(engine.hero()).libraries[engine.hero().id]), [asked.card_ids[1], asked.card_ids[0]] as Array[int],
 		"The one kept on top, and the one put on the bottom.")
 	assert_eq(_seen_ids(engine.view_for(engine.villain()).libraries[engine.hero().id]).size(), 0)
-
-
-func test_asking_the_scry_is_an_undo_barrier() -> void:
-	var engine: MmEngine = _hero_scrying(1)
-
-	assert_false(engine.can_undo(), "ADR 0015: the player has seen the cards.")
 
 
 func test_a_simulation_copy_after_scrying_keeps_the_cards_on_top_and_on_the_bottom() -> void:

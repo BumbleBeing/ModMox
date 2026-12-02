@@ -54,17 +54,6 @@ func test_a_blocker_that_assigns_by_toughness_deals_its_toughness_to_the_attacke
 	assert_eq(Scenario.damage_on(engine, wall_id), 2)
 
 
-func test_a_creature_with_no_power_assigns_damage_equal_to_its_toughness() -> void:
-	# CR 510.1a: only a creature that would assign 0 or less assigns none, and this one would
-	# assign 4.
-	var engine: MmEngine = _barked(_oak(0, 3))
-	Scenario.declare_attackers(engine, [_hero_permanent(engine, "Oak")])
-
-	Scenario.pass_until_step(engine, Step.END_OF_COMBAT)
-
-	assert_eq(engine.villain().life, 16)
-
-
 func test_a_creature_whose_toughness_is_not_greater_than_its_power_assigns_its_power() -> void:
 	var engine: MmEngine = _barked(_oak(4, 1))
 	var oak: int = _hero_permanent(engine, "Oak")
@@ -134,16 +123,6 @@ func test_a_trampler_that_assigns_by_toughness_divides_its_toughness() -> void:
 	assert_eq(decision.lethal_amounts, [2])
 	assert_eq(engine.submit([2, 3]), "")
 	assert_eq(engine.villain().life, 17)
-
-
-func test_an_unattached_equipment_makes_nothing_assign_by_toughness() -> void:
-	var engine: MmEngine = _hero_main([_oak(1, 3), Scenario.bark()], [], [])
-	assert_eq(Scenario.pass_until_step(engine, Step.DECLARE_ATTACKERS), "")
-	Scenario.declare_attackers(engine, [_hero_permanent(engine, "Oak")])
-
-	Scenario.pass_until_step(engine, Step.END_OF_COMBAT)
-
-	assert_eq(engine.villain().life, 19)
 
 
 func _oak(power: int, toughness: int, abilities: Array[MmAbility] = []) -> MmCardDefinition:

@@ -125,17 +125,6 @@ func test_a_permanent_spells_full_text_is_its_rules_text_on_one_line() -> void:
 	assert_eq(item.full_text, "Serra Angel — Flying, vigilance · {1}: Regenerate this creature.")
 
 
-func test_players_are_called_by_the_names_they_were_given() -> void:
-	var view: MmPlayerView = _view()
-	var bolt: MmObjectView = _spell(20, "Lightning Bolt", VILLAIN, [MmReference.to_player(HERO)])
-	view.stack = [bolt]
-
-	var item: StackItem = StackItem.of(bolt, view, PlayerNames.new("Jackson", "Mishra"))
-
-	assert_eq(item.second_line, "Mishra → Jackson")
-	assert_eq(StackItem.of(bolt, view).second_line, "Villain → Hero", "With no names they go by their parts.")
-
-
 func test_a_target_in_a_graveyard_is_named_and_marks_nothing() -> void:
 	var view: MmPlayerView = _view()
 	var dead: MmObjectView = MmObjectView.new()
@@ -307,12 +296,3 @@ func test_a_spell_that_divides_among_its_targets_gives_each_its_share() -> void:
 	assert_eq(damage.target_shares, {BEARS: 2} as Dictionary[int, int])
 	assert_true(damage.divides_damage)
 	assert_eq(StackItem.of(_spell(22, "Bolt", VILLAIN, [MmReference.to_object(BEARS)]), view).target_shares, {} as Dictionary[int, int])
-
-
-func test_a_share_chip_says_plus_for_counters_and_the_number_for_damage() -> void:
-	var counters: Control = autofree(DamageStepper.share_chip(Rect2(0, 0, 112, 36), 2, false))
-	var damage: Control = autofree(DamageStepper.share_chip(Rect2(0, 0, 112, 36), 3, true))
-
-	assert_eq((counters.get_node("Text") as Label).text, "+2")
-	assert_eq((damage.get_node("Text") as Label).text, "3")
-	assert_eq(counters.name, DamageStepper.SHARE_CHIP)

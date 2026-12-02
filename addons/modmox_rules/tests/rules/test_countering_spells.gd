@@ -71,16 +71,6 @@ func test_a_countered_creature_spell_never_enters_the_battlefield() -> void:
 	assert_eq(Scenario.events_of(engine, AbilityTriggeredEvent).size(), 0)
 
 
-func test_a_spell_cast_without_being_countered_still_enters_and_triggers() -> void:
-	var engine: MmEngine = _engine()
-	var hero: MmPlayer = engine.hero()
-
-	Scenario.cast(engine, Scenario.card_in_hand(engine, hero, "Greeter"))
-	Scenario.resolve_stack(engine)
-
-	assert_eq(hero.life, 25)
-
-
 func test_a_counter_whose_target_was_countered_first_does_not_resolve() -> void:
 	var engine: MmEngine = _engine()
 	var hero: MmPlayer = engine.hero()

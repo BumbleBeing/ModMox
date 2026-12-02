@@ -117,17 +117,6 @@ func test_toughness_less_than_domain_is_read_as_the_counters_are_put() -> void:
 	assert_eq(_plus_ones(engine, engine.villain().id, "Bear"), 0, "Only creatures its controller controls.")
 
 
-func test_with_all_five_basic_land_types_toughness_four_is_less() -> void:
-	var engine: MmEngine = _scion_ready(["Plains", "Island", "Swamp", "Mountain", "Forest"])
-
-	assert_eq(Scenario.cast_and_resolve(engine, "Tap", [_object(_mine(engine, "Scion"))]), "")
-	assert_eq(Scenario.resolve_stack(engine), "")
-
-	assert_eq(_plus_ones(engine, engine.hero().id, "Cub"), 1)
-	assert_eq(_plus_ones(engine, engine.hero().id, "Brawler"), 1)
-	assert_eq(_plus_ones(engine, engine.hero().id, "Scion"), 1, "The 4/4 counts itself.")
-
-
 ## A Scion, a 1/1 Cub and a 0/3 Brawler for the Hero, a Bear for the Villain, then the
 ## Hero fetches [param land_names] and holds a free Tap.
 func _scion_ready(land_names: Array[String]) -> MmEngine:

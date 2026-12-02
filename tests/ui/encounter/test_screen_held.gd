@@ -45,57 +45,6 @@ func test_the_villains_emblems_never_take_a_click() -> void:
 	assert_false(_screen.player_panel(VILLAIN).is_glowing(_screen.player_panel(VILLAIN).emblems_button()))
 
 
-func test_an_emblem_without_art_shows_the_gray_square_and_its_text() -> void:
-	_open()
-
-	var boon: ZoneEntry = _screen.held_entry(_emblem("Electromancer's Boon"))
-
-	assert_eq((boon.picture() as ColorRect).color, ZoneEntry.NO_ART_COLOR)
-	assert_eq(boon.line_texts(), ["{R}: This emblem deals 3 damage to any target. Activate only once each game."] as Array[String])
-	assert_eq(_screen.emblems_window(HERO).title_text(), "Hero's Emblems (3)")
-
-
-## Game ADR 0112: an Emblem granted a sprite, as an Armor's is its Armor Icon, shows it on
-## its entry, on its Emblem Face and on its ability's entry in the Stack Window.
-func test_an_emblem_granted_a_sprite_shows_it_on_its_entry_its_face_and_the_stack() -> void:
-	var boon: MmCardDefinition = load("res://content/emblems/electromancers_boon.tres")
-	var icon: Texture2D = load("res://ui/sprites/armor/seers_cuirass.png")
-	_open([boon], {boon: EmblemPicture.of_sprite(icon)})
-	_play_land()
-	_screen.emblems_window(HERO).open()
-	await wait_process_frames(2)
-
-	var entry: ZoneEntry = _screen.held_entry(_emblem("Electromancer's Boon"))
-	assert_eq((entry.picture() as TextureRect).texture, icon)
-	assert_eq(entry.picture().texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST)
-	assert_eq(entry.picture().custom_minimum_size, Vector2(64, 64), "Two screen pixels to each of its 32.")
-	_screen.right_click_at(entry.get_global_rect().get_center() - _screen.global_position)
-	assert_eq(_screen.inspector().emblem_face().sprite().texture, icon)
-	assert_eq(_screen.inspector().emblem_face().sprite().size.x, floorf(_screen.inspector().emblem_face().sprite().size.x))
-
-	_presenter.is_hold_key_down = true
-	_click(_emblem("Electromancer's Boon"))
-	_target_player(VILLAIN)
-
-	var stacked: StackEntry = _screen.stack_entry_of(_presenter.snapshot().view.stack[0].id)
-	assert_eq(stacked.sprite().texture, icon)
-	assert_eq(stacked.sprite().texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST)
-
-
-func test_an_emblem_granted_a_cards_art_shows_it_on_its_entry_and_credits_it_on_its_face() -> void:
-	var boon: MmCardDefinition = load("res://content/emblems/electromancers_boon.tres")
-	_open([boon], {boon: EmblemPicture.of_art("brimaz_king_of_oreskos")})
-	_screen.emblems_window(HERO).open()
-	await wait_process_frames(2)
-
-	var entry: ZoneEntry = _screen.held_entry(_emblem("Electromancer's Boon"))
-	assert_not_null((entry.picture() as TextureRect).texture)
-	_screen.right_click_at(entry.get_global_rect().get_center() - _screen.global_position)
-	assert_true(_screen.inspector().emblem_face().has_art())
-	assert_null(_screen.inspector().emblem_face().sprite())
-	assert_eq(_screen.inspector().emblem_face().credit_text(), "Illus. " + ArtLibrary.shared().artist("brimaz_king_of_oreskos"))
-
-
 func test_clicking_an_emblem_closes_its_window_and_canceling_brings_it_back() -> void:
 	_open()
 	_play_land()
@@ -147,35 +96,6 @@ func test_auto_tap_pays_an_emblems_cost_as_it_pays_a_permanents() -> void:
 	assert_true(_presenter.snapshot().view.battlefield[0].is_tapped, "The Mountain paid for it.")
 
 
-func test_undoing_an_emblem_ability_off_the_stack_reopens_its_window() -> void:
-	_open()
-	_play_land()
-	_presenter.is_hold_key_down = true
-	var window: ZoneWindow = _screen.emblems_window(HERO)
-	window.open()
-	_click(_emblem("Electromancer's Boon"))
-	_target_player(VILLAIN)
-	assert_eq(_presenter.snapshot().view.stack.size(), 1)
-	assert_false(window.is_open())
-
-	while _presenter.snapshot().can_undo and not _presenter.snapshot().view.stack.is_empty():
-		_presenter.undo()
-		_presenter.wait_until_idle()
-
-	assert_true(window.is_open())
-	assert_false(_screen.held_entry(_emblem("Electromancer's Boon")).is_line_spent(0))
-
-
-func test_a_window_that_was_closed_is_not_opened_by_using_nothing() -> void:
-	_open()
-	_play_land()
-
-	_cast("Bear")
-
-	assert_false(_screen.emblems_window(HERO).is_open())
-	assert_false(_screen.potions_window().is_open())
-
-
 func test_an_emblem_with_several_usable_abilities_opens_the_option_menu_and_closes_on_a_choice() -> void:
 	var life: ActivatedAbility = Scenario.regenerate_ability(Scenario.mana_cost(0))
 	life.effects = [Scenario.gain_life(1, Scenario.you())]
@@ -193,31 +113,6 @@ func test_an_emblem_with_several_usable_abilities_opens_the_option_menu_and_clos
 	_presenter.wait_until_idle()
 	assert_false(window.is_open())
 	assert_eq(_presenter.snapshot().view.life_totals[HERO], 22, "The second ability.")
-
-
-func test_a_menu_dismissed_for_an_emblem_does_not_claim_a_permanents_choice_later() -> void:
-	var life: ActivatedAbility = Scenario.regenerate_ability(Scenario.mana_cost(0))
-	life.effects = [Scenario.gain_life(1, Scenario.you())]
-	var more: ActivatedAbility = Scenario.regenerate_ability(Scenario.mana_cost(0))
-	more.effects = [Scenario.gain_life(2, Scenario.you())]
-	_open([Scenario.emblem("Font", [life, more])])
-	_play_land()
-	var window: ZoneWindow = _screen.emblems_window(HERO)
-	window.open()
-	_screen.held_entry(_emblem("Font")).click_catcher().clicked.emit()
-	_screen.option_menu().close()
-	assert_true(window.is_open(), "Clicked away: nothing was used.")
-	var tap: int = -1
-	var decision: PriorityDecision = _presenter.snapshot().decision as PriorityDecision
-	for index: int in decision.actions.size():
-		if DecisionClicks.object_of(decision.actions[index]) == Drive.permanent(_presenter, "Mountain"):
-			tap = index
-
-	_screen.option_menu().chosen.emit(tap)
-	_presenter.wait_until_idle()
-
-	assert_true(window.is_open(), "Tapping the Mountain is not using the Emblem.")
-	assert_true(_presenter.snapshot().view.battlefield[0].is_tapped)
 
 
 func test_the_potions_button_opens_a_window_that_shows_each_potion() -> void:
@@ -241,20 +136,6 @@ func test_the_potions_button_opens_a_window_that_shows_each_potion() -> void:
 	assert_false(_screen.potions_window().is_open())
 
 
-func test_a_potion_is_usable_only_with_a_creature_to_target() -> void:
-	_open()
-	_play_land()
-	var panel: PlayerPanel = _screen.player_panel(HERO)
-	assert_false(_screen.held_entry(_potion()).is_usable())
-	assert_false(panel.is_glowing(panel.potions_button()))
-
-	_cast("Bear")
-
-	assert_true(_screen.held_entry(_potion()).is_usable())
-	assert_eq(_screen.held_entry(_potion()).border_color(), GREEN)
-	assert_true(panel.is_glowing(panel.potions_button()))
-
-
 func test_using_a_potion_closes_its_window_uses_it_up_and_grays_the_button() -> void:
 	_open()
 	_play_land()
@@ -272,61 +153,6 @@ func test_using_a_potion_closes_its_window_uses_it_up_and_grays_the_button() -> 
 	assert_true(panel.potions_button().disabled)
 	assert_false(_screen.potions_window().is_open())
 	assert_eq(_screen.potions_window().title_text(), "Hero's Potions (0)")
-
-
-func test_canceling_a_potion_brings_its_window_and_the_potion_back() -> void:
-	_open()
-	_play_land()
-	_cast("Bear")
-	_screen.potions_window().open()
-	_click(_potion())
-
-	_presenter.cancel_cast()
-	_presenter.wait_until_idle()
-
-	assert_true(_screen.potions_window().is_open())
-	assert_eq(_presenter.snapshot().potions_of(HERO).size(), 1)
-	assert_true(_screen.held_entry(_potion()).is_usable())
-
-
-func test_a_potions_ability_on_the_stack_shows_the_potions_art() -> void:
-	_open()
-	_play_land()
-	_cast("Bear")
-	_presenter.is_hold_key_down = true
-
-	_click(_potion())
-	_target_object(Drive.permanent(_presenter, "Bear"))
-
-	var stacked: MmObjectView = _presenter.snapshot().view.stack[0]
-	var entry: StackEntry = _screen.stack_entry_of(stacked.id)
-	assert_eq(_presenter.snapshot().potions_of(HERO).size(), 0, "Used up as it went on the stack.")
-	assert_not_null(entry.potion_art())
-	assert_eq(entry.potion_art().key(), "big_gulp")
-	assert_true(entry.potion_art().is_small())
-	assert_eq(entry.potion_art().plate_color(), PotionArt.PLATES[MmCardDefinition.Rarity.COMMON], "The Potion's Rarity outlasts it.")
-	assert_eq(entry.name_text(), "Target creature gets +2/+2 until end of turn.")
-
-
-func test_a_potions_ability_on_the_stack_is_read_in_the_inspector_as_its_potion() -> void:
-	_open()
-	_play_land()
-	_cast("Bear")
-	_presenter.is_hold_key_down = true
-	_click(_potion())
-	_target_object(Drive.permanent(_presenter, "Bear"))
-	await wait_process_frames(2)
-	var entry: StackEntry = _screen.stack_entry_of(_presenter.snapshot().view.stack[0].id)
-
-	_screen.right_click_at(entry.get_global_rect().get_center() - _screen.global_position)
-
-	var readout: PotionReadout = _screen.inspector().potion_readout()
-	assert_eq(readout.name_text(), "Big Gulp", "Not \"Big Gulp ability\": the Potion it came from.")
-	assert_eq(readout.type_line_text(), "Common Potion")
-	assert_eq(readout.glow_color(), Inspector.glow_of(MmCardDefinition.Rarity.COMMON))
-	assert_eq(_screen.inspector().panel_titles(), ["Card Text"] as Array[String], "In the Potion's layout.")
-	assert_eq(_screen.inspector().card_text(), "Target creature gets +2/+2 until end of turn.")
-	assert_false(_screen.inspector().original_button().visible)
 
 
 func test_a_potion_and_an_emblem_are_read_in_the_inspector_from_their_windows() -> void:

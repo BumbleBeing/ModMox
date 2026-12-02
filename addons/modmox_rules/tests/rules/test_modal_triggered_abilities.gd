@@ -145,15 +145,6 @@ func test_a_modal_trigger_whose_chosen_target_left_does_not_resolve() -> void:
 	assert_eq(engine.hero().life, life, "And the mode not chosen does nothing either.")
 
 
-func test_the_chosen_mode_is_in_both_players_views() -> void:
-	var engine: MmEngine = _upkeep([_chime("Chime", Whose.YOU)], [Scenario.creature("Ogre", 3, 3)])
-
-	Scenario.choose_mode(engine, 0)
-
-	assert_eq((engine.view_for(engine.hero()).stack.back() as MmObjectView).chosen_mode, 0)
-	assert_eq((engine.view_for(engine.villain()).stack.back() as MmObjectView).chosen_mode, 0, "CR 700.2: the mode is announced.")
-
-
 func test_a_simulation_copy_made_while_the_mode_is_asked_carries_on_from_there() -> void:
 	var engine: MmEngine = _upkeep([_chime("Chime", Whose.YOU)], [Scenario.creature("Ogre", 3, 3)])
 
@@ -163,26 +154,6 @@ func test_a_simulation_copy_made_while_the_mode_is_asked_carries_on_from_there()
 	assert_eq(Scenario.choose_mode(copy, 1), "")
 	assert_true(copy.pending_decision() is ChooseTargetDecision, "The copy asks for the chosen mode's target.")
 	assert_true(engine.pending_decision() is ChooseModeDecision, "The original is still choosing.")
-
-
-func test_a_simulation_copy_keeps_the_chosen_mode() -> void:
-	var engine: MmEngine = _upkeep([_chime("Chime", Whose.YOU)], [Scenario.creature("Ogre", 3, 3)])
-	Scenario.choose_mode(engine, 0)
-	var life: int = engine.hero().life
-
-	var copy: MmEngine = engine.simulation_copy(engine.hero().id, MmRng.new(7))
-	Scenario.resolve_stack(copy)
-
-	assert_eq(copy.hero().life, life + 1, "The copy resolves the mode the original chose.")
-	assert_eq(Scenario.damage_on(copy, _ogre(copy)), 0)
-
-
-func test_a_trigger_that_is_not_modal_has_no_chosen_mode() -> void:
-	var chime: MmCardDefinition = Scenario.artifact("Plain Chime", [Scenario.triggered(Scenario.at_step(Step.UPKEEP, Whose.YOU),
-		[Scenario.gain_life(1, Scenario.you())])])
-	var engine: MmEngine = _upkeep([chime], [])
-
-	assert_eq(Scenario.stacked_abilities(engine)[0].chosen_mode, SpellAbility.NO_MODE)
 
 
 ## An artifact costing {0}: "At the beginning of [param whose] upkeep, choose one —

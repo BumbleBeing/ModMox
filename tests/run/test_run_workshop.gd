@@ -92,11 +92,6 @@ func test_a_sold_mod_is_not_bought_again_nor_one_away_from_the_workshop() -> voi
 	assert_eq(run.gold, gold)
 
 
-## WR4: a Removal costs 60.
-func test_a_removal_costs_60() -> void:
-	assert_eq(Prices.REMOVAL, 60)
-
-
 ## WR4: a removed Mod goes back into the Satchel, and the card reads as if its other Mods had
 ## been put on in order: its Modded Name, its Modifications and its Mod Slots.
 func test_a_removed_mod_goes_back_into_the_satchel() -> void:

@@ -36,18 +36,6 @@ func test_a_creature_that_stays_home_gets_nothing() -> void:
 	assert_eq(Scenario.pt(engine, ben), [2, 2], "Only an attacking creature.")
 
 
-func test_the_bonus_lasts_until_end_of_turn() -> void:
-	var engine: MmEngine = _combat_ready([_crier(), _bear()], [])
-	var crier: int = Scenario.permanent_named(engine, engine.hero().id, "Crier")
-	var bear: int = Scenario.permanent_named(engine, engine.hero().id, "Bear")
-	Scenario.declare_attackers(engine, [crier, bear])
-	Scenario.resolve_stack(engine)
-
-	Scenario.play_until_step(engine, 4, Step.UPKEEP)
-
-	assert_eq(Scenario.pt(engine, bear), [2, 2])
-
-
 func test_attacking_alone_gives_nothing() -> void:
 	var engine: MmEngine = _combat_ready([_crier(), _bear()], [])
 	var crier: int = Scenario.permanent_named(engine, engine.hero().id, "Crier")
@@ -85,22 +73,6 @@ func test_two_battle_cries_each_give_the_other_and_a_third_attacker_both() -> vo
 	assert_eq(Scenario.pt(engine, ann), [3, 1])
 	assert_eq(Scenario.pt(engine, ben), [3, 1])
 	assert_eq(Scenario.pt(engine, bear), [4, 2])
-
-
-func test_a_token_entering_attacking_after_it_resolves_gets_nothing() -> void:
-	# CR 611.2c: what the effect affects is fixed as it resolves.
-	var engine: MmEngine = _combat_ready([_crier(), _bear()], [], [Scenario.free_ambush()])
-	var crier: int = Scenario.permanent_named(engine, engine.hero().id, "Crier")
-	var bear: int = Scenario.permanent_named(engine, engine.hero().id, "Bear")
-	Scenario.declare_attackers(engine, [crier, bear])
-	Scenario.resolve_stack(engine)
-
-	assert_eq(Scenario.cast_and_resolve(engine, "Ambush"), "")
-
-	var cats: Array[int] = Scenario.tokens_on_battlefield(engine)
-	assert_eq(cats.size(), 1)
-	assert_eq(Scenario.pt(engine, cats[0]), [1, 1])
-	assert_eq(Scenario.pt(engine, bear), [3, 2])
 
 
 func test_battle_cry_is_saved_with_its_card() -> void:

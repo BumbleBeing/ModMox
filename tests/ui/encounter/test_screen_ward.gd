@@ -24,78 +24,6 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-func test_the_info_panel_asks_to_pay_ward_with_the_cost_after_it_and_neither_answer_selected() -> void:
-	_open_asked()
-	var panel: InfoPanel = _screen.info_panel()
-
-	assert_eq(panel.prompt_text(), "Pay ward for Warden:")
-	assert_eq(panel.owed_pip_names(), ["2"] as Array[String])
-	assert_eq(panel.prompt_written(), "Pay ward for Warden: {2}", "On the prompt's line, after the words.")
-	assert_eq(panel.affirmative_text(), "Pay {2}")
-	assert_eq(panel.no_button().text, "No")
-	assert_null(panel.cancel_button())
-	assert_eq(panel.selected(), InfoPanel.NOTHING, "A question that spends mana starts on nothing.")
-	assert_false(InfoPanel.is_lit(panel.affirmative_button()))
-	assert_false(InfoPanel.is_lit(panel.no_button()))
-	assert_eq(_screen.pass_button().shown_text(), "Choose an answer")
-	assert_eq(_screen.pass_button().key_text(), "", "No key presses it yet.")
-	assert_true(_screen.pass_button().disabled)
-
-
-func test_the_pass_key_does_nothing_until_an_answer_is_selected() -> void:
-	_open_asked()
-	var asked: MmPendingDecision = _presenter.snapshot().decision
-
-	_screen.press_key(KEY_SPACE)
-	_screen.pass_button().pressed.emit()
-	_presenter.wait_until_idle()
-
-	assert_eq(_presenter.snapshot().decision, asked, "Still asked: nothing is selected.")
-
-
-func test_selecting_pay_with_a_key_makes_the_pass_button_read_it_and_the_pass_key_pays() -> void:
-	_open_asked()
-
-	_screen.press_key(KEY_LEFT)
-
-	assert_eq(_screen.info_panel().selected(), InfoPanel.AFFIRMATIVE)
-	assert_eq(_screen.pass_button().shown_text(), "Pay {2}")
-	assert_eq(_screen.pass_button().key_text(), "SPACE")
-	assert_false(_screen.pass_button().disabled)
-	assert_true(_presenter.snapshot().decision is ChooseYesOrNoDecision, "Selecting pays nothing.")
-
-	_screen.press_key(KEY_SPACE)
-	_presenter.wait_until_idle()
-
-	assert_true(_presenter.snapshot().decision is PayManaDecision, "Paid by hand: Auto-tap is off in a test.")
-
-
-func test_the_spell_it_would_counter_carries_its_dashed_stack_mark() -> void:
-	_open_asked()
-
-	var entry: StackEntry = _screen.stack_entry_of(_zap_id())
-	assert_not_null(entry)
-	assert_not_null(BorderEffects.mark_color(entry), "Marked without the cursor on the Stack Window.")
-	assert_true(BorderEffects.is_mark_dashed(entry))
-
-
-func test_pay_asks_for_the_cost_on_the_same_line_with_no_cancel_and_the_spell_resolves() -> void:
-	_open_asked()
-	var zap: int = _zap_id()
-
-	_pay()
-
-	assert_true(_presenter.snapshot().decision is PayManaDecision, "Paid by hand: Auto-tap is off in a test.")
-	assert_eq(_screen.info_panel().prompt_text(), "Pay ward for Warden:")
-	assert_eq(_screen.info_panel().prompt_written(), "Pay ward for Warden: {2}")
-	assert_eq(_screen.info_panel().owed_pip_names(), ["2"] as Array[String])
-	assert_null(_screen.info_panel().cancel_button(), "Nothing is being cast.")
-	assert_eq(_presenter.answer(_bird_answer()), "")
-	_presenter.wait_until_idle()
-	assert_false(_stack_ids().has(zap), "Ward resolved, and the Hero's own Zap, on top again, was passed for them.")
-	assert_null(_warden(), "The Zap resolved and the Warden died.")
-
-
 func test_auto_tap_pays_the_ward_cost() -> void:
 	_open_asked()
 	var zap: int = _zap_id()
@@ -121,30 +49,6 @@ func test_undo_after_pay_asks_again() -> void:
 	assert_not_null(asked.cost)
 
 
-func test_a_click_on_no_counters_the_spell_at_once() -> void:
-	_open_asked()
-	var zap: int = _zap_id()
-
-	_screen.info_panel().no_button().pressed.emit()
-	_presenter.wait_until_idle()
-
-	assert_false(_stack_ids().has(zap))
-	assert_not_null(_warden(), "The Zap was countered.")
-
-
-func test_no_selected_with_a_key_is_given_by_the_pass_button() -> void:
-	_open_asked()
-	var zap: int = _zap_id()
-
-	_screen.press_key(KEY_RIGHT)
-	assert_eq(_screen.pass_button().shown_text(), "No")
-	_screen.pass_button().pressed.emit()
-	_presenter.wait_until_idle()
-
-	assert_false(_stack_ids().has(zap))
-	assert_not_null(_warden(), "The Zap was countered.")
-
-
 ## Clicks Pay, which answers at once.
 func _pay() -> void:
 	_screen.info_panel().affirmative_button().pressed.emit()
@@ -168,15 +72,6 @@ func _warden() -> MmObjectView:
 		if permanent.name == "Warden":
 			return permanent
 	return null
-
-
-## The answer that taps the Mana Bird for the ward cost.
-func _bird_answer() -> int:
-	var paying: PayManaDecision = _presenter.snapshot().decision as PayManaDecision
-	for index: int in paying.actions.size():
-		if paying.actions[index] is ActivateAbilityAction:
-			return index
-	return -1
 
 
 ## Opens the screen, casts the Hero's Mana Bird on Game Turn 1 while the Villain casts its

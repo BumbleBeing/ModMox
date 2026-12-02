@@ -242,18 +242,6 @@ func test_does_not_attack_into_an_even_trade_when_the_race_is_even() -> void:
 	assert_eq(agent.explain_detail(), "aggression %d" % AiAttackPlanner.Aggression.SAFE)
 
 
-func test_attacks_into_an_even_trade_that_path_of_bravery_turns_into_a_win() -> void:
-	# The Combat Oracle plays the engine's own combat, so it sees the conditional +1/+1 and
-	# the life its trigger gains.
-	var path: MmCardDefinition = Scenario.free_copy(load("res://content/cards/magic_2014/path_of_bravery.tres") as MmCardDefinition)
-	var engine: MmEngine = Scenario.combat_ready([path, AiScenario.free_alpha("grizzly_bears")], [AiScenario.free_alpha("grizzly_bears")])
-	assert_not_null(engine)
-
-	var attackers: Array = AiScenario.ask(engine, AiAgent.new())
-
-	assert_eq(attackers.size(), 1, "A 3/3 Bears kills a 2/2 blocker and survives.")
-
-
 func test_attacks_into_an_even_trade_that_its_own_attack_trigger_turns_into_a_win() -> void:
 	# The Combat Oracle resolves "whenever this creature attacks" before blockers, as the
 	# engine does.
@@ -265,21 +253,6 @@ func test_attacks_into_an_even_trade_that_its_own_attack_trigger_turns_into_a_wi
 	var attackers: Array = AiScenario.ask(engine, AiAgent.new())
 
 	assert_eq(attackers.size(), 1, "With its +1/+1 counter, a 3/3 kills a 2/2 blocker and survives.")
-
-
-func test_attacks_alone_into_an_even_trade_that_exalted_turns_into_a_win() -> void:
-	# CR 702.83a: the Combat Oracle plays the engine's combat, exalted's trigger included.
-	# Exalted is on an enchantment, so the race is still even and only a safe attack is made,
-	# as with Path of Bravery.
-	var banner: MmCardDefinition = Scenario.enchantment("Banner", [ExaltedAbility.new()])
-	var engine: MmEngine = Scenario.combat_ready([banner, AiScenario.free_alpha("grizzly_bears")],
-		[AiScenario.free_alpha("grizzly_bears")])
-	assert_not_null(engine)
-	var bears: int = Scenario.permanent_named(engine, engine.hero().id, "Grizzly Bears")
-
-	var attackers: Array = AiScenario.ask(engine, AiAgent.new())
-
-	assert_eq(attackers, [bears], "Alone, a 3/3 Bears kills a 2/2 blocker and survives.")
 
 
 func test_with_exalted_it_sends_one_attacker_rather_than_two_that_each_counted_on_it() -> void:

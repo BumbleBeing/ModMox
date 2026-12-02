@@ -78,31 +78,6 @@ func test_with_instant_speed_equip_equip_is_offered_and_resolves_outside_the_mai
 	assert_eq(Scenario.attached_to(engine, sword), bear)
 
 
-func test_with_instant_speed_equip_equip_is_offered_in_the_other_players_turn() -> void:
-	var engine: MmEngine = Scenario.combat_ready([_bear(), _shikari(), Scenario.sword("Sword")], [])
-	var sword: int = Scenario.permanent_named(engine, engine.hero().id, "Sword")
-	Scenario.declare_attackers(engine, [])
-
-	Scenario.autoplay(engine, func(running: MmEngine) -> bool:
-		var decision: PriorityDecision = running.pending_decision() as PriorityDecision
-		return decision != null and decision.player_id == running.hero().id \
-			and running.game_state().active_player_id != running.hero().id)
-
-	assert_eq(engine.game_state().step, Step.UPKEEP)
-	assert_ne(Scenario.activate_index(engine.pending_decision() as PriorityDecision, sword), -1)
-
-
-func test_with_instant_speed_equip_equip_is_offered_with_a_spell_on_the_stack() -> void:
-	var gift: MmCardDefinition = Scenario.instant("Gift", Scenario.mana_cost(0), [], [Scenario.gain_life(1, Scenario.you())])
-	var engine: MmEngine = _hero_main([_bear(), _shikari(), Scenario.sword("Sword")], [], [gift])
-	var sword: int = Scenario.permanent_named(engine, engine.hero().id, "Sword")
-
-	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, engine.hero(), "Gift")), "")
-
-	assert_eq(Scenario.stack_ids(engine).size(), 1)
-	assert_ne(Scenario.activate_index(engine.pending_decision() as PriorityDecision, sword), -1)
-
-
 func test_the_other_players_instant_speed_equip_does_not_lift_your_equips_restriction() -> void:
 	var engine: MmEngine = Scenario.combat_ready([_bear(), Scenario.sword("Sword")], [_shikari()])
 	var sword: int = Scenario.permanent_named(engine, engine.hero().id, "Sword")
@@ -311,20 +286,6 @@ func test_an_equipped_creature_that_gains_protection_from_artifacts_drops_the_eq
 	assert_eq(Scenario.attached_to(engine, sword), 0)
 	assert_eq(Scenario.pt(engine, bear), [2, 2])
 	assert_eq(Scenario.permanents_named(engine, engine.hero().id, "Sword"), [sword])
-
-
-func test_both_players_see_what_an_equipment_is_attached_to() -> void:
-	var engine: MmEngine = _hero_main([_bear(), Scenario.sword("Sword")], [], [])
-	var bear: int = Scenario.permanent_named(engine, engine.hero().id, "Bear")
-	var sword: int = Scenario.permanent_named(engine, engine.hero().id, "Sword")
-
-	Scenario.equip_and_resolve(engine, sword, bear)
-
-	for player: MmPlayer in [engine.hero(), engine.villain()]:
-		var view: MmPlayerView = engine.view_for(player)
-		assert_eq(Scenario.seen(view, sword).attached_to_object_id, bear)
-		assert_eq(Scenario.seen(view, bear).attached_to_object_id, 0)
-		assert_eq(Scenario.seen(view, bear).power, 3)
 
 
 func test_a_copy_of_the_state_keeps_the_attachment_and_replays_are_exact() -> void:

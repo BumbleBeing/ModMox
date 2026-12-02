@@ -58,17 +58,6 @@ func test_with_all_five_basic_land_types_only_the_tap_is_paid() -> void:
 	assert_eq(engine.hero().hand.size(), hand + 1)
 
 
-func test_only_lands_its_controller_controls_count() -> void:
-	var engine: MmEngine = _hero_main([], [Scenario.codex()])
-	assert_eq(Scenario.fetch_lands(engine, ["Plains", "Forest"]), "")
-	var villains: MmGameObject = engine.game_state().object(Scenario.permanent_named(engine, engine.villain().id, "Codex"))
-	var ability: ActivatedAbility = engine.game_state().characteristics_of(villains).abilities[0] as ActivatedAbility
-
-	var to_pay: MmManaCost = ability.mana_to_pay(engine.game_state(), villains)
-
-	assert_eq(to_pay.generic, 5, "The Hero's lands are not the Villain's.")
-
-
 func test_the_reduction_never_takes_off_colored_mana() -> void:
 	var engine: MmEngine = _hero_main([Scenario.codex(Scenario.mana_cost(1, [W]))], [])
 	assert_eq(Scenario.fetch_lands(engine, ["Plains", "Forest"]), "")

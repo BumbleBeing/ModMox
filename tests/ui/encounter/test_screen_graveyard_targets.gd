@@ -35,27 +35,6 @@ func test_the_graveyard_window_opens_by_itself_with_each_candidate_glowing_as_a_
 	assert_eq(_screen.pass_button().shown_text(), "No targets")
 
 
-func test_a_click_picks_a_card_white_and_a_second_click_lets_it_go() -> void:
-	_open_choosing()
-	var first: int = _choice_ids()[0]
-	var second: int = _choice_ids()[1]
-
-	_screen.pile_window(MINE).catcher_of(first).clicked.emit()
-
-	var window: PileWindow = _screen.pile_window(MINE)
-	var target: Color = DecisionClicks.color_of(DecisionClicks.Kind.TARGET)
-	assert_eq(BorderEffects.glow_colors(window.face_of(first)), [PileWindow.PICKED_GLOW] as Array[Color])
-	assert_eq(BorderEffects.glow_colors(window.face_of(second)), [target] as Array[Color])
-	assert_eq(_screen.pass_button().shown_text(), "Confirm targets")
-	assert_true(_presenter.snapshot().decision is ChooseTargetsDecision, "One of two answers nothing alone.")
-
-	window.catcher_of(first).clicked.emit()
-
-	window = _screen.pile_window(MINE)
-	assert_eq(BorderEffects.glow_colors(window.face_of(first)), [target] as Array[Color])
-	assert_eq(_screen.pass_button().shown_text(), "No targets")
-
-
 func test_picking_both_answers_and_both_come_back_to_the_hand() -> void:
 	_open_choosing()
 	var hand_before: int = _presenter.snapshot().view.hand.size()

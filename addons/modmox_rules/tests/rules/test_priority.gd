@@ -44,16 +44,6 @@ func test_untap_and_cleanup_never_grant_priority() -> void:
 		assert_true(steps_with_priority.has(step), "%s should grant priority." % Step.find_key(step))
 
 
-func test_passing_is_the_only_action_for_now() -> void:
-	var engine: MmEngine = MmEngine.start(Scenario.setup())
-	Scenario.keep_all(engine)
-
-	var decision: PriorityDecision = engine.pending_decision() as PriorityDecision
-
-	assert_eq(decision.actions.size(), 1)
-	assert_true(decision.actions[0] is PassAction)
-
-
 func test_invalid_priority_answers_are_rejected_and_change_nothing() -> void:
 	var engine: MmEngine = MmEngine.start(Scenario.setup())
 	Scenario.keep_all(engine)

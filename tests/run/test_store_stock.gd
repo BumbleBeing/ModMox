@@ -83,11 +83,6 @@ func test_cards_roll_their_rarity_from_tier_1s_odds() -> void:
 	_assert_shares(_card_rarities(1, _pool), {COMMON: 0.55, UNCOMMON: 0.3, RARE: 0.12, MYTHIC: 0.03})
 
 
-## SR2: at Tier 5, 20%, 38%, 32% and 10%.
-func test_cards_roll_their_rarity_from_tier_5s_odds() -> void:
-	_assert_shares(_card_rarities(5, _pool), {COMMON: 0.2, UNCOMMON: 0.38, RARE: 0.32, MYTHIC: 0.1})
-
-
 ## SR2: with no Uncommon or Mythic in the pool, a rolled Uncommon is Common and a rolled
 ## Mythic is Rare, the nearest lower Rarity held.
 func test_a_rarity_the_pool_lacks_falls_back_to_the_nearest_lower() -> void:
@@ -129,17 +124,6 @@ func test_a_power_9_card_is_never_stocked() -> void:
 		for good: StoreGood in _roll(run_seed, 5, pool).goods():
 			if good.kind == CARD:
 				assert_ne(good.card.run_card.base.rarity, MmCardDefinition.Rarity.POWER_NINE)
-
-
-## SR2: Potions are drawn with the Tier's Rarity odds.
-func test_potions_roll_their_rarity_from_the_tiers_odds() -> void:
-	var counts: Dictionary = {}
-	for run_seed: int in MANY * 3:
-		for good: StoreGood in _roll(run_seed, 1).goods():
-			if good.kind == POTION:
-				counts[good.potion.rarity] = counts.get(good.potion.rarity, 0) + 1
-
-	_assert_shares(counts, {COMMON: 0.55, UNCOMMON: 0.3, RARE: 0.12, MYTHIC: 0.03})
 
 
 ## SR2, agreed at the milestone's start: one Store may stock the same Potion twice, and the

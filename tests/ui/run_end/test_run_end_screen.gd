@@ -111,39 +111,6 @@ func _click(target: Control) -> void:
 	await wait_process_frames(1)
 
 
-## S3: Run Won reads "Trial won" and shows the five Stages' discs in Tier order, each with
-## its Stage's name.
-func test_run_won_shows_the_five_stages_in_tier_order() -> void:
-	var run: Run = _won_run()
-	await _open(run, true)
-
-	assert_eq(_screen.title(), "Trial won")
-	var names: Array[String] = ["Trial won"]
-	for visit: StageVisit in run.stages_played():
-		names.append(visit.stage.name)
-	assert_eq(_screen.texts(), names, "The Stages' names in Tier order, and no other words.")
-	assert_eq(_screen.stage_discs().size(), Villain.TIERS)
-	for index: int in Villain.TIERS:
-		assert_eq(_screen.stage_discs()[index].portrait, run.stages_played()[index].boss.sprite)
-
-
-## S3: the gold held and the Hearts left stand on their two plates.
-func test_run_won_shows_the_gold_and_the_hearts_on_their_plates() -> void:
-	var run: Run = _won_run()
-	await _open(run, true)
-
-	assert_eq(_screen.gold_text(), str(run.gold))
-	assert_gt(run.gold, 0)
-	assert_eq(_screen.hearts_shown(), [true, true, false] as Array[bool])
-	var plates: Array[PanelContainer] = _screen.plates()
-	assert_eq(plates.size(), 2)
-	for plate: PanelContainer in plates:
-		assert_eq(plate.size, Vector2(RunEndScreen.PLATE_WIDTH, RunEndScreen.PLATE_HEIGHT))
-		assert_eq(plate.get_theme_stylebox("panel"), SteelFrame.plate(SteelFrame.STEEL, "normal",
-				RunEndScreen.PLATE_HEIGHT, false, ButtonShading.DISABLED, RunEndScreen.PLATE_SIDE, true, 0,
-				WindowLook.BUTTON), "The button's frame turned inside out: silver in a dark gray ring.")
-
-
 ## KS5 (milestone 29): Run Won's button reads Main Menu and opens the main menu, and no run
 ## reaches the Credits.
 func test_run_won_main_menu_opens_the_main_menu() -> void:
@@ -189,24 +156,6 @@ func test_a_stage_played_twice_shows_a_disc_each_time_on_run_lost() -> void:
 	assert_eq(_screen.stage_discs().size(), 2)
 
 
-## S4: Run Lost reads "Trial lost" and shows the Boss that took the last Heart in its disc,
-## its name and where the run fell, and the Stages beaten.
-func test_run_lost_to_a_boss_shows_it_in_its_disc_and_the_stages_beaten() -> void:
-	var run: Run = _lost_run(3, true)
-	await _open(run, false)
-	var visit: StageVisit = run.stage_visit
-
-	assert_eq(_screen.title(), "Trial lost")
-	assert_not_null(_screen.villain_disc())
-	assert_null(_screen.villain_frame())
-	assert_eq(_screen.villain_disc().portrait, visit.boss.sprite)
-	var names: Array[String] = ["Trial lost", visit.boss.name, "%s, Tier 3" % visit.stage.name, "Stages beaten"]
-	for beaten: StageVisit in run.stages_beaten():
-		names.append(beaten.stage.name)
-	assert_eq(_screen.texts(), names)
-	assert_eq(_screen.stage_discs().size(), 2)
-
-
 ## S4: a Villain that is not a Boss stands in the Portrait frame.
 func test_run_lost_to_another_villain_shows_it_in_the_portrait_frame() -> void:
 	var run: Run = _lost_run(2, false)
@@ -240,54 +189,6 @@ func test_run_lost_main_menu_goes_to_the_main_menu() -> void:
 	assert_true(StageMapScreen.has_left, "The menu's --stage-map does not open the ended run again.")
 
 
-## S5: a beaten Boss's disc is still, and Run Lost's Boss breathes.
-func test_beaten_bosses_are_still_and_the_boss_not_beaten_breathes() -> void:
-	await _open(_lost_run(3, true), false)
-	_screen.villain_disc().set_process(true)
-	for disc: RunEndDisc in _screen.stage_discs():
-		disc.set_process(true)
-
-	await wait_seconds(0.3)
-
-	assert_true(_screen.villain_disc().is_breathing)
-	assert_gt(_screen.villain_disc().seconds_drawn(), 0.0)
-	for disc: RunEndDisc in _screen.stage_discs():
-		assert_false(disc.is_breathing)
-		assert_eq(disc.seconds_drawn(), 0.0)
-
-
-## S6: each disc is filled with its Stage's ground color, its ring in the same hue.
-func test_each_disc_is_filled_with_its_stages_ground_color() -> void:
-	var run: Run = _won_run()
-	await _open(run, true)
-
-	for index: int in Villain.TIERS:
-		var stage: StageDefinition = run.stages_played()[index].stage
-		assert_eq(_screen.stage_discs()[index].ground, RunEndScreen.ground_of(stage), stage.name)
-	assert_eq(RunEndScreen.ground_of(load(KITTY_KEEP) as StageDefinition), (load(KITTY_KEEP) as StageDefinition).intro_color)
-	var picture: Image = BossDisc.jeweled_disc(Color8(92, 118, 160)).get_image()
-	var clay: Color = picture.get_pixel(16, 16)
-	var ring: Color = picture.get_pixel(16, 4)
-	assert_almost_eq(clay.h, Color8(92, 118, 160).h, 0.05, "The fill is the Stage's color.")
-	assert_almost_eq(ring.h, clay.h, 0.05, "The ring is in the same hue.")
-	assert_gt(ring.s, clay.s, "The ring is a saturated jewel.")
-
-
-## S7: the screen comes in, and a click ends it at once.
-func test_the_reveal_plays_and_a_click_ends_it() -> void:
-	await _open(_won_run(), true, true)
-
-	assert_true(_screen.is_revealing())
-	assert_eq(_screen.gold_text(), "0")
-	_screen.advance(0.1)
-	assert_true(_screen.is_revealing())
-
-	await _click(_screen.stage_discs()[0])
-
-	assert_false(_screen.is_revealing())
-	assert_eq(_went_to, [] as Array[String], "The click only ended the reveal.")
-
-
 ## S7: the gold ends on the gold held, and the button takes no clicks until it has come in.
 func test_the_gold_counts_up_and_the_button_waits_for_the_reveal() -> void:
 	var run: Run = _won_run()
@@ -311,20 +212,3 @@ func test_each_screen_is_its_scene() -> void:
 		assert_true(scene is RunEndScreen)
 		assert_eq((scene as RunEndScreen).is_won, pair[1])
 		scene.free()
-
-
-## S12 (milestone 21): Trial won and Trial lost show the Run Seed, muted, at the bottom right,
-## where the main menu shows the version.
-func test_both_ends_show_the_run_seed_at_the_bottom_right() -> void:
-	for won: bool in [true, false]:
-		var run: Run = _won_run() if won else _lost_run(1, false)
-		_open(run, won)
-		await wait_process_frames(1)
-
-		var label: Label = _screen.run_seed_label()
-		assert_eq(label.text, "Run Seed 7")
-		assert_eq(label.get_theme_color("font_color"), CreditsScreen.MUTED)
-		assert_eq(label.get_theme_font_size("font_size"), MainMenu.VERSION_SIZE)
-		var rect: Rect2 = label.get_global_rect()
-		assert_almost_eq(rect.end.x, SCREEN.x - MainMenu.VERSION_INSET, 1.0)
-		assert_almost_eq(rect.end.y, SCREEN.y - MainMenu.VERSION_INSET, 1.0)

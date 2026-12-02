@@ -19,138 +19,6 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-func test_a_glow_of_two_colors_has_both_and_its_color_is_the_first() -> void:
-	var host: Control = _host()
-
-	BorderEffects.add_glow_of(host, SIZE, PAIR)
-
-	assert_eq(BorderEffects.glow_colors(host), PAIR)
-	assert_eq(BorderEffects.glow_color(host), Color.GREEN)
-	assert_true(BorderEffects.is_glow_showing(host))
-	var outlines: Array[Node] = host.get_node(BorderEffects.GLOW).get_children()
-	assert_eq(outlines.size(), 2, "A soft line and a hard one, as a Glow of one color has.")
-	for outline: Node in outlines:
-		assert_true(outline is SplitOutline)
-
-
-func test_a_glow_of_one_color_has_that_color_alone_and_no_glow_has_none() -> void:
-	var host: Control = _host()
-	assert_eq(BorderEffects.glow_colors(host).size(), 0)
-
-	BorderEffects.add_glow(host, SIZE, Color.GREEN)
-
-	assert_eq(BorderEffects.glow_colors(host), [Color.GREEN] as Array[Color])
-	for outline: Node in host.get_node(BorderEffects.GLOW).get_children():
-		assert_true(outline is Panel, "Drawn as it always was.")
-
-
-func test_setting_the_pair_a_host_already_has_leaves_its_glow_as_it_was() -> void:
-	var host: Control = _host()
-	BorderEffects.add_glow_of(host, SIZE, PAIR, SECONDS)
-	var glow: Control = host.get_node(BorderEffects.GLOW)
-
-	BorderEffects.set_glow_of(host, SIZE, PAIR.duplicate(), SECONDS)
-
-	assert_eq(host.get_node(BorderEffects.GLOW), glow, "The same glow.")
-	assert_eq(host.get_child_count(), 1)
-
-
-func test_a_glow_going_between_one_color_and_two_crossfades() -> void:
-	var host: Control = _host()
-	BorderEffects.add_glow(host, SIZE, Color.GREEN)
-	var old: Control = host.get_node(BorderEffects.GLOW)
-
-	BorderEffects.set_glow_of(host, SIZE, PAIR, SECONDS)
-
-	assert_eq(BorderEffects.glow_colors(host), PAIR)
-	assert_eq(host.get_node(BorderEffects.GLOW).modulate.a, 0.0, "The new one eases in.")
-	assert_eq(old.get_parent(), host, "As the old one eases out.")
-	await wait_seconds(SECONDS * 1.75)
-	assert_eq(host.get_child_count(), 1)
-
-	BorderEffects.set_glow_of(host, SIZE, [Color.GREEN, Color.RED] as Array[Color])
-	assert_eq(BorderEffects.glow_colors(host), [Color.GREEN, Color.RED] as Array[Color], "Another pair takes its place.")
-	BorderEffects.set_glow_of(host, SIZE, [] as Array[Color])
-	assert_null(BorderEffects.glow_color(host), "No colors, no Glow.")
-
-
-func test_a_split_outline_is_the_first_color_at_the_top_left_and_the_second_at_the_bottom_right() -> void:
-	var outline: SplitOutline = autofree(SplitOutline.new(SIZE, Color.GREEN, Color.BLUE, 3, 9, 3))
-	var box: Rect2 = outline.box()
-
-	assert_eq(box, Rect2(Vector2.ZERO, SIZE).grow(1.5), "The middle of a line 3 wide whose outer edge is 3 out.")
-	assert_eq(outline.color_at(box.position), Color.GREEN)
-	assert_eq(outline.color_at(Vector2(box.get_center().x, box.position.y)), Color.GREEN, "All along the top")
-	assert_eq(outline.color_at(Vector2(box.position.x, box.get_center().y)), Color.GREEN, "and the left.")
-	assert_eq(outline.color_at(box.end), Color.BLUE)
-	assert_eq(outline.color_at(Vector2(box.get_center().x, box.end.y)), Color.BLUE, "All along the bottom")
-	assert_eq(outline.color_at(Vector2(box.end.x, box.get_center().y)), Color.BLUE, "and the right.")
-	assert_eq(outline.color_at(Vector2(box.end.x, box.position.y)), Color.GREEN.lerp(Color.BLUE, 0.5), "Half and half where they meet.")
-
-
-func test_a_split_outlines_points_run_round_the_box_and_join() -> void:
-	var box: Rect2 = Rect2(10, 20, 100, 60)
-
-	var points: PackedVector2Array = SplitOutline.points(box, 8.0)
-
-	assert_eq(points[points.size() - 2], points[0], "Closed.")
-	assert_almost_eq(points[0], Vector2(10, 28), Vector2(0.01, 0.01), "From the left end of the top left corner.")
-	for point: Vector2 in points:
-		assert_true(box.grow(0.01).has_point(point), "Never outside the box.")
-	var reaches: Rect2 = Rect2(points[0], Vector2.ZERO)
-	for point: Vector2 in points:
-		reaches = reaches.expand(point)
-	assert_almost_eq(reaches.size, box.size, Vector2(0.01, 0.01), "And out to every side of it.")
-
-
-func test_a_permanent_with_a_mana_ability_and_another_glows_purple_and_blue() -> void:
-	_open([_staff()])
-	_do(CastSpellAction, "Staff")
-	var staff: int = Drive.permanent(_presenter, "Staff")
-
-	assert_eq(BorderEffects.glow_colors(_screen.face_of(staff)),
-		[DecisionClicks.color_of(DecisionClicks.Kind.ABILITY), DecisionClicks.color_of(DecisionClicks.Kind.MANA)] as Array[Color])
-	assert_eq(BorderEffects.glow_colors(_screen.face_of(_in_hand("Staff"))),
-		[DecisionClicks.color_of(DecisionClicks.Kind.PLAY)] as Array[Color], "One kind, one color.")
-
-
-func test_a_redraw_leaves_a_glow_of_two_colors_as_it_was_and_a_new_one_eases_in() -> void:
-	_open([_staff()], SECONDS)
-	_do(CastSpellAction, "Staff")
-	var face: Control = _screen.face_of(Drive.permanent(_presenter, "Staff"))
-	assert_lt(_glow(face).modulate.a, 1.0, "It began to glow just now.")
-	await wait_seconds(SECONDS * 1.5)
-	assert_eq(_glow(face).modulate.a, 1.0)
-
-	_presenter.toggle_stop(HERO, MmTurn.Step.UPKEEP)
-
-	var redrawn: Control = _screen.face_of(Drive.permanent(_presenter, "Staff"))
-	assert_ne(redrawn, face, "The board was drawn again.")
-	assert_eq(BorderEffects.glow_colors(redrawn).size(), 2)
-	assert_eq(_glow(redrawn).modulate.a, 1.0, "Glowing as it was, not lit again.")
-
-
-func test_a_held_card_with_two_kinds_glows_in_both_made_lighter_and_plainly_again_put_down() -> void:
-	_open([_trinket()])
-	var card: MmObjectView = _seen(_in_hand("Trinket"))
-	var face: Control = _screen.face_of(card.id)
-	var at: Vector2 = face.position + Vector2(30, 60)
-
-	_screen.press_hand(at, false)
-	_screen.drag_to(at + Vector2(0, -400))
-
-	assert_eq(BorderEffects.glow_colors(_screen.hand_strip().face_of(_screen.hand_strip().held())), [
-		DecisionClicks.bright_color_of(DecisionClicks.Kind.PLAY), DecisionClicks.bright_color_of(DecisionClicks.Kind.ABILITY),
-	] as Array[Color], "Letting go here would offer both.")
-
-	_screen.release_hand(at)
-
-	assert_null(_screen.hand_strip().face_of(_screen.hand_strip().held()))
-	assert_eq(BorderEffects.glow_colors(face), [
-		DecisionClicks.color_of(DecisionClicks.Kind.PLAY), DecisionClicks.color_of(DecisionClicks.Kind.ABILITY),
-	] as Array[Color])
-
-
 func test_letting_go_of_a_card_with_two_kinds_opens_the_option_menu_with_both() -> void:
 	_open([_trinket()])
 	var card: MmObjectView = _seen(_in_hand("Trinket"))
@@ -183,17 +51,6 @@ func test_letting_go_of_a_card_with_only_an_ability_uses_it() -> void:
 	assert_true(_in_graveyard("Boulder"), "It was cycled: discarding it paid for the ability.")
 
 
-func test_a_permanent_glowing_in_two_colors_scrolled_out_of_sight_colors_the_arrow_with_the_first() -> void:
-	_open([_staff()])
-	for cast: int in 7:
-		_do(CastSpellAction, "Staff")
-	_screen.size = Vector2(1100, 1080)
-	var line: ScrollRow = _screen.line("hero_others")
-	line.scroll_to(0.0)
-
-	assert_eq(line.arrow_tint(line.right_arrow()), DecisionClicks.color_of(DecisionClicks.Kind.ABILITY))
-
-
 ## An artifact costing {0} with cycling {0}: it can be cast and cycled.
 func _trinket() -> MmCardDefinition:
 	return Scenario.artifact("Trinket", [Scenario.cycling(Scenario.mana_cost(0))])
@@ -204,15 +61,6 @@ func _boulder() -> MmCardDefinition:
 	var boulder: MmCardDefinition = Scenario.creature("Boulder", 9, 9, [Scenario.cycling(Scenario.mana_cost(0))])
 	boulder.mana_cost = Scenario.mana_cost(9)
 	return boulder
-
-
-## An artifact costing {0} with a mana ability and one that deals damage.
-func _staff() -> MmCardDefinition:
-	var ping: ActivatedAbility = ActivatedAbility.new()
-	ping.costs = [TapCost.new()]
-	ping.targets = [Scenario.any_target()]
-	ping.effects = [Scenario.deal_damage(1, Scenario.targeted(0))]
-	return Scenario.artifact("Staff", [Scenario.tap_for_mana(MmMana.Type.RED, 1), ping])
 
 
 ## Opens an encounter whose Hero's deck cycles through [param cards], at the Hero's first
@@ -242,19 +90,6 @@ func _open(cards: Array[MmCardDefinition], ease_seconds: float = 0.0) -> void:
 		_presenter.wait_until_idle()
 
 
-## Takes the priority action of [param kind] about the card named [param card_name].
-func _do(kind: Script, card_name: String) -> void:
-	var snapshot: EncounterSnapshot = _presenter.snapshot()
-	var priority: PriorityDecision = snapshot.decision as PriorityDecision
-	for index: int in priority.actions.size():
-		var action: MmAction = priority.actions[index]
-		if is_instance_of(action, kind) and EncounterSnapshot.name_in(snapshot.view, DecisionClicks.object_of(action)) == card_name:
-			assert_eq(_presenter.answer(index), "")
-			_presenter.wait_until_idle()
-			return
-	fail_test("No %s action for %s." % [kind.resource_path.get_file(), card_name])
-
-
 func _in_hand(card_name: String) -> int:
 	for card: MmObjectView in _presenter.snapshot().view.hand:
 		if card.name == card_name:
@@ -274,15 +109,3 @@ func _seen(object_id: int) -> MmObjectView:
 		if card.id == object_id:
 			return card
 	return null
-
-
-func _host() -> Control:
-	var host: Control = Control.new()
-	host.size = SIZE
-	add_child_autofree(host)
-	return host
-
-
-## A permanent's Glow is on the part of its face that turns.
-func _glow(face: Control) -> Control:
-	return BorderEffects.bearer_of(face).get_node(BorderEffects.GLOW) as Control

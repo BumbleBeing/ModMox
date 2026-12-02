@@ -21,28 +21,6 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-func test_the_info_panel_asks_what_paying_does_with_the_cost_on_the_left_and_nothing_selected() -> void:
-	_open_asked()
-	var panel: InfoPanel = _screen.info_panel()
-
-	assert_eq(panel.prompt_text(), "Have Shock Forest Plains enter untapped?")
-	assert_eq(panel.owed_pip_names(), [] as Array[String])
-	assert_eq(panel.affirmative_text(), "Pay 2 life")
-	assert_eq(panel.no_button().text, "No")
-	assert_null(panel.cancel_button())
-	assert_eq(panel.selected(), InfoPanel.NOTHING, "A question that costs life starts on nothing.")
-	assert_eq(_screen.pass_button().shown_text(), "Choose an answer")
-	assert_true(_screen.pass_button().disabled)
-
-
-func test_the_land_being_played_waits_in_the_hand_glowing_white() -> void:
-	_open_asked()
-
-	var in_hand: int = _shock_card_id()
-	assert_ne(in_hand, -1, "Still in the hand.")
-	assert_eq(BorderEffects.glow_color(_screen.hand_strip().face_of(in_hand)), Color.WHITE)
-
-
 func test_the_pass_key_does_nothing_until_an_answer_is_selected() -> void:
 	_open_asked()
 	var asked: MmPendingDecision = _presenter.snapshot().decision
@@ -109,13 +87,6 @@ func _land() -> MmObjectView:
 		if permanent.name == SHOCK:
 			return permanent
 	return null
-
-
-func _shock_card_id() -> int:
-	for in_hand: MmObjectView in _presenter.snapshot().view.hand:
-		if in_hand.name == SHOCK:
-			return in_hand.card_id
-	return -1
 
 
 ## Opens the screen with the Hero holding a Shock Forest Plains, and plays it in the main

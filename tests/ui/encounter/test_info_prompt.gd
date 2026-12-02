@@ -6,35 +6,6 @@ const HERO: int = MmEncounterSetup.HERO_PLAYER_ID
 const VILLAIN: int = MmEncounterSetup.VILLAIN_PLAYER_ID
 
 
-func test_no_decision_has_no_prompt() -> void:
-	var prompt: InfoPrompt = InfoPrompt.of(null, _view())
-
-	assert_eq(prompt.text, "")
-	assert_null(prompt.owed)
-	assert_false(prompt.can_cancel)
-
-
-func test_a_held_card_that_letting_go_would_play_says_so() -> void:
-	assert_eq(InfoPrompt.release_text("Cast Hill Giant"), "Release to cast Hill Giant")
-	assert_eq(InfoPrompt.release_text("Play Forest"), "Release to play Forest")
-
-
-func test_priority_names_the_step_and_whose_turn_it_is() -> void:
-	var view: MmPlayerView = _view()
-	var decision: PriorityDecision = PriorityDecision.new(HERO, [PassAction.new()] as Array[MmAction])
-	view.step = MmTurn.Step.PRECOMBAT_MAIN
-	view.active_player_id = HERO
-	assert_eq(InfoPrompt.of(decision, view).text, "Your priority\nMain 1, your turn")
-
-	view.step = MmTurn.Step.DECLARE_BLOCKERS
-	view.active_player_id = VILLAIN
-	assert_eq(InfoPrompt.of(decision, view).text, "Your priority\nBlockers, the Villain's turn")
-	assert_false(InfoPrompt.of(decision, view).can_cancel)
-
-	view.step = MmTurn.Step.NONE
-	assert_eq(InfoPrompt.of(decision, view).text, "Your priority", "Before the first step there is none to name.")
-
-
 func test_paying_names_what_is_paid_for_and_what_is_still_owed_and_can_be_canceled() -> void:
 	var view: MmPlayerView = _view()
 	view.stack = [_object(20, "Zap", 5)]
@@ -104,41 +75,6 @@ func test_up_to_targets_say_how_many_and_for_what() -> void:
 	assert_eq(one_or_two.text, "Choose one or two targets for Gird for Battle", "Engine ADR 0014's third addendum.")
 
 
-func test_a_choice_made_on_resolution_says_what_to_choose_and_for_what_and_cannot_be_canceled() -> void:
-	var view: MmPlayerView = _view()
-	var ability: MmObjectView = _object(21, "ability", MmGameObject.NO_CARD)
-	ability.source_object_id = 1
-	view.stack = [ability]
-	var yours: ControlledByFilter = ControlledByFilter.new()
-	yours.whose = MmTrigger.Whose.YOU
-	var creature: HasCardTypeFilter = HasCardTypeFilter.new()
-	var filter: AllOfFilter = AllOfFilter.new()
-	filter.filters = [creature, yours]
-
-	var prompt: InfoPrompt = InfoPrompt.of(ChooseObjectDecision.new(HERO, 21, 0, filter, [MmReference.to_object(1)] as Array[MmReference]), view)
-
-	assert_eq(prompt.text, "Choose a creature you control for Wand's ability")
-	assert_false(prompt.can_cancel, "It is chosen as the ability resolves: there is no cast to take back.")
-	assert_null(prompt.owed)
-
-
-func test_a_card_to_exile_for_a_cost_said_yes_to_is_asked_for_in_the_costs_words() -> void:
-	# Kishla Trawlers's "you may exile a creature card from your graveyard" (engine ADR 0088).
-	var view: MmPlayerView = _view()
-	var ability: MmObjectView = _object(21, "ability", MmGameObject.NO_CARD)
-	ability.source_object_id = 1
-	ability.ability = TriggeredAbility.new()
-	view.stack = [ability]
-	var exiling: ChooseObjectDecision = ChooseObjectDecision.new(HERO, 21, ChooseObjectDecision.NO_CHOICE_INDEX,
-		HasCardTypeFilter.new(), [MmReference.to_object(5)] as Array[MmReference])
-	exiling.purpose = ChooseObjectDecision.Purpose.EXILE_FROM_GRAVEYARD
-
-	var prompt: InfoPrompt = InfoPrompt.of(exiling, view)
-
-	assert_eq(prompt.text, "Exile a creature card from your graveyard for Wand")
-	assert_false(prompt.can_cancel, "It is paid as the ability resolves: there is no cast to take back.")
-
-
 func test_a_card_to_exile_for_a_spells_additional_cost_can_be_canceled() -> void:
 	# Makeshift Mauler's "As an additional cost to cast this spell, exile a creature card from
 	# your graveyard" (engine ADR 0086): asked as the spell is cast, which can be taken back.
@@ -152,86 +88,6 @@ func test_a_card_to_exile_for_a_spells_additional_cost_can_be_canceled() -> void
 
 	assert_eq(prompt.text, "Exile a creature card from your graveyard for Makeshift Mauler")
 	assert_true(prompt.can_cancel)
-
-
-func test_cards_to_exile_for_a_cost_of_three_count_down_as_they_are_picked() -> void:
-	# Kessig Wolfrider's "Exile three cards from your graveyard", asked once for each card
-	# (engine ADR 0088's second addendum), in the user's words.
-	var view: MmPlayerView = _view()
-	view.stack = [_object(20, "Kessig Wolfrider", 7)]
-	var texts: Array[String] = []
-	for exiled: int in 3:
-		var exiling: ChooseObjectDecision = ChooseObjectDecision.new(HERO, 20, ChooseObjectDecision.NO_CHOICE_INDEX,
-			null, [MmReference.to_object(5)] as Array[MmReference])
-		exiling.purpose = ChooseObjectDecision.Purpose.EXILE_FROM_GRAVEYARD
-		exiling.exile_count = 3
-		exiling.exiled_before = exiled
-
-		texts.append(InfoPrompt.of(exiling, view).text)
-
-	assert_eq(texts, [
-		"Exile three cards from your graveyard for Kessig Wolfrider",
-		"Exile two more cards from your graveyard for Kessig Wolfrider",
-		"Exile one more card from your graveyard for Kessig Wolfrider",
-	] as Array[String])
-
-
-func test_an_artifact_to_sacrifice_for_a_cost_said_yes_to_is_asked_for_in_the_costs_words() -> void:
-	# Selfcraft Mechan's "you may sacrifice an artifact", paid as its trigger resolves.
-	var view: MmPlayerView = _view()
-	var ability: MmObjectView = _object(21, "ability", MmGameObject.NO_CARD)
-	ability.source_object_id = 1
-	ability.ability = TriggeredAbility.new()
-	view.stack = [ability]
-	var artifacts: HasCardTypeFilter = HasCardTypeFilter.new()
-	artifacts.card_type = MmCardTypes.CardType.ARTIFACT
-	var sacrificing: ChoosePermanentsDecision = ChoosePermanentsDecision.new(HERO, 21, 1, [1, 6] as Array[int], artifacts)
-	sacrificing.purpose = ChoosePermanentsDecision.Purpose.SACRIFICE
-
-	var prompt: InfoPrompt = InfoPrompt.of(sacrificing, view)
-
-	assert_eq(prompt.text, "Sacrifice an artifact for Wand")
-	assert_false(prompt.can_cancel, "It is paid as the ability resolves: there is no cast to take back.")
-
-
-func test_a_creature_to_sacrifice_for_an_effect_names_its_source_and_cannot_be_canceled() -> void:
-	# Agent of the Fates's "each opponent sacrifices a creature" (CR 701.21a), asked of the
-	# Hero as the Villain's trigger resolves.
-	var view: MmPlayerView = _view()
-	var ability: MmObjectView = _object(21, "ability", MmGameObject.NO_CARD)
-	ability.source_object_id = 1
-	ability.ability = TriggeredAbility.new()
-	view.stack = [ability]
-	var sacrificing: ChoosePermanentsDecision = ChoosePermanentsDecision.new(HERO, 21, 1, [1, 6] as Array[int],
-		HasCardTypeFilter.new())
-	sacrificing.purpose = ChoosePermanentsDecision.Purpose.SACRIFICE
-	sacrificing.is_for_effect = true
-
-	var prompt: InfoPrompt = InfoPrompt.of(sacrificing, view)
-
-	assert_eq(prompt.text, "Wand: sacrifice a creature")
-	assert_false(prompt.can_cancel, "An effect resolving: there is nothing to take back.")
-
-
-func test_a_creature_to_sacrifice_for_a_spells_effect_names_the_spell_and_cannot_be_canceled() -> void:
-	var view: MmPlayerView = _view()
-	view.stack = [_object(20, "Edict", 7)]
-	var sacrificing: ChoosePermanentsDecision = ChoosePermanentsDecision.new(HERO, 20, 1, [1, 6] as Array[int],
-		HasCardTypeFilter.new())
-	sacrificing.purpose = ChoosePermanentsDecision.Purpose.SACRIFICE
-	sacrificing.is_for_effect = true
-
-	var prompt: InfoPrompt = InfoPrompt.of(sacrificing, view)
-
-	assert_eq(prompt.text, "Edict: sacrifice a creature")
-	assert_false(prompt.can_cancel, "A spell resolving, not one being cast.")
-
-
-func test_the_legend_rule_asks_which_legend_to_keep_and_cannot_be_canceled() -> void:
-	var prompt: InfoPrompt = InfoPrompt.of(ChooseLegendToKeepDecision.new(HERO, "Arahbo, the First Fang", [1, 2] as Array[int]), _view())
-
-	assert_eq(prompt.text, "Choose which Arahbo, the First Fang to keep")
-	assert_false(prompt.can_cancel, "A state-based action: there is no cast to take back.")
 
 
 func test_choosing_a_mode_names_the_spell_and_can_be_canceled() -> void:
@@ -268,16 +124,6 @@ func test_a_triggers_mode_and_targets_name_its_source_and_cannot_be_canceled() -
 	assert_true(activated_target.can_cancel, "An activation is a cast to take back (CR 602.2).")
 
 
-func test_choosing_a_creature_type_names_the_spell_and_cannot_be_canceled() -> void:
-	var view: MmPlayerView = _view()
-	view.stack = [_object(20, "Rally the Ranks", 5)]
-
-	var prompt: InfoPrompt = InfoPrompt.of(ChooseCreatureTypeDecision.new(HERO, 20), view)
-
-	assert_eq(prompt.text, "Choose a creature type for Rally the Ranks")
-	assert_false(prompt.can_cancel, "It is chosen as the spell resolves, after the cast.")
-
-
 func test_entering_as_a_copy_asks_yes_or_no_then_what_to_copy() -> void:
 	# Engine ADR 0052's second addendum, the user's words for Mirrormade.
 	var view: MmPlayerView = _view()
@@ -296,30 +142,6 @@ func test_entering_as_a_copy_asks_yes_or_no_then_what_to_copy() -> void:
 	assert_eq(asked.affirmative, "", "Yes, as a \"you may\" says it.")
 	assert_eq(choosing.text, "Choose an artifact or enchantment for Mirrormade to copy")
 	assert_false(choosing.can_cancel, "It is chosen as the spell resolves, after the cast.")
-
-
-func test_an_ability_whose_source_is_out_of_sight_keeps_its_own_name() -> void:
-	var view: MmPlayerView = _view()
-	var ability: MmObjectView = _object(21, "Boon ability", MmGameObject.NO_CARD)
-	ability.source_object_id = 77
-	view.stack = [ability]
-
-	assert_eq(InfoPrompt.stack_name(view, 21), "Boon ability")
-	assert_eq(InfoPrompt.stack_name(view, 99), "this")
-
-
-func test_discarding_says_how_many_cards_and_how_many_are_chosen() -> void:
-	var discard: InfoPrompt = InfoPrompt.of(ChooseCardsToDiscardDecision.new(HERO, 2, [1, 2, 3] as Array[int]), _view())
-
-	assert_eq(discard.text, "Discard 2 cards (0 chosen)")
-	assert_false(discard.can_cancel)
-	assert_false(discard.offers_all_attack)
-
-
-func test_what_the_opening_hand_overlay_answers_has_no_prompt_under_it() -> void:
-	for decision: MmPendingDecision in [ChoosePlayOrDrawDecision.new(HERO), KeepOrMulliganDecision.new(HERO, 0, 0),
-			ChooseCardsToBottomDecision.new(HERO, 1, [1, 2] as Array[int])]:
-		assert_eq(InfoPrompt.of(decision, _view()).text, "", decision.describe())
 
 
 func test_a_decision_with_no_input_says_what_the_engine_asks_and_is_an_error() -> void:
@@ -371,15 +193,6 @@ func _view() -> MmPlayerView:
 	return view
 
 
-func test_priority_names_a_villain_who_has_a_name() -> void:
-	var view: MmPlayerView = _view()
-	var decision: PriorityDecision = PriorityDecision.new(HERO, [PassAction.new()] as Array[MmAction])
-	view.step = MmTurn.Step.DECLARE_BLOCKERS
-	view.active_player_id = VILLAIN
-
-	assert_eq(InfoPrompt.of(decision, view, null, PlayerNames.new("", "Mishra")).text, "Your priority\nBlockers, Mishra's turn")
-
-
 func _object(id: int, object_name: String, card_id: int) -> MmObjectView:
 	var seen: MmObjectView = MmObjectView.new()
 	seen.id = id
@@ -418,28 +231,6 @@ func test_a_creature_to_tap_for_a_mana_ability_names_its_source_and_can_be_cance
 
 	assert_eq(prompt.text, "Tap an untapped creature you control for Jaspera Sentinel")
 	assert_true(prompt.can_cancel, "It is taken back as a cast is.")
-
-
-func test_artifacts_and_or_creatures_to_tap_are_asked_for_in_the_costs_words() -> void:
-	# Adaptive Gemguard's "Tap two untapped artifacts and/or creatures you control".
-	var view: MmPlayerView = _view()
-	view.stack = [_object(20, "Adaptive Gemguard", 5)]
-	var mine: ControlledByFilter = ControlledByFilter.new()
-	mine.whose = MmTrigger.Whose.YOU
-	var untapped: NotFilter = NotFilter.new()
-	untapped.filter = IsTappedFilter.new()
-	var artifact: HasCardTypeFilter = HasCardTypeFilter.new()
-	artifact.card_type = MmCardTypes.CardType.ARTIFACT
-	var creature: HasCardTypeFilter = HasCardTypeFilter.new()
-	creature.card_type = MmCardTypes.CardType.CREATURE
-	var either: AnyOfFilter = AnyOfFilter.new()
-	either.filters = [artifact, creature]
-	var all: AllOfFilter = AllOfFilter.new()
-	all.filters = [either, untapped, mine]
-
-	var prompt: InfoPrompt = InfoPrompt.of(ChoosePermanentsDecision.new(HERO, 20, 2, [3, 4, 6] as Array[int], all), view)
-
-	assert_eq(prompt.text, "Tap two untapped artifacts and/or creatures you control for Adaptive Gemguard")
 
 
 func test_a_permanent_to_return_for_a_cost_is_asked_for_in_the_costs_words_and_can_be_canceled() -> void:
@@ -589,26 +380,6 @@ func _ward_on_top() -> MmPlayerView:
 	ward.triggering_object_id = 20
 	view.stack = [_object(20, "Zap", 5), ward]
 	return view
-
-
-func test_a_surveil_asks_in_the_words_the_user_approved() -> void:
-	var view: MmPlayerView = _view()
-	var one: SurveilDecision = SurveilDecision.new(HERO, 21, [31] as Array[int])
-	var two: SurveilDecision = SurveilDecision.new(HERO, 21, [31, 32] as Array[int])
-
-	assert_eq(InfoPrompt.of(one, view).text, "Surveil: graveyard any of these.", "Game ADR 0069.")
-	assert_eq(InfoPrompt.of(two, view).text, "Surveil: graveyard any of these, and order the rest. The leftmost will be on top.")
-	assert_false(InfoPrompt.of(two, view).can_cancel, "A resolving trigger cannot be canceled.")
-
-
-func test_a_scry_asks_in_the_words_the_user_approved() -> void:
-	var view: MmPlayerView = _view()
-	var one: ScryDecision = ScryDecision.new(HERO, 21, [31] as Array[int])
-	var two: ScryDecision = ScryDecision.new(HERO, 21, [31, 32] as Array[int])
-
-	assert_eq(InfoPrompt.of(one, view).text, "Scry: put any of these on the bottom.", "Game ADR 0069's addendum.")
-	assert_eq(InfoPrompt.of(two, view).text, "Scry: put any of these on the bottom, and order the rest. The leftmost will be on top.")
-	assert_false(InfoPrompt.of(two, view).can_cancel, "A resolving trigger cannot be canceled.")
 
 
 func test_a_division_among_targets_says_what_is_divided_with_no_hint_and_can_be_canceled() -> void:

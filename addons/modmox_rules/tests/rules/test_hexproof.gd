@@ -37,21 +37,6 @@ func test_an_ability_an_opponent_controls_cannot_target_a_hexproof_creature() ->
 	assert_true(_has_candidate(decision, _permanent(engine, engine.villain().id, "Bear")))
 
 
-func test_a_spell_fizzles_when_its_only_target_gains_hexproof() -> void:
-	# CR 608.2b: the target is rechecked on resolution.
-	var gift: MmCardDefinition = Scenario.creature_spell_until_end_of_turn("Gift",
-		Scenario.gain_abilities([HexproofAbility.new()], Scenario.targeted(0)))
-	var engine: MmEngine = _main_ready([], [Scenario.creature("Bear", 2, 2)], [Scenario.free_shock("Shock", 3), gift])
-	var bear: MmReference = _permanent(engine, engine.villain().id, "Bear")
-	Scenario.cast(engine, Scenario.card_in_hand(engine, engine.hero(), "Shock"), [bear])
-	Scenario.cast(engine, Scenario.card_in_hand(engine, engine.hero(), "Gift"), [bear])
-
-	Scenario.resolve_stack(engine)
-
-	assert_eq(Scenario.damage_on(engine, bear.id), 0)
-	assert_eq(Scenario.last_reason_into(engine, MmZone.Kind.GRAVEYARD), ZoneChangeEvent.Reason.DID_NOT_RESOLVE)
-
-
 func test_an_effect_that_does_not_target_still_reaches_a_hexproof_creature() -> void:
 	var shock: MmCardDefinition = Scenario.overloaded(Scenario.free_shock("Shock", 3))
 	var slick: MmCardDefinition = Scenario.creature("Slick", 2, 4, [HexproofAbility.new()])

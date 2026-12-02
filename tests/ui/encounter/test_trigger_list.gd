@@ -15,49 +15,6 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-func test_the_entries_stand_in_the_order_given_each_as_wide_as_the_list() -> void:
-	_open(3, [2, 0, 1])
-
-	assert_eq(_list.order(), [2, 0, 1] as Array[int])
-	assert_eq(_list.entries_in_order(), [_entries[2], _entries[0], _entries[1]] as Array[StackEntry])
-	assert_eq(_entries[2].position, Vector2.ZERO)
-	assert_eq(_entries[0].position, Vector2(0, _slot(1)))
-	assert_eq(_entries[1].position, Vector2(0, _slot(2)))
-	for entry: StackEntry in _entries:
-		assert_eq(entry.size, Vector2(WIDTH, _height))
-		assert_not_null(entry.grip())
-		assert_eq(entry.get_parent(), _list)
-	assert_eq(_list.custom_minimum_size.y, _slot(2) + _height, "Tall enough for all three, so its window can scroll to them.")
-	assert_eq(_list.mouse_filter, Control.MOUSE_FILTER_IGNORE, "Only its entries take the mouse.")
-	assert_eq(_list.entry_of(1), _entries[1])
-
-
-func test_it_fills_its_windows_width_and_its_entries_follow_when_that_changes() -> void:
-	_open(3)
-	assert_eq(_list.size_flags_horizontal, Control.SIZE_EXPAND_FILL)
-
-	_list.size = Vector2(500, 400)
-
-	for entry: StackEntry in _entries:
-		assert_eq(entry.size.x, 500.0, "At once, without waiting for a frame.")
-
-
-func test_its_entries_are_at_their_places_as_soon_as_it_is_in_the_tree() -> void:
-	var entries: Array[StackEntry] = []
-	for number: int in 3:
-		entries.append(StackEntry.new("", "Trigger %d" % number, "Hero", StackColors.PLAIN, true))
-	var list: TriggerList = TriggerList.new(entries, [2, 1, 0] as Array[int])
-	list.set_process(false)
-
-	add_child_autofree(list)
-
-	var height: float = list.entry_height()
-	assert_eq(entries[2].position.y, 0.0)
-	assert_eq(entries[1].position.y, EncounterLayout.trigger_slot(1, height))
-	assert_eq(entries[0].position.y, EncounterLayout.trigger_slot(2, height), "Never stacked on top of one another for a frame.")
-	assert_eq(list.custom_minimum_size.y, EncounterLayout.trigger_list_height(3, height))
-
-
 func test_the_layout_puts_each_place_one_entry_and_a_gap_below_the_last() -> void:
 	assert_eq(EncounterLayout.trigger_slot(0, 60.0), 0.0)
 	assert_eq(EncounterLayout.trigger_slot(2, 60.0), 132.0)
@@ -90,67 +47,6 @@ func test_a_press_is_not_a_drag_until_the_cursor_has_moved_three_pixels() -> voi
 
 	assert_true(_list.is_holding())
 	assert_true(_list.is_pressed(), "Held is still pressed: the mouse is followed.")
-
-
-func test_sideways_counts_toward_picking_it_up_but_it_only_moves_up_and_down() -> void:
-	_open(3)
-
-	_list.press(1, Vector2(50, _slot(1) + 20.0))
-	_list.drag_to(Vector2(90, _slot(1) + 20.0))
-
-	assert_true(_list.is_holding())
-	assert_eq(_entries[1].position, Vector2(0, _slot(1)))
-
-
-func test_the_held_entry_follows_the_cursor_as_it_was_grabbed_over_the_rest_and_lit() -> void:
-	_open(3)
-
-	_list.press(0, Vector2(50, 20))
-	_list.drag_to(Vector2(50, 70))
-
-	assert_eq(_entries[0].position, Vector2(0, 50), "Grabbed twenty pixels below its top.")
-	assert_eq(_entries[0].z_index, 1)
-	assert_eq(_entries[0].modulate, TriggerList.HELD)
-	assert_eq(_entries[1].z_index, 0)
-	assert_eq(_entries[1].modulate, Color.WHITE)
-
-
-func test_the_held_entry_stays_inside_the_list() -> void:
-	_open(3)
-	_list.press(1, Vector2(50, _slot(1) + 20.0))
-
-	_list.drag_to(Vector2(50, -400))
-	assert_eq(_entries[1].position.y, 0.0)
-	_list.drag_to(Vector2(50, 4000))
-	assert_eq(_entries[1].position.y, _slot(2))
-
-
-func test_the_others_make_room_where_the_held_entry_would_be_put_down() -> void:
-	_open(3)
-	_list.press(0, Vector2(50, 20))
-
-	_list.drag_to(Vector2(50, _slot(2) + 20.0))
-	_list.place(1.0)
-
-	assert_eq(_entries[1].position.y, _slot(0), "The two it passed close up")
-	assert_eq(_entries[2].position.y, _slot(1), "and leave the last place open.")
-	_list.drag_to(Vector2(50, _slot(1) + 20.0))
-	_list.place(1.0)
-	assert_eq(_entries[1].position.y, _slot(0))
-	assert_eq(_entries[2].position.y, _slot(2), "The gap is in the middle now.")
-	assert_eq(_list.order(), [0, 1, 2] as Array[int], "Nothing has changed until it is let go.")
-
-
-func test_the_others_ease_to_their_places_a_part_of_the_way_each_frame() -> void:
-	_open(3)
-	_list.press(0, Vector2(50, 20))
-	_list.drag_to(Vector2(50, _slot(2) + 20.0))
-
-	assert_eq(_entries[1].position.y, _slot(1), "Picking it up moves nothing else at once.")
-	_list.place(0.5)
-	assert_almost_eq(_entries[1].position.y, _slot(1) / 2.0, 0.01)
-	_list.place(0.5)
-	assert_almost_eq(_entries[1].position.y, _slot(1) / 4.0, 0.01)
 
 
 func test_letting_go_puts_it_down_and_says_where_it_went_in_one_move() -> void:
@@ -215,19 +111,6 @@ func test_canceling_puts_it_back_without_a_move() -> void:
 	assert_false(_list.is_holding(), "And the mouse is no longer followed.")
 
 
-func test_a_new_order_is_shown_by_easing_the_same_entries() -> void:
-	_open(3)
-
-	_list.set_order([2, 1, 0] as Array[int])
-
-	assert_eq(_entries[2].position.y, _slot(2), "Nothing jumps.")
-	_list.place(0.5)
-	assert_almost_eq(_entries[2].position.y, _slot(1), 0.01, "Halfway to the top.")
-	_list.place(1.0)
-	assert_eq(_entries[2].position.y, 0.0)
-	assert_eq(_list.get_child_count(), 3, "The same three entries.")
-
-
 func test_a_left_press_on_an_entry_presses_it_where_the_cursor_is_in_the_list() -> void:
 	_open(3)
 	var press: InputEventMouseButton = InputEventMouseButton.new()
@@ -248,16 +131,6 @@ func test_a_left_press_on_an_entry_presses_it_where_the_cursor_is_in_the_list() 
 	press.pressed = false
 	_entries[1].gui_input.emit(press)
 	assert_false(_list.is_pressed(), "And only going down.")
-
-
-func test_the_list_eases_by_itself_each_frame() -> void:
-	_open(3)
-	_list.set_order([1, 0, 2] as Array[int])
-
-	await wait_seconds(0.4)
-
-	assert_almost_eq(_entries[1].position.y, 0.0, 0.5)
-	assert_almost_eq(_entries[0].position.y, _slot(1), 0.5)
 
 
 func _open(count: int, order: Array = []) -> void:

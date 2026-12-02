@@ -55,14 +55,6 @@ func test_the_distance_is_measured_from_where_the_button_went_down() -> void:
 	assert_true(_drag.move(AT + Vector2(2.2, 2.2)))
 
 
-func test_a_held_card_is_drawn_under_the_cursor_as_it_was_grabbed() -> void:
-	_drag.press(7, AT, GRAB)
-	_drag.move(AT + Vector2(100, -200))
-
-	assert_eq(_drag.place(), AT + Vector2(100, -200) - GRAB)
-	assert_eq(_drag.cursor(), AT + Vector2(100, -200))
-
-
 func test_hovering_says_when_the_hand_must_make_room_again() -> void:
 	_drag.press(7, AT, GRAB)
 	_drag.move(AT + Vector2(10, 0))

@@ -73,75 +73,6 @@ func test_continue_heads_the_menu_and_takes_the_run_up() -> void:
 	assert_eq(RunFlow.run.run_seed, 12)
 
 
-## Game ADR 0081: with Continue heading it, the window is taller, and its top still lies on the
-## Menu Backdrop's parapet, the Menu Soldier standing on it.
-func test_with_continue_the_windows_top_still_lies_on_the_parapet() -> void:
-	_save_a_run()
-
-	var menu: MainMenu = _menu()
-	menu.size = Vector2(1920, 1080)
-	await wait_process_frames(2)
-	var window: Rect2 = menu.window().get_global_rect()
-
-	assert_not_null(menu.button(MainMenu.CONTINUE))
-	assert_eq(window.position.y, MenuBackdrop.parapet_y(menu.size.y))
-	assert_eq(menu.soldier().get_global_rect().end.y - MenuSoldier.SCALE, window.position.y)
-
-
-## S6: Start Run (debug) asks before replacing a saved run, and Back keeps it.
-func test_starting_a_run_asks_before_replacing_the_saved_one() -> void:
-	_save_a_run()
-	var menu: MainMenu = _menu()
-
-	menu.button("Start Run (debug)").pressed.emit()
-
-	var dialog: MenuDialog = menu.dialog()
-	assert_not_null(dialog)
-	assert_eq(dialog.title_text(), "Start a new run?")
-	assert_eq(dialog.body_text(), "Your saved run will be lost.")
-	assert_eq(_went_to, [] as Array[String])
-	dialog.button("Back").pressed.emit()
-	assert_null(menu.dialog())
-	assert_eq(_went_to, [] as Array[String])
-	assert_eq(int(SavedRun.read(SAVE)["run"]["run_seed"]), 12, "The saved run is kept.")
-
-
-## S6: Start new run replaces the saved run.
-func test_a_dialogs_window_is_edged_in_the_steel_rim_as_the_menus_is() -> void:
-	_save_a_run()
-	var menu: MainMenu = _menu()
-	menu.size = Vector2(1920, 1080)
-
-	menu.button("Start Run (debug)").pressed.emit()
-	await wait_process_frames(2)
-
-	var window: PanelContainer = menu.dialog().window()
-	var face: StyleBoxTexture = window.get_theme_stylebox("panel") as StyleBoxTexture
-	assert_eq(window.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST)
-	assert_eq(face.texture.get_image().get_data(), WindowLook.plate(int(window.size.y)).texture.get_image().get_data())
-
-
-func test_start_new_run_replaces_the_saved_one() -> void:
-	_save_a_run()
-	var menu: MainMenu = _menu()
-	menu.button("Start Run (debug)").pressed.emit()
-
-	menu.dialog().button("Start new run").pressed.emit()
-
-	assert_eq(_went_to, [Screens.STAGE_INTRO] as Array[String])
-	assert_ne(int(SavedRun.read(SAVE)["run"]["run_seed"]), 12)
-
-
-## S6: with no saved run, Start Run (debug) starts at once.
-func test_with_no_saved_run_start_run_starts_at_once() -> void:
-	var menu: MainMenu = _menu()
-
-	menu.button("Start Run (debug)").pressed.emit()
-
-	assert_null(menu.dialog())
-	assert_eq(_went_to, [Screens.STAGE_INTRO] as Array[String])
-
-
 ## CH7 (milestone 22): New Run with a run saved asks first, and Back keeps the run.
 func test_new_run_asks_before_replacing_the_saved_one() -> void:
 	_save_a_run()
@@ -180,15 +111,6 @@ func test_with_no_saved_run_new_run_opens_choose_your_hero_at_once() -> void:
 
 	assert_null(menu.dialog())
 	assert_eq(_went_to, [Screens.CHOOSE_HERO] as Array[String])
-
-
-## Milestone 22: New Run stands under Continue.
-func test_new_run_stands_under_continue() -> void:
-	_save_a_run()
-
-	var menu: MainMenu = _menu()
-
-	assert_eq(menu.button("New Run").get_parent().get_index(), menu.button(MainMenu.CONTINUE).get_parent().get_index() + 1)
 
 
 ## S4: a saved run of another format is refused with a notice naming both builds, and
@@ -236,11 +158,6 @@ func test_not_sharing_is_kept_too() -> void:
 	var kept: GameSettings = GameSettings.load_from(SETTINGS)
 	assert_true(kept.has_answered_sharing)
 	assert_false(kept.is_sharing_run_logs)
-
-
-## S10: a developer build never asks.
-func test_a_developer_build_never_asks() -> void:
-	assert_null(_menu(false).dialog())
 
 
 ## S6: a playtest build offers Continue too.

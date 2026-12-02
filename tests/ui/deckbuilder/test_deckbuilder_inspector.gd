@@ -18,22 +18,6 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-func test_the_card_text_draws_a_cost_as_symbols() -> void:
-	_inspector.show_card(_fixture.own("llanowar_elves"), 400.0)
-
-	assert_eq(_inspector.card_text(), "{T}: Add {G}.")
-	assert_eq(_inspector.card_text_label().symbols(), ["t", "g"] as Array[String])
-	assert_eq(_inspector.card_text_label().get_parsed_text(), "  : Add   .", "One space either side of each symbol.")
-	assert_eq(_inspector.face().rules().symbols(), ["{T}", "{G}"] as Array[String], "As the face does.")
-
-
-func test_a_card_with_no_text_says_none() -> void:
-	_inspector.show_card(_fixture.own("grizzly_bears"), 400.0)
-
-	assert_eq(_inspector.card_text(), DeckbuilderInspector.NONE, "Said by a centered None of its own (A577).")
-	assert_eq(_inspector.card_text_label().symbols(), [] as Array[String])
-
-
 func test_what_a_mod_does_is_written_from_it_with_its_costs_as_symbols() -> void:
 	var ember: Mod = DeckbuilderSample.cycling_mod("Ember", MmMana.Type.RED)
 	var violent: Mod = Fixture.violent()

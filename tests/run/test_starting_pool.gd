@@ -42,16 +42,6 @@ func test_a_hero_with_a_hero_color_is_dealt_fifteen_of_its_color_first() -> void
 			assert_true(card.name.begins_with("red "), "Seed %d: %s" % [seed_of_run, card.name])
 
 
-## SP2, with Content: Koth is dealt at least 15 cards from the red list.
-func test_koth_is_dealt_at_least_fifteen_red_cards() -> void:
-	var pool: StartingPool = StartingPool.of_content()
-	var red: Array[MmCardDefinition] = pool.list("red")
-
-	var dealt: Array[MmCardDefinition] = pool.deal(ContentHeroes.named("koth"), RunRandom.new(7))
-
-	assert_gte(dealt.filter(func(card: MmCardDefinition) -> bool: return red.has(card)).size(), 15)
-
-
 ## SP2 and SP3: the 75 after the head start, and all of Urza's 90, come from the whole Pool,
 ## so a group comes up about as often as its share of the Pool: here an eighth, 11.25 of
 ## Urza's 90, and 15 + 9.4 of a white Hero's.

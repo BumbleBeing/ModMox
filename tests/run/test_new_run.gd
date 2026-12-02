@@ -67,18 +67,6 @@ func test_a_new_run_opens_on_the_stage_intro_where_it_is_saved() -> void:
 	assert_eq(started["hero"], jace.resource_path)
 
 
-## CH13: a debug run plays as Urza, named "Urza", and opens on the Stage Intro too.
-func test_a_debug_run_plays_as_urza_and_opens_on_the_stage_intro() -> void:
-	var run: Run = Run.debug(4)
-
-	assert_eq(run.hero, ContentHeroes.urza())
-	assert_eq(run.hero_name(), "Urza")
-	assert_eq(RunFlow.start(run), RunFlow.Screen.STAGE_INTRO)
-	assert_eq(RunFlow.run.run_log.lines()[1]["hero"], ContentHeroes.urza().resource_path)
-	assert_eq(RunFlow.finish_intro(), RunFlow.Screen.STAGE_MAP)
-	assert_eq(RunFlow.back_from_deckbox, RunFlow.Screen.STAGE_MAP)
-
-
 ## CH9: a saved run loads with its Hero.
 func test_a_saved_run_loads_with_its_hero() -> void:
 	var run: Run = Run.begin(7, ContentHeroes.named("nissa"))

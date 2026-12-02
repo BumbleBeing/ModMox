@@ -5,7 +5,7 @@ extends GutTest
 ## port is planned before Monte Carlo.
 ##
 ## This is a report, not a timing assertion: it asserts only that every encounter finishes,
-## and prints its numbers. By default it plays 2 seeds (A185); for all 8, run it on its own:
+## and prints its numbers. It is too slow for every suite run, so it plays only on request:
 ##   MODMOX_FULL_BENCHMARK=1 tools/test.sh -gselect=test_benchmark
 ##
 ## At the start of each Game Turn it also times a real rollout: a Simulation Copy
@@ -17,13 +17,10 @@ extends GutTest
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const Soak := preload("res://addons/modmox_ai/tests/test_soak.gd")
-## Monte Carlo decisions timed by default.
-const DEFAULT_MONTE_CARLO_DECISIONS: int = 6
 ## The slowest a Normal priority decision may be, in milliseconds.
 const WORST_DECISION_MSEC: int = 2000
 const CARDS: String = "res://content/cards/alpha/%s.tres"
 const ALL_SEEDS: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8]
-const DEFAULT_SEEDS: Array[int] = [1, 2]
 const DECISION_CAP: int = 5000
 ## duplicate_state() calls timed at the start of each turn, averaged.
 const COPIES_PER_SAMPLE: int = 3
@@ -38,6 +35,8 @@ var _turn_checkpoints: Dictionary[String, Array] = {}
 
 
 func test_benchmark_copying_and_playing_turns() -> void:
+	if not _is_asked_for():
+		return
 	for bucket: String in BUCKETS:
 		_copy_usec[bucket] = []
 		_rollout_usec[bucket] = []
@@ -46,7 +45,7 @@ func test_benchmark_copying_and_playing_turns() -> void:
 		_turn_checkpoints[bucket] = []
 	var turns_played: Array[int] = []
 
-	var seeds: Array[int] = ALL_SEEDS if OS.get_environment("MODMOX_FULL_BENCHMARK") != "" else DEFAULT_SEEDS
+	var seeds: Array[int] = ALL_SEEDS
 	for encounter_seed: int in seeds:
 		var engine: MmEngine = MmEngine.start(_benchmark_setup(encounter_seed))
 		var error: String = _play_to_end(engine)
@@ -61,14 +60,11 @@ func test_benchmark_copying_and_playing_turns() -> void:
 ## each AI Difficulty. Easy AIs play the soak's encounters; at every priority decision
 ## where Normal would roll out, each level answers it too and is timed. Their answers are
 ## thrown away. The gate: Normal's median must stay under the slow-decision warning.
-## By default it times the first DEFAULT_MONTE_CARLO_DECISIONS such decisions of seed 1;
-## MODMOX_FULL_BENCHMARK=1 times every one in seeds 1 to 4.
+## It times every one in seeds 1 to 4.
 func test_benchmark_monte_carlo_decisions() -> void:
-	var full: bool = OS.get_environment("MODMOX_FULL_BENCHMARK") != ""
-	var seeds: Array[int] = [1]
-	if full:
-		seeds.append_array([2, 3, 4])
-	var limit: int = 1000000 if full else DEFAULT_MONTE_CARLO_DECISIONS
+	if not _is_asked_for():
+		return
+	var seeds: Array[int] = [1, 2, 3, 4]
 	# Normal without Repeat Plans shows what they cost by themselves.
 	var single: AiDifficulty = AiDifficulty.normal()
 	single.repeat_plan_length = 1
@@ -84,7 +80,7 @@ func test_benchmark_monte_carlo_decisions() -> void:
 	for encounter_seed: int in seeds:
 		var engine: MmEngine = MmEngine.start(Soak.soak_setup(encounter_seed))
 		var easy: AiAgent = AiAgent.new(null, AiAgent.Mode.FULL, AiDifficulty.easy())
-		while not engine.is_over() and timed < limit:
+		while not engine.is_over():
 			var decision: MmPendingDecision = engine.pending_decision()
 			var answer: Variant = easy.answer(decision, null, engine.simulation_source_for(decision.player_id))
 			if decision is PriorityDecision and _would_roll_out(engine, decision):
@@ -117,6 +113,14 @@ func test_benchmark_monte_carlo_decisions() -> void:
 	lines.append("Normal answered differently from Easy in %d of %d decisions:" % [switched.size(), timed])
 	lines.append_array(switched)
 	print("\n".join(lines))
+
+
+## Whether the benchmark was asked for with MODMOX_FULL_BENCHMARK; a suite run passes it by.
+func _is_asked_for() -> bool:
+	if OS.get_environment("MODMOX_FULL_BENCHMARK") != "":
+		return true
+	pass_test("Run with MODMOX_FULL_BENCHMARK=1 to time it.")
+	return false
 
 
 ## Whether a Normal Agent would run Flat Monte Carlo on [param decision].

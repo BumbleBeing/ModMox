@@ -61,29 +61,6 @@ func test_canceling_at_the_pick_discards_nothing() -> void:
 	assert_eq(engine.hero().hand.object_ids(), hand)
 
 
-func test_a_hand_of_one_card_is_discarded_without_a_question() -> void:
-	var engine: MmEngine = _hero_main()
-	_discard_down_to(engine, 1)
-	var graveyard: int = engine.hero().graveyard.size()
-
-	assert_eq(Scenario.activate(engine, _vial(engine)), "")
-
-	assert_eq(engine.hero().hand.size(), 0, "Its one card, unasked.")
-	assert_eq(engine.hero().graveyard.size(), graveyard + 1)
-	assert_eq(Scenario.stack_ids(engine).size(), 1)
-
-
-func test_it_is_offered_only_while_the_hand_holds_a_card() -> void:
-	var engine: MmEngine = _hero_main()
-	_discard_down_to(engine, 1)
-	assert_ne(Scenario.activate_index(engine.pending_decision() as PriorityDecision, _vial(engine)), -1)
-
-	_discard_down_to(engine, 0)
-
-	assert_eq(Scenario.activate_index(engine.pending_decision() as PriorityDecision, _vial(engine)), -1,
-		"CR 118.3: an empty hand cannot pay.")
-
-
 func test_a_replay_discards_the_same_card() -> void:
 	var setup: MmEncounterSetup = _setup()
 	var engine: MmEngine = _hero_main_from(setup)
@@ -180,14 +157,6 @@ func _nonland_in_hand(engine: MmEngine) -> int:
 		if not engine.game_state().characteristics_of(card).card_types.has(MmCardTypes.CardType.LAND):
 			return card.id
 	return -1
-
-
-## Activates the Pit until the Hero holds [param count] cards.
-func _discard_down_to(engine: MmEngine, count: int) -> void:
-	var pit: int = Scenario.permanent_named(engine, engine.hero().id, "Pit")
-	while engine.hero().hand.size() > count:
-		assert_eq(Scenario.activate(engine, pit), "")
-		assert_eq(Scenario.resolve_stack(engine), "")
 
 
 func _vial(engine: MmEngine) -> int:

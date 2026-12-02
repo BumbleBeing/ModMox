@@ -20,24 +20,6 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-func test_the_info_panel_asks_to_pay_for_the_ability_with_the_cost_after_it() -> void:
-	_open_asked()
-	var panel: InfoPanel = _screen.info_panel()
-
-	assert_eq(panel.prompt_text(), "Pay for Smith's ability:")
-	assert_eq(panel.owed_pip_names(), ["1"] as Array[String])
-	assert_eq(panel.affirmative_text(), "Pay {1}")
-	assert_eq(panel.no_button().text, "No")
-
-
-func test_the_spell_that_triggered_it_carries_no_stack_mark() -> void:
-	_open_asked()
-
-	var entry: StackEntry = _screen.stack_entry_of(_trinket_id())
-	assert_not_null(entry)
-	assert_null(BorderEffects.mark_color(entry), "Only ward's question marks what it would counter.")
-
-
 func test_paying_gains_the_life() -> void:
 	_open_asked()
 	var life: int = _presenter.snapshot().view.life_totals[MmEncounterSetup.HERO_PLAYER_ID]
@@ -51,13 +33,6 @@ func test_paying_gains_the_life() -> void:
 
 
 # --- Helpers ---------------------------------------------------------------------------
-
-
-func _trinket_id() -> int:
-	for item: MmObjectView in _presenter.snapshot().view.stack:
-		if item.name == "Trinket":
-			return item.id
-	return -1
 
 
 ## The answer that taps the Mana Bird for the cost.

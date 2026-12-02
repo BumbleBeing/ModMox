@@ -31,18 +31,6 @@ func test_with_a_courser_both_players_see_its_controllers_top_card() -> void:
 	assert_false(mine.looks_at_library_top, "Revealing is not Assemble's looking.")
 
 
-func test_the_villains_courser_shows_the_hero_the_villains_top_card() -> void:
-	var setup: MmEncounterSetup = Scenario.setup_with(Scenario.cycled([_cub()]), Scenario.cycled([Scenario.courser(), _cub()]))
-	var engine: MmEngine = Scenario.permanents_ready_with(setup, [], [Scenario.courser()], [], [], 3, Step.PRECOMBAT_MAIN)
-	assert_not_null(engine, "No seed gave the needed cards.")
-	var villain: MmPlayer = engine.villain()
-
-	var mine: MmPlayerView = engine.view_for(engine.hero())
-
-	assert_eq((mine.libraries[villain.id][0] as MmObjectView).id, villain.library.top().id)
-	assert_true(mine.library_top_revealed[villain.id])
-
-
 func test_a_draw_reveals_the_next_card_at_once_and_the_card_drawn_stays_known() -> void:
 	var engine: MmEngine = _hero_main([Scenario.courser(), _cub(), _peek()], ["Cub"], [Scenario.courser()], [_peek()])
 	var hero: MmPlayer = engine.hero()

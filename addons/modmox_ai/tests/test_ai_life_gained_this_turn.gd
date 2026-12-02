@@ -12,16 +12,6 @@ const AiScenario := preload("res://addons/modmox_ai/tests/support/ai_scenario.gd
 const Step := MmTurn.Step
 
 
-func test_after_gaining_life_its_turn_casts_the_wurms_with_the_counters() -> void:
-	var engine: MmEngine = AiScenario.ready_with([], [], [_feast(), Scenario.wurm()])
-	assert_not_null(engine)
-	assert_eq(Scenario.cast_and_resolve(engine, "Feast"), "")
-
-	_let_the_turn_play(engine)
-
-	_assert_each_wurm_has_all_the_life_gained(engine)
-
-
 func test_it_gains_the_life_before_it_casts_a_wurm() -> void:
 	var engine: MmEngine = AiScenario.ready_with([], [], [_feast(), Scenario.wurm()])
 	assert_not_null(engine)

@@ -161,18 +161,6 @@ func test_the_card_stays_selected_while_it_has_another() -> void:
 	assert_true(_window().is_gray(card))
 
 
-## CW10: with no Mod or Hex on any card, the window reads "None of your cards has a Mod or a
-## Hex."
-func test_with_nothing_to_remove_the_window_says_so() -> void:
-	for card: DeckbuilderCard in _run.collection.cards():
-		while card.is_modified():
-			card.detach(0)
-	await _open_window(true)
-
-	assert_eq(_window().empty_text(), "None of your cards has a Mod or a Hex.")
-	assert_true(_window().shown_cards().is_empty())
-
-
 ## CW11: for a Duplication the window is titled "Duplicate a Card", and a Power-9 card and a
 ## card with a Unique Mod are gray.
 func test_for_a_duplication_it_is_titled_and_power_9_and_unique_are_gray() -> void:

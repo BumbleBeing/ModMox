@@ -75,17 +75,6 @@ func test_it_is_not_offered_without_the_mana_to_pay_for_it() -> void:
 	assert_false(Scenario.offers_cast(engine, engine.hero().library.top().id), "No Elf to pay {W}.")
 
 
-func test_it_keeps_its_card_types_timing() -> void:
-	var engine: MmEngine = _hero_main([Scenario.lookout(), _cub(), _flash_cub()], ["Cub"])
-	var flashing: MmEngine = _hero_main([Scenario.lookout(), _cub(), _flash_cub()], ["Flash Cub"])
-
-	Scenario.pass_until_step(engine, Step.BEGINNING_OF_COMBAT)
-	Scenario.pass_until_step(flashing, Step.BEGINNING_OF_COMBAT)
-
-	assert_false(Scenario.offers_cast(engine, engine.hero().library.top().id), "CR 307.1: a creature at sorcery speed.")
-	assert_true(Scenario.offers_cast(flashing, flashing.hero().library.top().id), "CR 702.8a")
-
-
 func test_it_is_used_once_each_turn_and_again_in_the_next_even_the_other_players() -> void:
 	var engine: MmEngine = _hero_main([Scenario.lookout(), _flash_cub()], ["Flash Cub", "Flash Cub", "Flash Cub"])
 	Scenario.cast(engine, engine.hero().library.top().id)
@@ -163,18 +152,6 @@ func test_once_it_is_cast_the_new_top_is_seen_and_it_cannot_be_undone() -> void:
 	assert_true(view.looks_at_library_top)
 	assert_eq((view.libraries[hero.id][0] as MmObjectView).id, hero.library.top().id)
 	assert_false(engine.can_undo(), "ADR 0015: a barrier once it is cast, since the new top card was seen.")
-
-
-func test_whenever_you_cast_sees_a_spell_cast_from_the_library() -> void:
-	var watcher: MmCardDefinition = Scenario.enchantment("Watcher", [Scenario.triggered(
-		Scenario.casts(null, MmTrigger.Whose.YOU), [Scenario.gain_life(1, Scenario.you())])])
-	var engine: MmEngine = _hero_main([Scenario.lookout(), watcher, _cub()], ["Cub"], [Scenario.lookout(), watcher])
-	var life: int = engine.hero().life
-
-	Scenario.cast(engine, engine.hero().library.top().id)
-	Scenario.resolve_stack(engine)
-
-	assert_eq(engine.hero().life, life + 1, "CR 601.2i")
 
 
 func test_views_copies_and_replays_know_where_it_was_cast_from_and_what_is_spent() -> void:

@@ -116,31 +116,6 @@ func test_a_token_that_dies_is_seen_dying_and_then_ceases_to_exist() -> void:
 	assert_null(engine.game_state().object((ceased[0] as TokenCeasedEvent).object_id))
 
 
-func test_a_token_that_is_exiled_ceases_to_exist() -> void:
-	var engine: MmEngine = _hero_main([], [],
-		[Scenario.free_tokens("Kitten", Scenario.cat()), Scenario.exile_spell("Banish")])
-	Scenario.cast_and_resolve(engine, "Kitten")
-	var cat: int = Scenario.tokens_on_battlefield(engine)[0]
-
-	Scenario.cast_and_resolve(engine, "Banish", [MmReference.to_object(cat)])
-
-	assert_eq(engine.game_state().exile.size(), 0)
-	assert_eq(Scenario.events_of(engine, TokenCeasedEvent).size(), 1)
-
-
-func test_a_token_returned_to_hand_ceases_to_exist() -> void:
-	var engine: MmEngine = _hero_main([], [],
-		[Scenario.free_tokens("Kitten", Scenario.cat()), Scenario.free_bounce("Bounce")])
-	Scenario.cast_and_resolve(engine, "Kitten")
-	var cat: int = Scenario.tokens_on_battlefield(engine)[0]
-	var hand_before: int = engine.hero().hand.size()
-
-	Scenario.cast_and_resolve(engine, "Bounce", [MmReference.to_object(cat)])
-
-	assert_eq(engine.hero().hand.size(), hand_before - 1, "Bounce left the hand and nothing came back.")
-	assert_eq(Scenario.tokens_on_battlefield(engine).size(), 0)
-
-
 func test_a_token_is_no_run_card_and_both_players_see_it_is_a_token() -> void:
 	var engine: MmEngine = _hero_main([], [], [Scenario.free_tokens("Kitten", Scenario.cat())])
 

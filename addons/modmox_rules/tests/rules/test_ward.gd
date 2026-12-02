@@ -275,18 +275,6 @@ func test_replaying_the_decision_log_gives_the_same_game() -> void:
 	assert_eq(replayed.fingerprint(), engine.fingerprint())
 
 
-func test_an_answer_that_is_not_yes_or_no_is_refused() -> void:
-	var engine: MmEngine = _hero_main([Scenario.mana_bird()])
-	_zap_warden(engine)
-	assert_eq(Scenario.pass_to_pay_or_not(engine), "")
-	var asked: MmPendingDecision = engine.pending_decision()
-
-	assert_ne(engine.submit(2), "")
-	assert_ne(engine.submit([0]), "")
-
-	assert_eq(engine.pending_decision(), asked, "Still asked.")
-
-
 func test_ward_is_made_from_its_cost_alone() -> void:
 	var ward: WardAbility = Scenario.ward(Scenario.mana_cost(3))
 

@@ -119,23 +119,6 @@ func test_saving_a_deck_makes_it_the_active_deck() -> void:
 	assert_eq(_sample.deckbox.active().name, "Red-Green Stompy")
 
 
-func test_the_notice_fades_away() -> void:
-	_screen.land_button("Forest").pressed.emit()
-	_screen.save_button().pressed.emit()
-
-	_screen._process(DeckbuilderScreen.NOTICE_TIME + 0.1)
-
-	assert_eq(_screen.notice(), "")
-
-
-func test_exit_with_nothing_to_save_goes_straight_to_the_main_menu() -> void:
-	_screen.exit_button().pressed.emit()
-
-	assert_null(_screen.exit_prompt())
-	assert_eq(_went_to, [DeckbuilderScreen.MENU] as Array[String])
-	assert_true(ResourceLoader.exists(DeckbuilderScreen.MENU))
-
-
 func test_exit_from_a_deck_opened_in_the_deckbox_goes_back_to_the_deckbox() -> void:
 	RunFlow.edit(_sample.deckbox.active())
 

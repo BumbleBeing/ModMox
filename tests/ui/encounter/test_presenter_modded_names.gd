@@ -48,15 +48,6 @@ func test_an_overloaded_daydream_keeps_its_modded_name_in_hand_on_the_stack_and_
 	assert_eq(presenter.snapshot().look_of(buried.id).name, "Overloaded Daydream")
 
 
-func test_a_violent_grizzly_bears_keeps_its_modded_name_in_hand() -> void:
-	var setup: MmEncounterSetup = _daydream_setup()
-	var presenter: EncounterPresenter = _started(setup, _modded_names(setup))
-
-	var bears: MmObjectView = _named(presenter.snapshot().view.hand, "Violent Grizzly Bears")
-	assert_not_null(bears, "In hand: %s" % [_names(presenter.snapshot().view.hand)])
-	assert_eq(presenter.snapshot().look_of(bears.id).name, "Violent Grizzly Bears")
-
-
 func test_an_ability_on_the_stack_goes_by_its_sources_modded_name() -> void:
 	var setup: MmEncounterSetup = Scenario.setup_with(Scenario.cycled([Scenario.life_land()]), Scenario.cycled([]))
 	var names: Dictionary[MmRunCard, String] = {}

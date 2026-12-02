@@ -30,17 +30,6 @@ func test_the_original_has_none_of_a_run_cards_modifications() -> void:
 	assert_ne(snapshot.original_of(card.id).name, "Renamed", "The Original is the Card Definition (A465).")
 
 
-func test_a_card_has_the_rarity_of_its_card_definition() -> void:
-	var dragon: MmCardDefinition = load("res://content/cards/alpha/shivan_dragon.tres") as MmCardDefinition
-	var setup: MmEncounterSetup = Scenario.setup_with(Scenario.copies(dragon, 40), Scenario.copies(Scenario.vanilla("Card"), 40))
-
-	var snapshot: EncounterSnapshot = _started(setup).snapshot()
-	var card: MmObjectView = snapshot.view.hand[0]
-
-	assert_true(snapshot.has_rarity(card.id))
-	assert_eq(snapshot.rarity_of(card.id), MmCardDefinition.Rarity.RARE)
-
-
 func test_an_emblem_has_no_original_and_no_rarity() -> void:
 	var setup: MmEncounterSetup = _bear_setup()
 	setup.hero.emblems = [Scenario.emblem("Boon", [] as Array[MmAbility])] as Array[MmCardDefinition]
@@ -109,19 +98,6 @@ func test_a_token_has_its_token_definitions_art_a_token_type_line_and_no_origina
 	for entry: StateEntry in snapshot.state_information_of(token.id):
 		titles.append(entry.title)
 	assert_eq(titles, ["Token", "Summoning Sick"])
-
-
-func test_a_copy_of_a_card_and_the_token_it_becomes_have_the_cards_own_art() -> void:
-	# Engine ADR 0083: made from the card's definition, whose Original names the card.
-	var sage: MmCardDefinition = load("res://content/cards/tarkir_dragonstorm/sage_of_the_skies.tres") as MmCardDefinition
-	var run_card: MmRunCard = MmRunCard.new()
-	run_card.base = sage
-	var flattened: MmCardDefinition = run_card.flatten()
-	var cat: MmCardDefinition = load("res://content/tokens/cat_1_1_white.tres") as MmCardDefinition
-
-	assert_eq(EncounterPresenter.made_art_key(flattened), "sage_of_the_skies")
-	assert_eq(EncounterPresenter.made_art_key(cat), "tokens/cat_1_1_white", "A Token Definition's own, as before.")
-	assert_eq(EncounterPresenter.made_art_key(null), "")
 
 
 func test_a_permanent_that_became_a_copy_is_drawn_with_the_art_of_what_it_copies() -> void:

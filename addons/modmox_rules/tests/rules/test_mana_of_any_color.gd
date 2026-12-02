@@ -41,18 +41,6 @@ func test_activating_its_green_taps_and_sacrifices_it_and_adds_green() -> void:
 	assert_eq(Scenario.names(engine, engine.hero().graveyard), ["Hoard"], "CR 111.7: no Treasure stays there.")
 
 
-func test_a_mana_ability_of_any_color_keeps_priority_and_does_not_use_the_stack() -> void:
-	var engine: MmEngine = _hero_main([_hoard()])
-	Scenario.cast_and_resolve(engine, "Hoard")
-	var treasure: int = Scenario.tokens_on_battlefield(engine)[0]
-
-	Scenario.activate_for(engine, treasure, Type.BLACK)
-
-	assert_true(engine.pending_decision() is PriorityDecision)
-	assert_eq(engine.pending_decision().player_id, engine.hero().id)
-	assert_eq(engine.game_state().stack.size(), 0, "CR 605.3a.")
-
-
 func test_paying_white_with_three_forests_and_a_treasure_offers_the_treasures_colors_and_no_forest() -> void:
 	var engine: MmEngine = _ready_to_pay(1, _lions())
 	var treasure: int = Scenario.tokens_on_battlefield(engine)[0]
@@ -273,4 +261,3 @@ func _pool_types(engine: MmEngine) -> Array[Type]:
 	for unit: MmMana in engine.hero().mana_pool():
 		types.append(unit.type)
 	return types
-

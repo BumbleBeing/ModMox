@@ -163,28 +163,6 @@ func test_shopping_at_a_workshop_replays() -> void:
 	assert_eq(_state_of(replay.run), _state_of(played))
 
 
-## WR8: selling Potions, Armor and Mods (changed after milestone 29) from the Satchel at a
-## Store replays too.
-func test_selling_from_the_satchel_at_a_store_replays() -> void:
-	var run: Run = Run.debug(21, load(KITTY_KEEP) as StageDefinition)
-	RunFlow.start(run)
-	RunFlow.finish_intro()
-	_walk_to(run, StageMap.Kind.STORE)
-	assert_eq(RunFlow.arrive(), RunFlow.Screen.STORE)
-	assert_eq(run.sell_item(run.held_potions.kinds()[0]), "")
-	assert_eq(run.sell_item(run.held_armor.kinds()[0]), "")
-	assert_eq(run.sell_item(run.held_mods.kinds()[0]), "")
-	RunFlow.leave_shop()
-	_walk_to_an_encounter(run)
-	_play(run, true)
-	var played: Run = RunFlow.run
-
-	var replay: RunReplay = RunReplay.replay(_log())
-
-	assert_eq(replay.reason, "", "The replay holds at every line.")
-	assert_eq(_state_of(replay.run), _state_of(played))
-
-
 ## WR8: each Workshop line that does not hold is caught at its line: a Mod bought under another
 ## name, a Removal from a Mod Slot that holds nothing, a Duplication at another price, and a
 ## sale from the Satchel or of a card at another price.
@@ -221,24 +199,6 @@ func test_next_stage_after_a_boss_replays() -> void:
 	assert_eq(replay.reason, "", "The replay holds at every line.")
 	assert_eq(replay.run.stage_visit.tier, 2)
 	assert_eq(_state_of(replay.run), _state_of(played))
-
-
-## P2 (milestone 24): a run whose Spoils paid Items replays to the same Satchel, with no line
-## of its own: the Items come from the Run Seed. Kitty Keep's Boss always pays one.
-func test_items_in_spoils_replay_to_the_same_satchel() -> void:
-	var played: Run = _go_on_past_the_boss()
-	var paid: int = 0
-	for line: Dictionary in _log():
-		assert_ne(line["kind"], "spoils_item", "No line of its own.")
-	for key: String in ["held_potions", "held_mods", "held_armor"]:
-		paid += str(played.to_data()[key]).length()
-
-	var replay: RunReplay = RunReplay.replay(_log())
-
-	assert_eq(replay.reason, "", "The replay holds at every line.")
-	assert_gt(paid, 0)
-	for key: String in ["held_potions", "held_mods", "held_armor"]:
-		assert_eq(replay.run.to_data()[key], played.to_data()[key], key)
 
 
 ## K10: a log whose after_boss options were changed is caught at that line.

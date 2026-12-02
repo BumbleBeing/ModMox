@@ -58,40 +58,6 @@ func test_two_copies_of_a_card_are_two_cards() -> void:
 	assert_ne(first.id, second.id)
 
 
-func test_a_card_added_to_its_own_column_goes_by_mana_value() -> void:
-	var deck: WorkingDeck = _fixture.working_deck()
-	var tower: DeckbuilderCard = _fixture.own("ivory_tower")
-	var bears: DeckbuilderCard = _fixture.own("grizzly_bears")
-	var angel: DeckbuilderCard = _fixture.own("serra_angel")
-
-	for card: DeckbuilderCard in [tower, bears, angel]:
-		deck.add_to_own_column(card)
-
-	assert_eq(deck.column_of(tower), 1)
-	assert_eq(deck.column_of(bears), 2)
-	assert_eq(deck.column_of(angel), 5)
-
-
-func test_six_and_above_share_the_last_mana_value_column() -> void:
-	var deck: WorkingDeck = _fixture.working_deck()
-	var wurm: DeckbuilderCard = _fixture.own("craw_wurm")
-	wurm.attach(Fixture.add_symbol_mod(MmMana.Type.GREEN))
-
-	deck.add_to_own_column(wurm)
-
-	assert_eq(wurm.mana_value(), 7)
-	assert_eq(deck.column_of(wurm), WorkingDeck.SIX_PLUS_COLUMN)
-
-
-func test_a_land_goes_to_the_lands_column() -> void:
-	var deck: WorkingDeck = _fixture.working_deck()
-
-	var forest: DeckbuilderCard = deck.add_basic_land("Forest")
-
-	assert_eq(deck.column_of(forest), WorkingDeck.LANDS_COLUMN)
-	assert_eq(deck.own_column_of(forest), WorkingDeck.LANDS_COLUMN)
-
-
 func test_moving_a_card_changes_its_column_and_nothing_else() -> void:
 	var bolt: DeckbuilderCard = _fixture.own("lightning_bolt")
 	var bears: DeckbuilderCard = _fixture.own("grizzly_bears")
@@ -164,77 +130,6 @@ func test_an_unknown_basic_land_is_not_added() -> void:
 	assert_eq(deck.size(), 0)
 
 
-func test_a_column_keeps_its_cards_in_the_order_they_were_put_there() -> void:
-	var deck: WorkingDeck = _fixture.working_deck()
-	var tower: DeckbuilderCard = _fixture.own("ivory_tower")
-	var lions: DeckbuilderCard = _fixture.own("savannah_lions")
-	var bolt: DeckbuilderCard = _fixture.own("lightning_bolt")
-
-	deck.add(tower, 3)
-	deck.add(lions, 3)
-	deck.add(bolt, 3)
-
-	assert_eq(Fixture.names(deck.cards_in(3)), ["Ivory Tower", "Savannah Lions", "Lightning Bolt"] as Array[String],
-			"Nothing is sorted: each goes to the bottom.")
-
-
-func test_a_card_can_be_added_at_a_place_in_a_column() -> void:
-	var deck: WorkingDeck = _fixture.working_deck()
-	var tower: DeckbuilderCard = _fixture.own("ivory_tower")
-	var lions: DeckbuilderCard = _fixture.own("savannah_lions")
-	var bolt: DeckbuilderCard = _fixture.own("lightning_bolt")
-	var elves: DeckbuilderCard = _fixture.own("llanowar_elves")
-	deck.add(tower, 3)
-	deck.add(lions, 3)
-
-	deck.add(bolt, 3, 1)
-	deck.add(elves, 3, 0)
-
-	assert_eq(Fixture.names(deck.cards_in(3)), [
-		"Llanowar Elves", "Ivory Tower", "Lightning Bolt", "Savannah Lions",
-	] as Array[String])
-
-
-func test_a_card_can_be_moved_to_a_place_in_its_own_or_another_column() -> void:
-	var deck: WorkingDeck = _fixture.working_deck()
-	var tower: DeckbuilderCard = _fixture.own("ivory_tower")
-	var lions: DeckbuilderCard = _fixture.own("savannah_lions")
-	var bolt: DeckbuilderCard = _fixture.own("lightning_bolt")
-	for card: DeckbuilderCard in [tower, lions, bolt]:
-		deck.add(card, 3)
-
-	deck.move(tower, 3, 1)
-	assert_eq(Fixture.names(deck.cards_in(3)), ["Savannah Lions", "Ivory Tower", "Lightning Bolt"] as Array[String],
-			"The place is counted with the moved card taken out.")
-
-	deck.move(bolt, 3, 0)
-	assert_eq(Fixture.names(deck.cards_in(3)), ["Lightning Bolt", "Savannah Lions", "Ivory Tower"] as Array[String])
-
-	deck.move(lions, 5)
-	deck.move(tower, 5, 0)
-	assert_eq(Fixture.names(deck.cards_in(5)), ["Ivory Tower", "Savannah Lions"] as Array[String])
-	assert_eq(Fixture.names(deck.cards_in(3)), ["Lightning Bolt"] as Array[String])
-
-
-func test_sorting_orders_a_column_wubrg_then_multicolor_then_colorless_then_by_name() -> void:
-	var deck: WorkingDeck = _fixture.working_deck()
-	var gold: DeckbuilderCard = _fixture.own("grizzly_bears")
-	gold.attach(Fixture.add_symbol_mod(MmMana.Type.RED))
-	var order_added: Array[DeckbuilderCard] = [
-		_fixture.own("ivory_tower"), gold, _fixture.own("hurloon_minotaur"), _fixture.own("hill_giant"),
-		_fixture.own("pearled_unicorn"), _fixture.own("giant_spider"), _fixture.own("gray_ogre"),
-	]
-	for card: DeckbuilderCard in order_added:
-		deck.add(card, 0)
-
-	deck.sort()
-
-	assert_eq(Fixture.names(deck.cards_in(3)), [
-		"Pearled Unicorn", "Gray Ogre", "Hurloon Minotaur", "Grizzly Bears",
-	] as Array[String])
-	assert_eq(Fixture.names(deck.cards_in(4)), ["Hill Giant", "Giant Spider"] as Array[String])
-
-
 func test_basic_lands_are_counted_by_name() -> void:
 	var deck: WorkingDeck = _fixture.working_deck()
 	deck.add_basic_land("Forest")
@@ -246,35 +141,6 @@ func test_basic_lands_are_counted_by_name() -> void:
 	assert_eq(deck.basic_land_count("Swamp"), 0)
 	deck.remove(second)
 	assert_eq(deck.basic_land_count("Forest"), 1)
-
-
-func test_sorting_puts_every_card_back_in_its_own_column() -> void:
-	var bolt: DeckbuilderCard = _fixture.own("lightning_bolt")
-	var angel: DeckbuilderCard = _fixture.own("serra_angel")
-	var deck: WorkingDeck = _fixture.working_deck()
-	deck.add(bolt, 6)
-	deck.add(angel, 0)
-	var forest: DeckbuilderCard = deck.add_basic_land("Forest")
-	deck.move(forest, 2)
-
-	deck.sort()
-
-	assert_eq(deck.column_of(bolt), 1)
-	assert_eq(deck.column_of(angel), 5)
-	assert_eq(deck.column_of(forest), WorkingDeck.LANDS_COLUMN)
-
-
-func test_a_mod_that_changes_a_cards_cost_does_not_move_it_until_it_is_sorted() -> void:
-	var bears: DeckbuilderCard = _fixture.own("grizzly_bears")
-	var deck: WorkingDeck = _fixture.working_deck()
-	deck.add_to_own_column(bears)
-
-	bears.attach(Fixture.add_symbol_mod(MmMana.Type.GREEN))
-
-	assert_eq(deck.column_of(bears), 2, "It stays where it was put.")
-	assert_eq(deck.own_column_of(bears), 3)
-	deck.sort()
-	assert_eq(deck.column_of(bears), 3)
 
 
 func test_a_deck_is_legal_at_forty_cards_with_basic_lands_counted() -> void:

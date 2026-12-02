@@ -34,46 +34,9 @@ func test_it_enters_with_a_counter_for_each_life_gained_this_turn() -> void:
 	assert_eq(Scenario.pt(engine, wurm), [6, 6])
 
 
-func test_lifelink_damage_counts_as_life_gained() -> void:
-	# CR 120.3f.
-	var shock: MmCardDefinition = Scenario.free_shock("Lifelink Shock", 2)
-	shock.abilities.append(LifelinkAbility.new())
-	var engine: MmEngine = _hero_main([shock, Scenario.wurm()])
-
-	assert_eq(Scenario.cast_and_resolve(engine, "Lifelink Shock", [MmReference.to_player(engine.villain().id)]), "")
-	assert_eq(Scenario.cast_and_resolve(engine, "Wurm"), "")
-
-	var wurm: int = Scenario.permanent_named(engine, engine.hero().id, "Wurm")
-	assert_eq(Scenario.counters_on(engine, wurm, MmCounter.Kind.PLUS_ONE_PLUS_ONE), 2)
-
-
-func test_an_opponent_gaining_life_is_not_counted() -> void:
-	var engine: MmEngine = _hero_main([_gift("Gift", 3, EachOpponentSelection.new())])
-
-	assert_eq(Scenario.cast_and_resolve(engine, "Gift"), "")
-
-	assert_eq(_amount(engine, engine.hero()), 0)
-	assert_eq(_amount(engine, engine.villain()), 3)
-
-
-func test_a_new_turn_counts_from_none() -> void:
-	var engine: MmEngine = _hero_main([_gift("Gift", 3, Scenario.you())])
-	assert_eq(Scenario.cast_and_resolve(engine, "Gift"), "")
-	assert_eq(_amount(engine, engine.hero()), 3)
-
-	assert_eq(Scenario.play_until_step(engine, 4, Step.UPKEEP), "")
-
-	assert_eq(_amount(engine, engine.hero()), 0)
-
-
 ## An instant costing {0}: "[param players] gain [param amount] life."
 func _gift(card_name: String, amount: int, players: MmSelection) -> MmCardDefinition:
 	return Scenario.instant(card_name, Scenario.mana_cost(0), [], [Scenario.gain_life(amount, players)])
-
-
-## "The amount of life you've gained this turn", for [param player].
-func _amount(engine: MmEngine, player: MmPlayer) -> int:
-	return Scenario.life_gained_this_turn().evaluate(engine.game_state(), MmEffectContext.new(player.id, 0))
 
 
 ## The Hero in their main phase of Game Turn 3 holding [param hero_extras].

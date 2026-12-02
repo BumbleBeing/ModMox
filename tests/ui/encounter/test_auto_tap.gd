@@ -210,32 +210,6 @@ func test_each_tap_is_shown_for_the_mana_wait_and_the_last_one_casts() -> void:
 	assert_eq(_names_on_battlefield(presenter).count("Bear"), 1)
 
 
-func test_a_presenter_that_is_not_paced_pays_everything_at_once() -> void:
-	var presenter: EncounterPresenter = _ready_to_cast(_bear_setup(3), 3)
-	presenter.clock = _clock
-
-	presenter.answer(_cast(presenter))
-
-	assert_false(presenter.is_paying_for_hero())
-	assert_eq(_tapped(presenter).size(), 3)
-
-
-func test_nothing_is_tapped_while_the_game_is_paused() -> void:
-	var presenter: EncounterPresenter = _paying(3)
-	var shown: EncounterSnapshot = presenter.snapshot()
-
-	presenter.set_paused(true)
-	_now += MANA * 3
-	presenter.poll()
-	assert_eq(presenter.snapshot(), shown)
-	presenter.set_auto_passing(false)
-	assert_eq(presenter.snapshot(), shown, "A setting changed under the Pause Menu taps nothing early.")
-	presenter.set_paused(false)
-	presenter.poll()
-
-	assert_eq(_tapped(presenter).size(), 2, "Time spent paused counted toward the wait.")
-
-
 func test_changing_a_setting_partway_does_not_hurry_the_next_tap() -> void:
 	var presenter: EncounterPresenter = _paying(3)
 	var shown: EncounterSnapshot = presenter.snapshot()

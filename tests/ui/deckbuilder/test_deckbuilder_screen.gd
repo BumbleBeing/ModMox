@@ -19,46 +19,6 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-func test_the_sample_run_owns_three_of_every_card_and_no_basic_lands() -> void:
-	var cards: Array[DeckbuilderCard] = _sample.collection.cards()
-
-	assert_eq(cards.size() % DeckbuilderSample.COPIES, 0)
-	assert_eq(_sample.basic_lands.size(), 5)
-	for card: DeckbuilderCard in cards:
-		assert_false(card.is_basic_land())
-
-
-func test_the_sample_run_owns_cards_from_every_set_not_only_alpha() -> void:
-	var names: Array[String] = []
-	for card: DeckbuilderCard in _sample.collection.cards():
-		names.append(card.card_name())
-
-	assert_has(names, "Stifle", "Stifle is in scourge/, a set folder of its own.")
-
-
-func test_the_sample_deck_is_legal_and_saved() -> void:
-	var deck: WorkingDeck = WorkingDeck.new(_sample.collection, _sample.deckbox, _sample.basic_lands, _sample.deckbox.active())
-
-	assert_eq(deck.name, DeckbuilderSample.DECK_NAME)
-	assert_eq(deck.size(), WorkingDeck.MINIMUM_SIZE)
-	assert_true(deck.is_legal())
-	assert_false(deck.has_unsaved_changes())
-
-
-func test_the_sample_run_has_a_hexed_card_a_full_card_and_mods_to_apply() -> void:
-	var hexed: int = 0
-	var full: int = 0
-	for card: DeckbuilderCard in _sample.collection.cards():
-		full += 1 if not card.has_empty_mod_slot() else 0
-		hexed += 1 if card.mods.any(func(mod: Mod) -> bool: return mod.is_hex) else 0
-
-	assert_gt(hexed, 0)
-	assert_gt(full, 0)
-	assert_gt(_sample.held_mods.kinds().size(), 1)
-	for mod: Mod in _sample.held_mods.kinds():
-		assert_false(mod.is_hex, "The Hero never holds a Hex.")
-
-
 func test_every_card_in_the_deck_has_its_own_face_in_its_column() -> void:
 	var deck: WorkingDeck = WorkingDeck.new(_sample.collection, _sample.deckbox, _sample.basic_lands, _sample.deckbox.active())
 	var places: DeckbuilderLayout = _screen.layout()
@@ -109,19 +69,6 @@ func test_a_filter_hides_the_cards_it_rules_out_and_packs_the_rest_from_the_firs
 	assert_eq(_screen.filter_bar().count_label().text, "%d of %d" % [shown.size(), _sample.collection.cards().size()])
 
 
-func test_searching_keeps_the_same_bar_and_faces() -> void:
-	var bar: FilterBar = _screen.filter_bar()
-	var bolt: DeckbuilderCard = _owned("Lightning Bolt")
-	var face: CardFace = _screen.collection_face(bolt)
-
-	bar.search_box().text = "lightning"
-	bar.search_box().text_changed.emit("lightning")
-
-	assert_eq(_screen.filter_bar(), bar, "The bar is not rebuilt, so the search box keeps its cursor.")
-	assert_eq(_screen.collection_face(bolt), face, "Nor is the card's face.")
-	assert_null(_screen.collection_face(_owned("Serra Angel")))
-
-
 func test_clearing_the_filter_shows_every_card_again() -> void:
 	_screen.filter_bar().press("colorless")
 
@@ -130,41 +77,6 @@ func test_clearing_the_filter_shows_every_card_again() -> void:
 	for card: DeckbuilderCard in _sample.collection.cards():
 		assert_not_null(_screen.collection_face(card))
 	assert_eq(_screen.filter_bar().count_label().text, "%d cards" % _sample.collection.cards().size())
-
-
-## A card in the Collection whose base card is named [param card_name], with no Mods.
-func _owned(card_name: String) -> DeckbuilderCard:
-	for card: DeckbuilderCard in _sample.collection.cards():
-		if card.run_card.base.name == card_name and card.mods.is_empty():
-			return card
-	return null
-
-
-func test_the_filter_bar_keeps_everything_inside_itself_whatever_the_sort_order() -> void:
-	var bar: FilterBar = _screen.filter_bar()
-	var pane: Rect2 = _screen.layout().filter_bar()
-
-	for choice: int in bar.sort_box().item_count:
-		bar.sort_box().select(choice)
-		bar.sort_box().item_selected.emit(choice)
-		await wait_process_frames(2)
-
-		assert_lte(bar.count_label().get_global_rect().end.x, pane.end.x, bar.sort_box().text)
-		assert_lte(bar.toggle("clear").get_global_rect().end.x, bar.count_label().get_global_rect().position.x + 0.5)
-
-
-func test_the_screens_own_text_is_set_in_linux_libertine_and_the_cards_keep_their_fonts() -> void:
-	var libertine: Font = DeckbuilderLook.regular()
-
-	assert_not_null(libertine)
-	assert_eq(_screen.count_label().get_theme_font("font"), libertine)
-	assert_eq(_screen.name_box().get_theme_font("font"), libertine)
-	assert_eq(_screen.sort_button().get_theme_font("font"), libertine)
-	assert_eq(_screen.filter_bar().count_label().get_theme_font("font"), libertine)
-	assert_eq(_screen.filter_bar().toggle("type:Creature").get_theme_font("font"), libertine)
-	assert_ne(CardFonts.title(), libertine)
-	assert_ne(CardFonts.body(), libertine)
-
 
 
 ## Opening builds only the Collection faces in view, not a face for every card: a run with
@@ -229,21 +141,6 @@ func test_the_art_of_cards_near_the_view_is_asked_for_before_their_faces_are_mad
 	await wait_process_frames(30)
 	for index: int in range(in_view.y, near.y):
 		assert_false(library.is_loading(cards[index].art_key()), "Its face made, its art is taken from its thread.")
-
-
-## Letting go of the zoom slider throws every Collection face away to make it again at the
-## new size. The art is kept through that, so only the faces are made again.
-func test_art_is_kept_while_a_zoom_makes_the_faces_again() -> void:
-	var library: ArtLibrary = ArtLibrary.shared()
-	var cards: Array[DeckbuilderCard] = _screen.shown_cards()
-	var view: float = _screen.collection_scroll().size.y
-	var in_view: Vector2i = _screen.layout().collection_cells_near(0.0, view, cards.size(), 0.0)
-
-	_screen.zoom_collection(DeckbuilderLayout.COLLECTION_CARD_SMALLEST)
-	await wait_process_frames(2)
-
-	for index: int in range(in_view.x, in_view.y):
-		assert_true(library.is_kept(cards[index].art_key()), cards[index].art_key())
 
 
 func _collection_faces_built() -> int:

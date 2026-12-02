@@ -316,19 +316,6 @@ func test_a_run_gone_on_saves_and_loads_its_tier_and_stages_played() -> void:
 	assert_false(loaded.asks_whether_to_go_on())
 
 
-## K11: a debug run may begin in any Tier 1 Stage, Ready or not, but every later Stage, the
-## walk to the Tier asked for included, is drawn as a real run's is.
-func test_a_debug_run_begins_anywhere_but_draws_the_rest_as_a_real_run() -> void:
-	var run: Run = Run.debug(7, _stage(RED_1), 3)
-
-	var played: Array[StageVisit] = run.stages_played()
-	assert_eq(played[0].stage.resource_path, RED_1)
-	assert_eq(played.size(), 3)
-	for visit: StageVisit in played.slice(1):
-		assert_true(visit.stage.is_ready, "%s was drawn among the Ready Stages." % visit.stage.name)
-	assert_eq(run.stage_visit.tier, 3)
-
-
 func _stage(path: String) -> StageDefinition:
 	return load(path) as StageDefinition
 

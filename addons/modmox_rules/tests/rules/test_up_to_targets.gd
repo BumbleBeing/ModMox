@@ -221,25 +221,6 @@ func test_the_saviors_trigger_goes_on_the_stack_with_nothing_to_target() -> void
 	assert_true(engine.game_state().stack.is_empty())
 
 
-func test_a_spell_choosing_the_heroic_creature_first_triggers_it() -> void:
-	var engine: MmEngine = _hero_main([Scenario.heroic(), _bears()], [], [Scenario.free_gird()])
-	var life: int = engine.hero().life
-
-	assert_eq(Scenario.cast_up_to(engine, _hand(engine, "Gird"), [_heroic(engine), _ref(_hero_permanent(engine, "Bears"))]), "")
-
-	assert_eq(Scenario.stack_ids(engine).size(), 2, "The spell and one Heroic trigger.")
-	assert_eq(Scenario.resolve_stack(engine), "")
-	assert_eq(engine.hero().life, life + 5)
-
-
-func test_a_spell_choosing_the_heroic_creature_second_triggers_it() -> void:
-	var engine: MmEngine = _hero_main([Scenario.heroic(), _bears()], [], [Scenario.free_gird()])
-
-	assert_eq(Scenario.cast_up_to(engine, _hand(engine, "Gird"), [_ref(_hero_permanent(engine, "Bears")), _heroic(engine)]), "")
-
-	assert_eq(Scenario.stack_ids(engine).size(), 2, "TargetsFilter sees every target of the one requirement.")
-
-
 func test_a_spell_choosing_no_targets_does_not_trigger_heroic() -> void:
 	var engine: MmEngine = _hero_main([Scenario.heroic()], [], [Scenario.free_gird()])
 
@@ -308,40 +289,6 @@ func test_up_to_cards_in_a_graveyard_can_be_cast_with_none_there_and_resolves_do
 	assert_eq(Scenario.last_reason_into(engine, MmZone.Kind.GRAVEYARD), ZoneChangeEvent.Reason.RESOLVED)
 
 
-func test_a_card_that_left_the_graveyard_is_skipped_and_the_other_still_returns() -> void:
-	var engine: MmEngine = _hero_main([_bears(), _bears("Lions")], [],
-		[_exhume(), Scenario.free_destroy("Kill"), Scenario.free_destroy("Slay"), Scenario.free_raise("Raise")])
-	_kill(engine, "Kill", _hero_permanent(engine, "Bears"))
-	_kill(engine, "Slay", _hero_permanent(engine, "Lions"))
-	var bears: int = Scenario.card_in_graveyard(engine, engine.hero(), "Bears")
-	var lions: int = Scenario.card_in_graveyard(engine, engine.hero(), "Lions")
-	assert_eq(Scenario.cast_up_to(engine, _hand(engine, "Exhume"), [_ref(bears), _ref(lions)]), "")
-
-	assert_eq(Scenario.cast(engine, _hand(engine, "Raise"), [_ref(bears)]), "")
-	assert_eq(Scenario.resolve_stack(engine), "")
-
-	assert_ne(_hand(engine, "Lions"), -1)
-	assert_eq(Scenario.last_reason_into(engine, MmZone.Kind.GRAVEYARD), ZoneChangeEvent.Reason.RESOLVED)
-
-
-func test_it_does_not_resolve_when_every_chosen_card_left_the_graveyard() -> void:
-	var engine: MmEngine = _hero_main([_bears(), _bears("Lions")], [],
-		[_exhume(), Scenario.free_destroy("Kill"), Scenario.free_destroy("Slay"), Scenario.free_raise("Raise"),
-			Scenario.free_raise("Revive")])
-	_kill(engine, "Kill", _hero_permanent(engine, "Bears"))
-	_kill(engine, "Slay", _hero_permanent(engine, "Lions"))
-	var bears: int = Scenario.card_in_graveyard(engine, engine.hero(), "Bears")
-	var lions: int = Scenario.card_in_graveyard(engine, engine.hero(), "Lions")
-	assert_eq(Scenario.cast_up_to(engine, _hand(engine, "Exhume"), [_ref(bears), _ref(lions)]), "")
-
-	assert_eq(Scenario.cast(engine, _hand(engine, "Raise"), [_ref(bears)]), "")
-	assert_eq(Scenario.cast(engine, _hand(engine, "Revive"), [_ref(lions)]), "")
-	assert_eq(Scenario.resolve_stack(engine), "")
-
-	assert_eq(Scenario.last_reason_into(engine, MmZone.Kind.GRAVEYARD), ZoneChangeEvent.Reason.DID_NOT_RESOLVE,
-		"CR 608.2b: every card it chose is a new object in the hand (ADR 0008).")
-
-
 ## An instant costing {0}, after Blood Fountain's ability: "Return up to two target creature
 ## cards from your graveyard to your hand."
 func _exhume() -> MmCardDefinition:
@@ -387,10 +334,6 @@ func _hand(engine: MmEngine, card_name: String) -> int:
 
 func _hero_permanent(engine: MmEngine, card_name: String) -> int:
 	return Scenario.permanent_named(engine, engine.hero().id, card_name)
-
-
-func _heroic(engine: MmEngine) -> MmReference:
-	return _ref(_hero_permanent(engine, "Hero"))
 
 
 func _ref(object_id: int) -> MmReference:

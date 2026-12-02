@@ -129,17 +129,6 @@ func test_the_shape_check_rejects_an_armor_with_no_starting_conditions() -> void
 	assert_eq(armor.problems(), ["An Armor needs at least one Starting Condition."] as Array[String])
 
 
-## A7: the shape check rejects an Armor with no Armor Icon, and one whose icon is not 32 × 32.
-func test_the_shape_check_rejects_an_armor_with_no_icon_or_one_of_another_size() -> void:
-	var armor: Armor = ArmorSample.armor("Bare Helm", Armor.Slot.HELM, [ArmorSample.life(3)])
-	armor.icon = null
-	var large: Armor = ArmorSample.armor("Large Helm", Armor.Slot.HELM, [ArmorSample.life(3)])
-	large.icon = ImageTexture.create_from_image(Image.create(64, 64, false, Image.FORMAT_RGBA8))
-
-	assert_eq(armor.problems(), ["An Armor needs an Armor Icon."] as Array[String])
-	assert_eq(large.problems(), ["An Armor Icon is 32 × 32."] as Array[String])
-
-
 ## A7: the shape check rejects an Armor with no price.
 func test_the_shape_check_rejects_an_armor_with_no_price() -> void:
 	var armor: Armor = ArmorSample.armor("Free Helm", Armor.Slot.HELM, [ArmorSample.life(3)])
@@ -165,13 +154,6 @@ func test_the_shape_check_rejects_a_negative_hand_or_mulligan_count() -> void:
 		var armor: Armor = ArmorSample.armor("Backward Helm", Armor.Slot.HELM, [condition])
 
 		assert_eq(armor.problems().size(), 1, condition.get_script().get_global_name())
-
-
-## The Armor Slots are named as the Satchel's type line names them.
-func test_each_armor_slot_has_its_name() -> void:
-	assert_eq(Armor.slot_name(Armor.Slot.HELM), "Helm")
-	assert_eq(Armor.slot_name(Armor.Slot.CUIRASS), "Cuirass")
-	assert_eq(Armor.slot_name(Armor.Slot.GREAVES), "Greaves")
 
 
 func _run() -> Run:

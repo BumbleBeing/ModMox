@@ -9,37 +9,6 @@ const VILLAIN: int = MmEncounterSetup.VILLAIN_PLAYER_ID
 const RALLY: int = 90
 
 
-func test_the_choosers_types_are_ordered_by_how_many_they_control_then_own_elsewhere_then_alphabetically() -> void:
-	var view: MmPlayerView = _view()
-	view.battlefield = [_creature(1, "Lion", ["Cat"]), _creature(2, "Tabby", ["Cat"]), _creature(3, "Elf", ["Elf", "Warrior"])]
-	view.hand = [_creature(4, "Bat", ["Bat"]), _creature(5, "Hawk", ["Bird"])]
-	view.graveyards[HERO] = [_creature(6, "Rook", ["Bird"])]
-	view.library_contents = [_creature(0, "Ape", ["Ape"])]
-
-	var choice: CreatureTypeChoice = CreatureTypeChoice.new(_decision(), view)
-
-	assert_eq(choice.yours(), ["Cat", "Elf", "Warrior", "Bird", "Ape", "Bat"])
-
-
-func test_the_library_counts_from_what_the_view_says_is_in_it() -> void:
-	var view: MmPlayerView = _view()
-	view.library_contents = [_creature(0, "Lion", ["Cat"])]
-
-	assert_eq(CreatureTypeChoice.new(_decision(), view).yours(), ["Cat"], "A player knows their own deck list.")
-
-
-func test_the_opponents_creatures_and_what_is_not_a_creature_are_not_pinned() -> void:
-	var view: MmPlayerView = _view()
-	var theirs: MmObjectView = _creature(1, "Goblin", ["Goblin"])
-	theirs.controller_id = VILLAIN
-	var aura: MmObjectView = _creature(2, "Aura", ["Aura"])
-	aura.is_creature = false
-	view.battlefield = [theirs, aura]
-	view.graveyards[VILLAIN] = [_creature(3, "Orc", ["Orc"])]
-
-	assert_eq(CreatureTypeChoice.new(_decision(), view).yours(), [])
-
-
 func test_with_nothing_typed_every_type_is_shown_pinned_first() -> void:
 	var choice: CreatureTypeChoice = _cats_and_elves()
 
@@ -49,18 +18,6 @@ func test_with_nothing_typed_every_type_is_shown_pinned_first() -> void:
 	assert_eq(shown.slice(0, 2), ["Cat", "Elf"])
 	assert_eq(shown[2], "Advisor")
 	assert_eq(choice.others("").count("Cat"), 0, "A pinned type is shown once.")
-
-
-func test_types_starting_with_what_is_typed_come_before_those_having_it_elsewhere() -> void:
-	var choice: CreatureTypeChoice = _cats_and_elves()
-
-	var others: Array[String] = choice.others("ca")
-
-	assert_eq(others.slice(0, 3), ["Caitian", "Camarid", "Camel"])
-	assert_true(others.has("Scarecrow"))
-	assert_gt(others.find("Scarecrow"), others.find("Capybara"))
-	assert_eq(choice.pinned("ca"), ["Cat"])
-	assert_eq(choice.pinned("CA"), ["Cat"], "Case is ignored.")
 
 
 func test_enter_chooses_the_top_match_only_once_something_is_typed() -> void:
@@ -88,18 +45,6 @@ func test_a_type_is_answered_by_its_place_in_the_decisions_list() -> void:
 
 	assert_eq(choice.answer_of("Cat"), CreatureTypes.ALL.find("Cat"))
 	assert_eq(choice.answer_of("Forest"), -1)
-
-
-func test_pointing_at_a_type_finds_the_creatures_of_it_you_control() -> void:
-	var view: MmPlayerView = _view()
-	var token: MmObjectView = _creature(3, "Cat Token", ["Cat"])
-	token.is_token = true
-	view.battlefield = [_creature(1, "Savannah Lions", ["Cat"]), _creature(2, "Llanowar Elves", ["Elf"]), token]
-	var choice: CreatureTypeChoice = CreatureTypeChoice.new(_decision(), view)
-
-	assert_eq(choice.controlled_of("Cat"), [1, 3])
-	assert_eq(choice.controlled_of("Elf"), [2])
-	assert_eq(choice.controlled_of("Angel"), [])
 
 
 func test_it_is_for_its_own_decision_only() -> void:

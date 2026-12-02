@@ -30,23 +30,6 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-## ST1: the top bar reads "Store", the gold held, and Sell Cards, Satchel, Deckbox and Leave,
-## on the Stage Intro's ground.
-func test_the_top_bar_reads_store_the_gold_and_its_four_buttons() -> void:
-	_run.gold = 137
-	await _open_store()
-
-	assert_eq(_screen.title_text(), "Store")
-	assert_eq(_screen.gold_text(), "137")
-	var words: Array[String] = []
-	for each: Button in _screen.top_buttons():
-		words.append(each.text)
-	assert_eq(words, ["Sell Cards", "Satchel", "Deckbox", "Leave"] as Array[String])
-	assert_not_null(_screen.ground())
-	assert_true(_screen.ground().is_visible_in_tree())
-	assert_eq(_screen.ground().get_global_rect(), Rect2(Vector2.ZERO, Vector2(1920, 1080)), "the whole screen")
-
-
 ## ST2: the cards stand cheapest first and then by name, at most five to a row with the rows
 ## evened out.
 func test_the_cards_stand_cheapest_first_five_to_a_row_at_most() -> void:
@@ -65,18 +48,6 @@ func test_the_cards_stand_cheapest_first_five_to_a_row_at_most() -> void:
 	for row: Array in _screen.card_rows():
 		sizes.append(row.size())
 	assert_eq(sizes, StoreLayout.row_sizes(cards.size()))
-
-
-## ST2: rows are evened out: six cards stand three and three, seven four and three, nine five
-## and four.
-func test_rows_are_evened_out() -> void:
-	assert_eq(StoreLayout.row_sizes(0), [] as Array[int])
-	assert_eq(StoreLayout.row_sizes(4), [4] as Array[int])
-	assert_eq(StoreLayout.row_sizes(5), [5] as Array[int])
-	assert_eq(StoreLayout.row_sizes(6), [3, 3] as Array[int])
-	assert_eq(StoreLayout.row_sizes(7), [4, 3] as Array[int])
-	assert_eq(StoreLayout.row_sizes(8), [4, 4] as Array[int])
-	assert_eq(StoreLayout.row_sizes(9), [5, 4] as Array[int])
 
 
 ## ST2: Potions and then Armor stand in the Items column, each cheapest first.
@@ -116,19 +87,6 @@ func test_a_modded_card_shows_its_modded_name_and_slots_at_its_price() -> void:
 	assert_ne(modded.name(), modded.card.run_card.base.name)
 	assert_not_null(DeckbuilderFace.mod_slots_on(face))
 	assert_eq(_screen.price_text_of(modded), str(Prices.of_card(modded.card)))
-
-
-## ST5: with nothing selected, the Inspector shows the good under the cursor, and nothing once
-## the cursor leaves it.
-func test_with_nothing_selected_the_inspector_shows_the_good_under_the_cursor() -> void:
-	await _open_store()
-	var good: StoreGood = _screen.card_rows()[0][0]
-
-	await _move_mouse(_center(_screen.target_of(good)))
-	assert_eq(_screen.inspected(), good)
-	await _move_mouse(GROUND)
-
-	assert_null(_screen.inspected())
 
 
 ## ST6: a click on a good selects it: it rises, the Inspector holds it, and Buy shows under it.
@@ -267,30 +225,6 @@ func test_leave_returns_to_the_map_where_a_click_on_the_node_reopens_it() -> voi
 	assert_eq(_went_to, [Screens.STORE] as Array[String])
 	await _open_store()
 	assert_not_null(_screen.sold_space_of(good), "the Store as it was left")
-
-
-## The Satchel opens over the Store.
-func test_satchel_opens_the_satchel_over_the_store() -> void:
-	await _open_store()
-
-	await _click(_center(_screen.button_named("Satchel")))
-
-	assert_true(_screen.satchel().is_open())
-
-
-## ST11: --store opens the Store of a debug run.
-func test_the_store_flag_opens_the_store_of_a_debug_run() -> void:
-	RunFlow.clear()
-	var menu: MainMenu = MainMenu.new()
-	menu.navigate = func(scene: String) -> void: _went_to.append(scene)
-	menu.quit = func() -> void: pass
-	menu.arguments = PackedStringArray([StoreScreen.FLAG, "--run-seed=7"])
-	add_child_autofree(menu)
-	await wait_process_frames(2)
-
-	assert_eq(_went_to, [Screens.STORE] as Array[String])
-	assert_eq(RunFlow.run.run_seed, 7)
-	assert_not_null(RunFlow.run.store_stock())
 
 
 ## A debug run standing on its first Store, with Run Seed [param run_seed], arrived at

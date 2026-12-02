@@ -1,14 +1,15 @@
 extends GutTest
 ## The slow check of ADR 0026: maps for thousands of map seeds, every one valid, with how
-## many attempts they took. By default it builds a handful to keep the suite fast; for
-## more, run:
+## many attempts they took. It runs only on request; a suite run leaves map validity to
+## test_stage_map_generator.gd:
 ##   MODMOX_MAP_SEEDS=2000 tools/test.sh -gselect=test_stage_map_soak
-
-const DEFAULT_SEEDS: int = 5
 
 
 func test_every_map_seed_gets_a_valid_map() -> void:
-	var seeds: int = maxi(OS.get_environment("MODMOX_MAP_SEEDS").to_int(), DEFAULT_SEEDS)
+	var seeds: int = OS.get_environment("MODMOX_MAP_SEEDS").to_int()
+	if seeds <= 0:
+		pass_test("Run with MODMOX_MAP_SEEDS=n to build that many maps.")
+		return
 	var attempts: Array[int] = []
 	var reasons: Dictionary[String, int] = {}
 

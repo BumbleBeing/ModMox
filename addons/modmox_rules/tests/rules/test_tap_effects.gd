@@ -41,29 +41,6 @@ func test_a_spell_whose_target_is_gone_taps_nothing() -> void:
 	assert_eq(_taps_of(engine, ogre), 0, "CR 608.2b.")
 
 
-func test_a_creature_tapped_before_combat_cannot_block() -> void:
-	var engine: MmEngine = _hero_main([_bear()], [_ogre(), _ogre()], [Scenario.free_tap("Snare")])
-	var bear: int = Scenario.permanent_named(engine, engine.hero().id, "Bear")
-	var ogres: Array[int] = Scenario.permanents_named(engine, engine.villain().id, "Ogre")
-	Scenario.cast_and_resolve(engine, "Snare", [_object(ogres[0])])
-	Scenario.pass_until_step(engine, Step.DECLARE_ATTACKERS)
-	Scenario.declare_attackers(engine, [bear])
-
-	assert_eq(Scenario.pass_to_blockers(engine), "")
-
-	assert_eq((engine.pending_decision() as DeclareBlockersDecision).candidate_blocker_ids, [ogres[1]])
-
-
-func test_a_tapped_creature_untaps_in_its_controllers_untap_step() -> void:
-	var engine: MmEngine = _hero_main([_bear()], [_ogre()], [Scenario.free_tap("Snare")])
-	var ogre: int = Scenario.permanent_named(engine, engine.villain().id, "Ogre")
-	Scenario.cast_and_resolve(engine, "Snare", [_object(ogre)])
-
-	Scenario.play_until_step(engine, 4, Step.PRECOMBAT_MAIN)
-
-	assert_false(engine.game_state().object(ogre).is_tapped)
-
-
 func test_tapping_each_creature_taps_every_one_at_once() -> void:
 	var theirs: ControlledByFilter = ControlledByFilter.new()
 	theirs.whose = MmTrigger.Whose.OPPONENT

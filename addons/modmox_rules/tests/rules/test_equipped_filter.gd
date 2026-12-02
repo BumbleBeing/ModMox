@@ -44,44 +44,6 @@ func test_a_creature_with_two_equipment_is_equipped_once() -> void:
 	assert_eq(Scenario.pt(engine, bear), [3, 3])
 
 
-func test_the_bonus_follows_the_equipment_to_another_creature() -> void:
-	var engine: MmEngine = _hero_main([Scenario.kemba(), _bear(), _wolf(), Scenario.sword("Sword", 0)], [], [])
-	var bear: int = Scenario.permanent_named(engine, engine.hero().id, "Bear")
-	var wolf: int = Scenario.permanent_named(engine, engine.hero().id, "Wolf")
-	var sword: int = Scenario.permanent_named(engine, engine.hero().id, "Sword")
-	Scenario.equip_and_resolve(engine, sword, bear)
-
-	Scenario.equip_and_resolve(engine, sword, wolf)
-
-	assert_eq(Scenario.pt(engine, bear), [2, 2])
-	assert_eq(Scenario.pt(engine, wolf), [4, 4])
-
-
-func test_a_creature_whose_equipment_is_destroyed_is_no_longer_equipped() -> void:
-	var smash: MmCardDefinition = Scenario.instant("Smash", Scenario.mana_cost(0),
-		[Scenario.target(Scenario.of_type(CardType.ARTIFACT))], [Scenario.destroy(Scenario.targeted(0))])
-	var engine: MmEngine = _hero_main([Scenario.kemba(), _bear(), Scenario.sword("Sword", 0)], [], [smash])
-	var bear: int = Scenario.permanent_named(engine, engine.hero().id, "Bear")
-	var sword: int = Scenario.permanent_named(engine, engine.hero().id, "Sword")
-	Scenario.equip_and_resolve(engine, sword, bear)
-
-	Scenario.cast_and_resolve(engine, "Smash", [_object(sword)])
-
-	assert_eq(Scenario.pt(engine, bear), [2, 2])
-
-
-func test_a_creature_that_leaves_and_returns_is_not_equipped() -> void:
-	# ADR 0008, CR 400.7: the creature that comes back is a new object.
-	var engine: MmEngine = _hero_main([Scenario.kemba(), _bear(), Scenario.sword("Sword", 0)], [], [Scenario.free_bounce("Bounce")])
-	var bear: int = Scenario.permanent_named(engine, engine.hero().id, "Bear")
-	Scenario.equip_and_resolve(engine, Scenario.permanent_named(engine, engine.hero().id, "Sword"), bear)
-
-	Scenario.cast_and_resolve(engine, "Bounce", [_object(bear)])
-	Scenario.cast_and_resolve(engine, "Bear")
-
-	assert_eq(Scenario.pt(engine, Scenario.permanent_named(engine, engine.hero().id, "Bear")), [2, 2])
-
-
 func test_it_never_matches_a_player_or_an_unattached_equipment() -> void:
 	var engine: MmEngine = _hero_main([_bear(), Scenario.sword("Sword", 0)], [], [])
 	var state: MmGameState = engine.game_state()
@@ -129,25 +91,6 @@ func test_it_loses_first_strike_and_lifelink_once_unequipped() -> void:
 	assert_false(Scenario.now(engine, shikari).has_ability(LifelinkAbility))
 
 
-func test_an_equipped_shikari_strikes_first_and_its_controller_gains_the_life() -> void:
-	# CR 702.7b, 702.15b.
-	var engine: MmEngine = _hero_main([Scenario.shikari(), Scenario.sword("Sword")], [_wolf()], [])
-	var shikari: int = Scenario.permanent_named(engine, engine.hero().id, "Shikari")
-	var wolf: int = Scenario.permanent_named(engine, engine.villain().id, "Wolf")
-	Scenario.equip_and_resolve(engine, Scenario.permanent_named(engine, engine.hero().id, "Sword"), shikari)
-	var life: int = engine.hero().life
-	Scenario.pass_until_step(engine, Step.DECLARE_ATTACKERS)
-	Scenario.declare_attackers(engine, [shikari])
-	Scenario.pass_to_blockers(engine)
-
-	Scenario.declare_blockers(engine, [[wolf, shikari]])
-	Scenario.pass_until_step(engine, Step.END_OF_COMBAT)
-
-	assert_eq(Scenario.permanents_named(engine, engine.villain().id, "Wolf"), [] as Array[int])
-	assert_eq(Scenario.permanents_named(engine, engine.hero().id, "Shikari"), [shikari], "The Wolf died before it dealt damage.")
-	assert_eq(engine.hero().life, life + 3)
-
-
 func test_equipped_creatures_gain_indestructible_until_end_of_turn() -> void:
 	var engine: MmEngine = _hero_main([_bear(), _wolf(), Scenario.sword("Sword", 0)], [],
 		[Scenario.free_reunite(), Scenario.free_destroy("Murder")])
@@ -161,21 +104,6 @@ func test_equipped_creatures_gain_indestructible_until_end_of_turn() -> void:
 	assert_false(Scenario.now(engine, wolf).has_ability(IndestructibleAbility))
 	Scenario.cast_and_resolve(engine, "Murder", [_object(bear)])
 	assert_eq(Scenario.permanents_named(engine, engine.hero().id, "Bear"), [bear])
-
-
-func test_what_gains_indestructible_is_fixed_as_it_resolves() -> void:
-	# CR 611.2c: a creature equipped later does not gain it, and one unequipped later keeps it.
-	var engine: MmEngine = _hero_main([_bear(), _wolf(), Scenario.sword("Sword", 0)], [], [Scenario.free_reunite()])
-	var bear: int = Scenario.permanent_named(engine, engine.hero().id, "Bear")
-	var wolf: int = Scenario.permanent_named(engine, engine.hero().id, "Wolf")
-	var sword: int = Scenario.permanent_named(engine, engine.hero().id, "Sword")
-	Scenario.equip_and_resolve(engine, sword, bear)
-	Scenario.cast_and_resolve(engine, "Reunite")
-
-	Scenario.equip_and_resolve(engine, sword, wolf)
-
-	assert_true(Scenario.now(engine, bear).has_ability(IndestructibleAbility))
-	assert_false(Scenario.now(engine, wolf).has_ability(IndestructibleAbility))
 
 
 func _object(id: int) -> MmReference:

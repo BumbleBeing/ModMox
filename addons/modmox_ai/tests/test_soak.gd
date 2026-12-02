@@ -1,12 +1,12 @@
 extends GutTest
 ## AI against AI with the authored decks, played to the end (A168): no answer is ever
 ## rejected, every encounter ends within the cap, and replaying the decision log gives the
-## same final state. By default it plays one seed at Easy to keep the suite fast (A185);
-## for all 100, at any AI Difficulty (easy, normal or hard), run:
+## same final state. It plays only on request, at any AI Difficulty (easy, normal or hard):
 ##   MODMOX_SOAK_SEEDS=100 MODMOX_SOAK_DIFFICULTY=normal tools/test.sh -gselect=test_soak
 ## A second test plays with both Boons for each player and a Big Gulp for the Hero (ADR
 ## 0036), and checks that no once-each-game ability is activated twice and no Potion used
-## twice. It plays one seed too, or all of MODMOX_SOAK_SEEDS with MODMOX_SOAK_HELD=1.
+## twice. It is the one the suite runs, on one seed at Easy to keep it fast (A185), or on
+## all of MODMOX_SOAK_SEEDS with MODMOX_SOAK_HELD=1.
 
 const DECKS: Array[String] = ["red_green", "white_black", "blue_red"]
 const DEFAULT_SEEDS: int = 1
@@ -15,7 +15,11 @@ const DECISION_CAP: int = 6000
 
 
 func test_ai_against_ai_encounters_end_cleanly_and_replay_exactly() -> void:
-	_soak(maxi(OS.get_environment("MODMOX_SOAK_SEEDS").to_int(), DEFAULT_SEEDS), false)
+	var seeds: int = OS.get_environment("MODMOX_SOAK_SEEDS").to_int()
+	if seeds <= 0:
+		pass_test("Run with MODMOX_SOAK_SEEDS=n to play it; the held soak below covers a suite run.")
+		return
+	_soak(seeds, false)
 
 
 func test_ai_against_ai_encounters_with_boons_and_a_potion_end_cleanly_and_replay_exactly() -> void:

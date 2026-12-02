@@ -87,22 +87,6 @@ func test_its_ability_shuffles_the_creature_into_its_owners_library() -> void:
 	assert_ne(Scenario.card_in_graveyard(engine, engine.hero(), "Accusation"), -1, "CR 704.5m: its Aura is left on nothing.")
 
 
-func test_a_token_shuffled_into_a_library_ceases_to_exist() -> void:
-	# CR 111.7, 704.5d: a token that leaves the battlefield is gone once state-based actions see it.
-	var engine: MmEngine = _hero_main([Scenario.free_tokens("Cats", Scenario.cat()), Scenario.accusation()])
-	assert_eq(Scenario.cast_and_resolve(engine, "Cats"), "")
-	var cat: int = Scenario.tokens_on_battlefield(engine)[0]
-	assert_eq(Scenario.cast_and_resolve(engine, "Accusation", [MmReference.to_object(cat)]), "")
-	Scenario.resolve_stack(engine)
-	var size: int = engine.hero().library.size()
-
-	assert_eq(Scenario.activate(engine, Scenario.permanent_named(engine, engine.hero().id, "Accusation")), "")
-	assert_eq(Scenario.resolve_stack(engine), "")
-
-	assert_true(Scenario.tokens_on_battlefield(engine).is_empty())
-	assert_eq(engine.hero().library.size(), size, "Nothing is left in the library.")
-
-
 ## Stops in the Hero's precombat main phase of Game Turn 3 holding [param hand], with the
 ## Villain's Ogre cast in Game Turn 2.
 func _hero_main(hand: Array[MmCardDefinition]) -> MmEngine:

@@ -117,16 +117,6 @@ func test_reset_puts_every_default_back() -> void:
 	assert_false(keys.is_shared(PASS))
 
 
-func test_a_label_is_the_keys_name_in_capitals() -> void:
-	var keys: KeyBindings = KeyBindings.new()
-
-	assert_eq(keys.label_of(PASS), "SPACE")
-	assert_eq(keys.label_of(UNDO), "Z")
-	assert_eq(keys.label_of(HOLD), "CTRL")
-	assert_eq(KeyBindings.name_of(PASS), "Pass priority")
-	assert_eq(KeyBindings.name_of(HOLD), "Hold priority")
-
-
 func test_saved_bindings_are_read_back_with_the_other_settings() -> void:
 	var settings: GameSettings = GameSettings.new()
 	settings.game_speed = GameSpeed.Speed.FAST

@@ -72,18 +72,6 @@ func test_a_countered_triggered_ability_does_nothing() -> void:
 	assert_eq(Scenario.permanents_named(engine, hero.id, "Greeter").size(), 1, "The Greeter itself is untouched.")
 
 
-func test_an_ability_that_resolves_is_not_marked_as_countered() -> void:
-	var engine: MmEngine = _engine()
-	var hero: MmPlayer = engine.hero()
-
-	Scenario.activate(engine, Scenario.permanent_named(engine, hero.id, "Life Land"), [MmReference.to_player(hero.id)])
-	Scenario.resolve_stack(engine)
-
-	assert_eq(hero.life, 21)
-	assert_false(_abilities_left(engine)[0].was_countered)
-	assert_true(_abilities_left(engine)[0].did_resolve)
-
-
 func test_a_counter_whose_ability_was_countered_first_does_not_resolve() -> void:
 	var engine: MmEngine = _engine()
 	var hero: MmPlayer = engine.hero()

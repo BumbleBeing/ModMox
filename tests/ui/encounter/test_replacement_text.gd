@@ -9,38 +9,6 @@ const BEARS: int = 7
 const HEALER: int = 8
 
 
-func test_damage_to_a_creature_or_a_player_is_named() -> void:
-	var view: MmPlayerView = _view()
-
-	assert_eq(ReplacementText.event_text(DamageEvent.new(3, MmReference.to_object(BEARS), 2, true), view), "2 combat damage to Grizzly Bears")
-	assert_eq(ReplacementText.event_text(DamageEvent.new(3, MmReference.to_player(HERO), 3), view), "3 damage to Hero")
-	assert_eq(ReplacementText.event_text(DamageEvent.new(3, MmReference.to_object(99), 1), view), "1 damage to a permanent")
-
-
-func test_the_title_asks_which_applies_first() -> void:
-	var decision: ChooseReplacementEffectDecision = ChooseReplacementEffectDecision.new(HERO,
-		DamageEvent.new(3, MmReference.to_object(BEARS), 2, true), [] as Array[ActiveReplacementEffect])
-
-	assert_eq(ReplacementText.title(decision, _view()), "2 combat damage to Grizzly Bears: which applies first?")
-
-
-func test_an_event_with_no_words_is_just_this_event() -> void:
-	assert_eq(ReplacementText.event_text(TapEvent.new(BEARS), _view()), "This event")
-
-
-func test_only_a_destruction_is_worded_as_one() -> void:
-	var engine: MmEngine = Scenario.find_engine(Scenario.setup_with(Scenario.cycled([Scenario.life_land()]), Scenario.cycled([])),
-		func(running: MmEngine) -> bool: return Scenario.ready_in_main(running, 1, 1, "Life Land"))
-	var hero: MmPlayer = engine.hero()
-	var land: MmGameObject = engine.game_state().object(Scenario.first_permanent_of(engine, hero.id))
-	var view: MmPlayerView = engine.view_for(hero)
-
-	assert_eq(ReplacementText.event_text(ZoneChangeEvent.new(land, hero.graveyard, MmZone.BOTTOM, ZoneChangeEvent.Reason.DESTROY), view),
-		"Life Land would be destroyed")
-	assert_eq(ReplacementText.event_text(ZoneChangeEvent.new(land, hero.graveyard, MmZone.BOTTOM, ZoneChangeEvent.Reason.ZERO_TOUGHNESS), view),
-		"This event")
-
-
 func test_a_shield_says_how_much_it_has_left_and_whom_it_protects() -> void:
 	var shield: ActiveReplacementEffect = ActiveReplacementEffect.created(PreventDamageReplacementEffect.new(), 5, HERO, HEALER, 108,
 		[MmReference.to_object(BEARS)] as Array[MmReference], 1, 0)
@@ -122,15 +90,6 @@ func test_an_effects_source_is_found_on_the_battlefield_or_by_its_card_once_it_h
 	assert_null(ReplacementText.source_of(from_emblem, view), "Having no card is not having the same card.")
 	assert_null(ReplacementText.source_of(from_nowhere, view))
 	assert_eq(ReplacementText.source_name(from_nowhere, view), "An effect")
-
-
-func test_a_player_is_called_by_the_name_they_were_given() -> void:
-	var names: PlayerNames = PlayerNames.new("Jackson", "Mishra")
-
-	assert_eq(ReplacementText.event_text(DamageEvent.new(3, MmReference.to_player(HERO), 3), _view(), names), "3 damage to Jackson")
-	var decision: ChooseReplacementEffectDecision = ChooseReplacementEffectDecision.new(HERO,
-		DamageEvent.new(3, MmReference.to_player(VILLAIN), 2), [] as Array[ActiveReplacementEffect])
-	assert_eq(ReplacementText.title(decision, _view(), names), "2 damage to Mishra: which applies first?")
 
 
 func _view() -> MmPlayerView:

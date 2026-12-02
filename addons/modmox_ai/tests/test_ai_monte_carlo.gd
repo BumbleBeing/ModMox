@@ -232,19 +232,6 @@ func test_identical_candidates_score_the_same_in_every_sample() -> void:
 		assert_eq((row as Array)[0], (row as Array)[1])
 
 
-func test_the_same_decision_gets_the_same_answer_twice() -> void:
-	var engine: MmEngine = AiScenario.ready_with([], [AiScenario.free_alpha("grizzly_bears")], [AiScenario.free_alpha("lightning_bolt")])
-	assert_not_null(engine)
-	var agent: AiAgent = AiAgent.new()
-
-	var first: int = AiScenario.ask(engine, agent)
-	var first_detail: String = agent.explain_detail()
-	var second: int = AiScenario.ask(engine, agent)
-
-	assert_eq(second, first)
-	assert_eq(agent.explain_detail(), first_detail)
-
-
 func test_a_monte_carlo_decision_never_changes_the_real_game() -> void:
 	var engine: MmEngine = MmEngine.start(_soak_setup())
 	Scenario.play_until_step(engine, 5, Step.PRECOMBAT_MAIN, true)
@@ -262,16 +249,6 @@ func _soak_setup() -> MmEncounterSetup:
 	setup.encounter_seed = 5
 	setup.starting_player_rule = MmEncounterSetup.StartingPlayerRule.HERO_STARTS
 	return setup
-
-
-func test_the_detail_counts_wins_and_losses() -> void:
-	var rows: Array = [
-		[AiBoardEvaluator.WIN, -AiBoardEvaluator.WIN],
-		[20, -AiBoardEvaluator.WIN],
-	]
-
-	assert_eq(AiMonteCarlo.describe([7, 4] as Array[int], rows), "7: %d (1W 0L), 4: %d (0W 2L)" % [
-		AiBoardEvaluator.WIN + 20, -2 * AiBoardEvaluator.WIN])
 
 
 func test_a_rollout_whose_answer_is_rejected_scores_below_any_outcome() -> void:

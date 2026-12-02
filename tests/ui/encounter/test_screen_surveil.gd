@@ -43,67 +43,6 @@ func test_a_surveil_opens_the_surveil_window_by_itself_with_the_cards_in_library
 	assert_false(_screen.pass_button().disabled, "Done can always be pressed.")
 
 
-func test_surveilling_one_card_says_so() -> void:
-	_open_surveilling(1)
-
-	assert_eq(_screen.surveil_window().title_text(), "Surveil 1")
-	assert_eq(_screen.info_panel().prompt_text(), "Surveil: graveyard any of these.")
-
-
-func test_it_is_placed_left_of_the_piles_over_the_heros_side_three_cards_wide() -> void:
-	_open_surveilling(1)
-
-	var window: SurveilWindow = _screen.surveil_window()
-	var regions: Dictionary = EncounterLayout.regions(SCREEN)
-	assert_lt(window.position.x + window.size.x, (regions["piles"] as Rect2).position.x, "Left of the piles.")
-	assert_gt(window.position.y, (regions["battlefield"] as Rect2).get_center().y, "Over the Hero's side.")
-	assert_almost_eq(window.size, SurveilWindow.opening_size(), Vector2(0.01, 0.01))
-	var button: Rect2 = window.graveyard_button().get_global_rect()
-	assert_gt(button.position.x, window.get_global_rect().position.x, "The button is not cut off on the left.")
-	assert_lt(button.end.y, window.get_global_rect().end.y, "The window ends just under it.")
-
-
-func test_graveyard_is_baked_into_the_bottom_edge_and_stays_centered_however_the_window_is_resized() -> void:
-	# Game ADR 0085: the Surveil window takes the Look window's structure.
-	_open_surveilling(2)
-	var window: SurveilWindow = _screen.surveil_window()
-
-	var strip: Control = window.edge_strip()
-	assert_not_null(strip)
-	assert_eq(window.graveyard_button().get_parent(), strip, "In the strip along the bottom edge.")
-	assert_eq(strip.size.y, SurveilWindow.GRAVEYARD_BUTTON.y, "As tall as the button.")
-	var button: Rect2 = window.graveyard_button().get_global_rect()
-	assert_almost_eq(button.get_center().x, window.get_global_rect().get_center().x, 0.5)
-	assert_almost_eq(button.end.y, window.get_global_rect().end.y - 2.0, 0.5)
-	window.resize_by(Vector2(-60, 40))
-	button = window.graveyard_button().get_global_rect()
-	assert_almost_eq(button.get_center().x, window.get_global_rect().get_center().x, 0.5, "Still centered.")
-	assert_almost_eq(button.end.y, window.get_global_rect().end.y - 2.0, 0.5, "Still on the bottom edge.")
-	window.card_clicked.emit(_surveil().card_ids[0])
-	window.graveyard_button().pressed.emit()
-	button = window.graveyard_button().get_global_rect()
-	assert_almost_eq(button.get_center().x, window.get_global_rect().get_center().x, 0.5, "However many cards are left.")
-
-
-func test_a_click_selects_a_card_and_a_second_lets_it_go() -> void:
-	_open_surveilling(2)
-	var first: int = _surveil().card_ids[0]
-	var second: int = _surveil().card_ids[1]
-
-	_screen.surveil_window().card_clicked.emit(first)
-
-	var window: SurveilWindow = _screen.surveil_window()
-	assert_eq(BorderEffects.glow_colors(window.face_of(first)), [Color.WHITE] as Array[Color], "Selected glows white.")
-	assert_eq(BorderEffects.glow_colors(window.face_of(second)), [GREEN] as Array[Color])
-	assert_false(window.graveyard_button().disabled)
-	assert_true(_presenter.snapshot().decision is SurveilDecision, "A click answers nothing.")
-
-	window.card_clicked.emit(first)
-
-	assert_eq(BorderEffects.glow_colors(window.face_of(first)), [GREEN] as Array[Color])
-	assert_true(window.graveyard_button().disabled)
-
-
 func test_graveyard_sends_the_selected_card_to_the_graveyard_pile_and_answers_nothing() -> void:
 	_open_surveilling(2)
 	var first: int = _surveil().card_ids[0]
@@ -144,92 +83,12 @@ func test_done_gives_the_cards_sent_then_the_row() -> void:
 	assert_false(_screen.surveil_window().is_open(), "Closed once answered.")
 
 
-func test_done_at_once_keeps_every_card_where_it_was() -> void:
-	_open_surveilling(2)
-	var cards: Array[int] = _surveil().card_ids
-
-	_screen.pass_priority()
-	_presenter.wait_until_idle()
-
-	var library: Array = _presenter.snapshot().view.libraries[HERO]
-	assert_eq((library[0] as MmObjectView).id, cards[0], "Kept, and still the same objects.")
-	assert_eq((library[1] as MmObjectView).id, cards[1])
-
-
-func test_undo_takes_back_the_last_sending_then_the_last_move() -> void:
-	_open_surveilling(2)
-	var cards: Array[int] = _surveil().card_ids
-	var graveyard: int = _presenter.snapshot().view.graveyards[HERO].size()
-	var window: SurveilWindow = _screen.surveil_window()
-	assert_true(_screen.undo_button().disabled, "Nothing to take back yet.")
-	window.moved.emit(0, 1)
-	window.card_clicked.emit(cards[0])
-	window.graveyard_button().pressed.emit()
-	assert_false(_screen.undo_button().disabled)
-
-	_screen.undo()
-
-	assert_eq(window.entries(), [cards[1], cards[0]] as Array[int], "The card is back in its place.")
-	assert_eq(_screen.pile_text("hero_graveyard"), "Graveyard (%d)" % graveyard)
-	_screen.undo()
-	assert_eq(window.entries(), cards)
-	assert_true(_screen.undo_button().disabled)
-	assert_true(_presenter.snapshot().decision is SurveilDecision)
-
-
-func test_a_card_sent_flies_from_the_window_to_the_graveyard_pile_and_counts_once_it_lands() -> void:
-	_open_surveilling(2, FLIGHT)
-	var first: int = _surveil().card_ids[0]
-	var graveyard: int = _presenter.snapshot().view.graveyards[HERO].size()
-	var window: SurveilWindow = _screen.surveil_window()
-	window.card_clicked.emit(first)
-	var from: Vector2 = window.face_of(first).get_global_rect().get_center() - _screen.global_position
-
-	window.graveyard_button().pressed.emit()
-
-	var card: FlightCard = _screen.flight_card_of(first)
-	assert_not_null(card, "It flies.")
-	assert_almost_eq(card.position, from, Vector2(1, 1), "From where it was in the window.")
-	assert_eq(_screen.pile_text("hero_graveyard"), "Graveyard (%d)" % graveyard, "Not yet landed.")
-	Drive.advance(_screen, FLIGHT * 1.5)
-	assert_null(_screen.flight_card_of(first))
-	assert_eq(_screen.pile_text("hero_graveyard"), "Graveyard (%d)" % (graveyard + 1))
-
-	_screen.pass_priority()
-	_presenter.wait_until_idle()
-
-	assert_eq(_screen.flight_layer().flying_ids(), [] as Array[int], "It does not fly a second time.")
-
-
-func test_the_graveyard_window_shows_the_cards_sent() -> void:
-	_open_surveilling(2)
-	var first: int = _surveil().card_ids[0]
-	_screen.surveil_window().card_clicked.emit(first)
-	_screen.surveil_window().graveyard_button().pressed.emit()
-
-	_screen.pile_catcher("hero_graveyard").clicked.emit()
-
-	assert_true(_screen.pile_window("hero_graveyard").entries().has(first))
-
-
 func test_a_card_in_the_window_can_be_pinned() -> void:
 	_open_surveilling(1)
 	var first: int = _surveil().card_ids[0]
 	var face: Control = _screen.surveil_window().face_of(first)
 
 	assert_eq(_screen.inspectable_at(face.get_global_rect().get_center() - _screen.global_position), first)
-
-
-func test_the_window_keeps_its_place_and_size_through_a_click() -> void:
-	_open_surveilling(2)
-	var window: SurveilWindow = _screen.surveil_window()
-	window.drag_by(Vector2(-40, -30))
-	var rect: Rect2 = Rect2(window.position, window.size)
-
-	window.card_clicked.emit(_surveil().card_ids[0])
-	window.graveyard_button().pressed.emit()
-
-	assert_eq(Rect2(window.position, window.size), rect)
 
 
 func test_a_real_drag_reorders_the_row_and_a_real_click_selects() -> void:

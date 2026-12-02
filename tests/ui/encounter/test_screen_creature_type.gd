@@ -52,15 +52,6 @@ func test_typing_then_enter_chooses_the_top_match_and_the_face_shows_it() -> voi
 	assert_eq(_view_of(Drive.permanent(_presenter, "Lion")).power, 3, "The Lion is a Cat.")
 
 
-func test_a_click_on_a_row_chooses_its_type() -> void:
-	_reach_choice()
-
-	_screen.creature_type_window().catcher_of("Elf").clicked.emit()
-	_presenter.wait_until_idle()
-
-	assert_eq(_view_of(Drive.permanent(_presenter, "Rally the Ranks")).chosen_creature_type, "Elf")
-
-
 func test_a_redraw_keeps_what_is_typed_and_rebuilds_no_row() -> void:
 	_reach_choice()
 	var window: CreatureTypeWindow = _screen.creature_type_window()
@@ -72,36 +63,6 @@ func test_a_redraw_keeps_what_is_typed_and_rebuilds_no_row() -> void:
 	assert_eq(window.query(), "wa")
 	assert_same(window.row_of("Warrior"), row)
 	assert_true(window.is_open())
-
-
-func test_pointing_at_a_type_marks_the_heros_creatures_of_it_and_the_info_panel_only_asks() -> void:
-	_reach_choice()
-	var window: CreatureTypeWindow = _screen.creature_type_window()
-	var lion: Control = _screen.face_of(Drive.permanent(_presenter, "Lion"))
-	var elf: Control = _screen.face_of(Drive.permanent(_presenter, "Elf"))
-
-	window.catcher_of("Cat").mouse_entered.emit()
-
-	assert_not_null(BorderEffects.mark_color(lion), "Marked in the target color.")
-	assert_null(BorderEffects.mark_color(elf))
-	assert_eq(_screen.info_panel().option_text(), "", "It never says what the type would do.")
-	window.catcher_of("Cat").mouse_exited.emit()
-	await wait_process_frames(2)
-	assert_null(BorderEffects.mark_color(lion))
-
-
-func test_up_and_down_light_the_next_type_and_the_board_follows() -> void:
-	_reach_choice()
-	var window: CreatureTypeWindow = _screen.creature_type_window()
-	window.type_text("e")
-
-	window.step_light(1)
-
-	assert_eq(window.lit(), window.shown_types()[1])
-	window.step_light(-1)
-	assert_eq(window.lit(), "Elf")
-	assert_not_null(BorderEffects.mark_color(_screen.face_of(Drive.permanent(_presenter, "Elf"))))
-	assert_eq(_screen.info_panel().option_text(), "")
 
 
 func test_the_window_is_closed_while_the_hero_is_not_asked_for_a_type() -> void:

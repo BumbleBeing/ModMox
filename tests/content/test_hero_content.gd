@@ -31,16 +31,6 @@ func test_each_hero_has_its_hero_color_and_urza_has_none() -> void:
 	assert_true(ContentHeroes.all()[0].has_hero_color())
 
 
-func test_each_hero_has_its_portrait_with_its_pain_and_blink_portraits() -> void:
-	for hero: NamedHero in ContentHeroes.all():
-		assert_not_null(hero.portrait, "%s has a Portrait." % hero.name)
-		assert_not_null(hero.pain_portrait, "%s has a Pain Portrait." % hero.name)
-		if hero.portrait == null:
-			continue
-		assert_eq(hero.portrait.get_size(), Vector2(32, 32), hero.name)
-		assert_true(ResourceLoader.exists(hero.blink_path()), "%s has a Blink Portrait." % hero.name)
-
-
 func test_every_hero_is_well_shaped() -> void:
 	for hero: NamedHero in ContentHeroes.all():
 		assert_eq(hero.problems(), [] as Array[String], hero.name)

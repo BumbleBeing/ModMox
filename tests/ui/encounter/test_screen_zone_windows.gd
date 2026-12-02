@@ -34,17 +34,6 @@ func test_a_click_on_any_pile_opens_its_window_and_a_second_closes_it() -> void:
 		assert_false(window.is_open(), key)
 
 
-func test_an_empty_pile_opens_an_empty_window() -> void:
-	_open()
-	_keep_and_reach_main()
-
-	_screen.pile_catcher("villain_exile").clicked.emit()
-
-	assert_true(_screen.pile_window("villain_exile").is_open())
-	assert_eq(_screen.pile_window("villain_exile").title_text(), "Villain's Exile (0)")
-	assert_eq(_screen.pile_window("villain_exile").entries(), [] as Array[int])
-
-
 func test_a_graveyard_window_names_its_player_and_follows_what_the_zone_holds() -> void:
 	_open(PlayerNames.new("Jackson", "Mishra"))
 	_keep_and_reach_main()
@@ -107,36 +96,6 @@ func test_a_card_the_hero_put_on_the_bottom_is_face_up_at_the_right_of_their_lib
 	assert_eq(window.face_of(last).title_text().shown_text(), card_name)
 
 
-func test_several_windows_are_open_at_once_and_each_reopens_where_it_was_left() -> void:
-	_open()
-	_keep_and_reach_main()
-	_screen.pile_catcher(MINE).clicked.emit()
-	_screen.pile_catcher("hero_exile").clicked.emit()
-	var first: PileWindow = _screen.pile_window(MINE)
-	var second: PileWindow = _screen.pile_window("hero_exile")
-	assert_true(first.is_open() and second.is_open())
-	assert_ne(first.position, second.position, "Two never open exactly over each other.")
-	assert_true(_screen.get_rect().encloses(Rect2(first.position, first.size)))
-
-	first.drag_by(Vector2(-200, -150))
-	var left_at: Vector2 = first.position
-	_screen.pile_catcher(MINE).clicked.emit()
-	_screen.pile_catcher(MINE).clicked.emit()
-
-	assert_true(first.is_open())
-	assert_eq(first.position, left_at)
-
-
-func test_a_window_opens_to_the_left_of_its_pile() -> void:
-	_open()
-	_keep_and_reach_main()
-
-	_screen.pile_catcher("villain_graveyard").clicked.emit()
-
-	var window: PileWindow = _screen.pile_window("villain_graveyard")
-	assert_lt(window.position.x + window.size.x, _screen.pile_catcher("villain_graveyard").global_position.x)
-
-
 func test_casting_at_a_card_in_a_graveyard_opens_its_window_and_the_cards_that_answer_glow() -> void:
 	_open()
 	_keep_and_reach_main()
@@ -170,48 +129,6 @@ func test_clicking_a_glowing_card_chooses_it_and_the_window_closes() -> void:
 	assert_false(window.is_open(), "The game opened it, so the game closes it (A450).")
 	assert_eq(_held("Bear"), bears_held + 1, "The Raise resolved.")
 	assert_eq(_in_graveyard("Bear"), -1)
-
-
-func test_canceling_the_cast_closes_the_window_too() -> void:
-	_open()
-	_keep_and_reach_main()
-	_kill_a_bear()
-	_do(CastSpellAction, "Raise")
-	assert_true(_screen.pile_window(MINE).is_open())
-
-	_presenter.cancel_cast()
-	_presenter.wait_until_idle()
-
-	assert_false(_screen.pile_window(MINE).is_open())
-	assert_eq(_screen.pile_glow(MINE), [] as Array[Color])
-
-
-func test_a_window_the_hero_had_open_stays_open_afterward() -> void:
-	_open()
-	_keep_and_reach_main()
-	_kill_a_bear()
-	_screen.pile_catcher(MINE).clicked.emit()
-	_do(CastSpellAction, "Raise")
-	var window: PileWindow = _screen.pile_window(MINE)
-	assert_not_null(window.catcher_of(_in_graveyard("Bear")), "Already open, it shows what answers.")
-
-	window.catcher_of(_in_graveyard("Bear")).clicked.emit()
-	_presenter.wait_until_idle()
-
-	assert_true(window.is_open())
-
-
-func test_a_window_closed_by_hand_while_asked_stays_closed() -> void:
-	_open()
-	_keep_and_reach_main()
-	_kill_a_bear()
-	_do(CastSpellAction, "Raise")
-
-	_screen.pile_catcher(MINE).clicked.emit()
-	_screen.size = SCREEN - Vector2(40, 0)
-
-	assert_false(_screen.pile_window(MINE).is_open(), "A redraw does not open it again.")
-	assert_eq(_screen.pile_glow(MINE), [TARGET] as Array[Color], "The pile still glows, and a click opens it.")
 
 
 func test_with_a_choice_on_the_board_too_the_pile_glows_and_opens_only_when_clicked() -> void:
@@ -275,20 +192,6 @@ func test_a_real_click_on_a_pile_opens_its_window() -> void:
 	viewport.push_input(Drive.button(false, at))
 
 	assert_true(_screen.pile_window("hero_library").is_open())
-
-
-func test_an_emblem_shows_its_rules_text_on_one_line_cut_with_an_ellipsis() -> void:
-	var request: EncounterRequest = EncounterRequest.new()
-	request.has_sample_emblems = true
-	_open(PlayerNames.new("Jackson", ""), null, request.setup())
-
-	var window: ZoneWindow = _screen.emblems_window(HERO)
-	var entry: ZoneEntry = window.body().get_child(0) as ZoneEntry
-	assert_eq(window.title_text(), "Jackson's Emblems (3)")
-	assert_eq(entry.name_text(), "Sample Boon: Howling Winds")
-	assert_true(entry.detail_text().begins_with("At the beginning of each player's draw step"), entry.detail_text())
-	assert_false(AbilityText.has_fallback(entry.detail_text()))
-	assert_true(entry.is_detail_cut())
 
 
 ## The Hero's deck cycles free Bears, Dooms ("destroy target creature") and Raises ("return

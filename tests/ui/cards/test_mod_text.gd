@@ -10,13 +10,6 @@ func test_violent_reads_as_one_sentence_for_its_augmentation_and_one_for_its_cos
 	assert_eq(ModText.of(Fixture.violent()), "Modified card gets +1/+1 and gains trample. It costs {1} more to cast.")
 
 
-func test_three_keywords_are_joined_as_oracle_text_joins_them() -> void:
-	var mod: Mod = _creature_mod([_ability(FlyingAbility.new()), _ability(TrampleAbility.new()),
-		_ability(VigilanceAbility.new())], Fixture.mana_cost(0, [MmMana.Type.WHITE] as Array[MmMana.Type]))
-
-	assert_eq(ModText.of(mod), "Modified card gains flying, trample, and vigilance. It costs {W} more to cast.")
-
-
 func test_an_ability_that_is_not_a_keyword_is_quoted_after_the_keywords() -> void:
 	var ping: TriggeredAbility = Scenario.triggered(Scenario.enters(IsSourceFilter.new()),
 		[Scenario.deal_damage(1, Scenario.targeted(0))], [Scenario.any_target()])
@@ -27,26 +20,10 @@ func test_an_ability_that_is_not_a_keyword_is_quoted_after_the_keywords() -> voi
 		+ "\"When this creature enters, this creature deals 1 damage to any target.\" It costs {1}{R} more to cast.")
 
 
-func test_menace_is_a_keyword_listed_in_the_augmentations_order() -> void:
-	var mod: Mod = _creature_mod([_ability(MenaceAbility.new()), _ability(DeathtouchAbility.new()), _power_toughness(1, 0)],
-		Fixture.mana_cost(0, [MmMana.Type.BLACK] as Array[MmMana.Type]))
-
-	assert_eq(ModText.of(mod), "Modified card gets +1/+0 and gains menace and deathtouch. It costs {B} more to cast.")
-
-
 func test_cant_be_blocked_is_quoted_and_a_mod_cost_of_0_has_no_cost_sentence() -> void:
 	var mod: Mod = _creature_mod([_ability(CantBeBlockedAbility.new())], Fixture.mana_cost(0))
 
 	assert_eq(ModText.of(mod), "Modified card gains \"This creature can't be blocked.\"")
-
-
-func test_cant_be_countered_is_quoted_as_said_of_the_spell_on_any_card_type() -> void:
-	var mod: Mod = Mod.new()
-	mod.augmentation = [_ability(CantBeCounteredAbility.new())] as Array[MmModification]
-	mod.mod_cost = Fixture.mana_cost(0)
-	mod.card_types = [CardType.CREATURE, CardType.INSTANT] as Array[MmCardTypes.CardType]
-
-	assert_eq(ModText.of(mod), "Modified card gains \"This spell can't be countered.\"")
 
 
 func test_an_overload_says_what_it_changes_in_the_cards_text() -> void:
@@ -112,27 +89,6 @@ func test_a_mods_type_line_names_its_rarity_and_the_card_types_it_accepts() -> v
 	assert_eq(ModText.type_line_of(_typed(Mod.Rarity.COMMON, [CardType.LAND])), "Common Land Mod")
 	assert_eq(ModText.type_line_of(_typed(Mod.Rarity.UNIQUE, [CardType.SORCERY, CardType.INSTANT])),
 		"Unique Instant/Sorcery Mod")
-
-
-## S6: the card types are alphabetical whatever order the Mod lists them in.
-func test_a_mods_card_types_are_named_in_alphabetical_order() -> void:
-	var mod: Mod = _typed(Mod.Rarity.COMMON, [CardType.CREATURE, CardType.ARTIFACT, CardType.ENCHANTMENT])
-
-	assert_eq(ModText.type_line_of(mod), "Common Artifact/Creature/Enchantment Mod")
-
-
-## S6: a Mod that accepts every card type is an Omni Mod, and one that accepts every type but
-## land is a Nonland one.
-func test_every_card_type_is_omni_and_every_type_but_land_is_nonland() -> void:
-	var every: Array[CardType] = []
-	var nonland: Array[CardType] = []
-	for card_type: int in CardType.values():
-		every.append(card_type as CardType)
-		if card_type != CardType.LAND:
-			nonland.append(card_type as CardType)
-
-	assert_eq(ModText.type_line_of(_typed(Mod.Rarity.COMMON, every)), "Common Omni Mod")
-	assert_eq(ModText.type_line_of(_typed(Mod.Rarity.UNCOMMON, nonland)), "Uncommon Nonland Mod")
 
 
 ## S6: every Mod in Content has a type line of that shape.

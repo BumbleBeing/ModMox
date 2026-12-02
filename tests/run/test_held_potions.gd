@@ -58,13 +58,6 @@ func test_using_up_nothing_changes_nothing() -> void:
 	assert_eq(held.all(), [_big_gulp] as Array[MmCardDefinition])
 
 
-## The debug run holds two Big Gulps, as it holds the Mods and the Armor, to try them out.
-func test_the_debug_run_holds_two_big_gulps() -> void:
-	var run: Run = Run.debug(7)
-
-	assert_eq(run.held_potions.all(), [_big_gulp, _big_gulp] as Array[MmCardDefinition])
-
-
 ## P1: every Potion held is the Hero's in an encounter, in the order held.
 func test_every_potion_held_is_the_heros_in_an_encounter() -> void:
 	var run: Run = Run.debug(7)

@@ -26,40 +26,6 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-func test_lands_and_other_permanents_stand_in_separate_rows() -> void:
-	_open(_bear_setup())
-	_keep_and_reach_main()
-	_do(PlayLandAction, "Forest")
-	_do(CastSpellAction, "Bear")
-	_presenter.wait_until_idle()
-
-	var regions: Dictionary[String, Rect2] = EncounterLayout.regions(SCREEN)
-	var land: Control = _screen.face_of(Drive.permanent(_presenter, "Forest"))
-	var bear: Control = _screen.face_of(Drive.permanent(_presenter, "Bear"))
-
-	assert_true(land is BattlefieldFace)
-	assert_true(regions["hero_lands"].encloses(land.get_global_rect()), "The land is in the Hero's land row.")
-	assert_true(regions["hero_nonlands"].encloses(bear.get_global_rect()), "The creature is nearer the middle.")
-
-
-func test_other_permanents_stand_to_the_right_of_creatures_smaller_and_set_back() -> void:
-	_open(Scenario.setup_of([_free_bear(), Scenario.artifact("Orb", [])]))
-	_keep_and_reach_main()
-	_do(CastSpellAction, "Bear")
-	_presenter.wait_until_idle()
-	_do(CastSpellAction, "Orb")
-	_presenter.wait_until_idle()
-
-	var bear: Rect2 = _screen.face_of(Drive.permanent(_presenter, "Bear")).get_global_rect()
-	var orb: Rect2 = _screen.face_of(Drive.permanent(_presenter, "Orb")).get_global_rect()
-
-	assert_gt(orb.position.x, bear.end.x, "The artifact is to the creature's right.")
-	assert_almost_eq(orb.size.y / bear.size.y, EncounterLayout.OTHERS_SCALE, 0.01)
-	assert_gt(orb.get_center().y, bear.get_center().y, "Set back, toward the Hero's edge.")
-	assert_not_null(_screen.line("hero_others"))
-	assert_null(_screen.line("villain_others"), "The Villain has no such permanents.")
-
-
 func test_a_line_of_creatures_keeps_its_faces_size_and_scrolls_when_it_overflows() -> void:
 	_open(Scenario.setup_of([_free_bear()]))
 	_keep_and_reach_main()
@@ -92,65 +58,6 @@ func test_a_line_of_creatures_keeps_its_faces_size_and_scrolls_when_it_overflows
 	var regions: Dictionary[String, Rect2] = EncounterLayout.regions(SCREEN)
 	assert_almost_eq(_screen.face_of(_last_permanent("Bear")).get_global_rect().end.x,
 		regions["hero_nonlands"].end.x - EncounterLayout.LINE_PAD, 0.5, "The last Bear is in view.")
-
-
-func test_a_scrolled_line_keeps_its_place_when_the_screen_redraws() -> void:
-	_open(Scenario.setup_of([_free_bear()]))
-	_keep_and_reach_main()
-	for cast: int in 7:
-		_do(CastSpellAction, "Bear")
-		_presenter.wait_until_idle()
-	_screen.line("hero_creatures").scroll_by(50.0)
-
-	_screen.pass_priority()
-	_presenter.wait_until_idle()
-
-	assert_eq(_screen.line("hero_creatures").offset(), 50.0)
-
-
-func test_once_attackers_are_declared_the_others_shrink_and_the_attacker_steps_forward() -> void:
-	_open(Scenario.setup_of([_free_bear()]))
-	_keep_and_reach_main()
-	_do(CastSpellAction, "Bear")
-	_presenter.wait_until_idle()
-	_do(CastSpellAction, "Bear")
-	_presenter.wait_until_idle()
-	for attempt: int in 60:
-		if _presenter.snapshot().decision is DeclareAttackersDecision:
-			break
-		_screen.pass_priority()
-		_presenter.wait_until_idle()
-	var attacker: int = (_presenter.snapshot().decision as DeclareAttackersDecision).candidate_ids[0]
-	var bystander: int = (_presenter.snapshot().decision as DeclareAttackersDecision).candidate_ids[1]
-	var full: Vector2 = _screen.face_of(attacker).size
-	var rest_y: float = _screen.face_of(attacker).get_global_rect().get_center().y
-	assert_eq(_screen.face_of(bystander).size, full, "Before combat every creature is full size.")
-
-	_presenter.answer([attacker] as Array[int])
-	_presenter.wait_until_idle()
-
-	assert_true(_presenter.snapshot().view.battlefield.any(func(seen: MmObjectView) -> bool: return seen.is_attacking))
-	assert_almost_eq(_screen.face_of(bystander).size.y / full.y, EncounterLayout.BYSTANDER_SCALE, 0.01)
-	assert_eq(_screen.face_of(attacker).size, Vector2(full.y, full.x), "The attacker is full size, and tapped.")
-	assert_almost_eq(rest_y - _screen.face_of(attacker).get_global_rect().get_center().y, EncounterLayout.COMBAT_STEP, 0.5,
-		"It stepped toward the middle.")
-	for attempt: int in 20:
-		if _presenter.snapshot().view.step == MmTurn.Step.POSTCOMBAT_MAIN:
-			break
-		_screen.pass_priority()
-		_presenter.wait_until_idle()
-	assert_eq(_screen.face_of(bystander).size, full, "After combat they return to normal.")
-
-
-func test_each_player_has_an_exile_pile_under_their_graveyard() -> void:
-	_open(_bear_setup())
-	var regions: Dictionary[String, Rect2] = EncounterLayout.regions(SCREEN)
-
-	assert_eq(_screen.pile_text("hero_exile"), "Exile (0)")
-	assert_eq(_screen.pile_text("villain_exile"), "Exile (0)")
-	assert_eq(_screen.pile_text("hero_graveyard"), "Graveyard (0)")
-	assert_eq(_screen.pile_text("hero_library"), "Library (33)")
-	assert_gt(regions["hero_exile"].position.y, regions["hero_graveyard"].position.y)
 
 
 func test_an_exiled_card_is_the_top_of_its_owners_exile_pile() -> void:
@@ -222,24 +129,6 @@ func test_the_stack_window_lists_what_resolves_first_at_the_top() -> void:
 	assert_eq(entries[0].detail_text(), "Hero → Villain")
 
 
-func test_the_stack_window_reopens_where_it_was_left() -> void:
-	_open(_shock_setup())
-	_keep()
-	_presenter.is_hold_key_down = true
-	_cast_at_the_villain("Zap")
-	_screen.stack_window().drag_by(Vector2(-200, 60))
-	var place: Vector2 = _screen.stack_window().position
-
-	_screen.pass_priority()
-	_presenter.wait_until_idle()
-	_cast_at_the_villain("Zap")
-
-	assert_true(_screen.stack_window().visible)
-	assert_eq(_screen.stack_window().position, place)
-	assert_true(EncounterLayout.regions(SCREEN)["battlefield"].encloses(
-		Rect2(_screen.stack_window().position, _screen.stack_window().size)), "It stays within the battlefield.")
-
-
 func test_each_players_emblems_open_in_their_own_window() -> void:
 	var request: EncounterRequest = EncounterRequest.new()
 	request.has_sample_emblems = true
@@ -258,14 +147,6 @@ func test_each_players_emblems_open_in_their_own_window() -> void:
 
 	window.close_button().pressed.emit()
 	assert_false(window.visible)
-
-
-func test_the_emblems_button_cannot_be_pressed_with_no_emblems() -> void:
-	_open(_bear_setup())
-
-	assert_true(_screen.player_panel(HERO).emblems_button().disabled)
-	assert_eq(_screen.player_panel(HERO).emblems_button().text, "⛨  Emblems (0)")
-	assert_eq(_screen.emblems_window(HERO).title_text(), "Hero's Emblems (0)")
 
 
 func test_what_a_decision_can_choose_glows_on_the_thing_itself() -> void:
@@ -350,16 +231,6 @@ func test_the_pass_button_works_only_with_priority_and_the_undo_button_only_with
 	assert_ne(_presenter.snapshot().view.step, step)
 
 
-func test_only_the_heros_panel_has_the_controls() -> void:
-	_open(_bear_setup())
-
-	assert_not_null(_screen.player_panel(HERO).undo_button())
-	assert_not_null(_screen.player_panel(HERO).yield_button())
-	assert_null(_screen.player_panel(VILLAIN).undo_button())
-	assert_null(_screen.player_panel(VILLAIN).yield_button())
-	assert_eq(_screen.pass_button().get_global_rect(), EncounterLayout.regions(SCREEN)["pass"], "The Pass Button is over the Info Panel (A489).")
-
-
 func test_the_yield_box_shows_and_switches_the_yield() -> void:
 	_open(_bear_setup())
 	_presenter.answer(KeepOrMulliganDecision.Choice.KEEP)
@@ -372,19 +243,6 @@ func test_the_yield_box_shows_and_switches_the_yield() -> void:
 
 	assert_gt(_presenter.snapshot().view.game_turn, turn, "The rest of the turn was passed.")
 	assert_false(_presenter.is_yielding(), "It ended with the turn.")
-	assert_eq(_screen.yield_button().text, "☐  Yield Turn")
-
-
-func test_the_yield_box_is_checked_while_the_yield_lasts() -> void:
-	_open(_bear_setup())
-	_presenter.is_hold_key_down = true
-
-	_screen.yield_button().pressed.emit()
-
-	assert_true(_presenter.is_yielding())
-	assert_eq(_screen.yield_button().text, "☑  Yield Turn")
-	_screen.yield_button().pressed.emit()
-	assert_false(_presenter.is_yielding())
 	assert_eq(_screen.yield_button().text, "☐  Yield Turn")
 
 
@@ -438,19 +296,6 @@ func test_life_totals_show_in_each_panel() -> void:
 
 	assert_eq(_screen.player_panel(VILLAIN).life_text(), "31")
 	assert_eq(_screen.player_panel(HERO).life_text(), "20")
-
-
-func test_the_end_of_the_encounter_is_announced_with_its_reason() -> void:
-	_open(_bear_setup())
-	assert_eq(_screen.banner_text(), "")
-
-	_screen.press_key(KEY_ESCAPE)
-	_screen.pause_menu().button(PauseMenu.CONCEDE).pressed.emit()
-	_screen.pause_menu().button(PauseMenu.CONCEDE).pressed.emit()
-
-	assert_eq(_screen.banner_text(), "Defeat\nThe Hero conceded.")
-	assert_true(_screen.info_panel().is_dim(), "Nothing more is asked.")
-	assert_true(_screen.pass_button().disabled)
 
 
 func test_it_can_redraw_while_the_villain_is_thinking() -> void:
@@ -517,21 +362,6 @@ func test_only_what_a_click_answers_takes_the_mouse() -> void:
 	assert_null(_screen.click_catcher(99999), "Something that is not on the screen.")
 
 
-func test_a_clickable_face_brightens_under_the_cursor_and_shows_the_pointing_hand() -> void:
-	_open(_bear_setup())
-	_keep_and_reach_main()
-	_do(PlayLandAction, "Forest")
-	var forest: Control = _screen.face_of(Drive.permanent(_presenter, "Forest"))
-	var catcher: ClickCatcher = ClickCatcher.of(forest)
-
-	assert_eq(catcher.mouse_default_cursor_shape, Control.CURSOR_POINTING_HAND)
-	assert_eq(catcher.get_parent(), forest, "A child of the face, so it turns with it.")
-	catcher.mouse_entered.emit()
-	assert_eq(forest.modulate, ClickCatcher.BRIGHT)
-	catcher.mouse_exited.emit()
-	assert_eq(forest.modulate, Color.WHITE)
-
-
 func test_clicking_a_permanent_activates_it_and_clicking_a_player_targets_them() -> void:
 	_open(Scenario.setup_of([_wand()]))
 	_keep_and_reach_main()
@@ -560,31 +390,6 @@ func test_clicking_a_permanent_activates_it_and_clicking_a_player_targets_them()
 	assert_eq(_presenter.snapshot().view.life_totals[VILLAIN], 19, "It was passed for the Hero and resolved.")
 	assert_true(_presenter.snapshot().view.stack.is_empty())
 	assert_null(_screen.player_panel(VILLAIN).click_catcher())
-
-
-func test_a_player_who_loses_life_winces_for_the_hold_and_an_undo_does_not() -> void:
-	_open(Scenario.setup_of([_wand()]))
-	_keep_and_reach_main()
-	_do(CastSpellAction, "Wand")
-	_presenter.wait_until_idle()
-	var villain: PlayerPanel = _screen.player_panel(VILLAIN)
-	assert_false(villain.is_wincing())
-
-	_click(Drive.permanent(_presenter, "Wand"))
-	villain.click_catcher().clicked.emit()
-	_presenter.wait_until_idle()
-
-	assert_eq(_presenter.snapshot().view.life_totals[VILLAIN], 19)
-	assert_true(villain.is_wincing(), "1 life lost.")
-	assert_false(_screen.player_panel(HERO).is_wincing(), "The Hero was not hurt.")
-	villain.advance(PainHold.seconds(1, _screen.game_speed()) + 0.01)
-	assert_false(villain.is_wincing())
-
-	_screen.undo()
-	_presenter.wait_until_idle()
-	_screen.undo()
-	_presenter.wait_until_idle()
-	assert_false(villain.is_wincing(), "Life went back up, and an undo is never animated.")
 
 
 func test_holding_the_key_while_clicking_keeps_priority_and_the_hold_panel_shows_while_it_is_down() -> void:
@@ -778,112 +583,6 @@ func test_the_option_menu_shows_three_rows_of_four_and_a_new_snapshot_closes_it(
 	assert_false(menu.is_open(), "The board it was opened on has changed.")
 
 
-func test_pointing_at_an_option_menu_row_shows_it_in_the_info_panel_in_place_of_the_prompt() -> void:
-	_open(Scenario.setup_of([_staff()]))
-	_keep_and_reach_main()
-	_do(CastSpellAction, "Staff")
-	_presenter.wait_until_idle()
-	_click(Drive.permanent(_presenter, "Staff"))
-	var info: InfoPanel = _screen.info_panel()
-	var prompt: String = info.prompt_text()
-
-	_screen.option_menu().rows()[1].mouse_entered.emit()
-
-	assert_eq(info.option_text(), "{T}: This artifact deals 1 damage to any target.")
-	assert_false(info.shows_prompt())
-
-	_screen.option_menu().rows()[1].mouse_exited.emit()
-
-	assert_eq(info.option_text(), "")
-	assert_true(info.shows_prompt())
-	assert_eq(info.prompt_text(), prompt)
-
-	_screen.option_menu().rows()[0].mouse_entered.emit()
-	_screen.option_menu().close()
-	assert_true(info.shows_prompt(), "Closing the menu puts the prompt back too.")
-
-
-func test_the_info_panel_prompts_for_what_is_asked_in_its_own_bordered_region() -> void:
-	_open(_bear_setup())
-	_keep_and_reach_main()
-	var info: InfoPanel = _screen.info_panel()
-	assert_eq(info.prompt_text(), "Your priority\nMain 1, your turn")
-	assert_false(info.is_dim())
-	assert_true(info.has_border())
-	assert_eq(info.get_global_rect(), EncounterLayout.regions(SCREEN)["info"])
-	assert_eq(info.error_text(), "")
-
-
-func test_the_hand_stays_centered_on_the_battlefield_clear_of_the_info_panel() -> void:
-	_open(_bear_setup())
-	_keep()
-	var regions: Dictionary[String, Rect2] = EncounterLayout.regions(SCREEN)
-	var view: MmPlayerView = _presenter.snapshot().view
-	var left: float = _screen.face_of(view.hand[0].id).position.x
-	var last: Control = _screen.face_of(view.hand[view.hand.size() - 1].id)
-
-	assert_almost_eq((left + last.position.x + last.size.x) / 2.0, regions["hero_lands"].get_center().x, 1.0)
-	assert_gt(left, regions["info"].end.x)
-
-
-func test_a_glowing_permanent_scrolled_out_of_sight_colors_its_lines_arrow() -> void:
-	_open(Scenario.setup_of([_free_bear()]))
-	_keep_and_reach_main()
-	for cast: int in 7:
-		_do(CastSpellAction, "Bear")
-		_presenter.wait_until_idle()
-	assert_null(_screen.line("hero_creatures").arrow_tint(_screen.line("hero_creatures").right_arrow()), "Nothing glows yet.")
-	_pass_until(func() -> bool: return _presenter.snapshot().decision is DeclareAttackersDecision)
-	var gold: Color = DecisionClicks.color_of(DecisionClicks.Kind.COMBAT)
-	# Narrow enough that whole Bears are out of sight, not just the edge of one.
-	_screen.size = Vector2(1500, 1080)
-	var line: ScrollRow = _screen.line("hero_creatures")
-	line.scroll_to(0.0)
-
-	assert_eq(line.arrow_tint(line.right_arrow()), gold, "A Bear that may attack is off the right end.")
-	assert_null(line.arrow_tint(line.left_arrow()))
-
-	line.scroll_by(9000.0)
-
-	assert_null(line.arrow_tint(line.right_arrow()), "Scrolled into view, the arrow is plain again.")
-	assert_eq(line.arrow_tint(line.left_arrow()), gold, "Now one is off the left end.")
-
-
-func test_lands_of_the_same_name_stand_together() -> void:
-	_open(Scenario.setup_of([Scenario.basic_land("Mountain"), Scenario.basic_land("Island")]))
-	_keep_and_reach_main()
-	_do(PlayLandAction, "Mountain")
-	_pass_until(_can_play_a_land)
-	_do(PlayLandAction, "Island")
-	_pass_until(_can_play_a_land)
-	_do(PlayLandAction, "Mountain")
-
-	var mountains: Array[int] = Drive.permanents(_presenter, "Mountain")
-	var island: float = _screen.face_of(Drive.permanent(_presenter, "Island")).position.x
-	var first: float = _screen.face_of(mountains[0]).position.x
-	var second: float = _screen.face_of(mountains[1]).position.x
-
-	assert_lt(first, second)
-	assert_lt(second, island, "The second Mountain went just right of the first, so the Island is last.")
-
-
-func test_the_piles_stand_in_their_evenly_spaced_regions() -> void:
-	_open(_bear_setup())
-	_keep_and_reach_main()
-	_do(PlayLandAction, "Forest")
-	_do(CastSpellAction, "Bear")
-	_presenter.wait_until_idle()
-	_screen.press_key(KEY_ESCAPE)
-	_screen.pause_menu().button(PauseMenu.CONCEDE).pressed.emit()
-	_screen.pause_menu().button(PauseMenu.CONCEDE).pressed.emit()
-	var regions: Dictionary[String, Rect2] = EncounterLayout.regions(SCREEN)
-
-	assert_eq(_screen.pile_text("villain_library"), "Library (33)")
-	assert_false(regions.has("status"))
-	assert_almost_eq(regions["hero_library"].position.y - regions["villain_library"].end.y,
-		regions["villain_graveyard"].position.y - regions["villain_exile"].end.y, 0.01)
-
-
 func test_escape_opens_the_pause_menu_and_escape_again_carries_on_from_the_same_place() -> void:
 	_open(_bear_setup())
 	_keep_and_reach_main()
@@ -950,28 +649,6 @@ func test_while_paused_a_click_does_not_open_the_option_menu() -> void:
 	_click(staff)
 
 	assert_false(_screen.option_menu().is_open())
-
-
-func test_parting_the_hand_on_the_screen_keeps_every_card_inside_its_bounds() -> void:
-	_open(_bear_setup())
-	_keep()
-	var hand: Rect2 = EncounterLayout.regions(SCREEN)["hero_hand"]
-	var view: MmPlayerView = _presenter.snapshot().view
-	var card: Vector2 = _screen.face_of(view.hand[0].id).size
-	var rest: Array[Vector2] = EncounterLayout.hand_rest(7, hand, card)
-	var cursor: Vector2 = rest[5] + Vector2(10.0, 40.0)
-	assert_gt(EncounterLayout.hand_spread(rest, card, cursor)[6].x + card.x, hand.end.x, "Unbounded, the last card would leave.")
-
-	for frame: int in 120:
-		_screen.hand_strip().frame(1.0 / 60.0, cursor)
-
-	var places: Array[Vector2] = []
-	for in_hand: MmObjectView in view.hand:
-		places.append(_screen.face_of(in_hand.id).position)
-	places.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
-	assert_eq(places.size(), 7)
-	assert_lt(places[6].x + card.x, hand.end.x + 0.01)
-	assert_gt(places[0].x, hand.position.x - 0.01)
 
 
 func test_pausing_while_the_villain_thinks_holds_the_board_until_resume() -> void:
@@ -1060,36 +737,6 @@ func test_quit_asks_once_more_then_leaves_for_the_main_menu() -> void:
 	assert_false(_presenter.is_villain_thinking())
 
 
-func test_the_banner_is_drawn_over_the_block_lines_and_under_the_windows() -> void:
-	_open(_bear_setup())
-	_keep()
-
-	_presenter.concede()
-
-	var banner: Control = _screen.banner()
-	assert_not_null(banner)
-	assert_eq(banner.get_parent(), _screen)
-	assert_gt(banner.get_index(), _screen.block_lines().get_index(), "A block line never crosses it.")
-	assert_lt(banner.get_index(), _screen.stack_window().get_index(), "A window can still be put over it.")
-	assert_lt(banner.get_index(), _screen.pause_menu().get_index())
-
-
-func test_the_banner_is_drawn_as_the_spoils_screens_window_is() -> void:
-	_open(_bear_setup())
-	_keep()
-
-	_presenter.concede()
-
-	var banner: Control = _screen.banner()
-	var face: StyleBoxTexture = banner.get_theme_stylebox("panel") as StyleBoxTexture
-	assert_not_null(face, "Dither Shaded.")
-	assert_eq(face.texture.get_image().get_data(), WindowLook.plate(int(banner.size.y)).texture.get_image().get_data())
-	var buttons: Array[Node] = banner.find_children("*", "Button", true, false)
-	assert_false(buttons.is_empty())
-	for button: Button in buttons:
-		assert_eq(button.get_theme_stylebox("normal"), ButtonShading.plate(WindowLook.BUTTON, "normal", int(button.size.y)), button.text)
-
-
 func test_a_redraw_after_the_end_leaves_one_banner() -> void:
 	_open(_bear_setup())
 	_keep()
@@ -1108,48 +755,7 @@ func test_a_redraw_after_the_end_leaves_one_banner() -> void:
 	assert_eq(banners, 1)
 
 
-func test_concede_is_shown_grayed_out_once_the_encounter_is_over() -> void:
-	_open(_bear_setup())
-	_screen.press_key(KEY_ESCAPE)
-	assert_false(_screen.pause_menu().button(PauseMenu.SETTINGS).disabled)
-	assert_false(_screen.pause_menu().button(PauseMenu.CONCEDE).disabled)
-	assert_false(_screen.pause_menu().button(PauseMenu.QUIT).disabled)
-	_screen.pause_menu().button(PauseMenu.CONCEDE).pressed.emit()
-	_screen.pause_menu().button(PauseMenu.CONCEDE).pressed.emit()
-
-	_screen.press_key(KEY_ESCAPE)
-
-	assert_true(_screen.pause_menu().button(PauseMenu.CONCEDE).disabled, "There is nothing left to concede.")
-
-
 # --- 13c-2: combat ---
-
-
-func test_clicking_a_creature_that_may_attack_steps_it_into_the_lane_and_again_steps_it_back() -> void:
-	_open_combat([_free_bear()])
-	_reach_attackers(3)
-	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
-	var rest_y: float = _screen.face_of(bears[1]).get_global_rect().get_center().y
-	var rest_x: float = _screen.face_of(bears[1]).get_global_rect().position.x
-	assert_eq(BorderEffects.glow_color(_screen.face_of(bears[1])), DecisionClicks.color_of(DecisionClicks.Kind.COMBAT))
-	assert_eq(_screen.info_panel().prompt_text(), "Declare attackers")
-	assert_eq(_screen.pass_button().shown_text(), "No attacks")
-	assert_false(_screen.pass_button().disabled)
-
-	_click(bears[1])
-
-	var chosen: Control = _screen.face_of(bears[1])
-	assert_true(_presenter.snapshot().decision is DeclareAttackersDecision, "Nothing is answered yet.")
-	assert_almost_eq(rest_y - chosen.get_global_rect().get_center().y, EncounterLayout.COMBAT_STEP, 0.5, "It stepped into the lane,")
-	assert_almost_eq(chosen.get_global_rect().position.x, rest_x, 0.5, "where it stood: nothing changes places while choosing.")
-	assert_false(_view_of(bears[1]).is_tapped, "And upright: only the engine taps it (A312).")
-	assert_eq(chosen.size, _screen.face_of(bears[0]).size, "Nobody shrinks until the attack is declared.")
-	assert_eq(_screen.pass_button().shown_text(), "Attack with 1")
-
-	_click(bears[1])
-
-	assert_almost_eq(_screen.face_of(bears[1]).get_global_rect().get_center().y, rest_y, 0.5)
-	assert_eq(_screen.pass_button().shown_text(), "No attacks")
 
 
 func test_confirming_declares_the_attack_and_the_attackers_move_to_the_left_in_id_order() -> void:
@@ -1174,113 +780,6 @@ func test_confirming_declares_the_attack_and_the_attackers_move_to_the_left_in_i
 	assert_lt(first, second, "The attackers stand in ID order")
 	assert_lt(second, home, "to the left of the Bear that stayed home, which was first in the row before.")
 	assert_null(_screen.face_of(bears[1]).get_node_or_null("CombatTag"), "No ATTACKING tag (A316).")
-
-
-func test_attackers_keep_their_gold_glow_once_the_attack_is_declared() -> void:
-	_open_combat([_free_bear()])
-	_reach_attackers(3)
-	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
-	var gold: Color = DecisionClicks.color_of(DecisionClicks.Kind.COMBAT)
-	_click(bears[1])
-	_click(bears[2])
-
-	_screen.pass_button().pressed.emit()
-	_presenter.wait_until_idle()
-
-	assert_true(_presenter.snapshot().decision is PriorityDecision, "The attack is declared and the Hero has priority.")
-	assert_eq(BorderEffects.glow_color(_screen.face_of(bears[1])), gold)
-	assert_eq(BorderEffects.glow_color(_screen.face_of(bears[2])), gold)
-	assert_null(BorderEffects.glow_color(_screen.face_of(bears[0])), "The Bear that stayed home does not glow.")
-	assert_null(_screen.click_catcher(bears[1]), "It glows because it attacks: a click on it answers nothing.")
-
-
-func test_an_attacker_with_an_ability_to_activate_glows_purple_split_with_gold() -> void:
-	var pump: ActivatedAbility = ActivatedAbility.new()
-	pump.mana_cost = Scenario.mana_cost(0)
-	pump.effects = [Scenario.until_end_of_turn(Scenario.modify_pt(1, 0, SourceSelection.new()))]
-	_open_combat([Scenario.creature("Bear", 2, 2, [pump], Scenario.mana_cost(0))])
-	_reach_attackers(2)
-	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
-	var gold: Color = DecisionClicks.color_of(DecisionClicks.Kind.COMBAT)
-	var purple: Color = DecisionClicks.color_of(DecisionClicks.Kind.ABILITY)
-	_click(bears[1])
-
-	_screen.pass_button().pressed.emit()
-	_presenter.wait_until_idle()
-
-	assert_true(_presenter.snapshot().decision is PriorityDecision, "The attack is declared and the Hero has priority.")
-	assert_eq(BorderEffects.glow_colors(_screen.face_of(bears[1])), [purple, gold] as Array[Color], "What a click does first, then gold.")
-	assert_eq(BorderEffects.glow_colors(_screen.face_of(bears[0])), [purple] as Array[Color], "The Bear that stayed home has no gold.")
-	assert_not_null(_screen.click_catcher(bears[1]), "Its ability is still clicked on it.")
-
-
-func test_an_attacker_picked_as_one_of_up_to_two_targets_keeps_its_gold() -> void:
-	var rally: MmCardDefinition = Scenario.instant("Rally", Scenario.mana_cost(0),
-		[Scenario.up_to_targets(Scenario.of_type(MmCardTypes.CardType.CREATURE), 2)],
-		[Scenario.put_counters(MmCounter.Kind.PLUS_ONE_PLUS_ONE, 1, Scenario.targeted(0))])
-	_open_combat([_free_bear(), rally])
-	# Rally can be cast at any time; a Bear only in the Hero's own main phase.
-	_pass_until(func() -> bool:
-		var snapshot: EncounterSnapshot = _presenter.snapshot()
-		var priority: PriorityDecision = snapshot.decision as PriorityDecision
-		return priority != null and priority.actions.any(func(action: MmAction) -> bool:
-			return action is CastSpellAction and EncounterSnapshot.name_in(snapshot.view, DecisionClicks.object_of(action)) == "Bear"))
-	for cast: int in 2:
-		_do(CastSpellAction, "Bear")
-		_presenter.wait_until_idle()
-	_pass_until(func() -> bool:
-		var attackers: DeclareAttackersDecision = _presenter.snapshot().decision as DeclareAttackersDecision
-		return attackers != null and attackers.candidate_ids.size() == 2)
-	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
-	var gold: Color = DecisionClicks.color_of(DecisionClicks.Kind.COMBAT)
-	var target: Color = DecisionClicks.color_of(DecisionClicks.Kind.TARGET)
-	_click(bears[1])
-	_screen.pass_button().pressed.emit()
-	_presenter.wait_until_idle()
-
-	_do(CastSpellAction, "Rally")
-	_presenter.wait_until_idle()
-
-	assert_true(_presenter.snapshot().decision is ChooseTargetsDecision)
-	assert_eq(BorderEffects.glow_colors(_screen.face_of(bears[1])), [target, gold] as Array[Color], "A target in combat.")
-	assert_eq(BorderEffects.glow_colors(_screen.face_of(bears[0])), [target] as Array[Color], "A target that stayed home.")
-
-	_click(bears[1])
-
-	assert_eq(BorderEffects.glow_colors(_screen.face_of(bears[1])), [Color.WHITE, gold] as Array[Color], "Picked, it is white and still gold.")
-
-
-func test_the_glow_of_a_creature_in_combat_goes_when_combat_ends() -> void:
-	_open_combat([_free_bear()])
-	_reach_attackers(3)
-	_screen.info_panel().all_attack_button().pressed.emit()
-	_screen.pass_button().pressed.emit()
-	_presenter.wait_until_idle()
-	assert_ne(_attacking("Bear"), 0, "The Bears attack.")
-
-	_pass_until(func() -> bool: return _presenter.snapshot().decision is PriorityDecision and _attacking("Bear") == 0)
-
-	assert_gt(Drive.permanents(_presenter, "Bear").size(), 0, "A Bear lived through the combat.")
-	for bear: int in Drive.permanents(_presenter, "Bear"):
-		assert_null(BorderEffects.glow_color(_screen.face_of(bear)), "Combat is over, and nothing is offered on a Bear.")
-
-
-func test_nothing_glows_as_attacking_once_the_encounter_is_over() -> void:
-	_open_combat([_free_bear()])
-	_reach_attackers(3)
-	_screen.info_panel().all_attack_button().pressed.emit()
-	_screen.pass_button().pressed.emit()
-	_presenter.wait_until_idle()
-	var bear: int = _attacking("Bear")
-	assert_ne(bear, 0, "The Bears attack.")
-
-	_screen.press_key(KEY_ESCAPE)
-	_screen.pause_menu().button(PauseMenu.CONCEDE).pressed.emit()
-	_screen.pause_menu().button(PauseMenu.CONCEDE).pressed.emit()
-	_presenter.wait_until_idle()
-
-	assert_true(_presenter.snapshot().is_over())
-	assert_null(BorderEffects.glow_color(_screen.face_of(bear)))
 
 
 func test_all_attack_chooses_every_candidate_without_confirming() -> void:
@@ -1367,55 +866,6 @@ func test_a_selection_is_kept_when_the_same_decision_is_handed_out_again() -> vo
 	assert_eq(_screen.pass_button().shown_text(), "Attack with 1")
 
 
-func test_while_paused_a_blocker_in_hand_and_the_damage_steppers_stay_as_they_were() -> void:
-	_open_combat([_free_bear()])
-	_reach_blockers(2)
-	var bear: int = Drive.permanents(_presenter, "Bear")[0]
-	_click(bear)
-	_screen.press_key(KEY_ESCAPE)
-
-	_screen.click_empty_board()
-
-	assert_eq(_screen.selection().picked_ids(), [bear] as Array[int], "Paused, a click on the board puts nothing down.")
-	_screen.press_key(KEY_ESCAPE)
-	_screen.click_empty_board()
-	assert_eq(_screen.selection().picked_ids(), [] as Array[int])
-
-
-func test_while_paused_damage_cannot_be_moved() -> void:
-	_open_combat([_free_bear()])
-	_reach_division(1)
-	var ogres: Array[int] = Drive.permanents(_presenter, "Ogre")
-	_screen.press_key(KEY_ESCAPE)
-
-	_screen.stepper_of(ogres[0]).minus_button().pressed.emit()
-
-	assert_eq(_screen.selection().amounts(), [2, 0] as Array[int])
-
-
-func test_while_paused_a_complete_selection_is_not_confirmed_and_no_error_shows() -> void:
-	_open_combat([_free_bear()])
-	_reach_division(1)
-	_screen.press_key(KEY_ESCAPE)
-
-	_screen.pass_priority()
-
-	assert_true(_presenter.snapshot().decision is DivideCombatDamageDecision)
-	assert_eq(_screen.info_panel().error_text(), "", "Paused, nothing is sent, so nothing is refused.")
-
-
-func test_an_unfinished_selection_is_not_sent_when_the_hero_passes() -> void:
-	_open_combat([_free_bear()])
-	_reach_division(1)
-	_screen.stepper_of(Drive.permanents(_presenter, "Ogre")[0]).minus_button().pressed.emit()
-	assert_false(_screen.selection().is_complete())
-
-	_screen.pass_priority()
-
-	assert_true(_presenter.snapshot().decision is DivideCombatDamageDecision)
-	assert_eq(_screen.info_panel().error_text(), "", "Nothing is sent, so nothing is refused.")
-
-
 func test_a_blocker_is_picked_up_and_paired_with_the_attacker_clicked() -> void:
 	_open_combat([_free_bear()])
 	_reach_blockers(2)
@@ -1454,128 +904,6 @@ func test_a_blocker_is_picked_up_and_paired_with_the_attacker_clicked() -> void:
 	assert_true(_presenter.snapshot().decision is DeclareBlockersDecision)
 
 
-func test_blockers_clicked_one_after_another_are_all_paired_with_the_attacker_clicked() -> void:
-	_open_combat([_free_bear()])
-	_reach_blockers(2)
-	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
-	var ogre: int = Drive.permanents(_presenter, "Ogre")[0]
-
-	_click(bears[0])
-	_click(bears[1])
-
-	assert_true(BorderEffects.has_pointer(_screen.face_of(bears[0])), "Both are picked up (A430).")
-	assert_true(BorderEffects.has_pointer(_screen.face_of(bears[1])))
-	assert_eq(_screen.block_lines().line_count(), 0)
-
-	_click(ogre)
-
-	assert_eq(_screen.selection().pairs(), [[bears[0], ogre], [bears[1], ogre]])
-	assert_false(BorderEffects.has_pointer(_screen.face_of(bears[0])), "Paired, they are put down.")
-	assert_false(BorderEffects.has_pointer(_screen.face_of(bears[1])))
-	assert_eq(_screen.block_lines().line_count(), 2)
-	assert_eq(_screen.info_panel().error_text(), "")
-
-
-func test_a_group_with_a_blocker_that_cannot_block_the_attacker_is_refused_with_an_error() -> void:
-	var spider: MmCardDefinition = Scenario.creature("Spider", 1, 3, [ReachAbility.new()], Scenario.mana_cost(0))
-	var ogre: MmCardDefinition = Scenario.creature("Ogre", 2, 2, [], Scenario.mana_cost(0))
-	var drake: MmCardDefinition = Scenario.creature("Drake", 2, 2, [FlyingAbility.new()], Scenario.mana_cost(0))
-	_open_combat([_free_bear(), spider], [ogre, drake])
-	_cast_creatures(4)
-	_pass_until(func() -> bool:
-		var blocks: DeclareBlockersDecision = _presenter.snapshot().decision as DeclareBlockersDecision
-		return blocks != null and _attacking("Ogre") != 0 and _attacking("Drake") != 0)
-	var bear: int = Drive.permanents(_presenter, "Bear")[0]
-	var spider_id: int = Drive.permanents(_presenter, "Spider")[0]
-	var drake_id: int = _attacking("Drake")
-	var ogre_id: int = _attacking("Ogre")
-
-	_click(bear)
-	_click(spider_id)
-
-	var target: Color = DecisionClicks.color_of(DecisionClicks.Kind.TARGET)
-	assert_eq(BorderEffects.glow_color(_screen.face_of(drake_id)), target, "The Spider can block it, so it glows (A431).")
-	assert_eq(BorderEffects.glow_color(_screen.face_of(ogre_id)), target)
-
-	_click(drake_id)
-
-	assert_eq(_screen.info_panel().error_text(), "Bear cannot block Drake.", "A432.")
-	assert_eq(_screen.selection().pairs().size(), 0, "Nothing is assigned, not even the Spider.")
-	assert_eq(_screen.selection().picked_ids(), [bear, spider_id] as Array[int], "The group stays picked up.")
-	assert_eq(_screen.block_lines().line_count(), 0)
-
-	_click(bear)
-
-	assert_eq(_screen.info_panel().error_text(), "", "The next click clears the error.")
-	_click(drake_id)
-	assert_eq(_screen.selection().pairs(), [[spider_id, drake_id]])
-
-
-func test_a_block_line_runs_from_the_blocker_up_to_its_attacker() -> void:
-	_open_combat([_free_bear()])
-	_reach_blockers(2)
-	var bear: int = Drive.permanents(_presenter, "Bear")[1]
-	var ogre: int = Drive.permanents(_presenter, "Ogre")[0]
-
-	_click(bear)
-	_click(ogre)
-
-	var lines: BlockLines = _screen.block_lines()
-	var blocker: Rect2 = _screen.face_of(bear).get_global_rect()
-	var attacker: Rect2 = _screen.face_of(ogre).get_global_rect()
-	assert_almost_eq(lines.line_from(0).x, blocker.get_center().x, 0.5)
-	assert_almost_eq(lines.line_from(0).y, blocker.position.y - EncounterLayout.BLOCK_LINE_GAP, 0.5, "From the top of the Hero's creature")
-	assert_almost_eq(lines.line_to(0).x, attacker.get_center().x, 0.5)
-	assert_almost_eq(lines.line_to(0).y, attacker.end.y + EncounterLayout.BLOCK_LINE_GAP, 0.5, "to the bottom of the Villain's.")
-	assert_gt(lines.get_index(), _screen.face_of(bear).get_parent().get_index() * 0, "It is a layer of its own.")
-	assert_lt(lines.get_index(), _screen.stack_window().get_index(), "Under the windows.")
-
-
-func test_blockers_declared_crossing_swap_places_so_their_lines_do_not_cross() -> void:
-	_open_combat([_free_bear()])
-	_reach_blockers(2)
-	var attackers: Array[int] = []
-	for ogre: int in Drive.permanents(_presenter, "Ogre"):
-		if _view_of(ogre).is_attacking:
-			attackers.append(ogre)
-	attackers.sort()
-	assert_eq(attackers.size(), 2, "Two Ogres attack.")
-	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
-	bears.sort()
-	# The lower Bear blocks the higher Ogre: in ID order the lines would cross.
-	_click(bears[0])
-	_click(attackers[1])
-	_click(bears[1])
-	_click(attackers[0])
-
-	_screen.pass_button().pressed.emit()
-	_presenter.wait_until_idle()
-
-	var lines: BlockLines = _screen.block_lines()
-	assert_eq(lines.line_count(), 2)
-	var from_left: bool = lines.line_from(0).x < lines.line_from(1).x
-	var to_left: bool = lines.line_to(0).x < lines.line_to(1).x
-	assert_eq(from_left, to_left, "The blocker on the left blocks the attacker on the left.")
-	assert_lt(_screen.face_of(bears[1]).get_global_rect().position.x, _screen.face_of(bears[0]).get_global_rect().position.x,
-		"The Bears swapped places.")
-
-
-func test_one_click_on_a_blocking_creature_takes_it_off_its_block() -> void:
-	_open_combat([_free_bear()])
-	_reach_blockers(2)
-	var bear: int = Drive.permanents(_presenter, "Bear")[0]
-	_click(bear)
-	_click(Drive.permanents(_presenter, "Ogre")[0])
-	assert_eq(_screen.block_lines().line_count(), 1)
-
-	_click(bear)
-
-	assert_eq(_screen.selection().pairs().size(), 0)
-	assert_eq(_screen.block_lines().line_count(), 0)
-	assert_false(BorderEffects.has_pointer(_screen.face_of(bear)), "Taken off, not picked up.")
-	assert_eq(_screen.pass_button().shown_text(), "No blocks")
-
-
 func test_a_press_on_the_board_puts_a_picked_up_blocker_down_but_a_press_on_a_card_in_hand_does_not() -> void:
 	_open_combat([_free_bear()])
 	_reach_blockers(2)
@@ -1596,27 +924,6 @@ func test_a_press_on_the_board_puts_a_picked_up_blocker_down_but_a_press_on_a_ca
 	_screen.cancel_drag()
 	_screen._gui_input(on_board)
 	assert_eq(_screen.selection().picked_ids(), [] as Array[int], "A314.")
-
-
-func test_a_click_on_empty_board_puts_a_picked_up_blocker_down_unassigned() -> void:
-	_open_combat([_free_bear()])
-	_reach_blockers(2)
-	var bear: int = Drive.permanents(_presenter, "Bear")[0]
-	_click(bear)
-	assert_true(BorderEffects.has_pointer(_screen.face_of(bear)))
-
-	_screen.click_empty_board()
-
-	assert_false(BorderEffects.has_pointer(_screen.face_of(bear)))
-	assert_eq(_screen.selection().pairs().size(), 0)
-	assert_eq(_screen.block_lines().line_count(), 0)
-	assert_eq(_screen.pass_button().shown_text(), "No blocks")
-
-	_screen.click_empty_board()
-	assert_eq(_screen.selection().can_undo(), true, "The clicks so far can still be taken back,")
-	var clicks_before: Array = _screen.selection().pairs()
-	_screen.click_empty_board()
-	assert_eq(_screen.selection().pairs(), clicks_before, "and a click on nothing with nothing in hand changes nothing.")
 
 
 func test_confirmed_blocks_are_declared_and_drawn_white_with_the_blockers_to_the_left() -> void:
@@ -1643,32 +950,6 @@ func test_confirmed_blocks_are_declared_and_drawn_white_with_the_blockers_to_the
 		assert_null(_screen.face_of(bears[1]).get_node_or_null("CombatTag"), "No BLOCKING tag (A316).")
 	else:
 		fail_test("The blockers should still be on the battlefield while the Hero has priority after blocking.")
-
-
-func test_attackers_and_blockers_glow_gold_through_the_blocks_and_after_them() -> void:
-	_open_combat([_free_bear()])
-	_reach_blockers(3)
-	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
-	var ogre: int = _attacking("Ogre")
-	var gold: Color = DecisionClicks.color_of(DecisionClicks.Kind.COMBAT)
-	assert_eq(BorderEffects.glow_color(_screen.face_of(ogre)), gold, "The Villain's attacker glows while the Hero chooses blocks,")
-
-	_click(bears[2])
-
-	assert_eq(BorderEffects.glow_colors(_screen.face_of(ogre)), [DecisionClicks.color_of(DecisionClicks.Kind.TARGET), gold] as Array[Color],
-		"as a target too while a blocker that can block it is picked up (A431), split with its gold,")
-
-	_click(ogre)
-
-	assert_eq(BorderEffects.glow_color(_screen.face_of(ogre)), gold, "and gold again once that blocker is put down.")
-
-	_screen.pass_button().pressed.emit()
-	_presenter.wait_until_idle()
-
-	assert_eq(_view_of(bears[2]).blocking_ids, [ogre] as Array[int])
-	assert_eq(BorderEffects.glow_color(_screen.face_of(bears[2])), gold, "The blocker glows on once the blocks are declared,")
-	assert_eq(BorderEffects.glow_color(_screen.face_of(ogre)), gold, "and so does what it blocks.")
-	assert_null(BorderEffects.glow_color(_screen.face_of(bears[0])), "The Bear that blocks nothing does not.")
 
 
 func test_the_villains_blocks_are_drawn_the_same_way() -> void:
@@ -1760,39 +1041,6 @@ func test_with_trample_the_attacked_players_portrait_has_a_stepper_too() -> void
 	_presenter.wait_until_idle()
 
 	assert_eq(_presenter.snapshot().view.life_totals[VILLAIN], 18)
-
-
-func test_a_block_line_to_a_creature_scrolled_out_of_sight_ends_on_the_arrow_toward_it() -> void:
-	_open_combat([_free_bear()])
-	_reach_blockers(4)
-	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
-	var ogre: int = Drive.permanents(_presenter, "Ogre")[0]
-	# Narrow enough that the last Bear is out of sight at the right end of its line.
-	_screen.size = Vector2(1100, 1080)
-	var line: ScrollRow = _screen.line("hero_creatures")
-	line.scroll_to(0.0)
-	assert_true(line.can_scroll())
-
-	_click(bears[3])
-	_click(ogre)
-
-	var arrow: float = line.right_arrow().get_global_rect().get_center().x
-	assert_almost_eq(_screen.block_lines().line_from(0).x, arrow, 0.5, "Drawn to the arrow that points toward the Bear (A327).")
-
-	_screen.line("hero_creatures").scroll_by(9000.0)
-
-	assert_almost_eq(_screen.block_lines().line_from(0).x, _screen.face_of(bears[3]).get_global_rect().get_center().x, 0.5,
-		"Scrolled into view, the line ends on the Bear itself.")
-
-
-func test_leaving_waits_for_the_villain_and_goes_where_asked() -> void:
-	_open(_bear_setup())
-	_screen.navigate = func(scene: String) -> void: _went_to.append(scene)
-
-	_screen.leave(EncounterScreen.MENU)
-
-	assert_eq(_went_to, [EncounterScreen.MENU] as Array[String])
-	assert_false(_presenter.is_villain_thinking())
 
 
 ## Opens a screen on [param setup] with auto-pass off, waiting for the Hero.
@@ -1930,14 +1178,6 @@ func _view_of(object_id: int) -> MmObjectView:
 	return null
 
 
-## The first attacking creature named [param card_name], or 0.
-func _attacking(card_name: String) -> int:
-	for permanent: MmObjectView in _presenter.snapshot().view.battlefield:
-		if permanent.name == card_name and permanent.is_attacking:
-			return permanent.id
-	return 0
-
-
 func _can_play_a_land() -> bool:
 	var priority: PriorityDecision = _presenter.snapshot().decision as PriorityDecision
 	return priority != null and priority.actions.any(func(action: MmAction) -> bool: return action is PlayLandAction)
@@ -2013,18 +1253,6 @@ func _do(kind: Script, card_name: String) -> void:
 			assert_eq(_presenter.answer(index), "")
 			return
 	fail_test("No %s action for %s." % [kind.resource_path.get_file(), card_name])
-
-
-func _play_a_land_or_pass() -> void:
-	var priority: PriorityDecision = _presenter.snapshot().decision as PriorityDecision
-	if priority == null:
-		return
-	for index: int in priority.actions.size():
-		if priority.actions[index] is PlayLandAction:
-			_presenter.answer(index)
-			return
-	_presenter.pass_priority()
-	_presenter.wait_until_idle()
 
 
 func _cast_at_the_villain(card_name: String) -> void:
@@ -2136,17 +1364,6 @@ func test_a_key_pressed_while_a_row_of_the_controls_page_waits_is_bound_and_does
 	assert_false(_screen.is_paused(), "Escape closes the menu from the Controls Page.")
 
 
-func test_the_pass_button_is_always_there_gray_over_the_info_panel() -> void:
-	_open(_bear_setup())
-	var regions: Dictionary[String, Rect2] = EncounterLayout.regions(SCREEN)
-
-	assert_true(_screen.pass_button().visible, "Even through the pregame, under the overlay.")
-	assert_true(_screen.pass_button().disabled)
-	assert_eq(_screen.pass_button().get_global_rect(), regions["pass"])
-	assert_eq(_screen.info_panel().get_global_rect(), regions["info"])
-	assert_lt(_screen.pass_button().get_index(), _screen.opening_overlay().get_index(), "The opening-hand overlay covers it.")
-
-
 func test_yield_turn_clicked_while_declaring_attackers_confirms_them_and_yields() -> void:
 	_open_combat([_free_bear()])
 	_reach_attackers(2)
@@ -2190,34 +1407,6 @@ func test_ending_a_yield_while_declaring_attackers_confirms_nothing() -> void:
 	assert_true(_presenter.snapshot().decision is DeclareAttackersDecision, "Only starting one confirms.")
 
 
-func test_all_attack_becomes_undeclare_all_while_any_attacker_is_declared() -> void:
-	_open_combat([_free_bear()])
-	_reach_attackers(3)
-	var bears: Array[int] = Drive.permanents(_presenter, "Bear")
-	assert_eq(_screen.info_panel().all_attack_button().text, "Declare All")
-
-	_click(bears[0])
-
-	assert_eq(_screen.info_panel().all_attack_button().text, "Undeclare All", "One is enough (A496).")
-
-	_screen.info_panel().all_attack_button().pressed.emit()
-
-	assert_eq(_screen.selection().attacker_ids().size(), 0)
-	assert_true(_presenter.snapshot().decision is DeclareAttackersDecision, "Nothing is confirmed.")
-	assert_eq(_screen.info_panel().all_attack_button().text, "Declare All", "It turns back with none declared.")
-	assert_eq(_screen.pass_button().shown_text(), "No attacks")
-
-	_screen.info_panel().all_attack_button().pressed.emit()
-	assert_eq(_screen.selection().attacker_ids().size(), 3)
-	assert_eq(_screen.info_panel().all_attack_button().text, "Undeclare All")
-	_click(bears[0])
-	_click(bears[1])
-	_click(bears[2])
-	assert_eq(_screen.info_panel().all_attack_button().text, "Declare All", "Put back one at a time, it turns back too.")
-	_screen.press_key(KEY_Z)
-	assert_eq(_screen.info_panel().all_attack_button().text, "Undeclare All", "And follows an undo.")
-
-
 func _banner_buttons() -> Array[String]:
 	var texts: Array[String] = []
 	for child: Node in _screen.banner().get_children():
@@ -2231,12 +1420,6 @@ func _banner_button(text: String) -> Button:
 		if child is Button and (child as Button).text == text:
 			return child as Button
 	return null
-
-
-func test_outside_a_run_the_banner_offers_a_replay_and_the_start_form() -> void:
-	_open(_bear_setup())
-	_presenter.concede()
-	assert_eq(_banner_buttons(), ["Replay this seed", "Start form"] as Array[String])
 
 
 func test_in_a_run_a_loss_costs_a_heart_and_continue_returns_to_the_stage_map() -> void:

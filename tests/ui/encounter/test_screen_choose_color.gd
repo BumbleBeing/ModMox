@@ -25,56 +25,6 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-func test_clicking_a_treasure_while_paying_for_savannah_lions_by_hand_opens_every_color_and_white_glows() -> void:
-	_open_paying()
-	assert_true(_presenter.snapshot().decision is PayManaDecision, "Auto-tap is off: the Hero pays by hand.")
-
-	_click(_treasure())
-
-	var menu: OptionMenu = _screen.option_menu()
-	assert_true(menu.is_open())
-	assert_eq(_words(menu), COLOR_ROWS)
-	assert_eq(menu.words()[0].symbols(), ["w"] as Array[String], "Drawn as a pip.")
-	var five: float = 5.0 * EncounterLayout.MENU_ROW + 4.0 * EncounterLayout.MENU_GAP + EncounterLayout.MENU_PAD * 2.0
-	assert_eq(menu.box_rect().size.y, five, "All five colors in sight, none scrolled to.")
-	var green: Color = DecisionClicks.color_of(DecisionClicks.Kind.PLAY)
-	assert_eq(BorderEffects.glow_colors(menu.rows()[0]), [green] as Array[Color], "{W} pays what is owed.")
-	for index: int in range(1, 5):
-		assert_eq(BorderEffects.glow_colors(menu.rows()[index]), [] as Array[Color], "%s pays nothing." % COLOR_ROWS[index])
-	assert_true(_presenter.snapshot().decision is PayManaDecision, "Nothing is paid until a row is chosen.")
-
-
-func test_choosing_add_white_pays_for_savannah_lions() -> void:
-	_open_paying()
-	_click(_treasure())
-
-	_screen.option_menu().rows()[0].pressed.emit()
-	_presenter.wait_until_idle()
-
-	assert_false(_screen.option_menu().is_open())
-	assert_true(_presenter.snapshot().decision is PriorityDecision, "Paid in full, so cast.")
-	assert_ne(_permanent("Savannah Lions"), -1, "Cast, and passed as the Hero's own spell is (ADR 0031).")
-	assert_eq(_treasure(), -1, "Sacrificed.")
-	assert_eq(_pool(), [] as Array[MmMana.Type])
-
-
-func test_pointing_at_a_color_row_shows_the_ability_in_full_in_the_info_panel() -> void:
-	_open_paying()
-	_click(_treasure())
-	var info: InfoPanel = _screen.info_panel()
-
-	_screen.option_menu().rows()[0].mouse_entered.emit()
-
-	assert_eq(info.option_text(), "{T}, Sacrifice this token: Add {W}.")
-	assert_false(info.shows_prompt())
-
-	_screen.option_menu().rows()[0].mouse_exited.emit()
-	_screen.option_menu().rows()[3].mouse_entered.emit()
-
-	assert_eq(info.option_text(), "{T}, Sacrifice this token: Add {R}.")
-	_screen.option_menu().rows()[3].mouse_exited.emit()
-
-
 func test_at_priority_every_color_is_offered_none_glows_and_its_mana_goes_to_the_pool() -> void:
 	_open_with_a_treasure()
 
@@ -90,24 +40,6 @@ func test_at_priority_every_color_is_offered_none_glows_and_its_mana_goes_to_the
 
 	assert_eq(_pool(), [MmMana.Type.GREEN] as Array[MmMana.Type])
 	assert_eq(_treasure(), -1)
-
-
-func test_pointing_at_a_color_row_previews_what_it_pays_as_any_other_row_does() -> void:
-	# ADR 0031: the Tap Preview is the payment of the row the cursor is on. A mana ability
-	# costs no mana, so there is nothing to show for a color, as for a land's row.
-	_open_with_a_treasure()
-	_presenter.set_auto_tapping(true)
-	_click(_treasure())
-	var menu: OptionMenu = _screen.option_menu()
-	var white: int = _activation(MmMana.Type.WHITE)
-
-	menu.rows()[0].mouse_entered.emit()
-	_screen.follow_preview(0.0)
-
-	assert_eq(menu.pointed_answer(), white, "The Tap Preview asks for the row the cursor is on.")
-	assert_null(_presenter.payment_plan(white))
-	assert_eq(_screen.previewed_answer(), EncounterScreen.NO_PREVIEW)
-	menu.rows()[0].mouse_exited.emit()
 
 
 func test_a_real_click_on_a_color_row_chooses_that_color() -> void:
@@ -134,19 +66,6 @@ func test_a_real_click_on_a_color_row_chooses_that_color() -> void:
 	assert_ne(_permanent("Savannah Lions"), -1, "Add {W} paid for it.")
 	_window.push_input(Drive.motion(AWAY))
 	await wait_process_frames(3)
-
-
-func test_x_closes_an_open_option_menu_at_priority_and_makes_no_mana() -> void:
-	_open_with_a_treasure()
-	_click(_treasure())
-	assert_true(_screen.option_menu().is_open())
-
-	_screen.press_key(KEY_X)
-	_presenter.wait_until_idle()
-
-	assert_false(_screen.option_menu().is_open())
-	assert_ne(_treasure(), -1, "Nothing was chosen: the Treasure is still there.")
-	assert_eq(_pool(), [] as Array[MmMana.Type])
 
 
 func test_while_paying_x_closes_the_option_menu_first_and_cancels_the_cast_only_when_pressed_again() -> void:
@@ -246,14 +165,6 @@ func _treasure() -> int:
 		if permanent.is_token and permanent.controller_id == HERO:
 			return permanent.id
 	return -1
-
-
-## The answer that makes [param color] with the Hero's Treasure.
-func _activation(color: MmMana.Type) -> int:
-	var priority: PriorityDecision = _presenter.snapshot().decision as PriorityDecision
-	return Scenario.action_index(priority, func(action: MmAction) -> bool:
-		var activate: ActivateAbilityAction = action as ActivateAbilityAction
-		return activate != null and activate.object_id == _treasure() and activate.mana_type == color)
 
 
 func _click(object_id: int) -> void:

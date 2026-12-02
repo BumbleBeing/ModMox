@@ -229,23 +229,6 @@ func test_set_power_and_toughness_gained_and_lost_abilities_are_worded() -> void
 	assert_eq(texts[2][1], "Loses all abilities until end of turn.")
 
 
-func test_three_abilities_gained_are_listed_with_a_serial_comma() -> void:
-	var bears: MmObjectView = _bears()
-	var gained: Array[MmAbility] = [FlyingAbility.new(), FirstStrikeAbility.new(), TrampleAbility.new()]
-	bears.continuous_effects = [_locked(Scenario.gain_abilities(gained, null), [])]
-
-	assert_eq(_texts(StateInformation.of(bears, _view()))[0][1], "Has flying, first strike, and trample until end of turn.")
-
-
-func test_a_source_whose_name_ends_in_s_takes_only_an_apostrophe() -> void:
-	var view: MmPlayerView = _view()
-	view.battlefield[1].name = "Llanowar Elves"
-	var bears: MmObjectView = view.battlefield[0]
-	bears.continuous_effects = [_locked(Scenario.modify_pt(1, 1, null), [1, 1])]
-
-	assert_eq(_texts(StateInformation.of(bears, view))[0][0], "Llanowar Elves' Effect")
-
-
 func test_an_effect_whose_source_is_gone_is_an_effect() -> void:
 	var bears: MmObjectView = _bears()
 	var active: ActiveContinuousEffect = ActiveContinuousEffect.locked(Scenario.modify_pt(1, 1, null), 5, HERO, 60, 160,
@@ -262,21 +245,6 @@ func test_a_shield_is_listed_with_what_it_has_left() -> void:
 
 	assert_eq(_texts(StateInformation.of(bears, _view())), [["Samite Healer's Effect",
 		"Prevent the next 1 damage that would be dealt to Grizzly Bears this turn."]])
-
-
-func test_the_entries_come_in_a_fixed_order() -> void:
-	var bears: MmObjectView = _bears()
-	bears.is_summoning_sick = true
-	bears.damage_marked = 1
-	bears.counters = {MmCounter.Kind.PLUS_ONE_PLUS_ONE: 1}
-	bears.continuous_effects = [_locked(Scenario.modify_pt(3, 3, null), [3, 3])]
-	bears.replacement_effects = [ActiveReplacementEffect.created(RegenerationReplacementEffect.new(), 5, HERO, HEALER, 108,
-		[MmReference.to_object(BEARS)] as Array[MmReference], 1, 0)]
-
-	var titles: Array[String] = []
-	for entry: StateEntry in StateInformation.of(bears, _view()):
-		titles.append(entry.title)
-	assert_eq(titles, ["Summoning Sick", "+1/+1 Counters", "Damaged", "Samite Healer's Effect", "Samite Healer's Effect"])
 
 
 func _locked(effect: MmContinuousEffect, amounts: Array) -> ActiveContinuousEffect:

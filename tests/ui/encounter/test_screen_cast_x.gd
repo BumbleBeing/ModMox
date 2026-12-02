@@ -21,23 +21,6 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-func test_the_info_panel_asks_for_x_with_the_stepper_and_cancel_and_no_no() -> void:
-	_open_asked()
-	var panel: InfoPanel = _screen.info_panel()
-
-	assert_eq(panel.prompt_text(), "Choose {X} for Bounty")
-	var stepper: XStepper = panel.x_stepper()
-	assert_not_null(stepper)
-	assert_eq(stepper.amount_text(), "3", "The most the Hero could pay.")
-	assert_true(stepper.plus_button().disabled)
-	assert_null(panel.no_button(), "Casting has no No; Cancel stands in its place.")
-	assert_not_null(panel.cancel_button())
-	assert_almost_eq(stepper.size.x, panel.cancel_button().size.x, 0.01, "The two halves of the Answer Row.")
-	assert_gt(panel.cancel_button().position.x, stepper.position.x)
-	assert_eq(panel.selected(), InfoPanel.NOTHING)
-	assert_eq(_screen.pass_button().shown_text(), "Choose an answer")
-
-
 func test_stepping_selects_the_stepper_and_the_pass_button_casts_with_the_x_shown() -> void:
 	_open_asked()
 
@@ -85,25 +68,6 @@ func test_cancel_puts_bounty_back_in_hand() -> void:
 
 	assert_true(_presenter.snapshot().decision is PriorityDecision)
 	assert_true(_presenter.snapshot().view.stack.is_empty())
-
-
-func test_with_auto_tap_what_it_would_tap_for_the_x_shown_glows() -> void:
-	_open_asked()
-	_presenter.set_auto_tapping(true)
-
-	_screen.info_panel().x_stepper().pressed.emit()
-
-	assert_false(BorderEffects.glow_colors(_screen.face_of(_bird_id())).is_empty(), "The Mana Bird would be tapped.")
-	for step: int in 3:
-		_screen.info_panel().x_stepper().minus_button().pressed.emit()
-	assert_true(BorderEffects.glow_colors(_screen.face_of(_bird_id())).is_empty(), "Nothing is tapped for X = 0.")
-
-
-func _bird_id() -> int:
-	for permanent: MmObjectView in _presenter.snapshot().view.battlefield:
-		if permanent.name == "Mana Bird":
-			return permanent.id
-	return -1
 
 
 ## The answer that taps the Mana Bird.

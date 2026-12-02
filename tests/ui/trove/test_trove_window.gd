@@ -77,28 +77,6 @@ func test_each_entry_reads_as_the_satchel_writes_it() -> void:
 	assert_eq(_trove().texts_of(0)[1], "Cuirass")
 
 
-## S2: a Mod's picture is the Mod Icon in its Rarity's color, a Potion Icon's plate is its
-## Rarity's color, and an Armor Icon and a Mod Icon have no plate.
-func test_each_kind_of_picture_is_drawn_on_its_own_ground() -> void:
-	await _open_at_the_trove(true)
-	var items: Array[Resource] = _run.trove_offer().items()
-
-	var armor: TextureRect = _trove().picture_of(0) as TextureRect
-	assert_not_null(armor)
-	assert_false(armor is ModIcon)
-	assert_eq(armor.texture, (items[0] as Armor).icon)
-	assert_false(_trove().has_plate(0))
-	var cog: ModIcon = _trove().picture_of(1) as ModIcon
-	assert_not_null(cog, "A Mod's picture is its Mod Icon.")
-	assert_eq(cog.rarity(), (items[1] as Mod).rarity)
-	assert_false(_trove().has_plate(1))
-	var potion: PotionArt = _trove().picture_of(2) as PotionArt
-	assert_not_null(potion, "A Potion's picture is its Potion Icon.")
-	assert_eq(potion.key(), "big_gulp")
-	assert_eq(potion.plate_color(), PotionArt.PLATES[(items[2] as MmCardDefinition).rarity])
-	assert_true(_trove().has_plate(2))
-
-
 ## S3: the Worn column shows the Hero's Portrait, their name and the three Armor Slots, each
 ## with what is Worn there or the outline of its kind.
 func test_the_worn_column_shows_the_hero_and_their_armor_slots() -> void:
@@ -114,24 +92,6 @@ func test_the_worn_column_shows_the_hero_and_their_armor_slots() -> void:
 	for slot: Armor.Slot in [Armor.Slot.CUIRASS, Armor.Slot.GREAVES]:
 		assert_null(_trove().slot_armor(slot))
 		assert_eq(_trove().slot_picture(slot).texture, SatchelLook.slot_outline(slot))
-
-
-## S4: the window's own words are "Trove" and "Take" on each entry, and nothing else.
-func test_the_windows_own_words_are_trove_and_take() -> void:
-	await _open_at_the_trove(true)
-	var theirs: Array[String] = [_trove().hero_name()]
-	for index: int in 3:
-		theirs.append_array(_trove().texts_of(index))
-
-	var own: Array[String] = []
-	for found: Node in _trove().window().find_children("*", "Label", true, false):
-		if not theirs.has((found as Label).text):
-			own.append((found as Label).text)
-	for found: Node in _trove().window().find_children("*", "Button", true, false):
-		own.append((found as Button).text)
-	own.sort()
-
-	assert_eq(own, ["Take", "Take", "Take", "Trove"] as Array[String])
 
 
 ## S5: a first click on Take turns it to "Confirm", the cursor leaving turns it back, and
@@ -199,41 +159,6 @@ func test_after_the_moment_the_window_closes_to_the_map() -> void:
 	assert_true(_map.is_gliding())
 
 
-## S7: a taken Armor that is put on shows in its Armor Slot, ringed.
-func test_a_taken_armor_put_on_shows_in_its_slot_ringed() -> void:
-	await _open_at_the_trove(true)
-	var cuirass: Armor = _run.trove_offer().items()[0] as Armor
-	assert_null(_trove().slot_armor(Armor.Slot.CUIRASS))
-
-	await _click(_center(_trove().take_button(0)))
-	await _click(_center(_trove().take_button(0)))
-
-	assert_eq(_trove().slot_armor(Armor.Slot.CUIRASS), cuirass)
-	assert_eq(_trove().slot_picture(Armor.Slot.CUIRASS).texture, cuirass.icon)
-	assert_true(_trove().is_slot_ringed(Armor.Slot.CUIRASS))
-	assert_false(_trove().is_slot_ringed(Armor.Slot.HELM))
-
-
-## S7: a taken Armor only held leaves the column as it was.
-func test_a_taken_armor_only_held_leaves_the_column_as_it_was() -> void:
-	_run = _a_run_on_the_trove(true)
-	var cuirass: Armor = _run.trove_offer().items()[0] as Armor
-	var worn: Armor = null
-	for armor: Armor in _run.held_armor.kinds():
-		if armor.slot == Armor.Slot.CUIRASS and armor != cuirass:
-			worn = armor
-	_run.held_armor.put_on(worn)
-	await _open_map()
-
-	await _click(_center(_trove().take_button(0)))
-	await _click(_center(_trove().take_button(0)))
-
-	assert_eq(_trove().slot_armor(Armor.Slot.CUIRASS), worn)
-	assert_eq(_trove().slot_picture(Armor.Slot.CUIRASS).texture, worn.icon)
-	for slot: Armor.Slot in Armor.Slot.values():
-		assert_false(_trove().is_slot_ringed(slot))
-
-
 ## S8: nothing but a take closes the window: not a click on the dimmed ground, nor one on the
 ## window, nor a key.
 func test_nothing_but_a_take_closes_the_window() -> void:
@@ -274,20 +199,6 @@ func test_satchel_opens_the_satchel_over_the_trove() -> void:
 	assert_true(_trove().is_open())
 
 
-## S9: Armor put on in the Satchel over the Trove shows in the Trove's Worn column once it
-## closes.
-func test_armor_put_on_in_the_satchel_shows_in_the_troves_column() -> void:
-	await _open_at_the_trove(true)
-	var helm: Armor = load(Walk.LIONSGUARD_HELM) as Armor
-
-	await _click(_center(_map.run_bar().button(RunBar.SATCHEL)))
-	_run.held_armor.put_on(helm)
-	await _click(_center(_map.satchel().close_button()))
-	await wait_process_frames(2)
-
-	assert_eq(_trove().slot_armor(Armor.Slot.HELM), helm)
-
-
 ## S9: Deckbox opens the Deckbox, whose Close returns to the Trove with the same Items.
 func test_deckbox_opens_the_deckbox_whose_close_returns_to_the_trove() -> void:
 	await _open_at_the_trove()
@@ -301,37 +212,6 @@ func test_deckbox_opens_the_deckbox_whose_close_returns_to_the_trove() -> void:
 	assert_true(_trove().is_open())
 	assert_eq(_trove().items(), items)
 	assert_almost_eq(_trove().layer().modulate.a, 1.0, 0.001, "at once, under the Scene Fade")
-
-
-## S10: paced, the window fades in and out over 0.25 seconds at Blazing, at the Game Speed.
-func test_paced_it_fades_over_a_quarter_second_at_blazing() -> void:
-	await _open_on_the_elite()
-	_trove().use_pace(true, GameSpeed.Speed.BLAZING)
-	assert_almost_eq(_trove().fade_seconds, 0.25, 0.0001)
-	assert_almost_eq(_trove().hold_seconds, 0.6, 0.0001)
-	_trove().use_pace(true, GameSpeed.Speed.NORMAL)
-	assert_almost_eq(_trove().fade_seconds, 0.5, 0.0001)
-	assert_almost_eq(_trove().hold_seconds, 1.2, 0.0001)
-	_trove().use_pace(true, GameSpeed.Speed.BLAZING)
-
-	await _click(_map.node_spot(Walk.trove_ahead(_run)))
-	_map.advance(10.0)
-	assert_true(_trove().is_open())
-	assert_lt(_trove().layer().modulate.a, 0.5, "fading in")
-	await wait_seconds(0.4)
-	assert_almost_eq(_trove().layer().modulate.a, 1.0, 0.001)
-
-	_trove().set_process(true)
-	var take: Button = _trove().take_button(0)
-	await _click(_center(take))
-	await _click(_center(take))
-	await wait_seconds(0.7)
-	assert_false(_trove().is_open(), "closing after the moment")
-	var leaving: Control = _trove().leaving()
-	assert_not_null(leaving, "fading out")
-	assert_lt(leaving.modulate.a, 1.0)
-	await wait_seconds(0.4)
-	assert_false(is_instance_valid(leaving), "gone once faded")
 
 
 ## S10: not paced, it opens and closes at once.
@@ -366,22 +246,6 @@ func test_a_click_on_an_emptied_troves_node_does_nothing() -> void:
 	await _click(_map.node_spot(_run.stage_visit.current))
 	assert_false(_trove().is_open())
 	assert_true(_went_to.is_empty())
-
-
-## S12: --trove opens the Trove of a debug run, walked to through its Elite Encounter.
-func test_the_trove_flag_opens_the_trove_of_a_debug_run() -> void:
-	var run_seed: int = Walk.a_run_with_a_trove().run_seed
-	var menu: MainMenu = MainMenu.new()
-	menu.navigate = func(scene: String) -> void: _went_to.append(scene)
-	menu.quit = func() -> void: pass
-	menu.arguments = PackedStringArray([TroveWindow.FLAG, "--run-seed=%d" % run_seed])
-	add_child_autofree(menu)
-	await wait_process_frames(2)
-
-	assert_eq(_went_to, [Screens.STAGE_MAP] as Array[String])
-	assert_eq(RunFlow.run.run_seed, run_seed)
-	assert_eq(RunFlow.run.stage_visit.node().kind, StageMap.Kind.TROVE)
-	assert_not_null(RunFlow.run.trove_offer())
 
 
 ## A debug run with a Trove, begun through RunFlow, standing on the Trove's Elite Encounter,

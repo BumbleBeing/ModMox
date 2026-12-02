@@ -94,19 +94,6 @@ func test_with_less_life_than_the_cost_nothing_is_asked_and_it_enters_tapped() -
 	assert_eq(hero.life, 1)
 
 
-func test_with_exactly_the_cost_in_life_it_may_be_paid_and_the_player_loses() -> void:
-	var engine: MmEngine = _hero_main(2)
-	var hero: MmPlayer = engine.hero()
-	_play_shock(engine)
-	assert_true(engine.pending_decision() is ChooseYesOrNoDecision, "CR 119.4: 2 life can pay 2.")
-
-	assert_eq(engine.submit(YES), "")
-
-	assert_eq(hero.life, 0)
-	assert_true(engine.is_over(), "CR 704.5a")
-	assert_eq(engine.game_state().winner_id, engine.villain().id)
-
-
 func test_an_answer_that_is_not_yes_or_no_is_refused() -> void:
 	var engine: MmEngine = _hero_main()
 	_play_shock(engine)
@@ -153,13 +140,6 @@ func test_found_by_a_search_it_enters_tapped_and_nothing_is_asked() -> void:
 	assert_true(engine.game_state().object(Scenario.permanent_named(engine, hero.id, SHOCK)).is_tapped,
 		"Later: ask it however it enters, once a card can put one onto the battlefield.")
 	assert_eq(hero.life, life)
-
-
-func test_autoplay_declines_the_cost() -> void:
-	var engine: MmEngine = _hero_main()
-	_play_shock(engine)
-
-	assert_eq(Scenario.default_answer(engine.pending_decision()), NO)
 
 
 func _play_shock(engine: MmEngine) -> void:

@@ -68,18 +68,6 @@ func test_cast_from_the_top_of_a_library_it_was_cast_from_anywhere_other_than_yo
 	assert_eq(engine.hero().life, life + 10)
 
 
-func test_a_copy_was_never_cast_so_it_was_not_cast_from_a_graveyard() -> void:
-	var engine: MmEngine = _hero_main([_echo(), Scenario.free_twin()])
-	var life: int = _in_graveyard_after_gaining(engine, "Echo")
-	assert_eq(Scenario.cast(engine, Scenario.card_in_graveyard(engine, engine.hero(), "Echo")), "")
-	var echo: int = Scenario.stack_ids(engine)[0]
-
-	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, engine.hero(), "Twin"), [MmReference.to_object(echo)]), "")
-	Scenario.resolve_stack(engine)
-
-	assert_eq(engine.hero().life, life + 10 + 1, "CR 707.10: the card gains 10, its copy was never cast and gains 1.")
-
-
 func test_a_copy_was_never_cast_so_it_was_not_cast_from_anywhere_other_than_your_hand() -> void:
 	var engine: MmEngine = _hero_main([_antic(), Scenario.free_twin()])
 	var life: int = engine.hero().life

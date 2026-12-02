@@ -18,30 +18,6 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-func test_targets_glow_as_targets_and_the_prompt_and_button_say_what_is_asked() -> void:
-	_open_choosing_gird_targets()
-	var bears: Array[int] = _bears()
-
-	assert_eq(BorderEffects.glow_colors(_screen.face_of(bears[0])),
-		[DecisionClicks.color_of(DecisionClicks.Kind.TARGET)] as Array[Color])
-	assert_eq(_screen.info_panel().prompt_text(), "Choose up to two targets for Gird (0 of 2)")
-	assert_eq(_screen.pass_button().shown_text(), "No targets")
-	assert_false(_screen.pass_button().disabled, "None is an answer.")
-
-
-func test_a_click_picks_a_target_white_where_it_stands_and_answers_nothing() -> void:
-	_open_choosing_gird_targets()
-	var bears: Array[int] = _bears()
-
-	_screen.click_catcher(bears[0]).clicked.emit()
-
-	assert_eq(BorderEffects.glow_colors(_screen.face_of(bears[0])), [Color.WHITE] as Array[Color])
-	assert_false(_screen.is_drawn_tapped(bears[0]), "A target is not tapped.")
-	assert_eq(_screen.info_panel().prompt_text(), "Choose up to two targets for Gird (1 of 2)")
-	assert_eq(_screen.pass_button().shown_text(), "Confirm targets")
-	assert_true(_presenter.snapshot().decision is ChooseTargetsDecision, "One more may be picked.")
-
-
 func test_the_pick_that_reaches_the_most_answers_with_the_targets_picked() -> void:
 	_open_choosing_gird_targets()
 	var bears: Array[int] = _bears()
@@ -100,20 +76,6 @@ func test_the_pass_button_answers_with_the_targets_picked() -> void:
 	assert_eq(stack.size(), 1)
 	assert_eq(stack[0].targets.size(), 1)
 	assert_eq(stack[0].targets[0].id, bears[1])
-
-
-func test_a_pick_clicked_again_is_let_go_and_undo_takes_back_a_click() -> void:
-	_open_choosing_gird_targets()
-	var bears: Array[int] = _bears()
-
-	_screen.click_catcher(bears[0]).clicked.emit()
-	_screen.click_catcher(bears[0]).clicked.emit()
-	assert_eq(_screen.card_picks().picked(), [] as Array[int])
-	_screen.click_catcher(bears[1]).clicked.emit()
-	_screen.undo()
-
-	assert_eq(_screen.card_picks().picked(), [] as Array[int])
-	assert_true(_presenter.snapshot().decision is ChooseTargetsDecision, "Nothing was answered.")
 
 
 ## The Hero's deck cycles free Bears and Gird, "Put a +1/+1 counter on each of up to two

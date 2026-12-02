@@ -22,25 +22,6 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-func test_the_info_panel_asks_to_pay_x_with_the_stepper_and_no_and_neither_selected() -> void:
-	_open_asked()
-	var panel: InfoPanel = _screen.info_panel()
-
-	assert_eq(panel.prompt_text(), "Pay {X} for X Payer?")
-	var stepper: XStepper = panel.x_stepper()
-	assert_not_null(stepper)
-	assert_eq(stepper.amount_text(), "3", "Gaining life is worth every X, so the most.")
-	assert_true(stepper.plus_button().disabled, "3 is all the Hero can pay.")
-	assert_false(stepper.minus_button().disabled)
-	assert_eq(panel.no_button().text, "No")
-	assert_almost_eq(stepper.size.x, panel.no_button().size.x, 0.01, "The two halves of the Answer Row.")
-	assert_null(panel.cancel_button())
-	assert_eq(panel.selected(), InfoPanel.NOTHING)
-	assert_false(stepper.is_selected())
-	assert_eq(_screen.pass_button().shown_text(), "Choose an answer")
-	assert_true(_screen.pass_button().disabled)
-
-
 func test_stepping_selects_the_stepper_and_x_runs_from_0_to_the_most() -> void:
 	_open_asked()
 

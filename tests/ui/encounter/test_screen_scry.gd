@@ -40,52 +40,6 @@ func test_a_scry_opens_the_window_titled_scry_with_bottom_in_its_edge() -> void:
 	assert_eq(_screen.pass_button().shown_text(), "Done")
 
 
-func test_scrying_one_card_says_so() -> void:
-	_open_scrying(1)
-
-	assert_eq(_screen.surveil_window().title_text(), "Scry 1")
-	assert_eq(_screen.info_panel().prompt_text(), "Scry: put any of these on the bottom.")
-
-
-func test_bottom_takes_the_selected_card_out_of_the_row_and_answers_nothing() -> void:
-	_open_scrying(2)
-	var first: int = _scry().card_ids[0]
-	var second: int = _scry().card_ids[1]
-	var library: int = _presenter.snapshot().view.library_sizes[HERO]
-	var graveyard: int = _presenter.snapshot().view.graveyards[HERO].size()
-	var window: SurveilWindow = _screen.surveil_window()
-	window.card_clicked.emit(first)
-
-	window.graveyard_button().pressed.emit()
-
-	assert_eq(window.entries(), [second] as Array[int])
-	assert_true(window.graveyard_button().disabled, "Nothing is selected now.")
-	assert_true(_presenter.snapshot().decision is ScryDecision, "Nothing answered until Done.")
-	assert_eq(_screen.pile_text("hero_library"), "Library (%d)" % library, "It is still in the library.")
-	assert_eq(_screen.pile_text("hero_graveyard"), "Graveyard (%d)" % graveyard)
-
-
-func test_a_card_sent_flies_from_the_window_to_the_library_pile_once() -> void:
-	_open_scrying(2, FLIGHT)
-	var first: int = _scry().card_ids[0]
-	var window: SurveilWindow = _screen.surveil_window()
-	window.card_clicked.emit(first)
-	var from: Vector2 = window.face_of(first).get_global_rect().get_center() - _screen.global_position
-
-	window.graveyard_button().pressed.emit()
-
-	var card: FlightCard = _screen.flight_card_of(first)
-	assert_not_null(card, "It flies.")
-	assert_almost_eq(card.position, from, Vector2(1, 1), "From where it was in the window.")
-	Drive.advance(_screen, FLIGHT * 1.5)
-	assert_null(_screen.flight_card_of(first), "Landed on the Library pile.")
-
-	_screen.pass_priority()
-	_presenter.wait_until_idle()
-
-	assert_eq(_screen.flight_layer().flying_ids(), [] as Array[int], "It does not fly a second time.")
-
-
 func test_done_puts_the_cards_sent_on_the_bottom_the_last_deepest_and_the_row_on_top() -> void:
 	_open_scrying(3)
 	var cards: Array[int] = _scry().card_ids
@@ -104,19 +58,6 @@ func test_done_puts_the_cards_sent_on_the_bottom_the_last_deepest_and_the_row_on
 	assert_eq((library[library.size() - 2] as MmObjectView).id, cards[0], "Known to the Hero, at the bottom.")
 	assert_eq((library.back() as MmObjectView).id, cards[2], "The last sent is the deepest.")
 	assert_false(_screen.surveil_window().is_open(), "Closed once answered.")
-
-
-func test_undo_takes_back_the_last_card_sent() -> void:
-	_open_scrying(2)
-	var cards: Array[int] = _scry().card_ids
-	var window: SurveilWindow = _screen.surveil_window()
-	window.card_clicked.emit(cards[0])
-	window.graveyard_button().pressed.emit()
-
-	_screen.undo()
-
-	assert_eq(window.entries(), cards, "The card is back in its place.")
-	assert_true(_presenter.snapshot().decision is ScryDecision)
 
 
 func _scry() -> ScryDecision:

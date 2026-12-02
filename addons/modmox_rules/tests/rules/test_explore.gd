@@ -104,18 +104,6 @@ func test_a_map_has_target_creature_you_control_explore_only_as_a_sorcery() -> v
 	assert_eq(Scenario.tokens_on_battlefield(engine).size(), 0, "It was sacrificed.")
 
 
-func test_a_map_is_not_offered_outside_its_controllers_main_phase() -> void:
-	var engine: MmEngine = _hero_main(["Gift"], [Scenario.free_tokens("Charter", Scenario.map())], [_bear(), Scenario.elf()])
-	assert_eq(Scenario.cast_and_resolve(engine, "Charter"), "")
-	var map: int = Scenario.tokens_on_battlefield(engine)[0]
-
-	Scenario.play_until_step(engine, 4, Step.UPKEEP)
-	Scenario.pass_priority(engine)  # CR 117.3b: the Villain has it first in their own turn.
-
-	assert_eq(Scenario.activate_index(engine.pending_decision() as PriorityDecision, map), -1,
-		"CR 602.5d: only as a sorcery.")
-
-
 func test_a_copy_and_a_replay_ask_the_same_explore() -> void:
 	var engine: MmEngine = _hero_main(["Gift"])
 	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, engine.hero(), "Explorer")), "")

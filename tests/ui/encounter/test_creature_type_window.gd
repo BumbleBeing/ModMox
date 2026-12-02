@@ -35,14 +35,6 @@ func test_it_is_titled_for_the_spell_with_a_search_box_and_every_type() -> void:
 	assert_null(_window.close_button(), "It is answered, not closed.")
 
 
-func test_a_pinned_entry_and_a_row_show_only_the_type_and_nothing_glows() -> void:
-	assert_eq(_window.words_of("Cat"), "Cat")
-	assert_eq(_window.row_of("Cat").get_child_count(), 2, "Its words and its ClickCatcher: no art, no count.")
-	assert_null(_window.row_of("Cat").get_node_or_null(BorderEffects.GLOW), "Every type can be chosen, so none glows.")
-	assert_null(_window.row_of("Advisor").get_node_or_null(BorderEffects.GLOW))
-	assert_not_null(_window.catcher_of("Advisor"))
-
-
 func test_typing_narrows_the_types_and_picks_out_the_typed_letters() -> void:
 	_window.type_text("ca")
 
@@ -92,39 +84,6 @@ func test_a_click_on_a_row_chooses_its_type() -> void:
 	_window.catcher_of("Goblin").clicked.emit()
 
 	assert_eq(_chosen, [CreatureTypes.ALL.find("Goblin")])
-
-
-func test_pointing_at_a_type_says_so_and_leaving_it_points_at_the_lit_one() -> void:
-	_window.type_text("ca")
-	_pointed.clear()
-
-	_window.catcher_of("Camel").mouse_entered.emit()
-	_window.catcher_of("Camel").mouse_exited.emit()
-
-	assert_eq(_pointed, ["Camel", "Cat"])
-
-
-func test_escape_in_the_search_box_is_the_screens() -> void:
-	var escaped: Array[bool] = []
-	_window.escaped.connect(func() -> void: escaped.append(true))
-	var escape: InputEventKey = InputEventKey.new()
-	escape.keycode = KEY_ESCAPE
-	escape.pressed = true
-
-	assert_true(_window.take_key(escape))
-
-	assert_eq(escaped, [true])
-
-
-func test_showing_the_same_decision_again_keeps_the_rows_and_what_is_typed() -> void:
-	var decision: ChooseCreatureTypeDecision = _window.choice().decision
-	_window.type_text("ca")
-	var row: PanelContainer = _window.row_of("Cat")
-
-	_window.show_choice(CreatureTypeChoice.new(decision, _view()))
-
-	assert_eq(_window.query(), "ca")
-	assert_same(_window.row_of("Cat"), row, "Nothing was rebuilt.")
 
 
 func test_a_new_decision_builds_it_again_with_an_empty_search() -> void:

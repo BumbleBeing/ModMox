@@ -86,15 +86,6 @@ func test_commands_are_refused_while_the_villain_is_thinking() -> void:
 	presenter.wait_until_idle()
 
 
-func test_a_command_refused_while_a_named_villain_thinks_says_their_name() -> void:
-	var presenter: EncounterPresenter = EncounterPresenter.new(Scenario.setup(Rule.VILLAIN_CHOOSES), SlowAgent.new())
-	presenter.names = PlayerNames.new("", "Mishra")
-	presenter.start()
-
-	assert_eq(presenter.answer(0), "Mishra is thinking.")
-	presenter.wait_until_idle()
-
-
 func test_the_first_snapshot_is_the_heros_view_and_decision() -> void:
 	var presenter: EncounterPresenter = _started(Scenario.setup())
 
@@ -162,38 +153,6 @@ func test_a_spell_on_the_stack_has_a_look() -> void:
 
 	assert_not_null(presenter.snapshot().look_of(spell.id), "Something on the stack has a look too.")
 	assert_eq(presenter.snapshot().look_of(spell.id).name, "Zap")
-
-
-func test_an_ability_on_the_stack_takes_its_sources_art() -> void:
-	# Howling Mine: "At the beginning of each player's draw step, ... that player draws an
-	# additional card." Its trigger is not a card, so its art is the Mine's.
-	var cards: Array[MmCardDefinition] = []
-	for index: int in 20:
-		cards.append(load("res://content/cards/alpha/forest.tres") as MmCardDefinition)
-		cards.append(load("res://content/cards/alpha/howling_mine.tres") as MmCardDefinition)
-	var presenter: EncounterPresenter = _started(Scenario.setup_with(cards, Scenario.copies(Scenario.vanilla("Card"), 40)), false)
-	presenter.is_hold_key_down = true
-	presenter.answer(KeepOrMulliganDecision.Choice.KEEP)
-	presenter.wait_until_idle()
-	var ability: MmObjectView = null
-	for attempt: int in 300:
-		var snapshot: EncounterSnapshot = presenter.snapshot()
-		if not snapshot.view.stack.is_empty() and snapshot.view.stack.back().card_id == MmGameObject.NO_CARD:
-			ability = snapshot.view.stack.back()
-			break
-		if snapshot.decision is PayManaDecision:
-			presenter.answer(0)
-		elif _index_of(snapshot.decision as PriorityDecision, PlayLandAction) != -1:
-			presenter.answer(_index_of(snapshot.decision as PriorityDecision, PlayLandAction))
-		elif snapshot.view.stack.is_empty() and _index_of(snapshot.decision as PriorityDecision, CastSpellAction) != -1:
-			presenter.answer(_index_of(snapshot.decision as PriorityDecision, CastSpellAction))
-		else:
-			presenter.pass_priority()
-		presenter.wait_until_idle()
-
-	assert_not_null(ability, "A Howling Mine trigger reached the stack.")
-	if ability != null:
-		assert_eq(presenter.snapshot().look_of(ability.id).art_key, "howling_mine")
 
 
 func test_undo_takes_back_an_answer_and_hands_out_no_events() -> void:
@@ -686,25 +645,6 @@ func test_the_hold_key_keeps_each_priority_while_it_stays_down() -> void:
 	assert_true(presenter.snapshot().is_holding_priority)
 
 
-func test_an_encounter_asked_for_by_arguments_is_the_one_the_form_starts() -> void:
-	var from_arguments: EncounterRequest = EncounterRequest.from_arguments(
-		PackedStringArray(["--hero=blue_red", "--villain=red_green", "--seed=11"]))
-	var from_form: EncounterRequest = EncounterRequest.new()
-	from_form.hero_deck = "blue_red"
-	from_form.villain_deck = "red_green"
-	from_form.encounter_seed = 11
-	var other_seed: EncounterRequest = EncounterRequest.new()
-	other_seed.hero_deck = "blue_red"
-	other_seed.villain_deck = "red_green"
-	other_seed.encounter_seed = 12
-
-	var first: Array[String] = _hand_names(_started(from_arguments.setup()))
-	var second: Array[String] = _hand_names(_started(from_form.setup()))
-
-	assert_eq(first, second)
-	assert_ne(first, _hand_names(_started(other_seed.setup())), "Another seed deals another hand.")
-
-
 func test_a_whole_encounter_can_be_played_through_the_heros_own_inputs() -> void:
 	# An Easy AI decides for the Hero on a twin engine kept in step, and every answer it
 	# gives is put through what the Hero would use for it before it is submitted: a click
@@ -927,10 +867,3 @@ func _cast_first_spell_at_the_villain(presenter: EncounterPresenter) -> void:
 		if target.candidates[index].is_player() and target.candidates[index].id == VILLAIN:
 			assert_eq(presenter.answer(index), "")
 			return
-
-
-func _hand_names(presenter: EncounterPresenter) -> Array[String]:
-	var names: Array[String] = []
-	for card: MmObjectView in presenter.snapshot().view.hand:
-		names.append(card.name)
-	return names

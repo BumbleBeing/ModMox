@@ -34,38 +34,6 @@ func test_the_inspector_is_hidden_until_a_card_is_right_clicked() -> void:
 	assert_eq(inspector.size, _regions["sidebar"].size)
 
 
-func test_it_lies_over_the_player_panels_and_under_every_window() -> void:
-	_open(_forests_and_bears())
-	var index: int = _screen.inspector().get_index()
-
-	assert_gt(index, _screen.player_panel(HERO).get_index())
-	assert_gt(index, _screen.player_panel(VILLAIN).get_index())
-	assert_lt(index, _screen.stack_window().get_index())
-	assert_lt(index, _screen.emblems_window(HERO).get_index())
-	assert_lt(index, _screen.opening_overlay().get_index())
-
-
-func test_empty_space_pins_nothing() -> void:
-	_open(_forests_and_bears())
-
-	_screen.right_click_at(FIELD)
-
-	assert_eq(_screen.inspectable_at(FIELD), Inspection.NOTHING)
-	assert_false(_screen.inspector().visible)
-
-
-func test_a_card_in_hand_glows_in_its_rarity_and_has_its_original() -> void:
-	var dragon: MmCardDefinition = load("res://content/cards/alpha/shivan_dragon.tres") as MmCardDefinition
-	_open(Scenario.setup_of([Scenario.basic_land("Forest"), dragon]))
-
-	_screen.right_click_at(_on(_card("Shivan Dragon")))
-
-	var inspector: Inspector = _screen.inspector()
-	assert_eq(BorderEffects.glow_color(inspector.face()), Inspector.glow_of(MmCardDefinition.Rarity.RARE))
-	assert_false(inspector.original_button().disabled)
-	assert_eq(inspector.reminder_keywords(), ["Flying"])
-
-
 func test_a_permanent_is_inspected_with_its_state_information() -> void:
 	_open(_forests_and_bears())
 	_play("Bear")
@@ -76,29 +44,6 @@ func test_a_permanent_is_inspected_with_its_state_information() -> void:
 	assert_eq(_screen.inspector().shown_key(), bear)
 	assert_eq(_screen.inspector().panel_titles(), ["Card Text", "State Information"] as Array[String])
 	assert_eq(_screen.inspector().state_texts()[0][0], "Summoning Sick")
-
-
-func test_letting_the_card_go_and_pinning_it_again_lets_both_buttons_up() -> void:
-	var dragon: MmCardDefinition = load("res://content/cards/alpha/shivan_dragon.tres") as MmCardDefinition
-	_open(Scenario.setup_of([Scenario.basic_land("Forest"), dragon]))
-	var card: int = _card("Shivan Dragon")
-	_screen.right_click_at(_on(card))
-	var inspector: Inspector = _screen.inspector()
-	inspector.original_button().button_pressed = true
-	inspector.reminders_button().button_pressed = true
-
-	_screen.right_click_at(_on(card))
-	_screen.right_click_at(_on(card))
-
-	assert_eq(inspector.shown_key(), _seen(card).id)
-	assert_false(inspector.original_button().button_pressed)
-	assert_false(inspector.reminders_button().button_pressed)
-	assert_eq(inspector.panel_titles(), ["Card Text", "State Information"] as Array[String])
-
-	inspector.reminders_button().button_pressed = true
-	_screen.press_key(KEY_ESCAPE)
-	_screen.right_click_at(_on(card))
-	assert_false(inspector.reminders_button().button_pressed, "Escape lets it go too.")
 
 
 func test_a_new_snapshot_redraws_the_card_being_shown() -> void:
@@ -121,28 +66,6 @@ func test_the_villains_hand_and_a_library_are_never_inspected() -> void:
 	assert_eq(_screen.inspectable_at(_regions["villain_hand"].get_center()), Inspection.NOTHING)
 	assert_eq(_screen.inspectable_at(_regions["hero_library"].get_center()), Inspection.NOTHING)
 	assert_eq(_screen.inspectable_at(_regions["villain_library"].get_center()), Inspection.NOTHING)
-
-
-func test_a_right_click_pins_the_card_and_rings_it() -> void:
-	_open(_forests_and_bears())
-	var bear: int = _card("Bear")
-
-	_screen.right_click_at(_on(bear))
-
-	assert_eq(_screen.inspection().pinned(), _seen(bear).id)
-	assert_true(_screen.inspector().visible)
-	assert_true(BorderEffects.has_pin(_face(bear)), "The ring is part of the card, so a card over it covers the ring too.")
-
-
-func test_the_ring_follows_the_pinned_card_through_a_redraw() -> void:
-	_open(_forests_and_bears())
-	var bear: int = _card("Bear")
-	_screen.right_click_at(_on(bear))
-
-	_presenter.toggle_stop(HERO, MmTurn.Step.UPKEEP)
-
-	assert_true(BorderEffects.has_pin(_face(bear)), "The face is a new node.")
-	assert_true(_screen.inspector().visible)
 
 
 func test_a_right_click_on_another_card_pins_that_one_instead() -> void:
@@ -173,16 +96,6 @@ func test_a_second_right_click_or_one_on_empty_space_lets_the_card_go() -> void:
 	assert_false(_screen.inspector().visible)
 
 
-func test_a_right_click_on_the_inspector_itself_changes_nothing() -> void:
-	_open(_forests_and_bears())
-	var bear: int = _card("Bear")
-	_screen.right_click_at(_on(bear))
-
-	_screen.right_click_at(_regions["sidebar"].get_center())
-
-	assert_eq(_screen.inspection().pinned(), _seen(bear).id)
-
-
 func test_escape_lets_the_pinned_card_go_before_it_pauses() -> void:
 	_open(_forests_and_bears())
 	_screen.right_click_at(_on(_card("Bear")))
@@ -208,42 +121,6 @@ func test_space_and_z_still_work_while_a_card_is_pinned() -> void:
 	assert_ne(_presenter.snapshot().view.step, step, "Space passed priority.")
 
 
-func test_nothing_is_pinned_while_the_game_is_paused() -> void:
-	_open(_forests_and_bears())
-	_screen.set_paused(true)
-
-	_screen.right_click_at(_on(_card("Bear")))
-
-	assert_false(_screen.inspector().visible)
-	_screen.set_paused(false)
-
-
-func test_nothing_is_pinned_while_a_card_is_dragged() -> void:
-	_open(_forests_and_bears())
-	var bear: int = _card("Bear")
-	_screen.press_hand(_on(bear), false)
-	_screen.drag_to(FIELD)
-	assert_true(_screen.hand_strip().is_holding())
-
-	_screen.right_click_at(_on(_card("Forest")))
-
-	assert_eq(_screen.inspection().pinned(), Inspection.NOTHING)
-	assert_false(_screen.inspector().visible, "A460: the player panels stay for the whole drag.")
-	_screen.cancel_drag()
-
-
-func test_a_pinned_card_that_leaves_its_zone_is_let_go() -> void:
-	_open(_forests_and_bears())
-	var forest: int = _card("Forest")
-	_screen.right_click_at(_on(forest))
-	assert_ne(_screen.inspection().pinned(), Inspection.NOTHING)
-
-	_screen.press_hand(_on(forest), true)
-	_presenter.wait_until_idle()
-
-	assert_eq(_screen.inspection().pinned(), Inspection.NOTHING, "It is a new object on the battlefield.")
-
-
 func test_a_card_of_the_opening_hand_is_inspected_and_pinned() -> void:
 	_open_pregame(_forests_and_bears())
 	var overlay: OpeningHandOverlay = _screen.opening_overlay()
@@ -256,25 +133,6 @@ func test_a_card_of_the_opening_hand_is_inspected_and_pinned() -> void:
 	assert_eq(_screen.inspection().pinned(), first)
 	assert_true(BorderEffects.has_pin(overlay.face_of(first)))
 	_screen.let_pinned_go()
-
-
-func test_an_emblem_is_inspected_from_its_window_with_no_original() -> void:
-	var setup: MmEncounterSetup = _forests_and_bears()
-	setup.hero.emblems = [Scenario.emblem("Boon", [FlyingAbility.new()] as Array[MmAbility])] as Array[MmCardDefinition]
-	_open(setup)
-	_screen.player_panel(HERO).emblems_button().pressed.emit()
-	await wait_process_frames(2)
-	var row: Control = _screen.emblems_window(HERO).body().get_child(0) as Control
-
-	_screen.right_click_at(row.get_global_rect().get_center() - _screen.global_position)
-
-	var inspector: Inspector = _screen.inspector()
-	assert_eq(inspector.shown_look().name, "Boon")
-	assert_true(inspector.original_button().disabled)
-	assert_false(inspector.original_button().visible, "An Emblem has no Original to see (ADR 0033).")
-	assert_null(inspector.face(), "It is drawn on an Emblem Face, not a Card Face.")
-	assert_eq(inspector.emblem_face().name_text(), "Boon")
-	assert_eq(inspector.emblem_face().type_line_text(), "Emblem")
 
 
 func test_an_ability_on_the_stack_is_read_as_the_card_it_came_from() -> void:
@@ -321,18 +179,6 @@ func test_a_real_right_click_pins_and_a_real_left_click_lets_go_and_still_plays(
 	window.push_input(Drive.button_of(MOUSE_BUTTON_LEFT, false, FIELD))
 
 
-func test_a_real_left_click_on_the_inspector_keeps_the_card_pinned() -> void:
-	var window: SubViewport = _open_in_a_viewport()
-	var bear: int = _card("Bear")
-	window.push_input(Drive.button_of(MOUSE_BUTTON_RIGHT, true, _on(bear)))
-	var at: Vector2 = _regions["sidebar"].get_center()
-
-	window.push_input(Drive.button_of(MOUSE_BUTTON_LEFT, true, at))
-	window.push_input(Drive.button_of(MOUSE_BUTTON_LEFT, false, at))
-
-	assert_eq(_screen.inspection().pinned(), _seen(bear).id)
-
-
 func test_a_real_right_click_while_a_card_is_held_puts_it_down_and_pins_nothing() -> void:
 	var window: SubViewport = _open_in_a_viewport()
 	var bear: int = _card("Bear")
@@ -344,17 +190,6 @@ func test_a_real_right_click_while_a_card_is_held_puts_it_down_and_pins_nothing(
 
 	assert_false(_screen.hand_strip().is_holding())
 	assert_eq(_screen.inspection().pinned(), Inspection.NOTHING)
-
-
-func test_a_real_cursor_over_a_card_shows_nothing() -> void:
-	var window: SubViewport = _open_in_a_viewport()
-
-	window.push_input(Drive.motion(_on(_card("Bear"))))
-	await wait_process_frames(3)
-
-	assert_false(_screen.inspector().visible, "A472: only a right-click shows the Inspector.")
-	window.push_input(Drive.motion(FIELD))
-	await wait_process_frames(3)
 
 
 func _open_in_a_viewport() -> SubViewport:

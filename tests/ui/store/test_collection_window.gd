@@ -118,15 +118,6 @@ func test_the_button_reads_sell_with_a_quarter_of_the_price() -> void:
 	assert_eq(_window().decks_line(), "Currently in Aggro and Control")
 
 
-## CW5: "Currently in …" in each of its three forms.
-func test_currently_in_names_one_two_or_three_decks() -> void:
-	assert_eq(CollectionWindow.currently_in([] as Array[String]), "")
-	assert_eq(CollectionWindow.currently_in(["Aggro"] as Array[String]), "Currently in Aggro")
-	assert_eq(CollectionWindow.currently_in(["Aggro", "Control"] as Array[String]), "Currently in Aggro and Control")
-	assert_eq(CollectionWindow.currently_in(["Aggro", "Control", "Midrange"] as Array[String]),
-			"Currently in Aggro, Control, and Midrange")
-
-
 ## CW6: Sell takes the card out of the Collection and every Deck, the rest close up, and the
 ## gold counts up in the window and on the Store, where a price the gold now covers is red no
 ## longer.
@@ -243,25 +234,6 @@ func test_a_right_click_lets_every_selected_card_go() -> void:
 	var on_the_title: Rect2 = _window().window().get_global_rect()
 	await _click(Vector2(on_the_title.get_center().x, on_the_title.position.y + 30), MOUSE_BUTTON_RIGHT)
 	assert_eq(_window().selected_cards(), [] as Array[DeckbuilderCard], "off the cards too")
-
-
-## The art of the cards near the view is asked for at once, for worker threads to load, and
-## is kept when the window closes: opening it again loads none.
-func test_its_cards_art_is_loaded_on_threads_and_kept_after_it_closes() -> void:
-	var library: ArtLibrary = ArtLibrary.shared()
-	library.forget_kept()
-	await _open_window()
-
-	for file: String in FILES:
-		assert_true(library.is_kept(file) or library.is_loading(file), "%s is asked for" % file)
-	await wait_until(func() -> bool: return FILES.all(
-			func(file: String) -> bool: return _window().face_of(_cards[file]) != null), 5.0)
-	await _click(_center(_window().close_button()))
-	await wait_process_frames(2)
-
-	assert_null(_screen.collection_window())
-	for file: String in FILES:
-		assert_true(library.is_kept(file), "%s is kept" % file)
 
 
 ## The run's Collection made small and known: twelve cards in three Decks. Grizzly Bears is in

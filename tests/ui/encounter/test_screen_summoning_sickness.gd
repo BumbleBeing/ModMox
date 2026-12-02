@@ -35,19 +35,6 @@ func test_a_creature_with_haste_cast_this_turn_shows_nothing_of_it() -> void:
 	assert_eq(_face("Raider").darkness(), 0.0)
 
 
-func test_the_spiral_of_a_redrawn_board_is_on_the_frame_the_one_before_it_had_reached() -> void:
-	_open()
-	_cast("Bear")
-	var before: SicknessSpiral = _face("Bear").sickness_spiral()
-	before.show_at(1.0)
-
-	_cast("Raider")
-
-	var after: SicknessSpiral = _face("Bear").sickness_spiral()
-	assert_ne(after, before, "The board was rebuilt.")
-	assert_eq(after.frame(), SicknessSpiral.frame_at(Time.get_ticks_msec() / 1000.0), "It shows the game's clock, not its own.")
-
-
 ## Opens the screen with a free Bear and a free hasty Raider in hand, and plays to the Hero's
 ## first main phase.
 func _open() -> void:

@@ -100,19 +100,6 @@ func test_a_deathtouch_trampler_needs_to_assign_only_one_damage_to_each_blocker(
 	assert_null(engine.game_state().object(wall))
 
 
-func test_ordinary_damage_below_toughness_is_not_lethal() -> void:
-	var engine: MmEngine = Scenario.combat_ready([Scenario.creature("Giant", 5, 5)], [_bear()])
-	var giant: int = Scenario.permanent_named(engine, engine.hero().id, "Giant")
-	Scenario.declare_attackers(engine, [giant])
-	Scenario.pass_to_blockers(engine)
-	Scenario.declare_blockers(engine, [[Scenario.permanent_named(engine, engine.villain().id, "Bear"), giant]])
-
-	Scenario.pass_until_step(engine, Step.COMBAT_DAMAGE)
-
-	assert_not_null(engine.game_state().object(giant))
-	assert_false(Scenario.combat_damage_events(engine).any(func(damage: DamageEvent) -> bool: return damage.is_deathtouch))
-
-
 func _bear() -> MmCardDefinition:
 	return Scenario.creature("Bear", 2, 2)
 

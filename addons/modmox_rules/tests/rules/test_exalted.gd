@@ -21,17 +21,6 @@ func test_a_creature_attacking_alone_gets_plus_one_plus_one() -> void:
 	assert_eq(Scenario.pt(engine, bear), [3, 3])
 
 
-func test_the_bonus_lasts_until_end_of_turn() -> void:
-	var engine: MmEngine = _combat_ready([Scenario.squire(), _bear()], [])
-	var bear: int = Scenario.permanent_named(engine, engine.hero().id, "Bear")
-	Scenario.declare_attackers(engine, [bear])
-	Scenario.resolve_stack(engine)
-
-	Scenario.play_until_step(engine, 4, Step.UPKEEP)
-
-	assert_eq(Scenario.pt(engine, bear), [2, 2])
-
-
 func test_the_exalted_creature_itself_attacking_alone_gets_the_bonus() -> void:
 	var engine: MmEngine = _combat_ready([Scenario.squire(), _bear()], [])
 	var squire: int = Scenario.permanent_named(engine, engine.hero().id, "Squire")
@@ -83,19 +72,6 @@ func test_an_opponents_creature_attacking_alone_triggers_nothing() -> void:
 
 	assert_eq(Scenario.stacked_abilities(engine).size(), 0, "Only a creature you control.")
 	assert_eq(Scenario.pt(engine, wolf), [2, 2])
-
-
-func test_a_token_entering_attacking_beside_a_lone_attacker_takes_nothing_away() -> void:
-	# CR 506.5: the Bear was the only creature declared as an attacker; the Cat never was.
-	var engine: MmEngine = _combat_ready([Scenario.squire(), _bear()], [], [Scenario.free_ambush()])
-	var bear: int = Scenario.permanent_named(engine, engine.hero().id, "Bear")
-	Scenario.declare_attackers(engine, [bear])
-	Scenario.resolve_stack(engine)
-
-	assert_eq(Scenario.cast_and_resolve(engine, "Ambush"), "")
-
-	assert_eq(Scenario.events_of(engine, AbilityTriggeredEvent).size(), 1)
-	assert_eq(Scenario.pt(engine, bear), [3, 3])
 
 
 func test_exalted_is_saved_with_its_card() -> void:

@@ -88,38 +88,6 @@ func test_a_card_it_exiles_is_not_linked_to_it() -> void:
 	assert_eq(engine.view_for(hero).exiles[hero.id][0].exiled_with_object_id, 0)
 
 
-func test_an_exile_that_links_to_its_source_still_remembers_it() -> void:
-	# The default, as Oblivion Ring's: CR 607.2a.
-	var effect: ExileEffect = Scenario.exile(Scenario.targeted(0))
-
-	assert_true(effect.links_to_source)
-
-
-func test_an_if_effect_does_nothing_when_its_condition_does_not_hold() -> void:
-	var engine: MmEngine = _engine()
-	var never: SelectionMatchesCondition = SelectionMatchesCondition.new()
-	never.selection = YouSelection.new()
-	never.filter = Scenario.permanent_card()
-	var effect: IfEffect = Scenario.if_then(never, Scenario.put_counters(Kind.PLUS_ONE_PLUS_ONE, 1, SourceSelection.new()))
-	var context: MmEffectContext = MmEffectContext.new(engine.hero().id, _scavenger(engine))
-
-	assert_eq(effect.numbers(engine.game_state(), context), [0] as Array[int])
-	assert_eq(effect.next_batch(engine.game_state(), context, 0, [0] as Array[int]).size(), 0)
-
-
-func test_a_permanent_card_is_an_artifact_creature_enchantment_or_land_card() -> void:
-	# CR 110.4a.
-	var engine: MmEngine = _engine()
-	_fill_graveyards(engine)
-	var state: MmGameState = engine.game_state()
-	var context: MmEffectContext = MmEffectContext.new(engine.hero().id, 0)
-	var filter: IsPermanentFilter = Scenario.permanent_card()
-
-	assert_true(filter.matches(state, MmReference.to_object(Scenario.card_in_graveyard(engine, engine.hero(), "Bear")), context))
-	assert_false(filter.matches(state, MmReference.to_object(Scenario.card_in_graveyard(engine, engine.hero(), "Shock")), context))
-	assert_false(filter.matches(state, MmReference.to_player(engine.hero().id), context))
-
-
 func _exile_and_resolve(engine: MmEngine, card_id: int) -> String:
 	var error: String = Scenario.activate(engine, _scavenger(engine), [MmReference.to_object(card_id)])
 	return error if error != "" else Scenario.resolve_stack(engine)

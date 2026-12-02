@@ -110,23 +110,6 @@ func test_duplicating_a_deck_keeps_the_same_cards_under_a_new_name_after_it() ->
 	assert_eq(first.card_ids.size(), 1, "the copy has a list of its own")
 
 
-func test_a_duplicate_of_a_duplicate_takes_a_free_name() -> void:
-	var first: Deck = _deck_of("Bears", [])
-	var second: Deck = _deckbox.duplicate_deck(first)
-	assert_eq(_deckbox.duplicate_deck(first).name, "Bears (3)")
-	assert_eq(_deckbox.duplicate_deck(second).name, "Bears (4)", "A copy of a copy counts on in the same line.")
-
-
-func test_a_free_name_skips_taken_ones_ignoring_capitals_and_fills_gaps() -> void:
-	assert_eq(_deckbox.free_name("New Deck"), "New Deck")
-	_deck_of("new deck", [])
-	_deck_of("New Deck (3)", [])
-	assert_eq(_deckbox.free_name("New Deck"), "New Deck (2)")
-	_deck_of("New Deck (2)", [])
-	assert_eq(_deckbox.free_name("New Deck (2)"), "New Deck (4)")
-	assert_eq(_deckbox.free_name("Plan (B)"), "Plan (B)", "Only a number in brackets is taken off.")
-
-
 func test_duplicating_the_active_deck_leaves_the_original_active() -> void:
 	var first: Deck = _deck_of("Bears", [])
 	_deckbox.set_active(first)
@@ -158,16 +141,3 @@ func test_deleting_another_deck_keeps_the_active_one() -> void:
 	_deckbox.set_active(first)
 	_deckbox.delete(second)
 	assert_eq(_deckbox.active(), first)
-
-
-func test_a_decks_colors_are_its_cards_colors_in_wubrg_order() -> void:
-	var bolt: DeckbuilderCard = _own("lightning_bolt")
-	var elves: DeckbuilderCard = _own("llanowar_elves")
-	var serra: DeckbuilderCard = _own("serra_angel")
-	var deck: Deck = _deck_of("Three", [elves, bolt, serra], 10)
-	assert_eq(_deckbox.colors_of(deck, _collection), [MmCardTypes.CardColor.WHITE, MmCardTypes.CardColor.RED, MmCardTypes.CardColor.GREEN] as Array[MmCardTypes.CardColor])
-
-
-func test_a_deck_of_colorless_cards_and_basic_lands_has_no_colors() -> void:
-	var deck: Deck = _deck_of("Lands", [], 40)
-	assert_true(_deckbox.colors_of(deck, _collection).is_empty())

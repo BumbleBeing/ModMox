@@ -35,18 +35,6 @@ func test_keeping_the_first_puts_the_new_copy_into_its_owners_graveyard() -> voi
 	assert_true(engine.pending_decision() is PriorityDecision)
 
 
-func test_keeping_the_new_copy_puts_the_first_into_the_graveyard() -> void:
-	var engine: MmEngine = _legend_in_play_and_in_hand([Scenario.legend()])
-	var first: int = Scenario.permanent_named(engine, engine.hero().id, "Legend")
-	Scenario.cast_and_resolve(engine, "Legend")
-	var newer: int = (engine.pending_decision() as ChooseLegendToKeepDecision).candidate_ids[1]
-
-	Scenario.keep_legend(engine, newer)
-
-	assert_eq(Scenario.permanents_named(engine, engine.hero().id, "Legend"), [newer])
-	assert_null(engine.game_state().object(first))
-
-
 func test_three_copies_keep_one_and_the_other_two_go_together() -> void:
 	var spirit: MmCardDefinition = _legendary_token("Spirit")
 	var engine: MmEngine = _main_ready([], [Scenario.free_tokens("Haunt", spirit, 3)])

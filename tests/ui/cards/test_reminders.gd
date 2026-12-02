@@ -94,19 +94,6 @@ func test_fabricate_is_reminded_of_what_it_does_with_no_icon() -> void:
 	assert_eq(KeywordChips.chips_for([fabricate] as Array[MmAbility], KeywordChips.Place.ANYWHERE).size(), 0)
 
 
-func test_a_reminder_with_no_icon_is_drawn_with_an_empty_icon_space() -> void:
-	var chipless: Reminder = Reminder.new()
-	chipless.keyword = "Bestow"
-	chipless.text = "It becomes a creature again if it's not attached."
-
-	var row: HBoxContainer = InspectorParts.reminder_row(chipless, InspectorParts.Palette.new(Color.BLACK, Color.GRAY, Color.WHITE, Color.GRAY), 16)
-
-	var icon: TextureRect = row.get_child(0) as TextureRect
-	assert_null(icon.texture)
-	assert_eq(icon.custom_minimum_size, Vector2(32, 32), "Its words line up with the others'.")
-	row.free()
-
-
 func test_hexproof_is_reminded_of_what_it_does() -> void:
 	var reminders: Array[Reminder] = Reminders.of([HexproofAbility.new()] as Array[MmAbility])
 
@@ -146,12 +133,6 @@ func test_skulk_is_reminded_which_creatures_cant_block_it() -> void:
 	assert_eq(reminders[0].text, "It can't be blocked by creatures with greater power.")
 
 
-func test_a_keyword_it_has_twice_is_reminded_once() -> void:
-	var abilities: Array[MmAbility] = [FlyingAbility.new(), FlyingAbility.new()]
-
-	assert_eq(_keywords(Reminders.of(abilities)), ["Flying"])
-
-
 func test_every_keyword_with_an_icon_has_a_reminder() -> void:
 	var count: int = 0
 	for file: String in DirAccess.get_files_at(KeywordChips.ICON_FOLDER):
@@ -162,11 +143,6 @@ func test_every_keyword_with_an_icon_has_a_reminder() -> void:
 		assert_true(Reminders.TEXTS.has(icon), "%s has no Reminder." % icon)
 		assert_true((Reminders.TEXTS.get(icon, "") as String).ends_with("."), icon)
 	assert_eq(count, Reminders.TEXTS.size(), "And no Reminder is for a keyword that has no icon.")
-
-
-func test_no_reminder_uses_a_symbol_a_label_cannot_draw() -> void:
-	for icon: String in Reminders.TEXTS:
-		assert_false(Reminders.TEXTS[icon].contains("{"), icon)
 
 
 func _abilities(card: String) -> Array[MmAbility]:

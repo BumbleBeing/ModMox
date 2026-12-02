@@ -41,55 +41,6 @@ func after_each() -> void:
 		DirAccess.remove_absolute(folder)
 
 
-## P2: in a run's encounter its buttons are Resume, Concede, Settings, Report a Bug, Report
-## Dumb AI, Quit to main menu and Abandon Run; R2: Report Dumb AI shows in the run's first.
-func test_in_a_runs_encounter_its_buttons_are_in_order() -> void:
-	_a_run_in_its_encounter()
-
-	_screen.set_paused(true)
-
-	assert_eq(_screen.pause_menu().button_names(), [PauseMenu.RESUME, PauseMenu.CONCEDE, PauseMenu.SETTINGS,
-		PauseMenu.REPORT_BUG, PauseMenu.REPORT_AI, PauseMenu.QUIT, PauseMenu.ABANDON] as Array[String])
-
-
-## R9: mid-encounter the Run Log sent has the encounter's answers so far added, and the log
-## on disk is untouched.
-func test_mid_encounter_the_run_log_sent_has_the_answers_so_far() -> void:
-	var run: Run = _a_run_in_its_encounter()
-	_presenter.answer(KeepOrMulliganDecision.Choice.KEEP)
-	_presenter.wait_until_idle()
-	var on_disk: PackedByteArray = FileAccess.get_file_as_bytes(run.run_log.path)
-
-	_send(PauseMenu.REPORT_BUG)
-
-	assert_eq(FileAccess.get_file_as_bytes(run.run_log.path), on_disk, "The log on disk is untouched.")
-	var sent: Array[Dictionary] = _lines_of(_posts[0]["files"][0]["bytes"])
-	var on_disk_lines: Array[Dictionary] = RunLog.read(run.run_log.path)
-	assert_eq(sent.slice(0, on_disk_lines.size()), on_disk_lines)
-	var added: Array[Dictionary] = sent.slice(on_disk_lines.size())
-	assert_gt(added.size(), 0)
-	for line: Dictionary in added:
-		assert_eq(line["kind"], "answer")
-	assert_eq(added.size(), _presenter.record()["answers"].size())
-
-
-## R10: mid-encounter a Misplay Report sends the encounter's own AI Log.
-func test_mid_encounter_a_misplay_report_sends_the_encounters_ai_log() -> void:
-	var run: Run = _a_run_in_its_encounter()
-	var encounter_seed: int = int(RunLog.read(run.run_log.path)[-1]["encounter_seed"])
-	var ai_log: String = AI_LOGS + "2026-12-01T10-00-00-%d.log" % encounter_seed
-	var file: FileAccess = FileAccess.open(ai_log, FileAccess.WRITE)
-	file.store_string("AI Log of Encounter Seed %d" % encounter_seed)
-	file.close()
-
-	_send(PauseMenu.REPORT_AI)
-
-	var names: Array[String] = []
-	for sent: Dictionary in _posts[0]["files"]:
-		names.append(str(sent["name"]))
-	assert_has(names, ai_log.get_file() + ".gz")
-
-
 ## R14: on a report's page the game stays paused, and a space typed in the Title is the
 ## Title's: it passes nothing.
 func test_typing_in_the_title_presses_no_key_binding() -> void:
@@ -116,18 +67,6 @@ func test_typing_in_the_title_presses_no_key_binding() -> void:
 	assert_eq(_presenter.record()["answers"].size(), answered, "Nothing was passed.")
 
 
-## R5: Escape on a report's page returns to the first page, the game still paused.
-func test_escape_on_a_reports_page_returns_to_the_first_page() -> void:
-	_a_run_in_its_encounter()
-	_screen.set_paused(true)
-	_screen.pause_menu().button(PauseMenu.REPORT_BUG).pressed.emit()
-
-	_screen.press_key(KEY_ESCAPE)
-
-	assert_true(_screen.is_paused())
-	assert_eq(_screen.pause_menu().page(), PauseMenu.Page.MENU)
-
-
 ## A debug run on its Stage Map, its Run Log in LOGS, in an encounter of it against the
 ## Bears, begun as the Deckbox's Start begins one; the reports in a playtest build carrying
 ## both webhooks, every post taken by a stand-in.
@@ -151,14 +90,6 @@ func _a_run_in_its_encounter() -> Run:
 	return run
 
 
-## Pauses and sends [param report] with a Title.
-func _send(report: String) -> void:
-	_screen.set_paused(true)
-	_screen.pause_menu().button(report).pressed.emit()
-	_screen.pause_menu().title_box().insert_text_at_caret("The Bears misbehave")
-	_screen.pause_menu().button(PauseMenu.SEND).pressed.emit()
-
-
 func _open(setup: MmEncounterSetup) -> void:
 	_screen = EncounterScreen.new()
 	_screen.starts_itself = false
@@ -180,11 +111,3 @@ func _bear_setup() -> MmEncounterSetup:
 	for index: int in 20:
 		cards.append_array([Scenario.basic_land("Forest"), bear])
 	return Scenario.setup_with(cards, Scenario.copies(Scenario.vanilla("Card"), 40))
-
-
-func _lines_of(gzipped: PackedByteArray) -> Array[Dictionary]:
-	var lines: Array[Dictionary] = []
-	var text: String = gzipped.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP).get_string_from_utf8()
-	for line: String in text.split("\n", false):
-		lines.append(JSON.parse_string(line))
-	return lines

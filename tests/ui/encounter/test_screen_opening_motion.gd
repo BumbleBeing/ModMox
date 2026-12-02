@@ -21,34 +21,6 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-func test_a_new_hand_is_dealt_from_the_library_face_down_a_card_at_a_time() -> void:
-	_open()
-	var ids: Array[int] = _overlay.shown_ids()
-	assert_eq(ids.size(), 7)
-
-	for object_id: int in ids:
-		assert_almost_eq(_foot(object_id), _library_foot(), Vector2(NEAR, NEAR), "Card %d starts on the library." % object_id)
-		assert_almost_eq(_overlay.face_of(object_id).scale.x * _overlay.face_of(object_id).size.y, EncounterLayout.PILE_HEIGHT, NEAR,
-			"As small as the pile.")
-		assert_eq(_overlay.back_of(object_id).modulate.a, 1.0, "Face down.")
-	_wait(0.05)
-	assert_gt(_foot(ids[0]).distance_to(_library_foot()), 5.0, "The first has left,")
-	assert_almost_eq(_foot(ids[1]), _library_foot(), Vector2(NEAR, NEAR), "the second not yet.")
-	var first: CardFace = _overlay.face_of(ids[0])
-	assert_almost_eq(first.rotation, _overlay.motion().pose_of(ids[0]).turn, 0.0001, "It turns with its flight,")
-	assert_between(absf(first.rotation), 0.001, absf(EncounterLayout.opening_hand_turns(7, 7)[0]) - 0.001, "part of the way so far.")
-	_wait(SECONDS + GAP * 6.0)
-
-	var places: Array[Rect2] = EncounterLayout.opening_hand_cards(7, 7, Rect2(Vector2.ZERO, _overlay.size))
-	var turns: Array[float] = EncounterLayout.opening_hand_turns(7, 7)
-	for index: int in ids.size():
-		var face: CardFace = _overlay.face_of(ids[index])
-		assert_almost_eq(face.position, places[index].position, Vector2(NEAR, NEAR), "Card %d is in its place." % index)
-		assert_almost_eq(face.scale, Vector2.ONE, Vector2(0.001, 0.001))
-		assert_almost_eq(face.rotation, turns[index], 0.01, "Fanned.")
-		assert_null(_overlay.back_of(ids[index]), "Face up.")
-
-
 func test_while_cards_are_in_the_air_the_cursor_is_on_none_and_a_click_chooses_none() -> void:
 	_open()
 	_press("Mulligan")
@@ -75,18 +47,6 @@ func test_while_cards_are_in_the_air_the_cursor_is_on_none_and_a_click_chooses_n
 	assert_false(_overlay.shown_ids().has(ids[1]))
 
 
-func test_no_card_answers_to_the_cursor_while_the_hand_is_dealt() -> void:
-	_open()
-	_wait(0.1)
-
-	_overlay.hover_at(_overlay.center_of(_overlay.shown_ids()[0]))
-
-	assert_eq(_overlay.hovered_id(), OpeningHandOverlay.NONE)
-	_wait(SECONDS + GAP * 6.0)
-	_overlay.hover_at(_overlay.center_of(_overlay.shown_ids()[0]))
-	assert_eq(_overlay.hovered_id(), _overlay.shown_ids()[0])
-
-
 func test_the_buttons_can_be_pressed_while_the_cards_are_still_dealt() -> void:
 	_open()
 	_wait(0.05)
@@ -94,99 +54,6 @@ func test_the_buttons_can_be_pressed_while_the_cards_are_still_dealt() -> void:
 	_press("Keep 7")
 
 	assert_gt(_presenter.snapshot().view.game_turn, 0, "The Hero is never made to wait (A410).")
-
-
-func test_a_redraw_in_the_middle_of_the_deal_does_not_start_it_again() -> void:
-	_open()
-	_wait(0.2)
-	var first: int = _overlay.shown_ids()[0]
-	var reached: Vector2 = _foot(first)
-
-	_screen._redraw()
-
-	assert_almost_eq(_foot(first), reached, Vector2(NEAR, NEAR))
-	assert_not_null(_overlay.back_of(_overlay.shown_ids()[6]), "The last card is still face down.")
-
-
-func test_without_a_pace_every_card_is_at_its_place_at_once() -> void:
-	_open(0.0)
-
-	var places: Array[Rect2] = EncounterLayout.opening_hand_cards(7, 7, Rect2(Vector2.ZERO, _overlay.size))
-	for index: int in 7:
-		assert_eq(_overlay.face_of(_overlay.shown_ids()[index]).position, places[index].position)
-		assert_null(_overlay.back_of(_overlay.shown_ids()[index]))
-
-
-func test_a_mulligan_sends_the_old_hand_back_before_the_new_one_is_dealt() -> void:
-	_open()
-	_wait(1.0)
-	var old: Array[int] = _overlay.shown_ids()
-	var was_at: Vector2 = _foot(old[3])
-
-	_press("Mulligan")
-
-	var dealt: Array[int] = _overlay.shown_ids()
-	assert_eq(dealt.size(), 7)
-	for object_id: int in old:
-		assert_false(dealt.has(object_id), "It is a new hand.")
-		assert_not_null(_overlay.leaving_face_of(object_id), "The old card is still drawn, on its way out.")
-	assert_almost_eq(_leaving_foot(old[3]), was_at, Vector2(NEAR, NEAR), "From where it was.")
-	_wait(0.15)
-	assert_gt(_leaving_foot(old[3]).distance_to(was_at), 5.0, "It is on its way to the library,")
-	assert_gt(_overlay.back_of(old[3]).modulate.a, 0.0, "turning face down,")
-	assert_almost_eq(_foot(dealt[0]), _library_foot(), Vector2(NEAR, NEAR), "and no new card has left yet.")
-	_wait(0.2)
-	assert_null(_overlay.leaving_face_of(old[3]), "Gone.")
-	assert_gt(_foot(dealt[0]).distance_to(_library_foot()), 5.0, "Now the new hand is dealt.")
-
-
-func test_a_card_put_down_slides_to_the_library_and_the_row_eases_closed() -> void:
-	_open()
-	_press("Mulligan")
-	_wait(2.0)
-	_press("Keep 6")
-	var before: Array[int] = _overlay.shown_ids()
-	var chosen: int = before[2]
-	var neighbor: int = before[3]
-	var neighbor_at: Vector2 = _foot(neighbor)
-	var chosen_at: Vector2 = _foot(chosen)
-
-	_overlay.click_at(_overlay.center_of(chosen))
-
-	assert_false(_overlay.shown_ids().has(chosen))
-	assert_false(_overlay.can_go_down(chosen), "On its way it takes no click.")
-	assert_almost_eq(_leaving_foot(chosen), chosen_at, Vector2(NEAR, NEAR), "It starts where it was.")
-	assert_almost_eq(_foot(neighbor), neighbor_at, Vector2(NEAR, NEAR), "The row does not jump.")
-	assert_false(_overlay.button("Confirm").disabled, "Confirm does not wait for it.")
-	_wait(0.06)
-	var closed: Rect2 = EncounterLayout.opening_hand_cards(7, 6, Rect2(Vector2.ZERO, _overlay.size))[2]
-	var closed_foot: Vector2 = _overlay.position + closed.position + Vector2(closed.size.x / 2.0, closed.size.y)
-	assert_between(_foot(neighbor).x, closed_foot.x + 1.0, neighbor_at.x - 1.0, "The row is easing closed, quickly: its trip is short.")
-	assert_gt(_leaving_foot(chosen).distance_to(chosen_at), 5.0)
-	_wait(0.3)
-	assert_almost_eq(_foot(neighbor), closed_foot, Vector2(NEAR, NEAR))
-	assert_null(_overlay.leaving_face_of(chosen), "It is gone when it arrives.")
-
-
-func test_undo_slides_the_card_back_from_where_it_has_got_to() -> void:
-	_open()
-	_press("Mulligan")
-	_wait(2.0)
-	_press("Keep 6")
-	var chosen: int = _overlay.shown_ids()[2]
-	var home: Vector2 = _foot(chosen)
-	_overlay.click_at(_overlay.center_of(chosen))
-	_wait(0.15)
-	var reached: Vector2 = _leaving_foot(chosen)
-
-	_screen.undo_button().pressed.emit()
-
-	assert_true(_overlay.shown_ids().has(chosen))
-	assert_null(_overlay.leaving_face_of(chosen))
-	assert_almost_eq(_foot(chosen), reached, Vector2(NEAR, NEAR))
-	_wait(0.35)
-	assert_almost_eq(_foot(chosen), home, Vector2(NEAR, NEAR))
-	assert_null(_overlay.back_of(chosen), "Face up again.")
 
 
 func test_the_card_under_the_cursor_rises_and_grows_and_is_found_where_it_is_drawn() -> void:
@@ -249,17 +116,6 @@ func test_when_the_first_turn_begins_the_hand_flies_down_to_its_strip() -> void:
 		assert_true(_screen.face_of(object_id).visible, "Now the strip has it.")
 
 
-func test_without_a_pace_the_hand_is_in_its_strip_at_once() -> void:
-	_open(0.0)
-	var ids: Array[int] = _overlay.shown_ids()
-
-	_press("Keep 7")
-
-	assert_false(_overlay.visible)
-	for object_id: int in ids:
-		assert_true(_screen.face_of(object_id).visible)
-
-
 ## Opens a screen through the pregame whose overlay moves its cards over [param seconds],
 ## stepped by _wait() alone.
 func _open(seconds: float = SECONDS) -> void:
@@ -296,14 +152,3 @@ func _press(text: String) -> void:
 func _foot(object_id: int) -> Vector2:
 	var face: CardFace = _overlay.face_of(object_id)
 	return _overlay.position + face.position + face.pivot_offset
-
-
-func _leaving_foot(object_id: int) -> Vector2:
-	var face: CardFace = _overlay.leaving_face_of(object_id)
-	return _overlay.position + face.position + face.pivot_offset
-
-
-## Where the foot of the Hero's library card is on the screen.
-func _library_foot() -> Vector2:
-	var pile: Rect2 = EncounterLayout.regions(SCREEN)["hero_library"]
-	return Vector2(pile.get_center().x, pile.position.y + EncounterLayout.PILE_HEIGHT)

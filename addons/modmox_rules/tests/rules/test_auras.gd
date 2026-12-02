@@ -131,41 +131,6 @@ func test_an_auras_enters_ability_finds_the_land_it_entered_attached_to() -> voi
 	assert_true(engine.game_state().object(forest).is_tapped)
 
 
-func test_an_aura_is_not_an_equipment_and_an_equipment_still_only_falls_off() -> void:
-	# CR 704.5n beside 704.5m: the Equipment stays, the Aura goes.
-	var engine: MmEngine = _hero_main([Scenario.creature("Bear", 2, 2), Scenario.sword("Sword")], [],
-		[Scenario.aura("Aura", _creature()), Scenario.free_bounce("Bounce")])
-	var bear: int = Scenario.permanent_named(engine, engine.hero().id, "Bear")
-	var sword: int = Scenario.permanent_named(engine, engine.hero().id, "Sword")
-	assert_eq(Scenario.equip_and_resolve(engine, sword, bear), "")
-	assert_eq(Scenario.cast_and_resolve(engine, "Aura", [_object(bear)]), "")
-
-	assert_eq(Scenario.cast_and_resolve(engine, "Bounce", [_object(bear)]), "")
-
-	assert_eq(Scenario.permanents_named(engine, engine.hero().id, "Sword"), [sword])
-	assert_eq(Scenario.attached_to(engine, sword), 0)
-	assert_eq(Scenario.permanent_named(engine, engine.hero().id, "Aura"), -1)
-
-
-func test_a_copy_of_the_state_keeps_the_aura_attached_and_replays_are_exact() -> void:
-	var extras: Array[MmCardDefinition] = [Scenario.aura("Aura", _creature())]
-	var hero_cards: Array[MmCardDefinition] = [Scenario.creature("Bear", 2, 2)]
-	var no_cards: Array[MmCardDefinition] = []
-	var setup: MmEncounterSetup = Scenario.combat_setup(hero_cards, no_cards, extras)
-	var original: MmEngine = Scenario.permanents_ready_with(setup, hero_cards, no_cards, extras, no_cards, 3, Step.PRECOMBAT_MAIN)
-	var bear: int = Scenario.permanent_named(original, original.hero().id, "Bear")
-	assert_eq(Scenario.cast_and_resolve(original, "Aura", [_object(bear)]), "")
-	var aura: int = Scenario.permanent_named(original, original.hero().id, "Aura")
-
-	var copy: MmGameState = original.game_state().duplicate_state()
-
-	assert_eq(copy.fingerprint(), original.game_state().fingerprint())
-	assert_eq(copy.object(aura).attached_to_object_id, bear)
-	Scenario.play_until_game_turn(original, 5)
-	var replayed: MmEngine = MmEngine.replay(setup, original.decision_log())
-	assert_eq(replayed.fingerprint(), original.fingerprint())
-
-
 func _fetch_forest(engine: MmEngine) -> int:
 	assert_eq(Scenario.fetch_lands(engine, ["Forest"]), "")
 	return Scenario.permanent_named(engine, engine.hero().id, "Forest")

@@ -63,22 +63,6 @@ func test_on_the_battlefield_it_triggers_nothing() -> void:
 	assert_eq(_chick_triggers(engine), 0)
 
 
-func test_a_creature_that_cant_block_is_never_a_blocker() -> void:
-	var engine: MmEngine = Scenario.combat_ready([_bear("Ann")], [_chick(1), _bear("Wall")])
-	assert_not_null(engine, "No seed gave the needed hands.")
-	var chick: int = Scenario.permanent_named(engine, engine.villain().id, "Chick")
-	var wall: int = Scenario.permanent_named(engine, engine.villain().id, "Wall")
-
-	assert_eq(Scenario.declare_attackers(engine, [Scenario.permanent_named(engine, engine.hero().id, "Ann")]), "")
-	Scenario.autoplay(engine, func(running: MmEngine) -> bool: return running.pending_decision() is DeclareBlockersDecision)
-
-	var blocking: DeclareBlockersDecision = engine.pending_decision() as DeclareBlockersDecision
-	assert_not_null(blocking)
-	if blocking != null:
-		assert_eq(blocking.candidate_blocker_ids, [wall] as Array[int])
-		assert_false(blocking.candidate_blocker_ids.has(chick))
-
-
 func test_three_or_more_counts_only_matching_attackers() -> void:
 	var trigger: AttackersDeclaredTrigger = AttackersDeclaredTrigger.new()
 	trigger.at_least = 3

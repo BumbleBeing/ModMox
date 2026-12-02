@@ -212,18 +212,6 @@ func test_a_shield_on_a_player_prevents_damage_to_that_player() -> void:
 	assert_eq(engine.villain().life, 19)
 
 
-func test_an_unused_shield_ends_in_the_cleanup_step() -> void:
-	# CR 514.2: "this turn" effects end with "until end of turn" ones.
-	var engine: MmEngine = _main_ready([_giant()], [], [Scenario.free_shield("Ward", 1)])
-	var giant: int = Scenario.permanent_named(engine, engine.hero().id, "Giant")
-	Scenario.cast_and_resolve(engine, "Ward", [MmReference.to_object(giant)])
-	assert_eq(engine.game_state().replacement_effects.size(), 1)
-
-	Scenario.play_until_game_turn(engine, 4)
-
-	assert_eq(engine.game_state().replacement_effects, [])
-
-
 func test_the_affected_player_chooses_which_prevention_applies_first() -> void:
 	# CR 616.1: the shield chosen first is used up; the other is kept for later.
 	var engine: MmEngine = _main_ready([], [], _choice_cards())

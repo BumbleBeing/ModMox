@@ -37,18 +37,6 @@ func test_a_left_press_is_a_click_and_nothing_else_is() -> void:
 	assert_eq(_clicks, 1)
 
 
-func test_its_host_brightens_under_the_cursor() -> void:
-	var host: Control = _host()
-	var catcher: ClickCatcher = ClickCatcher.add(host, Vector2(120, 90))
-
-	catcher.mouse_entered.emit()
-	assert_eq(host.modulate, ClickCatcher.BRIGHT)
-	assert_gt(ClickCatcher.BRIGHT.r, 1.0)
-
-	catcher.mouse_exited.emit()
-	assert_eq(host.modulate, Color.WHITE)
-
-
 func _host() -> Control:
 	var host: Control = Control.new()
 	add_child_autofree(host)

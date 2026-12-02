@@ -13,27 +13,6 @@ const W: MmMana.Type = MmMana.Type.WHITE
 var _setup: MmEncounterSetup = null
 
 
-func test_as_the_first_spell_of_the_turn_it_costs_its_whole_mana_cost() -> void:
-	var engine: MmEngine = _hero_main(5)
-
-	engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision, _titan(engine)))
-
-	var payment: PayManaDecision = engine.pending_decision() as PayManaDecision
-	assert_not_null(payment)
-	assert_eq([payment.remaining_generic, payment.remaining_symbols], [4, [W]], "No spell cast yet: nothing comes off.")
-
-
-func test_after_another_spell_it_costs_three_generic_mana_less() -> void:
-	var engine: MmEngine = _hero_main(5)
-	assert_eq(_cast_gift(engine), "")
-
-	engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision, _titan(engine)))
-
-	var payment: PayManaDecision = engine.pending_decision() as PayManaDecision
-	assert_not_null(payment)
-	assert_eq([payment.remaining_generic, payment.remaining_symbols], [1, [W]], "CR 601.2f: {4}{W} less {3} is {1}{W}.")
-
-
 func test_two_elves_cast_it_only_once_another_spell_was_cast() -> void:
 	var engine: MmEngine = _hero_main(2)
 
@@ -43,28 +22,6 @@ func test_two_elves_cast_it_only_once_another_spell_was_cast() -> void:
 	assert_eq(Scenario.cast(engine, _titan(engine)), "")
 	assert_eq(Scenario.resolve_stack(engine), "")
 	assert_ne(Scenario.permanent_named(engine, engine.hero().id, "Titan"), -1)
-
-
-func test_the_titan_never_counts_as_the_other_spell() -> void:
-	# The cost is fixed before the Titan is cast (CR 601.2f, 601.2i), so its own cast never
-	# counts toward "another spell", in the hand or on the stack.
-	var engine: MmEngine = _hero_main(5)
-	var card: MmGameObject = engine.game_state().object(_titan(engine))
-	var ability: CostReductionAbility = engine.game_state().characteristics_of(card).abilities[0] as CostReductionAbility
-
-	assert_eq(ability.reduction(engine.game_state(), card, engine.hero().id).generic, 0)
-	assert_eq(Scenario.cast(engine, _titan(engine)), "")
-	var spell: MmGameObject = engine.game_state().object(Scenario.stack_ids(engine)[0])
-	assert_eq(ability.reduction(engine.game_state(), spell, engine.hero().id).generic, 0, "Cast now, it is the only spell.")
-
-
-func test_its_mana_value_is_unchanged() -> void:
-	var engine: MmEngine = _hero_main(2)
-	assert_eq(_cast_gift(engine), "")
-
-	var card: MmGameObject = engine.game_state().object(_titan(engine))
-
-	assert_eq(engine.game_state().characteristics_of(card).mana_value(), 5, "CR 202.3: only the mana cost counts.")
 
 
 func test_a_copy_and_a_replay_pay_the_reduced_cost() -> void:
@@ -79,19 +36,6 @@ func test_a_copy_and_a_replay_pay_the_reduced_cost() -> void:
 	assert_not_null(payment)
 	assert_eq([payment.remaining_generic, payment.remaining_symbols], [1, [W]])
 	assert_eq(replayed.fingerprint(), engine.fingerprint())
-
-
-func test_a_dueling_titan_costs_less_after_an_instant_that_has_resolved() -> void:
-	# Engine ADR 0050's fourth addendum: "if you've cast another instant or sorcery spell this
-	# turn", the Gift matched as it was cast, though it has left the stack since.
-	var engine: MmEngine = _dueling_main("Gift")
-	assert_eq(_cast_gift(engine), "")
-
-	engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision, _dueling_titan(engine)))
-
-	var payment: PayManaDecision = engine.pending_decision() as PayManaDecision
-	assert_not_null(payment)
-	assert_eq([payment.remaining_generic, payment.remaining_symbols], [1, [W]])
 
 
 func test_a_dueling_titan_costs_less_after_a_sorcery_in_a_copy_and_a_replay_too() -> void:

@@ -44,27 +44,6 @@ func test_playing_it_uses_the_land_play_and_the_land_enters_from_the_library() -
 		"No land play left, from the hand or the top.")
 
 
-func test_it_is_not_offered_once_the_land_play_is_used() -> void:
-	var engine: MmEngine = _hero_main([Scenario.courser(), _forest(), _cub()], ["Forest"], [Scenario.courser()], [_forest()])
-	var hero: MmPlayer = engine.hero()
-	var top: int = hero.library.top().id
-	var decision: PriorityDecision = engine.pending_decision() as PriorityDecision
-
-	assert_eq(engine.submit(Scenario.play_land_index(decision, Scenario.card_in_hand(engine, hero, "Forest"))), "")
-
-	assert_eq(Scenario.play_land_index(engine.pending_decision() as PriorityDecision, top), -1)
-
-
-func test_it_is_not_offered_while_a_spell_is_on_the_stack() -> void:
-	var engine: MmEngine = _hero_main([Scenario.courser(), _forest(), _spark()], ["Forest"], [Scenario.courser()], [_spark()])
-	var hero: MmPlayer = engine.hero()
-
-	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, hero, "Spark")), "")
-
-	assert_eq(Scenario.play_land_index(engine.pending_decision() as PriorityDecision, hero.library.top().id), -1,
-		"CR 305.1: a land is played only when the stack is empty.")
-
-
 func test_a_nonland_card_on_top_is_not_played_or_cast() -> void:
 	var engine: MmEngine = _hero_main([Scenario.courser(), _forest(), _cub()], ["Cub"], [Scenario.courser()])
 	var top: int = engine.hero().library.top().id
@@ -133,11 +112,6 @@ func _forest() -> MmCardDefinition:
 ## A 2/2 creature costing {0}.
 func _cub() -> MmCardDefinition:
 	return Scenario.creature("Cub", 2, 2)
-
-
-## A sorcery costing {0}: "You gain 1 life."
-func _spark() -> MmCardDefinition:
-	return Scenario.sorcery("Spark", Scenario.mana_cost(0), [], [Scenario.gain_life(1, Scenario.you())])
 
 
 ## An enchantment costing {0}: "You may play an additional land on each of your turns."

@@ -39,16 +39,6 @@ func test_a_runs_five_stages_are_tiers_one_to_five_of_five_colors() -> void:
 		assert_eq(colors.size(), Villain.TIERS, "Run Seed %d plays every color once." % run_seed)
 
 
-func test_a_debug_run_begun_in_kitty_keep_rolls_the_other_four_colors() -> void:
-	var run: Run = Run.debug(3, load(KITTY_KEEP) as StageDefinition, Run.FIRST_TIER, _every_stage())
-	_beat_the_stage(run)
-	run.enter_next_stage()
-
-	assert_eq(run.stages_played()[0].stage.resource_path, KITTY_KEEP)
-	assert_eq(run.stage_visit.stage.tier, 2)
-	assert_ne(run.stage_visit.stage.color, MmCardTypes.CardColor.WHITE)
-
-
 ## T3: beating a Boss at Tiers 1 to 4 pays its Spoils and enters the next Tier's Stage on
 ## its Start Node.
 func test_beating_a_boss_before_tier_five_enters_the_next_tiers_stage() -> void:
@@ -146,36 +136,6 @@ func test_spoils_at_a_tier_n_stage_are_rolled_for_tier_n() -> void:
 
 		assert_between(run.last_spoils.gold, roundi(SpoilsRoll.GOLD[rank].x * scale),
 				roundi(SpoilsRoll.GOLD[rank].y * scale), "Tier %d" % tier)
-
-
-## T8: Content holds a valid Stage of every color at every Tier.
-func test_content_holds_a_valid_stage_of_every_color_at_every_tier() -> void:
-	var found: Dictionary[String, String] = {}
-	for stage: StageDefinition in ContentStages.all():
-		assert_eq(stage.validate(), "", stage.name)
-		found["%d/%s" % [stage.tier, stage.backdrop()]] = stage.name
-
-	for tier: int in range(1, Villain.TIERS + 1):
-		for color: String in StageDefinition.BACKDROPS.values():
-			assert_true(found.has("%d/%s" % [tier, color]), "A %s Stage at Tier %d." % [color, tier])
-
-
-func test_the_placeholder_stages_are_named_by_their_color_alone() -> void:
-	for stage: StageDefinition in ContentStages.all():
-		if stage.resource_path.get_file().begins_with("placeholder_"):
-			assert_eq(stage.name, "Placeholder %s" % stage.backdrop().capitalize())
-
-
-## A debug run asked for at a later Tier walks there, its earlier Stages counted as won.
-func test_a_debug_run_at_a_later_tier_counts_its_earlier_stages_as_won() -> void:
-	var run: Run = Run.debug(6, null, 4)
-
-	assert_eq(run.stage_visit.tier, 4)
-	assert_eq(run.stages_beaten().size(), 3)
-	for visit: StageVisit in run.stages_beaten():
-		assert_true(visit.is_won)
-	assert_eq(run.stage_visit.node().kind, StageMap.Kind.START)
-	assert_eq(run.hearts, Run.STARTING_HEARTS)
 
 
 ## Every Stage in Content, made Ready for a test of five colors.

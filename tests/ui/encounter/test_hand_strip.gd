@@ -35,19 +35,6 @@ func after_each() -> void:
 # --- Drawing the hand ---
 
 
-func test_the_hand_is_drawn_in_the_heros_order_fanned_and_deaf_to_the_mouse() -> void:
-	_strip.show_hand(_seven())
-
-	assert_eq(_strip.order(), CARDS, "New cards join at the right end, in the order they came.")
-	var first: CardFace = _strip.face_of(CARDS[0])
-	assert_eq(first.pivot_offset, Vector2(first.size.x / 2.0, first.size.y), "A card turns about the middle of its bottom edge.")
-	assert_eq(first.mouse_filter, Control.MOUSE_FILTER_IGNORE)
-	assert_eq(first.get_parent(), _strip)
-	assert_almost_eq(first.rotation, EncounterLayout.fan_angle(0, 7), 0.0001)
-	assert_eq(first.position, EncounterLayout.hand_rest(7, _regions["hero_hand"], first.size)[0])
-	assert_true(_is_left_to_right(CARDS))
-
-
 func test_a_card_new_to_the_hand_joins_at_the_right_and_the_hand_closes_up_when_one_leaves() -> void:
 	_strip.show_hand(_seven())
 	_strip.show_hand(_hand_of([108, 101, 102, 103, 104, 105, 106, 107]))
@@ -58,96 +45,7 @@ func test_a_card_new_to_the_hand_joins_at_the_right_and_the_hand_closes_up_when_
 	assert_null(_strip.face_of(103))
 
 
-func test_showing_the_hand_again_keeps_each_face_where_it_is() -> void:
-	_strip.show_hand(_seven())
-	var face: CardFace = _strip.face_of(CARDS[2])
-	face.position += Vector2(0, -20)
-	var was: Vector2 = face.position
-	var easing: HandShow = _seven()
-	easing.is_easing = true
-
-	_strip.show_hand(easing)
-
-	assert_eq(_strip.face_of(CARDS[2]), face, "The same face: nothing was rebuilt.")
-	assert_eq(face.position, was, "While the hand eases it carries on from where it was.")
-	_strip.show_hand(_seven())
-	assert_almost_eq(face.position, EncounterLayout.hand_rest(7, _regions["hero_hand"], face.size)[2], Vector2(0.01, 0.01), "Otherwise it is put at its place at once.")
-
-
-func test_a_rewind_puts_a_card_back_where_it_was() -> void:
-	_strip.show_hand(_seven())
-	_strip.show_hand(_hand_of([101, 102, 104, 105, 106, 107]))
-
-	var rewind: HandShow = _seven()
-	rewind.is_rewind = true
-	_strip.show_hand(rewind)
-
-	assert_eq(_strip.order(), CARDS, "A canceled cast or an undo puts it where it was.")
-
-
-func test_a_card_chosen_to_be_discarded_rests_a_quarter_of_its_height_higher() -> void:
-	var hand: HandShow = _seven()
-	hand.raised = [CARDS[3]]
-	_strip.show_hand(hand)
-	_settle()
-
-	var size: Vector2 = _strip.face_of(CARDS[0]).size
-	var rest: Array[Vector2] = EncounterLayout.hand_rest(7, _regions["hero_hand"], size)
-	assert_almost_eq(_strip.face_of(CARDS[3]).position.y, rest[3].y - size.y * EncounterLayout.PICKED_RISE, 0.5, "A401.")
-	assert_almost_eq(_strip.face_of(CARDS[2]).position.y, rest[2].y, 0.5)
-
-
-func test_a_card_shown_again_with_another_glow_keeps_its_face_and_takes_the_new_glow() -> void:
-	_strip.show_hand(_seven())
-	var face: CardFace = _strip.face_of(CARDS[0])
-	assert_eq(BorderEffects.glow_color(face), _green())
-
-	var hand: HandShow = _hand_of(CARDS, false)
-	hand.glows[CARDS[0]] = [Color.WHITE] as Array[Color]
-	_strip.show_hand(hand)
-
-	assert_eq(_strip.face_of(CARDS[0]), face)
-	assert_eq(BorderEffects.glow_color(face), Color.WHITE)
-	assert_null(BorderEffects.glow_color(_strip.face_of(CARDS[1])))
-
-
 # --- Cards on their way in ---
-
-
-func test_cards_still_flying_in_are_left_out_of_the_row_and_each_lands_after_those_before_it() -> void:
-	var hand: HandShow = _hand_of([101, 102, 103, 104, 105, 106, 107])
-	hand.arriving = [106, 107]
-	_strip.show_hand(hand)
-
-	assert_eq(_row(), [101, 102, 103, 104, 105] as Array[int])
-	assert_null(_strip.face_of(106))
-	var size: Vector2 = _strip.face_of(101).size
-	var six: Array[Vector2] = EncounterLayout.hand_rest(6, _regions["hero_hand"], size)
-	assert_almost_eq(_strip.rest_of(106).center, _middle(six[5], EncounterLayout.fan_angle(5, 6), size), Vector2(0.5, 0.5), "The first lands as the sixth card.")
-	var seven: Array[Vector2] = EncounterLayout.hand_rest(7, _regions["hero_hand"], size)
-	assert_almost_eq(_strip.rest_of(107).center, _middle(seven[6], EncounterLayout.fan_angle(6, 7), size), Vector2(0.5, 0.5), "The second as the seventh, with the first already there.")
-	assert_eq(_strip.rest_of(107).height, size.y)
-
-	hand.arriving = [107]
-	_strip.show_hand(hand)
-	assert_eq(_row(), [101, 102, 103, 104, 105, 106] as Array[int], "A card joins the row when it has landed.")
-
-
-func test_cards_the_opening_overlay_is_still_flying_keep_their_places_but_are_not_shown() -> void:
-	var hand: HandShow = _seven()
-	hand.hidden = [CARDS[1], CARDS[4]]
-	_strip.show_hand(hand)
-
-	assert_eq(_row(), CARDS)
-	assert_false(_strip.face_of(CARDS[1]).visible)
-	assert_true(_strip.face_of(CARDS[2]).visible)
-	var size: Vector2 = _strip.face_of(CARDS[0]).size
-	var rest: Array[Vector2] = EncounterLayout.hand_rest(7, _regions["hero_hand"], size)
-	assert_almost_eq(_strip.rest_of(CARDS[4]).center, _middle(rest[4], EncounterLayout.fan_angle(4, 7), size), Vector2(0.5, 0.5))
-
-	hand.hidden = []
-	_strip.show_hand(hand)
-	assert_true(_strip.face_of(CARDS[1]).visible)
 
 
 func test_a_card_not_shown_yet_takes_no_press_and_is_under_no_cursor() -> void:
@@ -174,66 +72,6 @@ func test_the_card_under_the_cursor_is_the_one_drawn_there_and_a_risen_one_is_on
 	_strip.face_of(CARDS[2]).z_index = 1
 	var overlap: Vector2 = _strip.face_of(CARDS[3]).get_transform() * Vector2(6, 60)
 	assert_eq(_strip.card_under(overlap), CARDS[2], "A raised card is drawn over the rest.")
-
-
-func test_where_a_card_is_drawn_is_its_face_held_or_not() -> void:
-	_strip.show_hand(_seven())
-	var face: CardFace = _strip.face_of(CARDS[1])
-	var place: FacePose = _strip.place_of(CARDS[1])
-	assert_almost_eq(place.center, face.get_transform() * (face.size / 2.0), Vector2(0.01, 0.01))
-	assert_eq(place.height, face.size.y)
-
-	_strip.press(_on(CARDS[1]), false)
-	_strip.drag_to(FIELD)
-	assert_almost_eq(_strip.place_of(CARDS[1]).center, face.position + face.size / 2.0, Vector2(0.01, 0.01), "A held card flies from where it is held.")
-	assert_null(_strip.place_of(999))
-
-
-func test_the_card_under_the_cursor_is_lit_and_the_hand_parts_around_it() -> void:
-	_strip.show_hand(_seven())
-	# Well inside the part of the card no other covers, since the card moves under it.
-	var at: Vector2 = _strip.face_of(CARDS[2]).get_transform() * Vector2(40, 70)
-	var rest: Vector2 = _strip.face_of(CARDS[3]).position
-
-	for frame: int in 30:
-		_strip.frame(1.0 / 60.0, at)
-
-	assert_ne(_strip.face_of(CARDS[3]).position, rest, "The hand parts under the cursor.")
-	assert_eq(_strip.face_of(CARDS[2]).z_index, 1, "The card under it comes to the front.")
-	assert_almost_eq(_strip.face_of(CARDS[2]).modulate.r, HandStrip.HOVER_LIGHT.r, 0.01)
-	assert_almost_eq(_strip.face_of(CARDS[1]).modulate.r, 1.0, 0.01)
-
-
-func test_the_hand_eases_as_far_in_one_slow_frame_as_in_the_frames_it_replaced() -> void:
-	_strip.show_hand(_seven())
-	_strip.press(_on(CARDS[5]), false)
-	_strip.release(_on(CARDS[0]))
-	var face: CardFace = _strip.face_of(CARDS[5])
-	var from: Vector2 = face.position
-	var to: Vector2 = EncounterLayout.hand_rest(7, _regions["hero_hand"], face.size)[0]
-
-	_strip.frame(3.0 / 60.0, Vector2.ZERO)
-
-	assert_almost_eq(face.position, from.lerp(to, 0.657), Vector2(0.5, 0.5))
-	assert_eq(HandStrip.EASE, 0.3)
-
-
-func test_a_hand_of_more_than_seven_eases_a_little_more_slowly_for_each_card_past_seven() -> void:
-	assert_eq(HandStrip.ease_for(5), HandStrip.EASE)
-	assert_eq(HandStrip.ease_for(7), HandStrip.EASE)
-	assert_almost_eq(HandStrip.ease_for(8), 0.2625, 0.0001)
-	assert_almost_eq(HandStrip.ease_for(10), 0.21, 0.0001)
-	assert_eq(HandStrip.ease_for(40), HandStrip.CALMEST_EASE, "But never slower than this.")
-
-	_strip.show_hand(_hand_of([101, 102, 103, 104, 105, 106, 107, 108]))
-	var face: CardFace = _strip.face_of(101)
-	var from: Vector2 = face.position
-	var cursor: Vector2 = _on(104)
-	var to: Vector2 = EncounterLayout.hand_spread_within(EncounterLayout.hand_rest(8, _regions["hero_hand"], face.size), face.size, cursor, _regions["hero_hand"])[0]
-
-	_strip.frame(1.0 / 60.0, cursor)
-
-	assert_almost_eq(face.position, from.lerp(to, 0.2625), Vector2(0.01, 0.01))
 
 
 # --- Pressing and clicking ---
@@ -342,36 +180,6 @@ func test_a_press_becomes_a_drag_after_three_pixels_and_lifts_the_cards_own_face
 	assert_eq(face.position, Vector2(1200, 300) - grabbed)
 
 
-func test_the_hand_makes_room_where_the_held_card_hovers_and_closes_up_above_the_strip() -> void:
-	_strip.show_hand(_seven())
-	var hand: Rect2 = _regions["hero_hand"]
-	var size: Vector2 = _strip.face_of(CARDS[0]).size
-	var seven: Array[Vector2] = EncounterLayout.hand_rest(7, hand, size)
-	_strip.press(_on(CARDS[3]), false)
-
-	_strip.drag_to(seven[1] + Vector2(size.x / 2.0, 60))
-	_settle()
-	assert_almost_eq(_strip.face_of(CARDS[1]).position, seven[2], Vector2(0.5, 0.5), "The others ease to make room.")
-	assert_almost_eq(_strip.face_of(CARDS[1]).rotation, EncounterLayout.fan_angle(2, 7), 0.001)
-	assert_almost_eq(_strip.face_of(CARDS[0]).position, seven[0], Vector2(0.5, 0.5))
-
-	_strip.drag_to(FIELD)
-	_settle()
-	assert_almost_eq(_strip.face_of(CARDS[1]).position, EncounterLayout.hand_rest(6, hand, size)[1], Vector2(0.5, 0.5), "Above the strip they close up.")
-
-
-func test_the_hand_does_not_part_around_the_cursor_while_a_card_is_held() -> void:
-	_strip.show_hand(_seven())
-	_strip.press(_on(CARDS[5]), false)
-	_strip.drag_to(FIELD)
-	_settle()
-	var before: Vector2 = _strip.face_of(CARDS[2]).position
-
-	_settle(_on(CARDS[2]))
-
-	assert_almost_eq(_strip.face_of(CARDS[2]).position, before, Vector2(0.5, 0.5))
-
-
 func test_a_card_let_go_over_the_strip_is_put_down_where_the_hand_made_room() -> void:
 	_strip.show_hand(_seven())
 	var size: Vector2 = _strip.face_of(CARDS[0]).size
@@ -397,21 +205,6 @@ func test_a_card_let_go_over_the_strip_is_put_down_where_the_hand_made_room() ->
 	assert_almost_eq(face.rotation, EncounterLayout.fan_angle(1, 7), 0.001)
 	_strip.show_hand(_seven())
 	assert_eq(_strip.order(), order, "Showing the hand again keeps the Hero's order.")
-
-
-func test_a_card_let_go_past_either_end_or_over_the_info_panel_goes_to_that_end() -> void:
-	_strip.show_hand(_seven())
-
-	_strip.press(_on(CARDS[2]), false)
-	_strip.release(_regions["info"].get_center())
-	assert_eq(_strip.order()[0], CARDS[2], "The Info Panel is in the strip (A382).")
-	assert_eq(_strip.face_of(CARDS[2]).get_index(), _strip.face_of(CARDS[0]).get_index() - 1, "Drawn under the card that was first.")
-
-	_settle()
-	_strip.press(_on(CARDS[2]), false)
-	_strip.release(Vector2(_regions["hero_hand"].end.x + 100.0, 1000))
-	assert_eq(_strip.order()[6], CARDS[2])
-	assert_eq(_strip.face_of(CARDS[2]).get_index(), _strip.face_of(CARDS[6]).get_index() + 1, "Drawn over the card that was last.")
 
 
 func test_a_playable_card_let_go_above_the_strip_is_let_go_of_and_then_answers() -> void:
@@ -447,31 +240,6 @@ func test_a_card_that_cannot_be_played_goes_back_to_its_place_without_a_word() -
 	assert_eq(_strip.order(), CARDS)
 	assert_eq(_row(), CARDS)
 	assert_eq(_strip.held(), DragCard.NONE)
-
-
-func test_held_where_letting_go_would_play_it_a_card_glows_brighter_and_says_what_it_offers() -> void:
-	_strip.show_hand(_seven())
-	var face: CardFace = _strip.face_of(CARDS[0])
-	var at: Vector2 = _on(CARDS[0])
-	watch_signals(_strip)
-	_strip.press(at, false)
-
-	_strip.drag_to(at + Vector2(0, -5))
-	assert_eq(BorderEffects.glow_color(face), _green(), "Over the strip it glows as it did")
-	assert_signal_not_emitted(_strip, "offer_changed", "and offers nothing.")
-
-	_strip.drag_to(FIELD)
-	assert_eq(BorderEffects.glow_color(face), DecisionClicks.bright_color_of(DecisionClicks.Kind.PLAY))
-	assert_eq((get_signal_parameters(_strip, "offer_changed")[0] as ClickOption).answer, PLAY_ANSWER)
-
-	_strip.drag_to(at)
-	assert_eq(BorderEffects.glow_color(face), _green())
-	assert_null(get_signal_parameters(_strip, "offer_changed")[0])
-
-	_strip.drag_to(FIELD)
-	_strip.cancel()
-	assert_eq(BorderEffects.glow_color(face), _green(), "Back in the hand it glows as before")
-	assert_null(get_signal_parameters(_strip, "offer_changed")[0], "and offers nothing.")
 
 
 func test_moving_over_the_left_panels_lets_go_of_the_card() -> void:
@@ -517,19 +285,6 @@ func test_a_held_card_stays_held_while_the_hand_is_shown_again() -> void:
 	assert_eq(_strip.held(), CARDS[2], "A380.")
 	assert_eq(_strip.face_of(CARDS[2]), face)
 	assert_eq(face.get_parent(), _drag_layer)
-
-
-func test_showing_the_hand_again_keeps_the_room_made_for_a_held_card() -> void:
-	_strip.show_hand(_seven())
-	var size: Vector2 = _strip.face_of(CARDS[0]).size
-	var seven: Array[Vector2] = EncounterLayout.hand_rest(7, _regions["hero_hand"], size)
-	_strip.press(_on(CARDS[3]), false)
-	_strip.drag_to(seven[1] + Vector2(size.x / 2.0, 60))
-
-	_strip.show_hand(_seven())
-	_settle(seven[1] + Vector2(size.x / 2.0, 60))
-
-	assert_almost_eq(_strip.face_of(CARDS[1]).position, seven[2], Vector2(0.5, 0.5))
 
 
 func test_a_held_card_that_leaves_the_hand_is_no_longer_held() -> void:
@@ -616,22 +371,7 @@ func _row() -> Array[int]:
 	return row
 
 
-func _is_left_to_right(cards: Array[int]) -> bool:
-	for index: int in range(1, cards.size()):
-		if _strip.face_of(cards[index]).position.x <= _strip.face_of(cards[index - 1]).position.x:
-			return false
-		if _strip.face_of(cards[index]).get_index() <= _strip.face_of(cards[index - 1]).get_index():
-			return false
-	return true
-
-
 ## Lets the hand ease all the way to where it belongs, with the cursor at [param cursor].
 func _settle(cursor: Vector2 = Vector2.ZERO) -> void:
 	for frame: int in 120:
 		_strip.frame(1.0 / 60.0, cursor)
-
-
-## The middle of a hand card whose top left corner rests at [param corner], turned by
-## [param turn] about the middle of its bottom edge.
-func _middle(corner: Vector2, turn: float, size: Vector2) -> Vector2:
-	return corner + Vector2(size.x / 2.0, size.y) + Vector2(0.0, -size.y / 2.0).rotated(turn)

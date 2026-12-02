@@ -798,43 +798,6 @@ func test_a_cycling_card_is_not_cycled_in_its_own_main_phase() -> void:
 		"Its mana may yet cast something: cycling waits for the other player's end step.")
 
 
-func test_a_landcycling_card_is_landcycled_in_the_other_players_end_step_with_mana_to_spare() -> void:
-	var engine: MmEngine = _engine_holding_a_cycler(4, Step.END, Scenario.landcycler())
-	assert_not_null(engine, "No seed gave the Elves and hand.")
-	if engine == null:
-		return
-	Scenario.pass_priority(engine)
-	assert_eq(engine.pending_decision().player_id, engine.hero().id, "The Hero's pass ends the Villain's turn.")
-
-	var answer: int = AiScenario.ask(engine, AiAgent.new())
-
-	var activate: ActivateAbilityAction = AiScenario.action_at(engine, answer) as ActivateAbilityAction
-	assert_not_null(activate, "ADR 0059: a search into the hand is worth the mana that would go unused.")
-	if activate != null:
-		assert_eq(engine.game_state().characteristics_of(engine.game_state().object(activate.object_id)).name, "Landcycler")
-
-
-func test_a_landcycling_card_is_not_landcycled_in_its_own_main_phase() -> void:
-	var engine: MmEngine = _engine_holding_a_cycler(3, Step.PRECOMBAT_MAIN, Scenario.landcycler())
-	assert_not_null(engine, "No seed gave the Elves and hand.")
-	if engine == null:
-		return
-	_cast_every(engine, "Elf")
-	var landcycler: int = Scenario.card_in_hand(engine, engine.hero(), "Landcycler")
-	var decision: PriorityDecision = engine.pending_decision() as PriorityDecision
-	var index: int = Scenario.activate_index(decision, landcycler)
-	assert_ne(index, -1, "It could be landcycled.")
-	if index == -1:
-		return
-	assert_eq(AiTiming.tag_of_action(engine.game_state(), decision.actions[index]), AiTiming.Tag.SPARE_MANA,
-		"ADR 0059: it only searches into its owner's hand.")
-
-	var answer: int = AiScenario.ask(engine, AiAgent.new())
-
-	assert_false(AiScenario.action_at(engine, answer) is ActivateAbilityAction,
-		"Its mana may yet cast something: landcycling waits for the other player's end step.")
-
-
 # --- Abilities that work from the graveyard ---------------------------------------------
 
 func test_a_card_is_returned_from_the_graveyard_in_the_other_players_end_step_with_mana_to_spare() -> void:

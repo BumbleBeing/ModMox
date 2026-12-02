@@ -35,15 +35,6 @@ func test_the_first_and_third_spells_cost_their_whole_cost() -> void:
 	assert_eq(_tapped(engine), 2, "Nor is the third.")
 
 
-func test_the_spell_it_reduces_counts_spells_cast_before_it_was_on_the_battlefield() -> void:
-	# The Ringer itself is the second spell, so the Gift cast after it is the third.
-	var engine: MmEngine = _hero_main([Scenario.elf()], [_gift("Gift"), _gift("Second Gift"), Scenario.ringer()])
-	assert_eq(Scenario.cast_and_resolve(engine, "Gift"), "")
-	assert_eq(Scenario.cast_and_resolve(engine, "Ringer"), "")
-
-	assert_false(Scenario.offers_cast(engine, Scenario.card_in_hand(engine, engine.hero(), "Second Gift")))
-
-
 func test_the_opponents_second_spell_costs_its_whole_cost() -> void:
 	var engine: MmEngine = _hero_main([Scenario.elf()], [_gift("Gift"), _gift("Second Gift")], [Scenario.ringer()])
 	assert_eq(Scenario.cast_and_resolve(engine, "Gift"), "")

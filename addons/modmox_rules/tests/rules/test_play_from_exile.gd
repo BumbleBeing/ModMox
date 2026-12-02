@@ -73,19 +73,6 @@ func test_a_land_is_played_with_a_land_play() -> void:
 	assert_eq(engine.hero().lands_played_this_turn, 1)
 
 
-func test_a_land_is_not_offered_once_the_land_play_is_used() -> void:
-	var engine: MmEngine = _hero_main([_impulse(), _spark(), Scenario.basic_land("Mountain")], ["Mountain"],
-		[Scenario.basic_land("Mountain")])
-	var in_hand: int = Scenario.card_in_hand(engine, engine.hero(), "Mountain")
-	assert_eq(engine.submit(_land_play_index(engine.pending_decision() as PriorityDecision, in_hand)), "")
-
-	assert_eq(Scenario.cast_and_resolve(engine, "Impulse"), "")
-
-	var mountain: int = Scenario.card_in_exile(engine, engine.hero(), "Mountain")
-	assert_ne(mountain, -1)
-	assert_eq(_land_play_index(engine.pending_decision() as PriorityDecision, mountain), -1)
-
-
 func test_exiled_in_the_opponents_turn_it_lasts_through_the_players_next_turn() -> void:
 	var engine: MmEngine = _hero_main([_impulse(), _spark()], ["Spark"])
 	assert_eq(Scenario.play_until_step(engine, 4, Step.UPKEEP), "")

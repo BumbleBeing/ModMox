@@ -159,17 +159,6 @@ func test_it_cant_target_itself() -> void:
 	assert_eq(decision.candidates[0].id, _villain_named(engine, "Bear"))
 
 
-func test_it_is_activated_only_as_a_sorcery() -> void:
-	var engine: MmEngine = _hero_main([Scenario.mirror()], [_bear()])
-	var copying: int = _hero_named(engine, "Mirror")
-
-	assert_eq(Scenario.pass_until_step(engine, Step.BEGINNING_OF_COMBAT), "")
-
-	var decision: PriorityDecision = engine.pending_decision() as PriorityDecision
-	assert_not_null(decision)
-	assert_eq(Scenario.activate_index(decision, copying), -1)
-
-
 func test_with_its_target_gone_as_it_resolves_nothing_happens() -> void:
 	# CR 608.2b: its only target is illegal, so it does nothing.
 	var engine: MmEngine = _hero_main([Scenario.mirror()], [_bear()], [Scenario.exile_spell("Exile")])

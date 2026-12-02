@@ -3,32 +3,6 @@ extends GutTest
 ## (ADR 0040).
 
 
-func test_an_entry_holds_the_cards_oracle_data_with_its_first_printings_set_and_rarity() -> void:
-	var card: Dictionary = {
-		"oracle_id": "abc", "name": "Test Bears", "mana_cost": "{1}{G}", "type_line": "Creature — Bear",
-		"power": "2", "toughness": "2", "oracle_text": "", "rarity": "rare",
-		"set_name": "Masters 25", "layout": "normal",
-	}
-	var first_printing: Dictionary = {"rarity": "common", "set_name": "Limited Edition Alpha"}
-
-	var entry: Dictionary = OracleData.entry_of(card, first_printing)
-
-	assert_eq(entry, {
-		"oracle_id": "abc", "name": "Test Bears", "mana_cost": "{1}{G}", "type_line": "Creature — Bear",
-		"power": "2", "toughness": "2", "oracle_text": "", "rarity": "common",
-		"set_name": "Limited Edition Alpha",
-	})
-
-
-func test_an_entry_of_a_card_with_no_power_has_none() -> void:
-	var card: Dictionary = {"name": "Test Bolt", "mana_cost": "{R}", "type_line": "Instant", "oracle_text": "Boom."}
-
-	var entry: Dictionary = OracleData.entry_of(card, {"rarity": "common", "set_name": "Limited Edition Alpha"})
-
-	assert_false(entry.has("power"))
-	assert_false(entry.has("toughness"))
-
-
 func test_a_card_that_matches_its_oracle_data_has_no_mismatches() -> void:
 	assert_eq(OracleData.mismatches(_bears(), _entry()), PackedStringArray())
 

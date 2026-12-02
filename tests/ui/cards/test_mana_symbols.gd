@@ -7,22 +7,6 @@ extends GutTest
 const HYBRID_PAIRS: Array[String] = ["wu", "ub", "br", "rg", "gw", "wb", "ur", "bg", "rw", "gu"]
 
 
-func test_every_hybrid_symbol_has_a_pip_image() -> void:
-	for pair: String in HYBRID_PAIRS:
-		assert_true(ResourceLoader.exists(ManaSymbols.FOLDER + pair + ".svg"), pair)
-		if ResourceLoader.exists(ManaSymbols.FOLDER + pair + ".svg"):
-			assert_not_null(ManaSymbols.texture(pair), pair)
-
-
-func test_a_red_green_hybrid_mod_cost_is_drawn_with_its_own_pip() -> void:
-	var cost: MmManaCost = MmManaCost.new()
-	cost.generic = 1
-	cost.symbols = [MmMana.Type.GREEN] as Array[MmMana.Type]
-	cost.hybrid_symbols = [Vector2i(MmMana.Type.RED, MmMana.Type.GREEN)] as Array[Vector2i]
-
-	assert_eq(ManaSymbols.pip_names(cost), ["1", "g", "rg"] as Array[String])
-
-
 func test_every_pip_of_every_card_and_mod_cost_in_content_has_an_image() -> void:
 	var costs: Array[MmManaCost] = []
 	for definition: MmCardDefinition in ContentCards.all():

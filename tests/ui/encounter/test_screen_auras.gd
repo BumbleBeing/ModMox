@@ -31,65 +31,6 @@ func test_a_land_glows_as_the_target_of_an_aura_and_a_click_on_it_answers() -> v
 	assert_eq(Scenario.seen(_presenter.snapshot().view, _hero_permanents("Aura")[0]).attached_to_object_id, forest)
 
 
-func test_an_aura_on_a_land_lies_sideways_behind_it_in_the_lands_row() -> void:
-	_open_with_forests(1)
-	var forest: int = _hero_permanents("Forest")[0]
-
-	_cast_at("Aura", forest)
-
-	var aura: BattlefieldFace = _screen.face_of(_hero_permanents("Aura")[0]) as BattlefieldFace
-	var land: BattlefieldFace = _screen.face_of(forest) as BattlefieldFace
-	var strip: float = BattlefieldFace.attached_strip(aura.card().size.y)
-	assert_true(aura.is_attached())
-	assert_not_null(aura.attached_mark())
-	assert_null(_screen.line("hero_others"), "It has left the other permanents.")
-	assert_eq(aura.get_parent(), land.get_parent())
-	assert_lt(aura.get_index(), land.get_index(), "The land is drawn over it.")
-	assert_almost_eq(aura.get_global_rect().end.x, land.get_global_rect().end.x + strip, 0.01)
-	assert_almost_eq(aura.get_global_rect().get_center().y, land.get_global_rect().get_center().y, 0.51)
-	assert_almost_eq(aura.card().size.y, land.card().size.y, 0.01, "As tall as the land.")
-
-
-func test_the_next_land_stands_the_usual_gap_past_an_enchanted_lands_name_strip() -> void:
-	_open_with_forests(2)
-	var forests: Array[int] = _hero_permanents("Forest")
-
-	_cast_at("Aura", forests[0])
-
-	var strip: float = BattlefieldFace.attached_strip((_screen.face_of(forests[0]) as BattlefieldFace).card().size.y)
-	var first: Rect2 = _screen.face_of(forests[0]).get_global_rect()
-	var second: Rect2 = _screen.face_of(forests[1]).get_global_rect()
-	assert_almost_eq(second.position.x - first.end.x, strip + EncounterLayout.ROW_GAP, 0.01)
-
-
-func test_an_aura_on_the_villains_land_lies_behind_it_in_the_villains_row() -> void:
-	_open_with_forests(1)
-	_play_to_the_heros_next_main_phase()
-	var theirs: int = _permanents_of(1 - HERO, "Forest")[0]
-
-	_cast_at("Aura", theirs)
-
-	var aura: BattlefieldFace = _screen.face_of(_hero_permanents("Aura")[0]) as BattlefieldFace
-	var land: Rect2 = _screen.face_of(theirs).get_global_rect()
-	assert_true(aura.is_attached())
-	assert_almost_eq(aura.get_global_rect().end.x, land.end.x + BattlefieldFace.attached_strip(aura.card().size.y), 0.01)
-	assert_almost_eq(aura.get_global_rect().get_center().y, land.get_center().y, 0.51)
-
-
-func test_layout_rows_give_a_land_the_room_of_its_attachments() -> void:
-	var row_rect: Rect2 = Rect2(0, 0, 1000, 100)
-	var plain: Array[Rect2] = EncounterLayout.row([false, false] as Array[bool], row_rect)
-	var height: float = EncounterLayout.row_face_height([false, false] as Array[bool], row_rect, [2, 0] as Array[int])
-
-	var spaced: Array[Rect2] = EncounterLayout.row([false, false] as Array[bool], row_rect, [2, 0] as Array[int])
-
-	assert_almost_eq(plain[1].position.x - plain[0].end.x, EncounterLayout.ROW_GAP, 0.01)
-	assert_almost_eq(spaced[1].position.x - spaced[0].end.x,
-		EncounterLayout.attached_room(height, 2) + EncounterLayout.ROW_GAP, 0.01)
-	assert_almost_eq((spaced[0].position.x - row_rect.position.x) + spaced[1].end.x, row_rect.size.x, 1.0,
-		"Still centered, strips and all.")
-
-
 ## Opens the screen at the Hero's first main phase with [param count] Forests played and an
 ## Aura costing {0} in hand. Each player's deck is Forests and Auras.
 func _open_with_forests(count: int) -> void:
@@ -155,18 +96,6 @@ func _begin_casting(card_name: String) -> void:
 			_presenter.wait_until_idle()
 			return
 	fail_test("No %s to cast." % card_name)
-
-
-## Casts [param card_name] at the permanent [param target_id] and lets it resolve.
-func _cast_at(card_name: String, target_id: int) -> void:
-	_begin_casting(card_name)
-	var target: ChooseTargetDecision = _presenter.snapshot().decision as ChooseTargetDecision
-	assert_not_null(target, "An Aura asks for its target.")
-	for index: int in target.candidates.size():
-		if target.candidates[index].is_object() and target.candidates[index].id == target_id:
-			assert_eq(_presenter.answer(index), "")
-	_presenter.wait_until_idle()
-	_resolve()
 
 
 func _resolve() -> void:

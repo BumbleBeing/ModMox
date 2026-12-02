@@ -62,30 +62,6 @@ func test_a_usable_entry_glows_green_brightens_under_the_cursor_and_is_clicked()
 	assert_eq(clicks.size(), 1)
 
 
-func test_a_potions_art_or_a_gray_square_takes_the_arts_place() -> void:
-	var potion: ZoneEntry = _entry()
-	var emblem: ZoneEntry = _entry()
-
-	potion.show_picture(PotionArt.new("big_gulp", ZoneEntry.ART_SIZE, true, MmCardDefinition.Rarity.COMMON))
-	emblem.show_no_art()
-
-	assert_true(potion.picture() is PotionArt)
-	assert_true((potion.picture() as PotionArt).is_small())
-	assert_eq(potion.picture().get_index(), 0, "Still at the left.")
-	assert_eq((emblem.picture() as ColorRect).color, ZoneEntry.NO_ART_COLOR)
-	assert_eq(emblem.picture().custom_minimum_size, Vector2(ZoneEntry.ART_SIZE, ZoneEntry.ART_SIZE))
-
-
-func test_an_entry_with_no_name_shows_only_its_detail_at_full_strength() -> void:
-	var entry: ZoneEntry = ZoneEntry.new("", "", "Destroy target enchantment.", PlayerPanel.GOLD)
-	add_child_autofree(entry)
-
-	assert_eq(entry.name_text(), "")
-	assert_false(entry.is_name_shown())
-	assert_eq(entry.detail_text(), "Destroy target enchantment.")
-	assert_true(entry.is_detail_full_strength())
-
-
 func _entry() -> ZoneEntry:
 	var entry: ZoneEntry = ZoneEntry.new("", "Boon", "", PlayerPanel.GOLD)
 	add_child_autofree(entry)

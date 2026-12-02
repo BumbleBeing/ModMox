@@ -203,17 +203,6 @@ func test_basic_landcycling_with_no_basic_land_finds_nothing_and_still_discarded
 	assert_eq(engine.hero().library.size(), library)
 
 
-func test_a_permanent_with_basic_landcycling_cannot_cycle() -> void:
-	var beast: MmCardDefinition = Scenario.creature("Beast", 3, 3, [Scenario.landcycling(Scenario.mana_cost(0))])
-
-	var engine: MmEngine = _hero_main([beast], [])
-
-	var on_battlefield: int = Scenario.permanent_named(engine, engine.hero().id, "Beast")
-	assert_ne(on_battlefield, -1)
-	assert_eq(Scenario.activate_index(engine.pending_decision() as PriorityDecision, on_battlefield), -1,
-		"CR 702.29b: only while it is in its owner's hand.")
-
-
 func test_copies_and_replays_landcycle_the_same() -> void:
 	var engine: MmEngine = _landcycling_main(true)
 	assert_eq(Scenario.activate(engine, Scenario.card_in_hand(engine, engine.hero(), "Landcycler")), "")

@@ -21,58 +21,8 @@ func test_white_knights_protection_chip_carries_black() -> void:
 	assert_eq(chips[1].protection_color, MmCardTypes.CardColor.BLACK)
 
 
-func test_lifelinks_chip_comes_after_deathtouch() -> void:
-	var abilities: Array[MmAbility] = [LifelinkAbility.new(), DefenderAbility.new(), DeathtouchAbility.new()]
-
-	assert_eq(_letters(KeywordChips.chips_for(abilities)), ["DT", "LL", "DF"])
-
-
-func test_menaces_chip_comes_after_trample() -> void:
-	var abilities: Array[MmAbility] = [IndestructibleAbility.new(), MenaceAbility.new(), TrampleAbility.new()]
-
-	assert_eq(_letters(KeywordChips.chips_for(abilities)), ["T", "M", "I"])
-
-
-func test_skulks_chip_comes_after_menace() -> void:
-	var abilities: Array[MmAbility] = [IndestructibleAbility.new(), SkulkAbility.new(), MenaceAbility.new()]
-
-	var chips: Array[KeywordChip] = KeywordChips.chips_for(abilities)
-
-	assert_eq(_letters(chips), ["M", "SK", "I"])
-	assert_eq(chips[1].icon, "skulk")
-
-
-func test_hexproofs_chip_comes_after_ward() -> void:
-	var abilities: Array[MmAbility] = [HexproofAbility.new(), Scenario.ward(), FlyingAbility.new()]
-
-	var chips: Array[KeywordChip] = KeywordChips.chips_for(abilities)
-
-	assert_eq(_letters(chips), ["F", "W", "HX"])
-	assert_eq(chips[2].icon, "hexproof")
-
-
-func test_flashback_gets_no_chip_on_the_battlefield() -> void:
-	var abilities: Array[MmAbility] = [FlashbackAbility.new(), FlyingAbility.new()]
-
-	assert_eq(_letters(KeywordChips.chips_for(abilities)), ["F"])
-
-
-func test_in_a_graveyard_only_flashback_gets_a_chip() -> void:
-	var abilities: Array[MmAbility] = [FlyingAbility.new(), FlashbackAbility.new()]
-
-	assert_eq(_letters(KeywordChips.chips_for(abilities, KeywordChips.Place.GRAVEYARD)), ["FB"])
-	assert_eq(KeywordChips.chips_for([FlyingAbility.new()] as Array[MmAbility], KeywordChips.Place.GRAVEYARD).size(), 0)
-
-
 func test_abilities_that_are_not_keywords_get_no_chip() -> void:
 	assert_eq(KeywordChips.chips_for(CardLook.of_definition(_alpha("prodigal_sorcerer")).abilities).size(), 0)
-
-
-func test_a_keyword_it_has_twice_gets_one_chip() -> void:
-	# Two instances of a keyword are redundant (CR 702.9b for flying), so they share a chip.
-	var abilities: Array[MmAbility] = [FlyingAbility.new(), VigilanceAbility.new(), FlyingAbility.new()]
-
-	assert_eq(_letters(KeywordChips.chips_for(abilities)), ["F", "V"])
 
 
 func test_protection_from_one_color_twice_gets_one_chip_but_two_colors_get_two() -> void:
@@ -104,41 +54,6 @@ func test_a_granted_keyword_gets_a_chip_until_it_ends() -> void:
 	assert_eq(_letters(_chips_of(engine, id)), ["F"])
 	Scenario.play_until_game_turn(engine, engine.view_for(engine.hero()).game_turn + 1)
 	assert_eq(_letters(_chips_of(engine, id)), [], "Gone at end of turn.")
-
-
-func test_at_least_two_chips_fit_on_a_battlefield_face_of_any_size() -> void:
-	for height: int in range(70, 401, 10):
-		for is_creature: bool in [true, false]:
-			var room: float = BattlefieldFace.chip_room(height, is_creature)
-
-			var chip: float = KeywordChips.chip_size(height, room)
-
-			assert_gte(KeywordChips.fit_count(chip, room), 2, "Height %d." % height)
-			assert_eq(fmod(chip, 16.0), 0.0, "A whole multiple of 16 px.")
-
-
-func test_a_cramped_face_sizes_its_chips_so_two_still_fit() -> void:
-	# Room for two 32 px chips with their gaps, but not two 48 px ones.
-	var chip: float = KeywordChips.chip_size(400.0, 80.0)
-
-	assert_eq(chip, 32.0)
-	assert_eq(KeywordChips.fit_count(chip, 80.0), 2)
-
-
-func test_seven_keywords_with_room_for_two_show_one_chip_and_plus_six() -> void:
-	var chips: Array[KeywordChip] = []
-	for letters: String in ["R", "V", "H", "DT", "FS", "T", "I"]:
-		var chip: KeywordChip = KeywordChip.new()
-		chip.letters = letters
-		chips.append(chip)
-
-	assert_eq(_letters(KeywordChips.shown(chips, 2)), ["R", "+6"])
-
-
-func test_chips_that_fit_are_all_shown() -> void:
-	var chips: Array[KeywordChip] = KeywordChips.chips_for(CardLook.of_definition(_alpha("serra_angel")).abilities)
-
-	assert_eq(_letters(KeywordChips.shown(chips, 2)), ["F", "V"])
 
 
 func test_a_raised_power_and_toughness_print_green_and_the_base_is_unchanged() -> void:

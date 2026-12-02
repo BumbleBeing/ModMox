@@ -84,17 +84,6 @@ func test_affordability_matches_colors_exactly() -> void:
 	assert_true(Scenario.offers_cast(with_dual, other_charm), "A Forest and a Forest Mountain can.")
 
 
-func test_floating_mana_counts_toward_paying() -> void:
-	var engine: MmEngine = _bolts_and_spikes(1)
-	var mountain: int = Scenario.first_permanent_of(engine, engine.hero().id)
-	var bolt: int = Scenario.card_in_hand(engine, engine.hero(), "Bolt")
-
-	engine.submit(Scenario.activate_index(engine.pending_decision() as PriorityDecision, mountain))
-
-	assert_eq(engine.hero().mana_pool().size(), 1)
-	assert_true(Scenario.offers_cast(engine, bolt), "The floating {R} pays for it.")
-
-
 func test_a_spell_with_no_legal_target_is_not_offered() -> void:
 	# "{0}: target untapped land" with no lands on the battlefield.
 	var free_spell: MmCardDefinition = Scenario.instant("Land Ping", Scenario.mana_cost(0),

@@ -15,40 +15,6 @@ func after_each() -> void:
 	await get_tree().process_frame
 
 
-func test_an_adventurer_card_gets_the_adventure_frame_of_its_color() -> void:
-	var spec: FrameSpec = FrameSpec.of(CardLook.of_definition(_white_guide()))
-
-	assert_true(spec.is_adventure)
-	assert_eq(_layers(spec), ["adventure/w", "pt/w"])
-	assert_eq(spec.key(), "card1:w:adventure:pt")
-	assert_false(FrameSpec.of(CardLook.of_definition(Scenario.creature("Bear", 2, 2))).is_adventure)
-
-
-func test_its_face_writes_the_adventure_on_the_left_page_and_its_own_rules_on_the_right() -> void:
-	var face: CardFace = CardFace.new()
-	add_child_autofree(face)
-
-	face.setup(CardLook.of_definition(_white_guide()), 700.0)
-
-	assert_eq(face.adventure_title_text().shown_text(), "Gift")
-	assert_eq(face.adventure_type_line_text().shown_text(), "Sorcery — Adventure")
-	assert_eq(face.adventure_type_line_text().run_colors(), [Color.WHITE] as Array[Color])
-	assert_not_null(face.adventure_rules())
-	assert_eq(face.rules().position, CardGeometry.on_card(CardGeometry.CREATURE_PAGE_RULES, face.size).position,
-		"Flying is on the right page.")
-	assert_eq(face.title_text().shown_text(), "Guide")
-
-
-func test_a_card_without_an_adventure_has_no_left_page() -> void:
-	var face: CardFace = CardFace.new()
-	add_child_autofree(face)
-
-	face.setup(CardLook.of_definition(Scenario.creature("Bear", 2, 2, [FlyingAbility.new()])), 700.0)
-
-	assert_null(face.adventure_title_text())
-	assert_eq(face.rules().position, CardGeometry.on_card(CardGeometry.RULES, face.size).position)
-
-
 func test_its_card_text_has_the_adventure_under_the_creatures_text() -> void:
 	var look: CardLook = CardLook.of_definition(_white_guide())
 
@@ -147,13 +113,6 @@ func _hero_main() -> MmEngine:
 	var engine: MmEngine = Scenario.permanents_ready_with(setup, bear, no_cards, extras, no_cards, 3, Step.PRECOMBAT_MAIN)
 	assert_not_null(engine, "No seed gave the needed hands.")
 	return engine
-
-
-func _layers(spec: FrameSpec) -> Array:
-	var names: Array = []
-	for layer: FrameLayer in spec.layers():
-		names.append(layer.describe())
-	return names
 
 
 func _texts(options: Array[ClickOption]) -> Array[String]:

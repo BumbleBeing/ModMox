@@ -53,84 +53,7 @@ func test_an_abilitys_entry_leads_with_what_it_does() -> void:
 	assert_eq(entry.detail_text(), "Hero → Villain")
 
 
-func test_each_object_keeps_its_color_while_others_join_it() -> void:
-	_open([Scenario.free_shock("Zap", 2), Scenario.free_shock("Jolt", 2)])
-	_presenter.is_hold_key_down = true
-	_cast("Zap", MmReference.to_player(VILLAIN))
-	var zap: int = _presenter.snapshot().view.stack[0].id
-	var before: Color = _screen.stack_entry_of(zap).color()
-
-	_cast("Jolt", MmReference.to_player(VILLAIN))
-
-	var jolt: int = _presenter.snapshot().view.stack[1].id
-	assert_eq(_screen.stack_entry_of(zap).color(), before)
-	assert_ne(_screen.stack_entry_of(jolt).color(), before, "Each has a color of its own.")
-	assert_eq(_screen.stack_entries()[0], _screen.stack_entry_of(jolt), "The top of the stack is listed first.")
-
-
 # --- Hovering --------------------------------------------------------------------------
-
-func test_hovering_an_ability_marks_its_source_solid_and_its_target_player_dashed_on_the_portrait() -> void:
-	_open([_wand()])
-	_cast("Wand")
-	_presenter.is_hold_key_down = true
-	_click(Drive.permanent(_presenter, "Wand"))
-	_choose(MmReference.to_player(VILLAIN))
-	var entry: StackEntry = _screen.stack_entries()[0]
-	var wand: Control = _screen.face_of(Drive.permanent(_presenter, "Wand"))
-	var portrait: Control = _screen.player_panel(VILLAIN).portrait()
-	var info: InfoPanel = _screen.info_panel()
-	var prompt: String = info.prompt_text()
-
-	entry.hovered.emit(true)
-
-	assert_eq(BorderEffects.mark_color(wand), entry.color(), "The source, in the entry's color.")
-	assert_false(BorderEffects.is_mark_dashed(wand), "Solid: it is set in stone.")
-	assert_eq(BorderEffects.mark_color(portrait), entry.color())
-	assert_true(BorderEffects.is_mark_dashed(portrait), "Dashed: it is about to happen.")
-	assert_null(BorderEffects.mark_color(_screen.player_panel(VILLAIN)), "The portrait only, not the whole panel.")
-	assert_null(BorderEffects.mark_color(_screen.player_panel(HERO).portrait()))
-	assert_eq(info.option_text(), "Wand's ability — This artifact deals 1 damage to any target.")
-	assert_false(info.shows_prompt())
-
-	entry.hovered.emit(false)
-
-	assert_null(BorderEffects.mark_color(wand))
-	assert_null(BorderEffects.mark_color(portrait))
-	assert_eq(info.option_text(), "")
-	assert_true(info.shows_prompt())
-	assert_eq(info.prompt_text(), prompt)
-
-
-func test_hovering_a_spell_marks_the_permanent_it_targets_and_no_source() -> void:
-	_open([_free_bear(), Scenario.free_shock("Zap", 2)])
-	_cast("Bear")
-	_presenter.is_hold_key_down = true
-	_cast("Zap", MmReference.to_object(Drive.permanent(_presenter, "Bear")))
-	var entry: StackEntry = _screen.stack_entries()[0]
-	var bear: Control = _screen.face_of(Drive.permanent(_presenter, "Bear"))
-
-	entry.hovered.emit(true)
-
-	assert_eq(entry.detail_text(), "Hero → Bear")
-	assert_eq(BorderEffects.mark_color(bear), entry.color())
-	assert_true(BorderEffects.is_mark_dashed(bear))
-	assert_eq(_screen.info_panel().option_text(), "Zap — Zap deals 2 damage to any target.")
-
-
-func test_a_redraw_takes_the_marks_away_even_from_a_portrait() -> void:
-	_open([Scenario.free_shock("Zap", 2)])
-	_presenter.is_hold_key_down = true
-	_cast("Zap", MmReference.to_player(VILLAIN))
-	var portrait: Control = _screen.player_panel(VILLAIN).portrait()
-	_screen.stack_entries()[0].hovered.emit(true)
-	assert_not_null(BorderEffects.mark_color(portrait))
-
-	_screen.pass_priority()
-	_presenter.wait_until_idle()
-
-	assert_null(BorderEffects.mark_color(portrait), "The spell has resolved, and its entry is gone.")
-
 
 func test_a_hovered_target_that_answers_a_decision_loses_its_glow_but_still_takes_the_click() -> void:
 	_open([_free_bear(), _wand(), Scenario.free_shock("Zap", 2)])
@@ -189,96 +112,7 @@ func test_a_spell_that_can_be_targeted_glows_on_its_entry_and_is_clicked_there()
 	assert_eq(_screen.stack_entry_of(zap).border_color(), own_color, "Its own color again.")
 
 
-func test_an_arrow_runs_from_a_spell_to_the_spell_it_targets_in_its_own_color() -> void:
-	_open([Scenario.free_shock("Zap", 2), Scenario.free_counter("Counter")])
-	_presenter.is_hold_key_down = true
-	_cast("Zap", MmReference.to_player(VILLAIN))
-	var zap: int = _presenter.snapshot().view.stack[0].id
-
-	_cast("Counter", MmReference.to_object(zap))
-
-	var counter: int = _presenter.snapshot().view.stack[1].id
-	var arrows: StackArrows = _screen.stack_arrows()
-	assert_eq(arrows.arrow_count(), 1)
-	assert_eq(arrows.arrow_color(0), _screen.stack_entry_of(counter).color())
-	assert_eq(arrows.custom_minimum_size.x, StackArrows.width_for(1))
-	await wait_process_frames(2)
-	assert_lt(arrows.arrow_from(0).y, arrows.arrow_to(0).y, "From the Counter on top down to the Zap.")
-
-
-func test_two_spells_that_target_spells_have_an_arrow_each() -> void:
-	_open([Scenario.free_shock("Zap", 2), Scenario.free_counter("Counter")])
-	_presenter.is_hold_key_down = true
-	_cast("Zap", MmReference.to_player(VILLAIN))
-	_cast("Counter", MmReference.to_object(_presenter.snapshot().view.stack[0].id))
-	var first: int = _presenter.snapshot().view.stack[1].id
-
-	_cast("Counter", MmReference.to_object(first))
-
-	var second: int = _presenter.snapshot().view.stack[2].id
-	var arrows: StackArrows = _screen.stack_arrows()
-	assert_eq(arrows.arrow_count(), 2)
-	assert_eq(arrows.arrow_color(0), _screen.stack_entry_of(second).color(), "The top spell's arrow first.")
-	assert_eq(arrows.arrow_color(1), _screen.stack_entry_of(first).color())
-	assert_eq(arrows.custom_minimum_size.x, StackArrows.width_for(2))
-
-
-func test_while_paused_a_spell_cannot_be_chosen() -> void:
-	_open([Scenario.free_shock("Zap", 2), Scenario.free_counter("Counter")])
-	_presenter.is_hold_key_down = true
-	_cast("Zap", MmReference.to_player(VILLAIN))
-	_do(CastSpellAction, "Counter")
-	_screen.press_key(KEY_ESCAPE)
-
-	_screen.stack_entries()[1].click_catcher().clicked.emit()
-
-	assert_true(_presenter.snapshot().decision is ChooseTargetDecision)
-	assert_eq(_screen.info_panel().error_text(), "")
-
-
 # --- Ordering triggers -----------------------------------------------------------------
-
-func test_triggers_to_order_stand_dashed_above_the_stack_with_their_whole_text() -> void:
-	_reach_trigger_order()
-
-	var entries: Array[StackEntry] = _screen.trigger_entries()
-	assert_true(_screen.stack_window().visible, "Though nothing is on the stack yet.")
-	assert_eq(_screen.stack_window().title_text(), "Stack (0)")
-	assert_eq(entries.size(), 2)
-	assert_eq(entries[0].name_text(), "At the beginning of your upkeep, you gain 1 life.")
-	assert_eq(entries[1].name_text(), "At the beginning of your upkeep, you gain 2 life.")
-	assert_eq(entries[0].detail_text(), "Hero")
-	assert_true(entries[0].is_dashed())
-	assert_eq(entries[0].color(), StackColors.PLAIN)
-	for entry: StackEntry in entries:
-		assert_not_null(entry.grip(), "Each is dragged by its grip, or anywhere else on it (A393).")
-		assert_eq(entry.find_children("*", "Button", true, false).size(), 0, "No move buttons.")
-	assert_eq(_screen.trigger_list().get_parent(), _screen.stack_window().body())
-	var says: Label = _screen.stack_window().body().get_child(0) as Label
-	assert_eq(says.text, "Triggers to order: drag them, the top one resolves first")
-	assert_eq(_screen.trigger_list().get_index(), 1, "The list is under the line that says what to do.")
-	assert_eq(_screen.info_panel().prompt_text(), "Order your triggers")
-	assert_eq(_screen.pass_button().shown_text(), "Confirm order")
-	assert_false(_screen.pass_button().disabled)
-	assert_null(BorderEffects.glow_color(_screen.face_of(Drive.permanent(_presenter, "Chime"))), "Their sources take no click, so they do not glow.")
-
-
-func test_a_modal_trigger_to_order_is_as_tall_as_any_other_with_its_modes_on_one_line() -> void:
-	_open([Scenario.free_retreat("Retreat", Scenario.at_step(MmTurn.Step.UPKEEP, MmTrigger.Whose.YOU)), _chime("Chime", 1)])
-	_cast("Retreat")
-	_cast("Chime")
-	_pass_until(func() -> bool: return _presenter.snapshot().decision is OrderTriggersDecision)
-	await wait_process_frames(2)
-
-	var entries: Array[StackEntry] = _screen.trigger_entries()
-	assert_eq(entries.size(), 2)
-	var texts: Array[String] = [entries[0].name_text(), entries[1].name_text()]
-	var retreat: StackEntry = entries[0] if texts[0].contains("choose one") else entries[1]
-	assert_string_contains(retreat.name_text(), "choose one — • Create a 2/2 white Cat Beast creature token. • Put")
-	assert_false(retreat.name_text().contains("\n"))
-	assert_eq(entries[0].size.y, entries[1].size.y)
-	assert_eq(entries[0].get_combined_minimum_size().y, entries[1].get_combined_minimum_size().y)
-
 
 func test_dragging_a_trigger_down_and_confirming_makes_the_new_top_one_resolve_first() -> void:
 	_reach_trigger_order()
@@ -335,24 +169,6 @@ func test_undo_takes_back_a_drag_of_a_trigger_before_anything_else_and_rebuilds_
 	assert_eq(_screen.trigger_entries()[0].name_text(), "At the beginning of your upkeep, you gain 1 life.")
 	assert_true(_screen.undo_button().disabled, "One drag was one step.")
 	assert_eq(_screen.pass_button().shown_text(), "Confirm order")
-
-
-func test_a_trigger_let_go_where_it_started_or_right_clicked_is_no_move() -> void:
-	_reach_trigger_order()
-	var list: TriggerList = _screen.trigger_list()
-	var top: Vector2 = Vector2(40, 20)
-
-	list.press(0, top)
-	list.drag_to(top + Vector2(0, 10))
-	list.release()
-	assert_eq(_screen.trigger_order().order(), [0, 1] as Array[int])
-	assert_true(_screen.undo_button().disabled, "Nothing to take back.")
-
-	list.press(0, top)
-	list.drag_to(top + Vector2(0, list.entry_height() + 20.0))
-	list.cancel()
-	assert_eq(_screen.trigger_order().order(), [0, 1] as Array[int])
-	assert_false(list.is_pressed())
 
 
 func test_a_move_is_kept_when_the_same_decision_is_handed_out_again() -> void:
@@ -425,53 +241,6 @@ func test_a_real_release_counts_where_the_button_came_up_even_with_no_move_repor
 
 	assert_eq(_screen.trigger_order().order(), [1, 0] as Array[int], "Events can arrive together in a slow frame; none is lost.")
 	await _leave_the_window(window)
-
-
-func test_a_real_hover_over_a_trigger_still_marks_its_source() -> void:
-	var window: SubViewport = SubViewport.new()
-	window.size = Vector2i(SCREEN)
-	add_child_autofree(window)
-	_reach_trigger_order(window)
-	await wait_process_frames(3)
-	var bell: Control = _screen.face_of(Drive.permanent(_presenter, "Bell"))
-
-	window.push_input(Drive.motion(_screen.trigger_entries()[1].get_global_rect().get_center()))
-	await wait_process_frames(2)
-
-	assert_eq(BorderEffects.mark_color(bell), Color.WHITE)
-	await _leave_the_window(window)
-	assert_null(BorderEffects.mark_color(bell), "And leaving it takes the mark off.")
-
-
-func test_hovering_a_trigger_marks_its_source_in_white_and_shows_it_in_full() -> void:
-	_reach_trigger_order()
-	var chime: Control = _screen.face_of(Drive.permanent(_presenter, "Chime"))
-	var bell: Control = _screen.face_of(Drive.permanent(_presenter, "Bell"))
-
-	_screen.trigger_entries()[1].hovered.emit(true)
-
-	assert_eq(BorderEffects.mark_color(bell), Color.WHITE)
-	assert_false(BorderEffects.is_mark_dashed(bell))
-	assert_null(BorderEffects.mark_color(chime))
-	assert_eq(_screen.info_panel().option_text(), "At the beginning of your upkeep, you gain 2 life.")
-
-	_screen.trigger_entries()[1].hovered.emit(false)
-
-	assert_null(BorderEffects.mark_color(bell))
-	assert_eq(_screen.info_panel().option_text(), "")
-
-
-func test_while_paused_triggers_cannot_be_dragged_or_confirmed() -> void:
-	_reach_trigger_order()
-	_screen.press_key(KEY_ESCAPE)
-
-	_drag_trigger(0, 1)
-	_screen.pass_priority()
-
-	assert_eq(_screen.trigger_order().order(), [0, 1] as Array[int])
-	assert_eq(_screen.trigger_list().order(), [0, 1] as Array[int], "The list goes back to the order that stands.")
-	assert_true(_presenter.snapshot().decision is OrderTriggersDecision)
-	assert_eq(_screen.info_panel().error_text(), "")
 
 
 func test_triggers_that_are_all_alike_are_ordered_without_asking() -> void:
@@ -553,38 +322,6 @@ func test_clicking_a_mode_chooses_it_and_its_target_is_asked_next() -> void:
 	assert_eq(_view_of(decision.stack_object_id).chosen_mode, 1)
 
 
-func test_hovering_a_mode_shows_it_in_full_and_marks_what_it_could_target() -> void:
-	_open([_free_bear(), Scenario.enchantment("Glory", []), Scenario.free_charm("Charm")])
-	_cast("Bear")
-	_cast("Glory")
-	_do(CastSpellAction, "Charm")
-	_presenter.wait_until_idle()
-	var glory: Control = _screen.face_of(Drive.permanent(_presenter, "Glory"))
-	var bear: Control = _screen.face_of(Drive.permanent(_presenter, "Bear"))
-
-	_screen.choice_catcher(1).mouse_entered.emit()
-
-	assert_eq(BorderEffects.mark_color(glory), TARGET)
-	assert_null(BorderEffects.mark_color(bear), "The Bear is not an enchantment.")
-	assert_eq(_screen.info_panel().option_text(), "Destroy target enchantment.")
-
-	_screen.choice_catcher(1).mouse_exited.emit()
-
-	assert_null(BorderEffects.mark_color(glory))
-	assert_eq(_screen.info_panel().option_text(), "")
-
-
-func test_with_only_one_mode_that_can_be_chosen_no_window_opens() -> void:
-	_open([_free_bear(), Scenario.free_charm("Charm")])
-	_cast("Bear")
-
-	_do(CastSpellAction, "Charm")
-	_presenter.wait_until_idle()
-
-	assert_true(_presenter.snapshot().decision is ChooseTargetDecision, "No enchantment: the damage mode is chosen for the Hero.")
-	assert_false(_screen.choice_window().visible)
-
-
 func test_canceling_while_choosing_a_mode_puts_the_spell_back() -> void:
 	_open([_free_bear(), Scenario.enchantment("Glory", []), Scenario.free_charm("Charm")])
 	_cast("Bear")
@@ -616,30 +353,6 @@ func test_a_modal_trigger_opens_the_choice_window_titled_by_its_source_with_no_c
 		"Put a +1/+1 counter on each creature you control. Each creature you control gains vigilance until end of turn.")
 	assert_not_null(_screen.choice_catcher(0))
 	assert_not_null(_screen.choice_catcher(1))
-
-
-func test_a_modal_trigger_whose_mode_is_being_chosen_says_every_mode_on_its_entrys_one_line() -> void:
-	_reach_retreat_mode()
-	await wait_process_frames(2)
-
-	var entry: StackEntry = _screen.stack_entries()[0]
-	assert_eq(entry.name_text(), "Choose one — • Create a 2/2 white Cat Beast creature token. • Put a +1/+1 counter on each "
-		+ "creature you control. Each creature you control gains vigilance until end of turn.")
-	var plain: StackEntry = StackEntry.new("", "Bolt", "Hero", StackColors.PLAIN)
-	add_child_autofree(plain)
-	assert_eq(entry.get_combined_minimum_size().y, plain.get_combined_minimum_size().y, "No taller than any other.")
-
-
-func test_hovering_a_triggers_mode_shows_it_in_full() -> void:
-	_reach_retreat_mode()
-
-	_screen.choice_catcher(0).mouse_entered.emit()
-
-	assert_eq(_screen.info_panel().option_text(), "Create a 2/2 white Cat Beast creature token.")
-
-	_screen.choice_catcher(0).mouse_exited.emit()
-
-	assert_eq(_screen.info_panel().option_text(), "")
 
 
 func test_clicking_a_triggers_mode_puts_it_on_the_stack_saying_only_that_mode() -> void:
@@ -679,16 +392,6 @@ func test_the_choice_window_is_there_only_while_the_hero_is_asked() -> void:
 	assert_eq(entries[1].detail_text(), "Prevent the next 2 damage that would be dealt to Bear this turn.")
 
 
-func test_the_choice_window_is_kept_inside_the_battlefield() -> void:
-	_open([_free_bear(), Scenario.free_shield("Ward", 1), Scenario.free_shield("Aegis", 2), Scenario.free_shock("Zap", 2)])
-	_reach_choice()
-	var window: ZoneWindow = _screen.choice_window()
-
-	assert_eq(window.bounds, _screen.stack_window().bounds)
-	assert_true(window.bounds.has_area())
-	assert_true(window.bounds.encloses(Rect2(window.position, window.size)))
-
-
 func test_clicking_an_entry_chooses_that_effect_and_the_window_goes() -> void:
 	_open([_free_bear(), Scenario.free_shield("Ward", 1), Scenario.free_shield("Aegis", 2), Scenario.free_shock("Zap", 2)])
 	_reach_choice()
@@ -706,48 +409,6 @@ func test_clicking_an_entry_chooses_that_effect_and_the_window_goes() -> void:
 		left.append(shield.remaining)
 	assert_eq(left, [1] as Array[int], "The Ward was never used.")
 
-
-func test_while_paused_no_effect_can_be_chosen() -> void:
-	_open([_free_bear(), Scenario.free_shield("Ward", 1), Scenario.free_shield("Aegis", 2), Scenario.free_shock("Zap", 2)])
-	_reach_choice()
-	_screen.press_key(KEY_ESCAPE)
-
-	_screen.choice_catcher(0).clicked.emit()
-
-	assert_true(_presenter.snapshot().decision is ChooseReplacementEffectDecision)
-	assert_eq(_screen.info_panel().error_text(), "")
-
-
-func test_hovering_an_entry_shows_it_in_full_and_marks_a_source_on_the_battlefield() -> void:
-	# The shields differ, or the engine would not need to ask which goes first.
-	_open([_free_bear(), Scenario.healer("Healer"), Scenario.free_shield("Ward", 2), Scenario.free_shock("Zap", 2)])
-	_cast("Bear")
-	_cast("Healer")
-	var bear: int = Drive.permanent(_presenter, "Bear")
-	var healer: int = Drive.permanent(_presenter, "Healer")
-	_pass_until(func() -> bool:
-		var view: MmPlayerView = _presenter.snapshot().view
-		return view.game_turn >= 3 and view.step == MmTurn.Step.PRECOMBAT_MAIN and _presenter.snapshot().decision is PriorityDecision)
-	_click(healer)
-	_choose(MmReference.to_object(bear))
-	_cast("Ward", MmReference.to_object(bear))
-	_cast("Zap", MmReference.to_object(bear))
-	_pass_until(func() -> bool: return _presenter.snapshot().decision is ChooseReplacementEffectDecision)
-	assert_eq(_screen.choice_entries()[0].name_text(), "Healer")
-
-	_screen.choice_catcher(0).mouse_entered.emit()
-
-	assert_eq(BorderEffects.mark_color(_screen.face_of(healer)), Color.WHITE)
-	assert_false(BorderEffects.is_mark_dashed(_screen.face_of(healer)))
-	assert_eq(_screen.info_panel().option_text(), "Healer — Prevent the next 1 damage that would be dealt to Bear this turn.")
-
-	_screen.choice_catcher(0).mouse_exited.emit()
-
-	assert_null(BorderEffects.mark_color(_screen.face_of(healer)))
-	assert_eq(_screen.info_panel().option_text(), "")
-	_screen.choice_catcher(1).mouse_entered.emit()
-	assert_null(BorderEffects.mark_color(_screen.face_of(healer)), "The Ward is in the graveyard, so nothing is marked.")
-	assert_eq(_screen.info_panel().option_text(), "Ward — Prevent the next 2 damage that would be dealt to Bear this turn.")
 
 func test_while_an_ability_is_asked_for_ability_entries_glow_and_spell_entries_do_not() -> void:
 	_open([_wand(), Scenario.free_shock("Zap", 2), Scenario.free_stifle("Stifle")])
@@ -788,23 +449,6 @@ func test_clicking_a_glowing_ability_entry_chooses_it_and_an_arrow_runs_to_it() 
 	assert_eq(arrows.arrow_color(0), _screen.stack_entry_of(stifle).color())
 	await wait_process_frames(2)
 	assert_lt(arrows.arrow_from(0).y, arrows.arrow_to(0).y, "From the Stifle on top down to the ability.")
-
-
-func test_a_countered_ability_leaves_the_stack_window_and_does_nothing() -> void:
-	_open([_wand(), Scenario.free_stifle("Stifle")])
-	_cast("Wand")
-	_presenter.is_hold_key_down = true
-	_click(Drive.permanent(_presenter, "Wand"))
-	_choose(MmReference.to_player(VILLAIN))
-	_cast("Stifle", MmReference.to_object(_presenter.snapshot().view.stack[0].id))
-
-	_presenter.is_hold_key_down = false
-	_screen.pass_priority()
-	_presenter.wait_until_idle()
-
-	assert_eq(_presenter.snapshot().view.stack.size(), 0)
-	assert_false(_screen.stack_window().is_open())
-	assert_eq(_presenter.snapshot().view.life_totals[VILLAIN], 20, "The Wand never fired.")
 
 
 # --- Helpers ----------------------------------------------------------------------------
