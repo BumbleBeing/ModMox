@@ -36,13 +36,14 @@ static func score_after_play_out(copy: MmEngine, player_id: int, profile: AiProf
 ## Repeat Plan (glossary): the same ability is activated again, each time once the last
 ## activation has resolved and [param player_id] has priority, for as long as the engine
 ## still offers it in the same step. Returns how many times the answer was submitted; 0 if
-## the first was rejected.
+## the first was rejected or rewound (_was_rewound()).
 static func submit_plan(copy: MmEngine, answer: Variant, repeats: int, player_id: int, profile: AiProfile) -> int:
 	var first: PriorityDecision = copy.pending_decision() as PriorityDecision
 	var activate: ActivateAbilityAction = null
 	if repeats > 1 and first != null and answer is int:
 		activate = first.actions[answer as int] as ActivateAbilityAction
-	if copy.submit(answer) != "":
+	var answered_before: int = copy.decision_count()
+	if copy.submit(answer) != "" or _was_rewound(copy, answered_before, player_id, profile):
 		return 0
 	if activate == null:
 		return 1
@@ -81,6 +82,18 @@ static func _play_until_resolved(copy: MmEngine, player_id: int, profile: AiProf
 			if item.ability != null and item.source_object_id == activate.object_id and item.controller_id == player_id:
 				return false
 		return true)
+
+
+## Whether the answer just submitted on [param copy], after [param answered_before] answers,
+## began a cast or activation that could not be paid for, which the engine rewinds as if it
+## never began (CR 728, ADR 0015), so that the same decision is pending again. CHEAP Agents
+## pay for it first. Such an answer changes nothing, and given in the real game it would be
+## rewound there too and asked again, so it is no answer at all.
+static func _was_rewound(copy: MmEngine, answered_before: int, player_id: int, profile: AiProfile) -> bool:
+	if copy.is_casting():
+		_cheap_driver(copy, player_id, profile, DECISION_CAP).run_until(func(running: MmEngine) -> bool:
+			return not running.is_casting())
+	return copy.decision_count() <= answered_before
 
 
 static func _index_of(decision: PriorityDecision, activate: ActivateAbilityAction) -> int:

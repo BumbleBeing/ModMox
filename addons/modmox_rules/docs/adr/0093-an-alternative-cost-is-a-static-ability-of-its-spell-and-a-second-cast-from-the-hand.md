@@ -18,7 +18,7 @@ Fear of Exposure says "As an additional cost to cast this spell, tap two untappe
 
 **`TurnProcedure._may_cast()` offers a cast only while its tap costs and its mana can be paid together** (CR 601.2g-h): a permanent tapped for one can't be tapped for the other, whichever is paid first. It asks about the mana alone first, as before. Then, for a cast with a `TapCreaturesCost` among its costs (an additional, alternative or flashback cost), it tries each choice of the permanents to tap, in ID order, until the mana can still be paid without them. `ManaPayment.can_afford()` takes those as `kept_untapped`: they make no mana, pay for no improvise or convoke, and aren't tapped for a mana ability's cost (engine ADR 0105). So Fear of Exposure is offered only with five untapped creatures and lands that can pay for it, and Zahid isn't offered for its alternative cost when the only artifact to tap is also needed for its mana.
 
-The other fix, a CHEAP Agent that remembers a play the engine rewound and picks another, was turned down. It would have been the one thing an Agent keeps between decisions (ADR 0020).
+The Agent was fixed as well, for the casts that are still offered and then rewind: a CHEAP Agent handed back the decision its play was rewound at picks another play, and simulation scores a rewound play as failed (ADR 0020's addendum).
 
 A cast can still be offered and then rewind, as when a target doesn't earn a cost reduction some target could (ADR 0050's second addendum), or when a player taps permanents for a cost that its mana then needs. CR 728 covers both, as before.
 
