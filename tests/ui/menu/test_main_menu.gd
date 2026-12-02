@@ -106,11 +106,13 @@ func test_new_run_opens_choose_your_hero() -> void:
 	screen.free()
 
 
-## Milestone 22: New Run stands above the developer entries and Quit Game.
+## Milestone 22: New Run stands above the developer entries and Quit Game, with Credits just
+## above Quit Game (milestone 29).
 func test_new_run_heads_the_menu_with_no_run_saved() -> void:
 	var menu: MainMenu = _menu(PackedStringArray())
 
-	assert_eq(_texts_of(menu), ["New Run", "Start Encounter", "Start Run (debug)", "Card Gallery", "Quit Game"] as Array[String])
+	assert_eq(_texts_of(menu), ["New Run", "Start Encounter", "Start Run (debug)", "Card Gallery", "Credits",
+		"Quit Game"] as Array[String])
 
 
 ## CH11 (milestone 22): --choose-hero opens Choose your Hero.
@@ -188,7 +190,7 @@ func test_the_stage_map_flag_walks_up_to_the_tier_asked_for() -> void:
 	await wait_process_frames(2)
 
 	assert_eq(_went_to, [Screens.STAGE_MAP] as Array[String])
-	assert_eq(RunFlow.run.stage_visit.stage.tier, 4)
+	assert_eq(RunFlow.run.stage_visit.tier, 4)
 	assert_eq(RunFlow.run.stages_beaten().size(), 3)
 	assert_eq(RunFlow.run.stages_beaten()[0].stage.backdrop(), "red", "--stage= is the Tier 1 Stage.")
 	RunFlow.clear()
@@ -212,7 +214,7 @@ func test_the_run_lost_flag_opens_run_lost_at_the_tier_asked_for() -> void:
 
 	assert_eq(_went_to, [Screens.RUN_LOST] as Array[String])
 	assert_true(RunFlow.run.is_lost())
-	assert_eq(RunFlow.run.stage_visit.stage.tier, 3)
+	assert_eq(RunFlow.run.stage_visit.tier, 3)
 	assert_eq(RunFlow.run.fell_to, RunFlow.run.stage_visit.boss)
 	RunFlow.clear()
 
@@ -576,16 +578,30 @@ func test_the_main_menu_shows_the_demo_version_at_its_bottom_right() -> void:
 	assert_eq(Vector2(label.anchor_left, label.anchor_top), Vector2.ONE, "Anchored at the bottom right.")
 
 
-## Milestone 20's T3: a playtest build's main menu hides its developer entries; and CH10
-## (milestone 22): it offers New Run above Quit Game.
-func test_a_playtest_menu_offers_new_run_and_quit_game() -> void:
+## Milestone 20's T3: a playtest build's main menu hides its developer entries; CH10
+## (milestone 22): it offers New Run above Quit Game; and KS6 (milestone 29): Credits between.
+func test_a_playtest_menu_offers_new_run_credits_and_quit_game() -> void:
 	var menu: MainMenu = _menu(PackedStringArray(), true)
 
 	for entry: String in MainMenu.DEVELOPER_ENTRIES:
 		assert_null(menu.button(entry), "%s is hidden." % entry)
-	assert_eq(_texts_of(menu), ["New Run", "Quit Game"] as Array[String])
+	assert_eq(_texts_of(menu), ["New Run", "Credits", "Quit Game"] as Array[String])
 	menu.button("Quit Game").pressed.emit()
 	assert_true(_has_quit)
+
+
+## KS6 (milestone 29): Credits stands between New Run and Quit Game in every build, just above
+## Quit Game, and opens the Credits.
+func test_credits_opens_the_credits_in_every_build() -> void:
+	for is_playtest: bool in [true, false]:
+		_went_to.clear()
+		var menu: MainMenu = _menu(PackedStringArray(), is_playtest)
+		var texts: Array[String] = _texts_of(menu)
+
+		assert_eq(texts.find("Credits"), texts.find("Quit Game") - 1)
+		assert_gt(texts.find("Credits"), texts.find("New Run"))
+		menu.button("Credits").pressed.emit()
+		assert_eq(_went_to, [Screens.CREDITS] as Array[String])
 
 
 ## Milestone 20's T3: any other build's menu has the developer entries as well, and the

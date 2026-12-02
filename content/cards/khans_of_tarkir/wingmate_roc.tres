@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_l7r57"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flying_ability.gd" id="2_4i7q2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_62vxl"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_invy6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/conditions/attacked_this_turn_condition.gd" id="3_y457x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="4_mf7px"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="5_u524y"]
+[ext_resource type="Resource" path="res://content/tokens/bird_3_4_white_flying.tres" id="6_2o6if"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="7_7abmd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="8_ac64y"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_6en4m"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="10_fh5aq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="11_upves"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/count_value.gd" id="12_lhwpj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="13_lorws"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="14_sffu7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_attacking_filter.gd" id="15_kueam"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="16_h2f6j"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/each_selection.gd" id="17_4gnmx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="18_p7hj1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/gain_life_effect.gd" id="19_gjheu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/attackers_declared_trigger.gd" id="20_n71bs"]
+
+[sub_resource type="Resource" id="Resource_m6bcs"]
+script = ExtResource("2_4i7q2")
+
+[sub_resource type="Resource" id="Resource_fou5e"]
+script = ExtResource("3_y457x")
+
+[sub_resource type="Resource" id="Resource_jnybi"]
+script = ExtResource("5_u524y")
+token = ExtResource("6_2o6if")
+
+[sub_resource type="Resource" id="Resource_t1hky"]
+script = ExtResource("10_fh5aq")
+
+[sub_resource type="Resource" id="Resource_bq628"]
+script = ExtResource("11_upves")
+filter = SubResource("Resource_t1hky")
+
+[sub_resource type="Resource" id="Resource_yce7n"]
+script = ExtResource("8_ac64y")
+trigger = SubResource("Resource_bq628")
+condition = SubResource("Resource_fou5e")
+effects = Array[ExtResource("4_mf7px")]([SubResource("Resource_jnybi")])
+
+[sub_resource type="Resource" id="Resource_264eo"]
+script = ExtResource("14_sffu7")
+
+[sub_resource type="Resource" id="Resource_48p1h"]
+script = ExtResource("15_kueam")
+
+[sub_resource type="Resource" id="Resource_142s4"]
+script = ExtResource("16_h2f6j")
+filters = Array[ExtResource("13_lorws")]([SubResource("Resource_264eo"), SubResource("Resource_48p1h")])
+
+[sub_resource type="Resource" id="Resource_bm76v"]
+script = ExtResource("17_4gnmx")
+filter = SubResource("Resource_142s4")
+
+[sub_resource type="Resource" id="Resource_j5buh"]
+script = ExtResource("12_lhwpj")
+selection = SubResource("Resource_bm76v")
+
+[sub_resource type="Resource" id="Resource_521va"]
+script = ExtResource("18_p7hj1")
+
+[sub_resource type="Resource" id="Resource_dmf1l"]
+script = ExtResource("19_gjheu")
+amount = SubResource("Resource_j5buh")
+players = SubResource("Resource_521va")
+
+[sub_resource type="Resource" id="Resource_lnoos"]
+script = ExtResource("10_fh5aq")
+
+[sub_resource type="Resource" id="Resource_873uw"]
+script = ExtResource("20_n71bs")
+filter = SubResource("Resource_lnoos")
+
+[sub_resource type="Resource" id="Resource_jbxux"]
+script = ExtResource("8_ac64y")
+trigger = SubResource("Resource_873uw")
+effects = Array[ExtResource("4_mf7px")]([SubResource("Resource_dmf1l")])
+
+[sub_resource type="Resource" id="Resource_0avcx"]
+script = ExtResource("2_62vxl")
+generic = 3
+symbols = Array[int]([0, 0])
+
+[resource]
+script = ExtResource("3_invy6")
+name = "Wingmate Roc"
+card_types = Array[int]([1])
+subtypes = Array[String](["Bird"])
+mana_cost = SubResource("Resource_0avcx")
+power = 3
+toughness = 4
+abilities = Array[ExtResource("1_l7r57")]([SubResource("Resource_m6bcs"), SubResource("Resource_yce7n"), SubResource("Resource_jbxux")])
+rarity = 3

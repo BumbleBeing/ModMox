@@ -1,9 +1,12 @@
 extends GutTest
 ## The Spoils screen (milestone 18, signed off as prototypes/spoils_screen): "Found Items",
-## the gold won on parchment, a Card Face for each card won glowing its Rarity, the reveal,
-## and Continue on to the Stage Map.
+## the gold won on parchment, any Item beside it (milestone 24), a Card Face for each card won
+## glowing its Rarity, the reveal, and Continue on to the Stage Map.
 
 const SCREEN: Vector2 = Vector2(1920, 1080)
+const BIG_GULP: String = "res://content/potions/big_gulp.tres"
+const STRONG: String = "res://content/mods/strong.tres"
+const LIONSGUARD_HELM: String = "res://content/armor/lionsguard_helm.tres"
 
 var _run: Run
 var _screen: SpoilsScreen
@@ -26,6 +29,8 @@ func after_each() -> void:
 ## Wins the first encounter on the first choices from the Start Node.
 func _win_an_encounter() -> void:
 	while not _run.stage_visit.must_play():
+		if _run.stage_visit.must_take():
+			_run.take_from_trove(0)
 		_run.move_to(_run.stage_visit.choices()[0])
 	RunFlow.arrive()
 	assert_eq(RunFlow.finish_encounter(true), RunFlow.Screen.SPOILS)
@@ -37,6 +42,8 @@ func _beat_the_boss() -> void:
 		if _run.stage_visit.must_play():
 			_run.record_encounter(true)
 		else:
+			if _run.stage_visit.must_take():
+				_run.take_from_trove(0)
 			_run.move_to(_run.stage_visit.choices()[0])
 	RunFlow.arrive()
 	assert_eq(RunFlow.finish_encounter(true), RunFlow.Screen.SPOILS)
@@ -62,7 +69,7 @@ func _open(paced: bool = false) -> void:
 
 
 ## S1: after a win the screen reads "Found Items", shows the gold won and a Card Face for
-## each card won, in order, and no Item panel.
+## each card won, in order, and an Item panel only when the win paid an Item (milestone 24).
 func test_the_screen_shows_what_the_win_paid() -> void:
 	_win_an_encounter()
 	await _open()
@@ -75,12 +82,13 @@ func test_the_screen_shows_what_the_win_paid() -> void:
 		names.append(card.base.name)
 	assert_eq(_screen.card_names(), names)
 	assert_eq(_screen.card_faces().size(), paid.cards.size())
-	assert_null(_screen.item_panel())
+	assert_eq(_screen.item_panel() != null, paid.item != null)
 
 
-## S2: with no Item the gold panel stands alone, centered on the window.
+## S2 and IS1: with no Item the gold panel stands alone, centered on the window.
 func test_the_gold_alone_is_centered() -> void:
 	_win_an_encounter()
+	_run.last_spoils.item = null
 	await _open()
 
 	var gold: Rect2 = _screen.gold_panel().get_global_rect()
@@ -165,15 +173,64 @@ func test_continue_opens_the_stage_map_with_the_gold() -> void:
 
 
 ## S6: after a Boss before the fifth, Continue opens the next Tier's Stage Intro
-## (milestone 19), its Stage entered.
+## (milestone 19), its Stage entered, when a Ready Stage stands there (milestone 29).
 func test_after_a_boss_continue_opens_the_next_tiers_stage_intro() -> void:
+	_run = Run.debug(7, null, Run.FIRST_TIER, ContentStages.all())
+	RunFlow.start(_run)
+	RunFlow.finish_intro()
 	_beat_the_boss()
 	await _open()
 
 	await _click(_screen.continue_button())
 
+	assert_null(_screen.go_on_dialog(), "Nothing is asked.")
 	assert_eq(_went_to, [Screens.STAGE_INTRO] as Array[String])
-	assert_eq(_run.stage_visit.stage.tier, 2)
+	assert_eq(_run.stage_visit.tier, 2)
+
+
+## KS1 (milestone 29): when no Ready Stage is left at the next Tier, Continue asks in a dialog
+## drawn as the main menu's are, and goes nowhere yet.
+func test_with_no_ready_stage_ahead_continue_asks_whether_to_go_on() -> void:
+	_beat_the_boss()
+	await _open()
+
+	await _click(_screen.continue_button())
+
+	assert_eq(_went_to, [] as Array[String])
+	var dialog: MenuDialog = _screen.go_on_dialog()
+	assert_not_null(dialog)
+	assert_eq(dialog.title_text(), "Coming Soon")
+	assert_eq(dialog.body_text(), "Go on to the next stage, or end the run?")
+	assert_not_null(dialog.button("Next Stage"))
+	assert_not_null(dialog.button("End Run"))
+	assert_lt(dialog.button("Next Stage").global_position.x, dialog.button("End Run").global_position.x,
+			"Next Stage stands on the left.")
+	assert_true(dialog.get_global_rect().encloses(_screen.get_global_rect()), "It dims the whole screen.")
+
+
+## KS2: Next Stage opens the drawn Stage's Stage Intro at the next Tier.
+func test_next_stage_opens_the_stage_intro_at_the_next_tier() -> void:
+	_beat_the_boss()
+	await _open()
+	await _click(_screen.continue_button())
+
+	await _click(_screen.go_on_dialog().button("Next Stage"))
+
+	assert_eq(_went_to, [Screens.STAGE_INTRO] as Array[String])
+	assert_eq(_run.stage_visit.tier, 2)
+	assert_eq(_run.stages_beaten().size(), 1)
+
+
+## KS2: End Run opens Run Won, the run won.
+func test_end_run_opens_run_won() -> void:
+	_beat_the_boss()
+	await _open()
+	await _click(_screen.continue_button())
+
+	await _click(_screen.go_on_dialog().button("End Run"))
+
+	assert_eq(_went_to, [Screens.RUN_WON] as Array[String])
+	assert_true(_run.is_won())
 
 
 ## S7: the ground is the Stage Intro's: the Stage's own color, or the slate.
@@ -201,6 +258,120 @@ func test_the_flag_wins_at_the_boss_when_no_node_of_the_rank_lies_ahead() -> voi
 	var run: Run = SpoilsScreen.debug_run_from(["--spoils", "--run-seed=1", "--stage=red", "--rank=elite"])
 	assert_eq(run.stage_visit.node().kind, StageMap.Kind.BOSS)
 	assert_not_null(run.last_spoils)
+
+
+## IS1 (milestone 24): with an Item its panel stands beside the gold's, both 320 pixels wide
+## and 24 apart, centered on the window as a pair.
+func test_the_item_stands_beside_the_gold() -> void:
+	_win_an_encounter()
+	_run.last_spoils.item = load(BIG_GULP)
+	await _open()
+
+	var gold: Rect2 = _screen.gold_panel().get_global_rect()
+	var item: Rect2 = _screen.item_panel().get_global_rect()
+	assert_almost_eq(gold.size.x, 320.0, 0.5)
+	assert_almost_eq(item.size.x, 320.0, 0.5)
+	assert_almost_eq(item.position.x - gold.end.x, 24.0, 0.5)
+	assert_almost_eq((gold.position.x + item.end.x) / 2.0, _screen.window().get_global_rect().get_center().x, 1.0)
+
+
+## IS2: a Potion shows its Potion Icon on its Rarity's plate at twice its size, its name and
+## "Common Potion".
+func test_a_potion_shows_its_icon_name_and_type_line() -> void:
+	_win_an_encounter()
+	var potion: MmCardDefinition = load(BIG_GULP)
+	_run.last_spoils.item = potion
+	await _open()
+
+	var picture: Control = _screen.item_picture()
+	assert_true(picture is PotionArt)
+	assert_eq(picture.size, Vector2.ONE * SpoilsScreen.ITEM_TILE)
+	assert_eq(SpoilsScreen.ITEM_TILE, 32 * 2 + 2 * 2, "The icon at twice its size, an art pixel of plate round it.")
+	assert_eq(_screen.item_name(), "Big Gulp")
+	assert_eq(_screen.item_type_line(), "Common Potion")
+
+
+## IS2: a Mod shows its Mod Icon in its Rarity's color, still, at twice its size, its name and
+## the type line the Satchel gives it.
+func test_a_mod_shows_its_icon_name_and_type_line() -> void:
+	_win_an_encounter()
+	var mod: Mod = load(STRONG)
+	_run.last_spoils.item = mod
+	await _open()
+
+	var picture: Control = _screen.item_picture()
+	assert_true(picture is ModIcon)
+	var still: ModIcon = ModIcon.still(mod.rarity)
+	assert_eq((picture as ModIcon).texture, still.texture)
+	still.free()
+	assert_eq(picture.size, Vector2.ONE * 64.0)
+	assert_eq(_screen.item_name(), mod.name)
+	assert_eq(_screen.item_type_line(), SatchelEntries.entry_of(mod).type_line)
+
+
+## IS2: an Armor shows its Armor Icon with no ground at twice its size, its name and its Armor
+## Slot.
+func test_an_armor_shows_its_icon_name_and_slot() -> void:
+	_win_an_encounter()
+	var armor: Armor = load(LIONSGUARD_HELM)
+	_run.last_spoils.item = armor
+	await _open()
+
+	var picture: Control = _screen.item_picture()
+	assert_false(picture is PotionArt)
+	assert_eq((picture as TextureRect).texture, armor.icon)
+	assert_eq(picture.size, Vector2.ONE * 64.0)
+	assert_eq(_screen.item_name(), armor.name)
+	assert_eq(_screen.item_type_line(), "Helm")
+
+
+## IS3: in the reveal the Item fades in at 0.4 seconds over 0.15, and a click during the
+## reveal shows it at once.
+func test_the_item_fades_in_with_the_reveal() -> void:
+	_win_an_encounter()
+	_run.last_spoils.item = load(BIG_GULP)
+	await _open(true)
+
+	_screen.advance(0.39)
+	assert_almost_eq(_screen.item_panel().modulate.a, 0.0, 0.01)
+	_screen.advance(0.085)
+	assert_almost_eq(_screen.item_panel().modulate.a, 0.5, 0.05)
+	_screen.advance(0.1)
+	assert_almost_eq(_screen.item_panel().modulate.a, 1.0, 0.01)
+
+
+func test_a_click_during_the_reveal_shows_the_item_at_once() -> void:
+	_win_an_encounter()
+	_run.last_spoils.item = load(BIG_GULP)
+	await _open(true)
+	_screen.advance(0.1)
+
+	await _click(_screen.window())
+
+	assert_almost_eq(_screen.item_panel().modulate.a, 1.0, 0.01)
+
+
+## IS4: hovering over the Item does nothing: nothing in its panel takes the mouse.
+func test_hovering_over_the_item_does_nothing() -> void:
+	_win_an_encounter()
+	_run.last_spoils.item = load(BIG_GULP)
+	await _open()
+
+	var pending: Array[Node] = [_screen.item_panel()]
+	while not pending.is_empty():
+		var node: Node = pending.pop_back()
+		if node is Control:
+			assert_ne((node as Control).mouse_filter, Control.MOUSE_FILTER_STOP, str(node))
+			assert_eq((node as Control).tooltip_text, "", str(node))
+		pending.append_array(node.get_children())
+
+
+## IS5: the flag's Boss win pays an Item, for a picture of it.
+func test_the_flags_boss_win_pays_an_item() -> void:
+	var run: Run = SpoilsScreen.debug_run_from(["--spoils", "--run-seed=7", "--rank=boss"])
+
+	assert_eq(run.stage_visit.node().kind, StageMap.Kind.BOSS)
+	assert_not_null(run.last_spoils.item)
 
 
 ## A real click on the middle of [param target], through the input pipeline.

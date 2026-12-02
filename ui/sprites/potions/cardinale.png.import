@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bqsucrkukcop0"
-path="res://.godot/imported/twin_fizz.png-c9795517bce296d9a70e946ccdd93332.ctex"
+uid="uid://t7nw8g6t4n44"
+path="res://.godot/imported/cardinale.png-19e6655c172d2c0f609a0010e1205a39.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/sprites/potions/twin_fizz.png"
-dest_files=["res://.godot/imported/twin_fizz.png-c9795517bce296d9a70e946ccdd93332.ctex"]
+source_file="res://ui/sprites/potions/cardinale.png"
+dest_files=["res://.godot/imported/cardinale.png-19e6655c172d2c0f609a0010e1205a39.ctex"]
 
 [params]
 

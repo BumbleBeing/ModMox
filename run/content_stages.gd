@@ -16,6 +16,16 @@ static func all() -> Array[StageDefinition]:
 	return found
 
 
+## The Stages a run draws from: those in content/stages/ that are Ready, in file order
+## (ADR 0116).
+static func ready() -> Array[StageDefinition]:
+	var found: Array[StageDefinition] = []
+	for stage: StageDefinition in all():
+		if stage.is_ready:
+			found.append(stage)
+	return found
+
+
 ## Every Villain in content/villains/, in file order.
 static func all_villains() -> Array[Villain]:
 	var found: Array[Villain] = []

@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_qgeia"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_nj1oh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/source_selection.gd" id="3_d1udh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="4_blfys"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="5_p8kd0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="6_r7wpv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="7_jhob3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/prowess_ability.gd" id="8_ylq87"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_7yy0l"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="10_1a5y6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/not_filter.gd" id="11_ahr6i"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/spell_cast_trigger.gd" id="12_30mq7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="13_655t8"]
+
+[sub_resource type="Resource" id="Resource_501gl"]
+script = ExtResource("3_d1udh")
+
+[sub_resource type="Resource" id="Resource_snrlw"]
+script = ExtResource("4_blfys")
+value = 1
+
+[sub_resource type="Resource" id="Resource_m43u1"]
+script = ExtResource("4_blfys")
+value = 1
+
+[sub_resource type="Resource" id="Resource_xu3we"]
+script = ExtResource("5_p8kd0")
+power = SubResource("Resource_snrlw")
+toughness = SubResource("Resource_m43u1")
+affected = SubResource("Resource_501gl")
+
+[sub_resource type="Resource" id="Resource_8ogs0"]
+script = ExtResource("6_r7wpv")
+continuous = SubResource("Resource_xu3we")
+
+[sub_resource type="Resource" id="Resource_2xjdk"]
+script = ExtResource("10_1a5y6")
+
+[sub_resource type="Resource" id="Resource_4bucl"]
+script = ExtResource("11_ahr6i")
+filter = SubResource("Resource_2xjdk")
+
+[sub_resource type="Resource" id="Resource_ve62u"]
+script = ExtResource("12_30mq7")
+filter = SubResource("Resource_4bucl")
+whose = 1
+
+[sub_resource type="Resource" id="Resource_83y8a"]
+script = ExtResource("8_ylq87")
+trigger = SubResource("Resource_ve62u")
+effects = Array[ExtResource("2_nj1oh")]([SubResource("Resource_8ogs0")])
+
+[resource]
+script = ExtResource("13_655t8")
+name = "Monk Token"
+card_types = Array[int]([1])
+subtypes = Array[String](["Monk"])
+color_indicator = Array[int]([0])
+power = 1
+toughness = 1
+abilities = Array[ExtResource("1_qgeia")]([SubResource("Resource_83y8a")])

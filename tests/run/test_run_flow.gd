@@ -4,8 +4,8 @@ extends GutTest
 ## there, the encounter,
 ## and back to the Stage Map, through the Spoils screen after a win (milestone 18); the Boss
 ## again after losing to it. A beaten Boss's Spoils lead to the next Tier's Stage Intro, and
-## the fifth Boss's to Run Won, the Credits and the main menu; the last Heart lost leads to
-## Run Lost and the main menu (milestone 19).
+## the fifth Boss's to Run Won and the main menu (milestone 29: no run leads to the Credits);
+## the last Heart lost leads to Run Lost and the main menu (milestone 19).
 
 
 func before_each() -> void:
@@ -101,21 +101,25 @@ func test_losing_to_the_boss_opens_the_deckbox_against_it_again() -> void:
 ## T9: a Boss beaten at Tiers 1 to 4 pays its Spoils, whose Continue opens the next Tier's
 ## Stage Intro and then its Stage Map, on its Start Node.
 func test_a_beaten_bosss_spoils_lead_to_the_next_tiers_stage_intro() -> void:
-	var run: Run = _on_the_map()
+	# Milestone 29: a Ready Stage must stand at Tier 2 for the run to go on unasked.
+	var run: Run = Run.debug(4, null, Run.FIRST_TIER, ContentStages.all())
+	RunFlow.start(run)
+	RunFlow.finish_intro()
 	_walk_to_the_boss(run)
 	RunFlow.arrive()
 
 	assert_eq(RunFlow.finish_encounter(true), RunFlow.Screen.SPOILS)
+	assert_false(RunFlow.asks_whether_to_go_on())
 	assert_eq(RunFlow.finish_spoils(), RunFlow.Screen.STAGE_INTRO)
-	assert_eq(run.stage_visit.stage.tier, 2)
+	assert_eq(run.stage_visit.tier, 2)
 	assert_eq(RunFlow.finish_intro(), RunFlow.Screen.STAGE_MAP)
 	assert_eq(run.stage_visit.node().kind, StageMap.Kind.START)
 	assert_eq(RunFlow.back_from_deckbox, RunFlow.Screen.STAGE_MAP)
 
 
-## T9: the fifth Boss's Spoils open Run Won, whose Continue opens the Credits, which end at
-## the main menu.
-func test_the_fifth_bosss_spoils_lead_to_run_won_the_credits_and_the_main_menu() -> void:
+## T9, amended in milestone 29 (KS5): the fifth Boss's Spoils open Run Won, whose Main Menu
+## opens the main menu, not the Credits.
+func test_the_fifth_bosss_spoils_lead_to_run_won_and_the_main_menu() -> void:
 	var run: Run = Run.debug(4, null, Run.LAST_TIER)
 	RunFlow.start(run)
 	RunFlow.finish_intro()
@@ -125,8 +129,7 @@ func test_the_fifth_bosss_spoils_lead_to_run_won_the_credits_and_the_main_menu()
 	assert_eq(RunFlow.finish_encounter(true), RunFlow.Screen.SPOILS)
 	assert_eq(RunFlow.finish_spoils(), RunFlow.Screen.RUN_WON)
 	assert_eq(RunFlow.run, run, "Run Won reads the run.")
-	assert_eq(RunFlow.finish_run_won(), RunFlow.Screen.CREDITS)
-	assert_eq(RunFlow.finish_credits(), RunFlow.Screen.MENU)
+	assert_eq(RunFlow.finish_run_won(), RunFlow.Screen.MENU)
 	assert_null(RunFlow.run)
 
 
@@ -155,8 +158,7 @@ func test_losing_the_last_heart_to_the_boss_opens_run_lost() -> void:
 	assert_eq(run.fell_to, run.stage_visit.boss)
 
 
-## The Credits opened with no run, as the main menu will open them (milestone 35), lead
-## back to the main menu.
+## The Credits, which only the main menu opens (milestone 29), lead back to the main menu.
 func test_the_credits_without_a_run_lead_to_the_main_menu() -> void:
 	assert_eq(RunFlow.finish_credits(), RunFlow.Screen.MENU)
 	assert_null(RunFlow.run)
@@ -179,6 +181,8 @@ func _on_the_map() -> Run:
 
 func _move_to_an_encounter(run: Run) -> void:
 	while not run.stage_visit.must_play():
+		if run.stage_visit.must_take():
+			run.take_from_trove(0)
 		run.move_to(run.stage_visit.choices()[0])
 
 
@@ -187,6 +191,8 @@ func _walk_to_the_boss(run: Run) -> void:
 		if run.stage_visit.must_play():
 			run.record_encounter(true)
 		else:
+			if run.stage_visit.must_take():
+				run.take_from_trove(0)
 			run.move_to(run.stage_visit.choices()[0])
 
 
@@ -201,6 +207,8 @@ func _a_chaos_node_ahead(run: Run) -> int:
 		for id: int in run.stage_visit.choices():
 			if run.stage_visit.map.nodes[id].kind == StageMap.Kind.CHAOS:
 				return id
+		if run.stage_visit.must_take():
+			run.take_from_trove(0)
 		run.move_to(run.stage_visit.choices()[0])
 	assert_true(false, "the walk meets a Chaos Node")
 	return -1

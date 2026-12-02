@@ -91,7 +91,7 @@ func test_a_potion_used_in_an_encounter_won_is_gone_afterwards() -> void:
 
 	RunFlow.finish_encounter(true, {"potions_used": [0]})
 
-	assert_eq(run.held_potions.all(), [_big_gulp, _tonic] as Array[MmCardDefinition])
+	assert_eq(_held_before_the_spoils(run), [_big_gulp, _tonic] as Array[MmCardDefinition])
 
 
 ## P2: lost, it is gone all the same.
@@ -109,7 +109,7 @@ func test_potions_not_used_stay() -> void:
 
 	RunFlow.finish_encounter(true, {"potions_used": []})
 
-	assert_eq(run.held_potions.all(), [_big_gulp, _big_gulp] as Array[MmCardDefinition])
+	assert_eq(_held_before_the_spoils(run), [_big_gulp, _big_gulp] as Array[MmCardDefinition])
 
 
 ## P3: an encounter quit starts over on Continue, its Potions back, whatever it used.
@@ -126,11 +126,23 @@ func test_an_encounter_quit_gives_its_potions_back() -> void:
 	assert_eq(RunFlow.run.held_potions.all(), [_big_gulp, _big_gulp] as Array[MmCardDefinition])
 
 
+## The Potions [param run] holds, but for any its last Spoils paid (milestone 24), which is held
+## after the rest.
+func _held_before_the_spoils(run: Run) -> Array[MmCardDefinition]:
+	var held: Array[MmCardDefinition] = run.held_potions.all()
+	var paid: Resource = run.last_spoils.item if run.last_spoils != null else null
+	if paid is MmCardDefinition:
+		held.remove_at(held.rfind(paid as MmCardDefinition))
+	return held
+
+
 ## A debug run on the Stage Map, standing on an encounter Node.
 func _meeting_a_villain() -> Run:
 	var run: Run = Run.debug(21, load(KITTY_KEEP) as StageDefinition)
 	RunFlow.start(run)
 	RunFlow.finish_intro()
 	while not run.stage_visit.must_play():
+		if run.stage_visit.must_take():
+			run.take_from_trove(0)
 		run.move_to(run.stage_visit.choices()[0])
 	return run

@@ -74,19 +74,21 @@ func test_an_armor_costs_its_own_price() -> void:
 	assert_eq(Prices.of_armor(load(SEERS_CUIRASS) as Armor), 280)
 
 
-## A Store buys at a third of what it sells for, rounded down: 65 is 21, 100 is 33.
-func test_a_store_buys_at_a_third_rounded_down() -> void:
+## A shop buys an Item at a third of what it sells for, rounded down: 65 is 21, 100 is 33.
+func test_a_shop_buys_an_item_at_a_third_rounded_down() -> void:
 	assert_eq(Prices.sale_of(65), 21)
 	assert_eq(Prices.sale_of(100), 33)
 	assert_eq(Prices.sale_of(200), 66)
 	assert_eq(Prices.sale_of(20), 6)
 
 
-## A card is sold for a third of its Store price as it is, its Mods with it: 120 is 40.
-func test_a_card_sells_for_a_third_of_its_price_as_it_is() -> void:
+## A card is sold for a quarter of its Store price as it is, rounded down, its Mods with it:
+## 120 is 30, and a Common's 25 is 6.
+func test_a_card_sells_for_a_quarter_of_its_price_as_it_is() -> void:
 	var card: DeckbuilderCard = Sample.held(Sample.card("Rare", RARE), [Sample.mod("Common Mod", Mod.Rarity.COMMON)])
 
-	assert_eq(Prices.sale_of_card(card), 40)
+	assert_eq(Prices.sale_of_card(card), 30)
+	assert_eq(Prices.sale_of_card(Sample.held(Sample.card("Common", COMMON))), 6)
 
 
 ## Agreed at the milestone's start: a Power-9 card and a basic land, with or without a Mod,

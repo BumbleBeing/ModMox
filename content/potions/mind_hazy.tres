@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_n65nt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_eyy2q"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/use_up_cost.gd" id="3_jamwl"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="4_wlaai"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="5_in8w4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/each_opponent_selection.gd" id="6_jv4ht"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/discard_effect.gd" id="7_ey2fb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="8_4tfpt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_mpgtq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="10_u2n4p"]
+
+[sub_resource type="Resource" id="Resource_ltx3w"]
+script = ExtResource("3_jamwl")
+
+[sub_resource type="Resource" id="Resource_0c5il"]
+script = ExtResource("5_in8w4")
+value = 1
+
+[sub_resource type="Resource" id="Resource_ed4hy"]
+script = ExtResource("6_jv4ht")
+
+[sub_resource type="Resource" id="Resource_6mji3"]
+script = ExtResource("7_ey2fb")
+amount = SubResource("Resource_0c5il")
+players = SubResource("Resource_ed4hy")
+
+[sub_resource type="Resource" id="Resource_eu4q4"]
+script = ExtResource("8_4tfpt")
+costs = Array[ExtResource("2_eyy2q")]([SubResource("Resource_ltx3w")])
+effects = Array[ExtResource("4_wlaai")]([SubResource("Resource_6mji3")])
+is_sorcery_speed = true
+
+[resource]
+script = ExtResource("10_u2n4p")
+name = "Mind Hazy"
+abilities = Array[ExtResource("1_n65nt")]([SubResource("Resource_eu4q4")])

@@ -4,10 +4,10 @@ extends GoodsScreen
 ## prototypes/workshop_screen/): a full screen of its own on the Stage Intro's ground, opened on
 ## arriving at a Workshop's Node and again from the Stage Map by a click on that Node, as it
 ## was left, until the Hero moves on. The Store's pane across the top holds "Workshop" at its
-## left and the gold panel, Satchel, Deckbox and Leave at its right. Under it one pane holds
-## the four Mods as tall tags in a row, cheapest first, each with its Mod Icon, name, type line,
-## words and price, over the Removal and Duplication panels side by side (WorkshopLayout). Both
-## panes are edged in the Steel Rim. Every price
+## left and the gold panel, Sell Cards, Satchel, Deckbox and Leave at its right. Under it one
+## pane holds the four Mods as tall tags in a row, cheapest first, each with its Mod Icon, name,
+## type line, words and price, over the Removal and Duplication panels side by side
+## (WorkshopLayout). Both panes are edged in the Steel Rim. Every price
 ## shows with the coin, red when the gold does not cover it.
 ##
 ## A click on a Mod selects it: its tag rises, its cog turns and its Buy shows at its foot, off
@@ -15,9 +15,10 @@ extends GoodsScreen
 ## on the frame it reached. Buy puts the Mod in the Satchel:
 ## the gold counts down, a Sold space takes the tag's place, and nothing else moves. Removal's
 ## Choose a Card, off while its price cannot be paid, and Duplication's open the Collection
-## Window for their use; once the visit's Duplication is used, its panel reads Sold. Satchel
-## opens the Satchel over the Workshop, which buys every Item from it; Deckbox the Deckbox,
-## which closes back here; and Leave the Stage Map. It takes the mouse only.
+## Window for their use; once the visit's Duplication is used, its panel reads Sold. Sell
+## Cards opens the Collection Window for a sale, as the Store's does (changed after milestone
+## 29); Satchel the Satchel over the Workshop, which buys every Item from it; Deckbox the
+## Deckbox, which closes back here; and Leave the Stage Map. It takes the mouse only.
 ##
 ## --workshop opens the Workshop of a debug run (--run-seed=N, --stage=red, --tier=N as the
 ## Stage Map takes them), honoring --screenshot=/absolute/path.png.
@@ -143,16 +144,20 @@ func duplication_status_text() -> String:
 	return _duplication_sold.text if _duplication_sold != null else ""
 
 
-## The Store's top bar: the title at its left, then the gold panel and the three buttons at its
+## The Store's top bar: the title at its left, then the gold panel and the four buttons at its
 ## right.
 func _add_bar() -> void:
 	# Leave stands as clear of the Steel Rim as the title does.
 	var row: HBoxContainer = _add_bar_on(StoreLook.rimmed_pane(StoreLayout.BAR), TITLE, 24)
-	_buttons = [StoreLook.button(SATCHEL, "satchel"), StoreLook.button(DECKBOX, "deckbox"), StoreLook.button(LEAVE)]
-	_buttons[0].pressed.connect(func() -> void: _satchel.open())
-	_buttons[1].pressed.connect(func() -> void:
+	_buttons = [
+		StoreLook.button(SELL_CARDS), StoreLook.button(SATCHEL, "satchel"),
+		StoreLook.button(DECKBOX, "deckbox"), StoreLook.button(LEAVE),
+	]
+	_buttons[0].pressed.connect(_open_window.bind(CollectionWindow.Use.SELL))
+	_buttons[1].pressed.connect(func() -> void: _satchel.open())
+	_buttons[2].pressed.connect(func() -> void:
 		navigate.call(Screens.scene(RunFlow.open_deckbox(RunFlow.Screen.WORKSHOP))))
-	_buttons[2].pressed.connect(_leave)
+	_buttons[3].pressed.connect(_leave)
 	for each: Button in _buttons:
 		row.add_child(each)
 
@@ -271,14 +276,15 @@ func _show_gold() -> void:
 	_removal_button.disabled = not can_pay
 
 
-## A Choose a Card opens the Collection Window over the Workshop for [param use], under the
-## Pause Menu.
+## A Choose a Card, or Sell Cards, opens the Collection Window over the Workshop for
+## [param use], under the Pause Menu.
 func _open_window(use: CollectionWindow.Use) -> void:
 	if _window != null:
 		return
 	_select(null)
 	_window = CollectionWindow.over(self, _run, _ease_seconds(), _count_seconds(), use)
 	move_child(_window, run_pause.get_index())
+	_window.sold.connect(_show_gold)
 	_window.removed.connect(_show_gold)
 	_window.duplicated.connect(_on_duplicated)
 	_window.closed.connect(func() -> void: _window = null)

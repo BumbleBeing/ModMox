@@ -7,11 +7,14 @@ extends RefCounted
 ## the Deckbox against its Villain, with Start; after a won encounter the Spoils screen
 ## (milestone 18) and then the Stage Map open, after a lost one the Stage Map at once, or
 ## the Deckbox against the Boss after losing to it. A beaten Boss's Spoils lead to the next
-## Tier's Stage Intro, and the fifth Boss's to Run Won, then the Credits, then the main
-## menu; losing the last Heart, at any Tier, leads to Run Lost and then the main menu
-## (milestone 19). Arriving at a Store opens the Store, and at a Workshop the Workshop, whose
+## Tier's Stage Intro, and the fifth Boss's to Run Won and then the main menu; losing the
+## last Heart, at any Tier, leads to Run Lost and then the main menu (milestone 19). When the
+## next Tier has no Ready Stage left, the Spoils' Continue asks instead: Next Stage opens the
+## Stage Intro of one drawn among every Ready Stage, and End Run opens Run Won (milestone 29,
+## ADR 0116). No run leads to the Credits, which only the main menu opens. Arriving at a Store opens the Store, and at a Workshop the Workshop, whose
 ## Leave returns to the Stage Map, and a click on its Node there opens it again until the Hero
-## moves on (milestones 24 and 25).
+## moves on (milestones 24 and 25). Arriving at a Trove stays on the Stage Map, which opens the
+## Trove's window over itself until an Item is taken (milestone 26).
 ##
 ## The run is saved as a snapshot each time one of its screens opens, never during an
 ## encounter, and Continue opens the Screen it was saved on (milestone 21, ADR 0074). An
@@ -25,6 +28,11 @@ extends RefCounted
 enum Screen {
 	NONE, MENU, DECKBOX, DECKBUILDER, STAGE_INTRO, STAGE_MAP, SPOILS, RUN_WON, RUN_LOST, CREDITS, STORE, WORKSHOP,
 }
+
+## The Run Log's words for the answers to whether to go on after a Boss (milestone 29).
+const NEXT_STAGE: String = "next_stage"
+const END_RUN: String = "end_run"
+const AFTER_BOSS_OPTIONS: Array[String] = [NEXT_STAGE, END_RUN]
 
 static var run: Run = null
 ## The Villain the Deckbox shows before an encounter, or null when it is opened to close.
@@ -128,7 +136,7 @@ static func close_deckbox() -> Screen:
 
 ## The Hero has arrived at a Node; says which Screen opens: the Deckbox against its
 ## Villain if it is an encounter, the Store or the Workshop if it is one, or NONE to stay on
-## the Stage Map.
+## the Stage Map, which opens a Trove's window over itself.
 static func arrive() -> Screen:
 	if run.stage_visit.must_play():
 		villain = run.stage_visit.meeting
@@ -152,6 +160,16 @@ static func open_shop() -> Screen:
 static func leave_shop() -> Screen:
 	back_from_deckbox = Screen.STAGE_MAP
 	return _saved_on(Screen.STAGE_MAP)
+
+
+## Takes the Item at [param index] from the Trove the Hero stands on (Run.take_from_trove()),
+## and saves the run on the Stage Map, which the Trove's window lies over and closes to
+## (milestone 26). Says why not, changing and saving nothing.
+static func take_from_trove(index: int) -> String:
+	var refusal: String = run.take_from_trove(index)
+	if refusal == "":
+		_saved_on(Screen.STAGE_MAP)
+	return refusal
 
 
 ## The Deckbox's Start: the encounter begins. Nothing is saved until it ends.
@@ -233,9 +251,34 @@ static func abandon(record: Dictionary = {}) -> Screen:
 	return Screen.MENU
 
 
-## Run Won's Continue; says which Screen opens: the Credits.
+## Whether the Spoils' Continue asks whether to go on, the next Tier having no Ready Stage
+## left (ADR 0116), rather than going on by finish_spoils().
+static func asks_whether_to_go_on() -> bool:
+	return run != null and run.asks_whether_to_go_on()
+
+
+## Next Stage, answering the Spoils' question: the run enters a Stage drawn among every Ready
+## Stage at its next Tier, and its Stage Intro opens. The Run Log says so, with the options.
+static func choose_next_stage() -> Screen:
+	_log("after_boss", {"choice": NEXT_STAGE, "options": AFTER_BOSS_OPTIONS.duplicate()})
+	run.go_on_to_next_stage()
+	return _saved_on(Screen.STAGE_INTRO)
+
+
+## End Run, answering the Spoils' question: the run is won with the Stages played so far, and
+## Run Won opens. The Run Log says so, with the options, then ends "won".
+static func choose_end_run() -> Screen:
+	_log("after_boss", {"choice": END_RUN, "options": AFTER_BOSS_OPTIONS.duplicate()})
+	run.end_run()
+	_end("won")
+	return Screen.RUN_WON
+
+
+## Run Won's Main Menu; the run is over, and the main menu opens (milestone 29: no run leads
+## to the Credits).
 static func finish_run_won() -> Screen:
-	return Screen.CREDITS
+	clear()
+	return Screen.MENU
 
 
 ## Run Lost's Main Menu; the run is over, and the main menu opens.
@@ -244,7 +287,7 @@ static func finish_run_lost() -> Screen:
 	return Screen.MENU
 
 
-## The Credits' Main Menu; any run is over, and the main menu opens.
+## The Credits' Main Menu, the Credits opened from the main menu; the main menu opens.
 static func finish_credits() -> Screen:
 	clear()
 	return Screen.MENU

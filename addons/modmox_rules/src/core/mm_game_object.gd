@@ -452,7 +452,8 @@ func change_controller(player_id: int, game_turn: int) -> void:
 	controlled_since_game_turn = game_turn
 
 
-## Event-only: freezes this object's last-known information as it leaves the battlefield.
+## Event-only: freezes this object's last-known information as it leaves the battlefield, or
+## as a Potion is used up (ADR 0036's addendum).
 func freeze_last_known(characteristics: MmCharacteristics) -> void:
 	last_known_characteristics = characteristics
 

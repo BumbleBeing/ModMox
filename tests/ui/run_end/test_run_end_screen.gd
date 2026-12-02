@@ -2,7 +2,9 @@ extends GutTest
 ## Run Won and Run Lost (milestone 19, signed off as step 2 of prototypes/run_ends): "Trial
 ## won" with the five Stages, the gold and the Hearts; "Trial lost" with the Villain that took
 ## the last Heart and the Stages beaten; the discs, still or breathing, in their Stages'
-## colors; the reveal; and where each button leads.
+## colors; the reveal; and where each button leads. Milestone 29: Run Won after End Run shows
+## only the Stages played, a Stage played twice as a disc each time, and its Main Menu leads
+## to the main menu.
 
 const SCREEN: Vector2 = Vector2(1920, 1080)
 const KITTY_KEEP: String = "res://content/stages/kitty_keep.tres"
@@ -23,9 +25,9 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-## A run that has beaten all five Bosses, begun in Kitty Keep.
+## A run that has beaten all five Bosses, begun in Kitty Keep, every Stage Ready.
 func _won_run() -> Run:
-	var run: Run = Run.debug(7, load(KITTY_KEEP) as StageDefinition)
+	var run: Run = Run.debug(7, load(KITTY_KEEP) as StageDefinition, Run.FIRST_TIER, ContentStages.all())
 	run.record_encounter(false)
 	while not run.is_won():
 		if run.is_stage_beaten():
@@ -33,7 +35,29 @@ func _won_run() -> Run:
 		elif run.stage_visit.must_play():
 			run.record_encounter(true)
 		else:
+			if run.stage_visit.must_take():
+				run.take_from_trove(0)
 			run.move_to(run.stage_visit.choices()[0])
+	RunFlow.start(run)
+	return run
+
+
+## A run of Kitty Keep alone ended with End Run after [param stages] Stages, every encounter
+## on the way won.
+func _ended_run(stages: int) -> Run:
+	var run: Run = Run.debug(7)
+	while true:
+		if run.is_stage_beaten():
+			if run.stages_played().size() == stages:
+				break
+			run.go_on_to_next_stage()
+		elif run.stage_visit.must_play():
+			run.record_encounter(true)
+		else:
+			if run.stage_visit.must_take():
+				run.take_from_trove(0)
+			run.move_to(run.stage_visit.choices()[0])
+	run.end_run()
 	RunFlow.start(run)
 	return run
 
@@ -46,6 +70,8 @@ func _lost_run(tier: int, to_the_boss: bool) -> Run:
 		if run.stage_visit.must_play():
 			run.record_encounter(true)
 		else:
+			if run.stage_visit.must_take():
+				run.take_from_trove(0)
 			run.move_to(run.stage_visit.choices()[0])
 	run.hearts = 1
 	run.record_encounter(false)
@@ -118,14 +144,49 @@ func test_run_won_shows_the_gold_and_the_hearts_on_their_plates() -> void:
 				WindowLook.BUTTON), "The button's frame turned inside out: silver in a dark gray ring.")
 
 
-## S3: Continue opens the Credits.
-func test_run_won_continue_opens_the_credits() -> void:
+## KS5 (milestone 29): Run Won's button reads Main Menu and opens the main menu, and no run
+## reaches the Credits.
+func test_run_won_main_menu_opens_the_main_menu() -> void:
 	await _open(_won_run(), true)
 
 	await _click(_screen.button())
 
-	assert_eq(_screen.button().text, "Continue")
-	assert_eq(_went_to, [Screens.CREDITS] as Array[String])
+	assert_eq(_screen.button().text, "Main Menu")
+	assert_eq(_went_to, [Screens.MENU] as Array[String])
+	assert_null(RunFlow.run, "The run is over.")
+
+
+## KS4: Run Won after End Run shows only the Stages played, their discs centered.
+func test_run_won_after_end_run_shows_only_the_stages_played_centered() -> void:
+	for stages: int in [1, 2]:
+		var run: Run = _ended_run(stages)
+		await _open(run, true)
+
+		var discs: Array[RunEndDisc] = _screen.stage_discs()
+		assert_eq(discs.size(), stages)
+		var middle: float = (discs[0].get_global_rect().get_center().x + discs[-1].get_global_rect().get_center().x) / 2.0
+		assert_almost_eq(middle, SCREEN.x / 2.0, 1.0, "%d disc(s) centered" % stages)
+		assert_eq(_screen.gold_text(), str(run.gold))
+		assert_eq(_screen.plates().size(), 2)
+
+
+## KS3: a Stage played twice shows on Run Won as a disc for each time, each with its Boss.
+func test_a_stage_played_twice_shows_a_disc_each_time_on_run_won() -> void:
+	var run: Run = _ended_run(2)
+	await _open(run, true)
+
+	assert_eq(_screen.texts(), ["Trial won", "Kitty Keep", "Kitty Keep"] as Array[String])
+	for index: int in 2:
+		assert_eq(_screen.stage_discs()[index].portrait, run.stages_played()[index].boss.sprite)
+
+
+## KS3: a Stage played twice shows on Run Lost as a disc for each time it was beaten.
+func test_a_stage_played_twice_shows_a_disc_each_time_on_run_lost() -> void:
+	var run: Run = _lost_run(3, true)
+	await _open(run, false)
+
+	assert_eq(_screen.texts().slice(3), ["Stages beaten", "Kitty Keep", "Kitty Keep"])
+	assert_eq(_screen.stage_discs().size(), 2)
 
 
 ## S4: Run Lost reads "Trial lost" and shows the Boss that took the last Heart in its disc,
@@ -241,7 +302,7 @@ func test_the_gold_counts_up_and_the_button_waits_for_the_reveal() -> void:
 	assert_eq(_screen.gold_text(), str(run.gold))
 	assert_eq(_screen.button().mouse_filter, Control.MOUSE_FILTER_STOP)
 	await _click(_screen.button())
-	assert_eq(_went_to, [Screens.CREDITS] as Array[String])
+	assert_eq(_went_to, [Screens.MENU] as Array[String])
 
 
 func test_each_screen_is_its_scene() -> void:

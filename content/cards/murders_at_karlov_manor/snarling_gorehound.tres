@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_jq2dt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/menace_ability.gd" id="2_caml7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_trclp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_0w6na"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_kb374"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="4_twde3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/surveil_effect.gd" id="5_i168a"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="6_0hlen"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="7_2vre1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_ukb7v"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="9_yho0p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="10_ckp80"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="11_bwfud"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/not_filter.gd" id="12_bopn5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/power_filter.gd" id="13_syaqu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="14_7k0x2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="15_8434e"]
+
+[sub_resource type="Resource" id="Resource_y7xps"]
+script = ExtResource("2_caml7")
+
+[sub_resource type="Resource" id="Resource_iw1m4"]
+script = ExtResource("4_twde3")
+value = 1
+
+[sub_resource type="Resource" id="Resource_tr2ge"]
+script = ExtResource("5_i168a")
+amount = SubResource("Resource_iw1m4")
+
+[sub_resource type="Resource" id="Resource_tkmvk"]
+script = ExtResource("10_ckp80")
+
+[sub_resource type="Resource" id="Resource_fprkx"]
+script = ExtResource("11_bwfud")
+
+[sub_resource type="Resource" id="Resource_y5yad"]
+script = ExtResource("12_bopn5")
+filter = SubResource("Resource_fprkx")
+
+[sub_resource type="Resource" id="Resource_osmax"]
+script = ExtResource("13_syaqu")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_52cgg"]
+script = ExtResource("14_7k0x2")
+filters = Array[ExtResource("9_yho0p")]([SubResource("Resource_tkmvk"), SubResource("Resource_y5yad"), SubResource("Resource_osmax")])
+
+[sub_resource type="Resource" id="Resource_xgtjr"]
+script = ExtResource("15_8434e")
+filter = SubResource("Resource_52cgg")
+whose = 1
+
+[sub_resource type="Resource" id="Resource_0baqf"]
+script = ExtResource("7_2vre1")
+trigger = SubResource("Resource_xgtjr")
+effects = Array[ExtResource("3_0w6na")]([SubResource("Resource_tr2ge")])
+
+[sub_resource type="Resource" id="Resource_lgoss"]
+script = ExtResource("2_trclp")
+symbols = Array[int]([2])
+
+[resource]
+script = ExtResource("3_kb374")
+name = "Snarling Gorehound"
+card_types = Array[int]([1])
+subtypes = Array[String](["Dog"])
+mana_cost = SubResource("Resource_lgoss")
+power = 1
+toughness = 1
+abilities = Array[ExtResource("1_jq2dt")]([SubResource("Resource_y7xps"), SubResource("Resource_0baqf")])

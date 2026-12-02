@@ -416,7 +416,7 @@ func choose_replacement_effect(index: int) -> void:
 
 
 ## The object with [param id], or its frozen last-known version if it has left the
-## battlefield (CR 608.2h), or a spell cast this turn that has left the stack as it became
+## battlefield (CR 608.2h) or is a Potion used up (ADR 0036's addendum), or a spell cast this turn that has left the stack as it became
 ## cast (engine ADR 0050's fourth addendum), or null.
 func object_or_last_known(id: int) -> MmGameObject:
 	var live: MmGameObject = object(id)
@@ -587,16 +587,16 @@ func clear_deaths() -> void:
 	_died_this_turn.clear()
 
 
-## Event-only: keeps [param leaving], frozen, as it leaves the battlefield or a graveyard,
-## with the batch it left in.
+## Event-only: keeps [param leaving], frozen, as it leaves the battlefield or a graveyard, or
+## as a Potion is used up (ADR 0036's addendum), with the batch it left in.
 func record_departure(leaving: MmGameObject) -> void:
 	leaving.departed_in_batch = _next_batch
 	_departed[leaving.id] = leaving
 
 
-## The objects that left the battlefield or a graveyard in the same batch as
-## [param departed], itself among them, in ID order, as they last existed (CR 603.10a). None
-## for an object that has not left.
+## The objects that left the battlefield or a graveyard, or were Potions used up, in the
+## same batch as [param departed], itself among them, in ID order, as they last existed (CR
+## 603.10a). None for an object that has not left.
 func departed_with(departed: MmGameObject) -> Array[MmGameObject]:
 	var found: Array[MmGameObject] = []
 	if departed.departed_in_batch == 0:

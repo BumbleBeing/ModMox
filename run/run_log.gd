@@ -21,7 +21,7 @@ extends RefCounted
 ## - store_bought: good, its place in the stock of the Store the Hero stands on; name, its
 ##   name; and price, what was paid (milestone 24).
 ## - card_sold: card, the identity of the card sold; name, its Modded Name; and price, what
-##   the Store paid (milestone 24).
+##   the shop paid (milestone 24), at a Store or a Workshop (format 8).
 ## - workshop_bought: good, its place in the stock of the Workshop the Hero stands on; name, the
 ##   Mod's name; and price, what was paid (milestone 25).
 ## - mod_removed: card, the identity of the card a Removal took a Mod or Hex off; name, its
@@ -30,6 +30,9 @@ extends RefCounted
 ##   what was paid; and copy, the identity of the new card.
 ## - item_sold: item, the path of the Mod, Potion or Armor sold from the Satchel; and price,
 ##   what the shop paid (milestone 25).
+## - trove_taken: item, the place of the Item taken among those the Trove the Hero stands on
+##   offers; path, its path; offered, the paths of the Items offered, in order; and put_on,
+##   whether an Armor taken was put on, its Armor Slot being empty (milestone 26).
 ## - encounter_started: villain, encounter_seed, and the Deck played (deck, card_ids,
 ##   basic_lands).
 ## - answer: by ("hero" or "villain"), decision, the decision's words, answer, as given, and
@@ -39,13 +42,19 @@ extends RefCounted
 ##   places in the Hero's setup of the Potions used (milestone 24), which the Satchel loses.
 ## - encounter_quit: the encounter was left for the main menu, to start over on Continue.
 ## - quit: screen, where the run was left. continued: screen, where it was taken up again.
+## - after_boss: choice, "next_stage" or "end_run", and options, both, asked on the Spoils
+##   screen once a Boss before the fifth is beaten and the next Tier has no Ready Stage left
+##   (milestone 29, ADR 0116).
 ## - run_ended: how ("won", "lost" or "abandoned").
 
 ## Bump it whenever a line changes what it holds. 2: encounter_ended holds potions_used
 ## (milestone 24). 3: store_bought and card_sold (milestone 24). 4: workshop_bought,
 ## mod_removed, card_duplicated and item_sold (milestone 25). 5: run_started names the Hero,
-## and a run begins "new" (milestone 22).
-const FORMAT: int = 5
+## and a run begins "new" (milestone 22). 6: after_boss (milestone 29). 7: trove_taken, and the
+## Hero cannot move on from a Trove until an Item is taken (milestone 26). 8: card_sold at a
+## Workshop too, for a quarter of the card's Store price, and item_sold a Mod at a Store too
+## (changed after milestone 29).
+const FORMAT: int = 8
 ## Where the game keeps its Run Logs. Tests use another.
 const FOLDER: String = "user://run_logs/"
 const EXTENSION: String = ".jsonl"
@@ -89,8 +98,7 @@ static func file_name(time: String, run_seed: int) -> String:
 
 ## Writes a line of [param kind] holding [param fields].
 func record(kind: String, fields: Dictionary = {}) -> void:
-	var line: Dictionary = {"kind": kind}
-	line.merge(fields)
+	var line: Dictionary = line_of(kind, fields)
 	_lines.append(line)
 	if path == "":
 		return
@@ -98,8 +106,20 @@ func record(kind: String, fields: Dictionary = {}) -> void:
 	if file == null:
 		return
 	file.seek_end()
-	file.store_line(JSON.stringify(line, "", false, true))
+	file.store_line(text_of(line))
 	file.close()
+
+
+## The line of [param kind] holding [param fields], as record() writes it.
+static func line_of(kind: String, fields: Dictionary = {}) -> Dictionary:
+	var line: Dictionary = {"kind": kind}
+	line.merge(fields)
+	return line
+
+
+## [param line] as its file holds it, without the line's end.
+static func text_of(line: Dictionary) -> String:
+	return JSON.stringify(line, "", false, true)
 
 
 ## The lines written through this log since it was made, in order.

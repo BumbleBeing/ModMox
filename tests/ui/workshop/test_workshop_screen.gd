@@ -1,10 +1,11 @@
 extends GutTest
 ## WS1 to WS7 (milestone 25, signed off as prototypes/workshop_screen/): the Workshop's screen,
 ## driven by real mouse events through the input pipeline. A pane across the top holds
-## "Workshop", the gold panel and Satchel, Deckbox and Leave; under it the four Mods stand as
-## tall tags in a row, cheapest first, over the Removal and Duplication panels side by side. A
-## click selects a Mod, whose tag rises and shows its Buy; Buy buys it, leaving a Sold space,
-## and the gold counts down. Each Choose a Card opens the Collection Window for its use.
+## "Workshop", the gold panel and Sell Cards, Satchel, Deckbox and Leave; under it the four
+## Mods stand as tall tags in a row, cheapest first, over the Removal and Duplication panels
+## side by side. A click selects a Mod, whose tag rises and shows its Buy; Buy buys it, leaving
+## a Sold space, and the gold counts down. Each Choose a Card opens the Collection Window for
+## its use, and Sell Cards opens it for a sale.
 
 const MODS: String = "res://content/mods/%s.tres"
 ## A point of the board that nothing stands on.
@@ -31,9 +32,9 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-## WS1: the top bar reads "Workshop", the gold held, and Satchel, Deckbox and Leave, on the
-## Stage Intro's ground.
-func test_the_top_bar_reads_workshop_the_gold_and_its_three_buttons() -> void:
+## WS1: the top bar reads "Workshop", the gold held, and Sell Cards (changed after milestone
+## 29), Satchel, Deckbox and Leave, on the Stage Intro's ground.
+func test_the_top_bar_reads_workshop_the_gold_and_its_four_buttons() -> void:
 	_run.gold = 137
 	await _open_workshop()
 
@@ -42,7 +43,7 @@ func test_the_top_bar_reads_workshop_the_gold_and_its_three_buttons() -> void:
 	var words: Array[String] = []
 	for each: Button in _screen.top_buttons():
 		words.append(each.text)
-	assert_eq(words, ["Satchel", "Deckbox", "Leave"] as Array[String])
+	assert_eq(words, ["Sell Cards", "Satchel", "Deckbox", "Leave"] as Array[String])
 	assert_not_null(_screen.ground())
 	assert_eq(_screen.ground().get_global_rect(), Rect2(Vector2.ZERO, Vector2(1920, 1080)), "the whole screen")
 

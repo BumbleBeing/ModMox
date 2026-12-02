@@ -12,10 +12,11 @@ extends Control
 ## show. On the left, on a panel set into the window, the Satchel's three Armor Slots, empty in
 ## the demo; on the right, on a panel of its own, "Emblems" over "Starting Items", each
 ## underlined and half the rim's height, with room for three entries, a picture and a name,
-## and reading "None" in muted gray while empty. Along the bottom, Back (and Esc) returns to
-## the main menu, leaving any saved run as it is, and Begin Run (and Enter) begins a run with
-## the Hero shown, from a Run Seed rolled afresh, and opens the Stage Intro (RunFlow.start()),
-## the old save replaced only then.
+## and reading "None" in muted gray while empty. Along the bottom, Back returns to the main
+## menu, leaving any saved run as it is, and Begin Run (and Enter) begins a run with the Hero
+## shown, from a Run Seed rolled afresh, and opens the Stage Intro (RunFlow.start()), the old
+## save replaced only then. Esc opens the Pause Menu, whose Quit goes back as Back does
+## (milestone 28).
 ##
 ## Opened on its own (the main menu's --choose-hero), --screenshot=/absolute/path.png saves a
 ## picture and quits.
@@ -69,6 +70,8 @@ var roll_seed: Callable = func() -> int: return randi()
 
 ## Whether the screen has led elsewhere, so the main menu's --choose-hero does not open it again.
 static var has_left: bool = false
+## The Pause Menu over the screen, outside a run (milestone 28).
+var run_pause: RunPause = null
 
 var _heroes: Array[NamedHero] = []
 var _hero: int = 0
@@ -142,6 +145,10 @@ func begin(heroes: Array[NamedHero] = []) -> void:
 	column.add_child(_button_row())
 	_hero = 0
 	_show_hero()
+	# Over everything: Escape opens it, and its Quit goes back, as Back does (milestone 28).
+	run_pause = RunPause.over(self, func(scene: String) -> void: navigate.call(scene),
+		GameSettings.PATH if starts_itself else "")
+	run_pause.quit = _go_back
 
 
 ## The Hero shown, whom Begin Run begins a run with.
@@ -271,8 +278,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			step(1)
 		KEY_ENTER, KEY_KP_ENTER:
 			_begin_run()
-		KEY_ESCAPE:
-			_go_back()
 		_:
 			return
 	get_viewport().set_input_as_handled()

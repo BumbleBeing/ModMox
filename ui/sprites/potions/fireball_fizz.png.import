@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://e8tor37mgg4c"
-path="res://.godot/imported/dragons_breath.png-524421a069e850482d181fd0b5f804b0.ctex"
+path="res://.godot/imported/fireball_fizz.png-84be00f71c83c3aebdfd5c37f4e4a740.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/sprites/potions/dragons_breath.png"
-dest_files=["res://.godot/imported/dragons_breath.png-524421a069e850482d181fd0b5f804b0.ctex"]
+source_file="res://ui/sprites/potions/fireball_fizz.png"
+dest_files=["res://.godot/imported/fireball_fizz.png-84be00f71c83c3aebdfd5c37f4e4a740.ctex"]
 
 [params]
 

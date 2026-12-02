@@ -2015,7 +2015,8 @@ func _mana(effect: AddManaEffect) -> String:
 
 
 func _prevention(effect: PreventDamageEffect) -> String:
-	var to_whom: String = "" if effect.recipients == null else " to " + _selection(effect.recipients)
+	var to: String = " to and dealt by " if effect.prevents_damage_they_deal else " to "  # Maze of Ith's.
+	var to_whom: String = "" if effect.recipients == null else to + _selection(effect.recipients)
 	if effect.uses == PreventDamageEffect.Uses.NEXT_AMOUNT:
 		return "prevent the next %s damage that would be dealt%s this turn" % [_amount(effect.amount), to_whom]
 	var by_whom: String = "" if effect.sources == null else " by " + _noun_phrase(effect.sources, true)

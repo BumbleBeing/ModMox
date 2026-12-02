@@ -4,15 +4,21 @@
 # Usage:
 #   tools/test.sh                 the whole suite, split across parallel Godot processes
 #   tools/test.sh --quick         only the tests near what git says changed, in parallel
-#   tools/test.sh --jobs=N        set how many processes (default: half the cores, at most 8)
+#   tools/test.sh --jobs=N        set how many processes at once (default: half the cores, at
+#                                 most 8, and no more than tools/guarded.sh's CPU cap allows)
 #   tools/test.sh --serial        the whole suite in one process, as it always ran
 #   tools/test.sh -gselect=x ...  any GUT options: passed through to one process, as before
 #
 # Set GODOT to the Godot 4.7.2 executable if it is not on PATH as "godot".
 #
-# A parallel run deals the test files out by how long each took last time (kept in
-# .godot/test_times.tsv), so the processes finish together. Each process has its own user://
-# (in .godot/test_shards/), since tests write settings, key bindings and the frame cache there.
+# A parallel run packs the test files into batches of about 45 seconds by how long each took
+# last time, and runs each batch in a Godot process of its own, the longest first, so the
+# processes finish together and each one gives its memory back when its batch is done. A
+# batch starts only while the memory the running batches took last time leaves room for its
+# own (both kept in .godot/test_times.tsv), under a budget set by tools/guarded.sh's memory
+# cap and the memory the machine has free. Each running process has its own user:// (in
+# .godot/test_shards/), since tests write settings, key bindings and the frame cache there.
+# Each run's output stays in .godot/test_runs/ until five newer runs have replaced it.
 set -euo pipefail
 
 GODOT="${GODOT:-godot}"
@@ -53,8 +59,13 @@ fi
 # Bake every card Frame afresh, so the suite tests the baking and not Frames kept on disk.
 export MODMOX_FRAME_CACHE=off
 
-WORK="$(mktemp -d)"
-trap 'rm -rf "$WORK"' EXIT
+# Each run keeps its work (each process's file list, output and results) in a folder of its
+# own under .godot/test_runs/, so a run that is killed or stopped still leaves its output to
+# read. The newest five are kept.
+RUNS_DIR="$PROJECT_DIR/.godot/test_runs"
+mkdir -p "$RUNS_DIR"
+WORK="$(mktemp -d "$RUNS_DIR/$(date +%Y-%m-%dT%H.%M.%S)-XXXX")"
+ls -1dt "$RUNS_DIR"/*/ | tail -n +6 | xargs -r rm -rf
 
 if [ "$mode" = serial ]; then
 	# A run that leaks fails, even when every test passed (conventions, "The run ends clean").
@@ -136,88 +147,168 @@ fi
 if [ -z "$jobs" ]; then
 	jobs=$(($(nproc) / 2))
 	[ "$jobs" -gt 8 ] && jobs=8
+	# Under tools/guarded.sh, no more processes than its CPU cap has cores.
+	cpu_cap="${GUARD_CPU:-}"
+	cpu_cap="${cpu_cap%\%}"
+	if [[ "$cpu_cap" =~ ^[0-9]+$ ]] && [ "$cpu_cap" -ge 100 ] && [ "$jobs" -gt $((cpu_cap / 100)) ]; then
+		jobs=$((cpu_cap / 100))
+	fi
 fi
 [ "$jobs" -lt 1 ] && jobs=1
-[ "$jobs" -gt "$file_count" ] && jobs="$file_count"
 
-# Deal the files out, longest first, each to the process with the least time so far. A file
-# not timed yet counts as two seconds.
+# The memory the processes may take together, in MB: three quarters of the guard's cap
+# (tools/guarded.sh passes GUARD_MEM on), and never more than half of what the machine has
+# free as the run starts.
+budget_mb=$(awk '/^MemAvailable:/ { print int($2 / 1024 / 2) }' /proc/meminfo)
+if [[ "${GUARD_MEM:-}" =~ ^[0-9.]+[KMGT]?$ ]]; then
+	guard_mb=$(awk -v v="$GUARD_MEM" 'BEGIN {
+		n = v + 0; u = substr(v, length(v))
+		mb = (u == "K") ? n / 1024 : (u == "M") ? n : (u == "G") ? n * 1024 : (u == "T") ? n * 1048576 : n / 1048576
+		print int(mb * 3 / 4)
+	}')
+	[ "$guard_mb" -lt "$budget_mb" ] && budget_mb="$guard_mb"
+fi
+
+# Group the files into batches, each run by a Godot process of its own. A process keeps the
+# most memory any of its tests took until it quits (test_deckbuilder_screen.gd takes 2.4 GB), so
+# a whole share of the suite in one process ends up holding the peak of its heaviest file;
+# quitting after about BATCH_SECONDS of tests gives that memory back. Files are packed
+# longest first, so one that takes BATCH_SECONDS or more runs alone. A batch is expected to
+# take as long as its files took last time, plus the time a process takes to start and quit,
+# and as much memory as the most any of its files' batches took last time. A file not run
+# before counts as two seconds and UNKNOWN_MB.
+BATCH_SECONDS=45
+UNKNOWN_MB=500
+STARTUP_SECONDS=2
 touch "$TIMES_FILE"
-awk -F'\t' -v jobs="$jobs" -v work="$WORK" '
-	FNR == NR { time[$1] = $2; next }
-	{ t = ($0 in time) ? time[$0] : 2.0; print t "\t" $0 }
-' "$TIMES_FILE" "$WORK/files" | sort -t$'\t' -k1,1gr | awk -F'\t' -v jobs="$jobs" -v work="$WORK" '
-	BEGIN { for (i = 0; i < jobs; i++) load[i] = 0 }
+awk -F'\t' -v unknown="$UNKNOWN_MB" '
+	FILENAME == ARGV[1] { time[$1] = $2; mem[$1] = $3; next }
+	{ t = ($0 in time) ? time[$0] : 2.0; m = ($0 in mem && mem[$0] != "") ? mem[$0] : unknown; print t "\t" m "\t" $0 }
+' "$TIMES_FILE" "$WORK/files" | sort -t$'\t' -k1,1gr | awk -F'\t' -v work="$WORK" -v limit="$BATCH_SECONDS" \
+	-v startup="$STARTUP_SECONDS" '
 	{
-		best = 0
-		for (i = 1; i < jobs; i++) if (load[i] < load[best]) best = i
-		load[best] += $1
-		print $2 > (work "/shard_" best ".list")
+		t = $1 + 0; m = $2 + 0
+		b = -1
+		for (i = 0; i < n; i++) if (secs[i] + t <= limit) { b = i; break }
+		if (b < 0) { b = n++; secs[b] = 0; mem[b] = 0 }
+		secs[b] += t
+		if (m > mem[b]) mem[b] = m
+		print $3 > (work "/batch_" b ".list")
 	}
-'
+	END { for (i = 0; i < n; i++) printf "%d\t%.1f\t%d\n", i, secs[i] + startup, mem[i] }
+' >"$WORK/batches"
 
-shards=()
-for list in "$WORK"/shard_*.list; do
-	shards+=("$(basename "$list" .list)")
-done
+# The longest batch first.
+mapfile -t queue < <(sort -t$'\t' -k2,2gr "$WORK/batches")
+batch_count="${#queue[@]}"
+[ "$jobs" -gt "$batch_count" ] && jobs="$batch_count"
 
-echo "Running $file_count test files in ${#shards[@]} processes..."
+# Each batch's peak memory, when GNU time is there to measure it.
+if /usr/bin/time -f %M -o /dev/null true 2>/dev/null; then
+	measured() { local out="$1"; shift; /usr/bin/time -f %M -o "$out" "$@"; }
+else
+	measured() { shift; "$@"; }
+fi
+
+# Runs batch $1 with slot $2's user:// .
+run_batch() {
+	local id="$1" slot="$2" code=0
+	mkdir -p "$SHARD_HOME/$slot"
+	XDG_DATA_HOME="$SHARD_HOME/$slot" measured "$WORK/batch_$id.mem" "$GODOT" --headless --path "$PROJECT_DIR" \
+		-s res://addons/gut/gut_cmdln.gd -gconfig= -gexit -glog=1 \
+		-gtest="$(paste -sd, "$WORK/batch_$id.list")" \
+		-gjunit_xml_file="$WORK/batch_$id.xml" >"$WORK/batch_$id.log" 2>&1 || code=$?
+	echo "$code" >"$WORK/batch_$id.status"
+}
+
+# Keeps how long each file of batch $1 took, and the batch's peak memory in MB, for batching
+# the next run. It is kept as each batch is done, so a run stopped partway still informs the
+# next. A file whose batch was not measured keeps the peak it had.
+keep_times() {
+	local id="$1" peak_kb peak_mb=""
+	[ -f "$WORK/batch_$id.xml" ] || return 0
+	peak_kb="$(tail -n 1 "$WORK/batch_$id.mem" 2>/dev/null || true)"
+	if [[ "$peak_kb" =~ ^[0-9]+$ ]]; then peak_mb=$((peak_kb / 1024)); fi
+	{ grep -oE '<testsuite name="[^"]*"[^>]*time="[0-9.]+"' "$WORK/batch_$id.xml" || true; } |
+		sed -E "s/<testsuite name=\"([^\"]*)\".*time=\"([0-9.]+)\"/res:\/\/\1\t\2\t$peak_mb/" >"$WORK/new_times"
+	awk -F'\t' '
+		FILENAME == ARGV[1] { t[$1] = $2; m[$1] = $3; next }
+		!($1 in t) { print; next }
+		m[$1] == "" { m[$1] = $3 }
+		END { for (k in t) print k "\t" t[k] (m[k] == "" ? "" : "\t" m[k]) }
+	' "$WORK/new_times" "$TIMES_FILE" | sort >"$WORK/times" && mv "$WORK/times" "$TIMES_FILE"
+}
+
+echo "Running $file_count test files in $batch_count batches, $jobs at a time within $budget_mb MB; each one's output is kept in ${WORK#"$PROJECT_DIR"/}/"
 start=$SECONDS
-for shard in "${shards[@]}"; do
-	(
-		n="${shard#shard_}"
-		mkdir -p "$SHARD_HOME/$n"
-		code=0
-		XDG_DATA_HOME="$SHARD_HOME/$n" "$GODOT" --headless --path "$PROJECT_DIR" \
-			-s res://addons/gut/gut_cmdln.gd -gconfig= -gexit -glog=1 \
-			-gtest="$(paste -sd, "$WORK/$shard.list")" \
-			-gjunit_xml_file="$WORK/$shard.xml" >"$WORK/$shard.log" 2>&1 || code=$?
-		echo "$code" >"$WORK/$shard.status"
-		# GUT prints no "Failing Tests" line when none failed.
-		failing="$(grep -aE '^Failing Tests' "$WORK/$shard.log" | grep -oE '[0-9]+' || echo 0)"
-		echo "  process $((n + 1)) of ${#shards[@]} done after $((SECONDS - start)) s ($failing failing)"
-	) &
+free_slots=($(seq 0 $((jobs - 1))))
+declare -A batch_of=() mem_of=() slot_of=()
+running_mb=0
+finished=0
+while [ "${#queue[@]}" -gt 0 ] || [ "${#batch_of[@]}" -gt 0 ]; do
+	# Start the longest batch left while a process is free and the memory the running batches
+	# took last time leaves room for its own. With nothing running, it starts whatever it took.
+	while [ "${#queue[@]}" -gt 0 ] && [ "${#free_slots[@]}" -gt 0 ]; do
+		IFS=$'\t' read -r id _ mb <<<"${queue[0]}"
+		if [ "${#batch_of[@]}" -gt 0 ] && [ $((running_mb + mb)) -gt "$budget_mb" ]; then
+			break
+		fi
+		slot="${free_slots[0]}"
+		free_slots=("${free_slots[@]:1}")
+		run_batch "$id" "$slot" &
+		batch_of[$!]="$id"
+		mem_of[$!]="$mb"
+		slot_of[$!]="$slot"
+		running_mb=$((running_mb + mb))
+		queue=("${queue[@]:1}")
+	done
+	pid=""
+	wait -n -p pid "${!batch_of[@]}" || true
+	if [ -z "$pid" ]; then
+		echo "Lost track of the test processes." >&2
+		exit 1
+	fi
+	id="${batch_of[$pid]}"
+	running_mb=$((running_mb - mem_of[$pid]))
+	free_slots+=("${slot_of[$pid]}")
+	unset "batch_of[$pid]" "mem_of[$pid]" "slot_of[$pid]"
+	keep_times "$id"
+	finished=$((finished + 1))
+	# GUT prints no "Failing Tests" line when none failed.
+	failing="$(grep -aE '^Failing Tests' "$WORK/batch_$id.log" | grep -oE '[0-9]+' || echo 0)"
+	echo "  $finished of $batch_count batches done after $((SECONDS - start)) s ($failing failing)"
 done
-wait
 
-# Each process's full output, in turn.
+# Each batch's full output, in turn.
 status=0
-for shard in "${shards[@]}"; do
+for ((id = 0; id < batch_count; id++)); do
 	echo
-	echo "=============== process $((${shard#shard_} + 1)) of ${#shards[@]} ==============="
-	cat "$WORK/$shard.log"
-	[ "$(cat "$WORK/$shard.status" 2>/dev/null || echo 1)" = 0 ] || status=1
+	echo "=============== batch $((id + 1)) of $batch_count ==============="
+	cat "$WORK/batch_$id.log"
+	[ "$(cat "$WORK/batch_$id.status" 2>/dev/null || echo 1)" = 0 ] || status=1
 	# A run that leaks fails, even when every test passed (conventions, "The run ends clean").
-	"$PROJECT_DIR/tools/leak_check.sh" "$WORK/$shard.log" || status=1
+	"$PROJECT_DIR/tools/leak_check.sh" "$WORK/batch_$id.log" || status=1
 done
-
-# Keep how long each file took, for dealing the next run out.
-for xml in "$WORK"/shard_*.xml; do
-	[ -f "$xml" ] || continue
-	grep -oE '<testsuite name="[^"]*"[^>]*time="[0-9.]+"' "$xml" |
-		sed -E 's/<testsuite name="([^"]*)".*time="([0-9.]+)"/res:\/\/\1\t\2/'
-done >"$WORK/new_times"
-awk -F'\t' 'FNR == NR { t[$1] = $2; next } !($1 in t) { print } END { for (k in t) print k "\t" t[k] }' \
-	"$WORK/new_times" "$TIMES_FILE" | sort >"$WORK/times" && mv "$WORK/times" "$TIMES_FILE"
 
 # One summary for the whole run.
-sum() { cat "$WORK"/shard_*.log | grep -aE "^$1 " | grep -oE '[0-9]+' | awk '{ s += $1 } END { print s + 0 }'; }
+sum() { cat "$WORK"/batch_*.log | grep -aE "^$1 " | grep -oE '[0-9]+' | awk '{ s += $1 } END { print s + 0 }'; }
 echo
-echo "=============== all ${#shards[@]} processes ==============="
+echo "=============== all $batch_count batches ==============="
 echo "Scripts        $(sum Scripts)"
 echo "Tests          $(sum Tests)"
 echo "Passing Tests  $(sum 'Passing Tests')"
 echo "Failing Tests  $(sum 'Failing Tests')"
 echo "Wall time      $((SECONDS - start)) s"
-failed_scripts="$(cat "$WORK"/shard_*.xml 2>/dev/null | grep -oE '<testsuite name="[^"]*"[^>]*failures="[1-9][0-9]*"' |
+failed_scripts="$(cat "$WORK"/batch_*.xml 2>/dev/null | grep -oE '<testsuite name="[^"]*"[^>]*failures="[1-9][0-9]*"' |
 	sed -E 's/<testsuite name="([^"]*)".*/res:\/\/\1/' | sort -u || true)"
 if [ -n "$failed_scripts" ]; then
 	echo "Scripts with failing tests:"
 	sed 's/^/  /' <<<"$failed_scripts"
 fi
-for shard in "${shards[@]}"; do
-	if ! grep -aqE '^Tests ' "$WORK/$shard.log"; then
-		echo "Process $((${shard#shard_} + 1)) did not finish its run; see its output above."
+for ((id = 0; id < batch_count; id++)); do
+	if ! grep -aqE '^Tests ' "$WORK/batch_$id.log"; then
+		echo "Batch $((id + 1)) did not finish its run; see its output above. It ran:"
+		sed 's/^/  /' "$WORK/batch_$id.list"
 		status=1
 	fi
 done

@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_kn25f"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_mpqry"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/use_up_cost.gd" id="3_2m645"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="4_jwqkg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flying_ability.gd" id="5_vxj7f"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="6_fm0gq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/gain_abilities_continuous_effect.gd" id="7_3risg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="8_inpaw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="9_v4e2a"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_vo27g"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="11_ppmtd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="12_5nvu5"]
+
+[sub_resource type="Resource" id="Resource_4t1iu"]
+script = ExtResource("3_2m645")
+
+[sub_resource type="Resource" id="Resource_fxgfx"]
+script = ExtResource("5_vxj7f")
+
+[sub_resource type="Resource" id="Resource_sddkx"]
+script = ExtResource("6_fm0gq")
+
+[sub_resource type="Resource" id="Resource_p4v4b"]
+script = ExtResource("7_3risg")
+abilities = Array[ExtResource("1_kn25f")]([SubResource("Resource_fxgfx")])
+affected = SubResource("Resource_sddkx")
+
+[sub_resource type="Resource" id="Resource_mlf0u"]
+script = ExtResource("8_inpaw")
+continuous = SubResource("Resource_p4v4b")
+
+[sub_resource type="Resource" id="Resource_wvbtk"]
+script = ExtResource("11_ppmtd")
+
+[sub_resource type="Resource" id="Resource_jbtni"]
+script = ExtResource("10_vo27g")
+filter = SubResource("Resource_wvbtk")
+
+[sub_resource type="Resource" id="Resource_lklck"]
+script = ExtResource("9_v4e2a")
+costs = Array[ExtResource("2_mpqry")]([SubResource("Resource_4t1iu")])
+targets = Array[ExtResource("10_vo27g")]([SubResource("Resource_jbtni")])
+effects = Array[ExtResource("4_jwqkg")]([SubResource("Resource_mlf0u")])
+
+[resource]
+script = ExtResource("12_5nvu5")
+name = "Cardinale"
+abilities = Array[ExtResource("1_kn25f")]([SubResource("Resource_lklck")])

@@ -1064,19 +1064,29 @@ static func prevent_next(amount: int, recipients: MmSelection) -> PreventDamageE
 
 
 ## "Prevent all [combat] damage that would be dealt [to recipients] [by sources] this
-## turn." A null [param recipients] or [param sources] means any.
-static func prevent_all(recipients: MmSelection, combat_only: bool, sources: MmFilter = null) -> PreventDamageEffect:
+## turn." A null [param recipients] or [param sources] means any. With
+## [param prevents_damage_they_deal], "dealt to and dealt by [recipients]".
+static func prevent_all(recipients: MmSelection, combat_only: bool, sources: MmFilter = null,
+		prevents_damage_they_deal: bool = false) -> PreventDamageEffect:
 	var effect: PreventDamageEffect = PreventDamageEffect.new()
 	effect.uses = PreventDamageEffect.Uses.ALL_THIS_TURN
 	effect.recipients = recipients
 	effect.combat_only = combat_only
 	effect.sources = sources
+	effect.prevents_damage_they_deal = prevents_damage_they_deal
 	return effect
 
 
 ## An instant costing {0}: "Prevent all combat damage that would be dealt this turn."
 static func free_fog(card_name: String) -> MmCardDefinition:
 	return instant(card_name, mana_cost(0), [], [prevent_all(null, true)])
+
+
+## An instant costing {0}: "Prevent all damage that would be dealt to and dealt by target
+## creature this turn."
+static func free_truce(card_name: String) -> MmCardDefinition:
+	return instant(card_name, mana_cost(0), [target(of_type(MmCardTypes.CardType.CREATURE))],
+		[prevent_all(targeted(0), false, null, true)])
 
 
 ## An instant costing {0}: "Prevent the next [param amount] damage that would be dealt to

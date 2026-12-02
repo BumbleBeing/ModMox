@@ -4,7 +4,8 @@ extends Control
 ## the Stage's name, the Tier Track under it (milestone 19), and its Boss, breathing in the
 ## Boss's disc with its name under it, on a ground of the Stage's own color shaded with
 ## Dither Shading, or the slate for a Stage without one (ADR 0038). Continue opens the Stage
-## Map.
+## Map. Escape opens the Pause Menu over it (milestone 28), whose Quit keeps the run saved on
+## the Stage Intro.
 ##
 ## Opened on its own (godot --path . res://ui/stage_map/stage_intro.tscn) it begins a debug
 ## run from the command line as the Stage Map does; --screenshot=/absolute/path.png saves a
@@ -31,6 +32,8 @@ const CONTINUE: String = "Continue"
 var starts_itself: bool = true
 ## How the screen opens another scene. Tests replace it.
 var navigate: Callable = func(scene: String) -> void: SceneFade.change_scene(get_tree(), scene)
+## The Pause Menu over the screen (milestone 28).
+var run_pause: RunPause = null
 
 var _run: Run = null
 var _ring: Control
@@ -98,6 +101,8 @@ func begin(run: Run) -> void:
 	SteelFrame.frame_roomy(_button, BUTTON_FILL, BUTTON_HEIGHT)
 	_button.pressed.connect(func() -> void: navigate.call(Screens.scene(RunFlow.finish_intro())))
 	column.add_child(_button)
+	run_pause = RunPause.over(self, func(scene: String) -> void: navigate.call(scene),
+		GameSettings.PATH if starts_itself else "")
 
 
 ## Everything the Intro says, top to bottom.

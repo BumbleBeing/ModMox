@@ -928,7 +928,7 @@ func _items_of(offer: Offer) -> Array[Item]:
 	var items: Array[Item] = []
 	match offer:
 		Offer.MIXED:
-			items.append(_a_potion("Dragon's Breath", 3, "dragons_breath", "Dragon's Breath deals 3 damage to any target."))
+			items.append(_a_potion("Fireball Fizz", 3, "fireball_fizz", "This potion deals 3 damage to any target."))
 			items.append(_a_mod("violent"))
 			items.append(_an_armor("Lionsguard Helm", Slot.HELM, "lionsguard_helm", 3, null))
 		Offer.MODS:
@@ -938,7 +938,7 @@ func _items_of(offer: Offer) -> Array[Item]:
 		Offer.POTIONS:
 			items.append(_big_gulp())
 			items.append(_a_potion("Fogbrew", 1, "fogbrew", "Each opponent discards a card."))
-			items.append(_a_potion("Dragon's Breath", 3, "dragons_breath", "Dragon's Breath deals 3 damage to any target."))
+			items.append(_a_potion("Fireball Fizz", 3, "fireball_fizz", "This potion deals 3 damage to any target."))
 		Offer.WORDY:
 			items.append(_an_armor("Seer's Cuirass", Slot.CUIRASS, "seers_cuirass", 2, load(DIVINERS_BOON) as MmCardDefinition))
 			items.append(_a_mod("flashy"))

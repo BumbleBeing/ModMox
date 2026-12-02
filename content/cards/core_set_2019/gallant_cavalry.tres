@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_tlpqg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/vigilance_ability.gd" id="2_cx75v"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_i744o"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_h382o"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_xmgxh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="4_fyxcb"]
+[ext_resource type="Resource" path="res://content/tokens/knight_2_2_white_vigilance.tres" id="5_7yo2h"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="6_m7x1s"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="7_np1yb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_xaiqc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="9_qom81"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="10_0pmg3"]
+
+[sub_resource type="Resource" id="Resource_b8lc2"]
+script = ExtResource("2_cx75v")
+
+[sub_resource type="Resource" id="Resource_vqb7o"]
+script = ExtResource("4_fyxcb")
+token = ExtResource("5_7yo2h")
+
+[sub_resource type="Resource" id="Resource_665pu"]
+script = ExtResource("9_qom81")
+
+[sub_resource type="Resource" id="Resource_dldkx"]
+script = ExtResource("10_0pmg3")
+filter = SubResource("Resource_665pu")
+
+[sub_resource type="Resource" id="Resource_mf1qf"]
+script = ExtResource("7_np1yb")
+trigger = SubResource("Resource_dldkx")
+effects = Array[ExtResource("3_xmgxh")]([SubResource("Resource_vqb7o")])
+
+[sub_resource type="Resource" id="Resource_rwx8b"]
+script = ExtResource("2_i744o")
+generic = 3
+symbols = Array[int]([0])
+
+[resource]
+script = ExtResource("3_h382o")
+name = "Gallant Cavalry"
+card_types = Array[int]([1])
+subtypes = Array[String](["Human", "Knight"])
+mana_cost = SubResource("Resource_rwx8b")
+power = 2
+toughness = 2
+abilities = Array[ExtResource("1_tlpqg")]([SubResource("Resource_b8lc2"), SubResource("Resource_mf1qf")])

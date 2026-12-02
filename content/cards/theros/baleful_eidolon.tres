@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_hubxy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_grmkq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/bestow_ability.gd" id="3_8e28i"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_l2ubc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/deathtouch_ability.gd" id="4_p5vjj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/mm_continuous_effect.gd" id="5_24ea3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/attached_to_selection.gd" id="6_3s65t"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="7_358wc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="8_2xk6s"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/gain_abilities_continuous_effect.gd" id="9_4nix5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/continuous_static_ability.gd" id="10_aiam3"]
+
+[sub_resource type="Resource" id="Resource_gk5a0"]
+script = ExtResource("2_grmkq")
+generic = 4
+symbols = Array[int]([2])
+
+[sub_resource type="Resource" id="Resource_ln65o"]
+script = ExtResource("3_8e28i")
+mana_cost = SubResource("Resource_gk5a0")
+
+[sub_resource type="Resource" id="Resource_3y2yg"]
+script = ExtResource("4_p5vjj")
+
+[sub_resource type="Resource" id="Resource_ldkbs"]
+script = ExtResource("6_3s65t")
+
+[sub_resource type="Resource" id="Resource_h3lva"]
+script = ExtResource("7_358wc")
+value = 1
+
+[sub_resource type="Resource" id="Resource_swfmh"]
+script = ExtResource("7_358wc")
+value = 1
+
+[sub_resource type="Resource" id="Resource_tsjeh"]
+script = ExtResource("8_2xk6s")
+power = SubResource("Resource_h3lva")
+toughness = SubResource("Resource_swfmh")
+affected = SubResource("Resource_ldkbs")
+
+[sub_resource type="Resource" id="Resource_ojucx"]
+script = ExtResource("4_p5vjj")
+
+[sub_resource type="Resource" id="Resource_xxxm8"]
+script = ExtResource("6_3s65t")
+
+[sub_resource type="Resource" id="Resource_eqa42"]
+script = ExtResource("9_4nix5")
+abilities = Array[ExtResource("1_hubxy")]([SubResource("Resource_ojucx")])
+affected = SubResource("Resource_xxxm8")
+
+[sub_resource type="Resource" id="Resource_r6cp2"]
+script = ExtResource("10_aiam3")
+effects = Array[ExtResource("5_24ea3")]([SubResource("Resource_tsjeh"), SubResource("Resource_eqa42")])
+
+[sub_resource type="Resource" id="Resource_gptfe"]
+script = ExtResource("2_grmkq")
+generic = 1
+symbols = Array[int]([2])
+
+[resource]
+script = ExtResource("3_l2ubc")
+name = "Baleful Eidolon"
+card_types = Array[int]([2, 1])
+subtypes = Array[String](["Spirit"])
+mana_cost = SubResource("Resource_gptfe")
+power = 1
+toughness = 1
+abilities = Array[ExtResource("1_hubxy")]([SubResource("Resource_ln65o"), SubResource("Resource_3y2yg"), SubResource("Resource_r6cp2")])

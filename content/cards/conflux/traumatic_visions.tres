@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_3by85"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_dhuif"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_picfi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/counter_effect.gd" id="3_3p6kw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_jou3j"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_45c0h"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_45w2b"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="6_fqetd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="7_83tfx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="8_5udw1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/discard_this_card_cost.gd" id="9_alna0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="10_vmq6l"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="11_ut5ok"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_supertype_filter.gd" id="12_65ok5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="13_sno40"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="14_a51qs"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/search_library_effect.gd" id="15_6yerx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/cycling_ability.gd" id="17_1u2r2"]
+
+[sub_resource type="Resource" id="Resource_2tslr"]
+script = ExtResource("4_45c0h")
+
+[sub_resource type="Resource" id="Resource_527mw"]
+script = ExtResource("3_3p6kw")
+selection = SubResource("Resource_2tslr")
+
+[sub_resource type="Resource" id="Resource_pbc84"]
+script = ExtResource("6_fqetd")
+among = 1
+
+[sub_resource type="Resource" id="Resource_gtj7o"]
+script = ExtResource("7_83tfx")
+targets = Array[ExtResource("6_fqetd")]([SubResource("Resource_pbc84")])
+effects = Array[ExtResource("2_dhuif")]([SubResource("Resource_527mw")])
+
+[sub_resource type="Resource" id="Resource_6bfdb"]
+script = ExtResource("9_alna0")
+
+[sub_resource type="Resource" id="Resource_38htu"]
+script = ExtResource("10_vmq6l")
+value = 1
+
+[sub_resource type="Resource" id="Resource_c1ty2"]
+script = ExtResource("12_65ok5")
+
+[sub_resource type="Resource" id="Resource_yogna"]
+script = ExtResource("13_sno40")
+card_type = 4
+
+[sub_resource type="Resource" id="Resource_0q1yj"]
+script = ExtResource("14_a51qs")
+filters = Array[ExtResource("11_ut5ok")]([SubResource("Resource_c1ty2"), SubResource("Resource_yogna")])
+
+[sub_resource type="Resource" id="Resource_uydm8"]
+script = ExtResource("15_6yerx")
+filter = SubResource("Resource_0q1yj")
+amount = SubResource("Resource_38htu")
+
+[sub_resource type="Resource" id="Resource_mcbsy"]
+script = ExtResource("2_picfi")
+generic = 1
+symbols = Array[int]([1])
+
+[sub_resource type="Resource" id="Resource_mw6er"]
+script = ExtResource("17_1u2r2")
+search = SubResource("Resource_0q1yj")
+mana_cost = SubResource("Resource_mcbsy")
+costs = Array[ExtResource("8_5udw1")]([SubResource("Resource_6bfdb")])
+effects = Array[ExtResource("2_dhuif")]([SubResource("Resource_uydm8")])
+is_activated_from_hand = true
+
+[sub_resource type="Resource" id="Resource_y5fjb"]
+script = ExtResource("2_picfi")
+generic = 3
+symbols = Array[int]([1, 1])
+
+[resource]
+script = ExtResource("3_jou3j")
+name = "Traumatic Visions"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_y5fjb")
+abilities = Array[ExtResource("1_3by85")]([SubResource("Resource_gtj7o"), SubResource("Resource_mw6er")])

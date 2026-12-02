@@ -18,8 +18,8 @@ extends Control
 ## through the Run itself for a sale.
 ##
 ## Opened at a shop, each entry the shop buys has a sell button at its right, "Sell" with the
-## coin and what the shop pays: a Store buys Potions and Armor, a Workshop every Item (ADR
-## 0070). The first click turns it into "Confirm", the cursor leaving turns it back, and the
+## coin and what the shop pays: either shop buys every Item (ADR 0070; a Store bought no Mod
+## until the change after milestone 29). The first click turns it into "Confirm", the cursor leaving turns it back, and the
 ## second click sells one of the Item: its count drops, or its entry goes with the last of it,
 ## and the last of a Worn Armor sold leaves its Armor Slot empty. A click on a sell button
 ## never puts an Armor on or takes it off. Opened from the Run Bar, no entry has one.
@@ -517,7 +517,7 @@ func _entry_panel(entry: SatchelEntry) -> PanelContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", SatchelLook.ENTRY_SEPARATION)
 	panel.add_child(row)
-	var picture: Control = _picture_of(entry)
+	var picture: Control = SatchelLook.entry_picture(entry)
 	var tile: Control = Control.new()
 	tile.custom_minimum_size = Vector2(SatchelLook.TILE_SIDE, SatchelLook.TILE_SIDE)
 	tile.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -570,22 +570,6 @@ func _fit_paper(panel: PanelContainer) -> void:
 		return
 	panel.set_meta(&"paper_height", height)
 	panel.add_theme_stylebox_override("panel", SatchelLook.paper_style(height))
-
-
-## [param entry]'s picture: an Armor Icon bare on the parchment, a Mod Icon in its Rarity's
-## color, still, or a Potion Icon on its Rarity's plate (ADR 0033).
-func _picture_of(entry: SatchelEntry) -> Control:
-	if entry.potion != null:
-		return PotionArt.new(entry.potion.resource_path.get_file().get_basename(), SatchelLook.TILE_SIDE, false,
-			entry.potion.rarity)
-	var picture: TextureRect
-	if entry.mod != null:
-		picture = ModIcon.still(entry.mod.rarity)
-	else:
-		picture = _picture(entry.armor.icon)
-	picture.position = Vector2(SatchelLook.ICON_SCALE, SatchelLook.ICON_SCALE)
-	picture.size = Vector2(SatchelLook.ICON_SIDE, SatchelLook.ICON_SIDE)
-	return picture
 
 
 ## Lets a click on [param panel] put [param entry]'s Armor on, or take it off if it is Worn.

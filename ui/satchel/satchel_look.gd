@@ -321,6 +321,26 @@ static func paper_style(height: int) -> StyleBoxTexture:
 
 
 ## The flat, dark-edged ground of something set into the leather.
+## [param entry]'s picture, TILE_SIDE square: an Armor Icon bare on the parchment, a Mod Icon in
+## its Rarity's color, still, or a Potion Icon on its Rarity's plate (ADR 0033). The Satchel's
+## entries and a Trove's (milestone 26) show it alike.
+static func entry_picture(entry: SatchelEntry) -> Control:
+	if entry.potion != null:
+		return PotionArt.new(entry.potion.resource_path.get_file().get_basename(), TILE_SIDE, false, entry.potion.rarity)
+	var picture: TextureRect
+	if entry.mod != null:
+		picture = ModIcon.still(entry.mod.rarity)
+	else:
+		picture = TextureRect.new()
+		picture.texture = entry.armor.icon
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	picture.position = Vector2(ICON_SCALE, ICON_SCALE)
+	picture.size = Vector2(ICON_SIDE, ICON_SIDE)
+	return picture
+
+
 static func set_in_style(fill: Color, radius: int) -> StyleBoxFlat:
 	var style: StyleBoxFlat = flat(fill, radius)
 	style.set_border_width_all(2)

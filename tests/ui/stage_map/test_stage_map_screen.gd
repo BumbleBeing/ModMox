@@ -49,6 +49,8 @@ func _a_chaos_node_ahead() -> int:
 		for id: int in _run.stage_visit.choices():
 			if _run.stage_visit.map.nodes[id].kind == StageMap.Kind.CHAOS:
 				return id
+		if _run.stage_visit.must_take():
+			_run.take_from_trove(0)
 		_run.move_to(_run.stage_visit.choices()[0])
 	assert_true(false, "the walk meets a Chaos Node")
 	return -1

@@ -29,7 +29,7 @@ func test_the_glass_is_lined_with_a_see_through_silvery_gray() -> void:
 			var lining: Color = icon.get_pixelv(point)
 			assert_between(lining.a, 0.3, 0.8, "%s at %s lets the plate show through." % [key, point])
 			assert_almost_eq(lining.r, 195.0 / 255.0, 0.01, "%s at %s is the palette's silvery gray." % [key, point])
-		assert_eq(icon.get_pixel(15, 15).a, 0.0, "The middle of the glass is still clear.")
+		assert_eq(icon.get_pixel(11, 17).a, 0.0, "The glass above the liquid is still clear.")
 
 
 func test_the_large_art_has_a_margin_of_one_art_pixel_on_its_plate() -> void:

@@ -704,6 +704,235 @@ func test_big_gulp_is_a_common_potion_that_gives_plus_two_plus_two_and_is_used_u
 	assert_eq(engine.used_potion_indexes(engine.hero()), [0] as Array[int])
 
 
+func test_cardinale_is_a_common_potion_that_gives_target_creature_flying_until_end_of_turn_and_is_used_up() -> void:
+	var cardinale: MmCardDefinition = load(POTIONS + "cardinale.tres")
+	var engine: MmEngine = _engine_with(MmMana.Type.GREEN, [], [cardinale] as Array[MmCardDefinition])
+	Scenario.play_until_step(engine, 1, Step.PRECOMBAT_MAIN)
+	Scenario.cast_and_resolve(engine, "Bear")
+	var bear: int = Scenario.permanent_named(engine, engine.hero().id, "Bear")
+	var potion: MmObjectView = engine.view_for(engine.hero()).potions[0]
+	assert_false(Scenario.now(engine, bear).has_ability(FlyingAbility), "A Bear has no flying of its own.")
+
+	assert_eq(Scenario.activate(engine, potion.id, [MmReference.to_object(bear)]), "")
+	Scenario.resolve_stack(engine)
+
+	assert_eq(potion.name, "Cardinale")
+	assert_null(potion.mana_cost, "A Potion has no mana cost.")
+	assert_eq(cardinale.rarity, MmCardDefinition.Rarity.COMMON)
+	assert_true(Scenario.now(engine, bear).has_ability(FlyingAbility))
+	assert_eq(Scenario.pt(engine, bear), [2, 2] as Array[int], "Flying alone, not Gift of the Fae's +2/+1.")
+	assert_eq(engine.used_potion_indexes(engine.hero()), [0] as Array[int])
+	Scenario.play_until_step(engine, 2, Step.UPKEEP)
+	assert_false(Scenario.now(engine, bear).has_ability(FlyingAbility), "The flying ended with the turn.")
+
+
+func test_demonic_brewtor_is_a_mythic_potion_that_finds_any_card_as_a_sorcery_and_is_used_up() -> void:
+	var brewtor: MmCardDefinition = load(POTIONS + "demonic_brewtor.tres")
+	var engine: MmEngine = _engine_with(MmMana.Type.BLACK, [], [brewtor] as Array[MmCardDefinition])
+	var hero: MmPlayer = engine.hero()
+	Scenario.play_until_step(engine, 1, Step.UPKEEP)
+	var potion: MmObjectView = engine.view_for(hero).potions[0]
+	assert_true(engine.pending_decision() is PriorityDecision and engine.pending_decision().player_id == hero.id)
+	assert_false(_offers(engine, potion.id), "Only as a sorcery.")
+	Scenario.play_until_step(engine, 1, Step.PRECOMBAT_MAIN)
+	var bears_held: int = Scenario.names(engine, hero.hand).count("Bear")
+	var library_size: int = hero.library.size()
+
+	assert_eq(Scenario.activate(engine, potion.id), "")
+	assert_eq(Scenario.pass_to_search(engine), "")
+	var search: ChooseCardsInLibraryDecision = engine.pending_decision() as ChooseCardsInLibraryDecision
+	assert_not_null(search, "It searches.")
+	if search == null:
+		return
+	assert_eq(search.most, 1, "A card.")
+	assert_eq(search.candidate_ids.size(), library_size, "Any card in the library, lands and Bears alike.")
+	var bear: int = -1
+	for card: int in search.candidate_ids:
+		if engine.game_state().characteristics_of(engine.game_state().object(card)).name == "Bear":
+			bear = card
+	var log_before: int = engine.game_state().event_log.size()
+	assert_eq(engine.submit([bear]), "")
+	Scenario.resolve_stack(engine)
+
+	assert_eq(potion.name, "Demonic Brewtor")
+	assert_null(potion.mana_cost, "A Potion has no mana cost.")
+	assert_eq(brewtor.rarity, MmCardDefinition.Rarity.MYTHIC)
+	assert_eq(Scenario.names(engine, hero.hand).count("Bear"), bears_held + 1, "Put into the hand.")
+	assert_eq(hero.library.size(), library_size - 1)
+	var revealed: bool = true
+	var shuffled: bool = false
+	var events: Array[MmEvent] = engine.game_state().event_log
+	for index: int in range(log_before, events.size()):
+		var moved: ZoneChangeEvent = events[index] as ZoneChangeEvent
+		if moved != null and moved.reason == ZoneChangeEvent.Reason.SEARCH:
+			revealed = moved.revealed
+		shuffled = shuffled or events[index] is ShuffleEvent
+	assert_false(revealed, "Not revealed, as Demonic Tutor's isn't.")
+	assert_true(shuffled, "Then shuffle.")
+	assert_eq(engine.used_potion_indexes(hero), [0] as Array[int])
+
+
+func test_diviners_delight_is_an_uncommon_potion_that_draws_a_card_and_is_used_up() -> void:
+	var delight: MmCardDefinition = load(POTIONS + "diviners_delight.tres")
+	var engine: MmEngine = _engine_with(MmMana.Type.BLUE, [], [delight] as Array[MmCardDefinition])
+	var hero: MmPlayer = engine.hero()
+	Scenario.play_until_step(engine, 1, Step.UPKEEP)
+	var potion: MmObjectView = engine.view_for(hero).potions[0]
+	assert_true(engine.pending_decision() is PriorityDecision and engine.pending_decision().player_id == hero.id)
+	assert_true(_offers(engine, potion.id), "At instant speed, in the upkeep too.")
+	var hand_size: int = hero.hand.size()
+	var library_size: int = hero.library.size()
+	var villain_hand_size: int = engine.villain().hand.size()
+
+	assert_eq(Scenario.activate(engine, potion.id), "")
+	Scenario.resolve_stack(engine)
+
+	assert_eq(potion.name, "Diviner's Delight")
+	assert_null(potion.mana_cost, "A Potion has no mana cost.")
+	assert_eq(delight.rarity, MmCardDefinition.Rarity.UNCOMMON)
+	assert_eq(hero.hand.size(), hand_size + 1, "One card drawn.")
+	assert_eq(hero.library.size(), library_size - 1)
+	assert_eq(engine.villain().hand.size(), villain_hand_size, "Only its holder draws.")
+	assert_eq(engine.used_potion_indexes(hero), [0] as Array[int])
+
+
+func test_fireball_fizz_is_an_uncommon_potion_that_deals_three_damage_to_any_target_and_is_used_up() -> void:
+	var fizz: MmCardDefinition = load(POTIONS + "fireball_fizz.tres")
+	var engine: MmEngine = _engine_with(MmMana.Type.RED, [], [fizz] as Array[MmCardDefinition])
+	Scenario.play_until_step(engine, 1, Step.UPKEEP)
+	var potion: MmObjectView = engine.view_for(engine.hero()).potions[0]
+	assert_true(engine.pending_decision() is PriorityDecision and engine.pending_decision().player_id == engine.hero().id)
+	assert_true(_offers(engine, potion.id), "At instant speed: a player is always there to target.")
+
+	assert_eq(Scenario.activate(engine, potion.id, [MmReference.to_player(engine.villain().id)]), "")
+	Scenario.resolve_stack(engine)
+
+	assert_eq(potion.name, "Fireball Fizz")
+	assert_null(potion.mana_cost, "A Potion has no mana cost.")
+	assert_eq(fizz.rarity, MmCardDefinition.Rarity.UNCOMMON)
+	assert_eq(engine.villain().life, 17)
+	assert_eq(engine.used_potion_indexes(engine.hero()), [0] as Array[int])
+
+
+## The Potion is gone once used, but its damage is still dealt by a source the Hero controls
+## (engine ADRs 0008 and 0036), so Cindercast Cuirass's Emblem adds one to it.
+func test_fireball_fizz_used_up_is_still_the_heros_source_so_cindercast_cuirass_adds_one() -> void:
+	var fizz: MmCardDefinition = load(POTIONS + "fireball_fizz.tres")
+	var engine: MmEngine = _engine_with(MmMana.Type.RED, [load(EMBLEMS + "cindercast_cuirass.tres")] as Array[MmCardDefinition],
+		[fizz] as Array[MmCardDefinition])
+	Scenario.play_until_step(engine, 1, Step.PRECOMBAT_MAIN)
+	var potion: MmObjectView = engine.view_for(engine.hero()).potions[0]
+
+	assert_eq(Scenario.activate(engine, potion.id, [MmReference.to_player(engine.villain().id)]), "")
+	Scenario.resolve_stack(engine)
+
+	assert_eq(engine.villain().life, 16, "3 damage plus 1.")
+
+
+func test_forceful_swill_is_a_rare_potion_that_counters_target_spell_and_is_used_up() -> void:
+	var swill: MmCardDefinition = load(POTIONS + "forceful_swill.tres")
+	var engine: MmEngine = _engine_with_shock([swill] as Array[MmCardDefinition])
+	assert_not_null(engine, "No seed dealt a Bear and a Shock.")
+	if engine == null:
+		return
+	var hero: MmPlayer = engine.hero()
+	Scenario.play_until_step(engine, 1, Step.PRECOMBAT_MAIN)
+	var potion: MmObjectView = engine.view_for(hero).potions[0]
+	assert_false(_offers(engine, potion.id), "CR 602.2b: no spell to target.")
+	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, hero, "Shock"), [MmReference.to_player(engine.villain().id)]), "")
+	var shock: int = Scenario.stack_ids(engine)[0]
+	assert_true(_offers(engine, potion.id), "At instant speed, with a spell on the stack.")
+
+	assert_eq(Scenario.activate(engine, potion.id, [MmReference.to_object(shock)]), "")
+	Scenario.resolve_stack(engine)
+
+	assert_eq(potion.name, "Forceful Swill")
+	assert_null(potion.mana_cost, "A Potion has no mana cost.")
+	assert_eq(swill.rarity, MmCardDefinition.Rarity.RARE)
+	assert_eq(engine.villain().life, 20, "The Shock was countered.")
+	assert_true(Scenario.names(engine, hero.graveyard).has("Shock"), "Into its owner's graveyard.")
+	assert_eq(engine.game_state().stack.size(), 0)
+	assert_eq(engine.used_potion_indexes(hero), [0] as Array[int])
+
+
+func test_fogbrew_is_a_common_potion_that_prevents_damage_dealt_to_and_dealt_by_target_creature_and_is_used_up() -> void:
+	var fogbrew: MmCardDefinition = load(POTIONS + "fogbrew.tres")
+	var engine: MmEngine = _engine_with_shock([fogbrew] as Array[MmCardDefinition])
+	assert_not_null(engine, "No seed dealt a Bear and a Shock.")
+	if engine == null:
+		return
+	Scenario.play_until_step(engine, 1, Step.PRECOMBAT_MAIN)
+	Scenario.cast_and_resolve(engine, "Bear")
+	var bear: int = Scenario.permanent_named(engine, engine.hero().id, "Bear")
+	Scenario.play_until_step(engine, 3, Step.PRECOMBAT_MAIN)
+	var potion: MmObjectView = engine.view_for(engine.hero()).potions[0]
+
+	assert_eq(Scenario.activate(engine, potion.id, [MmReference.to_object(bear)]), "")
+	Scenario.resolve_stack(engine)
+	assert_eq(Scenario.cast_and_resolve(engine, "Shock", [MmReference.to_object(bear)]), "")
+	Scenario.play_until_step(engine, 3, Step.DECLARE_ATTACKERS)
+	assert_eq(Scenario.declare_attackers(engine, [bear]), "")
+	Scenario.pass_until_step(engine, Step.END_OF_COMBAT)
+
+	assert_eq(potion.name, "Fogbrew")
+	assert_null(potion.mana_cost, "A Potion has no mana cost.")
+	assert_eq(fogbrew.rarity, MmCardDefinition.Rarity.COMMON)
+	assert_eq(Scenario.damage_on(engine, bear), 0, "The Shock's 2 was prevented, so the Bear lives.")
+	assert_eq(engine.villain().life, 20, "The Bear's combat damage was prevented too.")
+	assert_eq(engine.used_potion_indexes(engine.hero()), [0] as Array[int])
+
+
+func test_mind_hazy_is_a_common_potion_that_makes_each_opponent_discard_a_card_as_a_sorcery_and_is_used_up() -> void:
+	var mind_hazy: MmCardDefinition = load(POTIONS + "mind_hazy.tres")
+	var engine: MmEngine = _engine_with(MmMana.Type.BLACK, [], [mind_hazy] as Array[MmCardDefinition])
+	Scenario.play_until_step(engine, 1, Step.UPKEEP)
+	var potion: MmObjectView = engine.view_for(engine.hero()).potions[0]
+	assert_true(engine.pending_decision() is PriorityDecision and engine.pending_decision().player_id == engine.hero().id)
+	assert_false(_offers(engine, potion.id), "Only as a sorcery.")
+	Scenario.play_until_step(engine, 1, Step.PRECOMBAT_MAIN)
+	var hand_size: int = engine.villain().hand.size()
+
+	assert_eq(Scenario.activate(engine, potion.id), "")
+	Scenario.resolve_stack(engine)
+
+	assert_eq(potion.name, "Mind Hazy")
+	assert_null(potion.mana_cost, "A Potion has no mana cost.")
+	assert_eq(mind_hazy.rarity, MmCardDefinition.Rarity.COMMON)
+	assert_eq(engine.villain().hand.size(), hand_size - 1, "The Villain discarded a card.")
+	assert_eq(engine.villain().graveyard.size(), 1)
+	assert_eq(engine.hero().graveyard.size(), 0, "Only an opponent discards.")
+	assert_eq(engine.used_potion_indexes(engine.hero()), [0] as Array[int])
+
+
+func test_twinning_tonic_is_a_rare_potion_that_copies_target_creature_as_a_token_as_a_sorcery_and_is_used_up() -> void:
+	var tonic: MmCardDefinition = load(POTIONS + "twinning_tonic.tres")
+	var engine: MmEngine = _engine_with(MmMana.Type.GREEN, [], [tonic] as Array[MmCardDefinition])
+	var hero: MmPlayer = engine.hero()
+	Scenario.play_until_step(engine, 1, Step.PRECOMBAT_MAIN)
+	Scenario.cast_and_resolve(engine, "Bear")
+	var bear: int = Scenario.permanent_named(engine, hero.id, "Bear")
+	var potion: MmObjectView = engine.view_for(hero).potions[0]
+	Scenario.play_until_step(engine, 3, Step.UPKEEP)
+	assert_true(engine.pending_decision() is PriorityDecision and engine.pending_decision().player_id == hero.id)
+	assert_false(_offers(engine, potion.id), "Only as a sorcery, though there is a creature to target.")
+	Scenario.play_until_step(engine, 3, Step.PRECOMBAT_MAIN)
+
+	assert_eq(Scenario.activate(engine, potion.id, [MmReference.to_object(bear)]), "")
+	Scenario.resolve_stack(engine)
+
+	assert_eq(potion.name, "Twinning Tonic")
+	assert_null(potion.mana_cost, "A Potion has no mana cost.")
+	assert_eq(tonic.rarity, MmCardDefinition.Rarity.RARE)
+	var tokens: Array[int] = Scenario.tokens_on_battlefield(engine)
+	assert_eq(tokens.size(), 1, "One token.")
+	if tokens.size() == 1:
+		var twin: MmGameObject = engine.game_state().object(tokens[0])
+		assert_eq(_characteristics(engine, twin.id).name, "Bear", "A copy of the Bear.")
+		assert_eq(Scenario.pt(engine, twin.id), [2, 2] as Array[int])
+		assert_eq(twin.controller_id, hero.id)
+	assert_eq(engine.used_potion_indexes(hero), [0] as Array[int])
+
+
 ## Every Emblem in content/emblems/, an Armor's included (game ADR 0106), so a new one is
 ## checked without being listed here.
 func test_an_authored_emblem_has_abilities_and_nothing_else() -> void:
@@ -739,6 +968,17 @@ func _engine_with(type: MmMana.Type, emblems: Array[MmCardDefinition], potions: 
 			else:
 				bears += 1
 		return lands >= 3 and bears >= 1)
+
+
+## A game whose Hero has a deck of lands, free 2/2 Bears and free Shocks of 2, and holds
+## [param potions], with a Bear and a Shock in their opening hand.
+func _engine_with_shock(potions: Array[MmCardDefinition]) -> MmEngine:
+	var setup: MmEncounterSetup = Scenario.setup_with(Scenario.cycled([Scenario.mana_land("Land", MmMana.Type.GREEN, 1),
+		Scenario.creature("Bear", 2, 2), Scenario.free_shock("Shock", 2)]), Scenario.cycled([]))
+	setup.hero.potions = potions
+	return Scenario.find_engine(setup, func(engine: MmEngine) -> bool:
+		return Scenario.keep_all(engine) == "" and Scenario.card_in_hand(engine, engine.hero(), "Bear") != -1 \
+			and Scenario.card_in_hand(engine, engine.hero(), "Shock") != -1)
 
 
 func _characteristics(engine: MmEngine, object_id: int) -> MmCharacteristics:

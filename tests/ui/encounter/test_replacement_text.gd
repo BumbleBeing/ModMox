@@ -69,6 +69,15 @@ func test_prevention_from_some_sources_names_them() -> void:
 	assert_eq(ReplacementText.effect_text(active, _view()), "Prevent all damage that would be dealt to Grizzly Bears by black permanents this turn.")
 
 
+func test_prevention_to_and_by_a_creature_names_it_once() -> void:
+	var truce: PreventDamageReplacementEffect = PreventDamageReplacementEffect.new()
+	truce.prevents_damage_they_deal = true
+	var active: ActiveReplacementEffect = ActiveReplacementEffect.created(truce, 5, HERO, 40, 140,
+		[MmReference.to_object(BEARS)] as Array[MmReference], ActiveReplacementEffect.UNLIMITED, 0)
+
+	assert_eq(ReplacementText.effect_text(active, _view()), "Prevent all damage that would be dealt to and dealt by Grizzly Bears this turn.")
+
+
 func test_a_regeneration_shield_names_what_it_saves() -> void:
 	var active: ActiveReplacementEffect = ActiveReplacementEffect.created(RegenerationReplacementEffect.new(), 5, HERO, BEARS, 107,
 		[MmReference.to_object(BEARS)] as Array[MmReference], 1, 0)

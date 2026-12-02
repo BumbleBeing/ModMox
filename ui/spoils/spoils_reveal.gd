@@ -12,7 +12,7 @@ const RISE: float = 24.0
 const GOLD_AT: float = 0.25
 const PANEL_IN: float = 0.15
 const COUNT_SECONDS: float = 0.6
-## Later (milestone 24): an Item fades in at ITEM_AT, over PANEL_IN.
+## An Item fades in at ITEM_AT, over PANEL_IN (milestone 24).
 const ITEM_AT: float = 0.4
 ## Each card drops DROP pixels into place face down, fading in, over DROP_SECONDS, then
 ## flips face up over FLIP_SECONDS; the next starts DEAL_GAP after it.
@@ -34,6 +34,11 @@ static func window(time: float) -> Vector2:
 ## How opaque the gold panel is at [param time].
 static func gold_panel(time: float) -> float:
 	return _share(time, GOLD_AT, PANEL_IN)
+
+
+## How opaque the Item's panel is at [param time].
+static func item_panel(time: float) -> float:
+	return _share(time, ITEM_AT, PANEL_IN)
 
 
 ## The gold the count shows at [param time], out of [param gold], easing out.

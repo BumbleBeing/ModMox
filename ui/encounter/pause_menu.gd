@@ -15,6 +15,14 @@ extends Control
 ## says the encounter will start over. The settings page has the Open Run Logs folder button,
 ## and in a playtest build the Share Run Logs box.
 ##
+## Milestone 28 lays it over every screen but the main menu. Once a run has ended it has no
+## Abandon Run, and in the deckbuilder Quit can ask first, with words of its own. In a
+## playtest build it offers Report a Bug and, once the run has played an encounter, Report
+## Dumb AI: each a page of its own, as Settings is, with a Title, required, and "What
+## happened?", then Send and Back. What is written stays while the screen does, until it is
+## sent. The page says whether the report was sent; whoever shows the menu sends it
+## (PauseReports).
+##
 ## It is drawn as the Spoils screen's window is (WindowLook): an edged, well rounded window
 ## with Dither Shading, and rounded, dithered slate-gray buttons; the Game Speed in use has
 ## a gold ring.
@@ -43,8 +51,13 @@ signal abandon_confirmed
 signal share_logs_chosen(is_on: bool)
 ## Open Run Logs folder was pressed.
 signal open_logs_pressed
+## Send or Try again was pressed on a report's page: the report of [param kind] is to be sent,
+## titled [param title] and saying [param description], each trimmed.
+signal report_sent(kind: ReportPost.Kind, title: String, description: String)
+## Open thread was pressed once a report was sent.
+signal open_thread_pressed
 
-enum Page { MENU, CONCEDE, QUIT, SETTINGS, CONTROLS, ABANDON }
+enum Page { MENU, CONCEDE, QUIT, SETTINGS, CONTROLS, ABANDON, REPORT, SENT, FAILED }
 
 const RESUME: String = "Resume  [ESC]"
 const CONCEDE: String = "Concede"
@@ -63,6 +76,44 @@ const ABANDON_NOW: String = "Abandon"
 const OPEN_LOGS: String = "Open Run Logs folder"
 const SHARE_LOGS: String = "Share Run Logs"
 const RUN_SEED: String = "Run Seed %d"
+const REPORT_BUG: String = "Report a Bug"
+const REPORT_AI: String = "Report Dumb AI"
+const SEND: String = "Send"
+## What Send reads while the report is sent.
+const SENDING: String = "Sending…"
+const OPEN_THREAD: String = "Open thread"
+const TRY_AGAIN: String = "Try again"
+const TITLE_FIELD: String = "Title"
+const DESCRIPTION_FIELD: String = "What happened?"
+## Each report's grayed hints in its Title and its "What happened?".
+const HINTS: Dictionary[ReportPost.Kind, Array] = {
+	ReportPost.Kind.BUG: ["What went wrong, in a few short words",
+		"What did you do, what did you expect, and what happened instead?"],
+	ReportPost.Kind.MISPLAY: ["What the AI did, in a few words", "What did the AI do? What should it have done?"],
+}
+## What a report's page says it sends, muted: a Bug Report's, a Misplay Report's, and either
+## before a run.
+const SENDS_RUN_LOG: String = "Sent to the ModMox Discord with your Run Log and a screenshot of the game."
+const SENDS_AI_LOG: String = "Sent to the ModMox Discord with your Run Log, the AI's log and a screenshot of the game."
+const SENDS_PICTURE: String = "Sent to the ModMox Discord with a screenshot of the game."
+const SENT_HEADING: String = "Report sent\nThank you! It has a thread of its own on the Discord."
+const FAILED_HEADING: String = "Couldn't send your report\nCheck your connection and try again."
+## Discord's limit on a thread's name, and what a message holds with room for its first line.
+const TITLE_LIMIT: int = 100
+const DESCRIPTION_LIMIT: int = 1800
+## A report's pages are wider than the menu's others, for the boxes.
+const REPORT_WIDTH: float = 640.0
+## The report page's rows above its buttons: a field's name, the Title, the description, and
+## the muted line, and the gaps among them.
+const FIELD_NAME_HEIGHT: float = 30.0
+const TITLE_HEIGHT: float = 46.0
+const DESCRIPTION_HEIGHT: float = 176.0
+const NOTE_HEIGHT: float = 52.0
+const FIELD_GAP: float = 10.0
+const FIELD_FONT_SIZE: int = 19
+const NOTE_FONT_SIZE: int = 16
+## The boxes' grayed hints.
+const HINT: Color = Color(1, 1, 1, 0.4)
 const RUN_SEED_SIZE: int = 18
 const SPEED_HEADING: String = "Game speed"
 const AUTO_PASS: String = "Auto-pass"
@@ -92,7 +143,25 @@ var has_concede: bool = true
 var asks_before_quitting: bool = true
 ## Whether the settings page has the Share Run Logs box: in a playtest build.
 var has_share_box: bool = false
+## Whether it offers Report a Bug, and Report Dumb AI: whoever shows the menu says, as it opens.
+var has_bug_report: bool = false
+var has_misplay_report: bool = false
+## What Quit says will be lost, asking once more before it happens, or "" to say what an
+## encounter's Quit says.
+var quit_warning: String = ""
 var _is_in_run: bool = false
+var _can_abandon: bool = false
+var _report_kind: ReportPost.Kind = ReportPost.Kind.BUG
+## What was written on each report's page, by kind: its Title and its "What happened?".
+var _drafts: Dictionary[ReportPost.Kind, PackedStringArray] = {}
+var _is_sending: bool = false
+## Which report is being sent, or was sent last.
+var _sending_kind: ReportPost.Kind = ReportPost.Kind.BUG
+var _title_box: LineEdit = null
+var _description_box: TextEdit = null
+var _note: Label = null
+var _field_labels: Array[Label] = []
+var _button_names: Array[String] = []
 var _run_seed: int = 0
 var _is_sharing: bool = false
 var _share_box: Button = null
@@ -161,10 +230,87 @@ func heading_text() -> String:
 	return _heading.text
 
 
-## Shows the menu as a run's: Abandon Run under Quit, and [param run_seed] at its foot.
-func show_run(run_seed: int) -> void:
+## Shows the menu as a run's: [param run_seed] at its foot, and Abandon Run under Quit unless
+## [param can_abandon] is off, once the run has ended.
+func show_run(run_seed: int, can_abandon: bool = true) -> void:
 	_is_in_run = true
+	_can_abandon = can_abandon
 	_run_seed = run_seed
+
+
+## Shows the menu as it is outside a run: no Abandon Run and no Run Seed.
+func show_no_run() -> void:
+	_is_in_run = false
+	_can_abandon = false
+
+
+## The names of the page's buttons, top to bottom.
+func button_names() -> Array[String]:
+	return _button_names.duplicate()
+
+
+## Which report's page shows, or showed last.
+func report_kind() -> ReportPost.Kind:
+	return _report_kind
+
+
+## The report page's Title box, or null on any other page.
+func title_box() -> LineEdit:
+	return _title_box
+
+
+## The report page's "What happened?" box, or null on any other page.
+func description_box() -> TextEdit:
+	return _description_box
+
+
+## The report page's muted line saying what is sent, or null on any other page.
+func note_label() -> Label:
+	return _note
+
+
+## The report page's name of a field reading [param text], or null.
+func field_label(text: String) -> Label:
+	for label: Label in _field_labels:
+		if label.text == text:
+			return label
+	return null
+
+
+## Whether a report is being sent.
+func is_sending() -> bool:
+	return _is_sending
+
+
+## The report was sent: what was written for it is let go, and if the menu is open its page
+## says so.
+func show_report_sent() -> void:
+	_is_sending = false
+	_report_kind = _sending_kind
+	# The boxes still showing are not what is written any more.
+	_title_box = null
+	_description_box = null
+	_drafts.erase(_sending_kind)
+	if is_open():
+		_show_page(Page.SENT)
+
+
+## The report could not be sent: what was written is kept, and if the menu is open its page
+## says so.
+func show_report_failed() -> void:
+	_is_sending = false
+	_report_kind = _sending_kind
+	if is_open():
+		_show_page(Page.FAILED)
+
+
+## What Escape does before it closes the menu: on a report's pages it returns to the first
+## page instead, and says so.
+func goes_back_on_escape() -> bool:
+	if _page in [Page.REPORT, Page.SENT, Page.FAILED]:
+		_show_page(Page.MENU)
+		return true
+	return false
 
 
 ## The Run Seed at the first page's foot, or null outside a run or on another page.
@@ -339,6 +485,8 @@ func window_rect() -> Rect2:
 
 
 func _show_page(shown: Page) -> void:
+	if _title_box != null:
+		_keep_draft()
 	_page = shown
 	if shown != Page.CONTROLS:
 		_waiting = KeyBindings.NOTHING
@@ -357,6 +505,10 @@ func _show_page(shown: Page) -> void:
 	_size_rows.clear()
 	_share_box = null
 	_run_seed_label = null
+	_title_box = null
+	_description_box = null
+	_note = null
+	_field_labels.clear()
 	var dim: ColorRect = ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.6)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -366,15 +518,32 @@ func _show_page(shown: Page) -> void:
 	var names: Array[String] = [RESUME]
 	if has_concede:
 		names.append(CONCEDE)
-	names.append_array([SETTINGS, QUIT])
-	if _is_in_run:
+	names.append(SETTINGS)
+	if has_bug_report:
+		names.append(REPORT_BUG)
+	if has_misplay_report:
+		names.append(REPORT_AI)
+	names.append(QUIT)
+	if _is_in_run and _can_abandon:
 		names.append(ABANDON)
 	if shown == Page.CONCEDE:
 		title = "Concede this encounter?"
 		names = [CONCEDE, BACK]
+	elif shown == Page.QUIT and quit_warning != "":
+		title = "Quit to the main menu?\n%s" % quit_warning
+		names = [QUIT_NOW, BACK]
 	elif shown == Page.QUIT:
 		title = "Quit to the main menu?\nThis encounter will %s." % ("start over when you continue" if _is_in_run else "be lost")
 		names = [QUIT_NOW, BACK]
+	elif shown == Page.REPORT:
+		title = REPORT_BUG if _report_kind == ReportPost.Kind.BUG else REPORT_AI
+		names = [SEND, BACK]
+	elif shown == Page.SENT:
+		title = SENT_HEADING
+		names = [OPEN_THREAD, BACK]
+	elif shown == Page.FAILED:
+		title = FAILED_HEADING
+		names = [TRY_AGAIN, BACK]
 	elif shown == Page.ABANDON:
 		title = "Abandon this run?\nIt can't be continued."
 		names = [ABANDON_NOW, BACK]
@@ -395,6 +564,14 @@ func _show_page(shown: Page) -> void:
 		rows_above = KeyBindings.ACTIONS.size()
 	var rows_below: int = 1 if shown == Page.MENU and _is_in_run else 0
 	var rect: Rect2 = EncounterLayout.pause_rect(names.size() + rows_above + rows_below, _field)
+	# A report's pages are wider, and its page has its boxes over its buttons.
+	var above: float = rows_above * EncounterLayout.PAUSE_ROW
+	if shown == Page.REPORT:
+		above = _report_fields_height()
+	if shown in [Page.REPORT, Page.SENT, Page.FAILED]:
+		var report_size: Vector2 = Vector2(REPORT_WIDTH, rect.size.y + above)
+		rect = Rect2(_field.position + (_field.size - report_size) / 2.0, report_size)
+	_button_names = names.duplicate()
 	_window = Panel.new()
 	_window.position = rect.position
 	_window.size = rect.size
@@ -407,10 +584,12 @@ func _show_page(shown: Page) -> void:
 	_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_heading.add_theme_font_size_override("font_size", 32 if shown == Page.MENU else 23)
+	if shown in [Page.SENT, Page.FAILED]:
+		_heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_window.add_child(_heading)
 	for index: int in names.size():
 		var made: Button = _button(names[index])
-		made.position = Vector2(60, EncounterLayout.PAUSE_HEADING + (index + rows_above) * EncounterLayout.PAUSE_ROW)
+		made.position = Vector2(60, EncounterLayout.PAUSE_HEADING + above + index * EncounterLayout.PAUSE_ROW)
 		made.size = Vector2(rect.size.x - 120, EncounterLayout.PAUSE_ROW - 12)
 		_shade(made)
 		_window.add_child(made)
@@ -430,6 +609,129 @@ func _show_page(shown: Page) -> void:
 			_add_share_box(rect.size.x)
 	elif shown == Page.CONTROLS:
 		_add_key_rows(rect.size.x)
+	elif shown == Page.REPORT:
+		_add_report_fields(rect.size.x)
+
+
+## The height of the report page's boxes and muted line, over its buttons.
+func _report_fields_height() -> float:
+	return FIELD_NAME_HEIGHT * 2.0 + TITLE_HEIGHT + DESCRIPTION_HEIGHT + NOTE_HEIGHT + FIELD_GAP * 4.0
+
+
+## The report page's boxes: the Title's name and box, "What happened?" and its box, each
+## with its grayed hint, holding what was written, and the muted line saying what is sent.
+## Send is grayed while the Title is empty, and reads Sending… while the report is sent.
+func _add_report_fields(window_width: float) -> void:
+	var draft: PackedStringArray = _drafts.get(_report_kind, PackedStringArray(["", ""]))
+	var hints: Array = HINTS[_report_kind]
+	var width: float = window_width - 120.0
+	var top: float = EncounterLayout.PAUSE_HEADING
+	_add_field_label(TITLE_FIELD, top, width)
+	top += FIELD_NAME_HEIGHT
+	_title_box = LineEdit.new()
+	_title_box.max_length = TITLE_LIMIT
+	_title_box.placeholder_text = hints[0]
+	_title_box.text = draft[0]
+	_title_box.position = Vector2(60, top)
+	_title_box.size = Vector2(width, TITLE_HEIGHT)
+	_style_box(_title_box)
+	_title_box.text_changed.connect(func(_text: String) -> void: _keep_draft())
+	_window.add_child(_title_box)
+	top += TITLE_HEIGHT + FIELD_GAP
+	_add_field_label(DESCRIPTION_FIELD, top, width)
+	top += FIELD_NAME_HEIGHT
+	_description_box = TextEdit.new()
+	_description_box.placeholder_text = hints[1]
+	_description_box.text = draft[1]
+	_description_box.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	_description_box.position = Vector2(60, top)
+	_description_box.size = Vector2(width, DESCRIPTION_HEIGHT)
+	_style_box(_description_box)
+	_description_box.text_changed.connect(_on_description_changed)
+	_window.add_child(_description_box)
+	top += DESCRIPTION_HEIGHT + FIELD_GAP
+	_note = Label.new()
+	_note.text = SENDS_PICTURE if not _is_in_run else (SENDS_AI_LOG if _report_kind == ReportPost.Kind.MISPLAY else SENDS_RUN_LOG)
+	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_note.add_theme_font_size_override("font_size", NOTE_FONT_SIZE)
+	_note.add_theme_color_override("font_color", CreditsScreen.MUTED)
+	_note.position = Vector2(60, top)
+	_note.size = Vector2(width, NOTE_HEIGHT)
+	_window.add_child(_note)
+	_show_send()
+	# Typing goes to the Title at once; once drawn, if the page still shows it.
+	var box: LineEdit = _title_box
+	(func() -> void:
+		if is_instance_valid(box) and box.is_inside_tree() and box.is_visible_in_tree():
+			box.grab_focus()).call_deferred()
+
+
+func _add_field_label(text: String, top: float, width: float) -> void:
+	var label: Label = Label.new()
+	label.text = text
+	label.position = Vector2(60, top)
+	label.size = Vector2(width, FIELD_NAME_HEIGHT)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	label.add_theme_font_size_override("font_size", FIELD_FONT_SIZE)
+	label.modulate = Color(1, 1, 1, 0.8)
+	_window.add_child(label)
+	_field_labels.append(label)
+
+
+## A report's box, near-black inside an edge of the Steel Rim's steel, as the Window Sizes'
+## list is, its hint grayed.
+func _style_box(box: Control) -> void:
+	for state: String in ["normal", "focus", "read_only"]:
+		var flat: StyleBoxFlat = StyleBoxFlat.new()
+		flat.bg_color = WindowLook.EDGE
+		flat.border_color = WindowLook.STEEL
+		flat.set_border_width_all(WindowLook.RIM_BAND)
+		flat.set_content_margin_all(10)
+		box.add_theme_stylebox_override(state, flat)
+	box.add_theme_font_size_override("font_size", FIELD_FONT_SIZE)
+	box.add_theme_color_override("font_placeholder_color", HINT)
+
+
+## "What happened?" takes no more than DESCRIPTION_LIMIT characters, typed or pasted.
+func _on_description_changed() -> void:
+	if _description_box.text.length() > DESCRIPTION_LIMIT:
+		_description_box.text = _description_box.text.left(DESCRIPTION_LIMIT)
+		_description_box.set_caret_line(_description_box.get_line_count() - 1)
+		_description_box.set_caret_column(_description_box.get_line(_description_box.get_line_count() - 1).length())
+	_keep_draft()
+
+
+func _keep_draft() -> void:
+	if _title_box == null or _description_box == null:
+		return
+	_drafts[_report_kind] = PackedStringArray([_title_box.text, _description_box.text])
+	_show_send()
+
+
+## Send: grayed while the Title is empty or only spaces, and reading Sending… while the report
+## is sent.
+func _show_send() -> void:
+	var send: Button = button(SEND)
+	if send == null or _title_box == null:
+		return
+	send.text = SENDING if _is_sending else SEND
+	send.disabled = _is_sending or _title_box.text.strip_edges() == ""
+
+
+## Sends what is written for the report showing, unless it is already being sent.
+func _send_report() -> void:
+	# "What happened?" says it has changed only at the end of the frame: what it holds now is
+	# what is sent.
+	_keep_draft()
+	var draft: PackedStringArray = _drafts.get(_report_kind, PackedStringArray(["", ""]))
+	if _is_sending or draft[0].strip_edges() == "":
+		return
+	_is_sending = true
+	_sending_kind = _report_kind
+	_show_send()
+	report_sent.emit(_report_kind, draft[0].strip_edges(), draft[1].strip_edges())
 
 
 ## The Controls Page's rows: each action's name, and a button showing its key that waits for
@@ -656,7 +958,8 @@ func _button(text: String, font_size: int = 21) -> Button:
 	made.text = text
 	made.focus_mode = Control.FOCUS_NONE
 	made.add_theme_font_size_override("font_size", font_size)
-	if [RESUME, CONCEDE, SETTINGS, QUIT, BACK, QUIT_NOW, CONTROLS, RESET_KEYS, ABANDON, ABANDON_NOW, OPEN_LOGS].has(text):
+	if [RESUME, CONCEDE, SETTINGS, QUIT, BACK, QUIT_NOW, CONTROLS, RESET_KEYS, ABANDON, ABANDON_NOW, OPEN_LOGS,
+			REPORT_BUG, REPORT_AI, SEND, OPEN_THREAD, TRY_AGAIN].has(text):
 		made.pressed.connect(_on_pressed.bind(text))
 	return made
 
@@ -682,6 +985,18 @@ func _on_pressed(text: String) -> void:
 		resume_pressed.emit()
 	elif text == BACK and _page == Page.CONTROLS:
 		_show_page(Page.SETTINGS)
+	elif text == BACK and _page == Page.FAILED:
+		_show_page(Page.REPORT)
+	elif text == REPORT_BUG or text == REPORT_AI:
+		_report_kind = ReportPost.Kind.BUG if text == REPORT_BUG else ReportPost.Kind.MISPLAY
+		_show_page(Page.REPORT)
+	elif text == SEND:
+		_send_report()
+	elif text == TRY_AGAIN:
+		_show_page(Page.REPORT)
+		_send_report()
+	elif text == OPEN_THREAD:
+		open_thread_pressed.emit()
 	elif text == CONTROLS:
 		_show_page(Page.CONTROLS)
 	elif text == RESET_KEYS:

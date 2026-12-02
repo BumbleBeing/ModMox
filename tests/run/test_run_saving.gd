@@ -267,6 +267,8 @@ func _saved_node() -> int:
 ## Moves the Hero from the Start Node to the Workshop beside the first Store.
 func _move_to_an_encounter(run: Run) -> void:
 	while not run.stage_visit.must_play():
+		if run.stage_visit.must_take():
+			run.take_from_trove(0)
 		run.move_to(run.stage_visit.choices()[0])
 
 
@@ -274,6 +276,8 @@ func _walk_to_the_boss(run: Run) -> void:
 	while run.stage_visit.node().kind != StageMap.Kind.BOSS:
 		if run.stage_visit.must_play():
 			run.record_encounter(true)
+		if run.stage_visit.must_take():
+			run.take_from_trove(0)
 		run.move_to(run.stage_visit.choices()[0])
 
 
@@ -288,6 +292,8 @@ func _a_chaos_node_ahead(run: Run) -> int:
 		for id: int in run.stage_visit.choices():
 			if run.stage_visit.map.nodes[id].kind == StageMap.Kind.CHAOS:
 				return id
+		if run.stage_visit.must_take():
+			run.take_from_trove(0)
 		run.move_to(run.stage_visit.choices()[0])
 	assert_true(false, "the walk meets a Chaos Node")
 	return -1

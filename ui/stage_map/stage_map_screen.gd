@@ -10,13 +10,16 @@ extends Control
 ## over it, each piece casting a Scenery Shadow, and each Node stands in a halo that sets it off from the picture (ADR 0038). Hovering a Node names it.
 ## The Boss breathes in its disc. The Run Bar's Satchel button opens the Satchel over it all
 ## (milestone 24), under which nothing on the map takes a click. Arriving at an encounter
-## opens the Deckbox against its Villain. A beaten Boss's Spoils lead on to the next Tier's Stage Intro, or to Run Won
+## opens the Deckbox against its Villain, and arriving at a Trove opens its window over the map
+## (TroveWindow, milestone 26), under which the map takes no clicks and names no Node until an
+## Item is taken; the Satchel opens over it. A beaten Boss's Spoils lead on to the next Tier's Stage Intro, or to Run Won
 ## (milestone 19), so the map is never shown with its Boss beaten.
 ##
 ## Opened on its own (godot --path . res://ui/stage_map/stage_map_screen.tscn, or the main
 ## menu's --stage-map) it begins a debug run: --run-seed=N picks the run, --stage=red its
 ## Tier 1 Stage, --tier=N walks it up to Tier N, and --screenshot=/absolute/path.png saves
-## a picture and quits. The main menu's --satchel opens it with the Satchel open.
+## a picture and quits. The main menu's --satchel opens it with the Satchel open, and --trove
+## on a Trove, its window open.
 
 const FLAG: String = "--stage-map"
 const ICONS: String = "res://ui/sprites/map_nodes/%s.png"
@@ -94,6 +97,7 @@ var _icons: Dictionary[StageMap.Kind, Texture2D] = {}
 var _portrait: Texture2D
 var _bar: RunBar
 var _satchel: SatchelWindow
+var _trove: TroveWindow
 var _label: PanelContainer
 var _label_text: Label
 var _label_tween: Tween
@@ -176,11 +180,21 @@ func begin(run: Run) -> void:
 	# Under the Pause Menu, which opens over it. What it always draws is painted now, while the
 	# map is still behind the Scene Fade's black, so that opening it does not stall.
 	SatchelLook.warm()
+	# Over the map and under the Satchel; its dimming stops under the Run Bar.
+	_trove = TroveWindow.over(self, run)
+	_trove.use_pace(is_paced, game_speed)
 	_satchel = SatchelWindow.over(self, run)
 	_satchel.use_pace(is_paced, game_speed)
+	_satchel.closed.connect(_trove.show_worn)
 	_bar.satchel_pressed.connect(_satchel.open)
 	run_pause = RunPause.over(self, func(scene: String) -> void: navigate.call(scene),
 		GameSettings.PATH if starts_itself else "")
+	# Escape closes the Satchel before it opens the Pause Menu (milestone 28).
+	run_pause.escape_first = func() -> bool:
+		if not _satchel.is_open():
+			return false
+		_satchel.close()
+		return true
 	_scroll_row = StageMapLayout.framed_row(_hero_row())
 	_links.ease_toward(run.stage_visit, -1, 1.0)
 	_ease_glows(1.0)
@@ -190,6 +204,9 @@ func begin(run: Run) -> void:
 	_mirrored_shadows.clear()
 	_lean = SceneryShadow.lean_of(run.stage_visit.stage.light_angle, SceneryShadow.LENGTH)
 	queue_redraw()
+	# Back from the Deckbox, or on Continue, a Trove whose Items are still offered is open at
+	# once, under the Scene Fade.
+	_trove.open_at_once()
 	if opens_satchel:
 		opens_satchel = false
 		# At once, for a picture.
@@ -238,6 +255,12 @@ func scenery_shadow_rect(index: int) -> Rect2:
 ## The Satchel, which the Run Bar's Satchel button opens over the map.
 func satchel() -> SatchelWindow:
 	return _satchel
+
+
+## The Trove's window, which opens over the map while the Hero stands on a Trove whose Items are
+## offered (milestone 26).
+func trove() -> TroveWindow:
+	return _trove
 
 
 func run_bar() -> RunBar:
@@ -304,9 +327,11 @@ func label_rect() -> Rect2:
 
 
 ## A click at [param point]: on a glowing Node, the Hero sets off for it, and on the Store or
-## the Workshop they stand on, it opens again (milestones 24 and 25). Says whether it did
-## anything.
+## the Workshop they stand on, it opens again (milestones 24 and 25). Under the Trove's window it
+## does nothing. Says whether it did anything.
 func click_at(point: Vector2) -> bool:
+	if _trove.is_open():
+		return false
 	var id: int = StageMapLayout.node_at(point, _run.stage_visit, _scroll_row)
 	# Milestones 24 and 25: the shop the Hero stands on opens again, as it was left.
 	var is_shop: bool = _run.store_stock() != null or _run.workshop_stock() != null
@@ -328,8 +353,8 @@ func click_at(point: Vector2) -> bool:
 ## where the cursor is; tests call it.
 func point_at(point: Vector2) -> void:
 	var id: int = -1
-	# Under the open Satchel, the map is only dimmed.
-	if _gliding_to == -1 and not _satchel.is_open():
+	# Under the open Satchel or the Trove's window, the map is only dimmed.
+	if _gliding_to == -1 and not _satchel.is_open() and not _trove.is_open():
 		id = StageMapLayout.node_at(point, _run.stage_visit, _scroll_row)
 	_point(id)
 
@@ -369,7 +394,8 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 
-## The glide is over: the Hero is on the Node, and an encounter there opens the Deckbox.
+## The glide is over: the Hero is on the Node, an encounter there opens the Deckbox, and a
+## Trove its window.
 func _arrive() -> void:
 	var id: int = _gliding_to
 	_gliding_to = -1
@@ -380,6 +406,9 @@ func _arrive() -> void:
 	var scene: String = Screens.scene(RunFlow.arrive())
 	if scene != "":
 		navigate.call(scene)
+	elif _run.trove_offer() != null:
+		_point(-1)
+		_trove.open()
 
 
 ## Where the Hero is, in rows, part way along a glide.

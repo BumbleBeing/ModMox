@@ -4,9 +4,10 @@ extends Control
 ## prototypes/run_ends): the screens a run ends on, full screens on the slate. They call a
 ## run a trial, so their titles read "Trial won" and "Trial lost".
 ##
-## Run Won: "Trial won", the five Stages in Tier order, each its Boss's disc with the
-## Stage's name under it, then the gold held and the Hearts left, each on a plate drawn as
-## the inverse of the button under it, and Continue, which opens the Credits.
+## Run Won: "Trial won", the Stages played in Tier order, five unless End Run ended the run
+## sooner, each its Boss's disc with the Stage's name under it, then the gold held and the
+## Hearts left, each on a plate drawn as the inverse of the button under it, and Main Menu,
+## which opens the main menu (milestone 29: no run leads to the Credits).
 ## Run Lost: "Trial lost", the Villain that took the last Heart (a Boss in its disc at the
 ## Stage Intro's size, any other in the Deckbox's rounded Portrait frame), its name, the
 ## Stage and Tier where the run fell, "Stages beaten" over the beaten Stages' discs (both
@@ -15,7 +16,8 @@ extends Control
 ## Each Stage's disc is twice the Stage Map's, filled with its Stage's ground color and
 ## ringed with a jewel in that hue, and still; only Run Lost's Boss, not beaten, breathes.
 ## The screen comes in as RunEndReveal says, at the Game Speed; a click ends it at once, and
-## the button takes no clicks until it has come in.
+## the button takes no clicks until it has come in. Escape opens the Pause Menu (milestone 28),
+## which has no Abandon Run, the run having ended, and whose Quit does what Main Menu does.
 ##
 ## Opened on its own (the main menu's --run-won or --run-lost) it shows a debug run's end:
 ## --run-seed=N and --stage=red as for the Stage Map, and for Run Lost --tier=N, where the
@@ -29,7 +31,6 @@ const MUTED: Color = StageIntro.MUTED
 const TRIAL_WON: String = "Trial won"
 const TRIAL_LOST: String = "Trial lost"
 const STAGES_BEATEN: String = "Stages beaten"
-const CONTINUE: String = "Continue"
 const MAIN_MENU: String = "Main Menu"
 ## Each Stage's disc: twice the Stage Map's, in a column STAGE_WIDTH wide.
 const DISC_RADIUS: float = StageMapLayout.BOSS_RADIUS * 2.0
@@ -66,6 +67,8 @@ const PLACEHOLDER_GROUNDS: Dictionary[MmCardTypes.CardColor, Color] = {
 var starts_itself: bool = true
 ## How the screen opens another scene. Tests replace it.
 var navigate: Callable = func(scene: String) -> void: SceneFade.change_scene(get_tree(), scene)
+## The Pause Menu over the screen (milestone 28): no Abandon Run, and Quit as Main Menu.
+var run_pause: RunPause = null
 ## Whether the screen comes in over time. Off in a screen a test makes, and for a picture,
 ## which show everything at once.
 var is_paced: bool = false
@@ -117,7 +120,9 @@ static func debug_run_from(arguments: PackedStringArray, won: bool) -> Run:
 	var run: Run = StageMapScreen.debug_run_from(arguments)
 	if won:
 		while not run.is_won():
-			if run.is_stage_beaten():
+			if run.asks_whether_to_go_on():
+				run.go_on_to_next_stage()
+			elif run.is_stage_beaten():
 				run.enter_next_stage()
 			_walk_to_the_boss(run)
 			run.record_encounter(true)
@@ -132,6 +137,9 @@ static func _walk_to_the_boss(run: Run) -> void:
 	while run.stage_visit.node().kind != StageMap.Kind.BOSS or not run.stage_visit.must_play():
 		if run.stage_visit.must_play():
 			run.record_encounter(true)
+		elif run.stage_visit.must_take():
+			# A Trove on the way hands out its first Item (milestone 26).
+			run.take_from_trove(0)
 		else:
 			run.move_to(run.stage_visit.choices()[0])
 
@@ -166,6 +174,18 @@ func begin(run: Run) -> void:
 	_time = 0.0 if is_paced else _length
 	_pose()
 	_add_run_seed()
+	# The run has ended: its Pause Menu has no Abandon Run, and its Quit is Main Menu's.
+	run_pause = RunPause.over(self, func(scene: String) -> void: navigate.call(scene),
+		GameSettings.PATH if starts_itself else "")
+	run_pause.has_ended = true
+	run_pause.quit = _leave
+
+
+## Main Menu, and the Pause Menu's Quit: the run is let go and the main menu opens.
+func _leave() -> void:
+	has_left = true
+	StageMapScreen.has_left = true
+	navigate.call(Screens.scene(RunFlow.finish_run_won() if is_won else RunFlow.finish_run_lost()))
 
 
 func title() -> String:
@@ -297,9 +317,7 @@ func _build_won(column: VBoxContainer) -> void:
 	_gold_part = _part_count
 	column.add_child(_held(tally))
 	column.add_child(_gap(24))
-	_button_frame = _make_button(CONTINUE, func() -> void:
-		has_left = true
-		navigate.call(Screens.scene(RunFlow.finish_run_won())))
+	_button_frame = _make_button(MAIN_MENU, _leave)
 	column.add_child(_button_frame)
 	_length = RunEndReveal.length(_part_count, true)
 
@@ -320,7 +338,7 @@ func _build_lost(column: VBoxContainer) -> void:
 		_villain_frame = _portrait_frame(villain.sprite)
 		who.add_child(_villain_frame)
 	who.add_child(_text(villain.name, 36, TEXT, true))
-	who.add_child(_text("%s, Tier %d" % [visit.stage.name, visit.stage.tier], 28, MUTED, false))
+	who.add_child(_text("%s, Tier %d" % [visit.stage.name, visit.tier], 28, MUTED, false))
 	column.add_child(_held(who))
 	var beaten: Array[StageVisit] = _run.stages_beaten()
 	if not beaten.is_empty():
@@ -337,10 +355,7 @@ func _build_lost(column: VBoxContainer) -> void:
 		for beaten_visit: StageVisit in beaten:
 			row.add_child(_held(_stage_column(beaten_visit)))
 	column.add_child(_gap(24))
-	_button_frame = _make_button(MAIN_MENU, func() -> void:
-		has_left = true
-		StageMapScreen.has_left = true
-		navigate.call(Screens.scene(RunFlow.finish_run_lost())))
+	_button_frame = _make_button(MAIN_MENU, _leave)
 	column.add_child(_button_frame)
 	_length = RunEndReveal.length(_part_count, false)
 

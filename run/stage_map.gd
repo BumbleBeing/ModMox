@@ -35,6 +35,25 @@ func in_row(row: int) -> Array[MapNode]:
 	return found
 
 
+## Whether the Node [param id] is of [param kind] or leads to one that is, onward or sideways,
+## as a debug walk asks on its way to a Node of that kind.
+func leads_to(id: int, kind: Kind) -> bool:
+	var seen: Dictionary[int, bool] = {id: true}
+	var waiting: Array[int] = [id]
+	while not waiting.is_empty():
+		var here: MapNode = nodes[waiting.pop_back()]
+		if here.kind == kind:
+			return true
+		var onward: Array[int] = here.forward.duplicate()
+		if here.side != -1:
+			onward.append(here.side)
+		for next: int in onward:
+			if not seen.has(next):
+				seen[next] = true
+				waiting.append(next)
+	return false
+
+
 ## The Start Node.
 func start() -> MapNode:
 	return in_row(1)[0]

@@ -76,6 +76,7 @@ most = 2
 [resource]
 script = ExtResource("5_besua")
 name = "Kitty Keep"
+is_ready = true
 lesser_villains = Array[ExtResource("1_55mbs")]([ExtResource("5_3wb0c"), ExtResource("7_dy8ix"), ExtResource("8_axcsg")])
 elite_villains = Array[ExtResource("1_55mbs")]([ExtResource("5_xgxq3"), ExtResource("6_ipkip"), ExtResource("9_o1p7k")])
 bosses = Array[ExtResource("1_55mbs")]([ExtResource("3_3wb0c"), ExtResource("4_impsd"), ExtResource("5_hu2ih")])

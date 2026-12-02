@@ -4,7 +4,8 @@ extends RefCounted
 ## of Item held, with how many. Armor is sorted by Armor Slot, Helm, Cuirass, Greaves, and then
 ## by name; Mods and Potions rarest first and then by name; with no headings. Every word comes
 ## from what the Item is: an Armor's from its Starting Conditions, a Mod's from ModText, a
-## Potion's from its abilities, never by hand.
+## Potion's from its abilities, never by hand. A Trove lists the Items it offers as the
+## Satchel's entries (milestone 26).
 
 ## The Satchel's pages, in the order of their tabs. It always opens on Armor.
 enum Page { ARMOR, MODS, POTIONS }
@@ -29,15 +30,20 @@ static func of(run: Run, page: Page) -> Array[SatchelEntry]:
 	return potions_of(run.held_potions)
 
 
+## The entry of one [param item], a Mod, an Armor or a Potion, held once and not Worn.
+static func entry_of(item: Resource) -> SatchelEntry:
+	if item is Armor:
+		return _of_armor(item as Armor)
+	if item is Mod:
+		return _of_mod(item as Mod)
+	return _of_potion(item as MmCardDefinition)
+
+
 static func armor_of(held: HeldArmor) -> Array[SatchelEntry]:
 	var entries: Array[SatchelEntry] = []
 	for armor: Armor in held.kinds():
-		var entry: SatchelEntry = SatchelEntry.new()
-		entry.armor = armor
-		entry.name = armor.name
+		var entry: SatchelEntry = _of_armor(armor)
 		entry.count = held.count_of(armor)
-		entry.type_line = Armor.slot_name(armor.slot)
-		entry.lines = StartingConditionText.lines_of(armor.starting_conditions)
 		entry.is_worn = held.is_worn(armor)
 		entries.append(entry)
 	entries.sort_custom(func(a: SatchelEntry, b: SatchelEntry) -> bool:
@@ -50,12 +56,8 @@ static func armor_of(held: HeldArmor) -> Array[SatchelEntry]:
 static func mods_of(held: HeldMods) -> Array[SatchelEntry]:
 	var entries: Array[SatchelEntry] = []
 	for mod: Mod in held.kinds():
-		var entry: SatchelEntry = SatchelEntry.new()
-		entry.mod = mod
-		entry.name = mod.name
+		var entry: SatchelEntry = _of_mod(mod)
 		entry.count = held.count_of(mod)
-		entry.type_line = ModText.type_line_of(mod)
-		entry.lines = [ModText.of(mod)] as Array[String]
 		entries.append(entry)
 	entries.sort_custom(func(a: SatchelEntry, b: SatchelEntry) -> bool:
 		return _rarest_first(a.mod.rarity, b.mod.rarity, a, b))
@@ -65,16 +67,39 @@ static func mods_of(held: HeldMods) -> Array[SatchelEntry]:
 static func potions_of(held: HeldPotions) -> Array[SatchelEntry]:
 	var entries: Array[SatchelEntry] = []
 	for potion: MmCardDefinition in held.kinds():
-		var entry: SatchelEntry = SatchelEntry.new()
-		entry.potion = potion
-		entry.name = potion.name
+		var entry: SatchelEntry = _of_potion(potion)
 		entry.count = held.count_of(potion)
-		entry.type_line = POTION_TYPE % Inspector.RARITY_NAMES[potion.rarity]
-		entry.lines = AbilityText.lines_of(potion.abilities, AbilityText.POTION_NOUN)
 		entries.append(entry)
 	entries.sort_custom(func(a: SatchelEntry, b: SatchelEntry) -> bool:
 		return _rarest_first(a.potion.rarity, b.potion.rarity, a, b))
 	return entries
+
+
+static func _of_armor(armor: Armor) -> SatchelEntry:
+	var entry: SatchelEntry = SatchelEntry.new()
+	entry.armor = armor
+	entry.name = armor.name
+	entry.type_line = Armor.slot_name(armor.slot)
+	entry.lines = StartingConditionText.lines_of(armor.starting_conditions)
+	return entry
+
+
+static func _of_mod(mod: Mod) -> SatchelEntry:
+	var entry: SatchelEntry = SatchelEntry.new()
+	entry.mod = mod
+	entry.name = mod.name
+	entry.type_line = ModText.type_line_of(mod)
+	entry.lines = [ModText.of(mod)] as Array[String]
+	return entry
+
+
+static func _of_potion(potion: MmCardDefinition) -> SatchelEntry:
+	var entry: SatchelEntry = SatchelEntry.new()
+	entry.potion = potion
+	entry.name = potion.name
+	entry.type_line = POTION_TYPE % Inspector.RARITY_NAMES[potion.rarity]
+	entry.lines = AbilityText.lines_of(potion.abilities, AbilityText.POTION_NOUN)
+	return entry
 
 
 ## Whether [param a], of [param rarity_a], goes before [param b]: the rarer first, and of

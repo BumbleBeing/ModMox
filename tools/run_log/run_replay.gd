@@ -115,6 +115,8 @@ func _replay_line(logged: Dictionary) -> String:
 			return _duplicate(playing, logged)
 		"item_sold":
 			return _sell_item(playing, logged)
+		"trove_taken":
+			return _take_from_trove(playing, logged)
 		"encounter_started":
 			return _start_encounter(playing, logged)
 		"answer":
@@ -136,6 +138,8 @@ func _replay_line(logged: Dictionary) -> String:
 			_screen = RunFlow.continue_run(RunFlow.last_save())
 			if RunFlow.Screen.keys()[_screen] != str(logged.get("screen")):
 				return "The run was taken up on %s, not %s." % [RunFlow.Screen.keys()[_screen], logged.get("screen")]
+		"after_boss":
+			return _answer_after_boss(logged)
 		"run_ended":
 			return _end_run(str(logged.get("how")))
 		_:
@@ -150,7 +154,7 @@ func _go_to(wanted: RunFlow.Screen) -> String:
 		if _screen == wanted:
 			return ""
 		match _screen:
-			RunFlow.Screen.SPOILS:
+			RunFlow.Screen.SPOILS when not RunFlow.asks_whether_to_go_on():
 				_screen = RunFlow.finish_spoils()
 			RunFlow.Screen.STAGE_INTRO:
 				_screen = RunFlow.finish_intro()
@@ -170,6 +174,12 @@ func _go_to(wanted: RunFlow.Screen) -> String:
 				break
 	return "The run was on %s, which does not lead to %s." % [
 		RunFlow.Screen.keys()[_screen], RunFlow.Screen.keys()[wanted]]
+
+
+## Moves on to the shop [param playing]'s Hero stands on, a Workshop or else a Store, where a
+## card or an Item is sold. Says why not, or "".
+func _go_to_shop(playing: Run) -> String:
+	return _go_to(RunFlow.Screen.WORKSHOP if playing.workshop_stock() != null else RunFlow.Screen.STORE)
 
 
 func _save_deck(playing: Run, logged: Dictionary) -> String:
@@ -228,10 +238,11 @@ func _buy(playing: Run, logged: Dictionary) -> String:
 	return playing.buy(good)
 
 
-## Sells the card [param logged] names, which must be the card it names, for the price it
-## says (milestone 24).
+## Sells the card [param logged] names, which must be the card it names, at the shop the Hero
+## stands on, for the price it says (milestone 24; at a Workshop too since the change after
+## milestone 29).
 func _sell(playing: Run, logged: Dictionary) -> String:
-	var moved: String = _go_to(RunFlow.Screen.STORE)
+	var moved: String = _go_to_shop(playing)
 	if moved != "":
 		return moved
 	var card: DeckbuilderCard = playing.collection.card(int(logged["card"]))
@@ -284,7 +295,7 @@ func _duplicate(playing: Run, logged: Dictionary) -> String:
 ## Sells from the Satchel the Item [param logged] names, at the shop the Hero stands on, for the
 ## price it says (milestone 25).
 func _sell_item(playing: Run, logged: Dictionary) -> String:
-	var moved: String = _go_to(RunFlow.Screen.WORKSHOP if playing.workshop_stock() != null else RunFlow.Screen.STORE)
+	var moved: String = _go_to_shop(playing)
 	if moved != "":
 		return moved
 	var item: Resource = load(str(logged["item"]))
@@ -293,6 +304,31 @@ func _sell_item(playing: Run, logged: Dictionary) -> String:
 	if Prices.sale_of_item(item) != int(logged["price"]):
 		return "%s sells for %d, not %s." % [logged["item"], Prices.sale_of_item(item), logged["price"]]
 	return playing.sell_item(item)
+
+
+## Takes from the Trove the Hero stands on the Item [param logged] names, which must be offered
+## among the same Items in the same order, and put on or not as it says (milestone 26).
+func _take_from_trove(playing: Run, logged: Dictionary) -> String:
+	var moved: String = _go_to(RunFlow.Screen.STAGE_MAP)
+	if moved != "":
+		return moved
+	if playing.trove_offer() == null:
+		return "There is no Trove offering Items where the Hero stands."
+	var items: Array[Resource] = playing.trove_offer().items()
+	var offered: Array[String] = SavedRun.paths_of(items)
+	var said: Array[String] = []
+	for path: Variant in logged.get("offered", []):
+		said.append(str(path))
+	if offered != said:
+		return "The Trove offered %s, not %s." % [offered, said]
+	var index: int = int(logged["item"])
+	if index < 0 or index >= items.size() or offered[index] != str(logged["path"]):
+		return "The Trove's Item %d is not %s." % [index, logged["path"]]
+	var item: Resource = items[index]
+	var puts_on: bool = item is Armor and playing.held_armor.worn_in((item as Armor).slot) == null
+	if puts_on != bool(logged.get("put_on", false)):
+		return "%s would %sbe put on." % [logged["path"], "" if puts_on else "not "]
+	return RunFlow.take_from_trove(index)
 
 
 func _start_encounter(playing: Run, logged: Dictionary) -> String:
@@ -321,6 +357,26 @@ func _end_encounter(logged: Dictionary) -> String:
 			return "The encounter ended with %s %s, not %s." % [key, record[key], logged.get(key)]
 	_request = null
 	_screen = RunFlow.finish_encounter(bool(logged["won"]), {"potions_used": record["potions_used"]})
+	return ""
+
+
+## Answers the Spoils' question whether to go on as [param logged] says (milestone 29), which
+## must be asked there, with the options it names.
+func _answer_after_boss(logged: Dictionary) -> String:
+	if _screen != RunFlow.Screen.SPOILS or not RunFlow.asks_whether_to_go_on():
+		return "The run did not ask whether to go on."
+	var options: Array[String] = []
+	for option: Variant in logged.get("options", []):
+		options.append(str(option))
+	if options != RunFlow.AFTER_BOSS_OPTIONS:
+		return "The choices were %s, not %s." % [RunFlow.AFTER_BOSS_OPTIONS, options]
+	match str(logged.get("choice")):
+		RunFlow.NEXT_STAGE:
+			_screen = RunFlow.choose_next_stage()
+		RunFlow.END_RUN:
+			_screen = RunFlow.choose_end_run()
+		_:
+			return "There is no choice called \"%s\"." % logged.get("choice")
 	return ""
 
 

@@ -207,6 +207,8 @@ func _on_the_map() -> Run:
 
 func _move_to_an_encounter(run: Run) -> void:
 	while not run.stage_visit.must_play():
+		if run.stage_visit.must_take():
+			run.take_from_trove(0)
 		run.move_to(run.stage_visit.choices()[0])
 
 

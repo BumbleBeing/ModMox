@@ -1,10 +1,10 @@
 extends GutTest
 ## SL1 to SL4 (milestones 24 and 25, signed off as prototypes/satchel/ and the shops' step 3):
 ## selling from the Satchel at a shop, driven by real mouse events. Opened at a shop, each entry
-## the shop buys has a sell button at its right, "Sell" with the coin and what the shop pays: a
-## Store buys Potions and Armor, a Workshop every Item. The first click turns it into
-## "Confirm", the cursor leaving turns it back, and the second click sells one of that Item.
-## Opened from the Run Bar, no entry has one.
+## the shop buys has a sell button at its right, "Sell" with the coin and what the shop pays:
+## either shop buys every Item (changed after milestone 29: a Store bought no Mod). The first
+## click turns it into "Confirm", the cursor leaving turns it back, and the second click sells
+## one of that Item. Opened from the Run Bar, no entry has one.
 
 const Page := SatchelEntries.Page
 const MODS: String = "res://content/mods/%s.tres"
@@ -34,22 +34,17 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-## SL1: opened at a Store, each Armor and Potion entry has "Sell" with the coin and a third of
-## its price, and a Mod's has none.
-func test_at_a_store_armor_and_potions_have_sell_buttons_and_mods_none() -> void:
+## SL1, changed after milestone 29: opened at a Store, every entry on all three pages has
+## "Sell" with the coin and a third of its price, a Mod's too.
+func test_at_a_store_every_entry_has_a_sell_button() -> void:
 	await _open_at_store()
 
-	for page: Page in [Page.ARMOR, Page.POTIONS]:
+	for page: Page in [Page.ARMOR, Page.MODS, Page.POTIONS]:
 		_satchel().show_page(page)
 		await wait_process_frames(2)
 		assert_false(_satchel().entries().is_empty())
 		for entry: SatchelEntry in _satchel().entries():
 			_assert_sells_for(entry, Prices.sale_of_item(_item_of(entry)))
-	_satchel().show_page(Page.MODS)
-	await wait_process_frames(2)
-	assert_false(_satchel().entries().is_empty())
-	for entry: SatchelEntry in _satchel().entries():
-		assert_null(_satchel().sell_button_of(entry.name), "a Store buys no Mod: %s" % entry.name)
 
 
 ## SL1: at a Workshop every entry on all three pages has one.

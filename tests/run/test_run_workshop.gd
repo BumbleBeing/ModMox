@@ -4,10 +4,10 @@ extends GutTest
 ## off the gold and puts it in the Satchel. A Removal takes one Mod or Hex off a card for 60: a
 ## Mod goes back into the Satchel and a Hex is gone. A Duplication, once a visit, adds an exact
 ## second Run Card of a card to the Collection and no Deck, for the card's Store price as it
-## is. A shop buys from the Satchel at a third of its price: a Workshop every Mod, Potion and
-## Armor, a Store Potions and Armor only. The stock, what was bought and whether the
-## Duplication was used are run state while the Hero stands on the Node, and are forgotten
-## once they move on.
+## is. Either shop buys every Mod, Potion and Armor from the Satchel at a third of its price,
+## and cards at a quarter of their Store price (changed after milestone 29). The stock, what
+## was bought and whether the Duplication was used are run state while the Hero stands on the
+## Node, and are forgotten once they move on.
 
 const Sample := preload("res://tests/support/store_sample.gd")
 const CARDS: String = "res://content/cards/alpha/%s.tres"
@@ -299,21 +299,42 @@ func test_a_workshop_buys_every_item_at_a_third() -> void:
 	assert_eq(run.held_armor.count_of(cuirass), 0)
 
 
-## WR6: a Store buys Potions and Armor from the Satchel, and no Mod.
-func test_a_store_buys_potions_and_armor_and_no_mod() -> void:
+## WR6, changed after milestone 29: a Store buys every Mod, Potion and Armor in the Satchel
+## too, as a Workshop does, at a third.
+func test_a_store_buys_every_item_at_a_third() -> void:
 	var run: Run = _at_a_store(4)
 	run.gold = 0
 	var strong: Mod = load(MODS % "strong") as Mod
 	var big_gulp: MmCardDefinition = load(BIG_GULP) as MmCardDefinition
 	var cuirass: Armor = load(SEERS_CUIRASS) as Armor
 
-	assert_false(run.can_sell_item(strong))
-	assert_ne(run.sell_item(strong), "")
-	assert_eq(run.held_mods.count_of(strong), 1)
-	assert_true(run.can_sell_item(big_gulp) and run.can_sell_item(cuirass))
+	assert_true(run.can_sell_item(strong) and run.can_sell_item(big_gulp) and run.can_sell_item(cuirass))
+	assert_eq(run.sell_item(strong), "")
 	assert_eq(run.sell_item(big_gulp), "")
 	assert_eq(run.sell_item(cuirass), "")
-	assert_eq(run.gold, Prices.of_potion(big_gulp) / 3 + cuirass.price / 3)
+
+	assert_eq(run.gold, Prices.of_mod(strong) / 3 + Prices.of_potion(big_gulp) / 3 + cuirass.price / 3)
+	assert_eq(run.held_mods.count_of(strong), 0)
+
+
+## Changed after milestone 29: a Workshop buys cards too, as a Store does, at a quarter of the
+## card's Store price as it is, taking it out of the Collection and every Deck; and it buys
+## what a Store buys, never a Power-9 card nor a basic land.
+func test_a_workshop_buys_cards_at_a_quarter() -> void:
+	var run: Run = _at_a_workshop(4)
+	run.gold = 0
+	var deck: Deck = run.deckbox.active()
+	var card: DeckbuilderCard = run.collection.card(deck.card_ids[0])
+	var power_nine: DeckbuilderCard = run.collection.add(_run_card("ancestral_recall"))
+
+	assert_true(run.can_sell(card))
+	assert_eq(run.sell(card), "")
+	assert_ne(run.sell(power_nine), "")
+
+	assert_eq(run.gold, Prices.of_card(card) / 4)
+	assert_false(run.collection.owns(card))
+	assert_false(deck.card_ids.has(card.id))
+	assert_true(run.collection.owns(power_nine))
 
 
 ## WR6: nothing is sold from the Satchel away from a shop, nor what is not held.
@@ -368,6 +389,8 @@ func test_moving_on_forgets_the_workshop() -> void:
 			if run.stage_visit.must_play():
 				run.record_encounter(true)
 			else:
+				if run.stage_visit.must_take():
+					run.take_from_trove(0)
 				run.move_to(_a_workshop_if_offered(run))
 		if run.stage_visit.node().kind == StageMap.Kind.WORKSHOP:
 			assert_not_null(run.workshop_stock())
@@ -476,6 +499,8 @@ func _a_workshop_if_offered(run: Run) -> int:
 
 ## Moves the Hero on from where they stand, to the first Node they may.
 func _move_on(run: Run) -> void:
+	if run.stage_visit.must_take():
+		run.take_from_trove(0)
 	run.move_to(run.stage_visit.choices()[0])
 
 

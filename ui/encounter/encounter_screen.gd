@@ -212,6 +212,7 @@ var _info: InfoPanel
 var _hold_panel: HoldPanel
 var _option_menu: OptionMenu
 var _pause_menu: PauseMenu
+var _pause_reports: PauseReports
 ## Over the Info Panel: passes priority, or confirms a choice being made (A489).
 var _pass_button: PassButton
 var _clicks: DecisionClicks = DecisionClicks.new()
@@ -452,6 +453,13 @@ func _ready() -> void:
 	_pause_menu.window_scale_chosen.connect(set_window_scale)
 	_pause_menu.keys_changed.connect(_on_keys_changed)
 	_pause_menu.key_bindings = _settings.key_bindings
+	# What sends its reports goes in under it: the menu is over everything else.
+	_pause_reports = PauseReports.new()
+	_pause_reports.is_in_encounter = true
+	_pause_reports.answers_so_far = func() -> Array:
+		return _presenter.record().get("answers", []) if _presenter != null else []
+	_pause_reports.attach(_pause_menu)
+	add_child(_pause_reports)
 	add_child(_pause_menu)
 	resized.connect(_redraw)
 	if not starts_itself:
@@ -772,6 +780,9 @@ func press_key(keycode: Key) -> void:
 	elif keycode == KEY_ESCAPE and not _is_paused and _inspection.pinned() != Inspection.NOTHING:
 		# Escape lets the Pinned card go before it opens the Pause Menu (A459).
 		let_pinned_go()
+	elif keycode == KEY_ESCAPE and _is_paused and _pause_menu.goes_back_on_escape():
+		# Escape on a report's page returns to the menu's first page (milestone 28).
+		return
 	elif keycode == KEY_ESCAPE:
 		set_paused(not _is_paused)
 	elif _is_paused:
@@ -847,6 +858,9 @@ func set_paused(is_on: bool) -> void:
 		cancel_drag()
 		_pause_menu.show_auto_pass(_presenter.is_auto_passing())
 		_pause_menu.show_auto_tap(_presenter.is_auto_tapping())
+		# Before the menu is drawn, so the picture a report sends shows the encounter.
+		_pause_reports.run = RunFlow.run if is_in_run else null
+		_pause_reports.prepare()
 		_pause_menu.open(_regions["battlefield"], not _snapshot.is_over())
 	else:
 		_pause_menu.close()
@@ -1472,6 +1486,11 @@ func hold_panel() -> HoldPanel:
 
 func option_menu() -> OptionMenu:
 	return _option_menu
+
+
+## What sends the Pause Menu's reports (milestone 28).
+func pause_reports() -> PauseReports:
+	return _pause_reports
 
 
 func pause_menu() -> PauseMenu:

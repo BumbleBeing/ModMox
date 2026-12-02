@@ -150,9 +150,9 @@ func test_a_sale_of_a_card_not_held_is_caught_at_its_line() -> void:
 
 
 ## WR8 (milestone 25): a run that buys a Mod at a Workshop, puts it on a card and takes it off
-## again, takes a Mod off a basic land, duplicates a card, sells from the Satchel, opens the
-## Deckbox there, quits and continues at the Workshop, and then plays on, replays to the same
-## run.
+## again, takes a Mod off a basic land, duplicates a card, sells from the Satchel and sells a
+## card (changed after milestone 29), opens the Deckbox there, quits and continues at the
+## Workshop, and then plays on, replays to the same run.
 func test_shopping_at_a_workshop_replays() -> void:
 	var played: Run = _work_and_play_on()
 
@@ -163,7 +163,8 @@ func test_shopping_at_a_workshop_replays() -> void:
 	assert_eq(_state_of(replay.run), _state_of(played))
 
 
-## WR8: selling Potions and Armor from the Satchel at a Store replays too.
+## WR8: selling Potions, Armor and Mods (changed after milestone 29) from the Satchel at a
+## Store replays too.
 func test_selling_from_the_satchel_at_a_store_replays() -> void:
 	var run: Run = Run.debug(21, load(KITTY_KEEP) as StageDefinition)
 	RunFlow.start(run)
@@ -172,6 +173,7 @@ func test_selling_from_the_satchel_at_a_store_replays() -> void:
 	assert_eq(RunFlow.arrive(), RunFlow.Screen.STORE)
 	assert_eq(run.sell_item(run.held_potions.kinds()[0]), "")
 	assert_eq(run.sell_item(run.held_armor.kinds()[0]), "")
+	assert_eq(run.sell_item(run.held_mods.kinds()[0]), "")
 	RunFlow.leave_shop()
 	_walk_to_an_encounter(run)
 	_play(run, true)
@@ -185,12 +187,12 @@ func test_selling_from_the_satchel_at_a_store_replays() -> void:
 
 ## WR8: each Workshop line that does not hold is caught at its line: a Mod bought under another
 ## name, a Removal from a Mod Slot that holds nothing, a Duplication at another price, and a
-## sale from the Satchel at another price.
+## sale from the Satchel or of a card at another price.
 func test_a_workshop_line_that_does_not_hold_is_caught_at_its_line() -> void:
 	_work_and_play_on()
 	var tampered: Dictionary = {
 		"workshop_bought": ["name", "Nothing"], "mod_removed": ["slot", 2], "card_duplicated": ["price", 1],
-		"item_sold": ["price", 9999],
+		"item_sold": ["price", 9999], "card_sold": ["price", 9999],
 	}
 	for kind: String in tampered:
 		var lines: Array[Dictionary] = _log()
@@ -209,6 +211,70 @@ func test_a_workshop_line_that_does_not_hold_is_caught_at_its_line() -> void:
 ## Satchel, buys the cheapest Mod, puts it on a card it fits, takes it off again, puts Nomad's on a Forest and takes it off, duplicates a
 ## card and sells a Potion, an Armor and a Mod from the Satchel; opens and closes the Deckbox,
 ## quits and continues, sells another Mod; then on to the first encounter, won.
+## K10 (milestone 29): going on past a Boss with Next Stage replays from the Run Log, the
+## Stage drawn the same.
+func test_next_stage_after_a_boss_replays() -> void:
+	var played: Run = _go_on_past_the_boss()
+
+	var replay: RunReplay = RunReplay.replay(_log())
+
+	assert_eq(replay.reason, "", "The replay holds at every line.")
+	assert_eq(replay.run.stage_visit.tier, 2)
+	assert_eq(_state_of(replay.run), _state_of(played))
+
+
+## P2 (milestone 24): a run whose Spoils paid Items replays to the same Satchel, with no line
+## of its own: the Items come from the Run Seed. Kitty Keep's Boss always pays one.
+func test_items_in_spoils_replay_to_the_same_satchel() -> void:
+	var played: Run = _go_on_past_the_boss()
+	var paid: int = 0
+	for line: Dictionary in _log():
+		assert_ne(line["kind"], "spoils_item", "No line of its own.")
+	for key: String in ["held_potions", "held_mods", "held_armor"]:
+		paid += str(played.to_data()[key]).length()
+
+	var replay: RunReplay = RunReplay.replay(_log())
+
+	assert_eq(replay.reason, "", "The replay holds at every line.")
+	assert_gt(paid, 0)
+	for key: String in ["held_potions", "held_mods", "held_armor"]:
+		assert_eq(replay.run.to_data()[key], played.to_data()[key], key)
+
+
+## K10: a log whose after_boss options were changed is caught at that line.
+func test_changed_after_boss_options_are_caught_at_their_line() -> void:
+	_go_on_past_the_boss()
+	var lines: Array[Dictionary] = _log()
+	var index: int = _first(lines, "after_boss")
+	lines[index]["options"] = ["next_stage"]
+
+	var replay: RunReplay = RunReplay.replay(lines)
+
+	assert_eq(replay.line, index)
+	assert_string_contains(replay.reason, "choices")
+
+
+## Plays Kitty Keep to its Boss, every encounter won, goes on with Next Stage and walks a
+## Node into the Stage drawn.
+func _go_on_past_the_boss() -> Run:
+	var run: Run = Run.debug(12, load(KITTY_KEEP) as StageDefinition)
+	RunFlow.start(run)
+	RunFlow.finish_intro()
+	while not run.is_stage_beaten():
+		_walk_to_an_encounter(run)
+		_play(run, true)
+		if not run.is_stage_beaten():
+			RunFlow.finish_spoils()
+	assert_true(RunFlow.asks_whether_to_go_on())
+	RunFlow.choose_next_stage()
+	RunFlow.finish_intro()
+	if run.stage_visit.must_take():
+		run.take_from_trove(0)
+	run.move_to(run.stage_visit.choices()[0])
+	RunFlow.arrive()
+	return run
+
+
 func _work_and_play_on() -> Run:
 	var run: Run = Run.debug(21, load(KITTY_KEEP) as StageDefinition)
 	RunFlow.start(run)
@@ -235,6 +301,7 @@ func _work_and_play_on() -> Run:
 	assert_eq(run.sell_item(run.held_potions.kinds()[0]), "")
 	assert_eq(run.sell_item(run.held_armor.kinds()[0]), "")
 	assert_eq(run.sell_item(run.held_mods.kinds()[0]), "")
+	assert_eq(run.sell(_a_rare(run)), "")
 	RunFlow.open_deckbox(RunFlow.Screen.WORKSHOP)
 	RunFlow.close_deckbox()
 	RunFlow.quit()
@@ -368,6 +435,8 @@ func _play(run: Run, won: bool) -> void:
 
 func _walk_to_an_encounter(run: Run) -> void:
 	while not run.stage_visit.must_play():
+		if run.stage_visit.must_take():
+			run.take_from_trove(0)
 		run.move_to(run.stage_visit.choices()[0])
 		RunFlow.arrive()
 

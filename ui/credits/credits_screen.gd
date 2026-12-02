@@ -9,7 +9,8 @@ extends Control
 ##
 ## Art Attribution (ArtAttribution) is a page of the Credits on the same ground, scrolled by
 ## the mouse wheel alone with no scroll bar, and not rolling. Its button reads "Credits"
-## while it is open, and returns to the roll from the top. Mouse only.
+## while it is open, and returns to the roll from the top. Mouse only, but for Escape, which
+## opens the Pause Menu over either (milestone 28), whose Quit goes as Main Menu does.
 ##
 ## Opened on its own (the main menu's --credits) --screenshot=/absolute/path.png saves a
 ## picture and quits, and --page=art shows Art Attribution.
@@ -36,6 +37,8 @@ const LAST_LINE: String = "Thanks for playing"
 var starts_itself: bool = true
 ## How the screen opens another scene. Tests replace it.
 var navigate: Callable = func(scene: String) -> void: SceneFade.change_scene(get_tree(), scene)
+## The Pause Menu over the screen (milestone 28).
+var run_pause: RunPause = null
 
 ## Whether the Credits have led to the main menu, so the menu's --credits does not open them
 ## again.
@@ -82,6 +85,9 @@ func begin() -> void:
 	page.position = Vector2(SCREEN.x - MARGIN - BUTTON_WIDTH, MARGIN)
 	add_child(page)
 	_show_page()
+	run_pause = RunPause.over(self, func(scene: String) -> void: navigate.call(scene),
+		GameSettings.PATH if starts_itself else "")
+	run_pause.quit = _leave
 
 
 ## Where the roll's top stands now: PACE pixels a second above the screen's foot, held once

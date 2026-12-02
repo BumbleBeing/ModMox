@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_hrccq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_rk6ip"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/use_up_cost.gd" id="3_f5mvc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="4_8ps8x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="5_cgxy6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/search_library_effect.gd" id="6_q3cxm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="7_qcpcw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_fmtwt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="9_5hm1k"]
+
+[sub_resource type="Resource" id="Resource_h2803"]
+script = ExtResource("3_f5mvc")
+
+[sub_resource type="Resource" id="Resource_8jgx3"]
+script = ExtResource("5_cgxy6")
+value = 1
+
+[sub_resource type="Resource" id="Resource_bkgav"]
+script = ExtResource("6_q3cxm")
+amount = SubResource("Resource_8jgx3")
+reveal = false
+
+[sub_resource type="Resource" id="Resource_fnqco"]
+script = ExtResource("7_qcpcw")
+costs = Array[ExtResource("2_rk6ip")]([SubResource("Resource_h2803")])
+effects = Array[ExtResource("4_8ps8x")]([SubResource("Resource_bkgav")])
+is_sorcery_speed = true
+
+[resource]
+script = ExtResource("9_5hm1k")
+name = "Demonic Brewtor"
+abilities = Array[ExtResource("1_hrccq")]([SubResource("Resource_fnqco")])
+rarity = 3

@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_31saj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_jlbxe"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/use_up_cost.gd" id="3_otqwm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="4_yicp6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="5_vrrj3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="6_dh167"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="7_a4rp2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="8_mgscb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_getnf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="10_qvlwy"]
+
+[sub_resource type="Resource" id="Resource_23sa5"]
+script = ExtResource("3_otqwm")
+
+[sub_resource type="Resource" id="Resource_clmmd"]
+script = ExtResource("5_vrrj3")
+value = 1
+
+[sub_resource type="Resource" id="Resource_6ajwk"]
+script = ExtResource("6_dh167")
+
+[sub_resource type="Resource" id="Resource_f7gcj"]
+script = ExtResource("7_a4rp2")
+amount = SubResource("Resource_clmmd")
+players = SubResource("Resource_6ajwk")
+
+[sub_resource type="Resource" id="Resource_ghsqk"]
+script = ExtResource("8_mgscb")
+costs = Array[ExtResource("2_jlbxe")]([SubResource("Resource_23sa5")])
+effects = Array[ExtResource("4_yicp6")]([SubResource("Resource_f7gcj")])
+
+[resource]
+script = ExtResource("10_qvlwy")
+name = "Diviner's Delight"
+abilities = Array[ExtResource("1_31saj")]([SubResource("Resource_ghsqk")])
+rarity = 1

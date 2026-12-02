@@ -169,6 +169,41 @@ func test_using_a_potion_removes_it_at_once_and_its_ability_resolves_later() -> 
 	assert_eq(Scenario.pt(engine, bear), [2, 2] as Array[int], "Until end of turn.")
 
 
+## ADR 0036's addendum, CR 113.7a, 608.2h: a used-up Potion is gone from the game, but its
+## ability still finds it as it last existed: its name, and its holder as its controller.
+func test_a_used_up_potion_is_found_as_it_last_existed() -> void:
+	var engine: MmEngine = _engine_ready([], [_big_gulp()])
+	var bear: int = Scenario.permanent_named(engine, engine.hero().id, "Bear")
+	var potion: int = _potion(engine, 0)
+
+	assert_eq(Scenario.activate(engine, potion, [MmReference.to_object(bear)]), "")
+
+	var state: MmGameState = engine.game_state()
+	assert_null(state.object(potion), "Gone from the game.")
+	assert_eq(state.command.size(), 0, "And from the command zone.")
+	var last_known: MmGameObject = state.object_or_last_known(potion)
+	assert_not_null(last_known, "CR 608.2h")
+	if last_known == null:
+		return
+	assert_eq(state.characteristics_of(last_known).name, "Big Gulp")
+	assert_eq(last_known.controller_id, engine.hero().id)
+
+
+## ADR 0036's addendum, CR 113.7a: the damage a Potion's ability deals comes from the
+## used-up Potion, a source its holder controls, so Cindercast Cuirass's "If a source you
+## control would deal noncombat damage..., it deals that much damage plus 1 instead" adds one.
+func test_a_used_up_potions_damage_comes_from_a_source_its_holder_controls() -> void:
+	var increase: DamageIncreaseAbility = DamageIncreaseAbility.new()
+	increase.sources = ControlledByFilter.new()
+	increase.is_noncombat_only = true
+	var engine: MmEngine = _engine_ready([Scenario.emblem("Cinders", [increase])], [_fire_brew()])
+
+	assert_eq(Scenario.activate(engine, _potion(engine, 0), [MmReference.to_player(engine.villain().id)]), "")
+	Scenario.resolve_stack(engine)
+
+	assert_eq(engine.villain().life, 16, "3 damage plus 1.")
+
+
 func test_a_potions_ability_on_the_stack_says_which_potion_it_came_from() -> void:
 	var engine: MmEngine = _engine_ready([_electromancers_boon()], [_big_gulp(), _big_gulp()])
 	var bear: int = Scenario.permanent_named(engine, engine.hero().id, "Bear")
@@ -335,6 +370,15 @@ func _big_gulp() -> MmCardDefinition:
 	ability.targets = [Scenario.target(Scenario.of_type(MmCardTypes.CardType.CREATURE))]
 	ability.effects = [Scenario.until_end_of_turn(Scenario.modify_pt(2, 2, Scenario.targeted(0)))]
 	return Scenario.emblem("Big Gulp", [ability])
+
+
+## A Potion: "This potion deals 3 damage to any target."
+func _fire_brew() -> MmCardDefinition:
+	var ability: ActivatedAbility = ActivatedAbility.new()
+	ability.costs = [UseUpCost.new()]
+	ability.targets = [Scenario.any_target()]
+	ability.effects = [Scenario.deal_damage(3, Scenario.targeted(0))]
+	return Scenario.emblem("Fire Brew", [ability])
 
 
 func _free_ability(effects: Array[MmEffect]) -> ActivatedAbility:

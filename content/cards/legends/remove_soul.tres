@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_p3x8h"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_5nkw6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_xaj8h"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_1tgiy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/counter_effect.gd" id="3_5r60m"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_vwdbx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_soqkb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="6_jcvq1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="7_j7onw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="8_tf7fg"]
+
+[sub_resource type="Resource" id="Resource_xxp05"]
+script = ExtResource("4_vwdbx")
+
+[sub_resource type="Resource" id="Resource_i1yc0"]
+script = ExtResource("3_5r60m")
+selection = SubResource("Resource_xxp05")
+
+[sub_resource type="Resource" id="Resource_icwvj"]
+script = ExtResource("8_tf7fg")
+
+[sub_resource type="Resource" id="Resource_wxljy"]
+script = ExtResource("6_jcvq1")
+filter = SubResource("Resource_icwvj")
+among = 1
+
+[sub_resource type="Resource" id="Resource_ieb8c"]
+script = ExtResource("7_j7onw")
+targets = Array[ExtResource("6_jcvq1")]([SubResource("Resource_wxljy")])
+effects = Array[ExtResource("2_xaj8h")]([SubResource("Resource_i1yc0")])
+
+[sub_resource type="Resource" id="Resource_e5ask"]
+script = ExtResource("2_5nkw6")
+generic = 1
+symbols = Array[int]([1])
+
+[resource]
+script = ExtResource("3_1tgiy")
+name = "Remove Soul"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_e5ask")
+abilities = Array[ExtResource("1_p3x8h")]([SubResource("Resource_ieb8c")])

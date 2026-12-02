@@ -65,6 +65,7 @@ static func for_run(run: Run) -> EncounterRequest:
 	request.hero_portrait = run.hero.portrait
 	request.hero_pain_portrait = run.hero.pain_portrait
 	request.villain = run.stage_visit.meeting
+	# ADR 0116: a Stage played at another Tier brings its Villains as they are at its own.
 	request.villain_setup = request.villain.setup_for_tier(run.stage_visit.stage.tier)
 	request.villain_name = request.villain.name
 	request.villain_portrait = request.villain.sprite

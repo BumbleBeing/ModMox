@@ -114,8 +114,10 @@ func test_each_random_stream_goes_on_as_if_never_saved() -> void:
 	assert_eq(_bases_of(loaded.last_spoils.cards), _bases_of(run.last_spoils.cards))
 	for walked: Run in [run, loaded]:
 		walked.stage_visit.is_won = true
-		walked.enter_next_stage()
+		# Milestone 29: with Kitty Keep alone Ready, the next Stage is drawn by Next Stage.
+		walked.go_on_to_next_stage()
 	assert_eq(loaded.stage_visit.stage.resource_path, run.stage_visit.stage.resource_path)
+	assert_eq(loaded.stage_visit.tier, run.stage_visit.tier)
 	assert_eq(_visit_of(loaded.stage_visit), _visit_of(run.stage_visit))
 
 
@@ -204,9 +206,12 @@ func _walked_run() -> Run:
 	_move_to_an_encounter(run)
 	run.record_encounter(true)
 	run.stage_visit.is_won = true
-	run.enter_next_stage()
+	# Milestone 29: with Kitty Keep alone Ready, the run goes on with Next Stage.
+	run.go_on_to_next_stage()
 	_move_to_an_encounter(run)
 	run.record_encounter(false)
+	if run.stage_visit.must_take():
+		run.take_from_trove(0)
 	run.move_to(run.stage_visit.choices()[0])
 	run.gold += 7
 	var ember: Mod = _saved_mod(DeckbuilderSample.cycling_mod("Ember", MmMana.Type.RED), MOD_PATH)
@@ -246,6 +251,8 @@ func _saved_mod(mod: Mod, path: String) -> Mod:
 
 func _move_to_an_encounter(run: Run) -> void:
 	while not run.stage_visit.must_play():
+		if run.stage_visit.must_take():
+			run.take_from_trove(0)
 		run.move_to(run.stage_visit.choices()[0])
 
 

@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_kn3oc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/menace_ability.gd" id="2_d0gx4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_x8ydp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_53klf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="3_wlsx3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="4_aphns"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/source_selection.gd" id="5_lis5k"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="6_n545d"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="7_cc8py"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="8_k7638"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="10_d1btb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="11_mmyrb"]
+
+[sub_resource type="Resource" id="Resource_6k5fr"]
+script = ExtResource("2_d0gx4")
+
+[sub_resource type="Resource" id="Resource_pgxsp"]
+script = ExtResource("5_lis5k")
+
+[sub_resource type="Resource" id="Resource_qvt0r"]
+script = ExtResource("6_n545d")
+value = 1
+
+[sub_resource type="Resource" id="Resource_a5r3o"]
+script = ExtResource("6_n545d")
+value = 1
+
+[sub_resource type="Resource" id="Resource_u0a2h"]
+script = ExtResource("7_cc8py")
+power = SubResource("Resource_qvt0r")
+toughness = SubResource("Resource_a5r3o")
+affected = SubResource("Resource_pgxsp")
+
+[sub_resource type="Resource" id="Resource_d3p73"]
+script = ExtResource("8_k7638")
+continuous = SubResource("Resource_u0a2h")
+
+[sub_resource type="Resource" id="Resource_r36r7"]
+script = ExtResource("2_x8ydp")
+generic = 1
+symbols = Array[int]([2])
+
+[sub_resource type="Resource" id="Resource_i6e5c"]
+script = ExtResource("10_d1btb")
+mana_cost = SubResource("Resource_r36r7")
+effects = Array[ExtResource("4_aphns")]([SubResource("Resource_d3p73")])
+
+[sub_resource type="Resource" id="Resource_nhkct"]
+script = ExtResource("2_x8ydp")
+symbols = Array[int]([2])
+
+[resource]
+script = ExtResource("3_53klf")
+name = "Ravine Raider"
+card_types = Array[int]([1])
+subtypes = Array[String](["Lizard", "Rogue"])
+mana_cost = SubResource("Resource_nhkct")
+power = 1
+toughness = 1
+abilities = Array[ExtResource("1_kn3oc")]([SubResource("Resource_6k5fr"), SubResource("Resource_i6e5c")])

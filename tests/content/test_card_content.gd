@@ -3135,6 +3135,35 @@ func test_rabid_attack_pumps_each_chosen_creature_and_draws_a_card_for_each_that
 
 	assert_eq(hero.hand.size(), hand - 3 + 2, "A card for the Bear and the Elf, none for the Ogre.")
 
+
+func test_dream_eater_surveils_four_then_may_return_a_nonland_permanent_an_opponent_controls() -> void:
+	var held: Array[MmCardDefinition] = [Scenario.free_copy(_card("guilds_of_ravnica", "dream_eater"))]
+	var villain_creatures: Array[MmCardDefinition] = [Scenario.creature("Bear", 2, 2)]
+	var none: Array[MmCardDefinition] = []
+	var engine: MmEngine = Scenario.permanents_ready_with(Scenario.combat_setup(none, villain_creatures, held), none,
+		villain_creatures, held, none, 3, MmTurn.Step.PRECOMBAT_MAIN)
+	assert_not_null(engine, "No seed gave the needed hand.")
+	var hero: MmPlayer = engine.hero()
+	var villain: MmPlayer = engine.villain()
+	var bear: int = Scenario.permanent_named(engine, villain.id, "Bear")
+	var graveyard: int = hero.graveyard.size()
+	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, hero, "Dream Eater")), "")
+	assert_eq(Scenario.pass_to_surveil(engine), "")
+	var asked: SurveilDecision = engine.pending_decision() as SurveilDecision
+	assert_eq(asked.card_ids.size(), 4)
+
+	assert_eq(engine.submit([[asked.card_ids[0]], asked.card_ids.slice(1)]), "")
+
+	assert_eq(hero.graveyard.size(), graveyard + 1, "The surveil is done before the reflexive trigger.")
+	var decision: ChooseTargetDecision = engine.pending_decision() as ChooseTargetDecision
+	assert_not_null(decision, "CR 603.12: \"When you do\" follows the surveil, with no \"you may\" before it.")
+	assert_eq(decision.candidates.size(), 1, "Only the Villain's nonland permanent.")
+	assert_eq(Scenario.choose_target(engine, MmReference.to_object(bear)), "")
+	assert_eq(Scenario.pass_to_yes_or_no(engine), "")
+	assert_eq(engine.submit(ChooseYesOrNoDecision.Choice.YES), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	assert_ne(Scenario.card_in_hand(engine, villain, "Bear"), -1, "Returned to its owner's hand.")
+
 ## Casts Black Sun's Twilight from the Hero's hand with [param x], choosing [param targets]
 ## for its "up to one target creature", and pays from the Pearl Bird's mana.
 func _cast_twilight(engine: MmEngine, x: int, targets: Array[MmReference]) -> String:

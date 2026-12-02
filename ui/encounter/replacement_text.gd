@@ -28,7 +28,7 @@ static func effect_text(active: ActiveReplacementEffect, view: MmPlayerView, nam
 	var whom: String = " or ".join(affected_names)
 	var prevent: PreventDamageReplacementEffect = active.effect as PreventDamageReplacementEffect
 	if prevent != null:
-		var to_whom: String = "" if whom == "" else " to " + whom
+		var to_whom: String = "" if whom == "" else (" to and dealt by " if prevent.prevents_damage_they_deal else " to ") + whom
 		if active.remaining != ActiveReplacementEffect.UNLIMITED:
 			return "Prevent the next %d damage that would be dealt%s this turn." % [active.remaining, to_whom]
 		var by_whom: String = "" if prevent.sources == null else " by " + AbilityText.things(prevent.sources)

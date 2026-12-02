@@ -98,6 +98,16 @@ func put_on(armor: Armor) -> bool:
 	return true
 
 
+## Puts on a held [param armor] if nothing is Worn in its Armor Slot, as a Trove does with an
+## Armor it hands out (milestone 26). Putting it on that way is not logged, being part of what
+## handed it out. Says whether it was put on.
+func put_on_if_empty(armor: Armor) -> bool:
+	if not _armor.has(armor) or _worn.has(armor.slot):
+		return false
+	_worn[armor.slot] = armor
+	return true
+
+
 ## Takes off whatever is Worn in [param armor_slot], which stays held. False if nothing is.
 func take_off(armor_slot: Armor.Slot) -> bool:
 	if not _worn.has(armor_slot):

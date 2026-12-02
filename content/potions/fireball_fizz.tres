@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_w3jsn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_l024c"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/use_up_cost.gd" id="3_xpxjc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="4_v838q"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="5_cbumd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="6_1rujx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/deal_damage_effect.gd" id="7_uuibj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="8_b4mkg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_nm2n2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="10_gaudx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_player_filter.gd" id="11_wj4i6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="12_bb54c"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/any_of_filter.gd" id="13_0drs4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="14_uv2ia"]
+
+[sub_resource type="Resource" id="Resource_pl5e0"]
+script = ExtResource("3_xpxjc")
+
+[sub_resource type="Resource" id="Resource_ix5nr"]
+script = ExtResource("5_cbumd")
+value = 3
+
+[sub_resource type="Resource" id="Resource_i7xs3"]
+script = ExtResource("6_1rujx")
+
+[sub_resource type="Resource" id="Resource_jfkqt"]
+script = ExtResource("7_uuibj")
+amount = SubResource("Resource_ix5nr")
+recipients = SubResource("Resource_i7xs3")
+
+[sub_resource type="Resource" id="Resource_nj32v"]
+script = ExtResource("11_wj4i6")
+
+[sub_resource type="Resource" id="Resource_b1e2s"]
+script = ExtResource("12_bb54c")
+
+[sub_resource type="Resource" id="Resource_n871m"]
+script = ExtResource("13_0drs4")
+filters = Array[ExtResource("10_gaudx")]([SubResource("Resource_nj32v"), SubResource("Resource_b1e2s")])
+
+[sub_resource type="Resource" id="Resource_wn2vk"]
+script = ExtResource("9_nm2n2")
+filter = SubResource("Resource_n871m")
+
+[sub_resource type="Resource" id="Resource_so3m7"]
+script = ExtResource("8_b4mkg")
+costs = Array[ExtResource("2_l024c")]([SubResource("Resource_pl5e0")])
+targets = Array[ExtResource("9_nm2n2")]([SubResource("Resource_wn2vk")])
+effects = Array[ExtResource("4_v838q")]([SubResource("Resource_jfkqt")])
+
+[resource]
+script = ExtResource("14_uv2ia")
+name = "Fireball Fizz"
+abilities = Array[ExtResource("1_w3jsn")]([SubResource("Resource_so3m7")])
+rarity = 1

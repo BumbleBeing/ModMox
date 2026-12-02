@@ -26,3 +26,9 @@ Cutthroat Centurion says "Sacrifice another artifact or creature: This creature 
 
 `AbilityText` adds "only once each turn" to the restrictions, as Oracle does: "Activate only once each turn.", or "Activate only as a sorcery and only once each turn."
 
+
+## Addendum: a used-up Potion is kept as it last existed
+
+Fireball Fizz says "This potion deals 3 damage to any target." Its damage is dealt by the Potion, which its cost has already removed from the game. The rules keep such a source as it last existed: an ability that references its source or the source's controller uses the source's last known information (CR 113.7a, 608.2h). Before this addendum the engine kept nothing of a used-up Potion, so "a source you control", as Cindercast Cuirass's Emblem says, found no source and added nothing.
+
+**`PotionUsedEvent` freezes the Potion and records its departure before removing it**, the same two steps `ZoneChangeEvent` takes for a permanent leaving the battlefield. The Potion is gone from the command zone and from the game as before, and can be neither found there nor targeted. Only a look-up of an object as it last existed, `MmGameState.object_or_last_known()`, finds it, with its name, its abilities, and its holder as its controller. A Potion's ability that deals damage is therefore dealt by a source its holder controls, as an Emblem's is. Undo and replay need nothing new: the departed objects are part of the state that is copied and fingerprinted.

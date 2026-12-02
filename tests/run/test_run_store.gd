@@ -2,9 +2,10 @@ extends GutTest
 ## SR5 to SR7 and SR10 (milestone 24, ADRs 0070 and 0071): the Store in a run. Arriving at a
 ## Store's Node rolls its stock from Content: the Tier's Store Pool, every Potion, Armor and
 ## Mod. A purchase takes the price off the gold and puts the good in the Collection, as it
-## is and in no Deck, or in the Satchel; a sale pays a third of a card's Store price and takes
-## it out of the Collection and every Deck. The stock and what was bought are run state while
-## the Hero stands on the Node, saved and restored exactly, and forgotten once they move on.
+## is and in no Deck, or in the Satchel; a sale pays a quarter of a card's Store price
+## (changed after milestone 29 from a third) and takes it out of the Collection and every
+## Deck. The stock and what was bought are run state while the Hero stands on the Node, saved
+## and restored exactly, and forgotten once they move on.
 
 const Sample := preload("res://tests/support/store_sample.gd")
 const ANCESTRAL_RECALL: String = "res://content/cards/alpha/ancestral_recall.tres"
@@ -125,15 +126,15 @@ func test_a_sold_good_or_one_from_another_store_cannot_be_bought() -> void:
 	assert_eq(run.gold, gold)
 
 
-## SR6: selling a card pays a third of its Store price as it is and takes it out of the
+## SR6: selling a card pays a quarter of its Store price as it is and takes it out of the
 ## Collection and every Deck, which may leave a Deck under 40 cards.
-func test_selling_a_card_pays_a_third_and_takes_it_out_of_every_deck() -> void:
+func test_selling_a_card_pays_a_quarter_and_takes_it_out_of_every_deck() -> void:
 	var run: Run = _at_a_store(4)
 	var deck: Deck = run.deckbox.active()
 	var card: DeckbuilderCard = run.collection.card(deck.card_ids[0])
 	var other: Deck = run.deckbox.duplicate_deck(deck)
 	var gold: int = run.gold
-	var paid: int = Prices.of_card(card) / 3
+	var paid: int = Prices.of_card(card) / 4
 
 	assert_eq(run.sell(card), "")
 
@@ -143,8 +144,8 @@ func test_selling_a_card_pays_a_third_and_takes_it_out_of_every_deck() -> void:
 	assert_false(other.card_ids.has(card.id))
 
 
-## SR6: a Power-9 card and a basic land cannot be sold, and nothing is sold away from a Store.
-func test_some_cards_cannot_be_sold_and_none_away_from_a_store() -> void:
+## SR6: a Power-9 card and a basic land cannot be sold, and nothing is sold away from a shop.
+func test_some_cards_cannot_be_sold_and_none_away_from_a_shop() -> void:
 	var run: Run = _at_a_store(4)
 	var power_nine: DeckbuilderCard = run.collection.add(_run_card(ANCESTRAL_RECALL))
 	var forest: DeckbuilderCard = run.collection.add(_run_card(FOREST), [Sample.land_mod("Land Mod")])
@@ -157,7 +158,8 @@ func test_some_cards_cannot_be_sold_and_none_away_from_a_store() -> void:
 	assert_ne(run.sell(forest), "")
 	assert_true(run.can_sell(plain))
 	_move_on(run)
-	assert_ne(run.sell(plain), "", "away from the Store")
+	assert_true(run.store_stock() == null and run.workshop_stock() == null, "at no shop")
+	assert_ne(run.sell(plain), "", "away from a shop")
 	assert_eq(run.gold, gold)
 	assert_true(run.collection.owns(power_nine) and run.collection.owns(forest) and run.collection.owns(plain))
 
@@ -173,6 +175,8 @@ func test_moving_on_forgets_the_stock() -> void:
 		if run.stage_visit.must_play():
 			run.record_encounter(true)
 		else:
+			if run.stage_visit.must_take():
+				run.take_from_trove(0)
 			run.move_to(_a_store_if_offered(run))
 
 	assert_eq(run.stage_visit.node().kind, StageMap.Kind.STORE, "the Stage's last Store")
@@ -246,6 +250,8 @@ func test_continue_at_a_store_reopens_it_as_it_was_left() -> void:
 func _at_a_store(run_seed: int) -> Run:
 	var run: Run = Run.debug(run_seed)
 	while run.stage_visit.node().kind != StageMap.Kind.STORE:
+		if run.stage_visit.must_take():
+			run.take_from_trove(0)
 		run.move_to(run.stage_visit.choices()[0])
 	return run
 
@@ -280,6 +286,8 @@ func _on_the_map(run_seed: int) -> Run:
 
 ## Moves the Hero on from where they stand, to the first Node offered.
 func _move_on(run: Run) -> void:
+	if run.stage_visit.must_take():
+		run.take_from_trove(0)
 	assert_eq(run.move_to(run.stage_visit.choices()[0]), "")
 
 

@@ -14,11 +14,15 @@ func _init(potion_object_id: int) -> void:
 	object_id = potion_object_id
 
 
-## Records whose Potion it was and which, then removes it from the game.
+## Records whose Potion it was and which, then removes it from the game, kept as it last
+## existed (ADR 0036's addendum): its ability still uses its last known information, such as
+## who controlled the source of the damage it deals (CR 113.7a, 608.2h).
 func apply(state: MmGameState) -> void:
 	var potion: MmGameObject = state.object(object_id)
 	player_id = potion.owner_id
 	potion_index = potion.potion_index
+	potion.freeze_last_known(state.characteristics_of(potion))
+	state.record_departure(potion)
 	state.command.remove(potion)
 	state.retire_object(potion)
 

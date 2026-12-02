@@ -4,8 +4,8 @@ extends RefCounted
 ## one price for each kind of good and Rarity, worked out by one formula and never varied. A card's Store price
 ## starts from its Rarity's price, each Hex on it takes 40% off what is left, then half of each
 ## Mod's Workshop price is added, rounded to the nearest 5 and never below 5. An Armor has no
-## Rarity and carries its own price. A Store buys at a third of what it sells for, rounded
-## down, and a Workshop buys every Item that is not a card the same way. A Removal is one flat
+## Rarity and carries its own price. Either shop buys an Item at a third of what a shop sells
+## it for, and a card at a quarter of its Store price, each rounded down. A Removal is one flat
 ## price, and a Duplication costs the card's Store price as it is. The numbers are
 ## placeholders (roadmap, milestones 24 and 25) and do not change with the Tier.
 
@@ -17,8 +17,11 @@ const MOD: Array[int] = [40, 75, 125, 160]
 ## What each Hex takes off a card's price, of what is left.
 const HEX_DISCOUNT: float = 0.4
 const LOWEST: int = 5
-## What a Store pays is its price divided by this, rounded down.
+## What a shop pays for an Item is its price divided by this, rounded down.
 const SALE_DIVISOR: int = 3
+## What a shop pays for a card is its Store price divided by this, rounded down (a third until
+## the change after milestone 29).
+const CARD_SALE_DIVISOR: int = 4
 ## What a Workshop asks for a Removal, whatever it takes off (milestone 25).
 const REMOVAL: int = 60
 
@@ -51,7 +54,7 @@ static func of_mod(mod: Mod) -> int:
 	return MOD[mini(mod.rarity, MOD.size() - 1)]
 
 
-## What a Store pays for what it would sell for [param price].
+## What a shop pays for an Item it would sell for [param price].
 static func sale_of(price: int) -> int:
 	return price / SALE_DIVISOR
 
@@ -71,12 +74,13 @@ static func sale_of_item(item: Resource) -> int:
 	return sale_of(of_item(item))
 
 
-## What a Store pays for [param card] as it is, its Mods going with it.
+## What a shop pays for [param card] as it is, its Mods going with it: a quarter of its Store
+## price, rounded down.
 static func sale_of_card(card: DeckbuilderCard) -> int:
-	return sale_of(of_card(card))
+	return of_card(card) / CARD_SALE_DIVISOR
 
 
-## Whether a Store buys [param card]: never a Power-9 card, which has no price, nor a basic
+## Whether a shop buys [param card]: never a Power-9 card, which has no price, nor a basic
 ## land, which a Deck counts for free (ADR 0028), with a Mod or without.
 static func can_be_sold(card: DeckbuilderCard) -> bool:
 	return card.run_card.base.rarity != MmCardDefinition.Rarity.POWER_NINE and not card.is_basic_land()

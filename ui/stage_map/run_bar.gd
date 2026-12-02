@@ -83,7 +83,7 @@ func _init() -> void:
 ## Shows [param run]: its Stage and Tier, its Hearts, full and empty, and its gold.
 func show_run(run: Run) -> void:
 	_stage_name.text = run.stage_visit.stage.name
-	_tier.text = "Tier %d" % run.stage_visit.stage.tier
+	_tier.text = "Tier %d" % run.stage_visit.tier
 	for child: Node in _hearts.get_children():
 		_hearts.remove_child(child)
 		child.queue_free()

@@ -7,8 +7,9 @@ extends Control
 ## the deckbuilder on a made-up run, for pictures. --stage-map opens the Stage Map of a
 ## debug run (--run-seed=N, --stage=red, --tier=N), for pictures, --satchel the same with
 ## the Satchel open (milestone 24), --store the Store beside its Start Node (milestone 24),
-## --workshop the Workshop beside it (milestone 25), and --spoils the Spoils
-## screen of a win in one (--rank=lesser, elite or boss). --run-won and --run-lost open the
+## --workshop the Workshop beside it (milestone 25), --trove the Stage Map on its first Trove,
+## walked to through its Elite Encounter, with the Trove's window open (milestone 26), and
+## --spoils the Spoils screen of a win in one (--rank=lesser, elite or boss). --run-won and --run-lost open the
 ## end of a debug run, and --credits the Credits (milestone 19). --choose-hero opens Choose your
 ## Hero (milestone 22). Start Run (debug) begins a debug run on the Stage Intro, in Kitty Keep,
 ## the Stage being built first (milestones 16 and 17), playing as Urza.
@@ -63,6 +64,7 @@ const BACK: String = "Back"
 const REFUSAL_TITLE: String = "Your saved run can't be continued"
 const REFUSAL_BODY: String = "It was saved by Demo %s, and this is Demo %s."
 const OK: String = "OK"
+const CREDITS: String = "Credits"
 const OPT_IN_TITLE: String = "Share your Run Logs?"
 const OPT_IN_BODY: String = "When a run ends, ModMox can send its Run Log, a record of every choice made in the run, to the developer's Discord to help improve the game. Nothing else is sent, and a copy is always kept on your computer. You can change this in Settings."
 const SHARE: String = "Share"
@@ -148,6 +150,15 @@ func _ready() -> void:
 		RunFlow.finish_intro()
 		WorkshopScreen.walk_to_a_workshop(RunFlow.run)
 		navigate.call_deferred(Screens.scene(RunFlow.arrive()))
+		return
+	# Milestone 26: a debug run walked onto a Trove, through its Elite Encounter, its window open.
+	if arguments.has(TroveWindow.FLAG) and not StageMapScreen.has_left:
+		_is_skipping = true
+		RunFlow.start(StageMapScreen.debug_run_from(arguments))
+		RunFlow.finish_intro()
+		TroveWindow.walk_to_a_trove(RunFlow.run)
+		RunFlow.arrive()
+		navigate.call_deferred(Screens.STAGE_MAP)
 		return
 	if arguments.has(SpoilsScreen.FLAG) and not SpoilsScreen.has_left:
 		_is_skipping = true
@@ -253,6 +264,8 @@ func _ready() -> void:
 		_add(column, "Start Encounter", func() -> void: navigate.call(START_FORM))
 		_add(column, START_RUN, _ask_to_start_run)
 		_add(column, "Card Gallery", func() -> void: navigate.call(CARD_GALLERY))
+	# Milestone 29: the only way to the Credits, in every build.
+	_add(column, CREDITS, func() -> void: navigate.call(Screens.CREDITS))
 	_add(column, "Quit Game", func() -> void: quit.call())
 	_ask_to_share()
 	_show_next_dialog()

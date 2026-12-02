@@ -1,8 +1,9 @@
 extends GutTest
 ## The Spoils of a win (milestone 18, ADR 0039), rolled on their own: how much gold and how
 ## many cards each Rank pays at each Tier, and which cards, drawn evenly from the copies in
-## the Villain's deck for that Tier, never its basic lands. Every number here is the spec's,
-## written out, never worked out the way the roll works it out.
+## the Villain's deck for that Tier, never its basic lands; and from milestone 24 the Item it
+## pays now and then, and a Boss always. Every number here is the spec's, written out, never
+## worked out the way the roll works it out.
 
 const ALPHA: String = "res://content/cards/alpha/%s.tres"
 const LESSER: StageMap.Kind = StageMap.Kind.LESSER
@@ -178,6 +179,137 @@ func assert_shares(shares: Dictionary, expected: Dictionary) -> void:
 
 
 ## A Villain with one setup: a copy of each card named, by file in content/cards/alpha/.
+## I1 (milestone 24): the same Run Seed gives the same Item.
+func test_the_same_run_seed_gives_the_same_item() -> void:
+	var villain: Villain = _villain(["lightning_bolt"])
+	for run_seed: int in 30:
+		var first: Spoils = SpoilsRoll.roll(BOSS, 1, villain, RunRandom.new(run_seed))
+		var again: Spoils = SpoilsRoll.roll(BOSS, 1, villain, RunRandom.new(run_seed))
+		assert_not_null(first.item, "A Boss always pays an Item.")
+		assert_eq(again.item, first.item, "seed %d" % run_seed)
+
+
+## I2: a Lesser Villain pays an Item about 15% of the time, an Elite about 35% and a Boss
+## every time.
+func test_how_often_each_rank_pays_an_item() -> void:
+	for rank: StageMap.Kind in [LESSER, ELITE, BOSS]:
+		var paid: int = 0
+		for run_seed: int in MANY:
+			if SpoilsRoll.roll_item(rank, 1, RunRandom.new(run_seed), _potions(), _mods(), _armor()) != null:
+				paid += 1
+		var expected: float = {LESSER: 0.15, ELITE: 0.35, BOSS: 1.0}[rank]
+		assert_almost_eq(paid / float(MANY), expected, 0.03, "Rank %d" % rank)
+
+
+## I3: an Item is a Potion 60%, a Mod 35% or an Armor 5% at Lesser and Elite, and a Potion
+## 40%, a Mod 45% or an Armor 15% from a Boss.
+func test_the_kind_of_item_each_rank_pays() -> void:
+	var odds: Dictionary = {LESSER: [0.60, 0.35, 0.05], ELITE: [0.60, 0.35, 0.05], BOSS: [0.40, 0.45, 0.15]}
+	for rank: StageMap.Kind in [LESSER, ELITE, BOSS]:
+		var kinds: Array[int] = [0, 0, 0]
+		var paid: int = 0
+		for run_seed: int in MANY:
+			var item: Resource = SpoilsRoll.roll_item(rank, 1, RunRandom.new(run_seed), _potions(), _mods(), _armor())
+			if item == null:
+				continue
+			paid += 1
+			kinds[2 if item is Armor else (1 if item is Mod else 0)] += 1
+		for kind: int in 3:
+			assert_almost_eq(kinds[kind] / float(paid), float(odds[rank][kind]), 0.04, "Rank %d, kind %d" % [rank, kind])
+
+
+## I3: a kind with nothing to draw is rolled again among the rest, as a Trove's is: with no
+## Armor, a Boss's Item is a Potion 40 times in 85 and a Mod 45.
+func test_a_kind_with_nothing_to_draw_is_rolled_again() -> void:
+	var potions: int = 0
+	for run_seed: int in MANY:
+		var item: Resource = SpoilsRoll.roll_item(BOSS, 1, RunRandom.new(run_seed), _potions(), _mods(), [] as Array[Armor])
+		assert_not_null(item)
+		if item is MmCardDefinition:
+			potions += 1
+	assert_almost_eq(potions / float(MANY), 40.0 / 85.0, 0.03)
+
+
+## I4: Potions and Mods are drawn with the Rarity odds of the Tier given: a Common Potion 55
+## times in a hundred at Tier 1 and 20 at Tier 5.
+func test_items_are_drawn_with_the_tiers_rarity_odds() -> void:
+	for tier: int in [1, 5]:
+		var commons: int = 0
+		for run_seed: int in MANY:
+			var potion: MmCardDefinition = SpoilsRoll.roll_item(BOSS, tier, RunRandom.new(run_seed), _potions(),
+				[] as Array[Mod], [] as Array[Armor]) as MmCardDefinition
+			if potion.rarity == MmCardDefinition.Rarity.COMMON:
+				commons += 1
+		assert_almost_eq(commons / float(MANY), 0.55 if tier == 1 else 0.20, 0.03, "Tier %d" % tier)
+
+
+## I5: a Spoils Mod is never a Hex nor a Unique Mod.
+func test_a_spoils_mod_is_never_a_hex_nor_unique() -> void:
+	var hex: Mod = _mod("Hex", Mod.Rarity.COMMON, true)
+	var unique: Mod = _mod("Unique", Mod.Rarity.UNIQUE)
+	var plain: Mod = _mod("Plain", Mod.Rarity.COMMON)
+	for run_seed: int in 400:
+		var item: Resource = SpoilsRoll.roll_item(BOSS, 1, RunRandom.new(run_seed), [] as Array[MmCardDefinition],
+			[hex, unique, plain] as Array[Mod], [] as Array[Armor])
+		assert_eq(item, plain, "seed %d" % run_seed)
+
+
+## I6: the Item draws from a stream of its own, so the gold and the cards are what they were.
+func test_the_item_draws_from_a_stream_of_its_own() -> void:
+	var villain: Villain = _villain(["lightning_bolt", "giant_growth", "terror", "fog", "shatter", "dark_ritual"])
+	for run_seed: int in 50:
+		var plain: Spoils = SpoilsRoll.roll(BOSS, 1, villain, RunRandom.new(run_seed))
+		var item_moved: RunRandom = RunRandom.new(run_seed)
+		for index: int in 7:
+			item_moved.pick(RunRandom.SPOILS_ITEM, 100)
+		var moved: Spoils = SpoilsRoll.roll(BOSS, 1, villain, item_moved)
+		assert_eq(moved.gold, plain.gold, "gold, seed %d" % run_seed)
+		assert_eq(_names(moved), _names(plain), "cards, seed %d" % run_seed)
+		var gold_moved: RunRandom = RunRandom.new(run_seed)
+		for index: int in 7:
+			gold_moved.pick(RunRandom.SPOILS_GOLD, 100)
+			gold_moved.pick(RunRandom.SPOILS_CARDS, 100)
+		assert_eq(SpoilsRoll.roll(BOSS, 1, villain, gold_moved).item, plain.item, "item, seed %d" % run_seed)
+
+
+## A Potion of each Rarity, Common to Mythic.
+func _potions() -> Array[MmCardDefinition]:
+	var made: Array[MmCardDefinition] = []
+	for rarity: int in 4:
+		var potion: MmCardDefinition = MmCardDefinition.new()
+		potion.name = "Potion %d" % rarity
+		potion.rarity = rarity as MmCardDefinition.Rarity
+		made.append(potion)
+	return made
+
+
+## A Mod of each Rarity, Common to Mythic.
+func _mods() -> Array[Mod]:
+	var made: Array[Mod] = []
+	for rarity: int in 4:
+		made.append(_mod("Mod %d" % rarity, rarity as Mod.Rarity))
+	return made
+
+
+func _mod(mod_name: String, rarity: Mod.Rarity, is_hex: bool = false) -> Mod:
+	var made: Mod = Mod.new()
+	made.name = mod_name
+	made.rarity = rarity
+	made.is_hex = is_hex
+	return made
+
+
+## An Armor for each Armor Slot.
+func _armor() -> Array[Armor]:
+	var made: Array[Armor] = []
+	for slot: Armor.Slot in [Armor.Slot.HELM, Armor.Slot.CUIRASS, Armor.Slot.GREAVES]:
+		var armor: Armor = Armor.new()
+		armor.name = "Armor %d" % slot
+		armor.slot = slot
+		made.append(armor)
+	return made
+
+
 func _villain(files: Array[String]) -> Villain:
 	var setup: MmPlayerSetup = MmPlayerSetup.new()
 	for file: String in files:

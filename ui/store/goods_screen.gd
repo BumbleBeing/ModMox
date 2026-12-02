@@ -6,6 +6,7 @@ extends Control
 ## over the screen, and the Pause Menu over that. Each screen lays out its own goods and says
 ## what buying one does.
 
+const SELL_CARDS: String = "Sell Cards"
 const SATCHEL: String = "Satchel"
 const DECKBOX: String = "Deckbox"
 const LEAVE: String = "Leave"
@@ -134,6 +135,19 @@ func _add_satchel_and_pause(run: Run) -> void:
 	_satchel.sold.connect(_show_gold)
 	run_pause = RunPause.over(self, func(scene: String) -> void: navigate.call(scene),
 		GameSettings.PATH if starts_itself else "")
+	run_pause.escape_first = _close_first
+
+
+## What Escape does before the Pause Menu opens (milestone 28): closes the Satchel or the
+## Collection Window, and says whether it did.
+func _close_first() -> bool:
+	if _satchel.is_open():
+		_satchel.close()
+	elif _window != null:
+		_window.close()
+	else:
+		return false
+	return true
 
 
 ## The top bar on [param bar]: [param title] at its left, then the gold panel, with

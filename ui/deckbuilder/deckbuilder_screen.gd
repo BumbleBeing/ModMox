@@ -33,6 +33,10 @@ extends Control
 ## stays on the screen; it refuses only a name that is empty or taken. Exit goes back to
 ## the main menu, asking first if there are unsaved changes.
 ##
+## Escape lets a selected card go, or closes the Modify Window or the unsaved-changes prompt,
+## and otherwise opens the Pause Menu (milestone 28), whose Quit with unsaved changes asks
+## first. While it is open the screen takes no clicks.
+##
 ## Steps 2 to 8 of the prototype.
 ## Add --screenshot=/absolute/path.png to save a picture and quit, and --select="Card Name"
 ## to have that Deck card selected in it, with --mods to open the Modify Window for it, and
@@ -59,6 +63,8 @@ const GLOW_RATE: float = 14.0
 ## The border of the selected card.
 const SELECTED_RING: Color = Color("#7fd4ff")
 const MENU: String = "res://ui/menu/main_menu.tscn"
+## What the Pause Menu's Quit says is lost when the Working Deck has unsaved changes.
+const QUIT_WARNING: String = "Your changes to this deck will be lost."
 ## The answers the unsaved-changes prompt offers, in order.
 enum ExitAnswer { SAVE_AND_EXIT, EXIT_WITHOUT_SAVING, KEEP_BUILDING }
 ## How long a notice shows, and how long it takes to fade at the end, in seconds.
@@ -101,6 +107,8 @@ var starts_itself: bool = true
 var navigate: Callable = func(scene: String) -> void:
 	DeckbuilderScreen.has_left = true
 	SceneFade.change_scene(get_tree(), scene)
+## The Pause Menu over the screen (milestone 28).
+var run_pause: RunPause = null
 
 var _run: Run = null
 var _working_deck: WorkingDeck = null
@@ -244,6 +252,11 @@ func begin(run: Run, deck: Deck) -> void:
 	_selected = null
 	_make_basic_lands_ready()
 	_redraw()
+	if run_pause == null:
+		run_pause = RunPause.over(self, func(scene: String) -> void: navigate.call(scene),
+			GameSettings.PATH if starts_itself else "")
+		run_pause.quit_warning = func() -> String:
+			return QUIT_WARNING if _working_deck.has_unsaved_changes() else ""
 
 
 ## Draws each basic land once and throws the face away, so that its frame and art are
@@ -400,7 +413,7 @@ func exit() -> void:
 	_exit_prompt.setup("Unsaved changes", "This Deck has changes that have not been saved to the Deckbox.",
 			["Save and exit", "Exit without saving", "Keep building"] as Array[String])
 	_exit_prompt.chosen.connect(_on_exit_answer)
-	add_child(_exit_prompt)
+	_add_under_pause(_exit_prompt)
 	Easing.fade_in(_exit_prompt, ease_seconds)
 
 
@@ -412,6 +425,28 @@ func _on_exit_answer(answer: int) -> void:
 	if answer == ExitAnswer.SAVE_AND_EXIT and not save():
 		return
 	navigate.call(_exit_scene())
+
+
+## What Escape does before it opens the Pause Menu: answers the unsaved-changes prompt with
+## Keep building, closes the Modify Window, or lets a selected card go, and says whether it
+## did.
+func _close_first() -> bool:
+	if _exit_prompt != null:
+		_on_exit_answer(ExitAnswer.KEEP_BUILDING)
+	elif _modify_window != null:
+		close_modify_window()
+	elif _selected != null:
+		clear_selection()
+	else:
+		return false
+	return true
+
+
+## Adds [param child] under the Pause Menu, which stays over everything.
+func _add_under_pause(child: Node) -> void:
+	add_child(child)
+	if run_pause != null:
+		move_child(child, run_pause.get_index())
 
 
 ## Where Exit leads: back to the Deckbox it was opened from, or to the main menu when the
@@ -452,7 +487,7 @@ func open_modify_window() -> void:
 	_modify_window.setup(_selected, _run.held_mods)
 	_modify_window.applied.connect(_on_mod_applied)
 	_modify_window.closed.connect(close_modify_window)
-	add_child(_modify_window)
+	_add_under_pause(_modify_window)
 	Easing.fade_in(_modify_window, ease_seconds)
 
 
@@ -787,17 +822,16 @@ func double_click_at(point: Vector2) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _working_deck == null:
+	if _working_deck == null or run_pause != null and run_pause.is_open():
+		return
+	# Escape answers the prompt with Keep building, closes the Modify Window or lets a
+	# selected card go; with none of them, it goes on to open the Pause Menu.
+	var key: InputEventKey = event as InputEventKey
+	if key != null and key.pressed and not key.echo and key.keycode == KEY_ESCAPE and _close_first():
+		get_viewport().set_input_as_handled()
 		return
 	if _modify_window != null or _exit_prompt != null:
-		# A window has the screen: only Escape gets through, which closes the window or
-		# answers the prompt with Keep building.
-		var pressed_key: InputEventKey = event as InputEventKey
-		if pressed_key != null and pressed_key.pressed and pressed_key.keycode == KEY_ESCAPE:
-			if _exit_prompt != null:
-				_on_exit_answer(ExitAnswer.KEEP_BUILDING)
-			else:
-				close_modify_window()
+		# A window has the screen.
 		return
 	var button: InputEventMouseButton = event as InputEventMouseButton
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
@@ -809,9 +843,6 @@ func _input(event: InputEvent) -> void:
 			press_at(button.position)
 	if button != null and button.button_index == MOUSE_BUTTON_RIGHT and button.pressed:
 		right_click_at(button.position)
-	var key: InputEventKey = event as InputEventKey
-	if key != null and key.pressed and key.keycode == KEY_ESCAPE:
-		clear_selection()
 	var motion: InputEventMouseMotion = event as InputEventMouseMotion
 	if motion != null:
 		drag_to(motion.position)
@@ -1098,7 +1129,7 @@ func _redraw() -> void:
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_root)
+	_add_under_pause(_root)
 	var background: ColorRect = ColorRect.new()
 	background.color = BACKGROUND
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)

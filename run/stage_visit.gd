@@ -7,9 +7,14 @@ extends RefCounted
 ## The Hero moves one link at a time along a Path: forward and skip links onward,
 ## horizontal links either way, never to a visited Node. An encounter must be played
 ## before moving on; a lost one counts as passed, except the Boss Encounter, which is
-## played again until it is won (ADR 0026).
+## played again until it is won (ADR 0026). At a Trove, an Item must be taken before moving
+## on (milestone 26).
 
 var stage: StageDefinition
+## The run's Tier this Stage is played at, which is its own unless Next Stage drew it for
+## another (ADR 0116). Its Spoils, its Stores' and Workshops' stock are rolled at this Tier;
+## its Villains play the decks of the Stage's own.
+var tier: int = 1
 var map: StageMap
 ## Picked once on entering the Stage, and the same through every rematch (ADR 0024).
 var boss: Villain
@@ -34,6 +39,9 @@ var stock: StoreStock = null
 ## has been used, or null when they stand on no Workshop (milestone 25). The Run rolls it as
 ## they arrive, and moving on forgets it.
 var workshop: WorkshopStock = null
+## What the Trove the Hero stands on offers, or null when they stand on no Trove or have taken
+## one of its Items (milestone 26). The Run rolls it as they arrive.
+var trove: TroveOffer = null
 
 var _visited: Dictionary[int, bool] = {}
 ## Each link walked, as [lower id, higher id].
@@ -42,6 +50,7 @@ var _walked: Dictionary[Vector2i, bool] = {}
 
 func _init(stage_entered: StageDefinition, stage_map: StageMap, stage_boss: Villain) -> void:
 	stage = stage_entered
+	tier = stage_entered.tier
 	map = stage_map
 	boss = stage_boss
 	current = map.start().id
@@ -54,10 +63,10 @@ func node() -> MapNode:
 
 
 ## The ids of the Nodes the Hero may move to now, forward links first: none while an
-## encounter here is still to be played.
+## encounter here is still to be played, or a Trove's Items are still offered.
 func choices() -> Array[int]:
 	var found: Array[int] = []
-	if must_play():
+	if must_play() or must_take():
 		return found
 	var here: MapNode = node()
 	for id: int in here.forward:
@@ -74,6 +83,11 @@ func must_play() -> bool:
 	return meeting != null
 
 
+## Whether the Hero stands on a Trove whose Items are offered and none taken.
+func must_take() -> bool:
+	return trove != null
+
+
 ## Moves the Hero to the Node [param id], meeting its Villain if it is an encounter, drawn
 ## from [param random]. Says why not, changing nothing, if a Path does not allow it.
 func move_to(id: int, random: RunRandom) -> String:
@@ -83,6 +97,7 @@ func move_to(id: int, random: RunRandom) -> String:
 	current = id
 	stock = null
 	workshop = null
+	trove = null
 	_visited[id] = true
 	var arrived: MapNode = node()
 	if arrived.kind == StageMap.Kind.BOSS:
@@ -106,7 +121,8 @@ func record(won: bool) -> void:
 
 
 ## The walk as plain data, for a saved run (ADR 0074): its Stage, Boss and the Villain being
-## met by their Content paths, and the stock of the Store or the Workshop the Hero stands on.
+## met by their Content paths, the stock of the Store or the Workshop the Hero stands on, and
+## what the Trove they stand on offers.
 func to_data() -> Dictionary:
 	var saved_offsets: Dictionary = {}
 	for id: int in offsets:
@@ -115,11 +131,12 @@ func to_data() -> Dictionary:
 	for link: Vector2i in _walked:
 		walked.append([link.x, link.y])
 	return {
-		"stage": SavedRun.path_of(stage), "map": map.to_data(), "boss": SavedRun.path_of(boss),
+		"stage": SavedRun.path_of(stage), "tier": tier, "map": map.to_data(), "boss": SavedRun.path_of(boss),
 		"current": current, "meeting": SavedRun.path_of(meeting) if meeting != null else "", "is_won": is_won,
 		"offsets": saved_offsets, "scenery_seed": scenery_seed, "visited": _visited.keys(), "walked": walked,
 		"stock": stock.to_data() if stock != null else null,
 		"workshop": workshop.to_data() if workshop != null else null,
+		"trove": trove.to_data() if trove != null else null,
 	}
 
 
@@ -127,6 +144,8 @@ func to_data() -> Dictionary:
 static func from_data(data: Dictionary) -> StageVisit:
 	var visit: StageVisit = StageVisit.new(
 		load(str(data["stage"])) as StageDefinition, StageMap.from_data(data["map"]), load(str(data["boss"])) as Villain)
+	# A walk saved before milestone 29 played its Stage at the Stage's own Tier.
+	visit.tier = int(data.get("tier", visit.stage.tier))
 	visit.current = int(data["current"])
 	visit.meeting = null if str(data["meeting"]) == "" else load(str(data["meeting"])) as Villain
 	visit.is_won = bool(data["is_won"])
@@ -143,6 +162,9 @@ static func from_data(data: Dictionary) -> StageVisit:
 		visit.stock = StoreStock.from_data(data["stock"])
 	if data["workshop"] != null:
 		visit.workshop = WorkshopStock.from_data(data["workshop"])
+	# A walk saved before milestone 26 stands on no Trove that offers anything.
+	if data.get("trove") != null:
+		visit.trove = TroveOffer.from_data(data["trove"])
 	return visit
 
 

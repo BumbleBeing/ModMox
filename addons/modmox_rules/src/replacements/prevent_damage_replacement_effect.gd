@@ -11,6 +11,9 @@ extends MmReplacementEffect
 @export var recipients: MmFilter = null
 ## Only combat damage, as for Fog (CR 510.2).
 @export var combat_only: bool = false
+## Prevents damage dealt by what it covers as well as damage dealt to it: "dealt to and dealt
+## by target creature" (ADR 0019's addendum).
+@export var prevents_damage_they_deal: bool = false
 
 
 func applies_to(state: MmGameState, event: MmEvent, active: ActiveReplacementEffect) -> bool:
@@ -20,12 +23,11 @@ func applies_to(state: MmGameState, event: MmEvent, active: ActiveReplacementEff
 	if combat_only and not damage.is_combat:
 		return false
 	var context: MmEffectContext = MmEffectContext.new(active.controller_id, active.source_object_id)
-	if active.affected.is_empty():
-		if recipients != null and not recipients.matches(state, damage.recipient, context):
-			return false
-	elif not active.is_locked_to(damage.recipient):
+	var dealer: MmReference = MmReference.to_object(damage.source_object_id)
+	if not _covers(state, damage.recipient, active, context) \
+			and not (prevents_damage_they_deal and _covers(state, dealer, active, context)):
 		return false
-	return sources == null or sources.matches(state, MmReference.to_object(damage.source_object_id), context)
+	return sources == null or sources.matches(state, dealer, context)
 
 
 func replace(_state: MmGameState, event: MmEvent, active: ActiveReplacementEffect) -> Array[MmEvent]:
@@ -48,4 +50,12 @@ func prevents_everything(active: ActiveReplacementEffect) -> bool:
 
 
 func describe() -> String:
-	return "prevent %sdamage" % ("combat " if combat_only else "")
+	return "prevent %sdamage%s" % ["combat " if combat_only else "", " to and by" if prevents_damage_they_deal else ""]
+
+
+## Whether [param reference] is one [param active] is about: one it was locked to, or, for
+## an effect locked to none, one its recipients Filter matches, or any without one.
+func _covers(state: MmGameState, reference: MmReference, active: ActiveReplacementEffect, context: MmEffectContext) -> bool:
+	if active.affected.is_empty():
+		return recipients == null or recipients.matches(state, reference, context)
+	return active.is_locked_to(reference)

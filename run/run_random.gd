@@ -12,11 +12,15 @@ const BOSSES: String = "bosses"
 const MAP_LAYOUT: String = "map_layout"
 const SPOILS_GOLD: String = "spoils_gold"
 const SPOILS_CARDS: String = "spoils_cards"
+## Whether a win pays an Item, and which (milestone 24).
+const SPOILS_ITEM: String = "spoils_item"
 const SCENERY: String = "scenery"
 ## What a Store stocks (milestone 24, ADR 0071).
 const STORE_STOCK: String = "store_stock"
 ## What a Workshop stocks (milestone 25).
 const WORKSHOP_STOCK: String = "workshop_stock"
+## What a Trove offers (milestone 26).
+const TROVE: String = "trove"
 ## A new run's Collection, dealt from the Starting Pool (milestone 22).
 const STARTING_POOL: String = "starting_pool"
 

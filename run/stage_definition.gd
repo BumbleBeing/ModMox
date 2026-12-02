@@ -18,6 +18,9 @@ const BACKDROPS: Dictionary[MmCardTypes.CardColor, String] = {
 
 ## The name shown when the Hero enters it.
 @export var name: String = ""
+## Whether it is built well enough to be played: a run draws only Ready Stages, and each
+## update of the game makes more of them Ready. The placeholders never are (ADR 0116).
+@export var is_ready: bool = false
 @export var color: MmCardTypes.CardColor = MmCardTypes.CardColor.WHITE
 ## From 1 to 5.
 @export var tier: int = 1

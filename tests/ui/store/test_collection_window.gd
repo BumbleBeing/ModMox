@@ -3,7 +3,9 @@ extends GutTest
 ## for selling, opened by the Store's Sell Cards and driven by real mouse events. It lays the
 ## Collection out eight to a row under the deckbuilder's filter bar, with the Inspector down
 ## its left; a card in Decks carries a tag; a click selects a card, and Sell sells it for a
-## third of its Store price, taking it out of the Collection and every Deck.
+## quarter of its Store price (changed after milestone 29 from a third), taking it out of the
+## Collection and every Deck. Changed after milestone 29 too: a click on each of several cards
+## selects them all, Sell sells them together, and a right-click lets them all go.
 
 const CARDS: String = "res://content/cards/alpha/%s.tres"
 const ANCESTRAL_RECALL: String = "res://content/cards/alpha/ancestral_recall.tres"
@@ -103,16 +105,16 @@ func test_a_click_selects_a_card_and_a_gray_one_takes_none() -> void:
 	assert_null(_window().selected())
 
 
-## CW5: the button reads "Sell" with a third of the card's Store price, rounded down, and
+## CW5: the button reads "Sell" with a quarter of the card's Store price, rounded down, and
 ## "Currently in …" names its Decks.
-func test_the_button_reads_sell_with_a_third_of_the_price() -> void:
+func test_the_button_reads_sell_with_a_quarter_of_the_price() -> void:
 	await _open_window()
 	var card: DeckbuilderCard = _cards["grizzly_bears"]
 
 	await _click(_center(_window().cell_of(card)))
 
 	assert_eq(_window().confirm_words(), "Sell")
-	assert_eq(_window().confirm_price(), str(Prices.of_card(card) / 3))
+	assert_eq(_window().confirm_price(), str(Prices.of_card(card) / 4))
 	assert_eq(_window().decks_line(), "Currently in Aggro and Control")
 
 
@@ -133,7 +135,7 @@ func test_sell_takes_the_card_out_and_counts_the_gold_up() -> void:
 		return good.kind == StoreGood.Kind.CARD)
 	cards.sort_custom(func(a: StoreGood, b: StoreGood) -> bool: return a.price() < b.price())
 	var card: DeckbuilderCard = _cards["shivan_dragon"]
-	var paid: int = Prices.of_card(card) / 3
+	var paid: int = Prices.of_card(card) / 4
 	_run.gold = cards[0].price() - paid
 	await _open_window()
 	assert_true(_screen.is_price_red(cards[0]))
@@ -154,6 +156,93 @@ func test_sell_takes_the_card_out_and_counts_the_gold_up() -> void:
 	assert_eq(_window().gold_text(), str(_run.gold))
 	assert_eq(_screen.gold_text(), str(_run.gold))
 	assert_false(_screen.is_price_red(cards[0]))
+
+
+## Changed after milestone 29: a click on each of several cards selects them all, each ringed,
+## the Inspector holding the last; the button reads "Sell" with what they sell for together,
+## and "Currently in …" names every Deck any of them is in, in the Deckbox's order.
+func test_clicks_on_several_cards_select_them_all() -> void:
+	await _open_window()
+	var picked: Array[DeckbuilderCard] = [_cards["savannah_lions"], _cards["serra_angel"], _cards["shatter"]]
+
+	for card: DeckbuilderCard in picked:
+		await _click(_center(_window().cell_of(card)))
+
+	assert_eq(_window().selected_cards(), picked)
+	for card: DeckbuilderCard in picked:
+		assert_true(_window().is_ringed(card), card.card_name())
+	assert_eq(_window().inspected(), _cards["shatter"])
+	assert_eq(_window().confirm_words(), "Sell")
+	assert_eq(_window().confirm_price(), str(_paid_for(picked)))
+	assert_false(_window().confirm_button().disabled)
+	assert_eq(_window().decks_line(), "Currently in Control and Midrange")
+
+
+## Changed after milestone 29: a click on one of the selected cards lets that one go, and the
+## Inspector holds the last of the rest.
+func test_a_click_on_a_selected_card_lets_only_it_go() -> void:
+	await _open_window()
+	var kept: DeckbuilderCard = _cards["grizzly_bears"]
+	var let_go: DeckbuilderCard = _cards["fog"]
+	await _click(_center(_window().cell_of(kept)))
+	await _click(_center(_window().cell_of(let_go)))
+
+	await _click(_center(_window().cell_of(let_go)))
+
+	assert_eq(_window().selected_cards(), [kept] as Array[DeckbuilderCard])
+	assert_true(_window().is_ringed(kept))
+	assert_false(_window().is_ringed(let_go))
+	assert_eq(_window().inspected(), kept)
+	assert_eq(_window().confirm_price(), str(Prices.of_card(kept) / 4))
+
+
+## Changed after milestone 29: Sell sells every selected card at once: each leaves the
+## Collection and every Deck, nothing stays selected, and the gold counts up by what they sold
+## for together, in the window and on the Store.
+func test_sell_sells_every_selected_card() -> void:
+	_run.gold = 0
+	await _open_window()
+	var picked: Array[DeckbuilderCard] = [_cards["grizzly_bears"], _cards["shivan_dragon"], _cards["fog"]]
+	var paid: int = _paid_for(picked)
+	for card: DeckbuilderCard in picked:
+		await _click(_center(_window().cell_of(card)))
+
+	await _click(_center(_window().confirm_button()))
+	await wait_process_frames(2)
+
+	for card: DeckbuilderCard in picked:
+		assert_false(_run.collection.owns(card), card.card_name())
+		assert_false(_window().shown_cards().has(card), card.card_name())
+		for deck: Deck in _run.deckbox.decks():
+			assert_false(deck.card_ids.has(card.id), "%s in %s" % [card.card_name(), deck.name])
+	assert_eq(_window().selected_cards(), [] as Array[DeckbuilderCard])
+	assert_true(_window().confirm_button().disabled)
+	assert_eq(_run.gold, paid)
+	assert_eq(_window().gold_text(), str(paid))
+	assert_eq(_screen.gold_text(), str(paid))
+
+
+## Changed after milestone 29: a right-click anywhere in the window, on a card or not, lets
+## every selected card go, selects nothing, and turns Sell off.
+func test_a_right_click_lets_every_selected_card_go() -> void:
+	await _open_window()
+	var picked: Array[DeckbuilderCard] = [_cards["grizzly_bears"], _cards["fog"]]
+	for card: DeckbuilderCard in picked:
+		await _click(_center(_window().cell_of(card)))
+
+	await _click(_center(_window().cell_of(_cards["terror"])), MOUSE_BUTTON_RIGHT)
+
+	assert_eq(_window().selected_cards(), [] as Array[DeckbuilderCard])
+	for card: DeckbuilderCard in picked:
+		assert_false(_window().is_ringed(card), card.card_name())
+	assert_false(_window().is_ringed(_cards["terror"]), "a right-click selects nothing")
+	assert_true(_window().confirm_button().disabled)
+	assert_eq(_window().confirm_price(), "")
+	assert_eq(_window().decks_line(), "")
+	await _click(_center(_window().cell_of(picked[0])))
+	var on_the_title: Rect2 = _window().window().get_global_rect()
+	await _click(Vector2(on_the_title.get_center().x, on_the_title.position.y + 30), MOUSE_BUTTON_RIGHT)
+	assert_eq(_window().selected_cards(), [] as Array[DeckbuilderCard], "off the cards too")
 
 
 ## The art of the cards near the view is asked for at once, for worker threads to load, and
@@ -241,11 +330,19 @@ func _move_mouse(at: Vector2) -> void:
 	await wait_process_frames(2)
 
 
-func _click(at: Vector2) -> void:
+## What [param cards] sell for together, each for a quarter of its Store price.
+func _paid_for(cards: Array[DeckbuilderCard]) -> int:
+	var paid: int = 0
+	for card: DeckbuilderCard in cards:
+		paid += Prices.of_card(card) / 4
+	return paid
+
+
+func _click(at: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
 	await _move_mouse(at)
 	for pressed: bool in [true, false]:
 		var click: InputEventMouseButton = InputEventMouseButton.new()
-		click.button_index = MOUSE_BUTTON_LEFT
+		click.button_index = button
 		click.pressed = pressed
 		click.position = at
 		click.global_position = at

@@ -150,6 +150,17 @@
 		"set_name": "Limited Edition Alpha",
 		"type_line": "Instant"
 	},
+	"angel_of_invention": {
+		"mana_cost": "{3}{W}{W}",
+		"name": "Angel of Invention",
+		"oracle_id": "28c7f2b6-ba67-4ccf-9e1b-99c89a9d1f72",
+		"oracle_text": "Flying, vigilance, lifelink\nFabricate 2 (When this creature enters, put two +1/+1 counters on it or create two 1/1 colorless Servo artifact creature tokens.)\nOther creatures you control get +1/+1.",
+		"power": "2",
+		"rarity": "mythic",
+		"set_name": "Kaladesh",
+		"toughness": "1",
+		"type_line": "Creature — Angel"
+	},
 	"angelic_quartermaster": {
 		"mana_cost": "{3}{W}{W}",
 		"name": "Angelic Quartermaster",
@@ -373,6 +384,17 @@
 		"toughness": "2",
 		"type_line": "Creature — Human Knight"
 	},
+	"augury_owl": {
+		"mana_cost": "{1}{U}",
+		"name": "Augury Owl",
+		"oracle_id": "44c5f8e1-d9b8-4067-a60a-1ecc8bd11145",
+		"oracle_text": "Flying\nWhen this creature enters, scry 3. (Look at the top three cards of your library, then put any number of them on the bottom and the rest on top in any order.)",
+		"power": "1",
+		"rarity": "common",
+		"set_name": "Magic 2011",
+		"toughness": "1",
+		"type_line": "Creature — Bird"
+	},
 	"auriok_glaivemaster": {
 		"mana_cost": "{W}",
 		"name": "Auriok Glaivemaster",
@@ -401,6 +423,17 @@
 		"rarity": "common",
 		"set_name": "Throne of Eldraine",
 		"type_line": "Instant"
+	},
+	"baleful_eidolon": {
+		"mana_cost": "{1}{B}",
+		"name": "Baleful Eidolon",
+		"oracle_id": "0930a976-f69e-44a8-8b19-72095f20ed13",
+		"oracle_text": "Bestow {4}{B} (If you cast this card for its bestow cost, it's an Aura spell with enchant creature. It becomes a creature again if it's not attached.)\nDeathtouch (Any amount of damage this deals to a creature is enough to destroy it.)\nEnchanted creature gets +1/+1 and has deathtouch.",
+		"power": "1",
+		"rarity": "common",
+		"set_name": "Theros",
+		"toughness": "1",
+		"type_line": "Enchantment Creature — Spirit"
 	},
 	"banehound": {
 		"mana_cost": "{B}",
@@ -729,6 +762,15 @@
 		"toughness": "1",
 		"type_line": "Creature — Merfolk Pirate"
 	},
+	"bring_to_trial": {
+		"mana_cost": "{2}{W}",
+		"name": "Bring to Trial",
+		"oracle_id": "968b6277-584c-4947-98ac-4d6e5f8d6754",
+		"oracle_text": "Exile target creature with power 4 or greater.",
+		"rarity": "common",
+		"set_name": "Ravnica Allegiance",
+		"type_line": "Sorcery"
+	},
 	"burning_prophet": {
 		"mana_cost": "{1}{R}",
 		"name": "Burning Prophet",
@@ -813,6 +855,15 @@
 		"set_name": "Odyssey",
 		"type_line": "Sorcery"
 	},
+	"cancel": {
+		"mana_cost": "{1}{U}{U}",
+		"name": "Cancel",
+		"oracle_id": "7d00fb28-ea6c-49a9-b4af-ffb38860a9a7",
+		"oracle_text": "Counter target spell.",
+		"rarity": "common",
+		"set_name": "Time Spiral",
+		"type_line": "Instant"
+	},
 	"captivating_unicorn": {
 		"mana_cost": "{4}{W}",
 		"name": "Captivating Unicorn",
@@ -843,6 +894,15 @@
 		"rarity": "common",
 		"set_name": "Innistrad",
 		"type_line": "Sorcery"
+	},
+	"cast_out": {
+		"mana_cost": "{3}{W}",
+		"name": "Cast Out",
+		"oracle_id": "f90b00f6-36e0-4988-9409-57297483a952",
+		"oracle_text": "Flash\nWhen this enchantment enters, exile target nonland permanent an opponent controls until this enchantment leaves the battlefield.\nCycling {W} ({W}, Discard this card: Draw a card.)",
+		"rarity": "uncommon",
+		"set_name": "Amonkhet",
+		"type_line": "Enchantment"
 	},
 	"celebrity_fencer": {
 		"mana_cost": "{3}{W}",
@@ -1446,6 +1506,17 @@
 		"set_name": "Strixhaven: School of Mages",
 		"type_line": "Sorcery"
 	},
+	"dhund_operative": {
+		"mana_cost": "{1}{B}",
+		"name": "Dhund Operative",
+		"oracle_id": "e025c802-9862-4dee-8c2a-b875eb001714",
+		"oracle_text": "As long as you control an artifact, this creature gets +1/+0 and has deathtouch.",
+		"power": "2",
+		"rarity": "common",
+		"set_name": "Kaladesh",
+		"toughness": "2",
+		"type_line": "Creature — Human Rogue"
+	},
 	"diregraf_ghoul": {
 		"mana_cost": "{B}",
 		"name": "Diregraf Ghoul",
@@ -1569,6 +1640,17 @@
 		"set_name": "War of the Spark",
 		"toughness": "1",
 		"type_line": "Creature — Zombie Cat"
+	},
+	"dream_eater": {
+		"mana_cost": "{4}{U}{U}",
+		"name": "Dream Eater",
+		"oracle_id": "4ec84bb3-796a-4074-ac9a-1bd277158896",
+		"oracle_text": "Flash\nFlying\nWhen this creature enters, surveil 4. When you do, you may return target nonland permanent an opponent controls to its owner's hand. (To surveil 4, look at the top four cards of your library, then put any number of them into your graveyard and the rest on top of your library in any order.)",
+		"power": "4",
+		"rarity": "mythic",
+		"set_name": "Guilds of Ravnica",
+		"toughness": "3",
+		"type_line": "Creature — Nightmare Sphinx"
 	},
 	"dreamstalker_manticore": {
 		"mana_cost": "{2}{R}",
@@ -2252,6 +2334,17 @@
 		"set_name": "Edge of Eternities",
 		"toughness": "3",
 		"type_line": "Creature — Human Scout"
+	},
+	"gallant_cavalry": {
+		"mana_cost": "{3}{W}",
+		"name": "Gallant Cavalry",
+		"oracle_id": "b500c460-2814-47a4-b307-17ca519f3565",
+		"oracle_text": "Vigilance (Attacking doesn't cause this creature to tap.)\nWhen this creature enters, create a 2/2 white Knight creature token with vigilance.",
+		"power": "2",
+		"rarity": "common",
+		"set_name": "Core Set 2019",
+		"toughness": "2",
+		"type_line": "Creature — Human Knight"
 	},
 	"galvanic_giant": {
 		"card_faces": [
@@ -3600,6 +3693,17 @@
 		"toughness": "3",
 		"type_line": "Creature — Insect Soldier"
 	},
+	"mentor_of_the_meek": {
+		"mana_cost": "{2}{W}",
+		"name": "Mentor of the Meek",
+		"oracle_id": "b9f4f96b-6e54-4fe6-8df7-623e0fc72409",
+		"oracle_text": "Whenever another creature you control with power 2 or less enters, you may pay {1}. If you do, draw a card.",
+		"power": "2",
+		"rarity": "rare",
+		"set_name": "Innistrad",
+		"toughness": "2",
+		"type_line": "Creature — Human Soldier"
+	},
 	"merfolk_of_the_pearl_trident": {
 		"mana_cost": "{U}",
 		"name": "Merfolk of the Pearl Trident",
@@ -3779,6 +3883,17 @@
 		"rarity": "common",
 		"set_name": "Wilds of Eldraine",
 		"type_line": "Instant"
+	},
+	"monastery_mentor": {
+		"mana_cost": "{2}{W}",
+		"name": "Monastery Mentor",
+		"oracle_id": "3979067a-9c68-443d-a85f-d9f07be880b9",
+		"oracle_text": "Prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)\nWhenever you cast a noncreature spell, create a 1/1 white Monk creature token with prowess.",
+		"power": "2",
+		"rarity": "mythic",
+		"set_name": "Fate Reforged",
+		"toughness": "2",
+		"type_line": "Creature — Human Monk"
 	},
 	"monoist_circuit_feeder": {
 		"mana_cost": "{4}{B}{B}",
@@ -4133,6 +4248,15 @@
 		"rarity": "common",
 		"set_name": "Streets of New Capenna",
 		"type_line": "Artifact"
+	},
+	"on_the_job": {
+		"mana_cost": "{2}{W}{W}",
+		"name": "On the Job",
+		"oracle_id": "e4733889-4d4c-4bf7-8a9b-fb5ad7a38395",
+		"oracle_text": "Creatures you control get +2/+1 until end of turn. Investigate. (Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")",
+		"rarity": "common",
+		"set_name": "Murders at Karlov Manor",
+		"type_line": "Instant"
 	},
 	"ondu_giant": {
 		"mana_cost": "{3}{G}",
@@ -4568,6 +4692,17 @@
 		"toughness": "3",
 		"type_line": "Creature — Dragon"
 	},
+	"ravine_raider": {
+		"mana_cost": "{B}",
+		"name": "Ravine Raider",
+		"oracle_id": "4c2e84dc-b4f5-4eca-af07-1c53a1caae7c",
+		"oracle_text": "Menace (This creature can't be blocked except by two or more creatures.)\n{1}{B}: This creature gets +1/+1 until end of turn.",
+		"power": "1",
+		"rarity": "common",
+		"set_name": "Bloomburrow",
+		"toughness": "1",
+		"type_line": "Creature — Lizard Rogue"
+	},
 	"razzle_dazzler": {
 		"mana_cost": "{1}{U}",
 		"name": "Razzle-Dazzler",
@@ -4579,6 +4714,28 @@
 		"toughness": "2",
 		"type_line": "Creature — Human Wizard"
 	},
+	"reassembling_skeleton": {
+		"mana_cost": "{1}{B}",
+		"name": "Reassembling Skeleton",
+		"oracle_id": "9dbc3530-b278-4c8d-b2cc-a09dfac9d5e5",
+		"oracle_text": "{1}{B}: Return this card from your graveyard to the battlefield tapped.",
+		"power": "1",
+		"rarity": "uncommon",
+		"set_name": "Archenemy",
+		"toughness": "1",
+		"type_line": "Creature — Skeleton Warrior"
+	},
+	"regal_bunnicorn": {
+		"mana_cost": "{1}{W}",
+		"name": "Regal Bunnicorn",
+		"oracle_id": "efd93428-88a5-4f7b-95f3-1d6eec069a4c",
+		"oracle_text": "Regal Bunnicorn's power and toughness are each equal to the number of nonland permanents you control.",
+		"power": "*",
+		"rarity": "rare",
+		"set_name": "Wilds of Eldraine",
+		"toughness": "*",
+		"type_line": "Creature — Rabbit Unicorn"
+	},
 	"relief_captain": {
 		"mana_cost": "{2}{W}{W}",
 		"name": "Relief Captain",
@@ -4589,6 +4746,15 @@
 		"set_name": "Oath of the Gatewatch",
 		"toughness": "2",
 		"type_line": "Creature — Kor Knight Ally"
+	},
+	"remove_soul": {
+		"mana_cost": "{1}{U}",
+		"name": "Remove Soul",
+		"oracle_id": "b13c0f76-fbda-4911-9442-c3d7e97f1aac",
+		"oracle_text": "Counter target creature spell.",
+		"rarity": "common",
+		"set_name": "Legends",
+		"type_line": "Instant"
 	},
 	"replication_specialist": {
 		"mana_cost": "{4}{U}",
@@ -4756,6 +4922,17 @@
 		"set_name": "Tarkir: Dragonstorm",
 		"toughness": "3",
 		"type_line": "Creature — Beast"
+	},
+	"salvage_slasher": {
+		"mana_cost": "{1}{B}",
+		"name": "Salvage Slasher",
+		"oracle_id": "196d6ef6-80d9-4bfd-a5ed-d9e8b00faad0",
+		"oracle_text": "This creature gets +1/+0 for each artifact card in your graveyard.",
+		"power": "1",
+		"rarity": "common",
+		"set_name": "Conflux",
+		"toughness": "1",
+		"type_line": "Artifact Creature — Human Rogue"
 	},
 	"samis_curiosity": {
 		"mana_cost": "{G}",
@@ -5206,6 +5383,17 @@
 		"toughness": "2",
 		"type_line": "Creature — Human Artificer"
 	},
+	"snarling_gorehound": {
+		"mana_cost": "{B}",
+		"name": "Snarling Gorehound",
+		"oracle_id": "d2b1c5eb-06f0-4ec4-9446-791faac099a7",
+		"oracle_text": "Menace\nWhenever another creature you control with power 2 or less enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)",
+		"power": "1",
+		"rarity": "common",
+		"set_name": "Murders at Karlov Manor",
+		"toughness": "1",
+		"type_line": "Creature — Dog"
+	},
 	"sneering_shadewriter": {
 		"mana_cost": "{4}{B}",
 		"name": "Sneering Shadewriter",
@@ -5601,6 +5789,15 @@
 		"set_name": "Shadows over Innistrad",
 		"type_line": "Enchantment"
 	},
+	"traumatic_visions": {
+		"mana_cost": "{3}{U}{U}",
+		"name": "Traumatic Visions",
+		"oracle_id": "a30724f0-d174-408e-8baf-4bba3cbc45b5",
+		"oracle_text": "Counter target spell.\nBasic landcycling {1}{U} ({1}{U}, Discard this card: Search your library for a basic land card, reveal it, put it into your hand, then shuffle.)",
+		"rarity": "common",
+		"set_name": "Conflux",
+		"type_line": "Instant"
+	},
 	"traveling_minister": {
 		"mana_cost": "{W}",
 		"name": "Traveling Minister",
@@ -5975,6 +6172,17 @@
 		"set_name": "Tarkir: Dragonstorm",
 		"toughness": "2",
 		"type_line": "Creature — Human Monk"
+	},
+	"wingmate_roc": {
+		"mana_cost": "{3}{W}{W}",
+		"name": "Wingmate Roc",
+		"oracle_id": "5badc2e8-a7d6-48c7-b594-65db953d9d57",
+		"oracle_text": "Flying\nRaid — When this creature enters, if you attacked this turn, create a 3/4 white Bird creature token with flying.\nWhenever this creature attacks, you gain 1 life for each attacking creature.",
+		"power": "3",
+		"rarity": "mythic",
+		"set_name": "Khans of Tarkir",
+		"toughness": "4",
+		"type_line": "Creature — Bird"
 	},
 	"witching_well": {
 		"mana_cost": "{U}",

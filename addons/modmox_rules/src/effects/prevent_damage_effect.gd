@@ -1,8 +1,9 @@
 class_name PreventDamageEffect
 extends MmEffect
 ## "Prevent the next [amount] damage that would be dealt to [recipients] this turn" or
-## "Prevent all [combat] damage that would be dealt [to recipients] [by sources] this turn"
-## (CR 615): creates a prevention effect that lasts the turn (A132, A147).
+## "Prevent all [combat] damage that would be dealt [to recipients] [by sources] this turn",
+## or "dealt to and dealt by [recipients]" (CR 615): creates a prevention effect that lasts
+## the turn (A132, A147).
 ##
 ## Recipients given by a target, the controller or the source are locked when it resolves,
 ## so a shield on a creature is lost if the creature changes zones (ADR 0008). Recipients
@@ -26,6 +27,10 @@ enum Uses {
 ## Only damage from sources this matches; null means any source.
 @export var sources: MmFilter
 @export var combat_only: bool = false
+## Prevents the damage the recipients deal as well as the damage dealt to them, as
+## Maze of Ith's "dealt to and dealt by that creature" does: the one lock covers both
+## (ADR 0019's addendum). Only with ALL_THIS_TURN.
+@export var prevents_damage_they_deal: bool = false
 
 
 func numbers(state: MmGameState, context: MmEffectContext) -> Array[int]:
@@ -46,6 +51,7 @@ func next_batch(state: MmGameState, context: MmEffectContext, step: int, worked_
 	var prevention: PreventDamageReplacementEffect = PreventDamageReplacementEffect.new()
 	prevention.sources = sources
 	prevention.combat_only = combat_only
+	prevention.prevents_damage_they_deal = prevents_damage_they_deal
 	var locked: Array[MmReference] = []
 	if recipients is EachSelection:
 		prevention.recipients = (recipients as EachSelection).filter

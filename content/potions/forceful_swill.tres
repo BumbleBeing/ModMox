@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_g7y6v"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_784oe"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/use_up_cost.gd" id="3_n8yx6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="4_xldc0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/counter_effect.gd" id="5_tma1t"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="6_ktjvq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="7_iolbn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_cj6vm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="9_yslna"]
+
+[sub_resource type="Resource" id="Resource_8toli"]
+script = ExtResource("3_n8yx6")
+
+[sub_resource type="Resource" id="Resource_vc8fn"]
+script = ExtResource("6_ktjvq")
+
+[sub_resource type="Resource" id="Resource_aqfpm"]
+script = ExtResource("5_tma1t")
+selection = SubResource("Resource_vc8fn")
+
+[sub_resource type="Resource" id="Resource_j0xxg"]
+script = ExtResource("8_cj6vm")
+among = 1
+
+[sub_resource type="Resource" id="Resource_npo4d"]
+script = ExtResource("7_iolbn")
+costs = Array[ExtResource("2_784oe")]([SubResource("Resource_8toli")])
+targets = Array[ExtResource("8_cj6vm")]([SubResource("Resource_j0xxg")])
+effects = Array[ExtResource("4_xldc0")]([SubResource("Resource_aqfpm")])
+
+[resource]
+script = ExtResource("9_yslna")
+name = "Forceful Swill"
+abilities = Array[ExtResource("1_g7y6v")]([SubResource("Resource_npo4d")])
+rarity = 2

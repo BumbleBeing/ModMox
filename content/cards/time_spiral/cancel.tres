@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_dxni3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_fo1c0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_il0nt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_j4sic"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/counter_effect.gd" id="3_sgiv7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_x0meb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_ufril"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="6_sqsrm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="7_3mdem"]
+
+[sub_resource type="Resource" id="Resource_8nwbu"]
+script = ExtResource("4_x0meb")
+
+[sub_resource type="Resource" id="Resource_o02ya"]
+script = ExtResource("3_sgiv7")
+selection = SubResource("Resource_8nwbu")
+
+[sub_resource type="Resource" id="Resource_eydr1"]
+script = ExtResource("6_sqsrm")
+among = 1
+
+[sub_resource type="Resource" id="Resource_bd254"]
+script = ExtResource("7_3mdem")
+targets = Array[ExtResource("6_sqsrm")]([SubResource("Resource_eydr1")])
+effects = Array[ExtResource("2_fo1c0")]([SubResource("Resource_o02ya")])
+
+[sub_resource type="Resource" id="Resource_7hhor"]
+script = ExtResource("2_il0nt")
+generic = 1
+symbols = Array[int]([1, 1])
+
+[resource]
+script = ExtResource("3_j4sic")
+name = "Cancel"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_7hhor")
+abilities = Array[ExtResource("1_dxni3")]([SubResource("Resource_bd254")])

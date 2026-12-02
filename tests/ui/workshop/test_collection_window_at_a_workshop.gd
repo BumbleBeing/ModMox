@@ -5,7 +5,8 @@ extends GutTest
 ## gray, and the selected card's are listed in the Inspector's Mods panel under "Choose one to
 ## remove.", where a click chooses one and Remove takes it off for 60. For a Duplication a
 ## Power-9 card and a card with a Unique Mod are gray, and Duplicate makes an exact second Run
-## Card for the card's Store price as it is and closes the window.
+## Card for the card's Store price as it is and closes the window. Changed after milestone 29:
+## the Workshop's Sell Cards opens it for a sale, as the Store's does.
 
 const Sample := preload("res://tests/support/store_sample.gd")
 const CARDS: String = "res://content/cards/alpha/%s.tres"
@@ -229,6 +230,62 @@ func test_duplicate_adds_an_exact_copy_and_closes_the_window() -> void:
 	assert_eq(_screen.gold_text(), str(5000 - price))
 
 
+## Changed after milestone 29: for a Removal one card is selected at a time, a click on
+## another selecting it in place of the first, and a right-click lets it go, its Mods with it.
+func test_for_a_removal_one_card_is_selected_at_a_time() -> void:
+	await _open_window(true)
+	var first: DeckbuilderCard = _cards["grizzly_bears"]
+	var second: DeckbuilderCard = _cards["serra_angel"]
+	await _click(_center(_window().cell_of(first)))
+
+	await _click(_center(_window().cell_of(second)))
+
+	assert_eq(_window().selected_cards(), [second] as Array[DeckbuilderCard])
+	assert_false(_window().is_ringed(first))
+	await _click(_center(_window().cell_of(second)), MOUSE_BUTTON_RIGHT)
+	assert_null(_window().selected())
+	assert_false(_window().is_ringed(second))
+	assert_eq(_window().mod_choices(), [] as Array[PanelContainer])
+
+
+## Changed after milestone 29: the Workshop's Sell Cards opens it titled "Sell Cards", where a
+## Power-9 card is gray, and the button reads "Sell" with a quarter of the card's Store price.
+func test_sell_cards_opens_it_for_a_sale() -> void:
+	var power_nine: DeckbuilderCard = _run.collection.add(_run_card(ANCESTRAL_RECALL))
+	var card: DeckbuilderCard = _cards["shivan_dragon"]
+	await _open_for_selling()
+
+	assert_eq(_window().title_text(), "Sell Cards")
+	assert_true(_window().is_gray(power_nine))
+	await _click(_center(_window().cell_of(card)))
+	assert_eq(_window().confirm_words(), "Sell")
+	assert_eq(_window().confirm_price(), str(Prices.of_card(card) / 4))
+
+
+## Changed after milestone 29: Sell takes the card out of the Collection and every Deck, and
+## the gold counts up in the window and on the Workshop, where Removal's price the gold now
+## covers is red no longer and its Choose a Card is on.
+func test_a_sale_counts_the_workshops_gold_up() -> void:
+	var card: DeckbuilderCard = _cards["llanowar_elves"]
+	var paid: int = Prices.of_card(card) / 4
+	_run.gold = Prices.REMOVAL - paid
+	await _open_for_selling()
+	assert_true(_screen.is_removal_price_red())
+
+	await _click(_center(_window().cell_of(card)))
+	await _click(_center(_window().confirm_button()))
+	await wait_process_frames(2)
+
+	assert_false(_run.collection.owns(card))
+	for deck: Deck in _run.deckbox.decks():
+		assert_false(deck.card_ids.has(card.id), deck.name)
+	assert_eq(_run.gold, Prices.REMOVAL)
+	assert_eq(_window().gold_text(), str(_run.gold))
+	assert_eq(_screen.gold_text(), str(_run.gold))
+	assert_false(_screen.is_removal_price_red())
+	assert_false(_screen.removal_button().disabled)
+
+
 ## The sample Collection: twelve cards, Grizzly Bears with Strong and Tough, Serra Angel with
 ## the Hex Burden, and the rest plain, two of them in a Deck.
 func _hold_sample() -> void:
@@ -255,6 +312,17 @@ func _run_card(path: String) -> MmRunCard:
 ## The Workshop in a viewport of its own, with its Collection Window opened by Removal's
 ## Choose a Card if [param for_removal], or else by Duplication's.
 func _open_window(for_removal: bool) -> void:
+	await _open_workshop()
+	await _open_by(_screen.removal_button() if for_removal else _screen.duplication_button())
+
+
+## The Workshop in a viewport of its own, with its Collection Window opened by Sell Cards.
+func _open_for_selling() -> void:
+	await _open_workshop()
+	await _open_by(_screen.button_named("Sell Cards"))
+
+
+func _open_workshop() -> void:
 	_viewport = SubViewport.new()
 	_viewport.size = Vector2i(1920, 1080)
 	_viewport.gui_disable_input = false
@@ -266,9 +334,12 @@ func _open_window(for_removal: bool) -> void:
 	_screen.size = Vector2(1920, 1080)
 	_screen.begin(_run)
 	await wait_process_frames(3)
-	var button: Button = _screen.removal_button() if for_removal else _screen.duplication_button()
+
+
+## Opens the Collection Window by a click on [param button].
+func _open_by(button: Button) -> void:
 	await _click(_center(button))
-	assert_not_null(_screen.collection_window(), "Choose a Card opened the Collection Window")
+	assert_not_null(_screen.collection_window(), "%s opened the Collection Window" % button.text)
 	# Every face is made a few each frame.
 	await wait_process_frames(12)
 
@@ -285,11 +356,11 @@ func _move_mouse(at: Vector2) -> void:
 	await wait_process_frames(2)
 
 
-func _click(at: Vector2) -> void:
+func _click(at: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
 	await _move_mouse(at)
 	for pressed: bool in [true, false]:
 		var click: InputEventMouseButton = InputEventMouseButton.new()
-		click.button_index = MOUSE_BUTTON_LEFT
+		click.button_index = button
 		click.pressed = pressed
 		click.position = at
 		click.global_position = at

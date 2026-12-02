@@ -9,6 +9,14 @@ const CONTENT_ROOT: String = "res://content/potions/"
 ## line for its one ability.
 const ACCEPTED: Dictionary[String, String] = {
 	"big_gulp": "Target creature gets +2/+2 until end of turn.",
+	"cardinale": "Target creature gains flying until end of turn.",
+	"demonic_brewtor": "Search your library for a card, put it into your hand, then shuffle. Activate only as a sorcery.",
+	"diviners_delight": "Draw a card.",
+	"fireball_fizz": "This potion deals 3 damage to any target.",
+	"fogbrew": "Prevent all damage that would be dealt to and dealt by target creature this turn.",
+	"forceful_swill": "Counter target spell.",
+	"mind_hazy": "Each opponent discards a card. Activate only as a sorcery.",
+	"twinning_tonic": "Create a token that's a copy of target creature. Activate only as a sorcery.",
 }
 
 

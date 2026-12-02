@@ -4,11 +4,13 @@ extends RefCounted
 ## the Deckbox and its Active Deck, the Mods,
 ## Armor and Potions held (the Satchel), Hearts and gold (milestone 16), the Stage being walked (milestone 17) and the
 ## Stages beaten before it (milestone 19). A run plays five Stages, Tiers 1 to 5 in order,
-## each rolled on entering it among the colors not yet played; everything the Hero holds
-## carries from one to the next, and Hearts never refill. The fifth Boss wins it and the
-## last Heart, at any Tier, loses it. It knows nothing of screens; they change it only
-## through its own methods. Gold is spent and earned at a Store (milestone 24) and a Workshop
-## (milestone 25).
+## each rolled on entering it among the Ready Stages of its Tier in colors not yet played
+## (ADR 0116); everything the Hero holds carries from one to the next, and Hearts never
+## refill. When the next Tier has no such Stage, the run asks: Next Stage draws one among
+## every Ready Stage and plays it at that Tier, and End Run wins the run there. The fifth
+## Boss wins it too, and the last Heart, at any Tier, loses it. It knows nothing of screens;
+## they change it only through its own methods. Gold is spent and earned at a Store (milestone 24) and a Workshop
+## (milestone 25), and a Trove hands out an Item (milestone 26).
 
 const STARTING_HEARTS: int = 3
 const DEBUG_DECK: String = "red_green"
@@ -59,11 +61,19 @@ var beginning: Dictionary = {}
 var _random: RunRandom
 ## The Stages whose Bosses were beaten before the one being walked, in Tier order.
 var _beaten: Array[StageVisit] = []
+## The Stages the run draws from (ADR 0116): Content's Ready Stages, unless a test names
+## others.
+var _ready: Array[StageDefinition] = []
+## Whether the Hero ended the run with End Run, which wins it.
+var _is_ended: bool = false
 
 
-func _init(seed_of_run: int) -> void:
+## A run of [param seed_of_run] drawing its Stages from [param ready], or from Content's
+## Ready Stages when none are given.
+func _init(seed_of_run: int, ready: Array[StageDefinition] = []) -> void:
 	run_seed = seed_of_run
 	_random = RunRandom.new(seed_of_run)
+	_ready = ready if not ready.is_empty() else ContentStages.ready()
 	hero = ContentHeroes.urza()
 	for land: String in BASIC_LAND_FILES:
 		basic_lands.append(load(BASIC_LANDS % land) as MmCardDefinition)
@@ -71,16 +81,17 @@ func _init(seed_of_run: int) -> void:
 
 ## The run Choose your Hero's Begin Run begins (milestone 22), playing as [param chosen]: the
 ## Collection the 90 cards the Starting Pool deals for it from the Run Seed, no Deck, nothing
-## else held, and a Tier 1 Stage rolled from the Run Seed, entered.
-static func begin(seed_of_run: int, chosen: NamedHero) -> Run:
-	var run: Run = Run.new(seed_of_run)
+## else held, and a Tier 1 Stage rolled from the Run Seed, entered. It draws its Stages from
+## [param ready], or from Content's Ready Stages when none are given.
+static func begin(seed_of_run: int, chosen: NamedHero, ready: Array[StageDefinition] = []) -> Run:
+	var run: Run = Run.new(seed_of_run, ready)
 	run.hero = chosen
 	run.beginning = {"how": "new", "hero": SavedRun.path_of(chosen)}
 	for card: MmCardDefinition in StartingPool.of_content().deal(chosen, run._random):
 		var run_card: MmRunCard = MmRunCard.new()
 		run_card.base = card
 		run.collection.add(run_card)
-	run.enter_stage(run.roll_stage(FIRST_TIER))
+	run.enter_stage(run._first_stage(), FIRST_TIER)
 	return run
 
 
@@ -90,11 +101,14 @@ static func begin(seed_of_run: int, chosen: NamedHero) -> Run:
 ## the one built from red_green first as the Active Deck; the Playtest Bolt; one of every
 ## Mod in Content that is not a Hex, one of every Armor, none Worn, and two Big Gulps, to try
 ## them out; and a Tier 1
-## Stage rolled from the Run Seed, entered; or [param stage], when given. Asked for at a
-## later [param tier], it walks there, each Stage before it counted as won (its Boss beaten
-## and nothing paid), for pictures and playtesting.
-static func debug(seed_of_run: int, stage: StageDefinition = null, tier: int = FIRST_TIER) -> Run:
-	var run: Run = Run.new(seed_of_run)
+## Stage rolled from the Run Seed, entered; or [param stage], when given, Ready or not. Asked
+## for at a later [param tier], it walks there as a real run goes on, going on with Next Stage
+## where it would be asked, each Stage before it counted as won (its Boss beaten and nothing
+## paid), for pictures and playtesting. It draws its Stages from [param ready], or from
+## Content's Ready Stages when none are given (ADR 0116).
+static func debug(seed_of_run: int, stage: StageDefinition = null, tier: int = FIRST_TIER,
+		ready: Array[StageDefinition] = []) -> Run:
+	var run: Run = Run.new(seed_of_run, ready)
 	run.beginning = {
 		"how": "debug", "stage": stage.resource_path if stage != null else "", "tier": tier,
 		"hero": SavedRun.path_of(run.hero),
@@ -148,10 +162,13 @@ static func debug(seed_of_run: int, stage: StageDefinition = null, tier: int = F
 		run.held_armor.add(armor)
 	for count: int in DEBUG_POTIONS:
 		run.held_potions.add(load(DEBUG_POTION) as MmCardDefinition)
-	run.enter_stage(stage if stage != null else run.roll_stage(FIRST_TIER))
-	while run.stage_visit.stage.tier < clampi(tier, FIRST_TIER, LAST_TIER):
+	run.enter_stage(stage if stage != null else run._first_stage(), FIRST_TIER)
+	while run.stage_visit.tier < clampi(tier, FIRST_TIER, LAST_TIER):
 		run.stage_visit.is_won = true
-		run.enter_next_stage()
+		if run.asks_whether_to_go_on():
+			run.go_on_to_next_stage()
+		else:
+			run.enter_next_stage()
 	return run
 
 
@@ -164,26 +181,48 @@ func use_log(log_to: RunLog) -> void:
 	held_armor.run_log = log_to
 
 
-## A Stage of [param tier] from Content, rolled from the Run Seed among the colors not yet
-## played in this run.
+## A Ready Stage of [param tier], rolled from the Run Seed among the colors not yet played in
+## this run, or null when there is none (ADR 0116).
 func roll_stage(tier: int) -> StageDefinition:
-	var played: Dictionary[MmCardTypes.CardColor, bool] = {}
-	for visit: StageVisit in stages_played():
-		played[visit.stage.color] = true
-	var stages: Array[StageDefinition] = []
-	for stage: StageDefinition in ContentStages.all():
-		if stage.tier == tier and not played.has(stage.color):
-			stages.append(stage)
+	var stages: Array[StageDefinition] = _rollable(tier)
+	if stages.is_empty():
+		return null
 	return stages[_random.pick(RunRandom.STAGES, stages.size())]
 
 
-## Enters the next Tier's Stage, rolled among the colors not yet played, once the Boss of
-## the Stage being walked is beaten. Everything the Hero holds goes with them.
+## Enters the next Tier's Stage, rolled among its Ready Stages in colors not yet played, once
+## the Boss of the Stage being walked is beaten and there is one. Everything the Hero holds
+## goes with them.
 func enter_next_stage() -> void:
 	assert(is_stage_beaten() and not is_won(), "The next Stage is entered once a Boss before the last is beaten.")
-	var tier: int = stage_visit.stage.tier + 1
+	assert(not asks_whether_to_go_on(), "With no Ready Stage left at the next Tier, the run asks.")
+	var tier: int = stage_visit.tier + 1
+	var stage: StageDefinition = roll_stage(tier)
 	_beaten.append(stage_visit)
-	enter_stage(roll_stage(tier))
+	enter_stage(stage, tier)
+
+
+## Whether the run asks the Hero to go on with Next Stage or end it with End Run: a Boss before
+## the fifth is beaten, and the next Tier has no Ready Stage in a color not yet played
+## (ADR 0116).
+func asks_whether_to_go_on() -> bool:
+	return is_stage_beaten() and not is_won() and _rollable(stage_visit.tier + 1).is_empty()
+
+
+## Next Stage: enters a Stage drawn evenly from the Run Seed among every Ready Stage, of any
+## Tier and any color, the one just beaten among them, and plays it at the run's next Tier.
+## Everything the Hero holds goes with them.
+func go_on_to_next_stage() -> void:
+	assert(asks_whether_to_go_on(), "Next Stage is chosen only when the run asks.")
+	var tier: int = stage_visit.tier + 1
+	_beaten.append(stage_visit)
+	enter_stage(_ready[_random.pick(RunRandom.STAGES, _ready.size())], tier)
+
+
+## End Run: the run is won with the Stages played so far.
+func end_run() -> void:
+	assert(asks_whether_to_go_on(), "End Run is chosen only when the run asks.")
+	_is_ended = true
 
 
 ## The Stages whose Bosses were beaten before the one being walked, in Tier order.
@@ -204,15 +243,17 @@ func is_stage_beaten() -> bool:
 	return stage_visit != null and stage_visit.is_won
 
 
-## Enters [param stage]: its map is built, its Boss picked and where each Node is drawn
-## chosen, each from a stream of its own of the Run Seed (ADR 0025), and the Hero stands
-## on its Start Node. The Boss's Node is always at its cell's center, so a Map Backdrop can
-## be painted round it (ADR 0038); its place is drawn all the same, so the rest are not
-## moved. The seed its Scenery is placed from comes last, from a stream of its own.
-func enter_stage(stage: StageDefinition) -> void:
+## Enters [param stage], played at the run's [param tier]: its map is built, its Boss picked
+## and where each Node is drawn chosen, each from a stream of its own of the Run Seed (ADR
+## 0025), and the Hero stands on its Start Node. The Boss's Node is always at its cell's
+## center, so a Map Backdrop can be painted round it (ADR 0038); its place is drawn all the
+## same, so the rest are not moved. The seed its Scenery is placed from comes last, from a
+## stream of its own.
+func enter_stage(stage: StageDefinition, tier: int) -> void:
 	var map: StageMap = StageMapGenerator.generate(_random.next_seed(RunRandom.STAGE_MAPS))
 	var boss: Villain = stage.bosses[_random.pick(RunRandom.BOSSES, stage.bosses.size())]
 	stage_visit = StageVisit.new(stage, map, boss)
+	stage_visit.tier = tier
 	for node: MapNode in map.nodes:
 		var offset: Vector2 = Vector2(
 			_random.fraction(RunRandom.MAP_LAYOUT) * 2.0 - 1.0, _random.fraction(RunRandom.MAP_LAYOUT) * 2.0 - 1.0)
@@ -221,17 +262,21 @@ func enter_stage(stage: StageDefinition) -> void:
 
 
 ## Moves the Hero to the Node [param id] of the Stage, meeting its Villain if it is an
-## encounter, or rolling its stock if it is a Store or a Workshop (ADR 0071). Says why not,
-## changing nothing, if a Path does not allow it.
+## encounter, rolling its stock if it is a Store or a Workshop (ADR 0071), or what it offers if
+## it is a Trove (milestone 26). Says why not, changing nothing, if a Path does not allow it.
 func move_to(id: int) -> String:
 	var options: Array[int] = stage_visit.choices()
 	var refusal: String = stage_visit.move_to(id, _random)
 	if refusal != "":
 		return refusal
 	if stage_visit.node().kind == StageMap.Kind.STORE:
-		stage_visit.stock = StoreStock.of_content(stage_visit.stage.tier, _random)
+		stage_visit.stock = StoreStock.of_content(stage_visit.tier, _random)
 	elif stage_visit.node().kind == StageMap.Kind.WORKSHOP:
-		stage_visit.workshop = WorkshopStock.of_content(stage_visit.stage.tier, _random)
+		stage_visit.workshop = WorkshopStock.of_content(stage_visit.tier, _random)
+	elif stage_visit.node().kind == StageMap.Kind.TROVE:
+		var offer: TroveOffer = TroveOffer.of_content(stage_visit.tier, _random)
+		# With nothing in Content to offer, there is nothing to take, and the Hero moves on.
+		stage_visit.trove = offer if not offer.items().is_empty() else null
 	if run_log != null:
 		run_log.record("node_chosen", {"node": id, "options": options})
 	return ""
@@ -247,6 +292,41 @@ func store_stock() -> StoreStock:
 ## no Workshop.
 func workshop_stock() -> WorkshopStock:
 	return stage_visit.workshop if stage_visit != null else null
+
+
+## What the Trove the Hero stands on offers, or null when they stand on none or have taken
+## one of its Items.
+func trove_offer() -> TroveOffer:
+	return stage_visit.trove if stage_visit != null else null
+
+
+## Takes the Item at [param index] of what the Trove the Hero stands on offers (milestone 26):
+## a Potion or a Mod joins the Satchel, and an Armor too, put on at once if its Armor Slot is
+## empty and otherwise only held. The other two are gone, and the Hero may move on. Says why
+## not, changing nothing, away from a Trove that offers anything, or for an Item it does not
+## offer. Barred Armor Slots wait for Statuses (milestone 33).
+func take_from_trove(index: int) -> String:
+	var offer: TroveOffer = trove_offer()
+	if offer == null:
+		return "There is no Trove offering Items where the Hero stands."
+	var items: Array[Resource] = offer.items()
+	if index < 0 or index >= items.size():
+		return "The Trove offers no Item %d." % index
+	var item: Resource = items[index]
+	var is_put_on: bool = false
+	if item is Mod:
+		held_mods.add(item as Mod)
+	elif item is Armor:
+		held_armor.add(item as Armor)
+		is_put_on = held_armor.put_on_if_empty(item as Armor)
+	else:
+		held_potions.add(item as MmCardDefinition)
+	stage_visit.trove = null
+	if run_log != null:
+		run_log.record("trove_taken", {
+			"item": index, "path": item.resource_path, "offered": SavedRun.paths_of(items), "put_on": is_put_on,
+		})
+	return ""
 
 
 ## Buys [param good] at the Store or the Workshop the Hero stands on (ADR 0070): its price comes
@@ -285,22 +365,22 @@ func buy(good: StoreGood) -> String:
 	return ""
 
 
-## Whether a Store buys [param card]: not a Power-9 card nor a basic land (Prices).
+## Whether a shop buys [param card]: not a Power-9 card nor a basic land (Prices).
 func can_sell(card: DeckbuilderCard) -> bool:
 	return Prices.can_be_sold(card)
 
 
-## Sells [param card] to the Store the Hero stands on, for a third of its Store price as it
-## is (ADR 0070): it leaves the Collection and every Deck, its Mods with it, though that
-## leaves a Deck under 40 cards (ADR 0037). Says why not, changing nothing, away from a Store
-## or for a card the Store does not buy or the Collection does not hold.
+## Sells [param card] to the shop the Hero stands on, a Store or a Workshop, for a quarter of
+## its Store price as it is (ADR 0070): it leaves the Collection and every Deck, its Mods with
+## it, though that leaves a Deck under 40 cards (ADR 0037). Says why not, changing nothing,
+## away from a shop or for a card a shop does not buy or the Collection does not hold.
 func sell(card: DeckbuilderCard) -> String:
-	if store_stock() == null:
-		return "There is no Store where the Hero stands."
+	if not _is_at_shop():
+		return "There is no shop where the Hero stands."
 	if card == null or not collection.owns(card):
 		return "The Collection does not hold that card."
 	if not can_sell(card):
-		return "A Store does not buy %s." % card.card_name()
+		return "A shop does not buy %s." % card.card_name()
 	var price: int = Prices.sale_of_card(card)
 	gold += price
 	collection.remove(card)
@@ -375,11 +455,11 @@ func duplicate_card(card: DeckbuilderCard) -> String:
 	return ""
 
 
-## Whether the shop the Hero stands on buys [param item], a Mod, a Potion or an Armor, from the
-## Satchel, and one is held: a Workshop buys every one, a Store Potions and Armor only (ADR
+## Whether the Hero stands on a shop, a Store or a Workshop, which buys [param item], a Mod, a
+## Potion or an Armor, from the Satchel, and one is held: either shop buys every one (ADR
 ## 0070).
 func can_sell_item(item: Resource) -> bool:
-	if workshop_stock() == null and (store_stock() == null or item is Mod):
+	if not _is_at_shop():
 		return false
 	if item is Mod:
 		return held_mods.count_of(item as Mod) > 0
@@ -436,7 +516,7 @@ func record_encounter(won: bool) -> void:
 	if stage_visit == null:
 		return
 	if won and stage_visit.meeting != null:
-		_pay(SpoilsRoll.roll(stage_visit.node().kind, stage_visit.stage.tier, stage_visit.meeting, _random))
+		_pay(SpoilsRoll.roll(stage_visit.node().kind, stage_visit.tier, stage_visit.meeting, _random))
 	stage_visit.record(won)
 
 
@@ -454,7 +534,10 @@ func to_data() -> Dictionary:
 			for owned: DeckbuilderCard in collection.cards():
 				if owned.run_card == card:
 					ids.append(owned.id)
-		spoils = {"gold": last_spoils.gold, "cards": ids}
+		spoils = {
+			"gold": last_spoils.gold, "cards": ids,
+			"item": SavedRun.path_of(last_spoils.item) if last_spoils.item != null else null,
+		}
 	return {
 		"run_seed": run_seed,
 		"hero": SavedRun.path_of(hero),
@@ -503,6 +586,10 @@ static func from_data(data: Dictionary) -> Run:
 			var owned: DeckbuilderCard = run.collection.card(int(id))
 			if owned != null:
 				run.last_spoils.cards.append(owned.run_card)
+		# A run saved before milestone 24 has no Item in its Spoils.
+		var item: Variant = data["last_spoils"].get("item")
+		if item != null:
+			run.last_spoils.item = load(str(item))
 	if str(data["fell_to"]) != "":
 		run.fell_to = load(str(data["fell_to"])) as Villain
 	return run
@@ -513,12 +600,43 @@ static func log_path_of(data: Dictionary) -> String:
 	return str(data.get("run_log", ""))
 
 
+## Whether the Hero stands on a shop, a Store or a Workshop, where cards and Items are sold.
+func _is_at_shop() -> bool:
+	return store_stock() != null or workshop_stock() != null
+
+
+## The first Stage: a Ready Tier 1 Stage rolled among them, or, with none, one drawn among
+## every Ready Stage.
+func _first_stage() -> StageDefinition:
+	var stage: StageDefinition = roll_stage(FIRST_TIER)
+	return stage if stage != null else _ready[_random.pick(RunRandom.STAGES, _ready.size())]
+
+
+## The Ready Stages of [param tier] in colors not yet played in this run, in Content's order.
+func _rollable(tier: int) -> Array[StageDefinition]:
+	var played: Dictionary[MmCardTypes.CardColor, bool] = {}
+	for visit: StageVisit in stages_played():
+		played[visit.stage.color] = true
+	var stages: Array[StageDefinition] = []
+	for stage: StageDefinition in _ready:
+		if stage.tier == tier and not played.has(stage.color):
+			stages.append(stage)
+	return stages
+
+
 ## Pays [param spoils]: its gold to the run's and its cards into the Collection, and keeps
 ## it as the last Spoils.
 func _pay(spoils: Spoils) -> void:
 	gold += spoils.gold
 	for card: MmRunCard in spoils.cards:
 		collection.add(card)
+	# An Item goes in the Satchel (milestone 24).
+	if spoils.item is Mod:
+		held_mods.add(spoils.item as Mod)
+	elif spoils.item is Armor:
+		held_armor.add(spoils.item as Armor)
+	elif spoils.item != null:
+		held_potions.add(spoils.item as MmCardDefinition)
 	last_spoils = spoils
 
 
@@ -527,9 +645,10 @@ func hero_name() -> String:
 	return hero.name
 
 
-## Whether the run is won: the fifth Boss, the last Tier's, has been beaten.
+## Whether the run is won: the fifth Boss, the last Tier's, has been beaten, or the Hero
+## ended the run with End Run (ADR 0116).
 func is_won() -> bool:
-	return is_stage_beaten() and stage_visit.stage.tier == LAST_TIER
+	return is_stage_beaten() and (_is_ended or stage_visit.tier == LAST_TIER)
 
 
 func is_lost() -> bool:

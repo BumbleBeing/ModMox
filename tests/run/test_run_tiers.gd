@@ -2,7 +2,8 @@ extends GutTest
 ## A whole run (milestone 19): five Stages, Tiers 1 to 5 in order, each rolled on entering
 ## it among the colors not yet played; Hearts, gold, the Collection, the Deckbox and the Mods
 ## held carry from Stage to Stage; the fifth Boss wins the run, and the last Heart, at any
-## Tier, loses it.
+## Tier, loses it. Milestone 29 (ADR 0116) draws only Ready Stages, so the tests of the five
+## colors make every Stage Ready, as `_every_stage()` does.
 
 const KITTY_KEEP: String = "res://content/stages/kitty_keep.tres"
 
@@ -39,7 +40,7 @@ func test_a_runs_five_stages_are_tiers_one_to_five_of_five_colors() -> void:
 
 
 func test_a_debug_run_begun_in_kitty_keep_rolls_the_other_four_colors() -> void:
-	var run: Run = Run.debug(3, load(KITTY_KEEP) as StageDefinition)
+	var run: Run = Run.debug(3, load(KITTY_KEEP) as StageDefinition, Run.FIRST_TIER, _every_stage())
 	_beat_the_stage(run)
 	run.enter_next_stage()
 
@@ -51,7 +52,7 @@ func test_a_debug_run_begun_in_kitty_keep_rolls_the_other_four_colors() -> void:
 ## T3: beating a Boss at Tiers 1 to 4 pays its Spoils and enters the next Tier's Stage on
 ## its Start Node.
 func test_beating_a_boss_before_tier_five_enters_the_next_tiers_stage() -> void:
-	var run: Run = Run.debug(5)
+	var run: Run = Run.debug(5, null, Run.FIRST_TIER, _every_stage())
 	for tier: int in range(1, Villain.TIERS):
 		_beat_the_stage(run)
 		assert_not_null(run.last_spoils, "The Tier %d Boss pays its Spoils." % tier)
@@ -60,6 +61,7 @@ func test_beating_a_boss_before_tier_five_enters_the_next_tiers_stage() -> void:
 		run.enter_next_stage()
 
 		assert_eq(run.stage_visit.stage.tier, tier + 1)
+		assert_eq(run.stage_visit.tier, tier + 1)
 		assert_eq(run.stage_visit.current, run.stage_visit.map.start().id)
 		assert_eq(run.stage_visit.node().kind, StageMap.Kind.START)
 		assert_false(run.is_stage_beaten())
@@ -67,7 +69,7 @@ func test_beating_a_boss_before_tier_five_enters_the_next_tiers_stage() -> void:
 
 ## T4: beating the fifth Boss wins the run, and no earlier Boss does.
 func test_only_the_fifth_boss_wins_the_run() -> void:
-	var run: Run = Run.debug(5)
+	var run: Run = Run.debug(5, null, Run.FIRST_TIER, _every_stage())
 	for tier: int in range(1, Villain.TIERS):
 		_beat_the_stage(run)
 		assert_false(run.is_won(), "Beating the Tier %d Boss does not win the run." % tier)
@@ -81,7 +83,7 @@ func test_only_the_fifth_boss_wins_the_run() -> void:
 ## T5: Hearts, gold, the Collection, the Deckbox and the Mods held carry across Stages
 ## unchanged, and Hearts never refill.
 func test_what_the_hero_holds_carries_into_the_next_stage() -> void:
-	var run: Run = Run.debug(5)
+	var run: Run = Run.debug(5, null, Run.FIRST_TIER, _every_stage())
 	run.record_encounter(false)
 	_beat_the_stage(run)
 	var hearts: int = run.hearts
@@ -118,7 +120,7 @@ func test_losing_the_last_heart_at_any_tier_loses_the_run() -> void:
 		assert_true(run.is_lost(), "Tier %d" % tier)
 		assert_false(run.is_won())
 		assert_eq(run.fell_to, villain)
-		assert_eq(run.stage_visit.stage.tier, tier)
+		assert_eq(run.stage_visit.tier, tier)
 		assert_eq(run.stages_beaten().size(), tier - 1)
 
 
@@ -168,7 +170,7 @@ func test_the_placeholder_stages_are_named_by_their_color_alone() -> void:
 func test_a_debug_run_at_a_later_tier_counts_its_earlier_stages_as_won() -> void:
 	var run: Run = Run.debug(6, null, 4)
 
-	assert_eq(run.stage_visit.stage.tier, 4)
+	assert_eq(run.stage_visit.tier, 4)
 	assert_eq(run.stages_beaten().size(), 3)
 	for visit: StageVisit in run.stages_beaten():
 		assert_true(visit.is_won)
@@ -176,9 +178,14 @@ func test_a_debug_run_at_a_later_tier_counts_its_earlier_stages_as_won() -> void
 	assert_eq(run.hearts, Run.STARTING_HEARTS)
 
 
-## A run that has beaten all five Bosses, every encounter on the way won.
+## Every Stage in Content, made Ready for a test of five colors.
+func _every_stage() -> Array[StageDefinition]:
+	return ContentStages.all()
+
+
+## A run that has beaten all five Bosses, every encounter on the way won, every Stage Ready.
 func _won_run(run_seed: int) -> Run:
-	var run: Run = Run.debug(run_seed)
+	var run: Run = Run.debug(run_seed, null, Run.FIRST_TIER, _every_stage())
 	_beat_the_stage(run)
 	while not run.is_won():
 		run.enter_next_stage()
@@ -192,11 +199,15 @@ func _beat_the_stage(run: Run) -> void:
 		if run.stage_visit.must_play():
 			run.record_encounter(true)
 		else:
+			if run.stage_visit.must_take():
+				run.take_from_trove(0)
 			run.move_to(run.stage_visit.choices()[0])
 
 
 func _move_to_an_encounter(run: Run) -> void:
 	while not run.stage_visit.must_play():
+		if run.stage_visit.must_take():
+			run.take_from_trove(0)
 		run.move_to(run.stage_visit.choices()[0])
 
 

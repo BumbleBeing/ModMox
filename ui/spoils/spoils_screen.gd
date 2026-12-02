@@ -4,8 +4,13 @@ extends Control
 ## what the win just recorded paid, already in the run (ADR 0039). On the Stage Intro's
 ## ground, one window edged in the Steel Rim (WindowLook): "Found Items" on a dithered gray bar, the gold on parchment, a Card
 ## Face for each card glowing its Rarity, and Continue, which opens the Stage Map. It is
-## revealed at the Game Speed (SpoilsReveal), and a click during the reveal ends it.
-## Later (milestone 24): an Item on parchment beside the gold.
+## revealed at the Game Speed (SpoilsReveal), and a click during the reveal ends it. After a
+## Boss whose next Tier has no Ready Stage left, Continue asks first, in a dialog drawn as the
+## main menu's are, whether to go on with Next Stage or end the run with End Run (milestone
+## 29, ADR 0116).
+## An Item the win paid stands on parchment of its own beside the gold (milestone 24): its
+## picture at twice its size as the Satchel draws it, its name and the type line the Satchel
+## gives it; hovering over it does nothing.
 ##
 ## --spoils opens it on a debug run's win (--run-seed=N, --stage=red, --rank=lesser, elite
 ## or boss), honoring --screenshot=/absolute/path.png.
@@ -17,6 +22,11 @@ const RANKS: Dictionary[String, StageMap.Kind] = {
 }
 const HEADING: String = "Found Items"
 const CONTINUE: String = "Continue"
+## The words of the question whether to go on (milestone 29).
+const GO_ON_TITLE: String = "Coming Soon"
+const GO_ON_BODY: String = "Go on to the next stage, or end the run?"
+const NEXT_STAGE: String = "Next Stage"
+const END_RUN: String = "End Run"
 const ROW_GAP: int = 24
 const TEXT: Color = Color8(228, 231, 238)
 ## The "Found Items" bar.
@@ -40,6 +50,12 @@ const PAPER_PADDING: Vector2 = Vector2(24, 12)
 const INK: Color = Color8(46, 40, 36)
 const COIN: String = "res://ui/sprites/run_bar/gold_coin.png"
 const COIN_SCALE: int = 3
+## An Item's picture: its 32-pixel icon at twice its size, a Potion's on a plate one art pixel
+## wider each way, as the Satchel draws it at three times (SatchelLook.entry_picture()).
+const ITEM_SCALE: int = 2
+const ITEM_ICON: int = 32 * ITEM_SCALE
+const ITEM_TILE: int = ITEM_ICON + ITEM_SCALE * 2
+const ITEM_GAP: int = 12
 const CARD_HEIGHT: float = 400.0
 const CARD_GAP: int = 24
 ## Every card casts a shadow straight down, as if lit from above; the bar, the parchment
@@ -77,6 +93,10 @@ var _window: PanelContainer
 var _bar_text: Label
 var _gold_panel: Control
 var _gold_text: Label
+var _item_panel: Control = null
+var _item_picture: Control = null
+var _item_name: Label = null
+var _item_type: Label = null
 var _cards: Array[Control] = []
 var _faces: Array[CardFace] = []
 var _backs: Array[Control] = []
@@ -85,6 +105,7 @@ var _glows: Array[Control] = []
 var _phases: Array[float] = []
 var _button_frame: Control
 var _button: Button
+var _go_on_dialog: MenuDialog = null
 var _time: float = 0.0
 
 
@@ -114,6 +135,9 @@ static func debug_run_from(arguments: PackedStringArray) -> Run:
 			rank = RANKS.get(argument.trim_prefix("--rank=").to_lower(), rank)
 	var visit: StageVisit = run.stage_visit
 	while not visit.is_won:
+		# A Trove on the way hands out its first Item (milestone 26).
+		if visit.must_take():
+			run.take_from_trove(0)
 		if visit.must_play():
 			var is_there: bool = visit.node().kind == rank
 			run.record_encounter(true)
@@ -123,30 +147,11 @@ static func debug_run_from(arguments: PackedStringArray) -> Run:
 		var choices: Array[int] = visit.choices()
 		var next: int = choices[0]
 		for id: int in choices:
-			if _leads_to(visit.map, id, rank):
+			if visit.map.leads_to(id, rank):
 				next = id
 				break
 		run.move_to(next)
 	return run
-
-
-## Whether the Node [param id] is of [param kind] or leads to one that is, onward or
-## sideways.
-static func _leads_to(map: StageMap, id: int, kind: StageMap.Kind) -> bool:
-	var seen: Dictionary[int, bool] = {id: true}
-	var waiting: Array[int] = [id]
-	while not waiting.is_empty():
-		var here: MapNode = map.nodes[waiting.pop_back()]
-		if here.kind == kind:
-			return true
-		var onward: Array[int] = here.forward.duplicate()
-		if here.side != -1:
-			onward.append(here.side)
-		for next: int in onward:
-			if not seen.has(next):
-				seen[next] = true
-				waiting.append(next)
-	return false
 
 
 ## Shows what [param run] was last paid, on the ground of the Stage it is walking.
@@ -176,6 +181,10 @@ func begin(run: Run) -> void:
 	rewards.add_theme_constant_override("separation", CARD_GAP)
 	_gold_panel = _shadowed(_on_paper(_gold_row()), PAPER_RADIUS, PART_SHADOW_DROP)
 	rewards.add_child(_gold_panel)
+	if _spoils.item != null:
+		_item_panel = _shadowed(_on_paper(_item_row(_spoils.item)), PAPER_RADIUS, PART_SHADOW_DROP)
+		_ignore_mouse(_item_panel)
+		rewards.add_child(_item_panel)
 	column.add_child(rewards)
 	column.add_child(_card_row())
 	_button_frame = _shadowed(_continue_button(), BUTTON_RADIUS + 1, PART_SHADOW_DROP)
@@ -201,9 +210,24 @@ func gold_panel() -> Control:
 	return _gold_panel
 
 
-## Later (milestone 24): the Item's panel. None yet.
+## The Item's panel, or null when the win paid no Item.
 func item_panel() -> Control:
-	return null
+	return _item_panel
+
+
+## The Item's picture, or null.
+func item_picture() -> Control:
+	return _item_picture
+
+
+## The Item's name, or "".
+func item_name() -> String:
+	return _item_name.text if _item_name != null else ""
+
+
+## The Item's type line, or "".
+func item_type_line() -> String:
+	return _item_type.text if _item_type != null else ""
 
 
 func window() -> Control:
@@ -221,6 +245,11 @@ func card_faces() -> Array[CardFace]:
 
 func continue_button() -> Button:
 	return _button
+
+
+## The question whether to go on, while it is open, or null.
+func go_on_dialog() -> MenuDialog:
+	return _go_on_dialog
 
 
 ## The color the ground is shaded in.
@@ -269,6 +298,8 @@ func _pose() -> void:
 	_window.modulate.a = rising.y
 	_gold_panel.modulate.a = SpoilsReveal.gold_panel(time)
 	_gold_text.text = "+%d" % SpoilsReveal.gold_shown(time, _spoils.gold)
+	if _item_panel != null:
+		_item_panel.modulate.a = SpoilsReveal.item_panel(time)
 	for index: int in _cards.size():
 		var dealt: Vector4 = SpoilsReveal.card(time, index)
 		_cards[index].position.y = -dealt.x
@@ -306,6 +337,60 @@ func _gold_row() -> Control:
 	_gold_text = _text("+%d" % _spoils.gold, 40, INK)
 	row.add_child(_gold_text)
 	return row
+
+
+## [param item]'s picture beside its name and its type line, in the Stage Intro's dark inks,
+## the words as the Satchel's entry gives them (SatchelEntries).
+func _item_row(item: Resource) -> Control:
+	var entry: SatchelEntry = SatchelEntries.entry_of(item)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", ITEM_GAP)
+	var holder: Control = Control.new()
+	holder.custom_minimum_size = Vector2.ONE * ITEM_TILE
+	holder.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(holder)
+	_item_picture = _picture_of(entry)
+	holder.add_child(_item_picture)
+	var words: VBoxContainer = VBoxContainer.new()
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.custom_minimum_size.x = PAPER_WIDTH - PAPER_PADDING.x * 2 - ITEM_TILE - ITEM_GAP
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(words)
+	_item_name = _text(entry.name, 28, INK)
+	_item_type = _text(entry.type_line, 22, StageIntro.INK_MUTED)
+	# Not bold: the project's own face, as the prototype set "Common Potion".
+	_item_type.remove_theme_font_override("font")
+	for label: Label in [_item_name, _item_type]:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		words.add_child(label)
+	return row
+
+
+## [param entry]'s picture at ITEM_SCALE: a Potion Icon on its Rarity's plate, a Mod Icon in
+## its Rarity's color, still, or an Armor Icon with no ground, as the Satchel draws them.
+static func _picture_of(entry: SatchelEntry) -> Control:
+	if entry.potion != null:
+		return PotionArt.new(entry.potion.resource_path.get_file().get_basename(), ITEM_TILE, false, entry.potion.rarity)
+	var picture: TextureRect
+	if entry.mod != null:
+		picture = ModIcon.still(entry.mod.rarity)
+	else:
+		picture = TextureRect.new()
+		picture.texture = entry.armor.icon
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	picture.position = Vector2(ITEM_SCALE, ITEM_SCALE)
+	picture.size = Vector2.ONE * ITEM_ICON
+	return picture
+
+
+## Lets the mouse through [param node] and everything in it: hovering over it does nothing.
+static func _ignore_mouse(node: Node) -> void:
+	if node is Control:
+		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child: Node in node.get_children():
+		_ignore_mouse(child)
 
 
 ## [param content] on parchment, shaded over its own height, in a brown edge.
@@ -390,9 +475,26 @@ func _continue_button() -> Button:
 	_button.add_theme_font_size_override("font_size", 26)
 	SteelFrame.frame_roomy(_button, BUTTON_FILL, BUTTON_HEIGHT)
 	_button.pressed.connect(func() -> void:
+		if RunFlow.asks_whether_to_go_on():
+			_ask_whether_to_go_on()
+			return
 		has_left = true
 		navigate.call(Screens.scene(RunFlow.finish_spoils())))
 	return _button
+
+
+## Opens the question whether to go on, under the Pause Menu; its answer leads on.
+func _ask_whether_to_go_on() -> void:
+	if _go_on_dialog != null:
+		return
+	_go_on_dialog = MenuDialog.make(GO_ON_TITLE, GO_ON_BODY, [NEXT_STAGE, END_RUN])
+	_go_on_dialog.chosen.connect(func(answer: String) -> void:
+		_go_on_dialog = null
+		has_left = true
+		navigate.call(Screens.scene(RunFlow.choose_next_stage() if answer == NEXT_STAGE else RunFlow.choose_end_run())))
+	add_child(_go_on_dialog)
+	if run_pause != null:
+		move_child(_go_on_dialog, run_pause.get_index())
 
 
 ## [param item] in a frame that draws only a drop shadow, from a box rounded by

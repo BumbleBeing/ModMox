@@ -51,6 +51,16 @@ func test_each_stage_played_shows_its_color_and_those_ahead_are_empty() -> void:
 	assert_eq(_intro.tier_track().lit_tier(), 3)
 
 
+## KS3 (milestone 29): a Stage played again shows in its color at each Tier it was played.
+func test_a_stage_played_again_shows_in_its_color_at_each_tier() -> void:
+	var run: Run = Run.debug(7, null, 3)
+	await _open(run)
+
+	assert_eq(_intro.tier_track().medallions(),
+			["white", "white", "white", TierTrack.EMPTY, TierTrack.EMPTY] as Array[String])
+	assert_eq(_intro.tier_track().lit_tier(), 3)
+
+
 ## S1: the one being entered is drawn larger, in the Glow ring.
 func test_the_medallion_being_entered_is_larger_and_glows() -> void:
 	await _open(Run.debug(7, null, 2))

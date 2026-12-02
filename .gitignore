@@ -31,3 +31,8 @@
 # The Discord webhook Run Logs are shared to (milestone 21): kept out of the public repo,
 # carried by exports.
 /config/run_log_webhook.txt
+# The Pause Menu's reports (milestone 28): each a Forum channel's webhook, and the server's ID
+# for Open thread, kept out of the public repo and carried by exports.
+/config/bug_report_webhook.txt
+/config/misplay_report_webhook.txt
+/config/discord_server_id.txt

@@ -2,7 +2,8 @@ extends GutTest
 ## Choose your Hero (milestone 22, signed off from prototypes/choose_your_hero): the demo's
 ## six Named Heroes stepped through by the rim's arrows and the left and right keys, each
 ## shown with its name, Portrait and pips, the three Armor Slots, and its Emblems and Starting
-## Items; Back and Esc return to the main menu, and Begin Run and Enter begin the run.
+## Items; Back returns to the main menu, Esc opens the Pause Menu (milestone 28), and Begin Run
+## and Enter begin the run.
 
 const SCREEN: Vector2 = Vector2(1920, 1080)
 const FOLDER: String = "user://test_choose_hero/"
@@ -159,13 +160,15 @@ func test_back_returns_to_the_main_menu_and_keeps_the_saved_run() -> void:
 	assert_true(ChooseHeroScreen.has_left)
 
 
-## CH6: Esc returns to the main menu too.
-func test_esc_returns_to_the_main_menu() -> void:
+## CH6, as milestone 28 has it: Esc opens the Pause Menu, as on every screen but the main
+## menu, and leaves the screen where it is.
+func test_esc_opens_the_pause_menu() -> void:
 	await _open()
 
 	await _press(KEY_ESCAPE)
 
-	assert_eq(_went_to, [Screens.MENU] as Array[String])
+	assert_true(_screen.run_pause.is_open())
+	assert_eq(_went_to, [] as Array[String])
 
 
 ## CH8: Begin Run deletes the old save and begins a run with the Hero shown: its name, its

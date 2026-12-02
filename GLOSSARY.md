@@ -39,16 +39,20 @@ _Avoid_: Curse, debuff
 ## Runs
 
 **Run**:
-One attempt at the game, from Choose your Hero to Run Won or Run Lost: five Stages, one per Tier, played while Hearts last. Its end screens call it a trial, their titles reading "Trial won" and "Trial lost"; the two words mean the same thing, and every other term keeps "run".
+One attempt at the game, from Choose your Hero to Run Won or Run Lost: five Stages, one per Tier, played while Hearts last, unless the Hero ends it sooner with End Run when no new Stage is Ready. Its end screens call it a trial, their titles reading "Trial won" and "Trial lost"; the two words mean the same thing, and every other term keeps "run".
 _Avoid_: Game (an encounter is a game of Magic), playthrough, session
 
 **Tier**:
-One of a run's five steps of difficulty, each offering one Stage of every color. A run plays one Stage per Tier and never the same color twice. Each Tier's Stage is rolled from the Run Seed among the colors not yet played; the Hero never chooses it.
+One of a run's five steps of difficulty, each meant to offer one Stage of every color. A run plays one Stage per Tier. Each Tier's Stage is rolled from the Run Seed among that Tier's Ready Stages in colors not yet played, so no color is played twice while one of those is left; the Hero never chooses it. When the next Tier has none, the Hero may go on with Next Stage, to a Stage drawn evenly from every Ready Stage of any Tier and color, the one just beaten among them, and played at that Tier; or end the run as won with End Run. A Stage played at a Tier other than its own still brings its own Villains, but its Spoils, its Stores' and Workshops' stock, its Troves and its Dilemmas are the run's Tier's.
 _Avoid_: Level, act, round
 
 **Stage**:
-One section of a run, of one color at one Tier and ending in a Boss, which sets the Backdrop of its encounters. Each has a name, shown with its Tier and its Boss when the Hero enters it. There are 25 in all.
+One section of a run, of one color at one Tier and ending in a Boss, which sets the Backdrop of its encounters. Each has a name, shown with its Tier and its Boss when the Hero enters it. There are 25 in all, and only the Ready ones are played.
 _Avoid_: Level, act, world, biome
+
+**Ready**:
+Said of a Stage built well enough to be played. A run draws only Ready Stages, and each update of the game makes more of them Ready. The placeholder Stages are never Ready.
+_Avoid_: Enabled, unlocked (what the Bazaar does), available, live
 
 **Stage Intro**:
 The screen that opens a Stage before its Stage Map: the Stage's name, its Tier and its Boss, who is introduced here, on a ground of the Stage's own color.
@@ -111,11 +115,11 @@ A Node that is an encounter with a Villain of that Rank. Every Stage ends on its
 _Avoid_: Fight, battle, boss node
 
 **Store**:
-A Node that sells nine goods for gold, most of them cards from its Tier's Store Pool and the rest Potions and Armor, and buys those kinds at a third of the price it sells at. What it stocks is set when the Hero arrives and is never restocked. Some of its cards already carry Mods, which raise their price, or Hexes, which lower it. Every Stage has one right after its Start Node and one right before its Boss Encounter.
+A Node that sells nine goods for gold, most of them cards from its Tier's Store Pool and the rest Potions and Armor, and buys cards at a quarter of their Store price and every Item (Mods, Potions and Armor) but a Unique Mod at a third of the price a shop sells it at, as a Workshop does. What it stocks is set when the Hero arrives and is never restocked. Some of its cards already carry Mods, which raise their price, or Hexes, which lower it. Every Stage has one right after its Start Node and one right before its Boss Encounter.
 _Avoid_: Shop, merchant, vendor
 
 **Workshop**:
-A Node that sells four Mods for gold, buys every Item that is not a card (Mods, Potions and Armor) but a Unique Mod, at a third of the price a shop sells it at, and offers Removal and one Duplication each visit. What it stocks is set when the Hero arrives and is never restocked, and it may offer the same Mod twice. Every Stage has one right after its Start Node and one right before its Boss Encounter.
+A Node that sells four Mods for gold, buys cards at a quarter of their Store price and every Item (Mods, Potions and Armor) but a Unique Mod at a third of the price a shop sells it at, as a Store does, and offers Removal and one Duplication each visit. What it stocks is set when the Hero arrives and is never restocked, and it may offer the same Mod twice. Every Stage has one right after its Start Node and one right before its Boss Encounter.
 _Avoid_: Forge, smith, mod shop
 
 **Duplication**:
@@ -167,7 +171,7 @@ Anything the Hero holds between encounters and can buy, sell or win other than a
 _Avoid_: Gear, equipment (an Equipment is a card), inventory object
 
 **Potion**:
-An Item that is used up when it is used. It is used only in the middle of an encounter, never between them, and does there what a spell would, such as "gain 2 life" or "each opponent discards a card". Every Potion held in the Satchel is the Hero's in each encounter, and one used there is gone afterwards, whether the encounter is won or lost. A Potion has no mana cost, and has a Rarity and a Potion Icon. The Hero's panel counts them on its Potions button, which glows while one could be used, is purple with any and gray with none, and opens the Potions window, where a click on a Potion uses it. Whatever is gone for good once used is a Potion and never an Emblem: an Emblem's ability is static or triggered, or can be activated, sometimes only once each game, and the Emblem itself stays (A491 to A493). The only Potion so far is a mock, Big Gulp: "Target creature gets +2/+2 until end of turn."
+An Item that is used up when it is used. It is used only in the middle of an encounter, never between them, and does there what a spell would, such as "gain 2 life" or "each opponent discards a card". Every Potion held in the Satchel is the Hero's in each encounter, and one used there is gone afterwards, whether the encounter is won or lost. A Potion has no mana cost, and has a Rarity and a Potion Icon. The Hero's panel counts them on its Potions button, which glows while one could be used, is purple with any and gray with none, and opens the Potions window, where a click on a Potion uses it. Whatever is gone for good once used is a Potion and never an Emblem: an Emblem's ability is static or triggered, or can be activated, sometimes only once each game, and the Emblem itself stays (A491 to A493). The Potions so far are Big Gulp, a mock ("Target creature gets +2/+2 until end of turn."), Fogbrew ("Prevent all damage that would be dealt to and dealt by target creature this turn.") and Mind Hazy ("Each opponent discards a card. Activate only as a sorcery.").
 _Avoid_: Consumable, single-use Emblem, single-use Boon, charge
 
 **Held**:
@@ -291,7 +295,7 @@ A short note shown once, the first time a screen opens, saying what that screen 
 _Avoid_: Tutorial (the guided, staged run), tooltip, coach mark, popup
 
 **Run Won**:
-The screen a run ends on when its fifth Boss is beaten, titled "Trial won": the five Stages played, each with its Boss, the gold still held and the Hearts left. It leads to the Credits.
+The screen a run ends on when its fifth Boss is beaten, or when the Hero ends the run with End Run after a Boss, no new Stage being Ready, titled "Trial won": the Stages played, each with its Boss, the gold still held and the Hearts left. It leads to the main menu.
 _Avoid_: Victory screen, win screen, Run Won notice (the plain stand-in it replaced)
 
 **Run Lost**:
@@ -311,15 +315,23 @@ The single number from which all randomness in a run is derived: each Stage's ma
 _Avoid_: Random seed, world seed
 
 **Run Log**:
-The record a run writes as it goes of every choice the Hero makes, in order, each with the options it was chosen from: the Nodes walked, what is bought and sold, each Removal and Duplication, the Mods applied, the Armor put on and taken off, the Decks saved, every answer given in an encounter, the Villain's as well as the Hero's, and how each encounter ended. With the Run Seed it replays the run exactly, without running the AI. It is kept for the game's makers to study and is never shown in the game.
+The record a run writes as it goes of every choice the Hero makes, in order, each with the options it was chosen from: the Nodes walked, what is bought and sold, each Removal and Duplication, the Mods applied, the Armor put on and taken off, the Decks saved, every answer given in an encounter, the Villain's as well as the Hero's, how each encounter ended, and whether to go on after a Boss with Next Stage or End Run. With the Run Seed it replays the run exactly, without running the AI. It is kept for the game's makers to study and is never shown in the game.
 _Avoid_: History, replay, telemetry, saved run (what Continue resumes)
+
+**Bug Report**:
+What a player sends from the Pause Menu's Report a Bug: a title and what happened, in their own words, with the Run Log as it stands and a picture of the game's window. It is posted to the game's Discord, where it becomes a thread of its own. Only a playtest build sends one.
+_Avoid_: Ticket, issue, feedback, bug log
+
+**Misplay Report**:
+A Bug Report about something the AI played badly, sent from the Pause Menu's Report Dumb AI to a Discord channel of its own, with the AI Log of the encounter being played, or of the last one played, as well. It can be sent once the run has played an encounter.
+_Avoid_: Dumb AI report, AI bug, AI feedback
 
 **Gallery**:
 The main menu's record of everything seen across runs, in four pages: Achievements, the Card Encyclopedia (every card collected or seen, with its Modded versions), the Stage Encyclopedia (every Stage and its Villains seen) and the Hall of Fame.
 _Avoid_: Hall of Fame (one of its pages), collection (the Collection is a run's cards), Card Gallery (a developer tool)
 
 **Credits**:
-The one screen that names who and what made the game: its makers, Godot, and the notice that Magic belongs to Wizards of the Coast. It rolls after a won run, and the main menu opens it too. The artists are named on its Art Attribution page.
+The one screen that names who and what made the game: its makers, Godot, and the notice that Magic belongs to Wizards of the Coast. Only the main menu's Credits button opens it; a won run leads to the main menu, not to the Credits. The artists are named on its Art Attribution page.
 _Avoid_: Attributions, about screen, end roll
 
 **Art Attribution**:
@@ -357,7 +369,7 @@ The window in the deckbuilder where a held Mod is applied to the selected card, 
 _Avoid_: Mod popup, mod dialog
 
 **Collection Window**:
-The window at a Store or a Workshop where a card of the Collection is chosen for a sale, a Removal or a Duplication. It lays the Collection out as the deckbuilder's Collection column does, with an Inspector, marks each card that is in a Deck, grays those it cannot take, and gives the price on the one button that confirms.
+The window at a Store or a Workshop where cards of the Collection are chosen for a sale, as many at once as are clicked, or one card for a Removal or a Duplication. It lays the Collection out as the deckbuilder's Collection column does, with an Inspector, marks each card that is in a Deck, grays those it cannot take, lets every selected card go at a right-click, and gives the price on the one button that confirms.
 _Avoid_: Card picker, sell window, Deckbox (the window of Decks)
 
 **Hall of Fame**:
@@ -628,7 +640,7 @@ The dropdown that opens where a card was clicked when the click could mean more 
 _Avoid_: Ability menu, context menu, popup
 
 **Pause Menu**:
-The fixed window over the battlefield that Escape opens and closes. While it is open nothing in the encounter moves or can be clicked. It offers Resume, Concede, Settings, Quit to main menu and Abandon Run, and it can be opened on the Stage Map and at any Node too, where it has no Concede. Quitting keeps the run saved, and an encounter quit starts over on Continue; Abandon Run, once confirmed, ends the run as lost and deletes its save. In a run, the Run Seed is shown at its foot. Settings is a page of its own, which holds the Game Speed, Auto-pass and Auto-tap, the Fullscreen box, the dropdown of the Window Sizes, and the Controls button that opens the Controls Page.
+The fixed window that Escape opens and closes on every screen but the main menu, over the battlefield in an encounter. While it is open nothing in the encounter moves or can be clicked. It offers Resume, Concede, Settings, Report a Bug, Report Dumb AI, Quit to main menu and Abandon Run. Away from an encounter it has no Concede; outside a run, on Choose your Hero and once a run has ended, it has no Abandon Run; Report Dumb AI shows only once the run has played an encounter; and only a playtest build has the two reports. Where a window that Escape closes is open, Escape closes that first. Quitting keeps the run saved, and an encounter quit starts over on Continue; Abandon Run, once confirmed, ends the run as lost and deletes its save. In a run, the Run Seed is shown at its foot. Settings is a page of its own, which holds the Game Speed, Auto-pass and Auto-tap, the Fullscreen box, the dropdown of the Window Sizes, and the Controls button that opens the Controls Page.
 _Avoid_: Escape menu, options screen, system menu
 
 **Window Size**:

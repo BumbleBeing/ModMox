@@ -84,7 +84,8 @@ func test_other_run_seeds_give_other_stages_and_maps() -> void:
 	var stages: Dictionary[StageDefinition, bool] = {}
 	var maps: Dictionary[String, bool] = {}
 	for run_seed: int in 20:
-		var run: Run = Run.debug(run_seed)
+		# Milestone 29: Kitty Keep alone is Ready, so every Stage is made Ready to vary them.
+		var run: Run = Run.debug(run_seed, null, Run.FIRST_TIER, ContentStages.all())
 		stages[run.stage_visit.stage] = true
 		maps[_describe(run.stage_visit.map)] = true
 
@@ -176,6 +177,8 @@ func test_losing_to_the_boss_costs_a_heart_and_meets_it_again() -> void:
 		if run.stage_visit.must_play():
 			run.record_encounter(true)
 		else:
+			if run.stage_visit.must_take():
+				run.take_from_trove(0)
 			run.move_to(run.stage_visit.choices()[0])
 
 	run.record_encounter(false)
@@ -273,12 +276,16 @@ func _walk(run: Run) -> Array[String]:
 			met.append(run.stage_visit.meeting.name)
 			run.record_encounter(true)
 		else:
+			if run.stage_visit.must_take():
+				run.take_from_trove(0)
 			assert_eq(run.move_to(run.stage_visit.choices()[0]), "")
 	return met
 
 
 func _move_to_an_encounter(run: Run) -> void:
 	while not run.stage_visit.must_play():
+		if run.stage_visit.must_take():
+			run.take_from_trove(0)
 		run.move_to(run.stage_visit.choices()[0])
 
 
