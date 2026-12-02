@@ -109,7 +109,41 @@ func test_it_is_saved_with_its_card() -> void:
 	DirAccess.remove_absolute(path)
 
 
-# --- Exiling a card from the graveyard (Makeshift Mauler) ---------------------------------
+# --- Tapping creatures (Fear of Exposure) ------------------------------------------------
+
+
+func test_a_tapping_cost_is_not_offered_when_the_mana_takes_every_creature_it_could_tap() -> void:
+	var engine: MmEngine = _hero_main(_elves(3), [_exposure()])
+
+	var exposure: int = Scenario.card_in_hand(engine, engine.hero(), "Exposure")
+
+	assert_eq(Scenario.cast_index(engine.pending_decision() as PriorityDecision, exposure), -1,
+		"CR 601.2g-h: an Elf tapped for {2}{W} can't be tapped for the cost too, so it can't be paid.")
+
+
+func test_a_tapping_cost_is_offered_when_creatures_besides_those_paying_the_mana_can_be_tapped() -> void:
+	var engine: MmEngine = _hero_main(_elves(5), [_exposure()])
+
+	var exposure: int = Scenario.card_in_hand(engine, engine.hero(), "Exposure")
+
+	assert_ne(Scenario.cast_index(engine.pending_decision() as PriorityDecision, exposure), -1,
+		"Three Elves pay {2}{W}, and two are left to tap.")
+
+
+func test_creatures_that_make_no_mana_are_tapped_for_it_and_the_mana_takes_the_rest() -> void:
+	var engine: MmEngine = _hero_main(_elves(3, [_bear(), Scenario.creature("Second Bear", 2, 2)]), [_exposure()])
+	var bears: Array[int] = [Scenario.permanent_named(engine, engine.hero().id, "Bear"),
+		Scenario.permanent_named(engine, engine.hero().id, "Second Bear")]
+	bears.sort()
+
+	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, engine.hero(), "Exposure")), "")
+
+	var asked: ChoosePermanentsDecision = engine.pending_decision() as ChoosePermanentsDecision
+	assert_not_null(asked, "The cost asks which creatures, once the mana is paid.")
+	assert_eq(asked.candidate_ids, bears, "The Elves are tapped for the mana.")
+	assert_eq(engine.submit(bears), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	assert_ne(Scenario.permanent_named(engine, engine.hero().id, "Exposure"), -1)
 
 
 # --- Helpers ---------------------------------------------------------------------------
@@ -117,6 +151,22 @@ func test_it_is_saved_with_its_card() -> void:
 
 func _bear() -> MmCardDefinition:
 	return Scenario.creature("Bear", 2, 2)
+
+
+## A 5/4 creature costing {2}{W}, after Fear of Exposure: "As an additional cost to cast this
+## spell, tap two untapped creatures you control."
+func _exposure() -> MmCardDefinition:
+	return Scenario.creature("Exposure", 5, 4, [Scenario.additional_cost([Scenario.tap_creatures(2)])],
+		Scenario.mana_cost(2, [MmMana.Type.WHITE]))
+
+
+## [param count] Elves, which tap for {W}, then [param more].
+func _elves(count: int, more: Array[MmCardDefinition] = []) -> Array[MmCardDefinition]:
+	var elves: Array[MmCardDefinition] = []
+	for _index: int in count:
+		elves.append(Scenario.elf())
+	elves.append_array(more)
+	return elves
 
 
 ## The Hero in their first main phase of Game Turn 3 with [param hero_permanents] cast on

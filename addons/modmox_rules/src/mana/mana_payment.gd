@@ -37,9 +37,11 @@ static func symbol_paid_by(type: MmMana.Type, symbols: Array[MmMana.Type], gener
 ## it is the mana of a spell with improvise, which each untapped artifact the player controls
 ## may pay {1} of (CR 702.126a, engine ADR 0099). With [param convokes] it is the mana of a
 ## spell with convoke, which each untapped creature the player controls may pay one mana of,
-## of a color it has or generic (CR 702.51a, engine ADR 0113).
+## of a color it has or generic (CR 702.51a, engine ADR 0113). [param kept_untapped] are
+## permanents another part of the cost will tap: they neither make mana nor are tapped for a
+## mana ability's cost (engine ADR 0093's addendum).
 static func can_afford(state: MmGameState, player_id: int, cost: MmManaCost, tapping_source_id: int = 0,
-		improvises: bool = false, convokes: bool = false) -> bool:
+		improvises: bool = false, convokes: bool = false, kept_untapped: Array[int] = []) -> bool:
 	if cost == null:
 		return false
 	var available: Array[MmMana.Type] = []
@@ -86,6 +88,8 @@ static func can_afford(state: MmGameState, player_id: int, cost: MmManaCost, tap
 			source_ids.append(source.id)
 	var used: Dictionary[int, bool] = {}
 	var tapped: Dictionary[int, bool] = {}
+	for kept_id: int in kept_untapped:
+		tapped[kept_id] = true  # Counted as tapped already, it is passed over as a source too.
 	return _covers_with_choices(available, choices_per_source, source_ids, 0, cost, used, tapped, taps_another)
 
 

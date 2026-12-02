@@ -41,6 +41,25 @@ func test_with_too_little_mana_for_its_mana_cost_only_the_alternative_is_offered
 	assert_ne(Scenario.cast_index_alternative(decision, _djinn(engine)), -1, "They pay {3}{W}.")
 
 
+func test_an_artifact_that_must_be_tapped_for_it_cannot_pay_its_mana_too() -> void:
+	var rock: MmCardDefinition = Scenario.artifact("Rock", [Scenario.tap_for_mana(W, 1)])
+	var engine: MmEngine = _hero_main(_elves(3, [rock]))
+	var decision: PriorityDecision = engine.pending_decision() as PriorityDecision
+
+	assert_eq(Scenario.cast_index_alternative(decision, _djinn(engine)), -1,
+		"The Rock is the only artifact to tap, which leaves three Elves for {3}{W} (CR 601.2g-h).")
+
+
+func test_an_artifact_that_makes_mana_is_kept_for_it_while_the_rest_pay() -> void:
+	var rock: MmCardDefinition = Scenario.artifact("Rock", [Scenario.tap_for_mana(W, 1)])
+	var engine: MmEngine = _hero_main(_elves(4, [rock]))
+
+	assert_eq(_cast_alternative(engine), "", "The Rock is tapped for the cost and four Elves pay {3}{W}.")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_ne(Scenario.permanent_named(engine, engine.hero().id, "Djinn"), -1)
+
+
 func test_cast_for_its_alternative_cost_it_taps_the_artifact_then_pays_its_mana() -> void:
 	var engine: MmEngine = _hero_main(_elves(4, [_lamp()]))
 	var lamp: int = Scenario.permanent_named(engine, engine.hero().id, "Lamp")

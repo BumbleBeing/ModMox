@@ -84,6 +84,14 @@ var difficulty: AiDifficulty
 ## A CHEAP Agent plays no land on this Game Turn or any before it: set in the rollout of a
 ## land held back, so holding it there means not playing it this turn (_is_land_worth_playing()).
 var holds_lands_through_turn: int = 0
+## The priority decision a CHEAP Agent last answered with _cheap_priority(), its answer, and
+## the plays it has given there that the engine rewound. A cast that could not be paid for
+## is rewound as if it never began (CR 728, ADR 0015), which hands back the very decision it
+## began at; so handed that decision again, the Agent knows its play was rewound and gives
+## another, where it would otherwise give the same play for ever (ADR 0020's addendum).
+var _answered_priority: PriorityDecision = null
+var _priority_answer: int = -1
+var _rewound_plays: Array[int] = []
 var _reason: Reason = Reason.NONE
 var _detail: String = ""
 var _rollouts: int = 0
@@ -417,7 +425,7 @@ func _waits_for_life_gain(world: MmGameState, action: MmAction) -> bool:
 ## again in the same step, makes the play [param then_key] names (_play_key()) and scores the
 ## result as score_answer() does. AiSimulation.FAILED when the second play can't be made.
 func _score_then(copy: MmEngine, first: int, then_key: String, player_id: int, through_turn: bool) -> int:
-	if copy.submit(first) != "":
+	if AiSimulation.submit_plan(copy, first, 1, player_id, profile) == 0:
 		return AiSimulation.FAILED
 	var step: MmTurn.Step = copy.game_state().step
 	AiSimulation.play_out(copy, player_id, profile)
@@ -506,8 +514,19 @@ func _play_key(action: MmAction) -> String:
 ## cost the same, one cast from the top of the library, which keeps a card in hand
 ## (ADR 0054). (A counter cannot be
 ## cast then: there is no spell to aim it at.) It never activates abilities, and never
-## counters one.
+## counters one. A play the engine rewound at this same decision is never given again.
 func _cheap_priority(decision: PriorityDecision, world: MmGameState, passing: int) -> int:
+	if decision == _answered_priority:
+		_rewound_plays.append(_priority_answer)  # ADR 0015: handed back, so that play was rewound.
+	else:
+		_rewound_plays.clear()
+	_answered_priority = decision
+	_priority_answer = _cheap_play(decision, world, passing)
+	return _priority_answer
+
+
+## _cheap_priority()'s pick, leaving out the plays in [member _rewound_plays].
+func _cheap_play(decision: PriorityDecision, world: MmGameState, passing: int) -> int:
 	var me: int = decision.player_id
 	var counter: int = _cheap_counter(decision, world)
 	if counter != -1:
@@ -522,7 +541,7 @@ func _cheap_priority(decision: PriorityDecision, world: MmGameState, passing: in
 	var best_from_library: bool = false
 	for index: int in decision.actions.size():
 		var cast: CastSpellAction = decision.actions[index] as CastSpellAction
-		if cast == null:
+		if cast == null or _rewound_plays.has(index):
 			continue
 		var effects: Array[MmEffect] = AiTiming.effects_of_action(world, cast)
 		var tag: AiTiming.Tag = AiTiming.tag_of_action(world, cast)
@@ -604,7 +623,8 @@ func _cheap_counter(decision: PriorityDecision, world: MmGameState) -> int:
 	var best_cost: int = top_cost + 1
 	for index: int in decision.actions.size():
 		var cast: CastSpellAction = decision.actions[index] as CastSpellAction
-		if cast == null or AiTiming.tag_of_action(world, cast) != AiTiming.Tag.COUNTER or not _targets_spells(world, cast):
+		if cast == null or _rewound_plays.has(index) or AiTiming.tag_of_action(world, cast) != AiTiming.Tag.COUNTER \
+				or not _targets_spells(world, cast):
 			continue
 		var cost: int = AiTiming.characteristics_of_cast(world, cast).mana_value()
 		if cost < best_cost:
