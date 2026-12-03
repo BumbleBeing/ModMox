@@ -2,7 +2,11 @@
 # Exports the playtest builds (milestone 20): build/linux/ModMox.x86_64 and
 # build/windows/ModMox.exe, each a release build with its pck embedded and LICENSES.txt
 # beside it. Card and token art is gitignored, so it refuses to export until every card and
-# token has its art: run tools/art/fetch_art.gd first. The Discord webhook Run Logs are
+# token has its art: run tools/art/fetch_art.gd first. That art is imported lossy, as WebP at
+# its lossy_quality, where every other texture stays lossless: imported lossless, the
+# JPGs' 60 MB took 400 MB of each build. Its .import files are gitignored and made with the
+# project's defaults, so each export sets any still lossless to lossy and imports again,
+# which also catches art fetched since the last export. The Discord webhook Run Logs are
 # shared to (milestone 21) is gitignored too, in config/run_log_webhook.txt: without it the
 # build exports, but shares nothing, and it says so. So are the Pause Menu's reports'
 # (milestone 28): config/bug_report_webhook.txt and config/misplay_report_webhook.txt, each
@@ -70,6 +74,12 @@ mkdir -p build
 # So that Godot never imports a build, or carries one into the next.
 touch build/.gdignore
 "$GODOT" --headless --path . --import
+mapfile -t lossless < <(grep -l '^compress/mode=0$' content/art/*.jpg.import content/art/tokens/*.jpg.import || true)
+if (( ${#lossless[@]} > 0 )); then
+	sed -i 's/^compress\/mode=0$/compress\/mode=1/' "${lossless[@]}"
+	echo "Set ${#lossless[@]} card and token pictures to lossy import."
+	"$GODOT" --headless --path . --import
+fi
 for platform in "${platforms[@]}"; do
 	case "$platform" in
 		linux) preset="Linux"; file=ModMox.x86_64 ;;
