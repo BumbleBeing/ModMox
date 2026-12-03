@@ -112,6 +112,9 @@ const NOTE_HEIGHT: float = 52.0
 const FIELD_GAP: float = 10.0
 const FIELD_FONT_SIZE: int = 19
 const NOTE_FONT_SIZE: int = 16
+## The size of a key's name on the Controls Page, and the smallest a long one shrinks to.
+const KEY_FONT_SIZE: int = 21
+const SMALLEST_KEY_FONT: int = 13
 ## The boxes' grayed hints.
 const HINT: Color = Color(1, 1, 1, 0.4)
 const RUN_SEED_SIZE: int = 18
@@ -752,6 +755,12 @@ func _add_key_rows(window_width: float) -> void:
 		made.position = Vector2(230, top)
 		made.size = Vector2(window_width - 270, EncounterLayout.PAUSE_ROW - 12)
 		_shade(made)
+		# A key with a long name, as a media key has, shrinks to stay on its button.
+		var room: float = made.size.x - made.get_theme_stylebox("normal").get_minimum_size().x
+		made.add_theme_font_size_override("font_size",
+			UiText.fitting_line_size(made.text, made.get_theme_font("font"), room, KEY_FONT_SIZE, SMALLEST_KEY_FONT))
+		made.clip_text = true
+		made.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		made.pressed.connect(_on_key_row_pressed.bind(action))
 		_window.add_child(made)
 		_key_buttons[action] = made

@@ -3,7 +3,8 @@ extends GutTest
 ## the spell onto the stack, owned and controlled by the player who copied it. A copy is a
 ## spell with no card. It isn't cast, so nothing that waits for a cast sees it. A copy of a
 ## permanent spell becomes a token as it resolves (CR 608.3f, 707.10f, 111.13), which is not
-## "created". A copy anywhere but the stack ceases to exist (CR 704.5e).
+## "created". A copy anywhere but the stack ceases to exist (CR 704.5e). "This spell" is the
+## spell as it last existed, so it is copied even once it has been countered (CR 113.7a).
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const Step := MmTurn.Step
@@ -120,7 +121,7 @@ func test_a_copy_keeps_the_spells_targets() -> void:
 	assert_eq(engine.villain().life, life - 4)
 
 
-func test_nothing_is_copied_once_the_spell_has_left_the_stack() -> void:
+func test_a_countered_spell_is_still_copied_as_it_last_existed() -> void:
 	var engine: MmEngine = _hero_main([], [_gift(), Scenario.sage(), Scenario.free_counter("Negate")])
 	assert_eq(Scenario.cast_and_resolve(engine, "Gift"), "")
 	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, engine.hero(), "Sage")), "")
@@ -129,8 +130,10 @@ func test_nothing_is_copied_once_the_spell_has_left_the_stack() -> void:
 	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, engine.hero(), "Negate"), [MmReference.to_object(sage)]), "")
 	assert_eq(Scenario.resolve_stack(engine), "")
 
-	assert_eq(Scenario.permanents_named(engine, engine.hero().id, "Sage"), [] as Array[int])
-	assert_eq(Scenario.events_of(engine, SpellCopiedEvent).size(), 0)
+	var sages: Array[int] = Scenario.permanents_named(engine, engine.hero().id, "Sage")
+	assert_eq(sages.size(), 1, "CR 113.7a: the countered Sage's trigger still copies it.")
+	assert_true(engine.game_state().object(sages[0]).is_token, "Only the copy is on the battlefield.")
+	assert_eq(Scenario.events_of(engine, SpellCopiedEvent).size(), 1)
 
 
 func test_a_copy_of_the_state_keeps_the_copy_and_replays_are_exact() -> void:

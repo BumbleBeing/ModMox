@@ -7,8 +7,10 @@ extends RefCounted
 ## (ADR 0057) or a "you may" (CR 603.5), for each step of paying a "you may pay {X}"
 ## (ADR 0061) or a cost said yes to, as ward's (ADR 0062), and whenever a batch is waiting for a replacement choice,
 ## carrying on once it is answered (A143). An effect that casts a spell begins its cast and
-## stops for the turn to run it, carrying on once it is cast (engine ADR 0104). The spell or
-## ability leaves the stack only once every effect is done.
+## stops for the turn to run it, carrying on once it is cast (engine ADR 0104). A copy of a
+## spell whose controller may choose new targets for it is asked about each of its targets as
+## it is put on the stack, before the next copy is made (CR 707.10c, engine ADR 0083's
+## addendum). The spell or ability leaves the stack only once every effect is done.
 
 var _state: MmGameState
 var _object_id: int
@@ -59,6 +61,10 @@ var _cost_being_chosen: MmCost = null
 ## The cast the current effect began, until the turn takes it to run (engine ADR 0104), or
 ## null.
 var _handed_off_cast: CastProcedure = null
+## Each target still to be asked about of the copies just put on the stack, whose controller
+## may choose new targets for them (CR 707.10c), in order: the copy's ID and the place in its
+## targets.
+var _new_targets: Array[Vector2i] = []
 
 
 ## Begins resolving the top of the stack.
@@ -163,6 +169,7 @@ func copy_for(state: MmGameState) -> ResolutionProcedure:
 	copy._cost_choice = _cost_choice  # Never changed once made.
 	copy._cost_being_chosen = _cost_being_chosen  # Card data, never changed.
 	copy._handed_off_cast = null if _handed_off_cast == null else _handed_off_cast.copy_for(state)
+	copy._new_targets = _new_targets.duplicate()
 	return copy
 
 
@@ -239,6 +246,9 @@ func next_decision() -> MmPendingDecision:
 					true, effect.exiles_cast_instead_of_graveyard())
 				_step = 1
 				return null
+		var retargeting: ChooseNewTargetDecision = _new_target_choice()
+		if retargeting != null:
+			return retargeting
 		var batch: Array[MmEvent] = effect.next_batch(_state, _context, _step, _numbers)
 		if batch.is_empty():
 			_effect_index += 1
@@ -254,7 +264,76 @@ func next_decision() -> MmPendingDecision:
 		if effect.remembers_moved_cards():
 			_remember_moved(batch)
 		_remember_sacrificed(batch)
+		var copying: CopySpellEffect = effect as CopySpellEffect
+		if copying != null and copying.may_choose_new_targets:
+			_ask_new_targets_of(batch)
 	return null
+
+
+## Queues each target of each copy [param batch] put on the stack, to be asked about
+## (CR 707.10c). A place with no target stays empty: the number of targets never changes.
+func _ask_new_targets_of(batch: Array[MmEvent]) -> void:
+	for event: MmEvent in batch:
+		var copied: SpellCopiedEvent = event as SpellCopiedEvent
+		if copied == null or copied.new_object_id == 0:
+			continue
+		var made: MmGameObject = _state.object(copied.new_object_id)
+		for place: int in made.targets.size():
+			if made.targets[place] != null:
+				_new_targets.append(Vector2i(made.id, place))
+
+
+## The decision keeping or changing the next target still to be asked about of a copy, or
+## null when none is left (CR 707.10c).
+func _new_target_choice() -> ChooseNewTargetDecision:
+	while not _new_targets.is_empty():
+		var asking: Vector2i = _new_targets[0]
+		var copy: MmGameObject = _state.object(asking.x)
+		if copy != null and copy.zone() == _state.stack:
+			var decision: ChooseNewTargetDecision = _new_target_decision(copy, asking.y)
+			if decision != null:
+				return decision
+		_new_targets.pop_front()
+	return null
+
+
+## Keeping or changing target [param place] of [param copy]: every legal target of its
+## requirement now, as its controller would choose them, but those its other places hold
+## where they must differ (CR 115.3), and the target it has. Null for a place with no target.
+func _new_target_decision(copy: MmGameObject, place: int) -> ChooseNewTargetDecision:
+	var current: MmReference = copy.targets[place] if place < copy.targets.size() else null
+	if current == null:
+		return null
+	var requirements: Array[TargetRequirement] = requirements_of(_state, copy)
+	var index: int = 0
+	while index + 1 < requirements.size() and TargetRequirement.first_place(requirements, index + 1) <= place:
+		index += 1
+	var requirement: TargetRequirement = requirements[index]
+	var first: int = TargetRequirement.first_place(requirements, index)
+	var context: MmEffectContext = MmEffectContext.new(copy.controller_id, copy.id)
+	var legal: Array[MmReference] = requirement.legal_targets(_state, context).filter(func(candidate: MmReference) -> bool:
+		for other: int in copy.targets.size():
+			var held: MmReference = copy.targets[other]
+			var same_word: bool = other >= first and other < first + requirement.place_count()
+			if other != place and held != null and held.equals(candidate) and (same_word or requirement.is_other):
+				return false
+		return true)
+	return ChooseNewTargetDecision.new(copy.controller_id, copy.id, index, place, legal, current)
+
+
+## The target requirements of [param spell], a spell on the stack, in the order of its
+## targets' places: its chosen mode's, or each chosen mode's in printed order (engine ADR
+## 0046's addendum).
+static func requirements_of(state: MmGameState, spell: MmGameObject) -> Array[TargetRequirement]:
+	var requirements: Array[TargetRequirement] = []
+	var ability: SpellAbility = CastProcedure.spell_ability_of(state.characteristics_of(spell))
+	if ability == null:
+		return requirements
+	if spell.chosen_modes.size() > 1:
+		for mode_index: int in spell.chosen_modes:
+			requirements.append_array(ability.targets_for(mode_index))
+		return requirements
+	return ability.targets_for(spell.chosen_mode)
 
 
 ## For odd and then even: the IDs of the objects the effects after the current one would
@@ -306,6 +385,14 @@ func _remember_sacrificed(batch: Array[MmEvent]) -> void:
 
 ## Applies an already-validated answer to a choice this procedure asked.
 func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
+	var new_target: ChooseNewTargetDecision = decision as ChooseNewTargetDecision
+	if new_target != null:
+		# CR 707.10c: a target kept stays as it is; a new one is chosen, so it becomes a target.
+		_new_targets.pop_front()
+		if (answer as int) != new_target.kept:
+			_state.perform(TargetChosenEvent.new(new_target.stack_object_id, new_target.place,
+				new_target.candidates[answer as int]))
+		return
 	var creature_type: ChooseCreatureTypeDecision = decision as ChooseCreatureTypeDecision
 	if creature_type != null:
 		_chosen_creature_type = creature_type.creature_types[answer as int]

@@ -720,12 +720,12 @@ static func is_keyword(ability: MmAbility) -> bool:
 
 
 ## Whether a second instance of [param ability] on an object does nothing more, as a
-## second flying does (CR 702.9c). A keyword that triggers does more each time (CR 702.83b,
-## 702.91b, 702.100d, 702.108b, 702.123b, 702.134b), and so is not; nor is undying, each
-## instance of which triggers (CR 603.2).
+## second flying does (CR 702.9c). A keyword that triggers does more each time (CR 702.40b,
+## 702.83b, 702.91b, 702.100d, 702.108b, 702.123b, 702.134b), and so is not; nor is undying,
+## each instance of which triggers (CR 603.2).
 static func _is_redundant(ability: MmAbility) -> bool:
 	return not (ability is ExaltedAbility or ability is BattleCryAbility or ability is EvolveAbility or ability is ProwessAbility
-		or ability is UndyingAbility or ability is MentorAbility or ability is FabricateAbility)
+		or ability is UndyingAbility or ability is MentorAbility or ability is FabricateAbility or ability is StormAbility)
 
 
 ## The name of a keyword ability that needs no other words, or "".
@@ -780,6 +780,8 @@ static func _keyword(ability: MmAbility) -> String:
 		return "Changeling"
 	if ability is DevoidAbility:
 		return "Devoid"  # CR 702.114a.
+	if ability is StormAbility:
+		return "Storm"  # CR 702.40a, without its reminder text (engine ADR 0083's addendum).
 	return ""
 
 
@@ -844,6 +846,12 @@ func _costs(ability: ActivatedAbility) -> String:
 ## Oracle's flashback (CR 702.34a): "Flashback {2}{W}" for a mana cost alone, and with a
 ## dash otherwise, "Flashback—{1}{U}, Pay 3 life".
 func _flashback(ability: FlashbackAbility) -> String:
+	if ability.adds_mana_cost:
+		# Engine ADR 0048's addendum, the user's words: "Flashback—{1} plus its mana cost".
+		var paid: String = "Its mana cost" if ability.mana_cost == null else "%s plus its mana cost" % ability.mana_cost.describe()
+		var parts_beside: PackedStringArray = _cost_parts(null, ability.costs)
+		parts_beside.insert(0, paid)
+		return "Flashback—" + ", ".join(parts_beside)
 	var parts: PackedStringArray = _cost_parts(ability.mana_cost, ability.costs)
 	if ability.costs.is_empty():
 		return "Flashback " + (", ".join(parts) if not parts.is_empty() else "{0}")
@@ -1973,7 +1981,12 @@ func _effect(effect: MmEffect) -> String:
 		return "create " + _tokens(creating)
 	if effect is CopySpellEffect:
 		# CR 707.10: "copy this spell", the spell itself whatever it is, or "copy target spell".
-		var copied: MmSelection = (effect as CopySpellEffect).selection
+		var copying: CopySpellEffect = effect as CopySpellEffect
+		if copying.amount is SpellsCastBeforeItValue:
+			# CR 702.40a, storm's trigger as the Stack Window shows it.
+			return "copy it for each other spell cast before it this turn%s" % \
+				(". You may choose new targets for the copies" if copying.may_choose_new_targets else "")
+		var copied: MmSelection = copying.selection
 		return "copy this spell" if copied is SourceSelection else "copy " + _selection(copied)
 	if effect is CreateTokenCopyEffect:
 		# CR 707.2, as Oltec Matterweaver words it.

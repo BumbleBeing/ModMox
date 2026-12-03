@@ -37,6 +37,10 @@ const DEAL_SECONDS: float = 0.3
 const DEAL_GAP_SECONDS: float = 0.06
 ## How long a Glow, Stack Mark or window takes to ease in or out.
 const EASE_SECONDS: float = 0.15
+## How long a letter of the ending banner's Victory or Defeat (EndWord) takes to ease into its
+## place, and how long after one starts the next one does.
+const END_LETTER_SECONDS: float = 0.18
+const END_LETTER_GAP_SECONDS: float = 0.05
 
 
 ## How many milliseconds a snapshot that showed [param events] is left on screen before the

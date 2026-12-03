@@ -1,7 +1,7 @@
 class_name ZoneEntry
 extends PanelContainer
-## One thing in a Zone Window: a rectangle with art on its left, a name, and a line under
-## it. Everything on the stack is drawn this way, spell or ability, and so is an Emblem and
+## One thing in a Zone Window: a rectangle with art on its left, a name, cut short with an
+## ellipsis where the entry ends, and a line under it. Everything on the stack is drawn this way, spell or ability, and so is an Emblem and
 ## a Potion. An entry with no name is its art and its words alone, as a mode of a modal
 ## spell is. One that can be used now is made usable: it glows green as a card that can be
 ## played does, brightens under the cursor, and takes a click (ADR 0032, A537).
@@ -58,7 +58,7 @@ func _init(art_key: String, entry_name: String, detail: String, tint: Color) -> 
 	_name.text = entry_name
 	_name.add_theme_font_override("font", CardFonts.title())
 	_name.add_theme_font_size_override("font_size", 20)
-	_name.clip_text = true
+	_cut(_name)
 	_lines.add_child(_name)
 	_detail = Label.new()
 	_detail.text = detail

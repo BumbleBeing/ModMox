@@ -55,6 +55,9 @@ const IMPROVISE_TEXT: String = "Improvise: Tap this artifact to pay {1}."
 const CONVOKE_ROW: String = "Convoke"
 const CONVOKE_COLOR_ROW: String = "Convoke {%s}"
 const CONVOKE_TEXT: String = "Convoke: Tap this creature to pay {%s}."
+## The row on a copy's target now, while new targets are chosen for it (engine ADR 0083's
+## addendum), as the legend rule's row reads.
+const KEEP_TEXT: String = "Keep"
 
 ## Player ID → the kind of Glow that player's panel has.
 var players: Dictionary[int, Kind] = {}
@@ -117,13 +120,15 @@ static func of(decision: MmPendingDecision, view: MmPlayerView) -> DecisionClick
 					clicks.pool_answers[type] = index
 	elif decision is ChooseTargetDecision:
 		var candidates: Array[MmReference] = (decision as ChooseTargetDecision).candidates
+		# Engine ADR 0083's addendum, the user's words: a copy's target now reads "Keep".
+		var kept: int = (decision as ChooseNewTargetDecision).kept if decision is ChooseNewTargetDecision else -1
 		for index: int in candidates.size():
 			if candidates[index].is_player():
 				clicks.players[candidates[index].id] = Kind.TARGET
 				clicks.player_answers[candidates[index].id] = index
 			else:
 				clicks.glow_as(candidates[index].id, Kind.TARGET)
-				clicks._options[candidates[index].id] = [ClickOption.new(index, "Target")]
+				clicks._options[candidates[index].id] = [ClickOption.new(index, KEEP_TEXT if index == kept else "Target")]
 		clicks._find_piles(candidates, view)
 	elif decision is ChooseObjectDecision:
 		# Chosen as a spell or ability resolves, and clicked as a target is.
@@ -398,8 +403,9 @@ func _add_play(answer: int, action: MmAction, view: MmPlayerView) -> void:
 	var verb: String = "Play" if action is PlayLandAction else "Cast"
 	_add_kind(object_id, Kind.PLAY)
 	var card_name: String = EncounterSnapshot.name_in(view, object_id)
-	if _find(view.graveyards.get(view.viewer_id, []), object_id) != null:
-		_add_pile_play(answer, object_id, "Cast %s with flashback" % card_name, MmZone.Kind.GRAVEYARD)
+	var dead: MmObjectView = _find(view.graveyards.get(view.viewer_id, []), object_id)
+	if dead != null:
+		_add_pile_play(answer, object_id, _flashback_row(dead, card_name, action as CastSpellAction), MmZone.Kind.GRAVEYARD)
 		return
 	if _find(view.libraries.get(view.viewer_id, []), object_id) != null:
 		_add_pile_play(answer, object_id, "%s %s from the top of your library" % [verb, card_name], MmZone.Kind.LIBRARY)
@@ -438,6 +444,24 @@ func _add_play(answer: int, action: MmAction, view: MmPlayerView) -> void:
 			AbilityText.additional_cost_choice_words(choice, cast.is_for_other_additional_cost)]))
 		return
 	_append(_hand_options, object_id, ClickOption.new(answer, "%s %s" % [verb, card_name]))
+
+
+## The row casting [param card], named [param card_name], with flashback reads: "Cast Echo
+## with flashback", or for a card with more than one flashback each row with that flashback's
+## own words, as the card prints them, in the user's words: "Cast Deep Analysis with
+## flashback—{1}{U}, Pay 3 life" and "Cast Deep Analysis with flashback—{1} plus its mana
+## cost" (engine ADR 0048's addendum).
+static func _flashback_row(card: MmObjectView, card_name: String, cast: CastSpellAction) -> String:
+	var flashbacks: Array[FlashbackAbility] = []
+	for ability: MmAbility in card.abilities:
+		if ability is FlashbackAbility:
+			flashbacks.append(ability as FlashbackAbility)
+	var index: int = 0 if cast == null else cast.flashback_index
+	if flashbacks.size() < 2 or index >= flashbacks.size():
+		return "Cast %s with flashback" % card_name
+	var noun: String = AbilityText.self_noun(card.card_types, card.name, card.abilities)
+	var words: String = AbilityText.of_ability(flashbacks[index], noun)
+	return "Cast %s with %s" % [card_name, words.left(1).to_lower() + words.substr(1)]
 
 
 ## The additional cost of [param card] that offers a choice, "[costs] or [the other costs]",

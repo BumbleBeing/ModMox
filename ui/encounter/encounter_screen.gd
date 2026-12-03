@@ -84,6 +84,16 @@ const MODE_ENTRY_HEIGHT: float = 82.0
 const MODE_WINDOW_PAD: float = 20.0
 ## How a mode that cannot be chosen is dimmed (CR 700.2a).
 const UNCHOOSABLE_MODE: Color = Color(1, 1, 1, 0.45)
+## The smallest the ending banner's words shrink to for a long name, and the room they keep
+## from its sides.
+const BANNER_SMALLEST_FONT: int = 24
+const BANNER_INSET: float = 24.0
+## Where the ending banner's Victory or Defeat (an EndWord) stands, and the line under it that
+## says how the encounter was lost: its top, its height and its largest font.
+const BANNER_WORD_TOP: float = 24.0
+const BANNER_LINE_TOP: float = 88.0
+const BANNER_LINE_HEIGHT: float = 76.0
+const BANNER_LINE_FONT: int = 32
 const LOSS_REASONS: Dictionary[MmPlayer.LossReason, String] = {
 	MmPlayer.LossReason.ZERO_LIFE: "ran out of life",
 	MmPlayer.LossReason.EMPTY_LIBRARY: "drew from an empty library",
@@ -224,6 +234,13 @@ var _ease_seconds: float = 0.0
 var _glowed_before: Dictionary[int, Array] = {}
 var _is_redrawing: bool = false
 var _banner: Control = null
+## The Victory or Defeat on the banner, or null for none, and how long it has been showing:
+## it is drawn again with the banner, and carries on easing in where it was.
+var _end_word: EndWord = null
+var _end_word_seconds: float = 0.0
+## How long a letter of it takes to ease in, and how long after one the next one starts.
+var _end_letter_seconds: float = 0.0
+var _end_letter_gap_seconds: float = 0.0
 var _info: InfoPanel
 var _hold_panel: HoldPanel
 var _option_menu: OptionMenu
@@ -675,6 +692,8 @@ func _apply_speed() -> void:
 	_flight_layer.gap_seconds = GameSpeed.seconds(Pacing.DRAW_GAP_SECONDS, _speed)
 	_overlay.motion().seconds = GameSpeed.seconds(Pacing.DEAL_SECONDS, _speed)
 	_overlay.motion().gap_seconds = GameSpeed.seconds(Pacing.DEAL_GAP_SECONDS, _speed)
+	_end_letter_seconds = GameSpeed.seconds(Pacing.END_LETTER_SECONDS, _speed)
+	_end_letter_gap_seconds = GameSpeed.seconds(Pacing.END_LETTER_GAP_SECONDS, _speed)
 	set_ease_seconds(GameSpeed.seconds(Pacing.EASE_SECONDS, _speed))
 
 
@@ -923,6 +942,10 @@ func pass_priority() -> void:
 			_taken_at_done = _look.taken()
 			_fly_rest_to_library()
 			_answer(_look.answer())
+	elif _snapshot != null and _snapshot.decision is ChooseNewTargetDecision:
+		# Engine ADR 0083's addendum: it keeps the copy's target, as clicking that does.
+		if not _is_paused:
+			_answer((_snapshot.decision as ChooseNewTargetDecision).kept)
 	elif _modes_asked != null:
 		# Game ADR 0120: it gives the modes picked, and nothing while none is.
 		if not _is_paused and not _picked_modes.is_empty():
@@ -1354,8 +1377,11 @@ func _pin_host_now() -> Control:
 
 ## Lets [param delta] seconds of Face Motion and Card Flights go by, as every frame does:
 ## faces on their way are drawn further along, ghosts fade, block lines follow their
-## creatures, and cards in the air fly on.
+## creatures, cards in the air fly on, and the ending banner's word eases in.
 func advance_motion(delta: float) -> void:
+	if _end_word != null and not _end_word.is_settled():
+		_end_word_seconds += delta
+		_end_word.show_at(_end_word_seconds)
 	var was_moving: bool = _motion.is_moving()
 	_motion.advance(delta)
 	if was_moving:
@@ -2211,6 +2237,7 @@ func _redraw() -> void:
 		remove_child(_banner)
 		_banner.queue_free()
 	_banner = null
+	_end_word = null
 	var view: MmPlayerView = _snapshot.view
 	# While the Villain thinks the Hero is asked nothing, so nothing glows or takes a click.
 	var glow: DecisionClicks = DecisionClicks.of(null if _snapshot.is_over() else _snapshot.decision, view)
@@ -2267,6 +2294,8 @@ func _redraw() -> void:
 		_show_confirm(DONE, true, _look.can_undo())
 	elif _modes_asked != null:
 		_show_confirm(CONFIRM_MODES, not _picked_modes.is_empty(), false)
+	elif _snapshot.decision is ChooseNewTargetDecision:
+		_show_confirm(DecisionClicks.KEEP_TEXT, true, false)  # Engine ADR 0083's addendum.
 	_add_player_stepper()
 	# Like the Hero's, the Villain's hand eases aside for a drawn card that has landed.
 	_villain_hand.show_hand(view.hand_sizes.get(VILLAIN, 0) - _flight_layer.drawn_in_air(VILLAIN).size(),
@@ -4082,10 +4111,15 @@ func _add_held_entry(held: MmObjectView, entry: ZoneEntry, held_window: HeldWind
 
 func _draw_banner(view: MmPlayerView) -> void:
 	var text: String = "Draw"
+	# Victory or Defeat is drawn in the Logo's letters, and only the line under it is text.
+	var word: String = ""
+	var line: String = ""
 	if not _snapshot.is_draw():
 		var loser: int = VILLAIN if view.winner_id == HERO else HERO
 		var reason: String = LOSS_REASONS.get(view.loss_reasons.get(loser, MmPlayer.LossReason.NONE), "lost")
-		text = "%s\n%s %s." % ["Victory" if view.winner_id == HERO else "Defeat", _snapshot.names.starting(loser), reason]
+		word = EndWord.VICTORY if view.winner_id == HERO else EndWord.DEFEAT
+		line = "%s %s." % [_snapshot.names.starting(loser), reason]
+		text = "%s\n%s" % ["Victory" if view.winner_id == HERO else "Defeat", line]
 	# Drawn as the Spoils screen's window is, its buttons as its Continue.
 	var box: Panel = Panel.new()
 	box.size = Vector2(620, 240)
@@ -4099,12 +4133,22 @@ func _draw_banner(view: MmPlayerView) -> void:
 	move_child(box, _block_lines.get_index() + 1)
 	_banner = box
 	var label: Label = Label.new()
-	label.text = text
-	label.size = Vector2(620, 150)
+	label.text = text if word == "" else line
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 42)
+	label.add_theme_font_size_override("font_size", 42 if word == "" else BANNER_LINE_FONT)
 	box.add_child(label)
+	# A long name wraps, and the words shrink to stay in the banner, clear of its rim.
+	label.position = Vector2(BANNER_INSET, 0 if word == "" else BANNER_LINE_TOP)
+	UiText.fit_label(label, Vector2(box.size.x - BANNER_INSET * 2.0, 150 if word == "" else BANNER_LINE_HEIGHT),
+		BANNER_SMALLEST_FONT)
+	if word != "":
+		_end_word = EndWord.of(word)
+		_end_word.letter_seconds = _end_letter_seconds
+		_end_word.gap_seconds = _end_letter_gap_seconds
+		_end_word.show_at(_end_word_seconds)
+		_end_word.position = Vector2(roundf((box.size.x - _end_word.size.x) / 2.0), BANNER_WORD_TOP)
+		box.add_child(_end_word)
 	if is_in_run:
 		# The run counts the ending and says where to go: the Deckbox, or with no Hearts
 		# left the main menu (milestone 16).

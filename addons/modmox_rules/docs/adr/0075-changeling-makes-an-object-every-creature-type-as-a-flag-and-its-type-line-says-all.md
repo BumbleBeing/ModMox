@@ -13,7 +13,7 @@ Left out until a card needs it (ADR 0001): an effect that gives an object every 
 
 ## Addendum: devoid
 
-The Unique Mod Null gives "+1/+1 and devoid", the first object that is colorless whatever its mana cost says.
+The Mythic Mod Null gives "+1/+1 and devoid", the first object that is colorless whatever its mana cost says.
 
 **Devoid is `DevoidAbility`, a keyword with no fields** (CR 702.114a: "This object is colorless."). It is a characteristic-defining ability (CR 604.3), so it works as changeling does: `MmCharacteristics.printed()` clears the colors it worked out from the mana cost and color indicator when the card has it. It holds in every zone, on a deck screen too, so the deckbuilder's card frame, the Collection's color filter and the Deckbox see a colorless card with nothing of their own. Since it applies first in layer 5 (CR 613.3), an effect that sets colors, as `SetColorsContinuousEffect`, still does, and an object that loses all its abilities in layer 6 stays colorless. The mana cost itself is untouched, so its mana value and the mana it takes to cast are what they were. A Mod adds it to the card itself, so it is the card's own ability, as a characteristic-defining ability must be (CR 604.3a).
 

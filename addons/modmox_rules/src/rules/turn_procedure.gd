@@ -178,7 +178,8 @@ func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
 		_cast.apply_answer(decision, answer)  # Engine ADR 0086: a cost's choice, such as which card to exile.
 	elif decision is ChooseObjectDecision or decision is ChooseCreatureTypeDecision or decision is ChooseCardsInLibraryDecision \
 			or decision is ChooseYesOrNoDecision or decision is ChooseXToPayDecision or decision is SurveilDecision \
-			or decision is ChooseLookedAtCardsDecision or decision is ChooseColorDecision or decision is ChooseOddOrEvenDecision:
+			or decision is ChooseLookedAtCardsDecision or decision is ChooseColorDecision or decision is ChooseOddOrEvenDecision \
+			or decision is ChooseNewTargetDecision:
 		_resolution.apply_answer(decision, answer)
 	elif (decision is PayManaDecision or decision is ChoosePermanentsDecision or decision is ChooseCardsToDiscardDecision) \
 			and _cast == null and _resolution != null:
@@ -201,7 +202,8 @@ func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
 		elif action is CastSpellAction:
 			var cast: CastSpellAction = action as CastSpellAction
 			_cast = CastProcedure.cast_spell(_state, decision.player_id, _state.object(cast.object_id), cast.as_adventure,
-				cast.is_bestowed, cast.is_for_alternative_cost, false, false, cast.is_for_other_additional_cost)
+				cast.is_bestowed, cast.is_for_alternative_cost, false, false, cast.is_for_other_additional_cost,
+				cast.flashback_index)
 		elif action is ActivateAbilityAction:
 			_activate(action as ActivateAbilityAction, decision.player_id)
 		else:
@@ -397,8 +399,10 @@ func _legal_actions(player_id: int) -> Array[MmAction]:
 				and _may_cast(player, card, false, false, true):
 			actions.append(CastSpellAction.new(card.id, false, false, true))
 	for card: MmGameObject in MmGameObject.sort_by_id(player.graveyard.objects()):
-		if _may_cast(player, card):
-			actions.append(CastSpellAction.new(card.id))
+		# CR 118.9, engine ADR 0048's addendum: a cast for each of its flashbacks, in order.
+		for index: int in maxi(1, CastProcedure.flashbacks_of(_state.characteristics_of(card)).size()):
+			if _may_cast(player, card, false, false, false, false, index):
+				actions.append(CastSpellAction.new(card.id, false, false, false, false, index))
 	for card: MmGameObject in exiled:
 		var may_play: bool = (card.is_on_adventure and card.owner_id == player.id) \
 			or card.may_be_played_by(player.id, _state.game_turn)
@@ -474,9 +478,10 @@ func _sorcery_timing(player: MmPlayer) -> bool:
 ## an Aura spell (CR 702.103a-b, engine ADR 0089). [param for_alternative_cost]: cast from
 ## the hand for its AlternativeCostAbility's cost (CR 118.9, engine ADR 0093).
 ## [param for_other_additional_cost]: cast from the hand paying the other choice of its
-## additional cost (CR 601.2b, engine ADR 0086's second addendum).
+## additional cost (CR 601.2b, engine ADR 0086's second addendum). [param flashback_index]:
+## from the graveyard, with which of its flashbacks (engine ADR 0048's addendum).
 func _may_cast(player: MmPlayer, card: MmGameObject, as_adventure: bool = false, bestowed: bool = false,
-		for_alternative_cost: bool = false, for_other_additional_cost: bool = false) -> bool:
+		for_alternative_cost: bool = false, for_other_additional_cost: bool = false, flashback_index: int = 0) -> bool:
 	var characteristics: MmCharacteristics = _state.characteristics_of(card)
 	var alternative: AlternativeCostAbility = null
 	if for_other_additional_cost and (card.zone() != player.hand or not CastProcedure.has_additional_cost_choice(characteristics)):
@@ -498,8 +503,8 @@ func _may_cast(player: MmPlayer, card: MmGameObject, as_adventure: bool = false,
 		return false  # Engine ADR 0100: only with a permission to play it.
 	var costs: Array[MmCost] = []
 	if card.zone() == player.graveyard:
-		var flashback: FlashbackAbility = CastProcedure.flashback_of(characteristics)
-		if flashback == null:
+		var flashback: FlashbackAbility = CastProcedure.flashback_of(characteristics, flashback_index)
+		if flashback == null or not flashback.can_be_cast_with(characteristics.mana_cost):
 			return false
 		costs.append_array(flashback.costs)
 	elif alternative != null:
@@ -528,7 +533,7 @@ func _may_cast(player: MmPlayer, card: MmGameObject, as_adventure: bool = false,
 	# reduction (CR 601.2f), one a target could earn included (engine ADR 0050's second
 	# addendum): a target that does not earn it leaves a cost the cast may then rewind.
 	var to_pay: MmManaCost = CastProcedure.least_mana_to_pay(_state, player.id, card, as_adventure, bestowed,
-		for_alternative_cost, for_other_additional_cost)
+		for_alternative_cost, for_other_additional_cost, flashback_index)
 	if to_pay == null:
 		return true
 	var improvises: bool = CastProcedure.improvises(characteristics)

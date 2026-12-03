@@ -113,11 +113,11 @@ def rgb(text):
     return tuple(int(text[i:i + 2], 16) for i in (1, 3, 5))
 
 
-def read_masks():
-    """Each letter's 32 rows, by its name."""
+def read_masks(grid=GRID):
+    """Each letter's 32 rows, by its name, from the masks in [param grid]."""
     masks = {}
     name = None
-    for line in open(GRID):
+    for line in open(grid):
         line = line.rstrip("\n")
         if line.startswith("= "):
             name = line[2:].strip()
@@ -185,10 +185,9 @@ def cog_rows(angle):
 
 
 def draw_letter(rows, tint, turn):
-    """The letter whose body is the # of [param rows], outlined and shaded in [param tint],
-    its face turning deeper at row [param turn]."""
-    tones = [rgb(tone) for tone in TINTS[tint]]
-    edge_dark, face_deep, face_light, edge_light = tones
+    """The letter whose body is the # of [param rows], outlined and shaded in [param tint]
+    (its four tones, as TINTS has them), its face turning deeper at row [param turn]."""
+    edge_dark, face_deep, face_light, edge_light = [rgb(tone) for tone in tint]
 
     def body(x, y):
         return 0 <= x < SIZE and 0 <= y < SIZE and rows[y][x] == "#"
@@ -226,10 +225,11 @@ def edges(pictures):
     return left, right
 
 
-def place(characters):
+def place(characters, room=SPACE, rows=SPACE_ROWS):
     """Where each of [param characters] (its pictures over the loop) sets its 32 x 32 cell,
     from the left of the word: the first touches it, and each after sits as near the one
-    before as leaves SPACE between them and LEAST_GAP clear pixels in every row."""
+    before as leaves [param room] between them, counted over [param rows], and LEAST_GAP
+    clear pixels in every row."""
     sides = [edges(pictures) for pictures in characters]
     places = [-min(sides[0][0].values())]
     for (_, before), (after, _) in zip(sides, sides[1:]):
@@ -239,9 +239,9 @@ def place(characters):
 
         def space(at):
             return sum(min(SPACE_DEPTH, at + after.get(y, 2 * SIZE) - last - before.get(y, -2 * SIZE) - 1)
-                       for y in SPACE_ROWS)
+                       for y in rows)
 
-        while space(at) < SPACE:
+        while space(at) < room:
             at += 1
         places.append(at)
     width = places[-1] + max(sides[-1][1].values()) + 1
@@ -277,7 +277,7 @@ def draw_frames():
             characters.append([mod_icons.draw(cog_rows(way * TURN * frame / FRAMES), name, fixed)
                                for frame in range(FRAMES)])
         else:
-            characters.append([draw_letter(masks[name], way, turn)] * FRAMES)
+            characters.append([draw_letter(masks[name], TINTS[way], turn)] * FRAMES)
     places, width = place(characters)
     frames = [draw_logo([pictures[frame] for pictures in characters], places, width) for frame in range(FRAMES)]
     return frames, characters

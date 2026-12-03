@@ -32,6 +32,7 @@ const ACCEPTED: Dictionary[String, String] = {
 	"dormant": "Modified card gains \"This permanent enters tapped.\"",
 	"druidic": "Modified card gets +0/+1 and gains \"{T}: Add one mana of any of this creature's colors.\" and \"This "
 		+ "creature is a Druid in addition to its other types.\"",
+	"echoic": "Modified card gains flashback—{1} plus its mana cost.",
 	"erupting": "Modified card gains \"Each creature you control has haste.\" and \"Whenever a creature you control enters, "
 		+ "it deals 1 damage to each opponent.\" It costs {R} more to cast.",
 	"experimental": "Modified card gains evolve.",
@@ -90,6 +91,7 @@ const ACCEPTED: Dictionary[String, String] = {
 	"spiny": "Modified card gets +0/+2. It costs {1} more to cast.",
 	"steely": "Modified card gets +1/+2. It costs {1} more to cast.",
 	"stompy": "Modified card gets +2/+0 and gains trample. It costs {G} more to cast.",
+	"stormy": "Modified card gains storm. It costs {2} more to cast.",
 	"strong": "Modified card gets +1/+0.",
 	"sudden": "Modified card gains flash.",
 	"tainted": "Modified card gains \"When this creature enters, you lose 2 life.\"",

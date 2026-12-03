@@ -3,7 +3,8 @@ extends Panel
 ## A window over the Encounter Screen that shows a zone's contents: the Stack Window (game
 ## glossary), a player's Emblems, and later every other zone (13f). Every one can be dragged
 ## and resized within its bounds, scrolls when its contents overflow, is titled with its
-## zone's name and how many things are in it, and keeps its place and size while hidden.
+## zone's name and how many things are in it, cut short with an ellipsis where the title bar
+## ends, and keeps its place and size while hidden.
 ## All but the Stack Window can be closed.
 
 const BAR_HEIGHT: float = 28.0
@@ -13,6 +14,8 @@ const CLOSE_WIDTH: float = 46.0
 const CLOSE_COLOR: Color = Color("#bb0a21")
 ## The darker red of the close button's border.
 const CLOSE_BORDER_COLOR: Color = Color("#5e0510")
+## The room between the title and the bar's ends, or the close button.
+const TITLE_INSET: float = 8.0
 ## The space between the contents and a strip baked into the bottom edge (game ADR 0085).
 const EDGE_GAP: float = 8.0
 ## The margins round the scrolled contents: each side, and below with no strip.
@@ -62,8 +65,14 @@ func _init(zone_name: String, can_close: bool, tint: Color) -> void:
 	bar.mouse_default_cursor_shape = Control.CURSOR_MOVE
 	bar.gui_input.connect(_on_bar_input)
 	add_child(bar)
+	# Kept to the bar, clear of the close button, and cut with an ellipsis when too long.
 	_title = Label.new()
-	_title.position = Vector2(8, 2)
+	_title.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_title.offset_left = TITLE_INSET
+	_title.offset_top = 2
+	_title.offset_right = -(CLOSE_WIDTH + 3.0 + TITLE_INSET if can_close else TITLE_INSET)
+	_title.clip_text = true
+	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.add_child(_title)
 	if can_close:

@@ -506,9 +506,10 @@ func _mana_unlocks_a_play(decision: PriorityDecision, index: int, source: MmSimu
 func _play_key(action: MmAction) -> String:
 	if action is CastSpellAction:
 		var cast: CastSpellAction = action as CastSpellAction
-		return "cast %d%s%s%s%s" % [cast.object_id, " adventure" if cast.as_adventure else "",
+		return "cast %d%s%s%s%s%s" % [cast.object_id, " adventure" if cast.as_adventure else "",
 			" bestowed" if cast.is_bestowed else "", " alternative" if cast.is_for_alternative_cost else "",
-			" other additional" if cast.is_for_other_additional_cost else ""]
+			" other additional" if cast.is_for_other_additional_cost else "",
+			" flashback %d" % cast.flashback_index if cast.flashback_index > 0 else ""]
 	if action is ActivateAbilityAction:
 		var activate: ActivateAbilityAction = action as ActivateAbilityAction
 		return "activate %d %d %d" % [activate.object_id, activate.ability_index, activate.mana_type]
@@ -569,13 +570,13 @@ func _cheap_play(decision: PriorityDecision, world: MmGameState, passing: int) -
 	return best
 
 
-## How much life casting [param cast] would cost: a flashback cost's "Pay N life" for a card
-## in a graveyard (CR 702.34a), and nothing from the hand.
+## How much life casting [param cast] would cost: the "Pay N life" of the flashback cost it is
+## cast with, for a card in a graveyard (CR 702.34a), and nothing from the hand.
 static func _life_it_would_pay(world: MmGameState, cast: CastSpellAction) -> int:
 	var card: MmGameObject = world.object(cast.object_id)
 	if card.zone().kind != MmZone.Kind.GRAVEYARD:
 		return 0
-	var flashback: FlashbackAbility = CastProcedure.flashback_of(world.characteristics_of(card))
+	var flashback: FlashbackAbility = CastProcedure.flashback_of(world.characteristics_of(card), cast.flashback_index)
 	var life: int = 0
 	for cost: MmCost in flashback.costs:
 		if cost is PayLifeCost:

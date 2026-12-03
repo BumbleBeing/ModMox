@@ -55,6 +55,9 @@ const PROMPT_FONT: int = 22
 ## A prompt that would need a third line is drawn this size instead.
 const SMALL_PROMPT_FONT: int = 18
 const PROMPT_LINES: int = 2
+## The smallest a prompt that would still run into the Answer Row, or an option shown in
+## full, shrinks to; what does not fit even then is cut off at the panel's edge.
+const LEAST_FONT: int = 12
 const SMALL_FONT: int = 16
 const BUTTON_FONT: int = 20
 ## A refusal takes one line, or two when it must, growing upward from the Answer Row.
@@ -137,7 +140,7 @@ func show_snapshot(snapshot: EncounterSnapshot, error: String, box: Rect2, hint:
 		for pip: String in _pip_names:
 			symbols += "{%s}" % pip.to_upper()
 		_owed_text = (" " if _asked.is_owed_inline else "\n") + symbols
-	_prompt = _words(Rect2(INSET, TOP, inside, 0))
+	_prompt = _words(Rect2(INSET, TOP, inside, _prompt_room(box.size.y)))
 	add_child(_prompt)
 	_hint = _label(hint if is_asked else "", Rect2(INSET, TOP, inside, 44), SMALL_FONT, MUTED)
 	add_child(_hint)
@@ -148,7 +151,7 @@ func show_snapshot(snapshot: EncounterSnapshot, error: String, box: Rect2, hint:
 	_error.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	add_child(_error)
 	_build_row()
-	_option = _words(Rect2(INSET, TOP, inside, 0))
+	_option = _words(Rect2(INSET, TOP, inside, box.size.y - TOP - INSET))
 	add_child(_option)
 	_show_flash(box.size, snapshot.decision if is_asked else null)
 	_arrange()
@@ -208,6 +211,8 @@ func x_stepper() -> XStepper:
 func show_option(text: String) -> void:
 	if _option != null:
 		if _option.written() != text:
+			# It has the whole panel, and shrinks to stay inside it.
+			_option.set_font_size(_fitting(text, PROMPT_FONT, _option.size.y) + UiText.RAISE)
 			_option.write(text)
 		_arrange()
 
@@ -224,7 +229,7 @@ func prompt_text() -> String:
 
 
 ## The size the prompt is drawn at, before it is raised: PROMPT_FONT, or SMALL_PROMPT_FONT
-## when it would need a third line.
+## when it would need a third line, or smaller when even that would reach the Answer Row.
 func prompt_font_size() -> int:
 	return _prompt.get_meta("font", PROMPT_FONT)
 
@@ -446,7 +451,13 @@ func _button(words: String, box: Rect2, is_lit: bool) -> Button:
 		line.write(words)
 		button.add_child(line)
 	else:
+		# Words too long for the button shrink, and past LEAST_FONT are cut short.
 		button.text = words
+		button.clip_text = true
+		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		var room: float = box.size.x - button.get_theme_stylebox("normal").get_minimum_size().x
+		button.add_theme_font_size_override("font_size", UiText.fitting_line_size(words, get_theme_default_font(), room,
+			BUTTON_FONT + UiText.RAISE, LEAST_FONT + UiText.RAISE))
 	add_child(button)
 	return button
 
@@ -457,11 +468,14 @@ static func is_lit(button: Button) -> bool:
 
 
 ## Writes [param text] as the prompt, what is owed after it, at the size that keeps it to
-## PROMPT_LINES lines, and puts the hint under it.
+## PROMPT_LINES lines, or smaller still where it and the hint would otherwise reach the
+## Answer Row, and puts the hint under it.
 func _write_prompt(text: String) -> void:
 	_prompt_text = text
 	var written: String = text + _owed_text if text != "" else ""
 	var font_size: int = PROMPT_FONT if _line_count(written, PROMPT_FONT) <= PROMPT_LINES else SMALL_PROMPT_FONT
+	# Smaller still where even that would run into the Answer Row.
+	font_size = _fitting(written, font_size, _prompt.size.y - _hint_room())
 	_prompt.set_meta("font", font_size)
 	_prompt.set_font_size(font_size + UiText.RAISE)
 	_prompt.write(written)
@@ -509,25 +523,45 @@ func _arrange() -> void:
 
 ## How many lines [param text] takes in the panel at [param font_size].
 func _line_count(text: String, font_size: int) -> int:
-	if text == "":
-		return 0
-	var font: Font = get_theme_default_font()
-	var raised: int = font_size + UiText.RAISE
-	# A mana symbol is about as wide as two letters of its line.
-	var plain: String = text.replace("{", "").replace("}", "0")
-	return roundi(font.get_multiline_string_size(plain, HORIZONTAL_ALIGNMENT_LEFT, size.x - INSET * 2.0, raised).y
-		/ font.get_height(raised))
+	return UiText.line_count(_plain(text), get_theme_default_font(), size.x - INSET * 2.0, font_size + UiText.RAISE)
+
+
+## The largest size from [param largest] down to LEAST_FONT at which [param text] is no
+## taller than [param room]; LEAST_FONT when none is.
+func _fitting(text: String, largest: int, room: float) -> int:
+	return UiText.fitting_size(_plain(text), get_theme_default_font(), Vector2(size.x - INSET * 2.0, room),
+		largest + UiText.RAISE, LEAST_FONT + UiText.RAISE) - UiText.RAISE
+
+
+## [param text] as it is measured: a mana symbol is about as wide as two letters of its line.
+static func _plain(text: String) -> String:
+	return text.replace("{", "").replace("}", "0")
+
+
+## The room the prompt has in a panel [param height] tall: down to the Answer Row.
+static func _prompt_room(height: float) -> float:
+	return height - INSET - ROW_HEIGHT - ROW_GAP - TOP
+
+
+## The room the hint under the prompt takes, if there is one.
+func _hint_room() -> float:
+	if _hint == null or _hint.text == "":
+		return 0.0
+	return _line_count(_hint.text, SMALL_FONT) * _line_height(SMALL_FONT) + 2.0
 
 
 func _line_height(font_size: int) -> float:
 	return get_theme_default_font().get_height(font_size + UiText.RAISE)
 
 
-## A centered line of words that draws its mana symbols.
+## Centered words that draw their mana symbols and keep to [param box]: whatever lines do
+## not fit are cut off at its bottom rather than drawn past it.
 func _words(box: Rect2) -> SymbolLabel:
 	var line: SymbolLabel = SymbolLabel.new()
 	line.set_font_size(PROMPT_FONT + UiText.RAISE)
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	line.fit_content = false
+	line.clip_contents = true
 	line.position = box.position
 	line.size = box.size
 	return line

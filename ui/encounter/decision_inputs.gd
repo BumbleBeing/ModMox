@@ -10,6 +10,7 @@ static func kinds() -> Dictionary[Script, String]:
 		PriorityDecision: "the hand, permanents and the pass button (DecisionClicks)",
 		PayManaDecision: "mana sources and the pool (DecisionClicks), unless Auto-tap pays (ADR 0031)",
 		ChooseTargetDecision: "what can be targeted (DecisionClicks)",
+		ChooseNewTargetDecision: "what can be targeted and the copy's target now, whose row reads Keep (DecisionClicks), and the pass button, which reads Keep and keeps it (engine ADR 0083's addendum)",
 		ChooseTargetsDecision: "the permanents that can be targeted and the pass button (CardPicks)",
 		ChooseObjectDecision: "what can be chosen, clicked as a target is (DecisionClicks)",
 		DeclareAttackersDecision: "the Hero's creatures (CombatSelection)",

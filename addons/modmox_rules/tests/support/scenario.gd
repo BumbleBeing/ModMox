@@ -216,6 +216,8 @@ static func default_answer(decision: MmPendingDecision, play_lands: bool = false
 		return range((decision as OrderTriggersDecision).source_object_ids.size())
 	if decision is ChooseModeDecision and (decision as ChooseModeDecision).may_choose_more_than_one():
 		return [0]  # Engine ADR 0046's addendum: the first mode alone.
+	if decision is ChooseNewTargetDecision:
+		return (decision as ChooseNewTargetDecision).kept  # CR 707.10c: a copy keeps its targets.
 	if decision is ChooseTargetDecision or decision is ChooseReplacementEffectDecision or decision is ChooseObjectDecision \
 			or decision is ChooseModeDecision or decision is ChooseLegendToKeepDecision \
 			or decision is ChooseCreatureTypeDecision or decision is ChooseColorDecision \
@@ -1897,6 +1899,22 @@ static func flashback(mana: MmManaCost, costs: Array[MmCost] = []) -> FlashbackA
 	return ability
 
 
+## "Flashback—[param added] plus its mana cost": the flashback cost is the card's mana cost
+## with [param added] added, as the Echoic Mod gives (engine ADR 0048's addendum).
+static func flashback_for_mana_cost(added: MmManaCost) -> FlashbackAbility:
+	var ability: FlashbackAbility = flashback(added)
+	ability.adds_mana_cost = true
+	return ability
+
+
+## The index of the cast of [param object_id] for its flashback [param flashback_index], the
+## card's first, second and so on (engine ADR 0048's addendum), or -1.
+static func cast_index_with_flashback(decision: PriorityDecision, object_id: int, flashback_index: int) -> int:
+	return action_index(decision, func(action: MmAction) -> bool:
+		var cast: CastSpellAction = action as CastSpellAction
+		return cast != null and cast.object_id == object_id and cast.flashback_index == flashback_index)
+
+
 ## A sorcery costing {0}: "[effects]" and [param keyword].
 static func flashback_sorcery(card_name: String, targets: Array[TargetRequirement], effects: Array[MmEffect],
 		keyword: FlashbackAbility) -> MmCardDefinition:
@@ -3569,10 +3587,15 @@ static func cast_this_spell() -> SpellCastTrigger:
 	return casts(IsSourceFilter.new(), MmTrigger.Whose.YOU)
 
 
-## "Copy [param selection]" (CR 707.10): "copy this spell" unless another Selection is given.
+## "Copy [param selection]" (CR 707.10): "copy this spell" unless another Selection is given,
+## the spell as it last existed, so it is copied even once it has been countered (CR 113.7a).
 static func copy_spell(selection: MmSelection = null) -> CopySpellEffect:
 	var effect: CopySpellEffect = CopySpellEffect.new()
-	effect.selection = selection if selection != null else SourceSelection.new()
+	if selection == null:
+		var this_spell: SourceSelection = SourceSelection.new()
+		this_spell.is_as_it_last_existed = true
+		selection = this_spell
+	effect.selection = selection
 	return effect
 
 
@@ -3586,6 +3609,14 @@ static func sage(card_name: String = "Sage") -> MmCardDefinition:
 ## An instant costing {0}: "Copy target spell." (CR 707.10).
 static func free_twin(card_name: String = "Twin") -> MmCardDefinition:
 	return instant(card_name, mana_cost(0), [target_spell()], [copy_spell(targeted(0))])
+
+
+## An instant costing {0}: "[param card_name] deals [param amount] damage to any target." and
+## storm (CR 702.40a).
+static func storm_shock(card_name: String, amount: int) -> MmCardDefinition:
+	var shock: MmCardDefinition = free_shock(card_name, amount)
+	shock.abilities.append(StormAbility.new())
+	return shock
 
 
 # --- Card track: looking at the top cards ------------------------------------------------

@@ -59,9 +59,12 @@ var _divided_amount: int = 0
 ## [param exiled_instead_of_graveyard] marks it to be exiled if it would be put into its
 ## owner's graveyard. [param for_other_additional_cost] pays the other choice of its
 ## AdditionalCostAbility, "or pay {3}" (CR 601.2b, engine ADR 0086's second addendum).
+## [param flashback_index] picks which of its flashbacks a card in a graveyard is cast with,
+## its first, second and so on (CR 118.9, engine ADR 0048's addendum).
 static func cast_spell(state: MmGameState, player_id: int, card: MmGameObject, as_adventure: bool = false,
 		bestowed: bool = false, for_alternative_cost: bool = false, without_paying: bool = false,
-		exiled_instead_of_graveyard: bool = false, for_other_additional_cost: bool = false) -> CastProcedure:
+		exiled_instead_of_graveyard: bool = false, for_other_additional_cost: bool = false,
+		flashback_index: int = 0) -> CastProcedure:
 	var characteristics: MmCharacteristics = state.characteristics_of(card)
 	if as_adventure:
 		characteristics = characteristics.adventure
@@ -79,7 +82,7 @@ static func cast_spell(state: MmGameState, player_id: int, card: MmGameObject, a
 	# which is taken off once they are chosen (engine ADR 0050's third addendum). Later:
 	# cost increases.
 	var mana: MmManaCost = null if without_paying else mana_to_pay(state, player_id, card, as_adventure, bestowed,
-		for_alternative_cost, for_other_additional_cost)
+		for_alternative_cost, for_other_additional_cost, flashback_index)
 	if mana != null and mana.x_count > 0:
 		procedure._x_cost = mana
 		if procedure._stage != Stage.CHOOSE_MODE:
@@ -87,7 +90,7 @@ static func cast_spell(state: MmGameState, player_id: int, card: MmGameObject, a
 	var is_flashback: bool = card.zone().kind == MmZone.Kind.GRAVEYARD and not without_paying
 	var costs: Array[MmCost] = []
 	if is_flashback:
-		costs.append_array(flashback_of(characteristics).costs)
+		costs.append_array(flashback_of(characteristics, flashback_index).costs)
 	elif for_alternative_cost:
 		costs.append_array(alternative_cost_of(characteristics).costs)
 	procedure._costs_before_mana = costs.size()
@@ -141,9 +144,11 @@ static func activate_ability(state: MmGameState, player_id: int, source: MmGameO
 ## [param for_alternative_cost]: its AlternativeCostAbility's mana instead (CR 118.9, engine
 ## ADR 0093). [param for_other_additional_cost]: with the mana of its additional cost's other
 ## choice added, "or pay {3}" (CR 601.2f, engine ADR 0086's second addendum), before any
-## reduction is taken off.
+## reduction is taken off. [param flashback_index]: from a graveyard, which of its flashbacks
+## (engine ADR 0048's addendum).
 static func mana_to_pay(state: MmGameState, player_id: int, card: MmGameObject, as_adventure: bool = false,
-		bestowed: bool = false, for_alternative_cost: bool = false, for_other_additional_cost: bool = false) -> MmManaCost:
+		bestowed: bool = false, for_alternative_cost: bool = false, for_other_additional_cost: bool = false,
+		flashback_index: int = 0) -> MmManaCost:
 	var characteristics: MmCharacteristics = state.characteristics_of(card)
 	if as_adventure:
 		characteristics = characteristics.adventure
@@ -155,8 +160,8 @@ static func mana_to_pay(state: MmGameState, player_id: int, card: MmGameObject, 
 		var alternative: AlternativeCostAbility = alternative_cost_of(characteristics)
 		mana = null if alternative == null else alternative.mana_cost
 	elif card.zone().kind == MmZone.Kind.GRAVEYARD:
-		var flashback: FlashbackAbility = flashback_of(characteristics)
-		mana = null if flashback == null else flashback.mana_cost
+		var flashback: FlashbackAbility = flashback_of(characteristics, flashback_index)
+		mana = null if flashback == null else flashback.mana_for(characteristics.mana_cost)
 	if mana == null:
 		return null
 	for ability: MmAbility in characteristics.abilities:
@@ -183,9 +188,10 @@ static func mana_to_pay(state: MmGameState, player_id: int, card: MmGameObject, 
 ## legal target could earn (engine ADR 0050's third addendum), so the engine and the Agent
 ## offer and plan a spell for its cheapest cast. The flags are mana_to_pay()'s.
 static func least_mana_to_pay(state: MmGameState, player_id: int, card: MmGameObject, as_adventure: bool = false,
-		bestowed: bool = false, for_alternative_cost: bool = false, for_other_additional_cost: bool = false) -> MmManaCost:
+		bestowed: bool = false, for_alternative_cost: bool = false, for_other_additional_cost: bool = false,
+		flashback_index: int = 0) -> MmManaCost:
 	var mana: MmManaCost = mana_to_pay(state, player_id, card, as_adventure, bestowed, for_alternative_cost,
-		for_other_additional_cost)
+		for_other_additional_cost, flashback_index)
 	if mana == null:
 		return null
 	var characteristics: MmCharacteristics = state.characteristics_of(card)
@@ -322,9 +328,20 @@ static func alternative_cost_of(characteristics: MmCharacteristics) -> Alternati
 	return characteristics.ability_of(AlternativeCostAbility) as AlternativeCostAbility
 
 
-## The card's flashback ability (CR 702.34a), or null for a card without flashback.
-static func flashback_of(characteristics: MmCharacteristics) -> FlashbackAbility:
-	return characteristics.ability_of(FlashbackAbility) as FlashbackAbility
+## The card's flashback ability (CR 702.34a), its first or with [param index] its second and
+## so on, or null for a card without that many.
+static func flashback_of(characteristics: MmCharacteristics, index: int = 0) -> FlashbackAbility:
+	var found: Array[FlashbackAbility] = flashbacks_of(characteristics)
+	return found[index] if index < found.size() else null
+
+
+## Each of the card's flashback abilities, in their order on it (engine ADR 0048's addendum).
+static func flashbacks_of(characteristics: MmCharacteristics) -> Array[FlashbackAbility]:
+	var found: Array[FlashbackAbility] = []
+	for ability: MmAbility in characteristics.abilities:
+		if ability is FlashbackAbility:
+			found.append(ability as FlashbackAbility)
+	return found
 
 
 ## The spell ability of an instant or sorcery, or of an Aura its enchant ability makes

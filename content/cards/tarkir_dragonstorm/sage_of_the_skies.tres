@@ -20,6 +20,7 @@ script = ExtResource("2_07k48")
 
 [sub_resource type="Resource" id="Resource_gyoy1"]
 script = ExtResource("5_ha6yf")
+is_as_it_last_existed = true
 
 [sub_resource type="Resource" id="Resource_ohmxj"]
 script = ExtResource("4_ttllo")

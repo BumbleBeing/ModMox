@@ -30,13 +30,14 @@ const TEXTS: Dictionary[String, String] = {
 
 
 ## What each keyword with a Reminder and no Keyword Chip means, by the user's choice
-## (engine ADR 0089, and mentor's, fabricate's and devoid's): listed after those with chips,
-## with no icon.
+## (engine ADR 0089, and mentor's, fabricate's, devoid's and storm's): listed after those
+## with chips, with no icon.
 const WITHOUT_CHIPS: Dictionary[String, String] = {
 	"Bestow": "You may cast this card as an Aura for its bestow cost. It becomes a creature again if it's not attached.",
 	"Mentor": "Whenever this creature attacks, put a +1/+1 counter on target attacking creature with lesser power.",
 	"Fabricate": "When this creature enters, put that many +1/+1 counters on it or create that many 1/1 colorless Servo artifact creature tokens.",
 	"Devoid": "This card has no color.",
+	"Storm": "When you cast this spell, copy it for each spell cast before it this turn. You may choose new targets for the copies.",
 }
 
 
@@ -72,6 +73,8 @@ static func _keywords_without_chips(abilities: Array[MmAbility]) -> Array[String
 			found.append("Fabricate")
 		elif ability is DevoidAbility and not found.has("Devoid"):
 			found.append("Devoid")
+		elif ability is StormAbility and not found.has("Storm"):
+			found.append("Storm")
 	return found
 
 

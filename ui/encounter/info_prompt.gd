@@ -107,6 +107,10 @@ static func of(decision: MmPendingDecision, view: MmPlayerView, paying: PayManaD
 		var choosing: int = (decision as ChooseModeDecision).stack_object_id
 		prompt.text = "Choose %s for %s" % [how_many_modes(decision as ChooseModeDecision), stack_name(view, choosing)]
 		prompt.can_cancel = not _is_trigger(view, choosing)
+	elif decision is ChooseNewTargetDecision:
+		# Engine ADR 0083's addendum, the user's words: "Choose a target for the copy of
+		# Grapeshot", with no Cancel: the copy is already on the stack.
+		prompt.text = "Choose a target for the copy of %s" % stack_name(view, (decision as ChooseNewTargetDecision).stack_object_id)
 	elif decision is ChooseTargetDecision:
 		var targeting: int = (decision as ChooseTargetDecision).stack_object_id
 		prompt.text = "Choose a target for %s" % stack_name(view, targeting)

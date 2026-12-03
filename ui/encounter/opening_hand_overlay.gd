@@ -40,6 +40,8 @@ const PLATE_COLOR: Color = Color(0.09, 0.1, 0.13, 0.98)
 const PLATE_PAD: Vector2 = Vector2(32, 12)
 const PLATE_RADIUS: float = 10.0
 const HEADING_SIZE: float = 34.0
+## The smallest the lines under the heading and the Villain's shrink to for a long name.
+const SMALLEST_LINE: float = 14.0
 const VILLAIN_COLOR: Color = Color(1, 0.86, 0.55)
 ## Keep is shaded blue and Mulligan burnt orange, playing first or drawing a blue-gray, and
 ## Confirm green (ButtonShading).
@@ -212,6 +214,9 @@ func show_frame(opening: OpeningHand, snapshot: EncounterSnapshot, picks: CardPi
 	_heading.add_theme_font_override("font", UiText.bold())
 	_under_heading = _label(opening.under_heading(), parts["under_heading"], 21.0 * unit, Color(1, 1, 1, 0.7))
 	_villain = _label(opening.villain_text(), parts["villain"], 21.0 * unit, VILLAIN_COLOR)
+	# Either may name the Villain: a long name shrinks to keep the line in its row.
+	UiText.fit_label(_under_heading, parts["under_heading"].size, int(SMALLEST_LINE * unit) + UiText.RAISE)
+	UiText.fit_label(_villain, parts["villain"].size, int(SMALLEST_LINE * unit) + UiText.RAISE)
 	match opening.frame():
 		OpeningHand.Frame.PLAY_OR_DRAW:
 			_add_pair(choice["buttons"], unit, "Play first", ChoosePlayOrDrawDecision.Choice.PLAY, "Draw first", ChoosePlayOrDrawDecision.Choice.DRAW)
