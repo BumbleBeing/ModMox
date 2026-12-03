@@ -254,6 +254,11 @@ func _villain_strip() -> Control:
 	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var portrait: TextureRect = TextureRect.new()
 	portrait.texture = _villain.sprite
+	# Milestone 27: The Doppelganger wears the Hero's face, flipped and darkened.
+	if _villain.copies_hero:
+		portrait.texture = _run.hero.portrait
+		portrait.flip_h = true
+		portrait.modulate = PlayerPanel.MIRROR_SHADE
 	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.custom_minimum_size = Vector2(PORTRAIT_SIZE, PORTRAIT_SIZE)

@@ -254,6 +254,10 @@ func _take_and_go_on() -> Run:
 			if run.last_spoils != null:
 				RunFlow.finish_spoils()
 			continue
+		if run.stage_visit.must_answer():
+			assert_eq(run.answer_in_passing(), "")
+			RunFlow.finish_dilemma()
+			continue
 		var next: int = run.stage_visit.choices()[0]
 		for id: int in run.stage_visit.choices():
 			if run.stage_visit.map.leads_to(id, StageMap.Kind.TROVE):

@@ -26,7 +26,15 @@ static func ready() -> Array[StageDefinition]:
 	return found
 
 
-## Every Villain in content/villains/, in file order.
+## Where the Unique Villains are, met only through a Dilemma (milestone 27), listed in no Stage
+## and so not among all_villains().
+const UNIQUE_VILLAINS: String = VILLAINS + "unique/"
+## The Doppelganger, the demo's one Unique Villain.
+const DOPPELGANGER: String = UNIQUE_VILLAINS + "the_doppelganger.tres"
+
+
+## Every Villain in content/villains/, in file order, but the Unique Villains in its folder
+## unique/.
 static func all_villains() -> Array[Villain]:
 	var found: Array[Villain] = []
 	for file: String in _files_in(VILLAINS):

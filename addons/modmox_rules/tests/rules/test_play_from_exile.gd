@@ -3,7 +3,8 @@ extends GutTest
 ## (Clockwork Percussionist, engine ADR 0100): ExileTopOfLibraryEffect, then a
 ## MayPlayExiledEffect of the card it exiled. The card is marked with its player and the
 ## last Game Turn they may play it: a spell is cast with its usual timing and mana cost, and
-## a land is played with a land play (CR 305.2).
+## a land is played with a land play (CR 305.2). Until the end of their next turn is fixed to
+## a Game Turn only as that turn begins (engine ADR 0100's addendum): see test_extra_turns.gd.
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const Step := MmTurn.Step
@@ -17,7 +18,8 @@ func test_the_exiled_card_may_be_cast_now() -> void:
 
 	var spark: int = Scenario.card_in_exile(engine, engine.hero(), "Spark")
 	assert_ne(spark, -1, "The top card is exiled.")
-	assert_eq(engine.game_state().object(spark).playable_through_game_turn, 5, "Cast in its own turn: through Game Turn 5.")
+	assert_eq(engine.game_state().object(spark).playable_through_game_turn, MmGameObject.THROUGH_NEXT_TURN,
+		"Through their next turn, whose Game Turn is fixed as it begins.")
 	var life: int = engine.hero().life
 	assert_eq(Scenario.cast(engine, spark), "")
 	assert_eq(Scenario.resolve_stack(engine), "")
@@ -81,8 +83,9 @@ func test_exiled_in_the_opponents_turn_it_lasts_through_the_players_next_turn() 
 	assert_eq(Scenario.cast_and_resolve(engine, "Impulse"), "")
 
 	var spark: int = Scenario.card_in_exile(engine, engine.hero(), "Spark")
-	assert_eq(engine.game_state().object(spark).playable_through_game_turn, 5)
+	assert_eq(engine.game_state().object(spark).playable_through_game_turn, MmGameObject.THROUGH_NEXT_TURN)
 	assert_eq(Scenario.play_until_step(engine, 5, Step.PRECOMBAT_MAIN), "")
+	assert_eq(engine.game_state().object(spark).playable_through_game_turn, 5, "Fixed to the turn as it begins.")
 	assert_ne(Scenario.cast_index(engine.pending_decision() as PriorityDecision, spark), -1)
 
 
@@ -111,7 +114,7 @@ func test_the_views_show_who_may_play_it() -> void:
 		assert_not_null(seen, "Exile is public.")
 		if seen != null:
 			assert_eq(seen.playable_by_player_id, engine.hero().id)
-			assert_eq(seen.playable_through_game_turn, 5)
+			assert_eq(seen.playable_through_game_turn, MmGameObject.THROUGH_NEXT_TURN)
 
 
 # --- Helpers ---------------------------------------------------------------------------

@@ -24,6 +24,28 @@ static func of(condition: StartingCondition) -> String:
 	return "[%s]" % condition.get_script().get_global_name()
 
 
+## The sentence [param condition] reads as when a Dilemma gives it for the next encounter only
+## (milestone 27), shown with its marker on the Run Bar: "You start your next encounter with 5
+## more life."
+static func for_next_encounter(condition: StartingCondition) -> String:
+	if condition is LifeStartingCondition:
+		var amount: int = (condition as LifeStartingCondition).amount
+		return "You start your next encounter with %d %s life." % [absi(amount), "more" if amount > 0 else "less"]
+	if condition is OpeningHandStartingCondition:
+		var fewer: int = (condition as OpeningHandStartingCondition).fewer_cards
+		return "Your opening hand in your next encounter has %s fewer %s." % [
+			_number_word(fewer), "card" if fewer == 1 else "cards"]
+	if condition is FreeMulliganStartingCondition:
+		var amount: int = (condition as FreeMulliganStartingCondition).amount
+		if amount == 1:
+			return "You start your next encounter with an extra free mulligan."
+		return "You start your next encounter with %s extra free mulligans." % _number_word(amount)
+	if condition is EmblemStartingCondition:
+		return "In your next encounter, %s." % _emblem_words((condition as EmblemStartingCondition).emblem) \
+			.replace("You get", "you get")
+	return of(condition)
+
+
 ## The sentence for each of [param conditions], in order: an Armor's words.
 static func lines_of(conditions: Array[StartingCondition]) -> Array[String]:
 	var lines: Array[String] = []

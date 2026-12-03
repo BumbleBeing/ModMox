@@ -135,9 +135,12 @@ static func debug_run_from(arguments: PackedStringArray) -> Run:
 			rank = RANKS.get(argument.trim_prefix("--rank=").to_lower(), rank)
 	var visit: StageVisit = run.stage_visit
 	while not visit.is_won:
-		# A Trove on the way hands out its first Item (milestone 26).
+		# A Trove on the way hands out its first Item (milestone 26), and a Dilemma is answered in
+		# passing (milestone 27).
 		if visit.must_take():
 			run.take_from_trove(0)
+		if visit.must_answer():
+			run.answer_in_passing()
 		if visit.must_play():
 			var is_there: bool = visit.node().kind == rank
 			run.record_encounter(true)

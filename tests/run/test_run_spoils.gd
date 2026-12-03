@@ -71,6 +71,8 @@ func test_beating_the_boss_pays_a_bosss_spoils() -> void:
 		else:
 			if run.stage_visit.must_take():
 				run.take_from_trove(0)
+			if run.stage_visit.must_answer():
+				run.answer_in_passing()
 			run.move_to(run.stage_visit.choices()[0])
 	var gold_before: int = run.gold
 
@@ -144,6 +146,8 @@ func _walk_to_the_boss(run: Run) -> void:
 		else:
 			if run.stage_visit.must_take():
 				run.take_from_trove(0)
+			if run.stage_visit.must_answer():
+				run.answer_in_passing()
 			run.move_to(run.stage_visit.choices()[0])
 
 
@@ -161,6 +165,8 @@ func _spoils_of_a_walk(run: Run) -> Array[String]:
 		else:
 			if run.stage_visit.must_take():
 				run.take_from_trove(0)
+			if run.stage_visit.must_answer():
+				run.answer_in_passing()
 			run.move_to(run.stage_visit.choices()[0])
 	return paid
 
@@ -169,4 +175,6 @@ func _move_to_an_encounter(run: Run) -> void:
 	while not run.stage_visit.must_play():
 		if run.stage_visit.must_take():
 			run.take_from_trove(0)
+		if run.stage_visit.must_answer():
+			run.answer_in_passing()
 		run.move_to(run.stage_visit.choices()[0])

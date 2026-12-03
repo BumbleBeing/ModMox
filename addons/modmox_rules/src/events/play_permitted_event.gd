@@ -1,7 +1,8 @@
 class_name PlayPermittedEvent
 extends MmEvent
-## A card in exile may be played by a player through a Game Turn, as a MayPlayExiledEffect
-## says (engine ADR 0100).
+## A card in exile may be played by a player through a Game Turn, or through their next turn
+## (MmGameObject.THROUGH_NEXT_TURN), as a MayPlayExiledEffect says (engine ADR 0100 and its
+## addendum).
 
 var object_id: int
 var player_id: int
@@ -19,4 +20,6 @@ func apply(state: MmGameState) -> void:
 
 
 func describe() -> String:
-	return "PLAY PERMITTED: object %d by player %d through game turn %d" % [object_id, player_id, through_game_turn]
+	var through: String = "their next turn" if through_game_turn == MmGameObject.THROUGH_NEXT_TURN \
+		else "game turn %d" % through_game_turn
+	return "PLAY PERMITTED: object %d by player %d through %s" % [object_id, player_id, through]

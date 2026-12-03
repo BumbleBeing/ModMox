@@ -147,7 +147,7 @@ A card exiled as its Adventure resolved (CR 715.3d). Its owner may cast it from 
 _Avoid_: Adventuring, exiled with an Adventure
 
 **Exiled to Be Played**:
-A card in exile marked with the player who may play it and the last Game Turn they may (engine ADR 0100), as Clockwork Percussionist's "exile the top card of your library. You may play it until the end of your next turn." marks it. That player may cast it with its usual timing, or play it as a land with a land play; the other player may not. The mark permits nothing once its turn is past, and stays with the old object when the card leaves exile.
+A card in exile marked with the player who may play it and the last Game Turn they may (engine ADR 0100), as Clockwork Percussionist's "exile the top card of your library. You may play it until the end of your next turn." marks it. "Your next turn" is fixed to a Game Turn only as that turn begins, since it may be an Extra Turn (ADR 0100's addendum). That player may cast it with its usual timing, or play it as a land with a land play; the other player may not. The mark permits nothing once its turn is past, and stays with the old object when the card leaves exile.
 _Avoid_: Impulse draw (as a term), castable from exile, exile permission
 
 **Hybrid Symbol**:
@@ -161,6 +161,10 @@ _Avoid_: Game Turn (when one player's count is meant), round
 **Game Turn**:
 How many turns have begun in the encounter across both players. Rules that speak of "the first turn of the game" use it.
 _Avoid_: Turn Number (when the overall count is meant), round
+
+**Extra Turn**:
+A turn an effect gives a player, added directly after the current one (CR 500.7), as Time Walk's "Take an extra turn after this one." gives its caster (engine ADR 0117). The one added last is taken first. It is a whole turn, and counts toward the Game Turn and its player's Turn Number like any other.
+_Avoid_: Bonus turn, additional turn
 
 **Outcome**:
 How an encounter ended: the Hero won, the Villain won, or a draw when both players lost at the same moment. The game around the engine reads it at the end of an encounter.

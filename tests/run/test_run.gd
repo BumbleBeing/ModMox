@@ -60,6 +60,8 @@ func test_losing_to_the_boss_costs_a_heart_and_meets_it_again() -> void:
 		else:
 			if run.stage_visit.must_take():
 				run.take_from_trove(0)
+			if run.stage_visit.must_answer():
+				run.answer_in_passing()
 			run.move_to(run.stage_visit.choices()[0])
 
 	run.record_encounter(false)
@@ -159,6 +161,8 @@ func _walk(run: Run) -> Array[String]:
 		else:
 			if run.stage_visit.must_take():
 				run.take_from_trove(0)
+			if run.stage_visit.must_answer():
+				run.answer_in_passing()
 			assert_eq(run.move_to(run.stage_visit.choices()[0]), "")
 	return met
 

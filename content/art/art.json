@@ -509,6 +509,16 @@
 		"scryfall_id": "c1662949-0d69-49a3-8c69-daf10717ed4e",
 		"set": "lea"
 	},
+	"black_lotus": {
+		"artist": "Christopher Rush",
+		"collector_number": "232",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "b0faa7f2-b547-42c4-a810-839da50dadfe",
+		"set": "lea"
+	},
 	"black_suns_twilight": {
 		"artist": "Jonas De Ro",
 		"collector_number": "84",
@@ -2619,6 +2629,16 @@
 		"scryfall_id": "2c2ee817-9ca9-4f09-bc71-7994c19a9470",
 		"set": "woe"
 	},
+	"horned_troll": {
+		"artist": "Christopher Moeller",
+		"collector_number": "257",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "fffce2f7-b619-4483-a75e-916343194641",
+		"set": "8ed"
+	},
 	"howling_mine": {
 		"artist": "Mark Poole",
 		"collector_number": "247",
@@ -3487,6 +3507,56 @@
 			0.457
 		],
 		"scryfall_id": "eace2c85-976c-425e-9800-5a6ccbd91b56",
+		"set": "lea"
+	},
+	"mox_emerald": {
+		"artist": "Dan Frazier",
+		"collector_number": "261",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "b0e1427c-05cd-465b-be59-97ed6e39f7ba",
+		"set": "lea"
+	},
+	"mox_jet": {
+		"artist": "Dan Frazier",
+		"collector_number": "262",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "92bcd1ce-19b1-4d78-8b09-95242ca08d76",
+		"set": "lea"
+	},
+	"mox_pearl": {
+		"artist": "Dan Frazier",
+		"collector_number": "263",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "8ebe4be7-e12a-4596-a899-fbd5b152e879",
+		"set": "lea"
+	},
+	"mox_ruby": {
+		"artist": "Dan Frazier",
+		"collector_number": "264",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "8945585f-4773-493d-a0fe-d707db910b38",
+		"set": "lea"
+	},
+	"mox_sapphire": {
+		"artist": "Dan Frazier",
+		"collector_number": "265",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "82da0972-b17b-4600-9efd-e9430a0db04b",
 		"set": "lea"
 	},
 	"murderous_rider": {
@@ -5168,6 +5238,26 @@
 		],
 		"scryfall_id": "fc59ca3b-d417-4cf2-99a3-89816bf2bd09",
 		"set": "bro"
+	},
+	"time_walk": {
+		"artist": "Amy Weber",
+		"collector_number": "83",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "e0139f60-d48e-46fb-9f5a-1e3d7558c834",
+		"set": "lea"
+	},
+	"timetwister": {
+		"artist": "Mark Tedin",
+		"collector_number": "84",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "9a49dc44-616e-4bdd-8220-0bb71eccc512",
+		"set": "lea"
 	},
 	"tinkers_tote": {
 		"artist": "Julia Metzger",

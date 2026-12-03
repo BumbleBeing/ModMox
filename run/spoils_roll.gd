@@ -40,13 +40,18 @@ static var _armor: Array[Armor] = []
 static var _is_loaded: bool = false
 
 
+## [param amount] of gold at Tier 1, grown to [param tier] as the Spoils' gold grows: each
+## Tier past the first adds GOLD_PER_TIER of it. A Dilemma's gold grows so too (milestone 27).
+static func grown_gold(amount: int, tier: int) -> int:
+	return roundi(amount * (1.0 + GOLD_PER_TIER * (clampi(tier, 1, Villain.TIERS) - 1)))
+
+
 ## The Spoils of beating [param villain], met at the Rank of a Node of [param rank], in a
 ## Stage of [param tier], drawn from [param random].
 static func roll(rank: StageMap.Kind, tier: int, villain: Villain, random: RunRandom) -> Spoils:
 	var made: Spoils = Spoils.new()
-	var scale: float = 1.0 + GOLD_PER_TIER * (clampi(tier, 1, Villain.TIERS) - 1)
-	var lowest: int = roundi(GOLD[rank].x * scale)
-	var highest: int = roundi(GOLD[rank].y * scale)
+	var lowest: int = grown_gold(GOLD[rank].x, tier)
+	var highest: int = grown_gold(GOLD[rank].y, tier)
 	made.gold = lowest + random.pick(RunRandom.SPOILS_GOLD, highest - lowest + 1)
 	var tickets: Array[MmRunCard] = []
 	# One even ticket for each copy in the deck, never a basic land (ADR 0039).
@@ -61,6 +66,20 @@ static func roll(rank: StageMap.Kind, tier: int, villain: Villain, random: RunRa
 	if _pays_an_item(rank, random):
 		_load_items()
 		made.item = _draw_item(rank, tier, random, _potions, _mods, _armor)
+	return made
+
+
+## The Spoils of beating [param villain], a Unique Villain met through a Dilemma, at
+## [param tier] (milestone 27): an Elite's gold at the Tier, no cards, since The Doppelganger's
+## are the Hero's own, and every time one of the Items only it gives (Villain.spoils), drawn
+## evenly, such as its Unique Mod.
+static func roll_unique(tier: int, villain: Villain, random: RunRandom) -> Spoils:
+	var made: Spoils = Spoils.new()
+	var lowest: int = grown_gold(GOLD[StageMap.Kind.ELITE].x, tier)
+	var highest: int = grown_gold(GOLD[StageMap.Kind.ELITE].y, tier)
+	made.gold = lowest + random.pick(RunRandom.SPOILS_GOLD, highest - lowest + 1)
+	if not villain.spoils.is_empty():
+		made.item = villain.spoils[random.pick(RunRandom.SPOILS_ITEM, villain.spoils.size())]
 	return made
 
 

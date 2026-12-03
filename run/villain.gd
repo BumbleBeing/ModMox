@@ -27,6 +27,10 @@ const TIERS: int = 5
 @export var ai_profile: AiProfile
 ## Later (the demo's updates, moved from milestone 24): the Spoils only this Villain gives.
 @export var spoils: Array[Resource] = []
+## Whether it is The Doppelganger (milestone 27, a Unique Villain): it plays a copy of the
+## Hero's Active Deck as its encounter starts, Mods and Hexes included, and nothing else of the
+## Hero's, and its Portraits are the Hero's own, flipped and darkened. It holds no setup.
+@export var copies_hero: bool = false
 
 
 ## The setup the Villain plays at [param tier], from 1 to 5: its setup for that Tier, or with
@@ -44,6 +48,8 @@ func setup_for_tier(tier: int) -> MmPlayerSetup:
 
 ## Why this Villain cannot be played, or "" if it can.
 func validate() -> String:
+	if copies_hero:
+		return "" if setups.is_empty() else "The Doppelganger plays the Hero's deck, so it holds no setup."
 	if setups.size() != 1 and setups.size() != TIERS:
 		return "A Villain has one setup or %d, not %d." % [TIERS, setups.size()]
 	for index: int in emblems.size():

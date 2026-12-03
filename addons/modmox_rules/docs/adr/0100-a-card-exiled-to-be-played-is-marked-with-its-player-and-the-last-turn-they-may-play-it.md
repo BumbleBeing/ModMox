@@ -17,3 +17,13 @@ Marking the card was chosen over keeping a list of permissions in the game state
 `AbilityText` says "exile the top card of your library" and "You may play it until the end of your next turn" (or "this turn").
 
 Left out until a card needs them: a card of another player's played this way, which would enter under its player's control (CR 108.3); "cast" rather than "play"; and paying a cost other than the card's mana cost.
+
+## Addendum: "your next turn" is fixed only as that turn begins (ADR 0117)
+
+Time Walk brought extra turns, so a player's next turn is no longer always two Game Turns on in their own turn and one in the other player's. A card exiled with "You may play it until the end of your next turn" and then followed by Time Walk can be played in the extra turn and not in the turn after it.
+
+So "your next turn" is no longer counted ahead. `MayPlayExiledEffect` marks the card through `MmGameObject.THROUGH_NEXT_TURN`, a number no Game Turn reaches, so the card can be played until that turn has begun. As each turn begins, the `TurnStartedEvent` fixes the mark of every card in exile its player may play to that turn's Game Turn, whether it is an extra turn or not. From then on the mark works as before, and it permits nothing once that turn is over. "This turn" is still the Game Turn it resolves in.
+
+The views show the same number, so the Encounter Screen still says "your next turn" until the turn begins and "this turn" during it (game ADR 0101).
+
+Counting the mark in its player's Turn Numbers was considered. It would have meant a second field for "this turn" in the other player's turn, and new checks in the views and the Encounter Screen. Fixing the Game Turn as the turn begins changes only the event that begins it.

@@ -34,6 +34,8 @@ func _open(before_encounter: bool = true) -> void:
 		while not _run.stage_visit.must_play():
 			if _run.stage_visit.must_take():
 				_run.take_from_trove(0)
+			if _run.stage_visit.must_answer():
+				_run.answer_in_passing()
 			_run.move_to(_run.stage_visit.choices()[0])
 	_screen.begin(_run, _run.stage_visit.meeting if before_encounter else null)
 	await wait_process_frames(1)
@@ -186,6 +188,8 @@ func test_the_first_encounter_of_a_new_run_opens_an_empty_deckbox_until_a_deck_i
 	while not _run.stage_visit.must_play():
 		if _run.stage_visit.must_take():
 			_run.take_from_trove(0)
+		if _run.stage_visit.must_answer():
+			_run.answer_in_passing()
 		_run.move_to(_run.stage_visit.choices()[0])
 	assert_eq(RunFlow.arrive(), RunFlow.Screen.DECKBOX)
 	await _open()

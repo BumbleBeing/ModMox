@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_jyd20"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_oj4bx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_xj5bw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/tap_cost.gd" id="3_a6psr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_nrqlm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="4_mawnn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="5_gypd2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/add_mana_effect.gd" id="6_f3tcs"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="7_xso3v"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_yb6v0"]
+
+[sub_resource type="Resource" id="Resource_5tji4"]
+script = ExtResource("3_a6psr")
+
+[sub_resource type="Resource" id="Resource_381h1"]
+script = ExtResource("5_gypd2")
+value = 1
+
+[sub_resource type="Resource" id="Resource_s7rdo"]
+script = ExtResource("6_f3tcs")
+mana_type = 2
+amount = SubResource("Resource_381h1")
+
+[sub_resource type="Resource" id="Resource_bucno"]
+script = ExtResource("7_xso3v")
+costs = Array[ExtResource("2_xj5bw")]([SubResource("Resource_5tji4")])
+effects = Array[ExtResource("4_mawnn")]([SubResource("Resource_s7rdo")])
+
+[sub_resource type="Resource" id="Resource_vybe7"]
+script = ExtResource("2_oj4bx")
+
+[resource]
+script = ExtResource("3_nrqlm")
+name = "Mox Jet"
+card_types = Array[int]([0])
+mana_cost = SubResource("Resource_vybe7")
+abilities = Array[ExtResource("1_jyd20")]([SubResource("Resource_bucno")])
+rarity = 4

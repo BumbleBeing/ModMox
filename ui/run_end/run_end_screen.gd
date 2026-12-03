@@ -140,6 +140,9 @@ static func _walk_to_the_boss(run: Run) -> void:
 		elif run.stage_visit.must_take():
 			# A Trove on the way hands out its first Item (milestone 26).
 			run.take_from_trove(0)
+		elif run.stage_visit.must_answer():
+			# A Dilemma on the way is answered in passing (milestone 27).
+			run.answer_in_passing()
 		else:
 			run.move_to(run.stage_visit.choices()[0])
 

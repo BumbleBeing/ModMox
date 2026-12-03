@@ -151,6 +151,16 @@ func _ready() -> void:
 		WorkshopScreen.walk_to_a_workshop(RunFlow.run)
 		navigate.call_deferred(Screens.scene(RunFlow.arrive()))
 		return
+	# Milestone 27: a debug run walked onto a Chaos Node, its scene open.
+	if arguments.has(ChaosScreen.FLAG) and not ChaosScreen.has_left:
+		_is_skipping = true
+		RunFlow.start(StageMapScreen.debug_run_from(arguments))
+		RunFlow.finish_intro()
+		ChaosScreen.walk_to_chaos(RunFlow.run, arguments)
+		# A Chaos Node with no Dilemma to draw leaves the Hero on the Stage Map.
+		var opened: String = Screens.scene(RunFlow.arrive())
+		navigate.call_deferred(opened if opened != "" else Screens.STAGE_MAP)
+		return
 	# Milestone 26: a debug run walked onto a Trove, through its Elite Encounter, its window open.
 	if arguments.has(TroveWindow.FLAG) and not StageMapScreen.has_left:
 		_is_skipping = true

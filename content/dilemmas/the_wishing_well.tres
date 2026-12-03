@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="Dilemma" format=3]
+
+[ext_resource type="Script" path="res://run/dilemma_choice.gd" id="1_w3adm"]
+[ext_resource type="Script" path="res://run/dilemma_fall.gd" id="2_lhbiy"]
+[ext_resource type="Script" path="res://run/consequence.gd" id="3_5v83n"]
+[ext_resource type="Resource" path="res://content/mods/mundane.tres" id="4_kb2cs"]
+[ext_resource type="Script" path="res://run/dilemma.gd" id="5_y35mw"]
+
+[sub_resource type="Resource" id="Resource_urnp2"]
+script = ExtResource("3_5v83n")
+amount = -20
+
+[sub_resource type="Resource" id="Resource_rdiyw"]
+script = ExtResource("3_5v83n")
+kind = 1
+amount = 1
+
+[sub_resource type="Resource" id="Resource_ometf"]
+script = ExtResource("2_lhbiy")
+odds = 50
+words = "The water goes still. Something old and kind looks up at you, and a weight you had taken for granted is now lifted."
+button = "Thank the well-dweller"
+consequences = Array[ExtResource("3_5v83n")]([SubResource("Resource_urnp2"), SubResource("Resource_rdiyw")])
+
+[sub_resource type="Resource" id="Resource_5vybw"]
+script = ExtResource("3_5v83n")
+amount = -20
+
+[sub_resource type="Resource" id="Resource_g4ikw"]
+script = ExtResource("2_lhbiy")
+odds = 50
+words = "The coin sinks. You wait a while, but nothing happens."
+button = "Leave with a smirk"
+consequences = Array[ExtResource("3_5v83n")]([SubResource("Resource_5vybw")])
+
+[sub_resource type="Resource" id="Resource_6kms0"]
+script = ExtResource("1_w3adm")
+words = "Toss in a coin"
+falls = Array[ExtResource("2_lhbiy")]([SubResource("Resource_ometf"), SubResource("Resource_g4ikw")])
+
+[sub_resource type="Resource" id="Resource_48rwh"]
+script = ExtResource("3_5v83n")
+amount = 60
+
+[sub_resource type="Resource" id="Resource_ihw31"]
+script = ExtResource("2_lhbiy")
+odds = 50
+words = "You come up soaked to the neck, with pockets full of coin."
+button = "Wring out your sleeves"
+consequences = Array[ExtResource("3_5v83n")]([SubResource("Resource_48rwh")])
+
+[sub_resource type="Resource" id="Resource_pkhjk"]
+script = ExtResource("3_5v83n")
+kind = 6
+mod = ExtResource("4_kb2cs")
+
+[sub_resource type="Resource" id="Resource_mws1t"]
+script = ExtResource("2_lhbiy")
+odds = 50
+words = "As your hand closes on a coin, something mysterious and strong grips your arm. You manage to struggle free, but later find one of your cards washed of its text."
+button = "Climb out"
+consequences = Array[ExtResource("3_5v83n")]([SubResource("Resource_pkhjk")])
+
+[sub_resource type="Resource" id="Resource_h0t33"]
+script = ExtResource("1_w3adm")
+words = "Climb down inside"
+falls = Array[ExtResource("2_lhbiy")]([SubResource("Resource_ihw31"), SubResource("Resource_mws1t")])
+
+[sub_resource type="Resource" id="Resource_716f1"]
+script = ExtResource("2_lhbiy")
+words = "You leave the well to its wishes."
+button = "Carry on"
+
+[sub_resource type="Resource" id="Resource_jn88y"]
+script = ExtResource("1_w3adm")
+words = "Walk onwards"
+falls = Array[ExtResource("2_lhbiy")]([SubResource("Resource_716f1")])
+
+[resource]
+script = ExtResource("5_y35mw")
+title = "The Wishing Well"
+art = "Witching Well"
+words = "An old roofed well stands alone on the roadside, its stones worn smooth by generations of travelers' hands. In its depths, you notice something glittering. Someone has etched one word into the rim: GIVE."
+choices = Array[ExtResource("1_w3adm")]([SubResource("Resource_6kms0"), SubResource("Resource_h0t33"), SubResource("Resource_jn88y")])

@@ -1954,6 +1954,28 @@ func test_jewel_thief_entering_makes_its_controller_a_treasure_whose_white_pays_
 	assert_eq(Scenario.tokens_on_battlefield(engine), [] as Array[int], "Sacrificed to pay.")
 
 
+func test_black_lotus_sacrifices_itself_for_three_red_that_pay_for_hurloon_minotaur() -> void:
+	# "Add three mana of any one color": one activation, one color, three mana (CR 106.1a, ADR 0072).
+	var lotus: MmCardDefinition = _alpha("black_lotus")
+	var held: Array[MmCardDefinition] = [_alpha("hurloon_minotaur")]
+	var no_cards: Array[MmCardDefinition] = []
+	var engine: MmEngine = Scenario.permanents_ready_with(Scenario.combat_setup([lotus], no_cards, held),
+		[lotus], no_cards, held, no_cards, 3, MmTurn.Step.PRECOMBAT_MAIN)
+	assert_not_null(engine, "No seed gave the needed hand.")
+	var lotus_id: int = Scenario.permanent_named(engine, engine.hero().id, "Black Lotus")
+	var minotaur: int = Scenario.card_in_hand(engine, engine.hero(), "Hurloon Minotaur")
+	var cast: int = Scenario.cast_index(engine.pending_decision() as PriorityDecision, minotaur)
+	assert_ne(cast, -1, "No land, but the Lotus can pay {1}{R}{R}.")
+	assert_eq(engine.submit(cast), "")
+
+	assert_eq(Scenario.pay_for(engine, lotus_id, MmMana.Type.RED), "")
+	assert_eq(Scenario.auto_pay(engine), "", "What is left is paid from the pool.")
+
+	assert_eq(Scenario.names(engine, engine.game_state().stack), ["Hurloon Minotaur"] as Array[String], "Paid in full.")
+	assert_eq(engine.hero().mana_pool().size(), 0, "All three were spent.")
+	assert_ne(Scenario.card_in_graveyard(engine, engine.hero(), "Black Lotus"), -1, "Sacrificed to pay.")
+
+
 func test_replication_specialist_pays_to_copy_the_nontoken_artifact_that_entered() -> void:
 	# CR 603.5, 707.2: "you may pay {1}{U}. If you do, create a token that's a copy of that
 	# artifact." The copy is a token, so it triggers nothing more.

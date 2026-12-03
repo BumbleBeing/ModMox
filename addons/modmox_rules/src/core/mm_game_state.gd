@@ -48,6 +48,9 @@ var _spells_cast_this_turn: Dictionary[int, MmGameObject] = {}
 ## CR 615.12: the Game Turn in which damage can't be prevented, as Stomp says; 0 for none.
 ## Read with can_damage_be_prevented().
 var damage_unpreventable_in_game_turn: int = 0
+## CR 500.7: the players who are to take extra turns, in the order the turns were added. The
+## last is taken first. Read with next_extra_turn_player_id().
+var _extra_turns: Array[int] = []
 ## Every event performed, in order. Read-only outside perform(). Events never change once
 ## applied, so copies of the state share them.
 var event_log: Array[MmEvent] = []
@@ -136,6 +139,7 @@ func duplicate_state() -> MmGameState:
 	copy._died_this_turn = _died_this_turn.duplicate()
 	copy._spells_cast_this_turn = _spells_cast_this_turn.duplicate()  # Frozen, so shared.
 	copy.damage_unpreventable_in_game_turn = damage_unpreventable_in_game_turn
+	copy._extra_turns = _extra_turns.duplicate()
 	copy._next_batch = _next_batch
 	copy.continuous_effects = continuous_effects.duplicate()  # Active effects never change.
 	copy.replacement_effects = replacement_effects.duplicate()  # Nor do these.
@@ -651,6 +655,24 @@ func forbid_damage_prevention_in(in_game_turn: int) -> void:
 	damage_unpreventable_in_game_turn = in_game_turn
 
 
+## Event-only: [param player_id] takes an extra turn after this one, before any extra turn
+## added earlier (CR 500.7).
+func add_extra_turn(player_id: int) -> void:
+	_extra_turns.append(player_id)
+
+
+## Event-only: the next extra turn begins, so it is no longer to come.
+func take_extra_turn() -> void:
+	assert(not _extra_turns.is_empty(), "No extra turn is to come.")
+	_extra_turns.pop_back()
+
+
+## The player who takes the next extra turn, the one added last (CR 500.7), or NO_PLAYER when
+## none is to come.
+func next_extra_turn_player_id() -> int:
+	return NO_PLAYER if _extra_turns.is_empty() else _extra_turns.back()
+
+
 ## Event-only: the object has left its zone and stops existing (CR 400.7).
 func retire_object(game_object: MmGameObject) -> void:
 	_objects.erase(game_object.id)
@@ -676,6 +698,8 @@ func fingerprint() -> String:
 		lines.append("cast %d" % spell_id)
 	if damage_unpreventable_in_game_turn != 0:
 		lines.append("damage unpreventable in %d" % damage_unpreventable_in_game_turn)
+	for player_id: int in _extra_turns:
+		lines.append("extra turn %d" % player_id)
 	for active: ActiveContinuousEffect in continuous_effects:
 		lines.append("continuous " + active.describe())
 	for active: ActiveReplacementEffect in replacement_effects:

@@ -386,6 +386,8 @@ func test_moving_on_forgets_the_workshop() -> void:
 			else:
 				if run.stage_visit.must_take():
 					run.take_from_trove(0)
+				if run.stage_visit.must_answer():
+					run.answer_in_passing()
 				run.move_to(_a_workshop_if_offered(run))
 		if run.stage_visit.node().kind == StageMap.Kind.WORKSHOP:
 			assert_not_null(run.workshop_stock())
@@ -496,6 +498,8 @@ func _a_workshop_if_offered(run: Run) -> int:
 func _move_on(run: Run) -> void:
 	if run.stage_visit.must_take():
 		run.take_from_trove(0)
+	if run.stage_visit.must_answer():
+		run.answer_in_passing()
 	run.move_to(run.stage_visit.choices()[0])
 
 

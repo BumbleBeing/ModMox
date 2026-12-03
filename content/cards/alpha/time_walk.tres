@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_yq1fy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_6fb7w"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_32o3b"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="3_oddk0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_slxs2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/take_extra_turn_effect.gd" id="4_owqgy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_losge"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="6_skj73"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="7_1kse1"]
+
+[sub_resource type="Resource" id="Resource_uytig"]
+script = ExtResource("3_oddk0")
+
+[sub_resource type="Resource" id="Resource_u34v5"]
+script = ExtResource("4_owqgy")
+players = SubResource("Resource_uytig")
+
+[sub_resource type="Resource" id="Resource_grfa6"]
+script = ExtResource("7_1kse1")
+effects = Array[ExtResource("2_6fb7w")]([SubResource("Resource_u34v5")])
+
+[sub_resource type="Resource" id="Resource_iq3aj"]
+script = ExtResource("2_32o3b")
+generic = 1
+symbols = Array[int]([1])
+
+[resource]
+script = ExtResource("3_slxs2")
+name = "Time Walk"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_iq3aj")
+abilities = Array[ExtResource("1_yq1fy")]([SubResource("Resource_grfa6")])
+rarity = 4

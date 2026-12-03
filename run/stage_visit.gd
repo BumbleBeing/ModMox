@@ -8,7 +8,7 @@ extends RefCounted
 ## horizontal links either way, never to a visited Node. An encounter must be played
 ## before moving on; a lost one counts as passed, except the Boss Encounter, which is
 ## played again until it is won (ADR 0026). At a Trove, an Item must be taken before moving
-## on (milestone 26).
+## on (milestone 26), and at a Chaos Node its Dilemma answered (milestone 27, ADR 0110).
 
 var stage: StageDefinition
 ## The run's Tier this Stage is played at, which is its own unless Next Stage drew it for
@@ -42,6 +42,10 @@ var workshop: WorkshopStock = null
 ## What the Trove the Hero stands on offers, or null when they stand on no Trove or have taken
 ## one of its Items (milestone 26). The Run rolls it as they arrive.
 var trove: TroveOffer = null
+## The Dilemma of the Chaos Node the Hero stands on, as fixed on arrival, answered or not, or
+## null when they stand on no Chaos Node or it held none (milestone 27). The Run draws it as they
+## arrive, and moving on forgets it.
+var chaos: ChaosVisit = null
 
 var _visited: Dictionary[int, bool] = {}
 ## Each link walked, as [lower id, higher id].
@@ -63,10 +67,11 @@ func node() -> MapNode:
 
 
 ## The ids of the Nodes the Hero may move to now, forward links first: none while an
-## encounter here is still to be played, or a Trove's Items are still offered.
+## encounter here is still to be played, a Trove's Items are still offered, or a Dilemma is
+## still to be answered.
 func choices() -> Array[int]:
 	var found: Array[int] = []
-	if must_play() or must_take():
+	if must_play() or must_take() or must_answer():
 		return found
 	var here: MapNode = node()
 	for id: int in here.forward:
@@ -88,6 +93,11 @@ func must_take() -> bool:
 	return trove != null
 
 
+## Whether the Hero stands on a Chaos Node whose Dilemma is still to be answered (ADR 0110).
+func must_answer() -> bool:
+	return chaos != null and chaos.is_unanswered()
+
+
 ## Moves the Hero to the Node [param id], meeting its Villain if it is an encounter, drawn
 ## from [param random]. Says why not, changing nothing, if a Path does not allow it.
 func move_to(id: int, random: RunRandom) -> String:
@@ -98,6 +108,7 @@ func move_to(id: int, random: RunRandom) -> String:
 	stock = null
 	workshop = null
 	trove = null
+	chaos = null
 	_visited[id] = true
 	var arrived: MapNode = node()
 	if arrived.kind == StageMap.Kind.BOSS:
@@ -121,8 +132,8 @@ func record(won: bool) -> void:
 
 
 ## The walk as plain data, for a saved run (ADR 0074): its Stage, Boss and the Villain being
-## met by their Content paths, the stock of the Store or the Workshop the Hero stands on, and
-## what the Trove they stand on offers.
+## met by their Content paths, the stock of the Store or the Workshop the Hero stands on, what
+## the Trove they stand on offers, and the Dilemma of the Chaos Node they stand on.
 func to_data() -> Dictionary:
 	var saved_offsets: Dictionary = {}
 	for id: int in offsets:
@@ -137,6 +148,7 @@ func to_data() -> Dictionary:
 		"stock": stock.to_data() if stock != null else null,
 		"workshop": workshop.to_data() if workshop != null else null,
 		"trove": trove.to_data() if trove != null else null,
+		"chaos": chaos.to_data() if chaos != null else null,
 	}
 
 
@@ -165,6 +177,9 @@ static func from_data(data: Dictionary) -> StageVisit:
 	# A walk saved before milestone 26 stands on no Trove that offers anything.
 	if data.get("trove") != null:
 		visit.trove = TroveOffer.from_data(data["trove"])
+	# A walk saved before milestone 27 stands on no Chaos Node that holds a Dilemma.
+	if data.get("chaos") != null:
+		visit.chaos = ChaosVisit.from_data(data["chaos"])
 	return visit
 
 

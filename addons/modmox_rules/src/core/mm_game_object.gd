@@ -13,6 +13,10 @@ const NOT_A_POTION: int = -1
 const NO_ABILITY: int = -1
 ## [member cast_from_zone_kind] of anything that was never cast.
 const NOT_CAST: int = -1
+## The last Game Turn of a card in exile that may be played until the end of its player's
+## next turn, before that turn has begun: no Game Turn comes after it, and the turn fixes it
+## to its own Game Turn as it begins, an extra turn or not (engine ADR 0100's addendum).
+const THROUGH_NEXT_TURN: int = 1 << 30
 
 ## This object's identity. Every stored, logged or answered reference uses it.
 var id: int
@@ -193,8 +197,9 @@ var skips_next_untap: bool = false
 ## (ADR 0008). Public, like the permanent.
 var cant_block_in_game_turn: int = 0
 ## For a card in exile: the player who may play it, as MayPlayExiledEffect says (engine ADR
-## 0100), or MmGameState.NO_PLAYER; and the last Game Turn they may, which ends it. A zone
-## change leaves it behind with the old object (ADR 0008). Public, like exile.
+## 0100), or MmGameState.NO_PLAYER; and the last Game Turn they may, which ends it, or
+## THROUGH_NEXT_TURN until that player's next turn begins (engine ADR 0100's addendum). A
+## zone change leaves it behind with the old object (ADR 0008). Public, like exile.
 var playable_by_player_id: int = MmGameState.NO_PLAYER
 var playable_through_game_turn: int = 0
 ## Weak, because the zone already holds this object strongly; a strong reference both ways
@@ -387,7 +392,7 @@ func forbid_blocking_in(game_turn: int) -> void:
 
 
 ## Event-only: [param player_id] may play this card in exile through Game Turn
-## [param game_turn] (engine ADR 0100).
+## [param game_turn], or THROUGH_NEXT_TURN (engine ADR 0100 and its addendum).
 func permit_playing(player_id: int, game_turn: int) -> void:
 	playable_by_player_id = player_id
 	playable_through_game_turn = game_turn

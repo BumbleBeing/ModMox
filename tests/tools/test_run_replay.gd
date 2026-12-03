@@ -230,6 +230,8 @@ func _go_on_past_the_boss() -> Run:
 	RunFlow.finish_intro()
 	if run.stage_visit.must_take():
 		run.take_from_trove(0)
+	if run.stage_visit.must_answer():
+		run.answer_in_passing()
 	run.move_to(run.stage_visit.choices()[0])
 	RunFlow.arrive()
 	return run
@@ -397,6 +399,8 @@ func _walk_to_an_encounter(run: Run) -> void:
 	while not run.stage_visit.must_play():
 		if run.stage_visit.must_take():
 			run.take_from_trove(0)
+		if run.stage_visit.must_answer():
+			run.answer_in_passing()
 		run.move_to(run.stage_visit.choices()[0])
 		RunFlow.arrive()
 

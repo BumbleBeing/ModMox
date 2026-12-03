@@ -1,0 +1,118 @@
+; Oracle of the Alpha's Portrait, Pain Portrait and Blink Portrait, facing front: a gray aven
+; under a bronze helm with a gold crescent crest and a gold cross down its front, the helm's
+; edge pointing down between glowing blue eyes (pupils toward the beak, so it looks at the
+; viewer), cheek guards that flare at the temples and taper to the jaw with gold inner rims,
+; a dark hooked beak with a lit ridge, a cream cowl rolled round its neck and draped over its
+; shoulders, a steel chain across its chest from its right shoulder and a brown leather strap
+; from its left, and lilac wings fanning out from behind the shoulders beside the helm and
+; hanging down behind both arms to the bottom edge, and a cyan aura two pixels deep round the
+; helm (^, see-through at 40%), moving with it. In pain its head is knocked aside, its eyes
+; squeeze shut (chevrons pointing at the beak) and the corners of its beak pull tight.
+; Drawn after the art of Oracle of the Alpha: Mystery Booster 2 (mb2) #259, by Nino Vecia.
+; Scryfall ID: a6975357-5d6c-41c8-8fd5-c1bfb34a1e84
+; Each is 32 rows of 32; see KEY in build_sprites.lua for which character is which color.
+; Once a portrait's .aseprite file is touched up by hand, that file is the truth, not this.
+
+@ size 32
+
+= oracle_of_the_alpha
+......^^^1^^^^^11^^^^^1^^^......
+......^^1$1^^^1$x1^^^1x1^^......
+......^^1$$1^^1$x1^^1xw1^^......
+.....^^^11$$$$$$xxxxxx11^^^.....
+....^^^1hijjihh$xhhhgggf1^^^....
+..^^^^1hijiihhh$xhhhggggf1^^^^..
+.^^^^^1hjiihhhh$xhhhhgggf1^^^^^.
+^^^1^^1hiihhhhh$xhhhhgggf1^^1^^^
+^^1$111hhhhhhhg$xghhgggff111x1^^
+^11x$i$$$$$$$$$$xxxxxxxxxxhxw11^
+1XW1xihh$3++321$x122332xgghw1VW1
+1XXW1ihh$3T0331+31220T2xggh1VWW1
+1XWW1ihh$3&T312+2012T&2xggh1VVW1
+11XW1ihh$3+331230012232xggh1VW11
+1X1XW1ihh$333213012222xggh1VW1W1
+1XW1W1ihh$333312012222xggh1V1VW1
+1XXW1W1ihh$3333102222xggh1V1VWW1
+11XWW11ihh$3333322222xggh11VVW11
+1X1XWW11ihh$33332222xggh11VVW1W1
+1XW1XW11111133332222111111VW1VW1
+1XWWWV111tttttttsssssss111UVVVW1
+1WWV11tttstttttsrsssssrssl11UVV1
+1VV1+3ttttstttttsssssrsslkss1UU1
+1WV1t3+3ttsrrsssrrrqqrslksss1UV1
+1XW1ttt3+3rrrrrrqqqqqqlkssss1VW1
+1XW1tttsr3+3ttttssssslkqrsss1VW1
+1XV1tttsrtt3+3ttsssllksqrsss1UW1
+11W1tttsrtttt3+3sslksssqrsss1V11
+1X11tttsrtttttt3+3kssssqrsss11W1
+1XW1ttsrttttttttl3+3ssssqrss1VW1
+1WW1ttsrtttttttlkss3+3ssqrss1VV1
+1XV1ttsrttttttlksssss35sqrss1UW1
+
+= oracle_of_the_alpha_pain
+.......^^^1^^^^^11^^^^^1^^^.....
+.......^^1$1^^^1$x1^^^1x1^^.....
+.......^^1$$1^^1$x1^^1xw1^^.....
+......^^^11$$$$$$xxxxxx11^^^....
+.....^^^1hijjihh$xhhhgggf1^^^...
+...^^^^1hijiihhh$xhhhggggf1^^^^.
+..^^^^^1hjiihhhh$xhhhhgggf1^^^^^
+.^^^1^^1hiihhhhh$xhhhhgggf1^^1^^
+.^^1$111hhhhhhhg$xghhgggff111x1^
+.111x$i$$$$$$$$$$xxxxxxxxxxhxw1^
+1XWW1xihh$3++321$x122332xgghw1W1
+1XXWW1ihh$303331+3122202xggh1WW1
+1XWWW1ihh$330312+2012022xggh1VW1
+11XWW1ihh$30331230012202xggh1W11
+1X1XWW1ihh$311213012002xggh1W1W1
+1XW1WW1ihh$323312012212xggh11VW1
+1XXW1WW1ihh$3333102222xggh11VWW1
+11XWW1W1ihh$3333322222xggh1VVW11
+1X1XWW1W1ihh$33332222xggh1VVW1W1
+1XW1XW1W111113333222211111VW1VW1
+1XWWWV111tttttttsssssss111UVVVW1
+1WWV11tttstttttsrsssssrssl11UVV1
+1VV1+3ttttstttttsssssrsslkss1UU1
+1WV1t3+3ttsrrsssrrrqqrslksss1UV1
+1XW1ttt3+3rrrrrrqqqqqqlkssss1VW1
+1XW1tttsr3+3ttttssssslkqrsss1VW1
+1XV1tttsrtt3+3ttsssllksqrsss1UW1
+11W1tttsrtttt3+3sslksssqrsss1V11
+1X11tttsrtttttt3+3kssssqrsss11W1
+1XW1ttsrttttttttl3+3ssssqrss1VW1
+1WW1ttsrtttttttlkss3+3ssqrss1VV1
+1XV1ttsrttttttlksssss35sqrss1UW1
+
+= oracle_of_the_alpha_blink
+......^^^1^^^^^11^^^^^1^^^......
+......^^1$1^^^1$x1^^^1x1^^......
+......^^1$$1^^1$x1^^1xw1^^......
+.....^^^11$$$$$$xxxxxx11^^^.....
+....^^^1hijjihh$xhhhgggf1^^^....
+..^^^^1hijiihhh$xhhhggggf1^^^^..
+.^^^^^1hjiihhhh$xhhhhgggf1^^^^^.
+^^^1^^1hiihhhhh$xhhhhgggf1^^1^^^
+^^1$111hhhhhhhg$xghhgggff111x1^^
+^11x$i$$$$$$$$$$xxxxxxxxxxhxw11^
+1XW1xihh$3++321$x122332xgghw1VW1
+1XXW1ihh$333331+3122222xggh1VWW1
+1XWW1ihh$311312+2012112xggh1VVW1
+11XW1ihh$3+331230012232xggh1VW11
+1X1XW1ihh$333213012222xggh1VW1W1
+1XW1W1ihh$333312012222xggh1V1VW1
+1XXW1W1ihh$3333102222xggh1V1VWW1
+11XWW11ihh$3333322222xggh11VVW11
+1X1XWW11ihh$33332222xggh11VVW1W1
+1XW1XW11111133332222111111VW1VW1
+1XWWWV111tttttttsssssss111UVVVW1
+1WWV11tttstttttsrsssssrssl11UVV1
+1VV1+3ttttstttttsssssrsslkss1UU1
+1WV1t3+3ttsrrsssrrrqqrslksss1UV1
+1XW1ttt3+3rrrrrrqqqqqqlkssss1VW1
+1XW1tttsr3+3ttttssssslkqrsss1VW1
+1XV1tttsrtt3+3ttsssllksqrsss1UW1
+11W1tttsrtttt3+3sslksssqrsss1V11
+1X11tttsrtttttt3+3kssssqrsss11W1
+1XW1ttsrttttttttl3+3ssssqrss1VW1
+1WW1ttsrtttttttlkss3+3ssqrss1VV1
+1XV1ttsrttttttlksssss35sqrss1UW1

@@ -10,7 +10,9 @@ extends RefCounted
 ## every Ready Stage and plays it at that Tier, and End Run wins the run there. The fifth
 ## Boss wins it too, and the last Heart, at any Tier, loses it. It knows nothing of screens;
 ## they change it only through its own methods. Gold is spent and earned at a Store (milestone 24) and a Workshop
-## (milestone 25), and a Trove hands out an Item (milestone 26).
+## (milestone 25), a Trove hands out an Item (milestone 26), and a Chaos Node's Dilemma may give or
+## take gold, Hearts, cards, Items, a Mod or Hex on a card, or a Starting Condition for the next
+## encounter, or offer a fight with a Unique Villain (milestone 27, ADR 0110).
 
 const STARTING_HEARTS: int = 3
 const DEBUG_DECK: String = "red_green"
@@ -66,6 +68,17 @@ var _beaten: Array[StageVisit] = []
 var _ready: Array[StageDefinition] = []
 ## Whether the Hero ended the run with End Run, which wins it.
 var _is_ended: bool = false
+## The Dilemmas a Chaos Node draws from (milestone 27): Content's, unless a test names others.
+var dilemmas: Array[Dilemma] = []
+## The Dilemmas drawn so far in the run, in the order drawn, none twice while an unseen one can
+## be drawn (DR2).
+var dilemmas_seen: Array[Dilemma] = []
+## The Consequences of Dilemmas that hold a Starting Condition for the next encounter only, in
+## the order gained: in that encounter's setup, and gone after it, won or lost (DR6).
+var next_encounter: Array[Consequence] = []
+## Where each of next_encounter is in its Dilemma, [path, Choice, fall, Consequence], to save it
+## and to find the picture an Emblem among them is drawn with (game ADR 0112).
+var _next_addresses: Array[Array] = []
 
 
 ## A run of [param seed_of_run] drawing its Stages from [param ready], or from Content's
@@ -74,6 +87,7 @@ func _init(seed_of_run: int, ready: Array[StageDefinition] = []) -> void:
 	run_seed = seed_of_run
 	_random = RunRandom.new(seed_of_run)
 	_ready = ready if not ready.is_empty() else ContentStages.ready()
+	dilemmas = ContentDilemmas.all()
 	hero = ContentHeroes.urza()
 	for land: String in BASIC_LAND_FILES:
 		basic_lands.append(load(BASIC_LANDS % land) as MmCardDefinition)
@@ -262,8 +276,9 @@ func enter_stage(stage: StageDefinition, tier: int) -> void:
 
 
 ## Moves the Hero to the Node [param id] of the Stage, meeting its Villain if it is an
-## encounter, rolling its stock if it is a Store or a Workshop (ADR 0071), or what it offers if
-## it is a Trove (milestone 26). Says why not, changing nothing, if a Path does not allow it.
+## encounter, rolling its stock if it is a Store or a Workshop (ADR 0071), what it offers if
+## it is a Trove (milestone 26), or drawing its Dilemma, fixed whole, if it is a Chaos Node
+## (milestone 27, ADR 0110). Says why not, changing nothing, if a Path does not allow it.
 func move_to(id: int) -> String:
 	var options: Array[int] = stage_visit.choices()
 	var refusal: String = stage_visit.move_to(id, _random)
@@ -277,6 +292,8 @@ func move_to(id: int) -> String:
 		var offer: TroveOffer = TroveOffer.of_content(stage_visit.tier, _random)
 		# With nothing in Content to offer, there is nothing to take, and the Hero moves on.
 		stage_visit.trove = offer if not offer.items().is_empty() else null
+	elif stage_visit.node().kind == StageMap.Kind.CHAOS:
+		_arrive_at_chaos()
 	if run_log != null:
 		run_log.record("node_chosen", {"node": id, "options": options})
 	return ""
@@ -327,6 +344,260 @@ func take_from_trove(index: int) -> String:
 			"item": index, "path": item.resource_path, "offered": SavedRun.paths_of(items), "put_on": is_put_on,
 		})
 	return ""
+
+
+## The Dilemma of the Chaos Node the Hero stands on, as fixed on arrival, answered or not, or
+## null when they stand on none or it held none (milestone 27).
+func chaos_visit() -> ChaosVisit:
+	return stage_visit.chaos if stage_visit != null else null
+
+
+## Whether the Run Bar's Deckbox button is off: from arriving at a Chaos Node until its Dilemma
+## is answered, unless the Dilemma offers a Unique Villain's encounter (ADR 0110, DR7).
+func is_deckbox_shut() -> bool:
+	var visit: ChaosVisit = chaos_visit()
+	return visit != null and visit.is_unanswered() and not visit.dilemma.offers_a_fight()
+
+
+## Whether [param dilemma] can be drawn now: some Choice of it can be taken (DR3).
+func can_take_any(dilemma: Dilemma) -> bool:
+	for index: int in dilemma.choices.size():
+		if is_choice_on(dilemma, index):
+			return true
+	return false
+
+
+## Whether the Choice at [param index] of [param dilemma] can be taken now (DR3): it is off if
+## any of its falls, even only by chance, would cost gold not held, a card or an Item not held,
+## or the last Heart, or would have the Hero pick a card and none can be picked. A Heart gained
+## at three Hearts leaves it on.
+func is_choice_on(dilemma: Dilemma, index: int) -> bool:
+	var tier: int = stage_visit.tier if stage_visit != null else FIRST_TIER
+	for consequence: Consequence in dilemma.choices[index].every_consequence():
+		match consequence.kind:
+			Consequence.Kind.GOLD:
+				if consequence.amount < 0 and gold < SpoilsRoll.grown_gold(-consequence.amount, tier):
+					return false
+			Consequence.Kind.HEARTS:
+				if consequence.amount < 0 and hearts <= -consequence.amount:
+					return false
+			Consequence.Kind.FIGHT:
+				# A loss costs a Heart.
+				if hearts <= 1:
+					return false
+			Consequence.Kind.CARD_LOST:
+				if consequence.is_picked and collection.cards().is_empty():
+					return false
+				if not consequence.is_picked and _active_cards().is_empty():
+					return false
+			Consequence.Kind.ITEM_LOST:
+				if _count_held(consequence.item) == 0:
+					return false
+			Consequence.Kind.MOD_ON_CARD:
+				if consequence.is_picked and not collection.cards().any(consequence.mod.is_applicable_to):
+					return false
+	return true
+
+
+## The Consequence of the Choice at [param index] that has the Hero pick a card, by the fall
+## fixed for it, or null when it needs no pick. A pick opens the Collection Window.
+func pick_needed(index: int) -> Consequence:
+	var visit: ChaosVisit = chaos_visit()
+	if visit == null or index < 0 or index >= visit.falls.size():
+		return null
+	for consequence: Consequence in visit.fall_of(index).consequences:
+		if consequence.needs_pick():
+			return consequence
+	return null
+
+
+## Whether [param card] may be picked for [param consequence]: any card of the Collection to
+## lose, and one the Hex is applicable to.
+func can_pick(consequence: Consequence, card: DeckbuilderCard) -> bool:
+	if card == null or not collection.owns(card):
+		return false
+	if consequence.kind == Consequence.Kind.MOD_ON_CARD:
+		return consequence.mod.is_applicable_to(card)
+	return true
+
+
+## Makes the Choice at [param index] of the Dilemma the Hero stands on (milestone 27): its fall,
+## fixed on arrival, applies its Consequences at once, in order, and the Dilemma is answered.
+## [param picked] is the card the Hero picked, when the fall needs one. A Choice that fights a
+## Unique Villain meets it here, to be played next. Says why not, changing nothing, away from an
+## unanswered Dilemma, for a Choice it does not have or that is off, or without a card it needs.
+func choose(index: int, picked: DeckbuilderCard = null) -> String:
+	var visit: ChaosVisit = chaos_visit()
+	if visit == null or not visit.is_unanswered():
+		return "There is no Dilemma to answer where the Hero stands."
+	if index < 0 or index >= visit.dilemma.choices.size():
+		return "The Dilemma has no Choice %d." % index
+	var options: Array[bool] = []
+	for each: int in visit.dilemma.choices.size():
+		options.append(is_choice_on(visit.dilemma, each))
+	if not options[index]:
+		return "\"%s\" cannot be taken now." % visit.dilemma.choices[index].words
+	var needed: Consequence = pick_needed(index)
+	if needed != null and not can_pick(needed, picked):
+		return "\"%s\" needs a card to be picked." % visit.dilemma.choices[index].words
+	var fall: DilemmaFall = visit.fall_of(index)
+	visit.chosen = index
+	for place: int in fall.consequences.size():
+		_bring(fall.consequences[place], visit.drawn[index][place], picked, visit, [index, visit.falls[index], place])
+	if run_log != null:
+		run_log.record("dilemma_chosen", {
+			"dilemma": SavedRun.path_of(visit.dilemma), "choice": index, "options": options,
+			"fall": visit.falls[index], "picked": picked.id if picked != null else -1,
+		})
+	return ""
+
+
+## Answers the Dilemma of the Chaos Node the Hero stands on as a walk that only passes through
+## does, a debug walk or a test's: with the Choice that can be taken whose fall brings the least,
+## one that fights no one and needs no pick before one that does, then the fewest Consequences,
+## then the first. A pick takes the first card of the Collection that may be picked. Says why
+## not, changing nothing, away from an unanswered Dilemma.
+func answer_in_passing() -> String:
+	var visit: ChaosVisit = chaos_visit()
+	if visit == null or not visit.is_unanswered():
+		return "There is no Dilemma to answer where the Hero stands."
+	var best: int = -1
+	var best_cost: int = 0
+	for index: int in visit.dilemma.choices.size():
+		if not is_choice_on(visit.dilemma, index):
+			continue
+		var consequences: Array[Consequence] = visit.fall_of(index).consequences
+		var cost: int = consequences.size()
+		if pick_needed(index) != null:
+			cost += 100
+		if consequences.any(func(each: Consequence) -> bool: return each.kind == Consequence.Kind.FIGHT):
+			cost += 1000
+		if best == -1 or cost < best_cost:
+			best = index
+			best_cost = cost
+	if best == -1:
+		return "No Choice of \"%s\" can be taken now." % visit.dilemma.title
+	var picked: DeckbuilderCard = null
+	var needed: Consequence = pick_needed(best)
+	if needed != null:
+		for card: DeckbuilderCard in collection.cards():
+			if can_pick(needed, card):
+				picked = card
+				break
+	return choose(best, picked)
+
+
+## The Starting Conditions held for the next encounter, in the order gained.
+func next_encounter_conditions() -> Array[StartingCondition]:
+	var found: Array[StartingCondition] = []
+	for consequence: Consequence in next_encounter:
+		found.append(consequence.starting_condition)
+	return found
+
+
+## The picture each Emblem held for the next encounter is drawn with (game ADR 0112), by the
+## Emblem: {"art": a card's name} or {"portrait": a Villain}, the fall's own where it has one and
+## otherwise its Dilemma's.
+func next_encounter_pictures() -> Dictionary[MmCardDefinition, Dictionary]:
+	var found: Dictionary[MmCardDefinition, Dictionary] = {}
+	for place: int in next_encounter.size():
+		var condition: StartingCondition = next_encounter[place].starting_condition
+		if not condition is EmblemStartingCondition:
+			continue
+		var address: Array = _next_addresses[place]
+		var dilemma: Dilemma = address[0]
+		var fall: DilemmaFall = dilemma.choices[address[1]].falls[address[2]]
+		var art: String = fall.art if fall.has_picture() else dilemma.art
+		var portrait: Villain = fall.portrait if fall.has_picture() else dilemma.portrait
+		found[(condition as EmblemStartingCondition).emblem] = {"art": art} if art != "" else {"portrait": portrait}
+	return found
+
+
+## Draws the Dilemma of the Chaos Node the Hero has arrived at and fixes everything it leaves to
+## chance (ADR 0110), or holds none when none can be drawn, and the Hero moves on.
+func _arrive_at_chaos() -> void:
+	var dilemma: Dilemma = ChaosVisit.draw(dilemmas, stage_visit.tier, dilemmas_seen, can_take_any, _random)
+	if dilemma == null:
+		return
+	dilemmas_seen.append(dilemma)
+	stage_visit.chaos = ChaosVisit.fix(dilemma, stage_visit.tier, _active_cards(), _random,
+		ContentStorePools.pool(stage_visit.tier), ContentPotions.all(), ContentMods.all(), ContentArmor.all())
+
+
+## The cards of the Active Deck in the Collection, in the Deck's order: never a basic land it
+## counts (ADR 0028).
+func _active_cards() -> Array[DeckbuilderCard]:
+	var found: Array[DeckbuilderCard] = []
+	var active: Deck = deckbox.active()
+	if active == null:
+		return found
+	for id: int in active.card_ids:
+		var card: DeckbuilderCard = collection.card(id)
+		if card != null:
+			found.append(card)
+	return found
+
+
+## How many of [param item], a Potion, a Mod or an Armor, the Hero holds.
+func _count_held(item: Resource) -> int:
+	if item is Mod:
+		return held_mods.count_of(item as Mod)
+	if item is Armor:
+		return held_armor.count_of(item as Armor)
+	return held_potions.count_of(item as MmCardDefinition)
+
+
+## Brings [param consequence], with [param drawn], what was drawn for it on arrival, and
+## [param picked], the card the Hero picked, noting in [param visit] what it touched.
+## [param address] is where it is in its Dilemma: its Choice, fall and place.
+func _bring(consequence: Consequence, drawn: Variant, picked: DeckbuilderCard, visit: ChaosVisit,
+		address: Array) -> void:
+	match consequence.kind:
+		Consequence.Kind.GOLD:
+			gold = maxi(0, gold + signi(consequence.amount) * SpoilsRoll.grown_gold(absi(consequence.amount), visit.tier))
+		Consequence.Kind.HEARTS:
+			# Never above three, and never the last Heart (milestone 27).
+			hearts = clampi(hearts + consequence.amount, 1, STARTING_HEARTS)
+		Consequence.Kind.CARD_GAINED:
+			var definition: MmCardDefinition = consequence.card if consequence.card != null else drawn as MmCardDefinition
+			if definition != null:
+				var run_card: MmRunCard = MmRunCard.new()
+				run_card.base = definition
+				visit.touched.append({"card": collection.add(run_card), "what": ChaosVisit.GAINED})
+		Consequence.Kind.CARD_LOST:
+			var lost: DeckbuilderCard = picked if consequence.is_picked else collection.card(int(drawn))
+			if lost != null:
+				collection.remove(lost)
+				deckbox.forget(lost.id)
+				visit.touched.append({"card": lost, "what": ChaosVisit.LOST})
+		Consequence.Kind.ITEM_GAINED:
+			var item: Resource = consequence.item if consequence.item != null else drawn as Resource
+			if item is Mod:
+				held_mods.add(item as Mod)
+			elif item is Armor:
+				held_armor.add(item as Armor)
+			elif item != null:
+				held_potions.add(item as MmCardDefinition)
+			if item != null:
+				visit.items_gained.append(item)
+		Consequence.Kind.ITEM_LOST:
+			if consequence.item is Mod:
+				held_mods.remove(consequence.item as Mod)
+			elif consequence.item is Armor:
+				held_armor.remove(consequence.item as Armor)
+			else:
+				held_potions.remove(consequence.item as MmCardDefinition)
+		Consequence.Kind.MOD_ON_CARD:
+			var target: DeckbuilderCard = picked if consequence.is_picked else collection.card(int(drawn))
+			if target != null and consequence.mod.is_applicable_to(target):
+				target.attach(consequence.mod)
+				visit.touched.append({
+					"card": target, "what": ChaosVisit.HEXED if consequence.mod.is_hex else ChaosVisit.MODIFIED})
+		Consequence.Kind.NEXT_ENCOUNTER:
+			next_encounter.append(consequence)
+			_next_addresses.append([visit.dilemma, address[0], address[1], address[2]])
+		Consequence.Kind.FIGHT:
+			stage_visit.meeting = consequence.villain
 
 
 ## Buys [param good] at the Store or the Workshop the Hero stands on (ADR 0070): its price comes
@@ -509,13 +780,18 @@ func next_encounter_seed() -> int:
 ## was lost.
 func record_encounter(won: bool) -> void:
 	last_spoils = null
+	# A Dilemma's Starting Conditions count for one encounter, won or lost (DR6).
+	next_encounter.clear()
+	_next_addresses.clear()
 	if not won:
 		hearts = maxi(0, hearts - 1)
 		if hearts == 0 and fell_to == null and stage_visit != null:
 			fell_to = stage_visit.meeting
 	if stage_visit == null:
 		return
-	if won and stage_visit.meeting != null:
+	if won and stage_visit.meeting != null and stage_visit.node().kind == StageMap.Kind.CHAOS:
+		_pay(SpoilsRoll.roll_unique(stage_visit.tier, stage_visit.meeting, _random))
+	elif won and stage_visit.meeting != null:
 		_pay(SpoilsRoll.roll(stage_visit.node().kind, stage_visit.tier, stage_visit.meeting, _random))
 	stage_visit.record(won)
 
@@ -555,6 +831,8 @@ func to_data() -> Dictionary:
 		"last_spoils": spoils,
 		"fell_to": SavedRun.path_of(fell_to) if fell_to != null else "",
 		"run_log": run_log.path if run_log != null else "",
+		"dilemmas_seen": SavedRun.paths_of(dilemmas_seen),
+		"next_encounter": _saved_next_encounter(),
 	}
 
 
@@ -592,12 +870,29 @@ static func from_data(data: Dictionary) -> Run:
 			run.last_spoils.item = load(str(item))
 	if str(data["fell_to"]) != "":
 		run.fell_to = load(str(data["fell_to"])) as Villain
+	# A run saved before milestone 27 has seen no Dilemma and holds nothing for the next encounter.
+	for path: Variant in data.get("dilemmas_seen", []):
+		run.dilemmas_seen.append(load(str(path)) as Dilemma)
+	for address: Array in data.get("next_encounter", []):
+		var dilemma: Dilemma = load(str(address[0])) as Dilemma
+		var where: Array = [dilemma, int(address[1]), int(address[2]), int(address[3])]
+		run.next_encounter.append(dilemma.choices[where[1]].falls[where[2]].consequences[where[3]])
+		run._next_addresses.append(where)
 	return run
 
 
 ## The file of the Run Log the run in [param data] was writing, or "" for none.
 static func log_path_of(data: Dictionary) -> String:
 	return str(data.get("run_log", ""))
+
+
+## Each Starting Condition held for the next encounter as plain data: where it is in its
+## Dilemma, [path, Choice, fall, Consequence].
+func _saved_next_encounter() -> Array:
+	var saved: Array = []
+	for address: Array in _next_addresses:
+		saved.append([SavedRun.path_of(address[0]), address[1], address[2], address[3]])
+	return saved
 
 
 ## Whether the Hero stands on a shop, a Store or a Workshop, where cards and Items are sold.
@@ -657,16 +952,41 @@ func is_lost() -> bool:
 
 ## The Hero's setup for an encounter: the Active Deck's Run Cards with their Mods, a fresh
 ## Run Card for each basic land it counts (ADR 0028), the Emblems the Hero holds, then the
-## Starting Conditions of the Armor Worn (game ADR 0106), and every Potion held, in the order
-## held (milestone 24).
+## Starting Conditions of the Armor Worn (game ADR 0106) and of the Dilemmas held for this
+## encounter (milestone 27), and every Potion held, in the order held (milestone 24).
 func hero_setup() -> MmPlayerSetup:
 	var setup: MmPlayerSetup = MmPlayerSetup.new()
 	setup.emblems = hero_emblems.duplicate()
 	setup.potions = held_potions.all()
-	StartingCondition.apply_all(held_armor.starting_conditions(), setup)
+	var conditions: Array[StartingCondition] = held_armor.starting_conditions()
+	conditions.append_array(next_encounter_conditions())
+	StartingCondition.apply_all(conditions, setup)
 	var active: Deck = deckbox.active()
 	for id: int in active.card_ids:
 		setup.deck.append(collection.card(id).run_card)
+	for land: MmCardDefinition in basic_lands:
+		for index: int in active.basic_lands.get(land.name, 0):
+			var fresh: MmRunCard = MmRunCard.new()
+			fresh.base = land
+			setup.deck.append(fresh)
+	return setup
+
+
+## The Doppelganger's setup (milestone 27, DG1): a copy of the Active Deck as it stands now, its
+## Mods and Hexes included, each card a Run Card of its own, and nothing else of the Hero's: no
+## Armor, Potions, Emblems or Statuses. [param names] is given the Modded Name of each copy that
+## has a Mod or a Hex, as modded_names() gives the Hero's.
+func mirror_setup(names: Dictionary[MmRunCard, String]) -> MmPlayerSetup:
+	var setup: MmPlayerSetup = MmPlayerSetup.new()
+	var active: Deck = deckbox.active()
+	for id: int in active.card_ids:
+		var card: DeckbuilderCard = collection.card(id)
+		var copy: MmRunCard = MmRunCard.new()
+		copy.base = card.run_card.base
+		copy.modifications = card.run_card.modifications.duplicate()
+		setup.deck.append(copy)
+		if card.is_modified():
+			names[copy] = card.card_name()
 	for land: MmCardDefinition in basic_lands:
 		for index: int in active.basic_lands.get(land.name, 0):
 			var fresh: MmRunCard = MmRunCard.new()

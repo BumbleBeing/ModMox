@@ -69,6 +69,7 @@ const PRINTED: Dictionary[String, String] = {
 	"bishop_of_rebirth": "Vigilance\nWhenever this creature attacks, you may return target creature card with mana value 3 or less from your graveyard to the battlefield.",
 	"bite_down": "Target creature you control deals damage to target creature you don't control equal to its power.",
 	"black_knight": "First strike\nProtection from white",
+	"black_lotus": "{T}, Sacrifice this artifact: Add three mana of any one color.",
 	"black_suns_twilight": "Up to one target creature gets -X/-X until end of turn. If X is 5 or more, return a creature card with mana value X or less from your graveyard to the battlefield tapped.",
 	"bladed_battle_fan": "Flash\nWhen this artifact enters, attach this artifact to target creature you control. That creature gains indestructible until end of turn.\nEquipped creature gets +1/+0.\nEquip {1}",
 	"blightcaster": "Whenever you cast an enchantment spell, you may have target creature get -2/-2 until end of turn.",
@@ -301,6 +302,11 @@ const PRINTED: Dictionary[String, String] = {
 	"hunting_triad": "Create three 1/1 green Elf Warrior creature tokens.\nReinforce 3—{3}{G}",
 	"mentor_of_the_meek": "Whenever another creature you control with power 2 or less enters, you may pay {1}. If you do, draw a card.",
 	"monastery_mentor": "Prowess\nWhenever you cast a noncreature spell, create a 1/1 white Monk creature token with prowess.",
+	"mox_emerald": "{T}: Add {G}.",
+	"mox_jet": "{T}: Add {B}.",
+	"mox_pearl": "{T}: Add {W}.",
+	"mox_ruby": "{T}: Add {R}.",
+	"mox_sapphire": "{T}: Add {U}.",
 	"on_the_job": "Each creature you control gets +2/+1 until end of turn. Create a Clue token.",
 	"ravine_raider": "Menace\n{1}{B}: This creature gets +1/+1 until end of turn.",
 	"reassembling_skeleton": "{1}{B}: Return this card from your graveyard to the battlefield tapped.",
@@ -561,6 +567,8 @@ const PRINTED: Dictionary[String, String] = {
 	"thraben_inspector": "When this creature enters, create a Clue token.",
 	"thragtusk": "When this creature enters, you gain 5 life.\nWhen this creature leaves the battlefield, create a 3/3 green Beast creature token.",
 	"thraxodemon": "{3}, {T}, Sacrifice another creature or artifact: Draw a card.",
+	"time_walk": "Take an extra turn after this one.",
+	"timetwister": "Each player shuffles their hand and graveyard into their library. Each player draws seven cards.",
 	"tinkers_tote": "When this artifact enters, create two 1/1 colorless Gnome artifact creature tokens.\n{W}, Sacrifice this artifact: You gain 3 life.",
 	"tocasias_welcome": "Whenever one or more creatures you control with mana value 3 or less enter, draw a card. "
 		+ "This ability triggers only once each turn.",
@@ -1019,6 +1027,32 @@ func test_a_search_by_a_target_player_names_them_and_their_library() -> void:
 		"Target player searches their library for a basic land card, puts it onto the battlefield tapped, then shuffles.")
 	assert_eq(_text(Scenario.sorcery("Favor", Scenario.mana_cost(0), [Scenario.target_player()], [into])),
 		"Target player searches their library for a basic land card, reveals it, puts it into their hand, then shuffles.")
+
+
+func test_shuffling_zones_into_a_library_names_whose_and_which_zones() -> void:
+	# Timetwister's "Each player shuffles their hand and graveyard into their library" (CR 701.24).
+	var each_player: ShuffleZonesIntoLibraryEffect = ShuffleZonesIntoLibraryEffect.new()
+	each_player.players = Scenario.each(IsPlayerFilter.new())
+	each_player.zones = [MmZone.Kind.HAND, MmZone.Kind.GRAVEYARD]
+	var yours: ShuffleZonesIntoLibraryEffect = ShuffleZonesIntoLibraryEffect.new()
+	yours.players = YouSelection.new()
+	yours.zones = [MmZone.Kind.GRAVEYARD]
+
+	assert_eq(_text(Scenario.sorcery("Twister", Scenario.mana_cost(0), [], [each_player])),
+		"Each player shuffles their hand and graveyard into their library.")
+	assert_eq(_text(Scenario.sorcery("Sweep", Scenario.mana_cost(0), [], [yours])), "Shuffle your graveyard into your library.")
+
+
+func test_an_extra_turn_is_taken_after_this_one() -> void:
+	# Time Walk's "Take an extra turn after this one." (CR 500.7).
+	var yours: TakeExtraTurnEffect = TakeExtraTurnEffect.new()
+	yours.players = YouSelection.new()
+	var theirs: TakeExtraTurnEffect = TakeExtraTurnEffect.new()
+	theirs.players = Scenario.targeted(0)
+
+	assert_eq(_text(Scenario.sorcery("Walk", Scenario.mana_cost(0), [], [yours])), "Take an extra turn after this one.")
+	assert_eq(_text(Scenario.sorcery("Gift", Scenario.mana_cost(0), [Scenario.target_player()], [theirs])),
+		"Target player takes an extra turn after this one.")
 
 
 func test_a_spell_with_two_effects_prints_two_sentences_and_calls_its_target_it_the_second_time() -> void:

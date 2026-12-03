@@ -122,7 +122,7 @@ class Choice:
 		return self
 
 
-class Dilemma:
+class ProtoDilemma:
 	var title: String
 	var art: String
 	var words: String
@@ -143,8 +143,6 @@ const CART_LEFT: String = "You leave the peddler to the road."
 ## it is built, the cards it takes asked of [member accepts], and its button making the Choice
 ## with the card selected. The port gives the window these uses of its own.
 class PickWindow extends CollectionWindow:
-	signal picked(card: DeckbuilderCard)
-
 	var is_losing: bool = false
 	var accepts: Callable = func(_card: DeckbuilderCard) -> bool: return true
 
@@ -277,7 +275,7 @@ const MODS: String = "res://content/mods/"
 const BIG_GULP: String = "res://content/potions/big_gulp.tres"
 const GAINED_WIDTH: int = 900
 
-var _dilemmas: Array[Dilemma] = []
+var _dilemmas: Array[ProtoDilemma] = []
 var _index: int = 0
 var _arrangement: Arrangement = Arrangement.SIDE_BY_SIDE
 var _buttons: Buttons = Buttons.COLUMN
@@ -491,8 +489,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 ## The three placeholder Dilemmas, and the Cart at its wordiest, in the words agreed.
-func _placeholders() -> Array[Dilemma]:
-	var cart: Dilemma = Dilemma.new("The Overturned Cart", "salt_road_packbeast",
+func _placeholders() -> Array[ProtoDilemma]:
+	var cart: ProtoDilemma = ProtoDilemma.new("The Overturned Cart", "salt_road_packbeast",
 		"A peddler's cart lies on its side in the ditch, its wares scattered across the road. The peddler sits beside it, clutching a bleeding arm.",
 		[
 			Choice.new("Help them right the cart.", _by_bring([{"kind": "random_potion"}],
@@ -501,7 +499,7 @@ func _placeholders() -> Array[Dilemma]:
 				[{"kind": "random_card_lost"}, {"kind": "random_card"}], [{"kind": "card_lost_picked"}])).told(CART_ROBBED),
 			Choice.new("Walk on.", _by_bring([], [], [{"kind": "hex_random"}])).told(CART_LEFT),
 		])
-	var wager: Dilemma = Dilemma.new("The Stranger's Wager", "jewel_thief",
+	var wager: ProtoDilemma = ProtoDilemma.new("The Stranger's Wager", "jewel_thief",
 		"A cloaked stranger rattles three bone dice in a cup. \"Fifty gold says you can't beat me,\" she says. Her smile is friendly. Her dice look worn.",
 		[
 			Choice.new("Roll against her.", [{"kind": "gold", "amount": -50}])
@@ -511,11 +509,11 @@ func _placeholders() -> Array[Dilemma]:
 					"treasure_dredger"),
 			Choice.new("Decline the wager.", []).told("The stranger shrugs and rattles the cup at the next traveler."),
 		])
-	var grove: Dilemma = Dilemma.new("A Quiet Grove", "radiant_grove",
+	var grove: ProtoDilemma = ProtoDilemma.new("A Quiet Grove", "radiant_grove",
 		"The trees part around a still pool, and the noise of the road falls away. For a moment, nothing is asked of you.",
 		[Choice.new("Rest a while.", _by_bring([{"kind": "hearts", "amount": 1}], [{"kind": "mod_random_card"}],
 			[{"kind": "next_life", "amount": 5}])).told("You wake rested, the light already moving through the branches.")])
-	var wordy: Dilemma = Dilemma.new("The Overturned Cart", "salt_road_packbeast",
+	var wordy: ProtoDilemma = ProtoDilemma.new("The Overturned Cart", "salt_road_packbeast",
 		"A peddler's cart lies on its side in the ditch, one wheel still turning, its wares scattered across the road: bolts of cloth, cracked jars, a birdcage with its door hanging open. The peddler sits beside it, clutching a bleeding arm and staring at the treeline, where something large moved a moment ago and has not moved since.",
 		[
 			Choice.new("Help the peddler right the cart and gather the wares.",
@@ -626,7 +624,7 @@ func _rebuild() -> void:
 	_breath = null
 	_choice_buttons = []
 	_leave_button = null
-	var dilemma: Dilemma = _dilemmas[_index]
+	var dilemma: ProtoDilemma = _dilemmas[_index]
 	var choice: Choice = dilemma.choices[_chosen] if _chosen != -1 else null
 	var words_now: String = dilemma.words if choice == null else _told(choice)
 	var art_now: String = dilemma.art if choice == null or choice.art == "" else choice.art
@@ -787,7 +785,7 @@ func _framed_picture(art_key: String, key: String) -> Control:
 
 ## The Choices along the foot: in a row, sharing the width up to ROW_BUTTON_MOST each and
 ## the height of the tallest, or in a column, each COLUMN_BUTTON wide.
-func _choices(dilemma: Dilemma, width: float) -> Control:
+func _choices(dilemma: ProtoDilemma, width: float) -> Control:
 	var count: int = dilemma.choices.size()
 	var holder: BoxContainer = null
 	var button_width: float = COLUMN_BUTTON

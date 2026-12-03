@@ -77,8 +77,8 @@ static func over(host: Control, run: Run) -> TroveWindow:
 
 
 ## Walks [param run]'s Hero onto the first Trove a Path leads to, each encounter on the way,
-## its Elite Encounter among them, counted as won, for the --trove flag (S12). A map with no
-## Trove ahead is left as it is.
+## its Elite Encounter among them, counted as won and a Dilemma answered in passing, for the
+## --trove flag (S12). A map with no Trove ahead is left as it is.
 static func walk_to_a_trove(run: Run) -> void:
 	var visit: StageVisit = run.stage_visit
 	if not visit.map.leads_to(visit.current, StageMap.Kind.TROVE):
@@ -88,6 +88,9 @@ static func walk_to_a_trove(run: Run) -> void:
 			return
 		if visit.must_play():
 			run.record_encounter(true)
+			continue
+		if visit.must_answer():
+			run.answer_in_passing()
 			continue
 		var choices: Array[int] = visit.choices()
 		if choices.is_empty():

@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="Dilemma" format=3]
+
+[ext_resource type="Script" path="res://run/dilemma_choice.gd" id="1_nt81n"]
+[ext_resource type="Script" path="res://run/dilemma_fall.gd" id="2_t8uaa"]
+[ext_resource type="Script" path="res://run/consequence.gd" id="3_xftr8"]
+[ext_resource type="Script" path="res://run/starting_conditions/life_starting_condition.gd" id="4_lo3ao"]
+[ext_resource type="Script" path="res://run/starting_conditions/opening_hand_starting_condition.gd" id="5_exl77"]
+[ext_resource type="Script" path="res://run/dilemma.gd" id="6_1cnk2"]
+
+[sub_resource type="Resource" id="Resource_20x8r"]
+script = ExtResource("3_xftr8")
+amount = -40
+
+[sub_resource type="Resource" id="Resource_vwush"]
+script = ExtResource("2_t8uaa")
+words = "The troll counts your coins twice, bites one, and waves you across."
+button = "Cross the bridge"
+consequences = Array[ExtResource("3_xftr8")]([SubResource("Resource_20x8r")])
+
+[sub_resource type="Resource" id="Resource_nh1s2"]
+script = ExtResource("1_nt81n")
+words = "Pay the toll"
+falls = Array[ExtResource("2_t8uaa")]([SubResource("Resource_vwush")])
+
+[sub_resource type="Resource" id="Resource_d3kuq"]
+script = ExtResource("3_xftr8")
+amount = 40
+
+[sub_resource type="Resource" id="Resource_uebe4"]
+script = ExtResource("2_t8uaa")
+odds = 40
+words = "You manage to get an arm around its neck and hang on until it slaps the planks. It pays you out of its own toll box, and seems strangely pleased about the loss."
+button = "Cross, with heavier pockets"
+consequences = Array[ExtResource("3_xftr8")]([SubResource("Resource_d3kuq")])
+
+[sub_resource type="Resource" id="Resource_a7jow"]
+script = ExtResource("4_lo3ao")
+amount = -5
+
+[sub_resource type="Resource" id="Resource_83cdv"]
+script = ExtResource("3_xftr8")
+kind = 7
+starting_condition = SubResource("Resource_a7jow")
+
+[sub_resource type="Resource" id="Resource_d6g5o"]
+script = ExtResource("2_t8uaa")
+odds = 60
+words = "The troll picks you up, folds you in half, and sets you gently down on the far bank."
+button = "Limp onward"
+consequences = Array[ExtResource("3_xftr8")]([SubResource("Resource_83cdv")])
+
+[sub_resource type="Resource" id="Resource_74b23"]
+script = ExtResource("1_nt81n")
+words = "Wrestle the troll"
+falls = Array[ExtResource("2_t8uaa")]([SubResource("Resource_uebe4"), SubResource("Resource_d6g5o")])
+
+[sub_resource type="Resource" id="Resource_fej13"]
+script = ExtResource("5_exl77")
+fewer_cards = 1
+
+[sub_resource type="Resource" id="Resource_26ffw"]
+script = ExtResource("3_xftr8")
+kind = 7
+starting_condition = SubResource("Resource_fej13")
+
+[sub_resource type="Resource" id="Resource_mpi22"]
+script = ExtResource("2_t8uaa")
+words = "The ford is half a day downstream. You reach the far side footsore and short on sleep."
+button = "Carry on"
+consequences = Array[ExtResource("3_xftr8")]([SubResource("Resource_26ffw")])
+
+[sub_resource type="Resource" id="Resource_fgxuy"]
+script = ExtResource("1_nt81n")
+words = "Look for a ford"
+falls = Array[ExtResource("2_t8uaa")]([SubResource("Resource_mpi22")])
+
+[resource]
+script = ExtResource("6_1cnk2")
+title = "The Toll Bridge"
+art = "Horned Troll"
+words = "A troll squats in the middle of a narrow rope bridge, picking meat from its teeth with a signpost. \"{toll} gold to cross,\" it rumbles. \"Or we can wrestle for it.\" The river below is brown and fast and a long way down."
+choices = Array[ExtResource("1_nt81n")]([SubResource("Resource_nh1s2"), SubResource("Resource_74b23"), SubResource("Resource_fgxuy")])
+stand_ins = Dictionary[String, int]({
+"toll": 40
+})

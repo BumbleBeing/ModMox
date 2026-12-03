@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Villain" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="1_f8kt4"]
+[ext_resource type="Script" path="res://run/villain.gd" id="2_7bs3j"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/core/mm_player_setup.gd" id="3_hiayp"]
+[ext_resource type="Resource" path="res://content/mods/mirroring.tres" id="4_gye4a"]
+
+[resource]
+script = ExtResource("2_7bs3j")
+name = "The Doppelganger"
+spoils = Array[Resource]([ExtResource("4_gye4a")])
+copies_hero = true

@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="Dilemma" format=3]
+
+[ext_resource type="Script" path="res://run/dilemma_choice.gd" id="1_xauqo"]
+[ext_resource type="Script" path="res://run/dilemma_fall.gd" id="2_1sb7o"]
+[ext_resource type="Script" path="res://run/consequence.gd" id="3_8327p"]
+[ext_resource type="Resource" path="res://content/mods/unstoppable.tres" id="4_n2gx5"]
+[ext_resource type="Script" path="res://run/starting_conditions/life_starting_condition.gd" id="5_lld8w"]
+[ext_resource type="Script" path="res://run/dilemma.gd" id="6_oojsk"]
+
+[sub_resource type="Resource" id="Resource_c8fes"]
+script = ExtResource("3_8327p")
+amount = 150
+
+[sub_resource type="Resource" id="Resource_qd1yr"]
+script = ExtResource("2_1sb7o")
+words = "It rains coins for a count of ten. The djinn watches you scrabble for them with open contempt."
+button = "Gather the gold"
+consequences = Array[ExtResource("3_8327p")]([SubResource("Resource_c8fes")])
+
+[sub_resource type="Resource" id="Resource_aqgka"]
+script = ExtResource("1_xauqo")
+words = "Wish for wealth"
+falls = Array[ExtResource("2_1sb7o")]([SubResource("Resource_qd1yr")])
+
+[sub_resource type="Resource" id="Resource_2oave"]
+script = ExtResource("3_8327p")
+kind = 4
+item = ExtResource("4_n2gx5")
+
+[sub_resource type="Resource" id="Resource_uaekx"]
+script = ExtResource("2_1sb7o")
+words = "\"Predictable,\" says the djinn, and flicks something at you. It is small, yet very heavy."
+button = "Catch it"
+consequences = Array[ExtResource("3_8327p")]([SubResource("Resource_2oave")])
+
+[sub_resource type="Resource" id="Resource_wyagd"]
+script = ExtResource("1_xauqo")
+words = "Wish for power"
+falls = Array[ExtResource("2_1sb7o")]([SubResource("Resource_uaekx")])
+
+[sub_resource type="Resource" id="Resource_y83p8"]
+script = ExtResource("3_8327p")
+kind = 1
+amount = 1
+
+[sub_resource type="Resource" id="Resource_drq3n"]
+script = ExtResource("5_lld8w")
+amount = 10
+
+[sub_resource type="Resource" id="Resource_ttu0h"]
+script = ExtResource("3_8327p")
+kind = 7
+starting_condition = SubResource("Resource_drq3n")
+
+[sub_resource type="Resource" id="Resource_qc2bd"]
+script = ExtResource("2_1sb7o")
+words = "The djinn looks at you with something resembling respect. \"Granted,\" it says, and you feel the years settle back into you."
+button = "Breathe deeply"
+consequences = Array[ExtResource("3_8327p")]([SubResource("Resource_y83p8"), SubResource("Resource_ttu0h")])
+
+[sub_resource type="Resource" id="Resource_udddf"]
+script = ExtResource("1_xauqo")
+words = "Wish for time"
+falls = Array[ExtResource("2_1sb7o")]([SubResource("Resource_qc2bd")])
+
+[resource]
+script = ExtResource("6_oojsk")
+title = "One Wish"
+art = "Zahid, Djinn of the Lamp"
+words = "A lamp is half-buried in the sand, and you rub it to see whether it is real brass. Suddenly, a cerulean djinn fills the sky. \"One,\" it says, holding up a finger the size of a tree trunk. \"Not three. I have a schedule.\""
+choices = Array[ExtResource("1_xauqo")]([SubResource("Resource_aqgka"), SubResource("Resource_wyagd"), SubResource("Resource_udddf")])
+is_rare = true

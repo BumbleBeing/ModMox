@@ -1686,6 +1686,24 @@ func _effect(effect: MmEffect) -> String:
 		# Dramatic Accusation's "Shuffle enchanted creature into its owner's library" (CR 701.24).
 		var shuffled: MmSelection = (effect as ShuffleIntoLibraryEffect).selection
 		return "shuffle %s into %s library" % [_selection(shuffled), "your" if _is_yours(shuffled) else "its owner's"]
+	if effect is ShuffleZonesIntoLibraryEffect:
+		# Timetwister's "Each player shuffles their hand and graveyard into their library" (CR 701.24).
+		var shuffling: ShuffleZonesIntoLibraryEffect = effect as ShuffleZonesIntoLibraryEffect
+		var zone_words: Array[String] = []
+		for kind: MmZone.Kind in shuffling.zones:
+			if kind != MmZone.Kind.HAND and kind != MmZone.Kind.GRAVEYARD:
+				return _fallback(effect, "_effect")  # Later: another zone, once a card shuffles one in.
+			zone_words.append("hand" if kind == MmZone.Kind.HAND else "graveyard")
+		if shuffling.players is YouSelection:
+			return "shuffle your %s into your library" % " and ".join(zone_words)
+		return "%s %s their %s into their library" % [_selection(shuffling.players), _verb(shuffling.players, "shuffle"),
+			" and ".join(zone_words)]
+	if effect is TakeExtraTurnEffect:
+		# Time Walk's "Take an extra turn after this one." (CR 500.7).
+		var taking: TakeExtraTurnEffect = effect as TakeExtraTurnEffect
+		if taking.players is YouSelection:
+			return "take an extra turn after this one"
+		return "%s %s an extra turn after this one" % [_selection(taking.players), _verb(taking.players, "take")]
 	if effect is TapEffect:
 		return "tap " + _selection((effect as TapEffect).selection)
 	if effect is ExploreEffect:
@@ -1990,15 +2008,18 @@ func _token_phrase(printed: MmCharacteristics) -> String:
 	return " ".join(words)
 
 
-## "{G}", "{B}{B}{B}", for mana of any color "one mana of any color" (CR 106.1a), for mana
-## of one of some colors "{U}, {B}, or {R}" in the order printed, or the symbol of the color
-## an Option Menu row's activation makes (ADR 0072).
+## "{G}", "{B}{B}{B}", for mana of any color "one mana of any color" (CR 106.1a) or, as
+## Black Lotus's, "three mana of any one color", for mana of one of some colors
+## "{U}, {B}, or {R}" in the order printed, or the symbol of the color an Option Menu row's
+## activation makes (ADR 0072).
 func _mana(effect: AddManaEffect) -> String:
 	var constant: ConstantValue = effect.amount as ConstantValue
 	var is_chosen: bool = not effect.colors_to_choose().is_empty()
 	if is_chosen and _chosen_mana_type == MmMana.NO_TYPE:
+		if effect.is_any_color and constant != null and constant.value > 1:
+			return "%s mana of any one color" % _number_word(constant.value)
 		if constant == null or constant.value != 1:
-			return _fallback(effect, "_mana")  # Later: "two mana of any one color".
+			return _fallback(effect, "_mana")  # Later: "{U}{U} or {B}{B}".
 		if effect.is_any_color:
 			return "one mana of any color"
 		var symbols: Array[String] = []

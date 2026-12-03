@@ -218,9 +218,13 @@ func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
 
 func _start_turn() -> void:
 	var next_active_id: int = _state.starting_player_id
-	if _state.game_turn > 0:
+	# CR 500.7: an extra turn comes directly after the turn it was added in.
+	var extra_turn_player_id: int = _state.next_extra_turn_player_id()
+	if extra_turn_player_id != MmGameState.NO_PLAYER:
+		next_active_id = extra_turn_player_id
+	elif _state.game_turn > 0:
 		next_active_id = _state.opponent_of(_state.active_player_id).id
-	_state.perform(TurnStartedEvent.new(next_active_id))
+	_state.perform(TurnStartedEvent.new(next_active_id, extra_turn_player_id != MmGameState.NO_PLAYER))
 	_steps = MmTurn.STEPS.duplicate()
 	if _state.game_turn == 1:
 		# CR 103.8a: in a two-player game the starting player skips their first draw step.

@@ -212,6 +212,8 @@ func _walked_run() -> Run:
 	run.record_encounter(false)
 	if run.stage_visit.must_take():
 		run.take_from_trove(0)
+	if run.stage_visit.must_answer():
+		run.answer_in_passing()
 	run.move_to(run.stage_visit.choices()[0])
 	run.gold += 7
 	var ember: Mod = _saved_mod(DeckbuilderSample.cycling_mod("Ember", MmMana.Type.RED), MOD_PATH)
@@ -253,6 +255,8 @@ func _move_to_an_encounter(run: Run) -> void:
 	while not run.stage_visit.must_play():
 		if run.stage_visit.must_take():
 			run.take_from_trove(0)
+		if run.stage_visit.must_answer():
+			run.answer_in_passing()
 		run.move_to(run.stage_visit.choices()[0])
 
 

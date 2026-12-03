@@ -33,6 +33,10 @@ extends RefCounted
 ## - trove_taken: item, the place of the Item taken among those the Trove the Hero stands on
 ##   offers; path, its path; offered, the paths of the Items offered, in order; and put_on,
 ##   whether an Armor taken was put on, its Armor Slot being empty (milestone 26).
+## - dilemma_chosen: dilemma, the path of the Dilemma the Chaos Node the Hero stands on holds;
+##   choice, the place of the Choice made; options, for each Choice whether it could be taken;
+##   fall, the place of the fall it brought, fixed on arrival; and picked, the identity of the
+##   card the Hero picked for it, or -1 (milestone 27).
 ## - encounter_started: villain, encounter_seed, and the Deck played (deck, card_ids,
 ##   basic_lands).
 ## - answer: by ("hero" or "villain"), decision, the decision's words, answer, as given, and
@@ -53,8 +57,9 @@ extends RefCounted
 ## and a run begins "new" (milestone 22). 6: after_boss (milestone 29). 7: trove_taken, and the
 ## Hero cannot move on from a Trove until an Item is taken (milestone 26). 8: card_sold at a
 ## Workshop too, for a quarter of the card's Store price, and item_sold a Mod at a Store too
-## (changed after milestone 29).
-const FORMAT: int = 8
+## (changed after milestone 29). 9: dilemma_chosen, and the Hero cannot move on from a Chaos
+## Node until its Dilemma is answered (milestone 27).
+const FORMAT: int = 9
 ## Where the game keeps its Run Logs. Tests use another.
 const FOLDER: String = "user://run_logs/"
 const EXTENSION: String = ".jsonl"

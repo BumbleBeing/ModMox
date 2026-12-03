@@ -58,6 +58,9 @@ const RADIUS: int = 8
 const HELD_SHARE: float = 0.4
 ## The color a button is drawn in, kept on it.
 const TINT: StringName = &"tint"
+## The Doppelganger breathes at this share of the Hero's Breath Rate, darkened so (milestone 27).
+const MIRROR_RATE: float = 0.5
+const MIRROR_SHADE: Color = Color(0.44, 0.42, 0.54)
 ## The room a button's plate keeps at its sides: "Begin Combat" fits its step only with this.
 const BUTTON_SIDE: int = 2
 ## How long a Glow takes to ease in or out, the priority Glow among them; the Encounter
@@ -69,6 +72,9 @@ var portrait_override: Texture2D = null
 ## The Pain Portrait given with portrait_override; null for none, and then the player never
 ## winces. Unread without portrait_override. Screen sets it.
 var pain_override: Texture2D = null
+## Whether the player is The Doppelganger (milestone 27): its Portraits, the Hero's own, are
+## flipped to face them and darkened, and breathe at half their Breath Rate. Screen sets it.
+var is_mirror: bool = false
 ## How much longer the Pain Portrait shows; INF for a player who lost the encounter to it.
 var _pain_left: float = 0.0
 ## The Portrait's Breath once start_breathing() is called; until then it stays at rest, as
@@ -227,7 +233,8 @@ func start_breathing(encounter_seed: int, values: BreathValues = null) -> void:
 	if values == null:
 		values = BreathValues.load_from()
 	var key: String = BreathValues.key_of(_portrait_texture())
-	_breath = Breath.new(values.rate_of(key), values.intensity_of(key))
+	var rate: float = values.rate_of(key) * (MIRROR_RATE if is_mirror else 1.0)
+	_breath = Breath.new(rate, values.intensity_of(key))
 	_breath.phase = Breath.start_phase(encounter_seed, _player_id)
 	_blink = Blink.new(encounter_seed, _player_id)
 	_blink_texture = blink_of(_portrait_texture())
@@ -329,6 +336,9 @@ static func blink_of(portrait: Texture2D) -> Texture2D:
 func _show_picture() -> void:
 	if _picture != null:
 		_picture.set_texture(_shown_portrait())
+		if is_mirror:
+			_picture.picture().flip_h = true
+			_picture.picture().modulate = MIRROR_SHADE
 
 
 func yield_button() -> Button:
@@ -544,8 +554,8 @@ func _add_portrait(box: Rect2) -> void:
 		_portrait_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(_portrait_back)
 		_picture = BreathingPortrait.new(box)
-		_picture.set_texture(texture)
 		add_child(_picture)
+		_show_picture()
 		_show_breath()
 		_portrait_edge = CardShapes.outline(box.size, 0, 2, Inspector.palette().edge)
 		_portrait_edge.position = box.position

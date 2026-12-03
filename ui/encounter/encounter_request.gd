@@ -24,6 +24,9 @@ var hero_pain_portrait: Texture2D = null
 var villain_portrait: Texture2D = null
 ## Its Pain Portrait, given with its Portrait; null for none.
 var villain_pain_portrait: Texture2D = null
+## Whether the Villain is The Doppelganger (milestone 27): its Portraits are the Hero's own,
+## flipped to face them and darkened, breathing at half the Hero's Breath Rate.
+var is_villain_mirror: bool = false
 ## The Backdrop (game glossary) behind the encounter, one of Backdrops.NAMES: in a run, the
 ## color of the Stage it is met on (ADR 0035).
 var backdrop: String = Backdrops.PLAIN
@@ -65,14 +68,22 @@ static func for_run(run: Run) -> EncounterRequest:
 	request.hero_portrait = run.hero.portrait
 	request.hero_pain_portrait = run.hero.pain_portrait
 	request.villain = run.stage_visit.meeting
-	# ADR 0116: a Stage played at another Tier brings its Villains as they are at its own.
-	request.villain_setup = request.villain.setup_for_tier(run.stage_visit.stage.tier)
 	request.villain_name = request.villain.name
-	request.villain_portrait = request.villain.sprite
-	request.villain_pain_portrait = request.villain.pain_sprite
 	request.backdrop = run.stage_visit.stage.backdrop()
 	request.hero_setup = run.hero_setup()
 	request.card_names = run.modded_names()
+	if request.villain.copies_hero:
+		# Milestone 27: The Doppelganger copies the Active Deck as the encounter starts, every
+		# time it starts, and wears the Hero's face.
+		request.villain_setup = run.mirror_setup(request.card_names)
+		request.villain_portrait = run.hero.portrait
+		request.villain_pain_portrait = run.hero.pain_portrait
+		request.is_villain_mirror = true
+	else:
+		# ADR 0116: a Stage played at another Tier brings its Villains as they are at its own.
+		request.villain_setup = request.villain.setup_for_tier(run.stage_visit.stage.tier)
+		request.villain_portrait = request.villain.sprite
+		request.villain_pain_portrait = request.villain.pain_sprite
 	request.encounter_seed = run.next_encounter_seed()
 	request.run = run
 	return request
@@ -167,11 +178,21 @@ func setup() -> MmEncounterSetup:
 
 
 ## The picture of each Emblem of this encounter that was granted one (game ADR 0112): the
-## Armor Icon of the Armor Worn that grants it, in a run or by --armor=, and for the Emblems
-## that are the Villain's own, the art of the card of its name or else its Portrait.
+## Armor Icon of the Armor Worn that grants it, in a run or by --armor=, for an Emblem a
+## Dilemma grants for this encounter the picture shown with what happened (milestone 27), and for
+## the Emblems that are the Villain's own, the art of the card of its name or else its Portrait.
 func emblem_pictures() -> Dictionary[MmCardDefinition, EmblemPicture]:
 	var pictures: Dictionary[MmCardDefinition, EmblemPicture] = {}
 	EmblemPicture.add_armor(pictures, run.held_armor.worn() if run != null else _wearing().worn())
+	if run != null:
+		var granted: Dictionary[MmCardDefinition, Dictionary] = run.next_encounter_pictures()
+		for emblem: MmCardDefinition in granted:
+			var shown: Dictionary = granted[emblem]
+			if shown.has("art"):
+				pictures[emblem] = EmblemPicture.of_art(ArtLibrary.card_key(str(shown["art"])))
+			else:
+				var portrait: Villain = shown["portrait"]
+				pictures[emblem] = EmblemPicture.of_sprite(run.hero.portrait if portrait.copies_hero else portrait.sprite)
 	if villain != null:
 		EmblemPicture.add_villain(pictures, villain)
 	return pictures

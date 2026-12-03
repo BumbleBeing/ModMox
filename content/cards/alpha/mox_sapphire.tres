@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_4dn4u"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_eew8p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_ho0h3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/tap_cost.gd" id="3_56ppq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_t6yf3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="4_g2udn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="5_66jm2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/add_mana_effect.gd" id="6_28xhe"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="7_pno54"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_hsfw5"]
+
+[sub_resource type="Resource" id="Resource_nagy6"]
+script = ExtResource("3_56ppq")
+
+[sub_resource type="Resource" id="Resource_an37k"]
+script = ExtResource("5_66jm2")
+value = 1
+
+[sub_resource type="Resource" id="Resource_5hft6"]
+script = ExtResource("6_28xhe")
+mana_type = 1
+amount = SubResource("Resource_an37k")
+
+[sub_resource type="Resource" id="Resource_jy78b"]
+script = ExtResource("7_pno54")
+costs = Array[ExtResource("2_ho0h3")]([SubResource("Resource_nagy6")])
+effects = Array[ExtResource("4_g2udn")]([SubResource("Resource_5hft6")])
+
+[sub_resource type="Resource" id="Resource_vs6xm"]
+script = ExtResource("2_eew8p")
+
+[resource]
+script = ExtResource("3_t6yf3")
+name = "Mox Sapphire"
+card_types = Array[int]([0])
+mana_cost = SubResource("Resource_vs6xm")
+abilities = Array[ExtResource("1_4dn4u")]([SubResource("Resource_jy78b")])
+rarity = 4

@@ -17,14 +17,17 @@ var run: Run = null
 var _screen: RunFlow.Screen = RunFlow.Screen.NONE
 var _request: EncounterRequest = null
 var _answers: Array = []
+var _dilemmas: Array[Dilemma] = []
 
 
-## The replay of the Run Log whose [param lines] are given, in order.
-static func replay(lines: Array[Dictionary]) -> RunReplay:
+## The replay of the Run Log whose [param lines] are given, in order, its Chaos Nodes drawing
+## from [param dilemmas], or from Content's when none are given, as the game's do.
+static func replay(lines: Array[Dictionary], dilemmas: Array[Dilemma] = []) -> RunReplay:
 	var made: RunReplay = RunReplay.new()
 	RunFlow.clear()
 	RunFlow.use_storage("", "")
 	RunFlow.remembers_saves = true
+	made._dilemmas = dilemmas
 	made._play(lines)
 	RunFlow.remembers_saves = false
 	if made.run == null:
@@ -56,6 +59,8 @@ func _play(lines: Array[Dictionary]) -> void:
 		_:
 			_stop(1, "A run begun as \"%s\" cannot be replayed." % begun.get("how"))
 			return
+	if not _dilemmas.is_empty():
+		begun_run.dilemmas = _dilemmas
 	_screen = RunFlow.start(begun_run)
 	for index: int in range(2, lines.size()):
 		var refusal: String = _replay_line(lines[index])
@@ -117,6 +122,8 @@ func _replay_line(logged: Dictionary) -> String:
 			return _sell_item(playing, logged)
 		"trove_taken":
 			return _take_from_trove(playing, logged)
+		"dilemma_chosen":
+			return _choose(playing, logged)
 		"encounter_started":
 			return _start_encounter(playing, logged)
 		"answer":
@@ -170,6 +177,10 @@ func _go_to(wanted: RunFlow.Screen) -> String:
 				_screen = RunFlow.open_deckbox(_screen)
 			RunFlow.Screen.STORE, RunFlow.Screen.WORKSHOP:
 				_screen = RunFlow.leave_shop()
+			RunFlow.Screen.CHAOS when wanted == RunFlow.Screen.DECKBOX and RunFlow.run.stage_visit.must_answer():
+				_screen = RunFlow.open_deckbox(RunFlow.Screen.CHAOS)
+			RunFlow.Screen.CHAOS when not RunFlow.run.stage_visit.must_answer():
+				_screen = RunFlow.finish_dilemma()
 			_:
 				break
 	return "The run was on %s, which does not lead to %s." % [
@@ -329,6 +340,33 @@ func _take_from_trove(playing: Run, logged: Dictionary) -> String:
 	if puts_on != bool(logged.get("put_on", false)):
 		return "%s would %sbe put on." % [logged["path"], "" if puts_on else "not "]
 	return RunFlow.take_from_trove(index)
+
+
+## Makes the Choice [param logged] names at the Chaos Node the Hero stands on (milestone 27),
+## whose Dilemma must be the one logged, with the same Choices on, falling as logged, with the
+## card logged as picked.
+func _choose(playing: Run, logged: Dictionary) -> String:
+	var moved: String = _go_to(RunFlow.Screen.CHAOS)
+	if moved != "":
+		return moved
+	var visit: ChaosVisit = playing.chaos_visit()
+	if visit == null or not visit.is_unanswered():
+		return "There is no Dilemma to answer where the Hero stands."
+	if SavedRun.path_of(visit.dilemma) != str(logged["dilemma"]):
+		return "The Dilemma drawn was %s, not %s." % [SavedRun.path_of(visit.dilemma), logged["dilemma"]]
+	var options: Array = []
+	for index: int in visit.dilemma.choices.size():
+		options.append(playing.is_choice_on(visit.dilemma, index))
+	if str(options) != str(logged["options"]):
+		return "The Choices that could be taken were %s, not %s." % [options, logged["options"]]
+	var index: int = int(logged["choice"])
+	if index < 0 or index >= visit.falls.size() or visit.falls[index] != int(logged["fall"]):
+		return "Choice %d fell otherwise than as fall %s." % [index, logged["fall"]]
+	var picked_id: int = int(logged.get("picked", -1))
+	var picked: DeckbuilderCard = playing.collection.card(picked_id) if picked_id != -1 else null
+	if picked_id != -1 and picked == null:
+		return "The Collection holds no card %d to pick." % picked_id
+	return RunFlow.choose(index, picked)
 
 
 func _start_encounter(playing: Run, logged: Dictionary) -> String:

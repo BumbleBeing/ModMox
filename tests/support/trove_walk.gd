@@ -63,6 +63,9 @@ static func _walk(run: Run, won: bool, stops_at_its_elite: bool) -> void:
 			if is_its_elite and stops_at_its_elite:
 				return
 			continue
+		if visit.must_answer():
+			run.answer_in_passing()
+			continue
 		var choices: Array[int] = visit.choices()
 		var next: int = choices[0]
 		for id: int in choices:

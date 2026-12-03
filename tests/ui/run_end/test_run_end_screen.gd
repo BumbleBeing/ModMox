@@ -37,6 +37,8 @@ func _won_run() -> Run:
 		else:
 			if run.stage_visit.must_take():
 				run.take_from_trove(0)
+			if run.stage_visit.must_answer():
+				run.answer_in_passing()
 			run.move_to(run.stage_visit.choices()[0])
 	RunFlow.start(run)
 	return run
@@ -56,6 +58,8 @@ func _ended_run(stages: int) -> Run:
 		else:
 			if run.stage_visit.must_take():
 				run.take_from_trove(0)
+			if run.stage_visit.must_answer():
+				run.answer_in_passing()
 			run.move_to(run.stage_visit.choices()[0])
 	run.end_run()
 	RunFlow.start(run)
@@ -72,6 +76,8 @@ func _lost_run(tier: int, to_the_boss: bool) -> Run:
 		else:
 			if run.stage_visit.must_take():
 				run.take_from_trove(0)
+			if run.stage_visit.must_answer():
+				run.answer_in_passing()
 			run.move_to(run.stage_visit.choices()[0])
 	run.hearts = 1
 	run.record_encounter(false)

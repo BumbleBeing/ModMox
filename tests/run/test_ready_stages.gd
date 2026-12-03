@@ -331,6 +331,8 @@ func _at_the_beaten_boss(run_seed: int) -> Run:
 		else:
 			if run.stage_visit.must_take():
 				run.take_from_trove(0)
+			if run.stage_visit.must_answer():
+				run.answer_in_passing()
 			run.move_to(run.stage_visit.choices()[0])
 	RunFlow.arrive()
 	assert_eq(RunFlow.finish_encounter(true), RunFlow.Screen.SPOILS)
@@ -362,6 +364,8 @@ func _beat_the_stage(run: Run) -> void:
 		else:
 			if run.stage_visit.must_take():
 				run.take_from_trove(0)
+			if run.stage_visit.must_answer():
+				run.answer_in_passing()
 			run.move_to(run.stage_visit.choices()[0])
 
 
@@ -369,6 +373,8 @@ func _move_to_an_encounter(run: Run) -> void:
 	while not run.stage_visit.must_play():
 		if run.stage_visit.must_take():
 			run.take_from_trove(0)
+		if run.stage_visit.must_answer():
+			run.answer_in_passing()
 		run.move_to(run.stage_visit.choices()[0])
 
 

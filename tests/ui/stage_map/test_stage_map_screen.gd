@@ -51,6 +51,8 @@ func _a_chaos_node_ahead() -> int:
 				return id
 		if _run.stage_visit.must_take():
 			_run.take_from_trove(0)
+		if _run.stage_visit.must_answer():
+			_run.answer_in_passing()
 		_run.move_to(_run.stage_visit.choices()[0])
 	assert_true(false, "the walk meets a Chaos Node")
 	return -1

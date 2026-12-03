@@ -6,8 +6,9 @@
 -- draws every icon onto one contact sheet.
 --
 -- A grid file holds "= name" lines, each followed by the icon's rows, one character for
--- each pixel: . is transparent, ~ is see-through glass (the palette's silvery gray, GLASS,
--- at GLASS_ALPHA), and any other is the palette color at that character's place in KEY.
+-- each pixel: . is transparent, ~ and ^ are see-through (SEE_THROUGH: ~ is glass, the
+-- palette's silvery gray at 60%, and ^ an aura's glow, its light teal at 40%), and any other
+-- is the palette color at that character's place in KEY.
 -- Lines starting with ; are comments. Two settings may come first:
 --   @ size 32         the icons' width and height (16 if left out)
 --   @ backdrop chip   draw the contact sheet's icons on a Keyword Chip
@@ -22,10 +23,13 @@ local BACKDROP = "plain"
 -- teal, blue, violet and rose, then the five brights.
 local KEY = "0123+56#" .. "abcde" .. "fghij" .. "klmno" .. "pqrst" .. "uvwxy" .. "ABCDE"
 	.. "FGHIJ" .. "KLMNO" .. "PQRST" .. "UVWXY" .. "zZ489" .. "!$%&*"
--- The one see-through color: a pixel of glass, which lets what is behind the icon show.
-local GLASS = "~"
-local GLASS_TONE = "5"
-local GLASS_ALPHA = 153
+-- The see-through colors, which let what is behind the icon show: each is a palette tone
+-- (by its character in KEY) at an alpha. ~ lines a Potion Icon's glass; ^ is the cyan aura
+-- round Oracle of the Alpha's helm.
+local SEE_THROUGH = {
+	["~"] = { tone = "5", alpha = 153 },
+	["^"] = { tone = "N", alpha = 102 },
+}
 local SCALES = { 1, 2, 4 }
 local PAD = 8
 local TONES = {}
@@ -73,7 +77,7 @@ local function read_icons(path)
 			end
 			for x = 1, SIZE do
 				local character = row:sub(x, x)
-				if character ~= "." and character ~= GLASS and TONES[character] == nil then
+				if character ~= "." and SEE_THROUGH[character] == nil and TONES[character] == nil then
 					fail(icon.name .. " row " .. y .. " has '" .. character .. "', which is no palette color")
 				end
 			end
@@ -110,9 +114,10 @@ local function draw_grid(icon, path)
 		for x = 1, SIZE do
 			local character = row:sub(x, x)
 			local tone = TONES[character]
-			if character == GLASS then
-				local glass = TONES[GLASS_TONE]
-				image:drawPixel(x - 1, y - 1, app.pixelColor.rgba(glass[1], glass[2], glass[3], GLASS_ALPHA))
+			local see_through = SEE_THROUGH[character]
+			if see_through ~= nil then
+				local color = TONES[see_through.tone]
+				image:drawPixel(x - 1, y - 1, app.pixelColor.rgba(color[1], color[2], color[3], see_through.alpha))
 			elseif tone ~= nil then
 				image:drawPixel(x - 1, y - 1, app.pixelColor.rgba(tone[1], tone[2], tone[3], 255))
 			end

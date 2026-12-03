@@ -177,6 +177,8 @@ func test_moving_on_forgets_the_stock() -> void:
 		else:
 			if run.stage_visit.must_take():
 				run.take_from_trove(0)
+			if run.stage_visit.must_answer():
+				run.answer_in_passing()
 			run.move_to(_a_store_if_offered(run))
 
 	assert_eq(run.stage_visit.node().kind, StageMap.Kind.STORE, "the Stage's last Store")
@@ -252,6 +254,8 @@ func _at_a_store(run_seed: int) -> Run:
 	while run.stage_visit.node().kind != StageMap.Kind.STORE:
 		if run.stage_visit.must_take():
 			run.take_from_trove(0)
+		if run.stage_visit.must_answer():
+			run.answer_in_passing()
 		run.move_to(run.stage_visit.choices()[0])
 	return run
 
@@ -288,6 +292,8 @@ func _on_the_map(run_seed: int) -> Run:
 func _move_on(run: Run) -> void:
 	if run.stage_visit.must_take():
 		run.take_from_trove(0)
+	if run.stage_visit.must_answer():
+		run.answer_in_passing()
 	assert_eq(run.move_to(run.stage_visit.choices()[0]), "")
 
 

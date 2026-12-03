@@ -57,6 +57,18 @@ func _run() -> void:
 			print("Fetched %s." % key)
 		else:
 			failed.append("%s: %s" % [key, error])
+	# The art each Dilemma's picture names, and each of its falls', by the card's name (milestone 27).
+	for card_name: String in _dilemma_art():
+		var key: String = ArtLibrary.card_key(card_name)
+		if not force and library.has_image(key) and library.entries.has(key):
+			skipped += 1
+			continue
+		var error: String = await _fetch(card_name, key, library)
+		if error == "":
+			fetched += 1
+			print("Fetched %s, for a Dilemma." % key)
+		else:
+			failed.append("%s: %s" % [key, error])
 	for path: String in ContentCards.files_under(TOKENS):
 		var token: MmCardDefinition = load(path) as MmCardDefinition
 		var key: String = TokenArt.key_of(token)
@@ -76,6 +88,20 @@ func _run() -> void:
 	for line: String in failed:
 		printerr(line)
 	quit(1 if not failed.is_empty() else 0)
+
+
+## The names of the cards whose art a Dilemma in Content shows, each once.
+func _dilemma_art() -> Array[String]:
+	var names: Array[String] = []
+	for dilemma: Dilemma in ContentDilemmas.all():
+		var named: Array[String] = [dilemma.art]
+		for choice: DilemmaChoice in dilemma.choices:
+			for fall: DilemmaFall in choice.falls:
+				named.append(fall.art)
+		for card_name: String in named:
+			if card_name != "" and not names.has(card_name):
+				names.append(card_name)
+	return names
 
 
 func _fetch(card_name: String, key: String, library: ArtLibrary) -> String:

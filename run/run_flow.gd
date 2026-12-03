@@ -14,7 +14,11 @@ extends RefCounted
 ## ADR 0116). No run leads to the Credits, which only the main menu opens. Arriving at a Store opens the Store, and at a Workshop the Workshop, whose
 ## Leave returns to the Stage Map, and a click on its Node there opens it again until the Hero
 ## moves on (milestones 24 and 25). Arriving at a Trove stays on the Stage Map, which opens the
-## Trove's window over itself until an Item is taken (milestone 26).
+## Trove's window over itself until an Item is taken (milestone 26). Arriving at a Chaos Node
+## that holds a Dilemma opens its scene, where a Choice is made and its one button returns to
+## the Stage Map, or after a Choice that fights a Unique Villain opens the Deckbox against it
+## (milestone 27); the Deckbox opened from the scene, where the Dilemma allows it, closes back
+## to it.
 ##
 ## The run is saved as a snapshot each time one of its screens opens, never during an
 ## encounter, and Continue opens the Screen it was saved on (milestone 21, ADR 0074). An
@@ -27,6 +31,7 @@ extends RefCounted
 ## staying where the Hero is.
 enum Screen {
 	NONE, MENU, DECKBOX, DECKBUILDER, STAGE_INTRO, STAGE_MAP, SPOILS, RUN_WON, RUN_LOST, CREDITS, STORE, WORKSHOP,
+	CHAOS,
 }
 
 ## The Run Log's words for the answers to whether to go on after a Boss (milestone 29).
@@ -135,14 +140,18 @@ static func close_deckbox() -> Screen:
 
 
 ## The Hero has arrived at a Node; says which Screen opens: the Deckbox against its
-## Villain if it is an encounter, the Store or the Workshop if it is one, or NONE to stay on
-## the Stage Map, which opens a Trove's window over itself.
+## Villain if it is an encounter, the Store or the Workshop if it is one, a Chaos Node's scene
+## if it holds a Dilemma, or NONE to stay on the Stage Map, which opens a Trove's window over
+## itself.
 static func arrive() -> Screen:
 	if run.stage_visit.must_play():
 		villain = run.stage_visit.meeting
 		return _saved_on(Screen.DECKBOX)
 	if _shop() != Screen.NONE:
 		return _saved_on(_shop())
+	if run.stage_visit.must_answer():
+		back_from_deckbox = Screen.CHAOS
+		return _saved_on(Screen.CHAOS)
 	_saved_on(Screen.STAGE_MAP)
 	return Screen.NONE
 
@@ -170,6 +179,28 @@ static func take_from_trove(index: int) -> String:
 	if refusal == "":
 		_saved_on(Screen.STAGE_MAP)
 	return refusal
+
+
+## Makes the Choice at [param index] of the Dilemma the Hero stands on, with [param picked],
+## the card picked when it needs one (Run.choose()), and saves the run on its scene, which now
+## tells what happened (milestone 27). Says why not, changing and saving nothing.
+static func choose(index: int, picked: DeckbuilderCard = null) -> String:
+	var refusal: String = run.choose(index, picked)
+	if refusal == "":
+		_saved_on(Screen.CHAOS)
+	return refusal
+
+
+## The one button under what happened at a Chaos Node; says which Screen opens: the Deckbox
+## against the Unique Villain a Choice fights, with Start, or the Stage Map, the Chaos Node
+## passed, which the Deckbox's Close now leads back to.
+static func finish_dilemma() -> Screen:
+	if run.stage_visit.must_play():
+		villain = run.stage_visit.meeting
+		back_from_deckbox = Screen.STAGE_MAP
+		return _saved_on(Screen.DECKBOX)
+	back_from_deckbox = Screen.STAGE_MAP
+	return _saved_on(Screen.STAGE_MAP)
 
 
 ## The Deckbox's Start: the encounter begins. Nothing is saved until it ends.

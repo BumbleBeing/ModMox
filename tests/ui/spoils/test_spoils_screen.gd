@@ -31,6 +31,8 @@ func _win_an_encounter() -> void:
 	while not _run.stage_visit.must_play():
 		if _run.stage_visit.must_take():
 			_run.take_from_trove(0)
+		if _run.stage_visit.must_answer():
+			_run.answer_in_passing()
 		_run.move_to(_run.stage_visit.choices()[0])
 	RunFlow.arrive()
 	assert_eq(RunFlow.finish_encounter(true), RunFlow.Screen.SPOILS)
@@ -44,6 +46,8 @@ func _beat_the_boss() -> void:
 		else:
 			if _run.stage_visit.must_take():
 				_run.take_from_trove(0)
+			if _run.stage_visit.must_answer():
+				_run.answer_in_passing()
 			_run.move_to(_run.stage_visit.choices()[0])
 	RunFlow.arrive()
 	assert_eq(RunFlow.finish_encounter(true), RunFlow.Screen.SPOILS)

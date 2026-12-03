@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_f8r1b"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_5a05t"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_65m47"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_pe85h"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_player_filter.gd" id="3_wicme"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/each_selection.gd" id="4_rqdef"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/shuffle_zones_into_library_effect.gd" id="5_rdb1y"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="6_sw18e"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="7_elh56"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="8_u6vn4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_lgpef"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="10_pa8nq"]
+
+[sub_resource type="Resource" id="Resource_4eagu"]
+script = ExtResource("3_wicme")
+
+[sub_resource type="Resource" id="Resource_fijht"]
+script = ExtResource("4_rqdef")
+filter = SubResource("Resource_4eagu")
+
+[sub_resource type="Resource" id="Resource_85y7t"]
+script = ExtResource("5_rdb1y")
+players = SubResource("Resource_fijht")
+zones = Array[int]([1, 2])
+
+[sub_resource type="Resource" id="Resource_jduw5"]
+script = ExtResource("6_sw18e")
+value = 7
+
+[sub_resource type="Resource" id="Resource_lbaam"]
+script = ExtResource("3_wicme")
+
+[sub_resource type="Resource" id="Resource_u1xyn"]
+script = ExtResource("4_rqdef")
+filter = SubResource("Resource_lbaam")
+
+[sub_resource type="Resource" id="Resource_ml5c3"]
+script = ExtResource("7_elh56")
+amount = SubResource("Resource_jduw5")
+players = SubResource("Resource_u1xyn")
+
+[sub_resource type="Resource" id="Resource_ce5fk"]
+script = ExtResource("10_pa8nq")
+effects = Array[ExtResource("2_65m47")]([SubResource("Resource_85y7t"), SubResource("Resource_ml5c3")])
+
+[sub_resource type="Resource" id="Resource_myckd"]
+script = ExtResource("2_5a05t")
+generic = 2
+symbols = Array[int]([1])
+
+[resource]
+script = ExtResource("3_pe85h")
+name = "Timetwister"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_myckd")
+abilities = Array[ExtResource("1_f8r1b")]([SubResource("Resource_ce5fk")])
+rarity = 4

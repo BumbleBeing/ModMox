@@ -31,6 +31,10 @@ extends Control
 ##   Duplicate a Card: a card the Workshop does not duplicate, a Power-9 card or one with a
 ##   Unique Mod, is gray. Duplicate makes an exact second Run Card of the selected card for its
 ##   Store price as it is, and closes the window, since a visit has one Duplication.
+##   Lose a Card and Choose a Card for the Hex (milestone 27): a Dilemma's Choice that has the
+##   Hero pick a card. Any card may be lost, and the foot names the Decks the selected one is
+##   in; a card the Hex is not applicable to is gray. Lose, or Confirm, hands the selected card
+##   back and closes the window; Close leaves the Dilemma unanswered.
 
 ## Cards were sold, and the gold changed.
 signal sold
@@ -38,16 +42,21 @@ signal sold
 signal removed
 ## A card was duplicated, and the gold changed; the window is closing.
 signal duplicated
-## Closed, by Close or by a Duplication.
+## Closed, by Close, by a Duplication or by a pick.
 signal closed
+## A card was picked for a Dilemma's Choice; the window is closing.
+signal picked(card: DeckbuilderCard)
 
 ## What the window is opened for.
-enum Use { SELL, REMOVE, DUPLICATE }
+enum Use { SELL, REMOVE, DUPLICATE, LOSE, HEX }
 
 const TITLES: Dictionary[Use, String] = {
 	Use.SELL: "Sell Cards", Use.REMOVE: "Remove Mods/Hexes", Use.DUPLICATE: "Duplicate a Card",
+	Use.LOSE: "Lose a Card", Use.HEX: "Choose a Card for the Hex",
 }
-const CONFIRMS: Dictionary[Use, String] = {Use.SELL: "Sell", Use.REMOVE: "Remove", Use.DUPLICATE: "Duplicate"}
+const CONFIRMS: Dictionary[Use, String] = {
+	Use.SELL: "Sell", Use.REMOVE: "Remove", Use.DUPLICATE: "Duplicate", Use.LOSE: "Lose", Use.HEX: "Confirm",
+}
 const CHOOSE_ONE: String = "Choose one to remove."
 const NOTHING_TO_REMOVE: String = "None of your cards has a Mod or a Hex."
 const CLOSE: String = "Close"
@@ -77,6 +86,8 @@ const ROWS_AHEAD: int = 2
 
 var _run: Run = null
 var _use: Use = Use.SELL
+## For a pick, whether a card may be picked; any card when it is not set.
+var _accepts: Callable = Callable()
 var _ease_seconds: float = 0.0
 var _count_seconds: float = 0.0
 var _window: Panel = null
@@ -119,6 +130,20 @@ static func over(host: Control, run: Run, ease_seconds: float, count_seconds: fl
 	made._use = use
 	made._ease_seconds = ease_seconds
 	made._count_seconds = count_seconds
+	host.add_child(made)
+	made._build()
+	return made
+
+
+## A Collection Window over everything on [param host] for a Dilemma's pick of one of
+## [param run]'s cards, [param use] LOSE or HEX, taking only those [param accepts] says, easing
+## over [param ease_seconds]. Its picked signal hands the card back.
+static func for_pick(host: Control, run: Run, ease_seconds: float, use: Use, accepts: Callable) -> CollectionWindow:
+	var made: CollectionWindow = CollectionWindow.new()
+	made._run = run
+	made._use = use
+	made._accepts = accepts
+	made._ease_seconds = ease_seconds
 	host.add_child(made)
 	made._build()
 	return made
@@ -484,6 +509,8 @@ func _can_take(card: DeckbuilderCard) -> bool:
 			return card.is_modified()
 		Use.DUPLICATE:
 			return _run.can_duplicate(card)
+		Use.LOSE, Use.HEX:
+			return not _accepts.is_valid() or bool(_accepts.call(card))
 	return _run.can_sell(card)
 
 
@@ -651,6 +678,10 @@ func _show_foot() -> void:
 		Use.DUPLICATE:
 			var price: int = Prices.of_card(_selected) if _selected != null else -1
 			StoreLook.set_button_price(_confirm, price, _run.gold >= price, _selected != null and _run.gold >= price)
+		Use.LOSE, Use.HEX:
+			if _use == Use.LOSE and _selected != null:
+				_decks_line.text = currently_in(_decks_of(_selected))
+			StoreLook.set_button_price(_confirm, -1, true, _selected != null)
 
 
 func _on_confirm() -> void:
@@ -661,6 +692,11 @@ func _on_confirm() -> void:
 			_remove()
 		Use.DUPLICATE:
 			_duplicate()
+		Use.LOSE, Use.HEX:
+			if _selected != null:
+				var card: DeckbuilderCard = _selected
+				close()
+				picked.emit(card)
 
 
 ## Sells every selected card, in the order they were selected: they leave the Collection and

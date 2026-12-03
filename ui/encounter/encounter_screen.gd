@@ -1333,6 +1333,7 @@ func show_portraits(from: EncounterRequest) -> void:
 	_panels[HERO].pain_override = from.hero_pain_portrait
 	_panels[VILLAIN].portrait_override = from.villain_portrait
 	_panels[VILLAIN].pain_override = from.villain_pain_portrait
+	_panels[VILLAIN].is_mirror = from.is_villain_mirror
 
 
 func player_panel(player_id: int) -> PlayerPanel:

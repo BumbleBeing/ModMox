@@ -23,6 +23,8 @@ const WORKSHOP_STOCK: String = "workshop_stock"
 const TROVE: String = "trove"
 ## A new run's Collection, dealt from the Starting Pool (milestone 22).
 const STARTING_POOL: String = "starting_pool"
+## A Chaos Node's Dilemma and everything it leaves to chance (milestone 27, ADR 0110).
+const CHAOS: String = "chaos"
 
 var _run_seed: int
 var _streams: Dictionary[String, RandomNumberGenerator] = {}
