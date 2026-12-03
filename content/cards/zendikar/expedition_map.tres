@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_5ybvd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_iwjth"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_jc2pw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/tap_cost.gd" id="3_153rr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_i4sp8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/sacrifice_this_cost.gd" id="4_f3x3s"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="5_t01m7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="6_d0mrm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="7_pcob2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/search_library_effect.gd" id="8_m255e"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="10_i5wrc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="11_5v0pv"]
+
+[sub_resource type="Resource" id="Resource_j0ni3"]
+script = ExtResource("3_153rr")
+
+[sub_resource type="Resource" id="Resource_t6ybm"]
+script = ExtResource("4_f3x3s")
+
+[sub_resource type="Resource" id="Resource_r06tc"]
+script = ExtResource("6_d0mrm")
+value = 1
+
+[sub_resource type="Resource" id="Resource_mfvno"]
+script = ExtResource("7_pcob2")
+card_type = 4
+
+[sub_resource type="Resource" id="Resource_w2jmk"]
+script = ExtResource("8_m255e")
+filter = SubResource("Resource_mfvno")
+amount = SubResource("Resource_r06tc")
+
+[sub_resource type="Resource" id="Resource_582ci"]
+script = ExtResource("2_iwjth")
+generic = 2
+
+[sub_resource type="Resource" id="Resource_voqg4"]
+script = ExtResource("10_i5wrc")
+mana_cost = SubResource("Resource_582ci")
+costs = Array[ExtResource("2_jc2pw")]([SubResource("Resource_j0ni3"), SubResource("Resource_t6ybm")])
+effects = Array[ExtResource("5_t01m7")]([SubResource("Resource_w2jmk")])
+
+[sub_resource type="Resource" id="Resource_47wmg"]
+script = ExtResource("2_iwjth")
+generic = 1
+
+[resource]
+script = ExtResource("3_i4sp8")
+name = "Expedition Map"
+card_types = Array[int]([0])
+mana_cost = SubResource("Resource_47wmg")
+abilities = Array[ExtResource("1_5ybvd")]([SubResource("Resource_voqg4")])

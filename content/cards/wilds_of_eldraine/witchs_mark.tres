@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_g0ftq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_7ovyt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_u308k"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/discard_cards_cost.gd" id="3_u1fay"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_x1mla"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="4_boi45"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="5_k0rjg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="6_g8m7p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/may_pay_effect.gd" id="7_r8osf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="8_30tde"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="9_3dtd5"]
+[ext_resource type="Resource" path="res://content/tokens/wicked_role.tres" id="10_olu67"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="11_cqpuv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="12_djf4b"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="13_ebxyj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="14_06wub"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="15_sgd5a"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/controlled_by_filter.gd" id="16_e6p7x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="17_g25lr"]
+
+[sub_resource type="Resource" id="Resource_tpsxl"]
+script = ExtResource("3_u1fay")
+
+[sub_resource type="Resource" id="Resource_v5l1d"]
+script = ExtResource("4_boi45")
+value = 2
+
+[sub_resource type="Resource" id="Resource_8a4mx"]
+script = ExtResource("5_k0rjg")
+
+[sub_resource type="Resource" id="Resource_cu7gw"]
+script = ExtResource("6_g8m7p")
+amount = SubResource("Resource_v5l1d")
+players = SubResource("Resource_8a4mx")
+
+[sub_resource type="Resource" id="Resource_vgh25"]
+script = ExtResource("7_r8osf")
+cost = SubResource("Resource_tpsxl")
+effect = SubResource("Resource_cu7gw")
+
+[sub_resource type="Resource" id="Resource_825fv"]
+script = ExtResource("8_30tde")
+
+[sub_resource type="Resource" id="Resource_ufi5r"]
+script = ExtResource("9_3dtd5")
+token = ExtResource("10_olu67")
+attached_to = SubResource("Resource_825fv")
+
+[sub_resource type="Resource" id="Resource_7ax3k"]
+script = ExtResource("15_sgd5a")
+
+[sub_resource type="Resource" id="Resource_ycssw"]
+script = ExtResource("16_e6p7x")
+
+[sub_resource type="Resource" id="Resource_s26ly"]
+script = ExtResource("17_g25lr")
+filters = Array[ExtResource("14_06wub")]([SubResource("Resource_7ax3k"), SubResource("Resource_ycssw")])
+
+[sub_resource type="Resource" id="Resource_bu52k"]
+script = ExtResource("12_djf4b")
+filter = SubResource("Resource_s26ly")
+is_up_to = true
+
+[sub_resource type="Resource" id="Resource_spdga"]
+script = ExtResource("13_ebxyj")
+targets = Array[ExtResource("12_djf4b")]([SubResource("Resource_bu52k")])
+effects = Array[ExtResource("2_7ovyt")]([SubResource("Resource_vgh25"), SubResource("Resource_ufi5r")])
+
+[sub_resource type="Resource" id="Resource_sur54"]
+script = ExtResource("2_u308k")
+generic = 1
+symbols = Array[int]([3])
+
+[resource]
+script = ExtResource("3_x1mla")
+name = "Witch's Mark"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_sur54")
+abilities = Array[ExtResource("1_g0ftq")]([SubResource("Resource_spdga")])

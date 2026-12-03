@@ -38,6 +38,10 @@ var life_gained_this_turn: int = 0
 ## (CR 119.3, 119.4, 120.3a), for "if an opponent lost life this turn" (engine ADR 0082's
 ## second addendum).
 var life_lost_this_turn: int = 0
+## The permanents this player has sacrificed this turn, as a cost or by an effect, wherever
+## a replacement effect sent each (CR 701.21a), for "if you sacrificed one or more permanents
+## this turn" (engine ADR 0095's second addendum).
+var permanents_sacrificed_this_turn: int = 0
 ## Land plays this player may make this turn beyond their one, from resolved spells and
 ## abilities (CR 305.2). Ones from static abilities are counted where land plays are offered.
 var additional_land_plays_this_turn: int = 0
@@ -82,6 +86,7 @@ func duplicate_without_objects() -> MmPlayer:
 	copy.has_attacked_this_turn = has_attacked_this_turn
 	copy.life_gained_this_turn = life_gained_this_turn
 	copy.life_lost_this_turn = life_lost_this_turn
+	copy.permanents_sacrificed_this_turn = permanents_sacrificed_this_turn
 	copy.additional_land_plays_this_turn = additional_land_plays_this_turn
 	copy.has_drawn_from_empty_library = has_drawn_from_empty_library
 	copy.has_lost = has_lost
@@ -122,6 +127,7 @@ func reset_turn_counters() -> void:
 	has_attacked_this_turn = false
 	life_gained_this_turn = 0
 	life_lost_this_turn = 0
+	permanents_sacrificed_this_turn = 0
 	# CR 514.2 ends "this turn" effects in the cleanup step. Ending them as the next turn
 	# begins is the same, since no land can be played in between.
 	additional_land_plays_this_turn = 0
@@ -140,6 +146,11 @@ func record_spell_cast() -> void:
 ## Event-only: counts a card this player drew this turn (CR 121.1).
 func record_card_drawn() -> void:
 	cards_drawn_this_turn += 1
+
+
+## Event-only: counts a permanent this player sacrificed this turn (CR 701.21a).
+func record_sacrifice() -> void:
+	permanents_sacrificed_this_turn += 1
 
 
 ## Event-only: records that this player declared attackers this turn (CR 508.1).

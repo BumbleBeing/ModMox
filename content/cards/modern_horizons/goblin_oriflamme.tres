@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_hfqso"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_630pn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/mm_continuous_effect.gd" id="2_r7v2p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="3_0n2mm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_010hu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="4_boqsr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_attacking_filter.gd" id="5_g8ghe"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/controlled_by_filter.gd" id="6_n20b5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="7_3rvdn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/each_selection.gd" id="8_7y5qh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="9_dd4pn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="10_pxy2m"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/continuous_static_ability.gd" id="11_5mlct"]
+
+[sub_resource type="Resource" id="Resource_cxatd"]
+script = ExtResource("4_boqsr")
+
+[sub_resource type="Resource" id="Resource_i8ev5"]
+script = ExtResource("5_g8ghe")
+
+[sub_resource type="Resource" id="Resource_q7pdg"]
+script = ExtResource("6_n20b5")
+
+[sub_resource type="Resource" id="Resource_hscip"]
+script = ExtResource("7_3rvdn")
+filters = Array[ExtResource("3_0n2mm")]([SubResource("Resource_cxatd"), SubResource("Resource_i8ev5"), SubResource("Resource_q7pdg")])
+
+[sub_resource type="Resource" id="Resource_gqua6"]
+script = ExtResource("8_7y5qh")
+filter = SubResource("Resource_hscip")
+
+[sub_resource type="Resource" id="Resource_07gf5"]
+script = ExtResource("9_dd4pn")
+value = 1
+
+[sub_resource type="Resource" id="Resource_xjx15"]
+script = ExtResource("9_dd4pn")
+
+[sub_resource type="Resource" id="Resource_6be3b"]
+script = ExtResource("10_pxy2m")
+power = SubResource("Resource_07gf5")
+toughness = SubResource("Resource_xjx15")
+affected = SubResource("Resource_gqua6")
+
+[sub_resource type="Resource" id="Resource_5vxfi"]
+script = ExtResource("11_5mlct")
+effects = Array[ExtResource("2_r7v2p")]([SubResource("Resource_6be3b")])
+
+[sub_resource type="Resource" id="Resource_wldlm"]
+script = ExtResource("2_630pn")
+generic = 1
+symbols = Array[int]([3])
+
+[resource]
+script = ExtResource("3_010hu")
+name = "Goblin Oriflamme"
+card_types = Array[int]([2])
+mana_cost = SubResource("Resource_wldlm")
+abilities = Array[ExtResource("1_hfqso")]([SubResource("Resource_5vxfi")])
+rarity = 1

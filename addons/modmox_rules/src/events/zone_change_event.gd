@@ -137,6 +137,10 @@ func apply(state: MmGameState) -> void:
 		state.record_departure(leaving)
 	if from_zone_kind == MmZone.Kind.BATTLEFIELD and to_zone_kind == MmZone.Kind.GRAVEYARD:
 		state.record_death(object_id)  # CR 700.4, ADR 0095
+	if from_zone_kind == MmZone.Kind.BATTLEFIELD and reason == Reason.SACRIFICE:
+		# CR 701.21a: its controller sacrificed it, wherever a replacement effect sends it
+		# (engine ADR 0095's second addendum).
+		state.player(leaving.controller_id).record_sacrifice()
 	var hand_size_before: int = from_zone.size()
 	# ADR 0054's addendum: a top card revealed to everyone is seen as it leaves.
 	var was_revealed_top: bool = from_zone_kind == MmZone.Kind.LIBRARY and from_zone.top() == leaving \

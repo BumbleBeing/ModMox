@@ -1,18 +1,14 @@
 # The Starting Pool's green list (milestone 22): one card to a line, its path under content/cards/.
+# It is the mainboard of the ModMox Starting Pool cube, https://cubecobra.com/cube/list/6b372134-751d-4c02-b0a9-1b8a61ba2e01,
+# less the cards not yet in Content. A card's Rarity is its Card Definition's.
 
 # Common
 adventures_in_the_forgotten_realms/elturgard_ranger
 adventures_in_the_forgotten_realms/owlbear
-alpha/craw_wurm
-alpha/fog
-alpha/giant_growth
-alpha/giant_spider
-alpha/grizzly_bears
-alpha/ironroot_treefolk
-alpha/llanowar_elves
-amonkhet/ornery_kudu
+avacyn_restored/abundant_growth
 core_set_2020/growth_cycle
 core_set_2021/sabertooth_mauler
+dark_ascension/wild_hunger
 dominaria_united/bite_down
 dominaria_united/llanowar_stalker
 edge_of_eternities/fungal_colossus
@@ -30,14 +26,12 @@ kaldheim/jaspera_sentinel
 kamigawa_neon_dynasty/fang_of_shigeki
 kamigawa_neon_dynasty/greater_tanuki
 khans_of_tarkir/savage_punch
+lorwyn_eclipsed/crossroads_watcher
 march_of_the_machine/fertilids_favor
 march_of_the_machine/seed_of_hope
-march_of_the_machine/wary_thespian
-mirrodin/battlegrowth
-murders_at_karlov_manor/topiary_panther
 odyssey/chatter_of_the_squirrel
 odyssey/werebear
-planeshift/gaeas_might
+reality_fracture/greenhouse_propagator
 reality_fracture/something_worth_saving
 reality_fracture/wrecking_gecko
 rise_of_the_eldrazi/might_of_the_masses
@@ -45,25 +39,24 @@ rise_of_the_eldrazi/ondu_giant
 scars_of_mirrodin/carapace_forger
 shadows_over_innistrad/byway_courier
 shards_of_alara/elvish_visionary
-streets_of_new_capenna/jewel_thief
+streets_of_new_capenna/attended_socialite
 strixhaven_school_of_mages/bayou_groff
 strixhaven_school_of_mages/mage_duel
 tarkir_dragonstorm/undergrowth_leopard
 the_brothers_war/perimeter_patrol
 theros/leafcrown_dryad
-theros/nyleas_presence
 theros/voyaging_satyr
+theros_beyond_death/omen_of_the_hunt
+theros_beyond_death/warbriar_blessing
 wilds_of_eldraine/beanstalk_wurm
 wilds_of_eldraine/ferocious_werefox
 wilds_of_eldraine/hollow_scavenger
-worldwake/explore
-zendikar_rising/territorial_scythecat
 
 # Uncommon
 aether_revolt/monstrous_onslaught
-battle_for_zendikar/scythe_leopard
 core_set_2020/gnarlback_rhino
-dominaria_united/nishoba_brawler
+core_set_2020/season_of_growth
+dominaria_united/strength_of_the_coalition
 duskmourn_house_of_horror/coordinated_clobbering
 duskmourn_house_of_horror/fear_of_exposure
 edge_of_eternities/meltstrider_eulogist
@@ -73,35 +66,36 @@ guilds_of_ravnica/sprouting_renewal
 ikoria_lair_of_behemoths/migration_path
 innistrad_midnight_hunt/rise_of_the_ants
 jumpstart_2022/mild_mannered_librarian
+kaladesh/durable_handicraft
 kamigawa_neon_dynasty/generous_visitor
 lorwyn_eclipsed/chomping_changeling
+lorwyn_eclipsed/dundoolin_weaver
+lorwyn_eclipsed/pitiless_fists
 magic_2014/voracious_wurm
+magic_origins/zendikars_roil
 march_of_the_machine/storm_the_seedcore
 morningtide/hunting_triad
 secrets_of_strixhaven/thornfist_striker
 shadows_over_innistrad/pack_guardian
 strixhaven_school_of_mages/devouring_tendrils
 the_brothers_war/alloy_animist
-the_brothers_war/bushwhack
+the_brothers_war/audacity
 theros_beyond_death/destiny_spinner
 throne_of_eldraine/edgewall_innkeeper
-time_spiral/tromp_the_domains
+wilds_of_eldraine/gingerbread_hunter
 wilds_of_eldraine/royal_treatment
+wilds_of_eldraine/tempest_hart
 wilds_of_eldraine/tough_cookie
 
 # Rare
-alpha/elvish_archers
 born_of_the_gods/courser_of_kruphix
 core_set_2021/primal_might
 dominaria_united/briar_hydra
-foundations_jumpstart/scythecat_cub
-hour_of_devastation/pride_sovereign
 ixalan/deeproot_champion
 journey_into_nyx/eidolon_of_blossoms
 kaladesh/cultivator_of_blades
 magic_2013/thragtusk
 odyssey/call_of_the_herd
-portal/wood_elves
 the_brothers_war/teething_wurmlet
 theros_beyond_death/setessan_champion
 throne_of_eldraine/wildborn_preserver

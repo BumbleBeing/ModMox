@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_wfu3t"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_kawp5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flying_ability.gd" id="2_r50xg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_6r274"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_khwwm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="4_ijmwm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/each_opponent_selection.gd" id="5_0ybbf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/deal_damage_effect.gd" id="6_i8way"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/scry_effect.gd" id="7_wapm6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="8_rbkv8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="9_yibrg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_im5xw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/spell_cast_trigger.gd" id="11_hp822"]
+
+[sub_resource type="Resource" id="Resource_ilj6b"]
+script = ExtResource("2_r50xg")
+
+[sub_resource type="Resource" id="Resource_c22ro"]
+script = ExtResource("4_ijmwm")
+value = 1
+
+[sub_resource type="Resource" id="Resource_0gdee"]
+script = ExtResource("5_0ybbf")
+
+[sub_resource type="Resource" id="Resource_mmth8"]
+script = ExtResource("6_i8way")
+amount = SubResource("Resource_c22ro")
+recipients = SubResource("Resource_0gdee")
+
+[sub_resource type="Resource" id="Resource_5oa4s"]
+script = ExtResource("4_ijmwm")
+value = 1
+
+[sub_resource type="Resource" id="Resource_lemnm"]
+script = ExtResource("7_wapm6")
+amount = SubResource("Resource_5oa4s")
+
+[sub_resource type="Resource" id="Resource_ykem2"]
+script = ExtResource("11_hp822")
+whose = 1
+nth_each_turn = 1
+during_whose_turn = 2
+
+[sub_resource type="Resource" id="Resource_kri5g"]
+script = ExtResource("9_yibrg")
+trigger = SubResource("Resource_ykem2")
+effects = Array[ExtResource("3_khwwm")]([SubResource("Resource_mmth8"), SubResource("Resource_lemnm")])
+
+[sub_resource type="Resource" id="Resource_un8ah"]
+script = ExtResource("2_kawp5")
+symbols = Array[int]([1, 3])
+
+[resource]
+script = ExtResource("3_6r274")
+name = "Mischievous Chimera"
+card_types = Array[int]([2, 1])
+subtypes = Array[String](["Chimera"])
+mana_cost = SubResource("Resource_un8ah")
+power = 2
+toughness = 2
+abilities = Array[ExtResource("1_wfu3t")]([SubResource("Resource_ilj6b"), SubResource("Resource_kri5g")])
+rarity = 1

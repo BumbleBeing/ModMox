@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_0oh03"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_6r4eb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_7mwvb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_g0xif"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_h3274"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/source_selection.gd" id="4_gtavn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/put_counters_effect.gd" id="5_qk2cf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="6_gcmaq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="7_wehd0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_4i5du"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/card_drawn_trigger.gd" id="9_wstqm"]
+
+[sub_resource type="Resource" id="Resource_84log"]
+script = ExtResource("3_g0xif")
+value = 1
+
+[sub_resource type="Resource" id="Resource_wgpwp"]
+script = ExtResource("4_gtavn")
+
+[sub_resource type="Resource" id="Resource_y3jt2"]
+script = ExtResource("5_qk2cf")
+amount = SubResource("Resource_84log")
+recipients = SubResource("Resource_wgpwp")
+
+[sub_resource type="Resource" id="Resource_aphwr"]
+script = ExtResource("9_wstqm")
+
+[sub_resource type="Resource" id="Resource_gi6un"]
+script = ExtResource("7_wehd0")
+trigger = SubResource("Resource_aphwr")
+effects = Array[ExtResource("2_7mwvb")]([SubResource("Resource_y3jt2")])
+
+[sub_resource type="Resource" id="Resource_5xkl0"]
+script = ExtResource("2_6r4eb")
+generic = 1
+symbols = Array[int]([4, 1])
+
+[resource]
+script = ExtResource("3_h3274")
+name = "Lorescale Coatl"
+card_types = Array[int]([1])
+subtypes = Array[String](["Snake"])
+mana_cost = SubResource("Resource_5xkl0")
+power = 2
+toughness = 2
+abilities = Array[ExtResource("1_0oh03")]([SubResource("Resource_gi6un")])
+rarity = 1

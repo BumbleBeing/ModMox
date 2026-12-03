@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_p0lld"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_2uy2q"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_qpg4m"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_8u0bh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_541sd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_xcich"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/deal_damage_effect.gd" id="5_t4d40"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/conditions/cast_another_spell_this_turn_condition.gd" id="6_jds3f"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="7_qskhk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="8_tijio"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/if_effect.gd" id="9_f4ert"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="10_efw0m"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="11_k6vfr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="12_ck66c"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="13_1i2kn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_player_filter.gd" id="14_ek0rb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="15_q1p0a"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/any_of_filter.gd" id="16_q653c"]
+
+[sub_resource type="Resource" id="Resource_hkdsm"]
+script = ExtResource("3_541sd")
+value = 2
+
+[sub_resource type="Resource" id="Resource_11mmi"]
+script = ExtResource("4_xcich")
+
+[sub_resource type="Resource" id="Resource_ym17x"]
+script = ExtResource("5_t4d40")
+amount = SubResource("Resource_hkdsm")
+recipients = SubResource("Resource_11mmi")
+
+[sub_resource type="Resource" id="Resource_prbam"]
+script = ExtResource("6_jds3f")
+
+[sub_resource type="Resource" id="Resource_ops8r"]
+script = ExtResource("3_541sd")
+value = 1
+
+[sub_resource type="Resource" id="Resource_a0k73"]
+script = ExtResource("7_qskhk")
+
+[sub_resource type="Resource" id="Resource_d6t84"]
+script = ExtResource("8_tijio")
+amount = SubResource("Resource_ops8r")
+players = SubResource("Resource_a0k73")
+
+[sub_resource type="Resource" id="Resource_v4k8i"]
+script = ExtResource("9_f4ert")
+condition = SubResource("Resource_prbam")
+effect = SubResource("Resource_d6t84")
+
+[sub_resource type="Resource" id="Resource_0tpbg"]
+script = ExtResource("14_ek0rb")
+
+[sub_resource type="Resource" id="Resource_rrqjb"]
+script = ExtResource("15_q1p0a")
+
+[sub_resource type="Resource" id="Resource_oystq"]
+script = ExtResource("16_q653c")
+filters = Array[ExtResource("13_1i2kn")]([SubResource("Resource_0tpbg"), SubResource("Resource_rrqjb")])
+
+[sub_resource type="Resource" id="Resource_imga1"]
+script = ExtResource("11_k6vfr")
+filter = SubResource("Resource_oystq")
+
+[sub_resource type="Resource" id="Resource_yod1v"]
+script = ExtResource("12_ck66c")
+targets = Array[ExtResource("11_k6vfr")]([SubResource("Resource_imga1")])
+effects = Array[ExtResource("2_2uy2q")]([SubResource("Resource_ym17x"), SubResource("Resource_v4k8i")])
+
+[sub_resource type="Resource" id="Resource_jklu4"]
+script = ExtResource("2_qpg4m")
+symbols = Array[int]([1, 3])
+
+[resource]
+script = ExtResource("3_8u0bh")
+name = "Slick Sequence"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_jklu4")
+abilities = Array[ExtResource("1_p0lld")]([SubResource("Resource_yod1v")])
+rarity = 1

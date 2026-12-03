@@ -867,6 +867,8 @@ func _cost_parts(mana: MmManaCost, costs: Array[MmCost]) -> PackedStringArray:
 				parts.append("Discard " + _cards(how_many))
 			else:
 				parts.append("Discard " + exiled_card_words(discarding.count, discarding.filter))
+		elif cost is DiscardHandCost:
+			parts.append("Discard your hand")  # Reverberating Summons, CR 701.9a.
 		elif cost is ExileFromGraveyardCost:
 			# Kishla Trawlers's "exile a creature card from your graveyard", Kessig
 			# Wolfrider's "exile three cards from your graveyard".
@@ -1070,6 +1072,10 @@ func _trigger_text(trigger: MmTrigger, is_one_or_more: bool = false) -> String:
 			return "whenever %s%s attacks alone" % [attacker, whose_alone]
 		if attack.filter is IsSourceFilter:
 			return "whenever %s attacks" % _noun
+		if attack.filter is IsInSelectionFilter:
+			# Two-Handed Axe's "Whenever equipped creature attacks": the one creature the
+			# Selection finds, named as the Selection names it, whoever controls it.
+			return "whenever %s attacks" % _selection((attack.filter as IsInSelectionFilter).selection)
 		if attack.at_least > 1:
 			# Phoenix Chick's "Whenever you attack with three or more creatures".
 			var attackers: String = "creatures" if attack.filter == null else _noun_phrase(attack.filter, true)
@@ -1208,6 +1214,16 @@ func _condition(condition: MmCondition) -> String:
 	if at_least != null and at_least.value is CardsDrawnThisTurnValue:
 		# Spinehorn Minotaur's "you've drawn two or more cards this turn".
 		return "%s drawn %s or more cards this turn" % [_drawers((at_least.value as CardsDrawnThisTurnValue).players),
+			_number_word(at_least.amount)]
+	if at_least != null and at_least.value is PermanentsSacrificedThisTurnValue:
+		# Sawblade Skinripper's "you sacrificed one or more permanents this turn" (engine ADR
+		# 0095's second addendum).
+		return "%s sacrificed %s or more permanents this turn" % [
+			_selection((at_least.value as PermanentsSacrificedThisTurnValue).players), _number_word(at_least.amount)]
+	if at_least != null and at_least.value is SpellsCastThisTurnValue:
+		# Reverberating Summons's "you've cast two or more spells this turn" (engine ADR 0095's
+		# third addendum).
+		return "%s cast %s or more spells this turn" % [_drawers((at_least.value as SpellsCastThisTurnValue).players),
 			_number_word(at_least.amount)]
 	if at_least != null and (at_least.value is ChosenXValue or at_least.value is PaidXValue):
 		return "X is %d or more" % at_least.amount  # Black Sun's Twilight's "If X is 5 or more".
@@ -3021,6 +3037,13 @@ func _value_phrase(value: MmValue) -> String:
 		return "the number of cards in %s hand" % _possessive(_selection((value as HandSizeValue).players))
 	if value is CardsDrawnThisTurnValue:
 		return "the number of cards %s drawn this turn" % _drawers((value as CardsDrawnThisTurnValue).players)
+	if value is PermanentsSacrificedThisTurnValue:
+		# Engine ADR 0095's second addendum.
+		return "the number of permanents %s sacrificed this turn" % _selection(
+			(value as PermanentsSacrificedThisTurnValue).players)
+	if value is SpellsCastThisTurnValue:
+		# Engine ADR 0095's third addendum.
+		return "the number of spells %s cast this turn" % _drawers((value as SpellsCastThisTurnValue).players)
 	if value is LifeGainedThisTurnValue:
 		# Engine ADR 0082's fourth addendum.
 		return "the amount of life %s gained this turn" % _drawers((value as LifeGainedThisTurnValue).players)

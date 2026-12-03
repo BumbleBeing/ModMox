@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_jpjr1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_33ktd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_dtoyp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="3_kdmbh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_ot50b"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="4_o7a8t"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_attacking_filter.gd" id="5_dmj4m"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="6_1vkvj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/not_filter.gd" id="7_fhhhi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="8_e6yhd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/each_selection.gd" id="9_7ow3x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="10_ooa10"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="11_eyqni"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="12_hyisx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="13_4fhh3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/battle_cry_ability.gd" id="14_xy1xm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="15_w780c"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/attackers_declared_trigger.gd" id="16_c1udu"]
+
+[sub_resource type="Resource" id="Resource_v421m"]
+script = ExtResource("4_o7a8t")
+
+[sub_resource type="Resource" id="Resource_t68g4"]
+script = ExtResource("5_dmj4m")
+
+[sub_resource type="Resource" id="Resource_8ccsi"]
+script = ExtResource("6_1vkvj")
+
+[sub_resource type="Resource" id="Resource_mb2ou"]
+script = ExtResource("7_fhhhi")
+filter = SubResource("Resource_8ccsi")
+
+[sub_resource type="Resource" id="Resource_d5xtk"]
+script = ExtResource("8_e6yhd")
+filters = Array[ExtResource("3_kdmbh")]([SubResource("Resource_v421m"), SubResource("Resource_t68g4"), SubResource("Resource_mb2ou")])
+
+[sub_resource type="Resource" id="Resource_aga5y"]
+script = ExtResource("9_7ow3x")
+filter = SubResource("Resource_d5xtk")
+
+[sub_resource type="Resource" id="Resource_c7mfp"]
+script = ExtResource("10_ooa10")
+value = 1
+
+[sub_resource type="Resource" id="Resource_gci6i"]
+script = ExtResource("10_ooa10")
+
+[sub_resource type="Resource" id="Resource_b6ynv"]
+script = ExtResource("11_eyqni")
+power = SubResource("Resource_c7mfp")
+toughness = SubResource("Resource_gci6i")
+affected = SubResource("Resource_aga5y")
+
+[sub_resource type="Resource" id="Resource_ms611"]
+script = ExtResource("12_hyisx")
+continuous = SubResource("Resource_b6ynv")
+
+[sub_resource type="Resource" id="Resource_nnklb"]
+script = ExtResource("6_1vkvj")
+
+[sub_resource type="Resource" id="Resource_i8tq0"]
+script = ExtResource("16_c1udu")
+filter = SubResource("Resource_nnklb")
+
+[sub_resource type="Resource" id="Resource_ch088"]
+script = ExtResource("14_xy1xm")
+trigger = SubResource("Resource_i8tq0")
+effects = Array[ExtResource("2_dtoyp")]([SubResource("Resource_ms611")])
+
+[sub_resource type="Resource" id="Resource_llg68"]
+script = ExtResource("2_33ktd")
+generic = 1
+symbols = Array[int]([0])
+
+[resource]
+script = ExtResource("3_ot50b")
+name = "Accorder Paladin"
+card_types = Array[int]([1])
+subtypes = Array[String](["Human", "Knight"])
+mana_cost = SubResource("Resource_llg68")
+power = 3
+toughness = 1
+abilities = Array[ExtResource("1_jpjr1")]([SubResource("Resource_ch088")])
+rarity = 1

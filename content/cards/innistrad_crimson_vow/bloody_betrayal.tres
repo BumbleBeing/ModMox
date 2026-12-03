@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_3pq0k"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_1rrmf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_3tc4o"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_g3htg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="3_uo6hu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/change_control_continuous_effect.gd" id="4_p2pdt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="5_a8ebn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/untap_effect.gd" id="6_lmwm7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/haste_ability.gd" id="7_w1nqb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/gain_abilities_continuous_effect.gd" id="8_qy1vu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="9_yghdk"]
+[ext_resource type="Resource" path="res://content/tokens/blood.tres" id="10_n5vng"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="11_1he4x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="12_l3plr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="13_5yx5w"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="14_7hnsr"]
+
+[sub_resource type="Resource" id="Resource_h53wx"]
+script = ExtResource("3_uo6hu")
+
+[sub_resource type="Resource" id="Resource_s1gq1"]
+script = ExtResource("4_p2pdt")
+affected = SubResource("Resource_h53wx")
+
+[sub_resource type="Resource" id="Resource_v7ltt"]
+script = ExtResource("5_a8ebn")
+continuous = SubResource("Resource_s1gq1")
+
+[sub_resource type="Resource" id="Resource_fyjkk"]
+script = ExtResource("3_uo6hu")
+
+[sub_resource type="Resource" id="Resource_16rdb"]
+script = ExtResource("6_lmwm7")
+selection = SubResource("Resource_fyjkk")
+
+[sub_resource type="Resource" id="Resource_vv57i"]
+script = ExtResource("7_w1nqb")
+
+[sub_resource type="Resource" id="Resource_7s2ec"]
+script = ExtResource("3_uo6hu")
+
+[sub_resource type="Resource" id="Resource_sj3oo"]
+script = ExtResource("8_qy1vu")
+abilities = Array[ExtResource("1_3pq0k")]([SubResource("Resource_vv57i")])
+affected = SubResource("Resource_7s2ec")
+
+[sub_resource type="Resource" id="Resource_h7qs1"]
+script = ExtResource("5_a8ebn")
+continuous = SubResource("Resource_sj3oo")
+
+[sub_resource type="Resource" id="Resource_t0guc"]
+script = ExtResource("9_yghdk")
+token = ExtResource("10_n5vng")
+
+[sub_resource type="Resource" id="Resource_uaf1w"]
+script = ExtResource("14_7hnsr")
+
+[sub_resource type="Resource" id="Resource_qenit"]
+script = ExtResource("12_l3plr")
+filter = SubResource("Resource_uaf1w")
+
+[sub_resource type="Resource" id="Resource_4p8ok"]
+script = ExtResource("13_5yx5w")
+targets = Array[ExtResource("12_l3plr")]([SubResource("Resource_qenit")])
+effects = Array[ExtResource("2_1rrmf")]([SubResource("Resource_v7ltt"), SubResource("Resource_16rdb"), SubResource("Resource_h7qs1"), SubResource("Resource_t0guc")])
+
+[sub_resource type="Resource" id="Resource_qfxvj"]
+script = ExtResource("2_3tc4o")
+generic = 2
+symbols = Array[int]([3])
+
+[resource]
+script = ExtResource("3_g3htg")
+name = "Bloody Betrayal"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_qfxvj")
+abilities = Array[ExtResource("1_3pq0k")]([SubResource("Resource_4p8ok")])

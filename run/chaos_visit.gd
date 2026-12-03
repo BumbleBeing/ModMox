@@ -79,8 +79,9 @@ static func fix(dilemma: Dilemma, tier: int, active: Array[DeckbuilderCard], ran
 		visit.falls.append(fall)
 		var for_fall: Array = []
 		var lost: Array[int] = []
+		var modded: Array[int] = []
 		for consequence: Consequence in choice.falls[fall].consequences:
-			for_fall.append(_draw_for(consequence, tier, active, lost, random, pool, potions, mods, armor))
+			for_fall.append(_draw_for(consequence, tier, active, lost, modded, random, pool, potions, mods, armor))
 		visit.drawn.append(for_fall)
 	return visit
 
@@ -182,10 +183,12 @@ static func _fall_of(choice: DilemmaChoice, random: RunRandom) -> int:
 
 
 ## What is drawn for [param consequence], or null when it touches nothing random. A card lost
-## at random is never one another loss of the same fall has drawn, held in [param lost].
+## at random is never one another loss of the same fall has drawn, held in [param lost], and a
+## card given a Mod or Hex at random is never one lost or given another of the same fall's, held
+## in [param modded].
 static func _draw_for(consequence: Consequence, tier: int, active: Array[DeckbuilderCard], lost: Array[int],
-		random: RunRandom, pool: Array[MmCardDefinition], potions: Array[MmCardDefinition], mods: Array[Mod],
-		armor: Array[Armor]) -> Variant:
+		modded: Array[int], random: RunRandom, pool: Array[MmCardDefinition], potions: Array[MmCardDefinition],
+		mods: Array[Mod], armor: Array[Armor]) -> Variant:
 	if not consequence.is_random_card() and not (consequence.kind == Consequence.Kind.ITEM_GAINED and consequence.item == null):
 		return null
 	match consequence.kind:
@@ -197,11 +200,13 @@ static func _draw_for(consequence: Consequence, tier: int, active: Array[Deckbui
 			lost.append(id)
 			return id
 		Consequence.Kind.MOD_ON_CARD:
-			var takers: Array[DeckbuilderCard] = active.filter(
-				func(card: DeckbuilderCard) -> bool: return not lost.has(card.id) and consequence.mod.is_applicable_to(card))
+			var takers: Array[DeckbuilderCard] = active.filter(func(card: DeckbuilderCard) -> bool:
+				return not lost.has(card.id) and not modded.has(card.id) and consequence.mod.is_applicable_to(card))
 			if takers.is_empty():
 				return -1
-			return takers[random.pick(RunRandom.CHAOS, takers.size())].id
+			var id: int = takers[random.pick(RunRandom.CHAOS, takers.size())].id
+			modded.append(id)
+			return id
 		Consequence.Kind.CARD_GAINED:
 			if pool.is_empty():
 				return null

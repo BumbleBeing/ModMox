@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="Dilemma" format=3]
+
+[ext_resource type="Script" path="res://run/dilemma_choice.gd" id="1_h2k43"]
+[ext_resource type="Script" path="res://run/dilemma_fall.gd" id="2_73fcj"]
+[ext_resource type="Script" path="res://run/consequence.gd" id="3_ryxws"]
+[ext_resource type="Resource" path="res://content/cards/war_of_the_spark/charmed_stray.tres" id="4_ws4nq"]
+[ext_resource type="Script" path="res://run/starting_conditions/life_starting_condition.gd" id="5_mvyyn"]
+[ext_resource type="Script" path="res://run/dilemma.gd" id="6_8euna"]
+
+[sub_resource type="Resource" id="Resource_hdct7"]
+script = ExtResource("3_ryxws")
+kind = 2
+card = ExtResource("4_ws4nq")
+
+[sub_resource type="Resource" id="Resource_myaxf"]
+script = ExtResource("5_mvyyn")
+amount = -5
+
+[sub_resource type="Resource" id="Resource_6mw3g"]
+script = ExtResource("3_ryxws")
+kind = 7
+starting_condition = SubResource("Resource_myaxf")
+
+[sub_resource type="Resource" id="Resource_0jfgm"]
+script = ExtResource("2_73fcj")
+words = "It eats your supper, then most of your breakfast, then goes to sleep on your pack as though it had paid for it."
+button = "Carry on, plus one"
+consequences = Array[ExtResource("3_ryxws")]([SubResource("Resource_hdct7"), SubResource("Resource_6mw3g")])
+
+[sub_resource type="Resource" id="Resource_eo2ok"]
+script = ExtResource("1_h2k43")
+words = "Share your supper"
+falls = Array[ExtResource("2_73fcj")]([SubResource("Resource_0jfgm")])
+
+[sub_resource type="Resource" id="Resource_fmxrf"]
+script = ExtResource("2_73fcj")
+odds = 70
+words = "It gives you a long, level look, then leaves with its tail up."
+button = "Carry on"
+
+[sub_resource type="Resource" id="Resource_jup6j"]
+script = ExtResource("3_ryxws")
+kind = 3
+
+[sub_resource type="Resource" id="Resource_eniem"]
+script = ExtResource("2_73fcj")
+odds = 30
+words = "The cat slinks away. Some time later, you find your pack unbuckled, and something gone from it."
+button = "Check your pack"
+consequences = Array[ExtResource("3_ryxws")]([SubResource("Resource_jup6j")])
+
+[sub_resource type="Resource" id="Resource_lotui"]
+script = ExtResource("1_h2k43")
+words = "Shoo it away"
+falls = Array[ExtResource("2_73fcj")]([SubResource("Resource_fmxrf"), SubResource("Resource_eniem")])
+
+[resource]
+script = ExtResource("6_8euna")
+title = "The Follower"
+art = "Helpful Hunter"
+words = "You enter into a small village. A striped cat starts trailing you along the tops of the cobblestone walls. Whenever you turn around, it sits down and looks bashfully at something else."
+choices = Array[ExtResource("1_h2k43")]([SubResource("Resource_eo2ok"), SubResource("Resource_lotui")])

@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="Dilemma" format=3]
+
+[ext_resource type="Script" path="res://run/dilemma_choice.gd" id="1_w3hh0"]
+[ext_resource type="Script" path="res://run/dilemma_fall.gd" id="2_f6383"]
+[ext_resource type="Script" path="res://run/consequence.gd" id="3_laqtw"]
+[ext_resource type="Resource" path="res://content/mods/strong.tres" id="4_4ecjj"]
+[ext_resource type="Resource" path="res://content/mods/mundane.tres" id="5_cd8h1"]
+[ext_resource type="Resource" path="res://content/mods/complex.tres" id="6_ul8st"]
+[ext_resource type="Script" path="res://run/dilemma.gd" id="7_uk44b"]
+
+[sub_resource type="Resource" id="Resource_dncfi"]
+script = ExtResource("3_laqtw")
+kind = 3
+
+[sub_resource type="Resource" id="Resource_u1tf0"]
+script = ExtResource("3_laqtw")
+kind = 3
+
+[sub_resource type="Resource" id="Resource_56h7g"]
+script = ExtResource("2_f6383")
+words = "It flees, complaining, with its arms full."
+button = "Blow out the candles"
+consequences = Array[ExtResource("3_laqtw")]([SubResource("Resource_dncfi"), SubResource("Resource_u1tf0")])
+
+[sub_resource type="Resource" id="Resource_urymf"]
+script = ExtResource("1_w3hh0")
+words = "Chase it off"
+falls = Array[ExtResource("2_f6383")]([SubResource("Resource_56h7g")])
+
+[sub_resource type="Resource" id="Resource_mh8xl"]
+script = ExtResource("3_laqtw")
+amount = -25
+
+[sub_resource type="Resource" id="Resource_7sf1d"]
+script = ExtResource("2_f6383")
+words = "It bites every coin, tucks them behind its ears, and strolls off, whistling."
+button = "Blow out the candles"
+consequences = Array[ExtResource("3_laqtw")]([SubResource("Resource_mh8xl")])
+
+[sub_resource type="Resource" id="Resource_rivoq"]
+script = ExtResource("1_w3hh0")
+words = "Pay it to leave"
+falls = Array[ExtResource("2_f6383")]([SubResource("Resource_7sf1d")])
+
+[sub_resource type="Resource" id="Resource_rq17l"]
+script = ExtResource("3_laqtw")
+kind = 6
+mod = ExtResource("4_4ecjj")
+
+[sub_resource type="Resource" id="Resource_3jmm5"]
+script = ExtResource("2_f6383")
+odds = 20
+words = "Whatever it was gnawing on, it has gnawed into a better shape. It seems just as surprised as you are."
+button = "Carry on"
+consequences = Array[ExtResource("3_laqtw")]([SubResource("Resource_rq17l")])
+
+[sub_resource type="Resource" id="Resource_3etj4"]
+script = ExtResource("3_laqtw")
+kind = 6
+mod = ExtResource("5_cd8h1")
+
+[sub_resource type="Resource" id="Resource_j08px"]
+script = ExtResource("3_laqtw")
+kind = 6
+mod = ExtResource("6_ul8st")
+
+[sub_resource type="Resource" id="Resource_vtx0d"]
+script = ExtResource("2_f6383")
+odds = 80
+words = "Whatever it was gnawing on will never be the same. It burps, apologetically."
+button = "Carry on"
+consequences = Array[ExtResource("3_laqtw")]([SubResource("Resource_3etj4"), SubResource("Resource_j08px")])
+
+[sub_resource type="Resource" id="Resource_idaee"]
+script = ExtResource("1_w3hh0")
+words = "Let it finish"
+falls = Array[ExtResource("2_f6383")]([SubResource("Resource_3jmm5"), SubResource("Resource_vtx0d")])
+
+[resource]
+script = ExtResource("7_uk44b")
+title = "An Unwelcome Guest"
+art = "Irreverent Gremlin"
+words = "You wake in the night to find every candle you own lit, and a gremlin lounging among them, mid-chew. Your pack lies open beside the feasting visitor."
+choices = Array[ExtResource("1_w3hh0")]([SubResource("Resource_urymf"), SubResource("Resource_rivoq"), SubResource("Resource_idaee")])

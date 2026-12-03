@@ -1,10 +1,30 @@
 # The Starting Pool's multicolored list (milestone 22): one card to a line, its path under content/cards/.
+# It is the mainboard of the ModMox Starting Pool cube, https://cubecobra.com/cube/list/6b372134-751d-4c02-b0a9-1b8a61ba2e01,
+# less the cards not yet in Content. A card's Rarity is its Card Definition's.
 
 # Common
-shadowmoor/cultbrand_cinder
 
 # Uncommon
-dominaria_united/zar_ojanen_scion_of_efrava
+aether_revolt/maverick_thopterist
+aether_revolt/weldfast_engineer
+aetherdrift/haunt_the_network
+alara_reborn/lorescale_coatl
+bloomburrow/lilysplash_mentor
+core_set_2019/heroic_reinforcements
+core_set_2020/corpse_knight
+core_set_2021/obsessive_stitcher
+duskmourn_house_of_horror/sawblade_skinripper
+modern_horizons/munitions_expert
+outlaws_of_thunder_junction/slick_sequence
+ravnica_city_of_guilds/golgari_germination
+secrets_of_strixhaven/proctors_gaze
+tarkir_dragonstorm/cori_mountain_stalwart
+tarkir_dragonstorm/frontline_rush
+tarkir_dragonstorm/hardened_tactician
+the_brothers_war/yotian_dissident
+theros_beyond_death/mischievous_chimera
+theros_beyond_death/staggering_insight
+war_of_the_spark/deathsprout
+war_of_the_spark/domris_ambush
 
 # Rare
-ikoria_lair_of_behemoths/frondland_felidar

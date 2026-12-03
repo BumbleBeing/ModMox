@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_udxbh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_328fp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_wbssd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="3_38wkn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_qdwod"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="4_kxjyx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="5_hgdro"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="6_0idl4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/trample_ability.gd" id="7_j0g3i"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/gain_abilities_continuous_effect.gd" id="8_asja2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="9_vi7yj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_7mlml"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="11_dsi5j"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="12_7q7up"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="13_87i57"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flashback_ability.gd" id="15_7nmom"]
+
+[sub_resource type="Resource" id="Resource_616jm"]
+script = ExtResource("3_38wkn")
+
+[sub_resource type="Resource" id="Resource_ya61i"]
+script = ExtResource("4_kxjyx")
+value = 3
+
+[sub_resource type="Resource" id="Resource_lk0uy"]
+script = ExtResource("4_kxjyx")
+value = 1
+
+[sub_resource type="Resource" id="Resource_ln02g"]
+script = ExtResource("5_hgdro")
+power = SubResource("Resource_ya61i")
+toughness = SubResource("Resource_lk0uy")
+affected = SubResource("Resource_616jm")
+
+[sub_resource type="Resource" id="Resource_6sd88"]
+script = ExtResource("6_0idl4")
+continuous = SubResource("Resource_ln02g")
+
+[sub_resource type="Resource" id="Resource_vd6vr"]
+script = ExtResource("7_j0g3i")
+
+[sub_resource type="Resource" id="Resource_a6s8g"]
+script = ExtResource("3_38wkn")
+
+[sub_resource type="Resource" id="Resource_uosyn"]
+script = ExtResource("8_asja2")
+abilities = Array[ExtResource("1_udxbh")]([SubResource("Resource_vd6vr")])
+affected = SubResource("Resource_a6s8g")
+
+[sub_resource type="Resource" id="Resource_i8oix"]
+script = ExtResource("6_0idl4")
+continuous = SubResource("Resource_uosyn")
+
+[sub_resource type="Resource" id="Resource_voc4b"]
+script = ExtResource("12_7q7up")
+
+[sub_resource type="Resource" id="Resource_mli0b"]
+script = ExtResource("10_7mlml")
+filter = SubResource("Resource_voc4b")
+
+[sub_resource type="Resource" id="Resource_rbtma"]
+script = ExtResource("11_dsi5j")
+targets = Array[ExtResource("10_7mlml")]([SubResource("Resource_mli0b")])
+effects = Array[ExtResource("2_328fp")]([SubResource("Resource_6sd88"), SubResource("Resource_i8oix")])
+
+[sub_resource type="Resource" id="Resource_tliaj"]
+script = ExtResource("2_wbssd")
+generic = 3
+symbols = Array[int]([3])
+
+[sub_resource type="Resource" id="Resource_65kce"]
+script = ExtResource("15_7nmom")
+mana_cost = SubResource("Resource_tliaj")
+
+[sub_resource type="Resource" id="Resource_x31by"]
+script = ExtResource("2_wbssd")
+generic = 2
+symbols = Array[int]([4])
+
+[resource]
+script = ExtResource("3_qdwod")
+name = "Wild Hunger"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_x31by")
+abilities = Array[ExtResource("1_udxbh")]([SubResource("Resource_rbtma"), SubResource("Resource_65kce")])

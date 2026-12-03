@@ -1,7 +1,7 @@
 extends GutTest
 ## The authored Emblems and Potions (ADR 0036, A516 and A517, milestone 17's Playtest Bolt,
-## and each Armor's Emblem, game ADR 0106): what each one does when it is used in a game, so
-## a changed default or a mis-saved file is caught.
+## each Armor's Emblem, game ADR 0106, and each Emblem a Dilemma grants, milestone 27): what
+## each one does when it is used in a game, so a changed default or a mis-saved file is caught.
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const Step := MmTurn.Step
@@ -906,6 +906,22 @@ func test_twinning_tonic_is_a_rare_potion_that_copies_target_creature_as_a_token
 		assert_eq(Scenario.pt(engine, twin.id), [2, 2] as Array[int])
 		assert_eq(twin.controller_id, hero.id)
 	assert_eq(engine.used_potion_indexes(hero), [0] as Array[int])
+
+
+## The Emblem The Howling Mine's "Sleep on the step" grants: Howling Mine's trigger with no
+## "if untapped", so the Villain draws the extra card too.
+func test_howling_dreams_has_each_player_draw_one_more_card_in_their_draw_step() -> void:
+	var engine: MmEngine = _engine_with(MmMana.Type.BLUE, [load(EMBLEMS + "howling_dreams.tres")] as Array[MmCardDefinition], [])
+	assert_eq(engine.view_for(engine.hero()).command[0].name, "Howling Dreams")
+	Scenario.play_until_step(engine, 2, Step.UPKEEP)
+	var villain_hand: int = engine.villain().hand.size()
+	Scenario.play_until_step(engine, 2, Step.PRECOMBAT_MAIN)
+
+	assert_eq(engine.villain().hand.size(), villain_hand + 2, "The Villain's draw and one more, though the Emblem is the Hero's.")
+	Scenario.play_until_step(engine, 3, Step.UPKEEP)
+	var hero_hand: int = engine.hero().hand.size()
+	Scenario.play_until_step(engine, 3, Step.PRECOMBAT_MAIN)
+	assert_eq(engine.hero().hand.size(), hero_hand + 2, "The Hero's draw and one more.")
 
 
 ## Every Emblem in content/emblems/, an Armor's included (game ADR 0106), so a new one is

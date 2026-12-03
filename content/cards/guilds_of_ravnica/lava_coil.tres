@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_nr4gt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_ateoc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_oyqld"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_6xv70"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_kd76c"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_uui8h"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/deal_damage_effect.gd" id="5_vantv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/exile_instead_of_dying_effect.gd" id="6_l4vr2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="7_vgfs5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_jhxw6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="9_6agsb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="10_wyauf"]
+
+[sub_resource type="Resource" id="Resource_lhuym"]
+script = ExtResource("3_kd76c")
+value = 4
+
+[sub_resource type="Resource" id="Resource_lj3gs"]
+script = ExtResource("4_uui8h")
+
+[sub_resource type="Resource" id="Resource_7xwxe"]
+script = ExtResource("5_vantv")
+amount = SubResource("Resource_lhuym")
+recipients = SubResource("Resource_lj3gs")
+
+[sub_resource type="Resource" id="Resource_ff5rw"]
+script = ExtResource("4_uui8h")
+
+[sub_resource type="Resource" id="Resource_7jd0v"]
+script = ExtResource("6_l4vr2")
+affected = SubResource("Resource_ff5rw")
+
+[sub_resource type="Resource" id="Resource_7pfx3"]
+script = ExtResource("10_wyauf")
+
+[sub_resource type="Resource" id="Resource_u638o"]
+script = ExtResource("8_jhxw6")
+filter = SubResource("Resource_7pfx3")
+
+[sub_resource type="Resource" id="Resource_46n12"]
+script = ExtResource("9_6agsb")
+targets = Array[ExtResource("8_jhxw6")]([SubResource("Resource_u638o")])
+effects = Array[ExtResource("2_ateoc")]([SubResource("Resource_7xwxe"), SubResource("Resource_7jd0v")])
+
+[sub_resource type="Resource" id="Resource_tgyed"]
+script = ExtResource("2_oyqld")
+generic = 1
+symbols = Array[int]([3])
+
+[resource]
+script = ExtResource("3_6xv70")
+name = "Lava Coil"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_tgyed")
+abilities = Array[ExtResource("1_nr4gt")]([SubResource("Resource_46n12")])
+rarity = 1

@@ -59,10 +59,13 @@ func _a_chaos_node_ahead() -> int:
 
 
 ## Walks the first Node offered until the Hero arrives at an encounter, passing any Store
-## that opens on the way as though it were left at once.
+## that opens on the way as though it were left at once, and answering any Dilemma in passing.
 func _walk_to_an_encounter() -> void:
 	while not _run.stage_visit.must_play():
 		_went_to.clear()
+		if _run.stage_visit.must_answer():
+			assert_eq(_run.answer_in_passing(), "")
+			RunFlow.finish_dilemma()
 		_go_to(_run.stage_visit.choices()[0])
 
 
@@ -166,8 +169,9 @@ func test_arriving_at_a_workshop_opens_the_workshop() -> void:
 	assert_eq(_went_to, [Screens.WORKSHOP] as Array[String])
 
 
-## S5: arriving at any other Node, such as a Chaos Node, opens nothing.
+## S5: arriving at any other Node, such as a Chaos Node that holds no Dilemma, opens nothing.
 func test_arriving_anywhere_else_opens_nothing() -> void:
+	_run.dilemmas.clear()
 	var chaos: int = _a_chaos_node_ahead()
 	await _open()
 

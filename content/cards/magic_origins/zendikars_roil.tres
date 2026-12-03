@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_dpjci"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_0shel"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_j7awb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="3_3hvt5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_gq30q"]
+[ext_resource type="Resource" path="res://content/tokens/elemental_2_2_green.tres" id="4_amm7r"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_0yfav"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="6_tw888"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="7_hp7hp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="8_vojhi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="9_nxavu"]
+
+[sub_resource type="Resource" id="Resource_sem46"]
+script = ExtResource("3_3hvt5")
+token = ExtResource("4_amm7r")
+
+[sub_resource type="Resource" id="Resource_661pi"]
+script = ExtResource("8_vojhi")
+card_type = 4
+
+[sub_resource type="Resource" id="Resource_0nuum"]
+script = ExtResource("9_nxavu")
+filter = SubResource("Resource_661pi")
+whose = 1
+
+[sub_resource type="Resource" id="Resource_f2c2i"]
+script = ExtResource("6_tw888")
+trigger = SubResource("Resource_0nuum")
+effects = Array[ExtResource("2_j7awb")]([SubResource("Resource_sem46")])
+
+[sub_resource type="Resource" id="Resource_4srxw"]
+script = ExtResource("2_0shel")
+generic = 3
+symbols = Array[int]([4, 4])
+
+[resource]
+script = ExtResource("3_gq30q")
+name = "Zendikar's Roil"
+card_types = Array[int]([2])
+mana_cost = SubResource("Resource_4srxw")
+abilities = Array[ExtResource("1_dpjci")]([SubResource("Resource_f2c2i")])
+rarity = 1

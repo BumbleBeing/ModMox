@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_1emjl"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/improvise_ability.gd" id="2_qh2ta"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_ruoyh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_66d44"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_hlhwi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="4_884yf"]
+[ext_resource type="Resource" path="res://content/tokens/thopter_1_1_colorless_flying.tres" id="5_ko85j"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="6_p2spw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="7_3v0t2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_qe2e7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="9_vmxrf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="10_ql3mb"]
+
+[sub_resource type="Resource" id="Resource_j2i4e"]
+script = ExtResource("2_qh2ta")
+
+[sub_resource type="Resource" id="Resource_73eie"]
+script = ExtResource("4_884yf")
+token = ExtResource("5_ko85j")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_wc7k1"]
+script = ExtResource("9_vmxrf")
+
+[sub_resource type="Resource" id="Resource_375qn"]
+script = ExtResource("10_ql3mb")
+filter = SubResource("Resource_wc7k1")
+
+[sub_resource type="Resource" id="Resource_txf8n"]
+script = ExtResource("7_3v0t2")
+trigger = SubResource("Resource_375qn")
+effects = Array[ExtResource("3_66d44")]([SubResource("Resource_73eie")])
+
+[sub_resource type="Resource" id="Resource_83kk4"]
+script = ExtResource("2_ruoyh")
+generic = 3
+symbols = Array[int]([1, 3])
+
+[resource]
+script = ExtResource("3_hlhwi")
+name = "Maverick Thopterist"
+card_types = Array[int]([1])
+subtypes = Array[String](["Human", "Artificer"])
+mana_cost = SubResource("Resource_83kk4")
+power = 2
+toughness = 2
+abilities = Array[ExtResource("1_1emjl")]([SubResource("Resource_j2i4e"), SubResource("Resource_txf8n")])
+rarity = 1

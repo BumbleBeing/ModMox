@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_7oftx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_5ctul"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_iqg1y"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/discard_cards_cost.gd" id="3_k1rh3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_t2hu2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="4_0vo0o"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="5_8md87"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="6_tu35g"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/may_pay_effect.gd" id="7_bakjs"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="8_dywwl"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="9_qdiir"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_gmvlb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="11_i8sbc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="12_ih2t0"]
+
+[sub_resource type="Resource" id="Resource_urjur"]
+script = ExtResource("3_k1rh3")
+
+[sub_resource type="Resource" id="Resource_j536m"]
+script = ExtResource("4_0vo0o")
+value = 1
+
+[sub_resource type="Resource" id="Resource_e8eau"]
+script = ExtResource("5_8md87")
+
+[sub_resource type="Resource" id="Resource_bprsl"]
+script = ExtResource("6_tu35g")
+amount = SubResource("Resource_j536m")
+players = SubResource("Resource_e8eau")
+
+[sub_resource type="Resource" id="Resource_0ecbw"]
+script = ExtResource("7_bakjs")
+cost = SubResource("Resource_urjur")
+effect = SubResource("Resource_bprsl")
+
+[sub_resource type="Resource" id="Resource_3ire0"]
+script = ExtResource("11_i8sbc")
+
+[sub_resource type="Resource" id="Resource_m8hmu"]
+script = ExtResource("12_ih2t0")
+filter = SubResource("Resource_3ire0")
+
+[sub_resource type="Resource" id="Resource_7u6ic"]
+script = ExtResource("9_qdiir")
+trigger = SubResource("Resource_m8hmu")
+effects = Array[ExtResource("2_iqg1y")]([SubResource("Resource_0ecbw")])
+
+[sub_resource type="Resource" id="Resource_f1co4"]
+script = ExtResource("2_5ctul")
+generic = 1
+symbols = Array[int]([3])
+
+[resource]
+script = ExtResource("3_t2hu2")
+name = "Fissure Wizard"
+card_types = Array[int]([1])
+subtypes = Array[String](["Goblin", "Wizard"])
+mana_cost = SubResource("Resource_f1co4")
+power = 2
+toughness = 1
+abilities = Array[ExtResource("1_7oftx")]([SubResource("Resource_7u6ic")])

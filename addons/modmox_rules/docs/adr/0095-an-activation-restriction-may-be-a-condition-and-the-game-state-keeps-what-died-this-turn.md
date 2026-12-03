@@ -27,3 +27,31 @@ Mardu Skullhunter brought raid: "When this creature enters, if you attacked this
 The Agent needed a Timing Tag, `AFTER_ATTACKING`: a permanent spell with an "enters" triggered ability of its own whose intervening "if" is this condition is considered only in its controller's postcombat main phase. Cast before combat, its ability would never trigger; the Monte Carlo search alone would not reliably hold it back, since a Rollout from the first main phase need not cast it later. The tag is worked out from the card's abilities, so a Modification that changes the condition changes the tag.
 
 Left out until a card needs them (ADR 0001): "if you attacked with N or more creatures this turn", "if a creature attacked this turn" said of the other player, and raid on an activated ability or a spell (this same condition would serve).
+
+## Addendum: how many permanents a player sacrificed this turn
+
+Sawblade Skinripper brought "At the beginning of your end step, if you sacrificed one or more permanents this turn, this creature deals that much damage to any target."
+
+**"The number of permanents [players] sacrificed this turn" is a Value, `PermanentsSacrificedThisTurnValue`**, with a `players` Selection, added up over each player selected, as `CardsDrawnThisTurnValue` and `LifeGainedThisTurnValue` are. "If you sacrificed one or more permanents this turn" is a `ValueAtLeastCondition` of it with an amount of 1, so it needs no condition of its own. As Skinripper's intervening "if" (CR 603.4) it is asked as the end step begins, so nothing sacrificed during the end step makes it trigger, and again as the ability resolves. "That much damage" is the same Value as the damage's amount, read as the ability resolves.
+
+**What each player sacrificed this turn is counted on the player**, beside their other counts: `MmPlayer.permanents_sacrificed_this_turn`, counted by `ZoneChangeEvent` as it is applied, for the permanent's controller, whenever a permanent leaves the battlefield because it was sacrificed, wherever it goes. A replacement effect that exiles it instead still leaves it sacrificed (CR 701.21a). A cost and an effect sacrifice alike, and a token is a permanent sacrificed too (CR 111.7). A permanent destroyed, or put into a graveyard for having no toughness (CR 704.5f), was not sacrificed. The count is cleared with the player's other counts as each turn begins, and copied with the player and in the fingerprint. The list of what died this turn could not serve: a permanent sacrificed and exiled instead never died, and a destroyed one died without being sacrificed.
+
+`AbilityText` prints the condition as Oracle does, "if you sacrificed one or more permanents this turn", and the Value "the number of permanents you sacrificed this turn", so Skinripper's "deals that much damage to any target" reads "deals damage to any target equal to the number of permanents you sacrificed this turn" (ADR 0023).
+
+The Agent needed nothing. The end step's trigger asks only its target. Skinripper's "{2}, Sacrifice another creature or enchantment: Put a +1/+1 counter on this creature." has no Timing Tag, so it is weighed whenever it is offered, and the simulation sees a creature that a spell on the stack is about to destroy as worth less than the counter: its Agent test sacrifices that creature in answer to the spell, and keeps it when no spell threatens it.
+
+Left out until a card needs them (ADR 0001): counting the sacrifices of one kind ("if you sacrificed a Food this turn"), and a count kept for the turn of anything else that left the battlefield.
+
+## Addendum: how many spells a player cast this turn
+
+Reverberating Summons brought "At the beginning of each combat, if you've cast two or more spells this turn, this enchantment becomes a 3/3 Monk creature with haste in addition to its other types until end of turn."
+
+**"The number of spells [players] have cast this turn" is a Value, `SpellsCastThisTurnValue`**, with a `players` Selection. It reads the count each player already keeps for "your second spell each turn" (`MmPlayer.spells_cast_this_turn`, `SpellCastTrigger.nth_each_turn`), so it needs no new state: every spell they cast this turn, from wherever they cast it (CR 601.2i), and never a copy, which is not cast (CR 707.10). "If you've cast two or more spells this turn" is a `ValueAtLeastCondition` of it, here an intervening "if" asked as each combat begins, the other player's too.
+
+The Summons becomes a creature through four `CreateContinuousEffect`s on itself until end of turn: the creature card type added (CR 205.1b, ADR 0091), the Monk subtype added, base power and toughness set to 3/3, and haste gained. `AbilityText` says them in that order as one clause, "this enchantment becomes a 3/3 Monk creature with haste until end of turn", and leaves "in addition to its other types" unsaid, as it leaves Destiny Spinner's "It's still a land." unsaid.
+
+`AbilityText` prints the condition "if you've cast two or more spells this turn", and the Value "the number of spells you've cast this turn".
+
+The Agent needed nothing: its Agent test, holding two spells costing {0} with the Summons on the battlefield, casts both in its first main phase and attacks with the Monk.
+
+Left out until a card needs them (ADR 0001): counting only spells of a kind ("two or more noncreature spells"), as `CastAnotherSpellThisTurnCondition`'s filter does for one.

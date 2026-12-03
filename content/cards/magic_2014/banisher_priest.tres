@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_m4iil"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_lxnlk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_o5ftc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_e2l0d"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/exile_effect.gd" id="3_wluaf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_ba3n0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_qrf2r"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="6_7nh8j"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="7_qxip4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="8_q2g34"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="9_y8lrg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/controlled_by_filter.gd" id="10_42laj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="11_g418i"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="12_kmy4f"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="13_pradx"]
+
+[sub_resource type="Resource" id="Resource_axaks"]
+script = ExtResource("4_ba3n0")
+
+[sub_resource type="Resource" id="Resource_yhnuk"]
+script = ExtResource("3_wluaf")
+selection = SubResource("Resource_axaks")
+until_source_leaves = true
+
+[sub_resource type="Resource" id="Resource_mfn8b"]
+script = ExtResource("9_y8lrg")
+
+[sub_resource type="Resource" id="Resource_fv3ux"]
+script = ExtResource("10_42laj")
+whose = 2
+
+[sub_resource type="Resource" id="Resource_fqg1t"]
+script = ExtResource("11_g418i")
+filters = Array[ExtResource("8_q2g34")]([SubResource("Resource_mfn8b"), SubResource("Resource_fv3ux")])
+
+[sub_resource type="Resource" id="Resource_tdfqf"]
+script = ExtResource("7_qxip4")
+filter = SubResource("Resource_fqg1t")
+
+[sub_resource type="Resource" id="Resource_0yjrn"]
+script = ExtResource("12_kmy4f")
+
+[sub_resource type="Resource" id="Resource_2srd8"]
+script = ExtResource("13_pradx")
+filter = SubResource("Resource_0yjrn")
+
+[sub_resource type="Resource" id="Resource_42ig5"]
+script = ExtResource("6_7nh8j")
+trigger = SubResource("Resource_2srd8")
+targets = Array[ExtResource("7_qxip4")]([SubResource("Resource_tdfqf")])
+effects = Array[ExtResource("2_o5ftc")]([SubResource("Resource_yhnuk")])
+
+[sub_resource type="Resource" id="Resource_1ldki"]
+script = ExtResource("2_lxnlk")
+generic = 1
+symbols = Array[int]([0, 0])
+
+[resource]
+script = ExtResource("3_e2l0d")
+name = "Banisher Priest"
+card_types = Array[int]([1])
+subtypes = Array[String](["Human", "Cleric"])
+mana_cost = SubResource("Resource_1ldki")
+power = 2
+toughness = 2
+abilities = Array[ExtResource("1_m4iil")]([SubResource("Resource_42ig5")])
+rarity = 1

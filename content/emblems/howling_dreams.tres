@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_7bp40"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_ovgyk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_d6cv7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/triggering_player_selection.gd" id="4_ty6xo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="5_walfh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="6_01v7f"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="7_6tnjg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_u0dka"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/step_began_trigger.gd" id="9_cuj43"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="10_4rp77"]
+
+[sub_resource type="Resource" id="Resource_0blob"]
+script = ExtResource("3_d6cv7")
+value = 1
+
+[sub_resource type="Resource" id="Resource_e5i8x"]
+script = ExtResource("4_ty6xo")
+
+[sub_resource type="Resource" id="Resource_y2uin"]
+script = ExtResource("5_walfh")
+amount = SubResource("Resource_0blob")
+players = SubResource("Resource_e5i8x")
+
+[sub_resource type="Resource" id="Resource_fg7ik"]
+script = ExtResource("9_cuj43")
+step = 2
+whose = 0
+
+[sub_resource type="Resource" id="Resource_nq4oq"]
+script = ExtResource("7_6tnjg")
+trigger = SubResource("Resource_fg7ik")
+effects = Array[ExtResource("2_ovgyk")]([SubResource("Resource_y2uin")])
+
+[resource]
+script = ExtResource("10_4rp77")
+name = "Howling Dreams"
+abilities = Array[ExtResource("1_7bp40")]([SubResource("Resource_nq4oq")])

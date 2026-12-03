@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_kv2jq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_aijgh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_i8f6t"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_lgf2p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="3_yml58"]
+[ext_resource type="Resource" path="res://content/tokens/food.tres" id="4_iaisw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_mbtoe"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="6_pv66r"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="7_ni5qb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="8_l8wcw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="9_irn7w"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="10_q0fga"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="11_ib1ns"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="12_v572u"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="13_cd2bv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="14_27uto"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="15_swrd2"]
+
+[sub_resource type="Resource" id="Resource_mu8ao"]
+script = ExtResource("3_yml58")
+token = ExtResource("4_iaisw")
+
+[sub_resource type="Resource" id="Resource_lhi6u"]
+script = ExtResource("8_l8wcw")
+
+[sub_resource type="Resource" id="Resource_x1ft8"]
+script = ExtResource("9_irn7w")
+filter = SubResource("Resource_lhi6u")
+
+[sub_resource type="Resource" id="Resource_b1qkt"]
+script = ExtResource("6_pv66r")
+trigger = SubResource("Resource_x1ft8")
+effects = Array[ExtResource("2_aijgh")]([SubResource("Resource_mu8ao")])
+
+[sub_resource type="Resource" id="Resource_xdqk5"]
+script = ExtResource("10_q0fga")
+
+[sub_resource type="Resource" id="Resource_6c8pl"]
+script = ExtResource("11_ib1ns")
+value = -2
+
+[sub_resource type="Resource" id="Resource_igm8r"]
+script = ExtResource("11_ib1ns")
+value = -2
+
+[sub_resource type="Resource" id="Resource_6u7pe"]
+script = ExtResource("12_v572u")
+power = SubResource("Resource_6c8pl")
+toughness = SubResource("Resource_igm8r")
+affected = SubResource("Resource_xdqk5")
+
+[sub_resource type="Resource" id="Resource_tkrjf"]
+script = ExtResource("13_cd2bv")
+continuous = SubResource("Resource_6u7pe")
+
+[sub_resource type="Resource" id="Resource_xpg38"]
+script = ExtResource("15_swrd2")
+
+[sub_resource type="Resource" id="Resource_ncavg"]
+script = ExtResource("7_ni5qb")
+filter = SubResource("Resource_xpg38")
+
+[sub_resource type="Resource" id="Resource_h7p2l"]
+script = ExtResource("14_27uto")
+targets = Array[ExtResource("7_ni5qb")]([SubResource("Resource_ncavg")])
+effects = Array[ExtResource("2_aijgh")]([SubResource("Resource_tkrjf")])
+
+[sub_resource type="Resource" id="Resource_f7y2p"]
+script = ExtResource("2_i8f6t")
+generic = 2
+symbols = Array[int]([2])
+
+[sub_resource type="Resource" id="Resource_vkm14"]
+script = ExtResource("3_lgf2p")
+name = "Puny Snack"
+card_types = Array[int]([3])
+subtypes = Array[String](["Adventure"])
+mana_cost = SubResource("Resource_f7y2p")
+abilities = Array[ExtResource("1_kv2jq")]([SubResource("Resource_h7p2l")])
+
+[sub_resource type="Resource" id="Resource_qicfk"]
+script = ExtResource("2_i8f6t")
+generic = 4
+symbols = Array[int]([4])
+
+[resource]
+script = ExtResource("3_lgf2p")
+name = "Gingerbread Hunter"
+card_types = Array[int]([1])
+subtypes = Array[String](["Giant"])
+mana_cost = SubResource("Resource_qicfk")
+power = 5
+toughness = 5
+abilities = Array[ExtResource("1_kv2jq")]([SubResource("Resource_b1qkt")])
+rarity = 1
+adventure = SubResource("Resource_vkm14")

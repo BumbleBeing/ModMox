@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_7xmef"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_60k02"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_u1hb4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_1oply"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="3_jo0du"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/sacrifice_permanents_cost.gd" id="4_r7cp6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="5_4oy1g"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="6_qfbi1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="7_50gqj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/deal_damage_effect.gd" id="8_13jc8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="10_qgxmo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="11_ogrpg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="12_1bg0l"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_player_filter.gd" id="13_6x6ab"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/any_of_filter.gd" id="14_bv717"]
+
+[sub_resource type="Resource" id="Resource_glbpf"]
+script = ExtResource("3_jo0du")
+
+[sub_resource type="Resource" id="Resource_v16fb"]
+script = ExtResource("4_r7cp6")
+filter = SubResource("Resource_glbpf")
+
+[sub_resource type="Resource" id="Resource_e5vx0"]
+script = ExtResource("6_qfbi1")
+value = 2
+
+[sub_resource type="Resource" id="Resource_c30gm"]
+script = ExtResource("7_50gqj")
+
+[sub_resource type="Resource" id="Resource_nm4pn"]
+script = ExtResource("8_13jc8")
+amount = SubResource("Resource_e5vx0")
+recipients = SubResource("Resource_c30gm")
+
+[sub_resource type="Resource" id="Resource_ubqpa"]
+script = ExtResource("2_60k02")
+generic = 2
+
+[sub_resource type="Resource" id="Resource_dpvja"]
+script = ExtResource("13_6x6ab")
+
+[sub_resource type="Resource" id="Resource_r1uht"]
+script = ExtResource("3_jo0du")
+
+[sub_resource type="Resource" id="Resource_jsgwc"]
+script = ExtResource("14_bv717")
+filters = Array[ExtResource("12_1bg0l")]([SubResource("Resource_dpvja"), SubResource("Resource_r1uht")])
+
+[sub_resource type="Resource" id="Resource_uhg3e"]
+script = ExtResource("11_ogrpg")
+filter = SubResource("Resource_jsgwc")
+
+[sub_resource type="Resource" id="Resource_w1eco"]
+script = ExtResource("10_qgxmo")
+mana_cost = SubResource("Resource_ubqpa")
+costs = Array[ExtResource("2_u1hb4")]([SubResource("Resource_v16fb")])
+targets = Array[ExtResource("11_ogrpg")]([SubResource("Resource_uhg3e")])
+effects = Array[ExtResource("5_4oy1g")]([SubResource("Resource_nm4pn")])
+
+[sub_resource type="Resource" id="Resource_26nix"]
+script = ExtResource("2_60k02")
+symbols = Array[int]([3])
+
+[resource]
+script = ExtResource("3_1oply")
+name = "Weaponize the Monsters"
+card_types = Array[int]([2])
+mana_cost = SubResource("Resource_26nix")
+abilities = Array[ExtResource("1_7xmef")]([SubResource("Resource_w1eco")])
+rarity = 1

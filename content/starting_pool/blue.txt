@@ -1,17 +1,16 @@
 # The Starting Pool's blue list (milestone 22): one card to a line, its path under content/cards/.
+# It is the mainboard of the ModMox Starting Pool cube, https://cubecobra.com/cube/list/6b372134-751d-4c02-b0a9-1b8a61ba2e01,
+# less the cards not yet in Content. A card's Rarity is its Card Definition's.
 
 # Common
 aether_revolt/metallic_rebuke
 aetherdrift/nimble_thopterist
-alpha/merfolk_of_the_pearl_trident
-alpha/prodigal_sorcerer
 alpha/unsummon
 conflux/faerie_mechanist
 core_set_2019/gearsmith_prodigy
 core_set_2021/lofty_denial
 core_set_2021/rousing_read
 dominaria/artificers_assistant
-dominaria_united/impede_momentum
 dominaria_united/shore_up
 duskmourn_house_of_horror/enter_the_enigma
 duskmourn_house_of_horror/tunnel_surveyor
@@ -27,12 +26,14 @@ innistrad_midnight_hunt/consider
 innistrad_midnight_hunt/secrets_of_the_key
 ixalan/depths_of_desire
 ixalan/pirates_prize
+jumpstart/archaeomender
 jumpstart_2022/soul_read
 kamigawa_neon_dynasty/armguard_familiar
 kamigawa_neon_dynasty/network_disruptor
 kamigawa_neon_dynasty/planar_incision
 khans_of_tarkir/disdainful_stroke
 lorwyn_eclipsed/aquitects_defenses
+magic_2011/augury_owl
 mirrodin/thoughtcast
 modern_horizons/scour_all_possibilities
 modern_horizons_2/etherium_spinner
@@ -49,15 +50,12 @@ theros/nimbus_naiad
 theros_beyond_death/eidolon_of_philosophy
 theros_beyond_death/omen_of_the_sea
 throne_of_eldraine/witching_well
-torment/deep_analysis
 wilds_of_eldraine/belunas_gatekeeper
 wilds_of_eldraine/freeze_in_place
 wilds_of_eldraine/obyras_attendants
 zendikar/kraken_hatchling
 
 # Uncommon
-alpha/counterspell
-alpha/water_elemental
 amonkhet/censor
 avacyn_restored/nephalia_smuggler
 bloomburrow/otterball_antics
@@ -84,7 +82,9 @@ the_lost_caverns_of_ixalan/eaten_by_piranhas
 throne_of_eldraine/animating_faerie
 throne_of_eldraine/faerie_vandal
 throne_of_eldraine/hypnotic_sprite
+wilds_of_eldraine/frolicking_familiar
 wilds_of_eldraine/galvanic_giant
+wilds_of_eldraine/threadbind_clique
 
 # Rare
 adventures_in_the_forgotten_realms/mind_flayer
@@ -94,8 +94,6 @@ dominaria_united/aether_channeler
 eldritch_moon/niblis_of_frost
 magic_origins/soulblade_djinn
 rivals_of_ixalan/warkite_marauder
-scourge/stifle
-the_hobbit/most_decrepit_old_bird
 theros_beyond_death/wavebreak_hippocamp
 throne_of_eldraine/mirrormade
 throne_of_eldraine/shimmer_dragon

@@ -63,9 +63,11 @@ func test_the_run_is_saved_as_each_of_its_screens_opens() -> void:
 
 
 ## S2: arriving at a Node that is not an encounter (nor, from milestones 24 and 25, a Store or
-## a Workshop) saves the run on the Stage Map, with the Hero on that Node.
+## a Workshop, nor from milestone 27 a Chaos Node that holds a Dilemma) saves the run on the
+## Stage Map, with the Hero on that Node.
 func test_arriving_anywhere_saves_the_run_with_the_hero_there() -> void:
 	var run: Run = _on_the_map()
+	run.dilemmas.clear()
 	run.move_to(_a_chaos_node_ahead(run))
 
 	assert_eq(RunFlow.arrive(), RunFlow.Screen.NONE)
@@ -96,6 +98,7 @@ func test_nothing_is_saved_during_an_encounter_or_in_the_deckbuilder() -> void:
 ## S2: Continue reopens the Screen the run was saved on, with the run as it was.
 func test_continue_reopens_the_screen_the_run_was_saved_on() -> void:
 	var run: Run = _on_the_map()
+	run.dilemmas.clear()
 	run.move_to(_a_chaos_node_ahead(run))
 	RunFlow.arrive()
 	var node: int = run.stage_visit.current

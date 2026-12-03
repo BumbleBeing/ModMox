@@ -4622,3 +4622,64 @@ static func cast_divided(engine: MmEngine, card_name: String, chosen: Array[MmRe
 	if error == "" and engine.pending_decision() is DivideAmongTargetsDecision:
 		error = divide(engine, shares)
 	return error if error != "" else auto_pay(engine)
+
+
+# --- Card track: the permanents sacrificed this turn --------------------------------------------
+
+
+## "The number of permanents [param players] sacrificed this turn" (engine ADR 0095's second
+## addendum), "you" unless others are given.
+static func permanents_sacrificed_this_turn(players: MmSelection = null) -> PermanentsSacrificedThisTurnValue:
+	var value: PermanentsSacrificedThisTurnValue = PermanentsSacrificedThisTurnValue.new()
+	value.players = players if players != null else you()
+	return value
+
+
+## A 1/1 costing {0} after Sawblade Skinripper's last ability: "At the beginning of your end
+## step, if you sacrificed one or more permanents this turn, this creature deals X damage to
+## each opponent, where X is the number of permanents you sacrificed this turn."
+static func ripper(card_name: String = "Ripper") -> MmCardDefinition:
+	var damage: DealDamageEffect = DealDamageEffect.new()
+	damage.amount = permanents_sacrificed_this_turn()
+	damage.recipients = EachOpponentSelection.new()
+	return creature(card_name, 1, 1, [triggered(at_step(MmTurn.Step.END, MmTrigger.Whose.YOU), [damage], [],
+		at_least(permanents_sacrificed_this_turn(), 1))])
+
+
+# --- Card track: the spells cast this turn ---------------------------------------------------
+
+
+## "The number of spells [param players] have cast this turn" (engine ADR 0095's third
+## addendum), "you" unless others are given.
+static func spells_cast_this_turn(players: MmSelection = null) -> SpellsCastThisTurnValue:
+	var value: SpellsCastThisTurnValue = SpellsCastThisTurnValue.new()
+	value.players = players if players != null else you()
+	return value
+
+
+## An enchantment costing {0} with Reverberating Summons's first ability: "At the beginning
+## of each combat, if you've cast two or more spells this turn, this enchantment becomes a
+## 3/3 Monk creature with haste in addition to its other types until end of turn."
+static func summons(card_name: String = "Summons") -> MmCardDefinition:
+	var effects: Array[MmEffect] = [
+		until_end_of_turn(add_card_types([MmCardTypes.CardType.CREATURE], SourceSelection.new())),
+		until_end_of_turn(add_subtypes(["Monk"], SourceSelection.new())),
+		until_end_of_turn(set_pt(3, 3, SourceSelection.new())),
+		until_end_of_turn(gain_abilities([HasteAbility.new()], SourceSelection.new()))]
+	return enchantment(card_name, [triggered(at_step(MmTurn.Step.BEGINNING_OF_COMBAT, MmTrigger.Whose.ANY), effects, [],
+		at_least(spells_cast_this_turn(), 2))])
+
+
+# --- Card track: discarding your hand as a cost ------------------------------------------------
+
+
+## "Discard your hand" as a cost (CR 701.9a, 118, engine ADR 0088's sixth addendum).
+static func discard_hand_cost() -> DiscardHandCost:
+	return DiscardHandCost.new()
+
+
+## An enchantment costing {0} with Reverberating Summons's second ability at {1}: "{1},
+## Discard your hand, Sacrifice this enchantment: Draw two cards."
+static func rummage(card_name: String = "Rummage") -> MmCardDefinition:
+	var costs: Array[MmCost] = [discard_hand_cost(), SacrificeThisCost.new()]
+	return enchantment(card_name, [activated(mana_cost(1), costs, [draw_cards(2, you())])])

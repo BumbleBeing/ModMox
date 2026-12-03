@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_oic3i"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flying_ability.gd" id="2_mp8u7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_qbnr2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_45f3i"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_jp2c3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/destroy_effect.gd" id="4_j6jcx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="5_218aw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="6_egdy7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="7_2o3sn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="8_i7gb1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="9_qxy0c"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="10_crpfx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_tapped_filter.gd" id="11_fnhqy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="12_734co"]
+
+[sub_resource type="Resource" id="Resource_agjse"]
+script = ExtResource("2_mp8u7")
+
+[sub_resource type="Resource" id="Resource_fuwfu"]
+script = ExtResource("5_218aw")
+
+[sub_resource type="Resource" id="Resource_2vxlc"]
+script = ExtResource("4_j6jcx")
+selection = SubResource("Resource_fuwfu")
+
+[sub_resource type="Resource" id="Resource_ngm7q"]
+script = ExtResource("10_crpfx")
+
+[sub_resource type="Resource" id="Resource_akdle"]
+script = ExtResource("11_fnhqy")
+
+[sub_resource type="Resource" id="Resource_c2dbc"]
+script = ExtResource("12_734co")
+filters = Array[ExtResource("9_qxy0c")]([SubResource("Resource_ngm7q"), SubResource("Resource_akdle")])
+
+[sub_resource type="Resource" id="Resource_eu6nl"]
+script = ExtResource("7_2o3sn")
+filter = SubResource("Resource_c2dbc")
+
+[sub_resource type="Resource" id="Resource_jb2so"]
+script = ExtResource("8_i7gb1")
+targets = Array[ExtResource("7_2o3sn")]([SubResource("Resource_eu6nl")])
+effects = Array[ExtResource("3_45f3i")]([SubResource("Resource_2vxlc")])
+
+[sub_resource type="Resource" id="Resource_6fs7h"]
+script = ExtResource("2_qbnr2")
+generic = 2
+symbols = Array[int]([0])
+
+[sub_resource type="Resource" id="Resource_k0g1h"]
+script = ExtResource("3_jp2c3")
+name = "Rip the Seams"
+card_types = Array[int]([3])
+subtypes = Array[String](["Adventure"])
+mana_cost = SubResource("Resource_6fs7h")
+abilities = Array[ExtResource("1_oic3i")]([SubResource("Resource_jb2so")])
+
+[sub_resource type="Resource" id="Resource_p60u6"]
+script = ExtResource("2_qbnr2")
+generic = 3
+symbols = Array[int]([1])
+
+[resource]
+script = ExtResource("3_jp2c3")
+name = "Threadbind Clique"
+card_types = Array[int]([1])
+subtypes = Array[String](["Faerie"])
+mana_cost = SubResource("Resource_p60u6")
+power = 3
+toughness = 3
+abilities = Array[ExtResource("1_oic3i")]([SubResource("Resource_agjse")])
+rarity = 1
+adventure = SubResource("Resource_k0g1h")

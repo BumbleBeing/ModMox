@@ -1,4 +1,6 @@
 # The Starting Pool's lands list (milestone 22): one card to a line, its path under content/cards/.
+# It is the mainboard of the ModMox Starting Pool cube, https://cubecobra.com/cube/list/6b372134-751d-4c02-b0a9-1b8a61ba2e01,
+# less the cards not yet in Content. A card's Rarity is its Card Definition's.
 
 # Common
 commander_2016/ash_barrens
@@ -26,4 +28,3 @@ shards_of_alara/savage_lands
 shards_of_alara/seaside_citadel
 
 # Rare
-ravnica_city_of_guilds/temple_garden

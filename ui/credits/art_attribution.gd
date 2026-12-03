@@ -3,7 +3,8 @@ extends RefCounted
 ## What the Credits' Art Attribution page lists (game glossary; milestone 19, signed off as
 ## step 3 of prototypes/run_ends): the artist of every picture the game borrows, read from
 ## the art manifests, in three groups each sorted by name. "Card Art", every card's and
-## token's: "Lightning Bolt — Christopher Rush, LEA #161", a token as "Cat token". "Emblem
+## token's, and the art of each card a Dilemma shows (milestone 27): "Lightning Bolt —
+## Christopher Rush, LEA #161", a token as "Cat token". "Emblem
 ## Art", left out while no Emblem has art. "Portraits", the card art each was drawn after,
 ## gathered from the Portrait grids by tools/sprites/gather_portrait_credits.sh: "Portrait of
 ## Adorned Pouncer, after art by Slawomir Maniak, HOU #2".
@@ -74,9 +75,12 @@ static func _add(group: Group, line: String) -> void:
 		group.lines.append(line)
 
 
-## Each card's name, by its file's name.
+## Each card's name, by its file's name, and the name of each card whose art a Dilemma shows,
+## by its art key.
 static func _card_names() -> Dictionary[String, String]:
 	var names: Dictionary[String, String] = {}
+	for card_name: String in ContentDilemmas.art_names():
+		names[ArtLibrary.card_key(card_name)] = card_name
 	for card: MmCardDefinition in ContentCards.all():
 		names[card.resource_path.get_file().get_basename()] = card.name
 	return names

@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_i64o1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_2ni5c"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_ueqq2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_huasx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_jm1yi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/each_opponent_selection.gd" id="4_gc628"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/deal_damage_effect.gd" id="5_6en1x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="6_i1mir"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/gain_life_effect.gd" id="7_exqth"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="8_df1kj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="9_w5dtt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_ofceg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/spell_cast_trigger.gd" id="11_1cvwt"]
+
+[sub_resource type="Resource" id="Resource_dsphd"]
+script = ExtResource("3_huasx")
+value = 2
+
+[sub_resource type="Resource" id="Resource_sjwhk"]
+script = ExtResource("4_gc628")
+
+[sub_resource type="Resource" id="Resource_pw12m"]
+script = ExtResource("5_6en1x")
+amount = SubResource("Resource_dsphd")
+recipients = SubResource("Resource_sjwhk")
+
+[sub_resource type="Resource" id="Resource_dlc4q"]
+script = ExtResource("3_huasx")
+value = 2
+
+[sub_resource type="Resource" id="Resource_tiblr"]
+script = ExtResource("6_i1mir")
+
+[sub_resource type="Resource" id="Resource_7i5ff"]
+script = ExtResource("7_exqth")
+amount = SubResource("Resource_dlc4q")
+players = SubResource("Resource_tiblr")
+
+[sub_resource type="Resource" id="Resource_cn6qb"]
+script = ExtResource("11_1cvwt")
+whose = 1
+nth_each_turn = 2
+
+[sub_resource type="Resource" id="Resource_s3ixo"]
+script = ExtResource("9_w5dtt")
+trigger = SubResource("Resource_cn6qb")
+effects = Array[ExtResource("2_2ni5c")]([SubResource("Resource_pw12m"), SubResource("Resource_7i5ff")])
+
+[sub_resource type="Resource" id="Resource_qq1ru"]
+script = ExtResource("2_ueqq2")
+generic = 1
+symbols = Array[int]([3, 0])
+
+[resource]
+script = ExtResource("3_jm1yi")
+name = "Cori Mountain Stalwart"
+card_types = Array[int]([1])
+subtypes = Array[String](["Human", "Monk"])
+mana_cost = SubResource("Resource_qq1ru")
+power = 3
+toughness = 3
+abilities = Array[ExtResource("1_i64o1")]([SubResource("Resource_s3ixo")])
+rarity = 1

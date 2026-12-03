@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="Dilemma" format=3]
+
+[ext_resource type="Script" path="res://run/dilemma_choice.gd" id="1_f8xp8"]
+[ext_resource type="Script" path="res://run/dilemma_fall.gd" id="2_a560u"]
+[ext_resource type="Script" path="res://run/consequence.gd" id="3_nlkso"]
+[ext_resource type="Resource" path="res://content/mods/flashy.tres" id="4_njxyi"]
+[ext_resource type="Script" path="res://run/starting_conditions/opening_hand_starting_condition.gd" id="5_a6ldo"]
+[ext_resource type="Script" path="res://run/dilemma.gd" id="6_fv81j"]
+
+[sub_resource type="Resource" id="Resource_yu2bm"]
+script = ExtResource("3_nlkso")
+kind = 1
+amount = 1
+
+[sub_resource type="Resource" id="Resource_vsdsh"]
+script = ExtResource("3_nlkso")
+kind = 6
+mod = ExtResource("4_njxyi")
+
+[sub_resource type="Resource" id="Resource_jte02"]
+script = ExtResource("2_a560u")
+odds = 50
+words = "You dance until the stars go out. You wake in wet grass feeling years younger, and something you carry glitters in a way that it hadn't before."
+button = "Brush off the dew"
+consequences = Array[ExtResource("3_nlkso")]([SubResource("Resource_yu2bm"), SubResource("Resource_vsdsh")])
+
+[sub_resource type="Resource" id="Resource_i7cqy"]
+script = ExtResource("3_nlkso")
+kind = 3
+
+[sub_resource type="Resource" id="Resource_jgpom"]
+script = ExtResource("5_a6ldo")
+fewer_cards = 1
+
+[sub_resource type="Resource" id="Resource_4ank5"]
+script = ExtResource("3_nlkso")
+kind = 7
+starting_condition = SubResource("Resource_jgpom")
+
+[sub_resource type="Resource" id="Resource_bjv5e"]
+script = ExtResource("2_a560u")
+odds = 50
+words = "You dance until the stars go out. You wake up a mile away, with your boots on the wrong feet and your pack lighter than when you arrived."
+button = "Find the road"
+consequences = Array[ExtResource("3_nlkso")]([SubResource("Resource_i7cqy"), SubResource("Resource_4ank5")])
+
+[sub_resource type="Resource" id="Resource_tm53w"]
+script = ExtResource("1_f8xp8")
+words = "Take her hand"
+falls = Array[ExtResource("2_a560u")]([SubResource("Resource_jte02"), SubResource("Resource_bjv5e")])
+
+[sub_resource type="Resource" id="Resource_4h286"]
+script = ExtResource("2_a560u")
+words = "The music follows you for a mile. Then, quite suddenly, you can't even remember the tune."
+button = "Carry on"
+
+[sub_resource type="Resource" id="Resource_2gky6"]
+script = ExtResource("1_f8xp8")
+words = "Plug your ears and walk"
+falls = Array[ExtResource("2_a560u")]([SubResource("Resource_4h286")])
+
+[resource]
+script = ExtResource("6_fv81j")
+title = "A Fateful Dance"
+art = "Faerie Guidemother"
+words = "You stumble into a garden that seems to appear before your very eyes. The flowers start to play a sultry sweet melody, like thousands of tiny gramophones. A pale lady with a moth's wings flies up and holds out her hand. \"One dance,\" she says. \"What could be the harm?\""
+choices = Array[ExtResource("1_f8xp8")]([SubResource("Resource_tm53w"), SubResource("Resource_2gky6")])

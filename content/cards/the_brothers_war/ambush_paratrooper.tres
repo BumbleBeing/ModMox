@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_ncsbu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_2exei"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flash_ability.gd" id="2_jrba6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flying_ability.gd" id="3_7qxl1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_o0oab"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="4_mv3en"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="5_tn32t"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="6_urhy4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="7_85dp6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/controlled_by_filter.gd" id="8_6fxc2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="9_5xie6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/each_selection.gd" id="10_aj2jx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="11_wggko"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="12_356km"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="13_dediu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="15_t4vta"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="16_rub52"]
+
+[sub_resource type="Resource" id="Resource_rhxko"]
+script = ExtResource("2_jrba6")
+
+[sub_resource type="Resource" id="Resource_pbiqd"]
+script = ExtResource("3_7qxl1")
+
+[sub_resource type="Resource" id="Resource_wxnpi"]
+script = ExtResource("7_85dp6")
+
+[sub_resource type="Resource" id="Resource_6he4j"]
+script = ExtResource("8_6fxc2")
+
+[sub_resource type="Resource" id="Resource_lxc28"]
+script = ExtResource("9_5xie6")
+filters = Array[ExtResource("6_urhy4")]([SubResource("Resource_wxnpi"), SubResource("Resource_6he4j")])
+
+[sub_resource type="Resource" id="Resource_wnhxq"]
+script = ExtResource("10_aj2jx")
+filter = SubResource("Resource_lxc28")
+
+[sub_resource type="Resource" id="Resource_04nc0"]
+script = ExtResource("11_wggko")
+value = 1
+
+[sub_resource type="Resource" id="Resource_tox1d"]
+script = ExtResource("11_wggko")
+value = 1
+
+[sub_resource type="Resource" id="Resource_nahbb"]
+script = ExtResource("12_356km")
+power = SubResource("Resource_04nc0")
+toughness = SubResource("Resource_tox1d")
+affected = SubResource("Resource_wnhxq")
+
+[sub_resource type="Resource" id="Resource_g53am"]
+script = ExtResource("13_dediu")
+continuous = SubResource("Resource_nahbb")
+
+[sub_resource type="Resource" id="Resource_an0hj"]
+script = ExtResource("2_2exei")
+generic = 5
+
+[sub_resource type="Resource" id="Resource_51opi"]
+script = ExtResource("15_t4vta")
+mana_cost = SubResource("Resource_an0hj")
+effects = Array[ExtResource("5_tn32t")]([SubResource("Resource_g53am")])
+
+[sub_resource type="Resource" id="Resource_xlu6d"]
+script = ExtResource("2_2exei")
+generic = 1
+symbols = Array[int]([0])
+
+[resource]
+script = ExtResource("3_o0oab")
+name = "Ambush Paratrooper"
+card_types = Array[int]([1])
+subtypes = Array[String](["Human", "Soldier"])
+mana_cost = SubResource("Resource_xlu6d")
+power = 1
+toughness = 2
+abilities = Array[ExtResource("1_ncsbu")]([SubResource("Resource_rhxko"), SubResource("Resource_pbiqd"), SubResource("Resource_51opi")])

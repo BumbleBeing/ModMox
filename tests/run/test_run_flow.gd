@@ -55,9 +55,11 @@ func test_arriving_at_a_store_opens_the_store() -> void:
 	assert_null(RunFlow.villain)
 
 
-## Arriving at a Workshop opens nothing yet (milestone 25).
+## Arriving at a Chaos Node that holds no Dilemma opens nothing (one that holds one opens its
+## scene from milestone 27).
 func test_arriving_anywhere_else_opens_nothing() -> void:
 	var run: Run = _on_the_map()
+	run.dilemmas.clear()
 	run.move_to(_a_chaos_node_ahead(run))
 
 	assert_eq(run.stage_visit.node().kind, StageMap.Kind.CHAOS)

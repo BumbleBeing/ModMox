@@ -1,15 +1,11 @@
 # The Starting Pool's black list (milestone 22): one card to a line, its path under content/cards/.
+# It is the mainboard of the ModMox Starting Pool cube, https://cubecobra.com/cube/list/6b372134-751d-4c02-b0a9-1b8a61ba2e01,
+# less the cards not yet in Content. A card's Rarity is its Card Definition's.
 
 # Common
 aetherdrift/chitin_gravestalker
 aetherdrift/grim_bauble
 aetherdrift/pactdoll_terror
-alpha/dark_ritual
-alpha/drudge_skeletons
-alpha/frozen_shade
-alpha/raise_dead
-alpha/scathe_zombies
-alpha/terror
 avacyn_restored/butcher_ghoul
 bloomburrow/savor
 duskmourn_house_of_horror/appendage_amalgam
@@ -33,7 +29,6 @@ modern_horizons_2/world_weary
 phyrexia_all_will_be_one/cutthroat_centurion
 rivals_of_ixalan/dusk_legion_zealot
 scars_of_mirrodin/grasp_of_darkness
-scars_of_mirrodin/instill_infection
 secrets_of_strixhaven/send_in_the_pest
 secrets_of_strixhaven/sneering_shadewriter
 shadows_over_innistrad/sanitarium_skeleton
@@ -41,8 +36,10 @@ shards_of_alara/glaze_fiend
 the_brothers_war/moment_of_defiance
 the_brothers_war/powerstone_fracture
 the_brothers_war/thraxodemon
+theros/baleful_eidolon
 theros_beyond_death/mires_grasp
 theros_beyond_death/omen_of_the_dead
+theros_beyond_death/soulreaper_of_mogis
 throne_of_eldraine/bake_into_a_pie
 urzas_legacy/unearth
 war_of_the_spark/banehound
@@ -54,7 +51,7 @@ zendikar_rising/marauding_blight_priest
 
 # Uncommon
 aether_revolt/sly_requisitioner
-alpha/black_knight
+archenemy/reassembling_skeleton
 bloomburrow/hazels_nocturne
 bloomburrow/sinister_monolith
 commander_legends_battle_for_baldurs_gate/ghost_lantern

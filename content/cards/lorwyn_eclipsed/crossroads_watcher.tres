@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_qr5jm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_e20cf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/trample_ability.gd" id="2_p8aos"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_m7dyk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_s3f3s"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/source_selection.gd" id="4_b2nnt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="5_alnya"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="6_501rb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="7_oqame"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="8_523i2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="9_73jkn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_6bmea"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="11_pf0um"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="12_su5q7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="13_yeiyd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/not_filter.gd" id="14_rbjik"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="15_n0yx0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="16_5kr0e"]
+
+[sub_resource type="Resource" id="Resource_1byc7"]
+script = ExtResource("2_p8aos")
+
+[sub_resource type="Resource" id="Resource_6f26f"]
+script = ExtResource("4_b2nnt")
+
+[sub_resource type="Resource" id="Resource_j1cyr"]
+script = ExtResource("5_alnya")
+value = 1
+
+[sub_resource type="Resource" id="Resource_40jtb"]
+script = ExtResource("5_alnya")
+
+[sub_resource type="Resource" id="Resource_cx4td"]
+script = ExtResource("6_501rb")
+power = SubResource("Resource_j1cyr")
+toughness = SubResource("Resource_40jtb")
+affected = SubResource("Resource_6f26f")
+
+[sub_resource type="Resource" id="Resource_kkuld"]
+script = ExtResource("7_oqame")
+continuous = SubResource("Resource_cx4td")
+
+[sub_resource type="Resource" id="Resource_t8don"]
+script = ExtResource("12_su5q7")
+
+[sub_resource type="Resource" id="Resource_qo406"]
+script = ExtResource("13_yeiyd")
+
+[sub_resource type="Resource" id="Resource_hnow8"]
+script = ExtResource("14_rbjik")
+filter = SubResource("Resource_qo406")
+
+[sub_resource type="Resource" id="Resource_psdmv"]
+script = ExtResource("15_n0yx0")
+filters = Array[ExtResource("11_pf0um")]([SubResource("Resource_t8don"), SubResource("Resource_hnow8")])
+
+[sub_resource type="Resource" id="Resource_usmlb"]
+script = ExtResource("16_5kr0e")
+filter = SubResource("Resource_psdmv")
+whose = 1
+
+[sub_resource type="Resource" id="Resource_i2npg"]
+script = ExtResource("9_73jkn")
+trigger = SubResource("Resource_usmlb")
+effects = Array[ExtResource("3_s3f3s")]([SubResource("Resource_kkuld")])
+
+[sub_resource type="Resource" id="Resource_vi1bt"]
+script = ExtResource("2_e20cf")
+generic = 2
+symbols = Array[int]([4])
+
+[resource]
+script = ExtResource("3_m7dyk")
+name = "Crossroads Watcher"
+card_types = Array[int]([1])
+subtypes = Array[String](["Kithkin", "Ranger"])
+mana_cost = SubResource("Resource_vi1bt")
+power = 3
+toughness = 3
+abilities = Array[ExtResource("1_qr5jm")]([SubResource("Resource_1byc7"), SubResource("Resource_i2npg")])

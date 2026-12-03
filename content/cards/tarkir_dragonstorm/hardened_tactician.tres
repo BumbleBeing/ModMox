@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_2tm6m"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_iukds"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_pq88v"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_13kby"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_token_filter.gd" id="3_e6rjc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/sacrifice_permanents_cost.gd" id="4_fnjh7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="5_mvjqa"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="6_6qda3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="7_5tbis"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="8_5gvan"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="10_8nsr4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="11_ajvyv"]
+
+[sub_resource type="Resource" id="Resource_q8ecv"]
+script = ExtResource("3_e6rjc")
+
+[sub_resource type="Resource" id="Resource_kair1"]
+script = ExtResource("4_fnjh7")
+filter = SubResource("Resource_q8ecv")
+
+[sub_resource type="Resource" id="Resource_d3ln3"]
+script = ExtResource("6_6qda3")
+value = 1
+
+[sub_resource type="Resource" id="Resource_pi16a"]
+script = ExtResource("7_5tbis")
+
+[sub_resource type="Resource" id="Resource_004hb"]
+script = ExtResource("8_5gvan")
+amount = SubResource("Resource_d3ln3")
+players = SubResource("Resource_pi16a")
+
+[sub_resource type="Resource" id="Resource_opb53"]
+script = ExtResource("2_iukds")
+generic = 1
+
+[sub_resource type="Resource" id="Resource_d51m6"]
+script = ExtResource("10_8nsr4")
+mana_cost = SubResource("Resource_opb53")
+costs = Array[ExtResource("2_pq88v")]([SubResource("Resource_kair1")])
+effects = Array[ExtResource("5_mvjqa")]([SubResource("Resource_004hb")])
+
+[sub_resource type="Resource" id="Resource_hy467"]
+script = ExtResource("2_iukds")
+generic = 1
+symbols = Array[int]([0, 2])
+
+[resource]
+script = ExtResource("3_13kby")
+name = "Hardened Tactician"
+card_types = Array[int]([1])
+subtypes = Array[String](["Human", "Warrior"])
+mana_cost = SubResource("Resource_hy467")
+power = 2
+toughness = 4
+abilities = Array[ExtResource("1_2tm6m")]([SubResource("Resource_d51m6")])
+rarity = 1

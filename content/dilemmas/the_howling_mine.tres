@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="Dilemma" format=3]
+
+[ext_resource type="Script" path="res://run/dilemma_choice.gd" id="1_s2mn0"]
+[ext_resource type="Script" path="res://run/dilemma_fall.gd" id="2_p4fcq"]
+[ext_resource type="Script" path="res://run/consequence.gd" id="3_4cusj"]
+[ext_resource type="Resource" path="res://content/emblems/howling_dreams.tres" id="4_v3pdv"]
+[ext_resource type="Script" path="res://run/starting_conditions/emblem_starting_condition.gd" id="5_qgo4r"]
+[ext_resource type="Resource" path="res://content/cards/alpha/howling_mine.tres" id="6_02t12"]
+[ext_resource type="Script" path="res://run/dilemma.gd" id="7_xfesj"]
+
+[sub_resource type="Resource" id="Resource_dcf7t"]
+script = ExtResource("5_qgo4r")
+emblem = ExtResource("4_v3pdv")
+
+[sub_resource type="Resource" id="Resource_kode2"]
+script = ExtResource("3_4cusj")
+kind = 7
+starting_condition = SubResource("Resource_dcf7t")
+
+[sub_resource type="Resource" id="Resource_kb8tr"]
+script = ExtResource("2_p4fcq")
+words = "You dream wildly and vividly of sprawling landscapes, long-lost secrets, and powers unbeknownst to even the wisest sages. You wake knowing more than you did before, with the uneasy feeling that someone, somewhere, feels the same way."
+button = "Carry on"
+consequences = Array[ExtResource("3_4cusj")]([SubResource("Resource_kode2")])
+
+[sub_resource type="Resource" id="Resource_0o7g8"]
+script = ExtResource("1_s2mn0")
+words = "Sleep on the step"
+falls = Array[ExtResource("2_p4fcq")]([SubResource("Resource_kb8tr")])
+
+[sub_resource type="Resource" id="Resource_l0gdq"]
+script = ExtResource("3_4cusj")
+kind = 2
+card = ExtResource("6_02t12")
+
+[sub_resource type="Resource" id="Resource_s1gtx"]
+script = ExtResource("2_p4fcq")
+words = "A stone breaks away in your hand, still moaning faintly. The yellow lights watch as you put it in your pack."
+button = "Carry on"
+consequences = Array[ExtResource("3_4cusj")]([SubResource("Resource_l0gdq")])
+
+[sub_resource type="Resource" id="Resource_17yxq"]
+script = ExtResource("1_s2mn0")
+words = "Chip off a piece of the lintel"
+falls = Array[ExtResource("2_p4fcq")]([SubResource("Resource_s1gtx")])
+
+[sub_resource type="Resource" id="Resource_k7ogi"]
+script = ExtResource("2_p4fcq")
+words = "The moaning follows you down the valley, and ceases at the first bend."
+button = "Carry on"
+
+[sub_resource type="Resource" id="Resource_4htrq"]
+script = ExtResource("1_s2mn0")
+words = "Cover your ears and pass by"
+falls = Array[ExtResource("2_p4fcq")]([SubResource("Resource_k7ogi")])
+
+[resource]
+script = ExtResource("7_xfesj")
+title = "The Howling Mine"
+art = "Howling Mine"
+words = "Wind moans out of an old mine's mouth, and two yellow lights sway in the dark. A sign nailed to the lintel reads: SLEEP HERE AND DREAM TRUE. In smaller letters: AS WILL YOUR ENEMIES."
+choices = Array[ExtResource("1_s2mn0")]([SubResource("Resource_0o7g8"), SubResource("Resource_17yxq"), SubResource("Resource_4htrq")])

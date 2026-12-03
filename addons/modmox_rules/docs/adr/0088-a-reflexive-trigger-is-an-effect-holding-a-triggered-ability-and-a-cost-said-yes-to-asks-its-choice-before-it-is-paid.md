@@ -69,3 +69,15 @@ Wildborn Preserver says "Whenever another non-Human creature you control enters,
 
 The Agent needs nothing of its own: what the "you may pay {X}" offers asks nothing as it begins, so only the most X is worth paying, which a CHEAP Agent pays and a FULL one weighs against declining.
 
+
+## Addendum: discarding your hand as a cost
+
+Reverberating Summons brought "{1}{R}, Discard your hand, Sacrifice this enchantment: Draw two cards.", the first cost that discards a whole hand.
+
+**`DiscardHandCost` is "Discard your hand" as a cost** (CR 701.9a), with no fields. It asks nothing: every card of the payer's hand goes to their graveyard in one batch (ADR 0017). It is always payable, an empty hand too, since discarding a hand of no cards still discards your hand, as Lion's Eye Diamond's ruling says. A `DiscardCardsCost` counting the hand was turned down: its count is fixed as the card is written, and it cannot be paid with fewer cards. `CastProcedure` pays it as it pays every cost that asks nothing, once the mana is paid (CR 601.2h lets the costs be paid in any order), and it needs nothing of its source, so the Summons's own sacrifice beside it does not matter.
+
+`AbilityText` says "Discard your hand". On the Encounter Screen nothing changes: the ability is clicked as any other, and nothing is asked of the hand.
+
+The Agent needed nothing of its own: the simulation sees the hand gone. An ability that only draws has the Timing Tag `SPARE_MANA`, so it is weighed at the other player's end step, where its Agent test trades the Summons for two cards with an empty hand and keeps a hand of good cards.
+
+Left out until a card needs them (ADR 0001): "discard your hand" as an effect, and "discard your hand, then draw that many cards".

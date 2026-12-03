@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_hwelb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_ia1ng"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_ooue2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_3et3a"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_yk62o"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/triggering_object_selection.gd" id="4_6i18m"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/put_counters_effect.gd" id="5_4u61d"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/may_pay_effect.gd" id="7_7qvao"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="8_5ql8h"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="9_muges"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_gc4xw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="11_f7km2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="12_jyvyj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="13_k7fr6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/sacrifice_this_cost.gd" id="14_wj2fe"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="15_8y0hp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/controlled_by_filter.gd" id="16_oqi8e"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="17_17rte"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/each_selection.gd" id="18_3ydfd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="19_ysc3v"]
+
+[sub_resource type="Resource" id="Resource_deyid"]
+script = ExtResource("3_yk62o")
+value = 1
+
+[sub_resource type="Resource" id="Resource_eyi1r"]
+script = ExtResource("4_6i18m")
+
+[sub_resource type="Resource" id="Resource_d6p6t"]
+script = ExtResource("5_4u61d")
+amount = SubResource("Resource_deyid")
+recipients = SubResource("Resource_eyi1r")
+
+[sub_resource type="Resource" id="Resource_o0gkv"]
+script = ExtResource("2_ooue2")
+generic = 1
+
+[sub_resource type="Resource" id="Resource_tyity"]
+script = ExtResource("7_7qvao")
+mana_cost = SubResource("Resource_o0gkv")
+effect = SubResource("Resource_d6p6t")
+
+[sub_resource type="Resource" id="Resource_d2cwo"]
+script = ExtResource("11_f7km2")
+
+[sub_resource type="Resource" id="Resource_42byx"]
+script = ExtResource("12_jyvyj")
+filter = SubResource("Resource_d2cwo")
+whose = 1
+
+[sub_resource type="Resource" id="Resource_tkk7c"]
+script = ExtResource("9_muges")
+trigger = SubResource("Resource_42byx")
+effects = Array[ExtResource("2_ia1ng")]([SubResource("Resource_tyity")])
+
+[sub_resource type="Resource" id="Resource_b2xug"]
+script = ExtResource("14_wj2fe")
+
+[sub_resource type="Resource" id="Resource_hq44s"]
+script = ExtResource("3_yk62o")
+value = 1
+
+[sub_resource type="Resource" id="Resource_b128r"]
+script = ExtResource("11_f7km2")
+
+[sub_resource type="Resource" id="Resource_u6c3l"]
+script = ExtResource("16_oqi8e")
+
+[sub_resource type="Resource" id="Resource_y8l62"]
+script = ExtResource("17_17rte")
+filters = Array[ExtResource("15_8y0hp")]([SubResource("Resource_b128r"), SubResource("Resource_u6c3l")])
+
+[sub_resource type="Resource" id="Resource_dotdq"]
+script = ExtResource("18_3ydfd")
+filter = SubResource("Resource_y8l62")
+
+[sub_resource type="Resource" id="Resource_p4v2b"]
+script = ExtResource("5_4u61d")
+amount = SubResource("Resource_hq44s")
+recipients = SubResource("Resource_dotdq")
+
+[sub_resource type="Resource" id="Resource_6q18m"]
+script = ExtResource("2_ooue2")
+generic = 5
+symbols = Array[int]([4])
+
+[sub_resource type="Resource" id="Resource_y0fxo"]
+script = ExtResource("19_ysc3v")
+mana_cost = SubResource("Resource_6q18m")
+costs = Array[ExtResource("13_k7fr6")]([SubResource("Resource_b2xug")])
+effects = Array[ExtResource("2_ia1ng")]([SubResource("Resource_p4v2b")])
+
+[sub_resource type="Resource" id="Resource_hlqvk"]
+script = ExtResource("2_ooue2")
+generic = 1
+symbols = Array[int]([4])
+
+[resource]
+script = ExtResource("3_3et3a")
+name = "Durable Handicraft"
+card_types = Array[int]([2])
+mana_cost = SubResource("Resource_hlqvk")
+abilities = Array[ExtResource("1_hwelb")]([SubResource("Resource_tkk7c"), SubResource("Resource_y0fxo")])
+rarity = 1

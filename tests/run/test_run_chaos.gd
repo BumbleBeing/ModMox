@@ -228,6 +228,17 @@ func test_a_hex_and_a_mod_go_on_a_card() -> void:
 	assert_true(takes.mods.has(mundane))
 
 
+## DR4: two Mods or Hexes of one fall land on two different cards, as two losses do.
+func test_two_mods_of_one_fall_land_on_different_cards() -> void:
+	var dilemma: Dilemma = Sample.dilemma("Gremlin", [Sample.choice("Let it finish",
+		[Sample.mod_on_card(load(Sample.MUNDANE) as Mod), Sample.mod_on_card(load(Sample.SHARP) as Mod)])])
+	var held: Array[DeckbuilderCard] = [_held_bears(1), _held_bears(2)]
+
+	for run_seed: int in 20:
+		var drawn: Array = ChaosVisit.fix(dilemma, 1, held, RunRandom.new(run_seed), [], [], [], []).drawn[0]
+		assert_ne(drawn[0], drawn[1], "Run Seed %d" % run_seed)
+
+
 ## DR5: a Choice left to chance falls as it was fixed on arrival.
 func test_a_choice_left_to_chance_falls_as_fixed_on_arrival() -> void:
 	var dilemma: Dilemma = Sample.dilemma("Wager", [Sample.chance("Bet", [
@@ -378,10 +389,10 @@ func _several() -> Array[Dilemma]:
 
 
 ## A plain card held, for drawing against.
-func _held_bears() -> DeckbuilderCard:
+func _held_bears(id: int = 1) -> DeckbuilderCard:
 	var run_card: MmRunCard = MmRunCard.new()
 	run_card.base = load(Sample.GRIZZLY_BEARS) as MmCardDefinition
-	return DeckbuilderCard.new(1, run_card)
+	return DeckbuilderCard.new(id, run_card)
 
 
 ## [param dilemma] saved to a file and loaded back, so that a saved run can name it by its path.
