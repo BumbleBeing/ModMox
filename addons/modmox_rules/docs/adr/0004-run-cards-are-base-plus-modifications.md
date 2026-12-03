@@ -13,3 +13,7 @@ A reference to the whole base was chosen over a copy of its name so that a later
 Tokens are not in the game yet (ADR 0001). When they are, a token that is a copy has the Original of what it copied, and any other token has none, so it goes by its current name.
 
 The Villain's deck uses the same format, so the engine has a single input shape for both players.
+
+## Addendum: the same original name
+
+"A card with the same name as another creature you control", as Pattern Matcher says (`SameNameFilter`), compares the names each object goes by under the rule above: its Original's, or with no Original its current name. So a Violent Grizzly Bears on the battlefield finds a Grizzly Bears in the library, as a printed "named Grizzly Bears" would. As "named" reads "originally named", Pattern Matcher reads "a card with the same original name as another creature you control", at the user's request. An object with no name shares it with nothing (CR 201.2a).

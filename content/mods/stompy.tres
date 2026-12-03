@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_rvl8x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_power_toughness_modification.gd" id="2_7at5a"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/trample_ability.gd" id="3_3dfvs"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="4_kw6i8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="5_an4e5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_mana_cost_modification.gd" id="6_n0btb"]
+[ext_resource type="Script" path="res://run/mod.gd" id="7_wdcaf"]
+
+[sub_resource type="Resource" id="Resource_c55cs"]
+script = ExtResource("2_7at5a")
+power = 2
+
+[sub_resource type="Resource" id="Resource_aa2ft"]
+script = ExtResource("3_3dfvs")
+
+[sub_resource type="Resource" id="Resource_8avuf"]
+script = ExtResource("4_kw6i8")
+ability = SubResource("Resource_aa2ft")
+
+[sub_resource type="Resource" id="Resource_pkvrh"]
+script = ExtResource("5_an4e5")
+symbols = Array[int]([4])
+
+[sub_resource type="Resource" id="Resource_r0heh"]
+script = ExtResource("6_n0btb")
+cost = SubResource("Resource_pkvrh")
+
+[resource]
+script = ExtResource("7_wdcaf")
+name = "Stompy"
+rarity = 1
+augmentation = Array[ExtResource("1_rvl8x")]([SubResource("Resource_c55cs"), SubResource("Resource_8avuf")])
+mod_cost = SubResource("Resource_r0heh")
+card_types = Array[int]([1])

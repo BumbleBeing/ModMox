@@ -29,9 +29,11 @@ var overloaded_counts: Array[int] = []
 ## For a triggered ability: what its event was about ("that player", "that creature").
 var triggering_player_id: int = -1
 var triggering_object_id: int = 0
-## What was chosen as the spell or ability resolved, by choice index (CR 608.2d). A choice
-## with nothing to choose from is there as null.
-var choices: Dictionary[int, MmReference] = {}
+## What was chosen as the spell or ability resolved, by choice index (CR 608.2d): the one
+## permanent or card chosen, or for an "up to" choice those chosen (engine ADR 0014's sixth
+## addendum), as an Array of MmReferences. A choice with nothing chosen is there as an empty
+## Array.
+var choices: Dictionary[int, Array] = {}
 ## The X paid for a "you may pay {X}" as the spell or ability resolved (ADR 0061), or
 ## NONE_PAID. Every effect after the payment reads it through PaidXValue.
 var paid_x: int = NONE_PAID
@@ -152,8 +154,17 @@ func with_overloaded(found: Array[MmReference], counts: Array[int]) -> MmEffectC
 ## This context with [param chosen] as choice [param index]. A context is never changed
 ## once made, so a resolving spell or ability takes a new one for each choice.
 func with_choice(index: int, chosen: MmReference) -> MmEffectContext:
+	var chosen_ones: Array[MmReference] = []
+	if chosen != null:
+		chosen_ones.append(chosen)
+	return with_choices(index, chosen_ones)
+
+
+## This context with [param chosen] as choice [param index], an "up to" choice of several
+## (engine ADR 0014's sixth addendum), a new context as with_choice() makes.
+func with_choices(index: int, chosen: Array[MmReference]) -> MmEffectContext:
 	var copy: MmEffectContext = _copy()
-	copy.choices[index] = chosen
+	copy.choices[index] = chosen.duplicate()
 	return copy
 
 

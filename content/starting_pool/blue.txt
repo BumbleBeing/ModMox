@@ -50,6 +50,7 @@ theros/nimbus_naiad
 theros_beyond_death/eidolon_of_philosophy
 theros_beyond_death/omen_of_the_sea
 throne_of_eldraine/witching_well
+urzas_legacy/cloud_of_faeries
 wilds_of_eldraine/belunas_gatekeeper
 wilds_of_eldraine/freeze_in_place
 wilds_of_eldraine/obyras_attendants

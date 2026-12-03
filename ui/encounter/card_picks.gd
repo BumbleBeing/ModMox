@@ -18,7 +18,8 @@ var _decision: MmPendingDecision = null
 var _candidates: Array[int] = []
 var _count: int = 0
 ## The least that must be picked: 1 for "one or two targets" (engine ADR 0014's third
-## addendum), 0 for anything else that may be confirmed with fewer than the count.
+## addendum), the count for permanents picked for a cost, 0 for anything else that may be
+## confirmed with fewer than the count, as "untap up to two lands".
 var _least: int = 0
 var _picked: Array[int] = []
 ## The picks before each click, for undo.
@@ -45,6 +46,7 @@ func _init(decision: MmPendingDecision = null) -> void:
 		_decision = decision
 		_candidates = (decision as ChoosePermanentsDecision).candidate_ids.duplicate()
 		_count = (decision as ChoosePermanentsDecision).count
+		_least = (decision as ChoosePermanentsDecision).least
 	elif decision is ChooseCardsInLibraryDecision:
 		_decision = decision
 		_candidates = (decision as ChooseCardsInLibraryDecision).candidate_ids.duplicate()
@@ -155,12 +157,26 @@ func undo() -> bool:
 	return true
 
 
-## Whether the picks answer: as many as asked for, or for a search or targets any number up
-## to that.
+## Whether the picks answer: as many as asked for, or for a search, targets or "up to" some
+## permanents any number up to that.
 func is_complete() -> bool:
-	if is_searching() or is_targeting():
+	if is_searching() or is_targeting() or is_picking_permanents():
 		return _picked.size() >= _least and _picked.size() <= _count
 	return is_active() and _picked.size() == _count
+
+
+## Whether the permanents picked are to be untapped, as "untap up to two lands" asks (engine
+## ADR 0014's sixth addendum), so each is drawn untapped once picked.
+func is_untapping() -> bool:
+	return is_picking_permanents() and (_decision as ChoosePermanentsDecision).purpose == ChoosePermanentsDecision.Purpose.UNTAP
+
+
+## What confirming the permanents picked does, on the pass button: "Untap nothing" with none
+## picked and "Confirm untap" otherwise, for lands to untap; "Tap 3" for anything else.
+func permanents_confirm_text() -> String:
+	if is_untapping():
+		return "Untap nothing" if _picked.is_empty() else "Confirm untap"
+	return "Tap %d" % _count
 
 
 ## Whether no more can be picked: as many as asked for, or every candidate. Picking up to

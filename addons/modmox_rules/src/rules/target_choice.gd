@@ -16,6 +16,8 @@ static func decision_for(state: MmGameState, player_id: int, stack_object_id: in
 		asks_with_nothing_to_choose: bool) -> MmPendingDecision:
 	var requirement: TargetRequirement = requirements[index]
 	var legal: Array[MmReference] = requirement.legal_targets(state, context)
+	if requirement.is_other:
+		legal = _besides_chosen(legal, state.object(stack_object_id))
 	requirement.place_count()  # Asserts the requirement is one the engine can choose for.
 	if not requirement.is_up_to:
 		return ChooseTargetDecision.new(player_id, stack_object_id, index, legal)
@@ -26,6 +28,16 @@ static func decision_for(state: MmGameState, player_id: int, stack_object_id: in
 		# CR 601.2d, engine ADR 0115: each target is given at least one of what is divided.
 		most = mini(most, maxi(requirement.divided.evaluate(state, context), 0))
 	return ChooseTargetsDecision.new(player_id, stack_object_id, index, legal, most, requirement.least)
+
+
+## [param legal] without the targets already chosen for [param stack_object]: "any other
+## target" (engine ADR 0014's fifth addendum).
+static func _besides_chosen(legal: Array[MmReference], stack_object: MmGameObject) -> Array[MmReference]:
+	if stack_object == null:
+		return legal
+	return legal.filter(func(candidate: MmReference) -> bool:
+		return not stack_object.targets.any(func(chosen: MmReference) -> bool:
+			return chosen != null and chosen.equals(candidate)))
 
 
 ## Performs the choice an already-validated [param answer] to [param decision] makes, one

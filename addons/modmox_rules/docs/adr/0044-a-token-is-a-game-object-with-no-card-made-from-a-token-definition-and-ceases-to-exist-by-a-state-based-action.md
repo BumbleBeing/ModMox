@@ -44,3 +44,25 @@ The Agent needs nothing of its own: the simulation sees the +1/+1 and the life l
 
 Left out until a card needs them (ADR 0001): the other Roles (Virtuous, Young Hero), a Role attached to a permanent that is no creature, and a timestamp for an object that becomes attached again.
 
+
+## Addendum: a token created tapped
+
+Melded Moxite's "Create a tapped 2/2 colorless Robot artifact creature token" and War Effort's "create a 1/1 red Warrior creature token that's tapped and attacking" are `CreateTokenEffect` with `tapped`. The token is tapped as it arrives (CR 110.5b), as a card a `ReturnToBattlefieldEffect` returns tapped is: `TokenCreatedEvent.tapped_on_arrival` sets it before anything sees the token, so its own "enters" abilities see it tapped, and no tap event is performed, so nothing that waits for a permanent becoming tapped sees it. A replacement effect that changes the creation, such as one adding counters, keeps it tapped. It untaps in its controller's untap step as any permanent does. `AbilityText` words it as Oracle does: "a tapped ... token", or "that's tapped and attacking" last.
+
+The Agent needs nothing of its own: the simulation sees the token arrive tapped.
+
+
+## Addendum: a Role for each of several creatures
+
+Become Brutes says "One or two target creatures each gain haste until end of turn. For each of those creatures, create a Monster Role token attached to it." That is `CreateTokenEffect` with `attached_to` and `is_for_each_attached`: the tokens are created once for each permanent the Selection finds, each attached to its own, all in one batch, so whatever triggers on them sees them arrive together. Without it "attached to" names one permanent, and with several found the effect still creates nothing, as before. A target that has become illegal is not found (CR 608.2b), so the creature still there gets its Role; one that could not legally be enchanted gets none (CR 303.4g), the others theirs. A creature that already had a Role of the same player keeps only the newest, by the Role rule. `AbilityText` words it as Oracle does: "For each of those creatures, create a Monster Role token attached to it."
+
+The Agent needs nothing of its own: the simulation sees each creature's +1/+1 and trample.
+
+
+## Addendum: a token another player creates
+
+The Haunted Hex says "When this creature dies, each opponent creates a 1/1 white and black Spirit creature token with flying.", and the Hunted Hex "When this creature enters, target opponent creates a 1/1 white Human creature token with lifelink." The player who creates a token owns and controls it (CR 111.2), so these tokens are the opponent's, and the player whose ability it is creates none.
+
+**`CreateTokenEffect.players` is who creates the tokens**: each player the Selection finds creates them, as "each opponent" (`EachOpponentSelection`) or "target opponent" (`TargetSelection`) does, in the order it finds them and all in one batch. Null is the player whose spell or ability it is, so every token made before is made as it was. A token entering attacking or blocking asks about the player who creates it, as CR 506.3b-c say of the player it enters under the control of. Its own "enters" abilities are its creator's, as its controller (CR 603.3a). `AbilityText` words it as Oracle does: "each opponent creates a 1/1 ...", the verb agreeing with the players as "target player draws" does.
+
+The Agent needs nothing of its own: the simulation sees the token arrive on the side of the player who created it.

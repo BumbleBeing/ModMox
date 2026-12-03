@@ -141,7 +141,7 @@ static func _made_by_land(state: MmGameState, card: MmGameObject, characteristic
 			var add_mana: AddManaEffect = effect as AddManaEffect
 			if add_mana == null:
 				continue
-			for type: MmMana.Type in add_mana.possible_types():
+			for type: MmMana.Type in add_mana.possible_types(state, card):
 				types |= AiManaSupply.set_of(type)
 			units += add_mana.amount.evaluate(state, context)
 		most_units = maxi(most_units, units)

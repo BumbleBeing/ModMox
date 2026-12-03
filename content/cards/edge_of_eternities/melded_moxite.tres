@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_u6pmp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_cnekq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_rhpp3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_7cux8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/discard_cards_cost.gd" id="3_vyfl5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="4_7pslm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="5_jhmi0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="6_byhxp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/may_pay_effect.gd" id="7_8y23p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="8_leerm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="9_foaii"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_jbsy2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="11_ouwu7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="12_4pcuc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="13_d6wft"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/sacrifice_this_cost.gd" id="14_gs07m"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="15_2gc1s"]
+[ext_resource type="Resource" path="res://content/tokens/robot_2_2_colorless.tres" id="16_6tu21"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="18_2b0hb"]
+
+[sub_resource type="Resource" id="Resource_avdv1"]
+script = ExtResource("3_vyfl5")
+
+[sub_resource type="Resource" id="Resource_dy8b6"]
+script = ExtResource("4_7pslm")
+value = 2
+
+[sub_resource type="Resource" id="Resource_yqsog"]
+script = ExtResource("5_jhmi0")
+
+[sub_resource type="Resource" id="Resource_mwqd6"]
+script = ExtResource("6_byhxp")
+amount = SubResource("Resource_dy8b6")
+players = SubResource("Resource_yqsog")
+
+[sub_resource type="Resource" id="Resource_b85vl"]
+script = ExtResource("7_8y23p")
+cost = SubResource("Resource_avdv1")
+effect = SubResource("Resource_mwqd6")
+
+[sub_resource type="Resource" id="Resource_l4sl8"]
+script = ExtResource("11_ouwu7")
+
+[sub_resource type="Resource" id="Resource_wyj6f"]
+script = ExtResource("12_4pcuc")
+filter = SubResource("Resource_l4sl8")
+
+[sub_resource type="Resource" id="Resource_c542l"]
+script = ExtResource("9_foaii")
+trigger = SubResource("Resource_wyj6f")
+effects = Array[ExtResource("2_rhpp3")]([SubResource("Resource_b85vl")])
+
+[sub_resource type="Resource" id="Resource_wm81b"]
+script = ExtResource("14_gs07m")
+
+[sub_resource type="Resource" id="Resource_mncol"]
+script = ExtResource("15_2gc1s")
+token = ExtResource("16_6tu21")
+tapped = true
+
+[sub_resource type="Resource" id="Resource_4bqta"]
+script = ExtResource("2_cnekq")
+generic = 3
+
+[sub_resource type="Resource" id="Resource_jfwqj"]
+script = ExtResource("18_2b0hb")
+mana_cost = SubResource("Resource_4bqta")
+costs = Array[ExtResource("13_d6wft")]([SubResource("Resource_wm81b")])
+effects = Array[ExtResource("2_rhpp3")]([SubResource("Resource_mncol")])
+
+[sub_resource type="Resource" id="Resource_rnf3v"]
+script = ExtResource("2_cnekq")
+generic = 1
+symbols = Array[int]([3])
+
+[resource]
+script = ExtResource("3_7cux8")
+name = "Melded Moxite"
+card_types = Array[int]([0])
+mana_cost = SubResource("Resource_rnf3v")
+abilities = Array[ExtResource("1_u6pmp")]([SubResource("Resource_c542l"), SubResource("Resource_jfwqj")])

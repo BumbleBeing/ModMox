@@ -6,6 +6,8 @@
 
 # Uncommon
 aether_revolt/maverick_thopterist
+aether_revolt/renegade_rallier
+aether_revolt/tezzerets_touch
 aether_revolt/weldfast_engineer
 aetherdrift/haunt_the_network
 alara_reborn/lorescale_coatl
@@ -14,10 +16,15 @@ core_set_2019/heroic_reinforcements
 core_set_2020/corpse_knight
 core_set_2021/obsessive_stitcher
 duskmourn_house_of_horror/sawblade_skinripper
+edge_of_eternities/station_monitor
+kamigawa_neon_dynasty/gloomshrieker
 modern_horizons/munitions_expert
+murders_at_karlov_manor/no_more_lies
 outlaws_of_thunder_junction/slick_sequence
+ravnica_allegiance/bolrac_clan_crusher
 ravnica_city_of_guilds/golgari_germination
 secrets_of_strixhaven/proctors_gaze
+strixhaven_school_of_mages/closing_statement
 tarkir_dragonstorm/cori_mountain_stalwart
 tarkir_dragonstorm/frontline_rush
 tarkir_dragonstorm/hardened_tactician
@@ -26,5 +33,7 @@ theros_beyond_death/mischievous_chimera
 theros_beyond_death/staggering_insight
 war_of_the_spark/deathsprout
 war_of_the_spark/domris_ambush
+zendikar_rising/brushfire_elemental
+zendikar_rising/murasa_rootgrazer
 
 # Rare

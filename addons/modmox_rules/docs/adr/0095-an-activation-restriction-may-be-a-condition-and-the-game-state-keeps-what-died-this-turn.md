@@ -55,3 +55,19 @@ The Summons becomes a creature through four `CreateContinuousEffect`s on itself 
 The Agent needed nothing: its Agent test, holding two spells costing {0} with the Summons on the battlefield, casts both in its first main phase and attacks with the Monk.
 
 Left out until a card needs them (ADR 0001): counting only spells of a kind ("two or more noncreature spells"), as `CastAnotherSpellThisTurnCondition`'s filter does for one.
+
+## Addendum: whether a permanent left the battlefield this turn
+
+Renegade Rallier brought revolt: "When this creature enters, if a permanent left the battlefield under your control this turn, return target permanent card with mana value 2 or less from your graveyard to the battlefield."
+
+**The game state keeps what left the battlefield this turn**, beside what died: `ZoneChangeEvent` records every permanent moving from the battlefield, for any zone, tokens too (`MmGameState.record_leaving_battlefield()`), and `TurnStartedEvent` clears it with the deaths. It is copied with the state and the fingerprint lists it. What died is a part of it, kept on its own, since "died" asks only about the graveyard.
+
+**"A [filter] left the battlefield [under whose control] this turn" is `LeftBattlefieldThisTurnCondition`**, with a `filter` (null for any permanent) and `whose`, read as `DiedThisTurnCondition` reads its record: each permanent seen as it last existed on the battlefield (CR 608.2h). Here it is the intervening "if" of an enters trigger (CR 603.4), so with nothing gone the ability doesn't trigger.
+
+`AbilityText` prints "if a permanent left the battlefield under your control this turn", and leaves the ability word "Revolt" unsaid, as it leaves raid's.
+
+The Agent needed nothing: the trigger does what the simulation shows. It doesn't make a permanent leave on purpose, such as cracking a Clue, only to turn revolt on.
+
+## Addendum: how many creatures died under a player's control this turn
+
+Callous Sell-Sword says "This creature enters with a +1/+1 counter on it for each creature that died under your control this turn." **`DiedThisTurnValue` counts the creatures in `MmGameState.died_this_turn()`**, the record this ADR made, each seen as it last existed on the battlefield: a creature then, controlled by the player `whose` names, and matching its filter if it has one. A token counts, since it died before it ceased to exist; one a replacement sent to exile never died. The record is the turn's, so a new turn counts from none. `AbilityText` says "for each creature that died under your control this turn". The Agent needs nothing new: its simulation sees the counters it enters with.

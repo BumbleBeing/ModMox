@@ -80,7 +80,10 @@ static func of_object(state: MmGameState, object: MmGameObject, tapping_source_i
 			var add_mana: AddManaEffect = effect as AddManaEffect
 			if add_mana == null:
 				continue
-			for type: MmMana.Type in add_mana.possible_types():
+			var types: Array[MmMana.Type] = add_mana.possible_types(state, object)
+			if types.is_empty():
+				continue  # CR 106.5: no color of its own to add, so no mana.
+			for type: MmMana.Type in types:
 				source.left_types |= AiManaSupply.set_of(type)
 			units += add_mana.amount.evaluate(state, context)
 		source.left_units = maxi(source.left_units, units)

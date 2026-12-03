@@ -43,3 +43,11 @@ Destiny Spinner says "Creature and enchantment spells you control can't be count
 `AbilityText` joins the kinds of spell with "and": "Creature and enchantment spells you control can't be countered."
 
 Left out until a card needs them (ADR 0001): "can't be countered" for abilities, and for an opponent's spells.
+
+## Addendum: a spell countered into exile
+
+No More Lies says "Counter target spell unless its controller pays {3}. If that spell is countered this way, exile it instead of putting it into its owner's graveyard."
+
+**`CounterEffect` has `is_exiled_instead`**: each spell it counters goes from the stack to exile rather than to its owner's graveyard (CR 614.1a), its move still a counter (`ZoneChangeEvent.Reason.COUNTER`). It is a field of the effect, not a replacement effect of its own, since it reaches only what this effect counters. A spell paid for is never countered, so nothing is exiled; one whose controller could not pay is countered into exile, unasked, as before. A copy goes there too and ceases to exist (CR 704.5e).
+
+`AbilityText` prints Oracle's words after the counter. The Agent needed nothing: it aims and casts the counter as it does Divert Disaster's.

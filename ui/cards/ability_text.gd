@@ -499,6 +499,10 @@ func _ability(ability: MmAbility) -> String:
 		var cycling: PackedStringArray = _cost_parts((ability as CyclingAbility).mana_cost, [])
 		return _capitalized(_cycling_word((ability as CyclingAbility).search)) + " " \
 			+ (", ".join(cycling) if not cycling.is_empty() else "{0}")
+	if ability is UnearthAbility:
+		# CR 702.84a: as cycling does, it prints its cost alone.
+		var unearth: PackedStringArray = _cost_parts((ability as UnearthAbility).mana_cost, [])
+		return "Unearth " + (", ".join(unearth) if not unearth.is_empty() else "{0}")
 	if ability is ReinforceAbility:
 		# CR 702.77a, engine ADR 0114: "Reinforce 3—{3}{G}", its count and its cost alone.
 		var reinforcing: PackedStringArray = _cost_parts((ability as ReinforceAbility).mana_cost, [])
@@ -552,6 +556,10 @@ func _ability(ability: MmAbility) -> String:
 		return "Affinity for " + _noun_phrase((ability as AffinityAbility).filter, true)
 	if ability is CostReductionAbility:
 		var reducing: CostReductionAbility = ability as CostReductionAbility
+		if reducing.condition is StepCondition and reducing.amount is ConstantValue:
+			# Engine ADR 0050's fifth addendum, as Closing Statement words it.
+			return "This spell costs {%d} less to cast during %s." % [(reducing.amount as ConstantValue).value,
+				_during(reducing.condition as StepCondition)]
 		if reducing.condition != null and reducing.amount is ConstantValue:
 			# Engine ADR 0050's addendum, as Gigastorm Titan words it.
 			return "This spell costs {%d} less to cast if %s." % [(reducing.amount as ConstantValue).value,
@@ -593,10 +601,24 @@ func _ability(ability: MmAbility) -> String:
 		return "%s enters tapped." % _capitalized(_noun)
 	if ability is CantBeBlockedAbility:
 		return "%s can't be blocked." % _capitalized(_noun)
+	if ability is CantBeBlockedByAbility:
+		# Brushfire Elemental's "can't be blocked by creatures with power 2 or less" (CR 509.1b).
+		return "%s can't be blocked %s." % [_capitalized(_noun), _blockers_words(ability as CantBeBlockedByAbility)]
+	if ability is CantBeBlockedByMoreThanOneAbility:
+		# Wolfrider's Saddle's (CR 509.1b, engine ADR 0118).
+		return "%s can't be blocked by more than one creature." % _capitalized(_noun)
 	if ability is CantBlockAbility:
 		return "%s can't block." % _capitalized(_noun)  # Phoenix Chick's (CR 509.1a).
+	if ability is ExileInsteadOfDyingAbility:
+		return "If %s would die, exile it instead." % _noun  # Gloomshrieker's (CR 614.1a).
+	if ability is CanBlockOnlyAbility:
+		# The Drone token's "can block only creatures with flying" (CR 509.1b).
+		return "%s can block only %s." % [_capitalized(_noun),
+			_noun_phrase((ability as CanBlockOnlyAbility).attackers, true)]
 	if ability is CantAttackAbility:
 		return "%s can't attack." % _capitalized(_noun)  # CR 508.1a.
+	if ability is AttacksEachCombatAbility:
+		return "%s attacks each combat if able." % _capitalized(_noun)  # CR 508.1d.
 	if ability is EntersAsCopyAbility:
 		# Mirrormade's (CR 707.5, engine ADR 0052's second addendum).
 		return "You may have %s enter as a copy of any %s on the battlefield." % [_noun,
@@ -609,6 +631,10 @@ func _ability(ability: MmAbility) -> String:
 		return _spells_cant_be_countered(ability as SpellsCantBeCounteredAbility)
 	if ability is EntersWithCountersAbility:
 		var entering: EntersWithCountersAbility = ability as EntersWithCountersAbility
+		if entering.amount is DiedThisTurnValue:
+			# Callous Sell-Sword's "for each creature that died under your control this turn".
+			return "%s enters with a %s counter on it for each %s." % [_capitalized(_noun), MmCounter.label(entering.kind),
+				_died_words(entering.amount as DiedThisTurnValue, false)]
 		_where = ""
 		var enters: String = "%s enters with %s on it" % [_capitalized(_noun), _counters(entering.amount, entering.kind)]
 		if _where != "":
@@ -689,7 +715,8 @@ func _cycling_word(search: MmFilter) -> String:
 static func is_keyword(ability: MmAbility) -> bool:
 	return _keyword(ability) != "" or ability is ProtectionAbility or ability is EquipAbility or ability is FlashbackAbility \
 		or ability is AffinityAbility or ability is CyclingAbility or ability is ReconfigureAbility or ability is WardAbility \
-		or ability is ReinforceAbility or ability is EnchantAbility or ability is BestowAbility or ability is FabricateAbility or ability is KickerAbility
+		or ability is ReinforceAbility or ability is EnchantAbility or ability is BestowAbility or ability is FabricateAbility or ability is KickerAbility \
+		or ability is UnearthAbility
 
 
 ## Whether a second instance of [param ability] on an object does nothing more, as a
@@ -751,6 +778,8 @@ static func _keyword(ability: MmAbility) -> String:
 		return "Undying"
 	if ability is ChangelingAbility:
 		return "Changeling"
+	if ability is DevoidAbility:
+		return "Devoid"  # CR 702.114a.
 	return ""
 
 
@@ -847,7 +876,9 @@ func _cost_parts(mana: MmManaCost, costs: Array[MmCost]) -> PackedStringArray:
 			var removing: RemoveCountersCost = cost as RemoveCountersCost
 			var how_many: ConstantValue = ConstantValue.new()
 			how_many.value = removing.amount
-			parts.append("Remove %s from %s" % [_counters(how_many, removing.kind), _noun])  # CR 118.3.
+			# CR 118.3; Bolrac-Clan Crusher's "from a creature you control" (engine ADR 0076's addendum).
+			var from: String = _noun if removing.filter == null else _how_many(1, removing.filter)
+			parts.append("Remove %s from %s" % [_counters(how_many, removing.kind), from])
 		elif cost is TapCreaturesCost:
 			parts.append("Tap " + _how_many((cost as TapCreaturesCost).count, (cost as TapCreaturesCost).filter))
 		elif cost is ReturnPermanentsCost:
@@ -1072,6 +1103,13 @@ func _trigger_text(trigger: MmTrigger, is_one_or_more: bool = false) -> String:
 			return "whenever %s%s attacks alone" % [attacker, whose_alone]
 		if attack.filter is IsSourceFilter:
 			return "whenever %s attacks" % _noun
+		if attack.is_each:
+			# Raid Bombardment's "Whenever a creature you control with power 2 or less attacks",
+			# once for each (CR 508.3a).
+			var each: String = "creature" if attack.filter == null else _noun_phrase(attack.filter, false, attack.whose)
+			if attack.filter == null and attack.whose != MmTrigger.Whose.ANY:
+				each += " you control" if attack.whose == MmTrigger.Whose.YOU else " an opponent controls"
+			return "whenever %s attacks" % _with_article(each)
 		if attack.filter is IsInSelectionFilter:
 			# Two-Handed Axe's "Whenever equipped creature attacks": the one creature the
 			# Selection finds, named as the Selection names it, whoever controls it.
@@ -1091,6 +1129,25 @@ func _trigger_text(trigger: MmTrigger, is_one_or_more: bool = false) -> String:
 			whose = "an opponent controls"
 		return "whenever one or more creatures %s attack" % whose
 	var block: BlockersDeclaredTrigger = trigger as BlockersDeclaredTrigger
+	if block != null and block.is_or_becomes_blocked_by:
+		# The Sluggish Hex's "Whenever this creature blocks or becomes blocked by a creature"
+		# (CR 509.3b, 509.3d, engine ADR 0017's fourth addendum).
+		var either: String = "a creature"
+		if block.filter is IsSourceFilter:
+			either = _noun
+		elif block.filter != null:
+			either = _with_article(_noun_phrase(block.filter, false))
+		return "whenever %s blocks or becomes blocked by a creature" % either
+	if block != null and block.is_becomes_blocked:
+		# Tormentor's Helm's "Whenever equipped creature becomes blocked" (CR 509.3c).
+		var blocked: String = "a creature"
+		if block.filter is IsSourceFilter:
+			blocked = _noun
+		elif block.filter is IsInSelectionFilter:
+			blocked = _selection((block.filter as IsInSelectionFilter).selection)
+		elif block.filter != null:
+			blocked = _with_article(_noun_phrase(block.filter, false))
+		return "whenever %s becomes blocked" % blocked
 	if block != null:
 		var blocker: String = "a creature"
 		if block.filter is IsSourceFilter:
@@ -1139,6 +1196,21 @@ func _trigger_text(trigger: MmTrigger, is_one_or_more: bool = false) -> String:
 			return "whenever an opponent puts %s on %s" % [counters, subject]
 		return "whenever %s are put on %s" % [counters, subject]
 	var moved: ZoneChangeTrigger = trigger as ZoneChangeTrigger
+	if moved != null and moved.is_sacrifice_only:
+		# Ulvenwald Mysteries's "Whenever you sacrifice a Clue" (CR 701.21a, engine ADR 0098's addendum).
+		var sacrificer: String = {MmTrigger.Whose.YOU: "you sacrifice", MmTrigger.Whose.OPPONENT: "an opponent sacrifices"} \
+			.get(moved.whose, "a player sacrifices")
+		var sacrificed: String = _noun if moved.filter is IsSourceFilter else _with_article(_noun_phrase(moved.filter, false))
+		return "whenever %s %s" % [sacrificer, sacrificed]
+	if moved != null and _attached_of(moved.filter) != null:
+		# Tezzeret's Touch's "When enchanted artifact is put into a graveyard" (engine ADR
+		# 0041's addendum): what is enchanted is on the battlefield, so that goes unsaid, and
+		# only a creature dies (CR 700.4).
+		var enchanted: String = _selection(_attached_of(moved.filter))
+		var attached_verb: String = _move_verb(moved)
+		if attached_verb == "dies" and not enchanted.ends_with("creature"):
+			attached_verb = "is put into a graveyard"
+		return "when %s %s" % [enchanted, attached_verb]
 	if moved != null:
 		var is_self: bool = moved.filter is IsSourceFilter
 		if (is_one_or_more or moved.is_one_or_more) and not is_self:
@@ -1165,6 +1237,13 @@ static func _during_turn(cast: SpellCastTrigger) -> String:
 	if cast.during_whose_turn == MmTrigger.Whose.OPPONENT:
 		return " during an opponent's turn"
 	return ""
+
+
+## The AttachedToSelection [param filter] matches what it finds of, as "enchanted artifact"
+## in a trigger is (an IsInSelectionFilter over one), or null.
+static func _attached_of(filter: MmFilter) -> AttachedToSelection:
+	var in_selection: IsInSelectionFilter = filter as IsInSelectionFilter
+	return null if in_selection == null else in_selection.selection as AttachedToSelection
 
 
 ## Whether [param filter] names a card type, as "an enchantment" does, and none of the types
@@ -1200,6 +1279,12 @@ func _move_verb(moved: ZoneChangeTrigger, is_plural: bool = false) -> String:
 		return "die" if is_plural else "dies"
 	var from: String = "anywhere" if moved.any_from_zone else (ZONE_NAMES[moved.from_zone] as String)
 	return "%s put into %s from %s" % ["are" if is_plural else "is", ZONE_NAMES[moved.to_zone], from]
+
+
+## "your end step": the step [param condition] is true in, and whose turn.
+static func _during(condition: StepCondition) -> String:
+	var whose: String = {MmTrigger.Whose.YOU: "your", MmTrigger.Whose.OPPONENT: "an opponent's"}.get(condition.whose, "each")
+	return "%s %s" % [whose, STEP_NAMES[condition.step]]
 
 
 func _condition(condition: MmCondition) -> String:
@@ -1262,6 +1347,14 @@ func _condition(condition: MmCondition) -> String:
 		var under: String = {MmTrigger.Whose.ANY: "", MmTrigger.Whose.YOU: " under your control",
 			MmTrigger.Whose.OPPONENT: " under an opponent's control"}[died.whose]
 		return "%s died%s this turn" % [_with_article(what), under]
+	if condition is LeftBattlefieldThisTurnCondition:
+		# Revolt's, as Renegade Rallier words it: "a permanent left the battlefield under your
+		# control this turn" (engine ADR 0095's fourth addendum).
+		var left: LeftBattlefieldThisTurnCondition = condition as LeftBattlefieldThisTurnCondition
+		var what_left: String = _noun_phrase(left.filter, false) if left.filter != null else "permanent"
+		var under_whom: String = {MmTrigger.Whose.ANY: "", MmTrigger.Whose.YOU: " under your control",
+			MmTrigger.Whose.OPPONENT: " under an opponent's control"}[left.whose]
+		return "%s left the battlefield%s this turn" % [_with_article(what_left), under_whom]
 	if condition is YouDidCondition:
 		return "you do"
 	if condition is TheyDidCondition:
@@ -1625,6 +1718,11 @@ func _effect(effect: MmEffect) -> String:
 		if sacrificing.players is YouSelection:
 			return "sacrifice " + what
 		return "%s %s %s" % [_selection(sacrificing.players), _verb(sacrificing.players, "sacrifice"), what]
+	if effect is SacrificeTheRestEffect:
+		# CR 701.21a, as Single Combat words it: "each player chooses a creature they control,
+		# then sacrifices the rest".
+		return "each player chooses %s they control, then sacrifices the rest" \
+			% _how_many(1, (effect as SacrificeTheRestEffect).filter)
 	if effect is GainLifeEffect:
 		var gain: GainLifeEffect = effect as GainLifeEffect
 		return "%s %s %s life" % [_selection(gain.players), _verb(gain.players, "gain"), _amount(gain.amount)]
@@ -1642,7 +1740,10 @@ func _effect(effect: MmEffect) -> String:
 		var countering: CounterEffect = effect as CounterEffect
 		var unless: String = "" if countering.unless_paid == null \
 			else " unless its controller pays " + countering.unless_paid.describe()  # CR 118.12
-		return "counter " + _selection(countering.selection) + unless
+		# No More Lies's (engine ADR 0062's addendum).
+		var exiled: String = ". If that spell is countered this way, exile it instead of putting it into its owner's graveyard" \
+			if countering.is_exiled_instead else ""
+		return "counter " + _selection(countering.selection) + unless + exiled
 	if effect is ExileEffect:
 		var exiling: ExileEffect = effect as ExileEffect
 		# CR 610.3: "until" its source leaves, as Leyline Binding's.
@@ -1835,6 +1936,11 @@ func _effect(effect: MmEffect) -> String:
 		if created.duration == CreateContinuousEffect.Duration.FOR_AS_LONG_AS_YOU_CONTROL_SOURCE:
 			# CR 611.2b, engine ADR 0109, as Mind Flayer words it.
 			lasting = " for as long as you control " + _noun
+		var unblockable: CantBeBlockedByAbility = _only_cant_be_blocked_by(created)
+		if unblockable != null:
+			# Gingerbrute's "This creature can't be blocked this turn except by creatures with
+			# haste.": what may not block it, as Oracle says it, rather than an ability gained.
+			return "%s can't be blocked this turn %s" % [_selection(created.continuous.affected), _blockers_words(unblockable)]
 		return _continuous(created.continuous, false) + lasting
 	if effect is CastWithoutPayingEffect:
 		# Engine ADR 0104, Goblin Dark-Dwellers: "cast target instant or sorcery card with mana
@@ -1845,7 +1951,12 @@ func _effect(effect: MmEffect) -> String:
 			words += ". If that spell would be put into your graveyard, exile it instead"
 		return words
 	if effect is CreateTokenEffect:
-		return "create " + _tokens(effect as CreateTokenEffect)
+		var creating: CreateTokenEffect = effect as CreateTokenEffect
+		if creating.players != null:
+			# "Each opponent creates a 1/1 white and black Spirit creature token with flying"
+			# (CR 111.2, engine ADR 0044's fourth addendum).
+			return "%s %s %s" % [_selection(creating.players), _verb(creating.players, "create"), _tokens(creating)]
+		return "create " + _tokens(creating)
 	if effect is CopySpellEffect:
 		# CR 707.10: "copy this spell", the spell itself whatever it is, or "copy target spell".
 		var copied: MmSelection = (effect as CopySpellEffect).selection
@@ -1858,6 +1969,10 @@ func _effect(effect: MmEffect) -> String:
 		return "create %s tokens that are copies of %s" % [_number_word(copy.amount), _selection(copy.selection)]
 	if effect is SearchLibraryEffect:
 		return _search(effect as SearchLibraryEffect)
+	if effect is PutOntoBattlefieldEffect:
+		# Murasa Rootgrazer's "put a basic land card from your hand onto the battlefield" (CR 305.4).
+		var put: PutOntoBattlefieldEffect = effect as PutOntoBattlefieldEffect
+		return "put %s from your hand onto the battlefield" % _with_article(_card_phrase(put.filter, false))
 	if effect is LookAtTopCardsEffect:
 		return _look(effect as LookAtTopCardsEffect)
 	if effect is SurveilEffect:
@@ -1899,6 +2014,11 @@ func _search(effect: SearchLibraryEffect) -> String:
 	var reveal: String = ("%s %s, " % [_verb(searcher, "reveal"), them]) if effect.reveal else ""
 	var search: String = "search" if searcher is YouSelection else "searches"
 	var subject: String = "" if searcher is YouSelection else _selection(searcher) + " "
+	if effect.destination == MmZone.Kind.LIBRARY:
+		# Old Thrush's "reveal it, then shuffle and put that card on top" (engine ADR 0057's
+		# fourth addendum).
+		return "%s%s %s library for %s, %sthen %s and %s %s on top" % [subject, search, whose, found, reveal,
+			_verb(searcher, "shuffle"), _verb(searcher, "put"), "that card" if is_one else "those cards"]
 	var searching: String = "%s%s %s library for %s, %s%s, then %s" % [subject, search, whose, found, reveal, put,
 		_verb(searcher, "shuffle")]
 	if effect.instead_condition == null:
@@ -1967,9 +2087,10 @@ func _instead(effect: InsteadEffect) -> String:
 ## Oracle's token wording (CR 111.4): "a 1/1 white Cat creature token", "two ... tokens",
 ## and a token's keywords after "with": "a 1/1 white Cat Soldier creature token with vigilance",
 ## then "that's attacking" (or "that are attacking") last, as Brimaz, King of Oreskos says,
-## or "that's blocking that creature" (or "that are blocking"), or "attached to target
-## creature you control". A predefined token is named alone: "a Treasure token", "a Wicked
-## Role token" (CR 111.10).
+## "that's tapped and attacking", as War Effort says, or "that's blocking that creature" (or
+## "that are blocking"), or "attached to target creature you control". One created tapped
+## and not attacking is "a tapped ... token", as Melded Moxite's Robot. A predefined token is
+## named alone: "a Treasure token", "a Wicked Role token" (CR 111.10).
 func _tokens(effect: CreateTokenEffect) -> String:
 	if effect.token == null:
 		return _fallback(effect, "_tokens")
@@ -1998,9 +2119,16 @@ func _tokens(effect: CreateTokenEffect) -> String:
 		phrase = _token_phrase(MmCharacteristics.printed(effect.token))
 	var combat: String = ""
 	if effect.attacking:
-		combat = " that's attacking" if effect.amount == 1 else " that are attacking"
+		var arriving: String = "tapped and attacking" if effect.tapped else "attacking"
+		combat = (" that's " if effect.amount == 1 else " that are ") + arriving
+	elif effect.tapped:
+		phrase = "tapped " + phrase  # Melded Moxite's "a tapped 2/2 colorless Robot ..." (CR 110.5b).
 	elif effect.blocking != null:
 		combat = (" that's blocking " if effect.amount == 1 else " that are blocking ") + _selection(effect.blocking)
+	elif effect.attached_to != null and effect.is_for_each_attached:
+		# Become Brutes' "For each of those creatures, create a Monster Role token attached to it."
+		_for_each_of = _those(effect.attached_to)
+		combat = " attached to it"
 	elif effect.attached_to != null:
 		combat = " attached to " + _selection(effect.attached_to)  # Price of Beauty's (CR 303.4).
 	if effect.amount == 1:
@@ -2026,12 +2154,15 @@ func _token_phrase(printed: MmCharacteristics) -> String:
 
 ## "{G}", "{B}{B}{B}", for mana of any color "one mana of any color" (CR 106.1a) or, as
 ## Black Lotus's, "three mana of any one color", for mana of one of some colors
-## "{U}, {B}, or {R}" in the order printed, or the symbol of the color an Option Menu row's
-## activation makes (ADR 0072).
+## "{U}, {B}, or {R}" in the order printed, for mana of its source's colors "one mana of any
+## of this creature's colors", or the symbol of the color an Option Menu row's activation
+## makes (ADR 0072).
 func _mana(effect: AddManaEffect) -> String:
 	var constant: ConstantValue = effect.amount as ConstantValue
-	var is_chosen: bool = not effect.colors_to_choose().is_empty()
+	var is_chosen: bool = effect.is_color_chosen()
 	if is_chosen and _chosen_mana_type == MmMana.NO_TYPE:
+		if effect.is_source_colors and constant != null and constant.value == 1:
+			return "one mana of any of %s's colors" % _noun  # ADR 0072's addendum.
 		if effect.is_any_color and constant != null and constant.value > 1:
 			return "%s mana of any one color" % _number_word(constant.value)
 		if constant == null or constant.value != 1:
@@ -2079,16 +2210,23 @@ func _continuous(continuous: MmContinuousEffect, is_static: bool, is_bare: bool 
 		# Cooped Up's "Enchanted creature can't attack or block." (CR 508.1a, 509.1a): what
 		# it may not do, said as Oracle says it, rather than abilities it has.
 		return "%s can't %s" % [affected, " or ".join(_restrictions_granted(continuous as GainAbilitiesContinuousEffect))]
-	if continuous is GainAbilitiesContinuousEffect and _grants_only_doesnt_untap(continuous as GainAbilitiesContinuousEffect):
+	if continuous is GainAbilitiesContinuousEffect and _grants_only(continuous as GainAbilitiesContinuousEffect, DoesntUntapAbility):
 		# Dramatic Accusation's "Enchanted creature doesn't untap during its controller's untap
 		# step." (CR 502.3): what it may not do, as Oracle says it, whoever controls it.
 		return "%s doesn't untap during its controller's untap step" % affected
+	if continuous is GainAbilitiesContinuousEffect \
+			and _grants_only(continuous as GainAbilitiesContinuousEffect, CantBeBlockedByMoreThanOneAbility):
+		# Wolfrider's Saddle's "Equipped creature can't be blocked by more than one creature."
+		# (engine ADR 0118), as Oracle says it, rather than an ability it has.
+		return "%s can't be blocked by more than one creature" % affected
 	if continuous is GainAbilitiesContinuousEffect:
 		var gained: PackedStringArray = []
 		for ability: MmAbility in (continuous as GainAbilitiesContinuousEffect).abilities:
 			var text: String = _granted(ability, continuous.affected)
 			gained.append(text.to_lower() if is_keyword(ability) else "\"%s\"" % text)
 		var gains: String = _bare_or_verb(continuous.affected, is_bare, "gain")
+		if not is_bare and _is_several_targets(continuous.affected):
+			gains = "each gain"  # Become Brutes' "one or two target creatures each gain haste".
 		if is_static:
 			gains = "have" if continuous.affected is YouSelection else "has"
 		return "%s %s %s" % [affected, gains, " and ".join(gained)]
@@ -2135,10 +2273,10 @@ func _continuous(continuous: MmContinuousEffect, is_static: bool, is_bare: bool 
 	return _fallback(continuous, "_continuous_effect")
 
 
-## Whether [param gain] gives DoesntUntapAbility and nothing else.
-static func _grants_only_doesnt_untap(gain: GainAbilitiesContinuousEffect) -> bool:
+## Whether [param gain] gives abilities of [param kind] and nothing else.
+static func _grants_only(gain: GainAbilitiesContinuousEffect, kind: Script) -> bool:
 	return not gain.abilities.is_empty() and gain.abilities.all(func(ability: MmAbility) -> bool:
-		return ability is DoesntUntapAbility)
+		return is_instance_of(ability, kind))
 
 
 ## "attack" and "block", in that order, for each of CantAttackAbility and CantBlockAbility
@@ -2152,6 +2290,32 @@ static func _restrictions_granted(gain: GainAbilitiesContinuousEffect) -> Packed
 		if gain.abilities.any(func(ability: MmAbility) -> bool: return is_instance_of(ability, kind)):
 			verbs.append("attack" if kind == CantAttackAbility else "block")
 	return verbs
+
+
+## The one CantBeBlockedByAbility [param created] gives until end of turn, when it gives
+## nothing else; otherwise null.
+static func _only_cant_be_blocked_by(created: CreateContinuousEffect) -> CantBeBlockedByAbility:
+	var gain: GainAbilitiesContinuousEffect = created.continuous as GainAbilitiesContinuousEffect
+	if gain == null or created.duration != CreateContinuousEffect.Duration.UNTIL_END_OF_TURN or gain.abilities.size() != 1:
+		return null
+	return gain.abilities[0] as CantBeBlockedByAbility
+
+
+## What [param selection] finds, after "with the same original name as": "another creature you
+## control" for an EachSelection, one of them.
+func _same_name_words(selection: MmSelection) -> String:
+	if selection is EachSelection:
+		return _with_article(_noun_phrase((selection as EachSelection).filter, false))
+	return _selection(selection)
+
+
+## "by creatures with power 2 or less", or for a NotFilter "except by creatures with haste":
+## what [param ability] keeps from blocking, after "can't be blocked".
+func _blockers_words(ability: CantBeBlockedByAbility) -> String:
+	var except: NotFilter = ability.blockers as NotFilter
+	if except != null:
+		return "except by " + _noun_phrase(except.filter, true)
+	return "by " + _noun_phrase(ability.blockers, true)
 
 
 ## [param ability] as quoted where [param affected] gains it. It becomes that object's own
@@ -2288,9 +2452,8 @@ func _gets_and_gains(first: MmEffect, second: MmEffect) -> String:
 	var gets: String = _continuous(modify, false)
 	# The object is named once, in the first half; the second says only what it gains.
 	var gained: String = _continuous(gaining, false)
+	# Several targets "each gain" already, as one target "gains".
 	var gains: String = gained.substr(gained.find(" gain") + 1)
-	if _is_several_targets(modify.affected):
-		gains = "gain " + gains.trim_prefix("gains ")
 	return gets + " and " + gains + _duration_words(pump.duration)
 
 
@@ -2365,7 +2528,10 @@ func _selection(selection: MmSelection) -> String:
 		_says_triggering_object = true
 		return "that " + _triggering_noun()
 	if selection is TriggeringCardSelection:
-		return "it"  # Undying's "return it to the battlefield" (engine ADR 0096).
+		# Undying's "return it to the battlefield" (engine ADR 0096), and Tezzeret's Touch's
+		# "return that card" of what it enchanted (engine ADR 0041's addendum).
+		var moved: ZoneChangeTrigger = _trigger as ZoneChangeTrigger
+		return "that card" if moved != null and _attached_of(moved.filter) != null else "it"
 	if selection is MovedCardsSelection:
 		# Harried Dronesmith's "It gains haste", the token just created (engine ADR 0080's
 		# third addendum), and its "sacrifice it" later (engine ADR 0103).
@@ -2384,6 +2550,11 @@ func _selection(selection: MmSelection) -> String:
 		return _possessive(_selection(controller.selection)) + " controller"
 	if selection is EachSelection:
 		return "each " + _noun_phrase((selection as EachSelection).filter, false)
+	if selection is DefendingPlayerSelection:
+		var attack: AttackersDeclaredTrigger = _trigger as AttackersDeclaredTrigger
+		if attack != null and attack.is_each:
+			return "the player that creature is attacking"  # Raid Bombardment's (CR 506.2).
+		return "defending player"  # Tormentor's Helm's (CR 506.2).
 	if selection is ChosenSelection:
 		var chosen: ChosenSelection = selection as ChosenSelection
 		var in_zone: CardsInZoneSelection = chosen.from_among as CardsInZoneSelection
@@ -2391,6 +2562,9 @@ func _selection(selection: MmSelection) -> String:
 			# Black Sun's Twilight's "a creature card with mana value X or less from your graveyard".
 			return "%s from %s %s" % [_with_article(_card_phrase(chosen.filter, false)), _whose_words(in_zone.whose),
 				(ZONE_NAMES[in_zone.zone] as String).trim_prefix("a ")]
+		if chosen.most > 1:
+			# Cloud of Faeries' "untap up to two lands" (engine ADR 0014's sixth addendum).
+			return "up to %s %s" % [_number_word(chosen.most), _noun_phrase(chosen.filter, true)]
 		return _with_article(_noun_phrase(chosen.filter, false))
 	if selection is TargetSelection:
 		return _target((selection as TargetSelection).target_index)
@@ -2431,12 +2605,23 @@ func _target(index: int) -> String:
 			return "another target " + card_phrase.trim_prefix(OTHER + " ")
 		return "target " + card_phrase
 	if _is_any_target(spec.filter):
-		return "any target"
+		return "any other target" if spec.is_other else "any target"  # Arc Trail's (CR 115.3).
 	var phrase: String = _noun_phrase(spec.filter, false)
 	# "Another target creature": a target that can't be the source.
 	if phrase.begins_with(OTHER + " "):
 		return "another target " + phrase.trim_prefix(OTHER + " ")
 	return "target " + phrase
+
+
+## Several things [param selection] found and named already, as "those creatures" for a
+## target requirement of "one or two target creatures".
+func _those(selection: MmSelection) -> String:
+	var targeted: TargetSelection = selection as TargetSelection
+	if targeted == null or targeted.target_index >= _targets.size():
+		return "them"
+	var noun: String = _filter_words(_targets[targeted.target_index].filter).noun
+	noun = noun if noun != "" else "permanent"
+	return "those " + (noun if PLURAL_AS_SINGULAR.has(noun) else noun + "s")
 
 
 ## What an overloaded "target" says (CR 702.96b): "each creature", "each creature and each
@@ -2585,9 +2770,9 @@ func _triggering_noun() -> String:
 	if _trigger is BecomesTargetTrigger:
 		return "spell" if (_trigger as BecomesTargetTrigger).is_spells_only else "spell or ability"
 	if _trigger is BlockersDeclaredTrigger:
-		return "creature"  # The attacker it blocks.
+		return "creature"  # The attacker it blocks, or that becomes blocked.
 	if _trigger is AttackersDeclaredTrigger:
-		return "creature"  # The one attacking alone (CR 506.5).
+		return "creature"  # The one attacking alone (CR 506.5), or each that attacks.
 	var moved: ZoneChangeTrigger = _trigger as ZoneChangeTrigger
 	if moved != null:
 		var noun: String = _filter_words(moved.filter).noun
@@ -2764,6 +2949,9 @@ func _collect(filter: MmFilter, is_negated: bool, adjectives: Array[String], nou
 	elif filter is HasColorFilter:
 		var color_word: String = _color_word((filter as HasColorFilter).color)
 		adjectives.append("non" + color_word if is_negated else color_word)
+	elif filter is MulticoloredFilter:
+		# Mage Tower Referee's "a multicolored spell" (CR 105.2b).
+		adjectives.append("nonmulticolored" if is_negated else "multicolored")
 	elif filter is HasSubtypeFilter:
 		var subtype: String = (filter as HasSubtypeFilter).subtype
 		adjectives.append("non-" + subtype if is_negated else subtype)
@@ -2815,6 +3003,10 @@ func _collect(filter: MmFilter, is_negated: bool, adjectives: Array[String], nou
 		after.append("that doesn't have an Adventure" if is_negated else "that has an Adventure")
 	elif filter is IsOfChosenTypeFilter:
 		after.append("not of the chosen type" if is_negated else "of the chosen type")
+	elif filter is SameNameFilter and not is_negated:
+		# Pattern Matcher's "a card with the same name as another creature you control", which
+		# matches original names here (ADR 0004's addendum), so it says so.
+		after.append("with the same original name as " + _same_name_words((filter as SameNameFilter).selection))
 	elif filter is HasOriginalNameFilter:
 		# A printed "named" reads "originally named" here (ADR 0023's exception).
 		var original_name: String = (filter as HasOriginalNameFilter).original_name
@@ -3007,6 +3199,16 @@ func _bound(amount: int, value: MmValue, is_or_less: bool, is_negated: bool) -> 
 	return "%d or less" % (bound - 1) if or_less else "%d or greater" % (bound + 1)
 
 
+## "creature that died under your control this turn", or with [param is_plural]
+## "creatures that died ...": what [param died] counts (engine ADR 0095's fifth addendum).
+func _died_words(died: DiedThisTurnValue, is_plural: bool) -> String:
+	var noun: String = ("creatures" if is_plural else "creature") if died.filter == null \
+		else _noun_phrase(died.filter, is_plural)
+	var under: String = {MmTrigger.Whose.YOU: " under your control", MmTrigger.Whose.OPPONENT: " under an opponent's control"} \
+		.get(died.whose, "")
+	return "%s that died%s this turn" % [noun, under]
+
+
 ## "a +1/+1 counter on it" or "three or more -1/-1 counters on it".
 static func _counters_on(filter: HasCountersFilter) -> String:
 	if filter.at_least <= 1:
@@ -3044,6 +3246,9 @@ func _value_phrase(value: MmValue) -> String:
 	if value is SpellsCastThisTurnValue:
 		# Engine ADR 0095's third addendum.
 		return "the number of spells %s cast this turn" % _drawers((value as SpellsCastThisTurnValue).players)
+	if value is DiedThisTurnValue:
+		# Engine ADR 0095's fifth addendum.
+		return "the number of " + _died_words(value as DiedThisTurnValue, true)
 	if value is LifeGainedThisTurnValue:
 		# Engine ADR 0082's fourth addendum.
 		return "the amount of life %s gained this turn" % _drawers((value as LifeGainedThisTurnValue).players)

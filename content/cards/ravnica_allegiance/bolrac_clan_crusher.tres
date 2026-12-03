@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_65xqa"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_afdxp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_otc0l"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/tap_cost.gd" id="3_p650a"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_xli4b"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="4_ypklk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="5_1uckc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/controlled_by_filter.gd" id="6_kub65"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="7_bfbw1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/remove_counters_cost.gd" id="8_sn70e"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="9_npeeu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="10_k8qe5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="11_2jmxy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/deal_damage_effect.gd" id="12_61opq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="13_ekgkt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="14_xnay5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_player_filter.gd" id="15_8r7rg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/any_of_filter.gd" id="16_1kltx"]
+
+[sub_resource type="Resource" id="Resource_ciw26"]
+script = ExtResource("3_p650a")
+
+[sub_resource type="Resource" id="Resource_7v306"]
+script = ExtResource("5_1uckc")
+
+[sub_resource type="Resource" id="Resource_4fxk8"]
+script = ExtResource("6_kub65")
+
+[sub_resource type="Resource" id="Resource_6hrs4"]
+script = ExtResource("7_bfbw1")
+filters = Array[ExtResource("4_ypklk")]([SubResource("Resource_7v306"), SubResource("Resource_4fxk8")])
+
+[sub_resource type="Resource" id="Resource_j4e6l"]
+script = ExtResource("8_sn70e")
+filter = SubResource("Resource_6hrs4")
+
+[sub_resource type="Resource" id="Resource_ek04p"]
+script = ExtResource("10_k8qe5")
+value = 2
+
+[sub_resource type="Resource" id="Resource_0wdh6"]
+script = ExtResource("11_2jmxy")
+
+[sub_resource type="Resource" id="Resource_pjkh8"]
+script = ExtResource("12_61opq")
+amount = SubResource("Resource_ek04p")
+recipients = SubResource("Resource_0wdh6")
+
+[sub_resource type="Resource" id="Resource_3j1au"]
+script = ExtResource("15_8r7rg")
+
+[sub_resource type="Resource" id="Resource_qphcd"]
+script = ExtResource("5_1uckc")
+
+[sub_resource type="Resource" id="Resource_qfbpd"]
+script = ExtResource("16_1kltx")
+filters = Array[ExtResource("4_ypklk")]([SubResource("Resource_3j1au"), SubResource("Resource_qphcd")])
+
+[sub_resource type="Resource" id="Resource_jhcnu"]
+script = ExtResource("14_xnay5")
+filter = SubResource("Resource_qfbpd")
+
+[sub_resource type="Resource" id="Resource_ec4l1"]
+script = ExtResource("13_ekgkt")
+costs = Array[ExtResource("2_otc0l")]([SubResource("Resource_ciw26"), SubResource("Resource_j4e6l")])
+targets = Array[ExtResource("14_xnay5")]([SubResource("Resource_jhcnu")])
+effects = Array[ExtResource("9_npeeu")]([SubResource("Resource_pjkh8")])
+
+[sub_resource type="Resource" id="Resource_ljcnp"]
+script = ExtResource("2_afdxp")
+generic = 3
+symbols = Array[int]([3, 4])
+
+[resource]
+script = ExtResource("3_xli4b")
+name = "Bolrac-Clan Crusher"
+card_types = Array[int]([1])
+subtypes = Array[String](["Ogre", "Warrior"])
+mana_cost = SubResource("Resource_ljcnp")
+power = 4
+toughness = 4
+abilities = Array[ExtResource("1_65xqa")]([SubResource("Resource_ec4l1")])
+rarity = 1

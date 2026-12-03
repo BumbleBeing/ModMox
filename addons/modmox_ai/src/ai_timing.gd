@@ -17,7 +17,8 @@ enum Tag {
 	## considered in its controller's main phases, once blockers are declared, in response to a
 	## spell, and in the other player's end step.
 	REMOVAL,
-	## Counters a spell or an ability: considered only with the other player's spell or ability on top
+	## Counters a spell or an ability, or returns a target spell to its owner's hand
+	## (returns_a_spell()): considered only with the other player's spell or ability on top
 	## of the stack, never to counter its own.
 	COUNTER,
 	## Only draws cards or searches for them into its owner's hand, from an activated ability
@@ -34,6 +35,10 @@ enum Tag {
 	## addendum): considered only in its controller's postcombat main phase, once any attack
 	## has been made.
 	AFTER_ATTACKING,
+	## Unearth (CR 702.84a, engine ADR 0094's second addendum): its creature returns with
+	## haste and is exiled at the next end step, so it is worth its mana only while it can
+	## still attack: considered only in its controller's precombat main phase.
+	BEFORE_ATTACKING,
 }
 
 const COMBAT_STEPS: Array[MmTurn.Step] = [
@@ -145,6 +150,9 @@ static func tag_of_action(state: MmGameState, action: MmAction) -> Tag:
 	var spell: SpellAbility = modal_spell_of_action(state, action)
 	if spell != null:
 		return tag_of_spell(spell)
+	var returning: SpellAbility = spell_of_action(state, action)
+	if returning != null and returns_a_spell(returning):
+		return Tag.COUNTER
 	var flashed: Tag = _tag_of_flash_permanent(state, action)
 	if flashed != Tag.NONE:
 		return flashed
@@ -152,6 +160,8 @@ static func tag_of_action(state: MmGameState, action: MmAction) -> Tag:
 		return Tag.AFTER_ATTACKING
 	var effects: Array[MmEffect] = effects_of_action(state, action)
 	var activated: ActivatedAbility = activated_ability_of(state, action)
+	if activated is UnearthAbility:
+		return Tag.BEFORE_ATTACKING
 	if activated != null and not activated.is_sorcery_speed \
 			and (_only_draws_or_searches_into_the_hand(effects) or _only_returns_its_card_to_the_hand(activated)):
 		return Tag.SPARE_MANA
@@ -261,7 +271,7 @@ static func _only_returns_its_card_to_the_hand(activated: ActivatedAbility) -> b
 ## it at any time.
 static func tag_of_spell(spell: SpellAbility) -> Tag:
 	if not spell.is_modal():
-		return tag_of_effects(spell.effects)
+		return Tag.COUNTER if returns_a_spell(spell) else tag_of_effects(spell.effects)
 	var shared: Tag = tag_of_effects(spell.modes[0].effects)
 	for mode: AbilityMode in spell.modes:
 		if tag_of_effects(mode.effects) != shared:
@@ -277,6 +287,33 @@ static func characteristics_of_cast(state: MmGameState, cast: CastSpellAction) -
 		return BestowRules.as_bestowed(state, state.object(cast.object_id))
 	var characteristics: MmCharacteristics = state.characteristics_of(state.object(cast.object_id))
 	return characteristics.adventure if cast.as_adventure and characteristics.adventure != null else characteristics
+
+
+## Whether [param spell] returns a target spell to its owner's hand, as Spellscorn Coven's
+## Take It Back does (engine ADR 0014's seventh addendum). That stops the spell as a counter
+## does, though nothing is countered, so it is tagged COUNTER and aimed at the other player's.
+static func returns_a_spell(spell: SpellAbility) -> bool:
+	if spell.is_modal():
+		return false
+	for effect: MmEffect in unwrapped(spell.effects):
+		var returning: ReturnToHandEffect = effect as ReturnToHandEffect
+		if returning == null or not (returning.selection is TargetSelection):
+			continue
+		var index: int = (returning.selection as TargetSelection).target_index
+		if index < spell.targets.size() and spell.targets[index].among == TargetRequirement.Among.SPELLS:
+			return true
+	return false
+
+
+## The spell ability of the instant or sorcery [param action] casts, or null if it casts none.
+static func spell_of_action(state: MmGameState, action: MmAction) -> SpellAbility:
+	var cast: CastSpellAction = action as CastSpellAction
+	if cast == null:
+		return null
+	for ability: MmAbility in characteristics_of_cast(state, cast).abilities:
+		if ability is SpellAbility:
+			return ability as SpellAbility
+	return null
 
 
 ## The modal spell [param action] casts, or null if it casts none.
@@ -336,6 +373,8 @@ static func is_in_window(state: MmGameState, player_id: int, tag: Tag) -> bool:
 		return state.active_player_id != player_id and state.step == MmTurn.Step.END
 	if tag == Tag.AFTER_ATTACKING:
 		return state.active_player_id == player_id and state.step == MmTurn.Step.POSTCOMBAT_MAIN
+	if tag == Tag.BEFORE_ATTACKING:
+		return state.active_player_id == player_id and state.step == MmTurn.Step.PRECOMBAT_MAIN
 	if state.step == MmTurn.Step.DECLARE_BLOCKERS:
 		return true
 	if tag == Tag.EVASION:

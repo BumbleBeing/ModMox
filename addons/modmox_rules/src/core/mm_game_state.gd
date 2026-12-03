@@ -42,6 +42,9 @@ var _ability_resolutions: Array[AbilityResolution] = []
 ## it had there, in the order they went. Each is found as it last existed with
 ## object_or_last_known(). Cleared as each turn begins.
 var _died_this_turn: Array[int] = []
+## Engine ADR 0095's fourth addendum: every permanent that left the battlefield this turn, for
+## any zone, by the ID it had there, in the order they went. Cleared as each turn begins.
+var _left_battlefield_this_turn: Array[int] = []
 ## Engine ADR 0050's fourth addendum: every spell cast this turn, frozen as it became cast
 ## (CR 601.2i), by its ID on the stack, in the order cast. Cleared as each turn begins.
 var _spells_cast_this_turn: Dictionary[int, MmGameObject] = {}
@@ -137,6 +140,7 @@ func duplicate_state() -> MmGameState:
 	copy._departed = _departed.duplicate()  # Departed objects are frozen.
 	copy._ability_resolutions = _ability_resolutions.duplicate()  # Resolutions never change.
 	copy._died_this_turn = _died_this_turn.duplicate()
+	copy._left_battlefield_this_turn = _left_battlefield_this_turn.duplicate()
 	copy._spells_cast_this_turn = _spells_cast_this_turn.duplicate()  # Frozen, so shared.
 	copy.damage_unpreventable_in_game_turn = damage_unpreventable_in_game_turn
 	copy._extra_turns = _extra_turns.duplicate()
@@ -564,6 +568,19 @@ func record_death(object_id: int) -> void:
 	_died_this_turn.append(object_id)
 
 
+## The IDs of the permanents that left the battlefield this turn, for any zone, tokens too, in
+## the order they went: revolt's "a permanent left the battlefield under your control this
+## turn" (engine ADR 0095's fourth addendum). Each has left, so find it as it last existed with
+## object_or_last_known().
+func left_battlefield_this_turn() -> Array[int]:
+	return _left_battlefield_this_turn.duplicate()
+
+
+## Event-only: the permanent [param object_id] has left the battlefield.
+func record_leaving_battlefield(object_id: int) -> void:
+	_left_battlefield_this_turn.append(object_id)
+
+
 ## The spells cast this turn, each frozen as it became cast (CR 601.2i), in the order cast,
 ## by every player: "if you've cast another instant or sorcery spell this turn" (engine ADR
 ## 0050's fourth addendum). Its controller is who cast it.
@@ -586,9 +603,10 @@ func clear_spells_cast() -> void:
 	_spells_cast_this_turn.clear()
 
 
-## Event-only: a new turn forgets what died in the last one.
+## Event-only: a new turn forgets what died, and what left the battlefield, in the last one.
 func clear_deaths() -> void:
 	_died_this_turn.clear()
+	_left_battlefield_this_turn.clear()
 
 
 ## Event-only: keeps [param leaving], frozen, as it leaves the battlefield or a graveyard, or
@@ -694,6 +712,8 @@ func fingerprint() -> String:
 		lines.append("resolved " + resolution.describe())
 	for object_id: int in _died_this_turn:
 		lines.append("died %d" % object_id)
+	for object_id: int in _left_battlefield_this_turn:
+		lines.append("left %d" % object_id)
 	for spell_id: int in _spells_cast_this_turn:
 		lines.append("cast %d" % spell_id)
 	if damage_unpreventable_in_game_turn != 0:

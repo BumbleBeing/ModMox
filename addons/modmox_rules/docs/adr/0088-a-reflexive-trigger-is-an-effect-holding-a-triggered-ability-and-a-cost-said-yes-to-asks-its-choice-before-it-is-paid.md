@@ -32,7 +32,7 @@ Agent of the Fates says "Heroic — Whenever you cast a spell that targets this 
 
 **"[players] sacrifice(s) [count] [filter]" is `SacrificeEffect`**, an effect beside `SacrificePermanentsCost`, with a Selection of who sacrifices, a count and a Filter authored without "you control". As it begins its player is asked the same `ChoosePermanentsDecision` with purpose `SACRIFICE`, marked `is_for_effect`, but only when there is a choice, as `DiscardEffect` asks (CR 701.9a): with that many matches or fewer they are all sacrificed, and with none nothing happens. The answer comes back to the effect as any decision an effect asks as it begins does (`ResolutionProcedure` takes it as the begin answer), never through the cost being paid. The permanents move together with the reason `SACRIFICE`, so a sacrificed creature dies.
 
-**Only one player sacrifices for now.** Each opponent is one player in a game of two; several players, each choosing in turn order (CR 101.4), wait for a card that says "each player", as several discarding players do.
+**Only one player sacrifices for now.** Each opponent is one player in a game of two; several players, each choosing in turn order (CR 101.4), wait for a card that says "each player", as several discarding players do. Amended: the Mod Cataclysmic's "each player chooses a creature they control, then sacrifices the rest" was the first, and has an effect of its own (the addendum "each player keeping one and sacrificing the rest"); `SacrificeEffect` still has one player.
 
 **The prompt says what the effect makes the player do** (the user's words): "Agent of the Fates: sacrifice a creature", the source's name for an ability and the spell's for a spell, as a search's prompt is worded, and it can never be canceled, since nothing is being cast. A cost's prompt stays "Sacrifice an artifact for Selfcraft Mechan".
 
@@ -81,3 +81,14 @@ Reverberating Summons brought "{1}{R}, Discard your hand, Sacrifice this enchant
 The Agent needed nothing of its own: the simulation sees the hand gone. An ability that only draws has the Timing Tag `SPARE_MANA`, so it is weighed at the other player's end step, where its Agent test trades the Summons for two cards with an empty hand and keeps a hand of good cards.
 
 Left out until a card needs them (ADR 0001): "discard your hand" as an effect, and "discard your hand, then draw that many cards".
+
+
+## Addendum: each player keeping one and sacrificing the rest
+
+The Mod Cataclysmic gives "When this creature enters, each player chooses a creature they control, then sacrifices the rest.", in the words of Single Combat. It is the first effect where each player chooses.
+
+**"Each player chooses a [filter] they control, then sacrifices the rest" is `SacrificeTheRestEffect`**, with a Filter authored without "they control" and no Selection of players, since it is always each player. In turn order from the active player (CR 101.4), each player who controls more than one match chooses the one they keep, knowing what was chosen before them; then every other match is sacrificed, everyone's in one batch (ADR 0017), with the reason `SACRIFICE`, so each dies. A player with one match keeps it unasked, and one with none is passed over. "The rest" is the rest of the matches, as Single Combat's ruling says, never the player's other permanents.
+
+**Each choice is a `ChoosePermanentsDecision` of one, with a new purpose, `KEEP`**, marked `is_for_effect`: the permanent picked stays. Asking for all but one to sacrifice was turned down: it is more clicks than the card's words, which name one. The first player with a choice is asked as the effect begins, and the second through `decision_once_answered()` (engine ADR 0057's third addendum), the two decisions an effect may ask; a third player waits for a game of more than two (ADR 0001). Its prompt, in the user's words, is "Cataclysmic Grizzly Bears: choose a creature to keep", the source's name as a sacrifice effect's prompt says it, and it can never be canceled.
+
+`AbilityText` says "each player chooses a creature they control, then sacrifices the rest". The Agent picks what to keep as it picks what to sacrifice (`_choose_permanents()`): FULL simulates each pick, and CHEAP keeps its most valuable permanent.

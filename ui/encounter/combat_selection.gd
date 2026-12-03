@@ -28,10 +28,13 @@ static func covers(decision: MmPendingDecision) -> bool:
 
 
 ## An empty selection for [param decision], or one that selects nothing if the decision is
-## of another kind or null. Dividing damage starts from default_split().
+## of another kind or null. Declaring attackers starts with those that must attack chosen
+## (CR 508.1d), and dividing damage from default_split().
 func _init(decision: MmPendingDecision = null) -> void:
 	_decision = decision if covers(decision) else null
-	if _decision is DivideCombatDamageDecision:
+	if _decision is DeclareAttackersDecision:
+		_attackers = (_decision as DeclareAttackersDecision).required_ids.duplicate()
+	elif _decision is DivideCombatDamageDecision:
 		_amounts = default_split(_decision as DivideCombatDamageDecision)
 	elif _decision is DivideAmongTargetsDecision:
 		_amounts = target_split(_decision as DivideAmongTargetsDecision)
@@ -157,11 +160,12 @@ func is_chosen(object_id: int) -> bool:
 
 
 ## Whether clicking Game Object [param object_id] changes the selection: a creature that
-## may attack, a creature that may block, or, while blockers are picked up, an attacker
-## one of them can block.
+## may attack and need not (CR 508.1d), a creature that may block, or, while blockers are
+## picked up, an attacker one of them can block.
 func is_clickable(object_id: int) -> bool:
 	if _decision is DeclareAttackersDecision:
-		return (_decision as DeclareAttackersDecision).candidate_ids.has(object_id)
+		var attackers: DeclareAttackersDecision = _decision as DeclareAttackersDecision
+		return attackers.candidate_ids.has(object_id) and not attackers.required_ids.has(object_id)
 	if _decision is DeclareBlockersDecision:
 		return (_decision as DeclareBlockersDecision).candidate_blocker_ids.has(object_id) or target_ids().has(object_id)
 	return false
@@ -183,7 +187,8 @@ func target_ids() -> Array[int]:
 	return targets
 
 
-## Clicks Game Object [param object_id]. A creature that may attack is chosen, or put back.
+## Clicks Game Object [param object_id]. A creature that may attack is chosen, or put back;
+## one that must attack stays chosen.
 ## A creature that may block is picked up, joining any already picked up (A430). One that
 ## already blocks, or is picked up, is taken off its blocks and put down with that one
 ## click, and the rest stay in hand (A433). An attacker is paired with what is picked up.
@@ -249,12 +254,19 @@ func select_all() -> bool:
 	return true
 
 
-## Puts every chosen attacker back, without confirming (A496).
+## Whether clear_attackers() would put any attacker back: one is chosen that need not attack.
+func can_clear_attackers() -> bool:
+	var attackers: DeclareAttackersDecision = _decision as DeclareAttackersDecision
+	return attackers != null and _attackers.size() > attackers.required_ids.size()
+
+
+## Puts every chosen attacker back, without confirming (A496), but those that must attack
+## (CR 508.1d).
 func clear_attackers() -> bool:
-	if not (_decision is DeclareAttackersDecision) or _attackers.is_empty():
+	if not can_clear_attackers():
 		return false
 	_remember()
-	_attackers.clear()
+	_attackers = (_decision as DeclareAttackersDecision).required_ids.duplicate()
 	return true
 
 
@@ -409,20 +421,39 @@ func _unassign(blocker_id: int) -> void:
 
 
 ## Whether [param blocker_id] can be paired with [param attacker_id] as things stand: it
-## can block it, and either has a block to spare or blocks it already.
+## can block it, and either blocks it already or has a block to spare on an attacker with
+## room for one more blocker (engine ADR 0118).
 func _can_take(blocks: DeclareBlockersDecision, blocker_id: int, attacker_id: int) -> bool:
 	if not (blocks.blockable_by_blocker.get(blocker_id, []) as Array).has(attacker_id):
 		return false
 	var already: Array[int] = blocks_of(blocker_id)
-	return already.size() < blocks.most_blocks_by_blocker.get(blocker_id, 1) or already.has(attacker_id)
+	if already.has(attacker_id):
+		return true
+	return already.size() < blocks.most_blocks_by_blocker.get(blocker_id, 1) \
+		and _blockers_of(attacker_id).size() < blocks.most_blockers_of(attacker_id)
+
+
+## The blockers paired with [param attacker_id] so far.
+func _blockers_of(attacker_id: int) -> Array[int]:
+	var found: Array[int] = []
+	for pair: Array in _pairs:
+		if pair[1] == attacker_id:
+			found.append(pair[0])
+	return found
 
 
 ## Pairs every blocker picked up with [param attacker_id] and puts them down, or pairs none
 ## and fills _refused if any of them cannot block it (A432).
 func _pair_group(blocks: DeclareBlockersDecision, attacker_id: int) -> bool:
+	# Room for each of them on an attacker that can't be blocked by more than one creature
+	# counts those picked up before it.
+	var room: int = blocks.most_blockers_of(attacker_id) - _blockers_of(attacker_id).size()
 	for blocker_id: int in _picked:
-		if not _can_take(blocks, blocker_id, attacker_id):
+		if not _can_take(blocks, blocker_id, attacker_id) \
+				or (not blocks_of(blocker_id).has(attacker_id) and room <= 0):
 			_refused.append([blocker_id, attacker_id])
+		elif not blocks_of(blocker_id).has(attacker_id):
+			room -= 1
 	if not _refused.is_empty():
 		return false
 	_remember()

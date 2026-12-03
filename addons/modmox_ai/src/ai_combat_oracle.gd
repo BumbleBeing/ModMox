@@ -52,8 +52,9 @@ func duel_among(attacker_id: int, blocker_id: int, attacking: Array[int]) -> Arr
 
 
 ## The outcome of a combat. When the copy is at its player's attackers decision,
-## [param attacker_ids] attack; at a blockers decision they are already attacking and
-## are ignored. [param blocks] are [blocker, attacker] pairs.
+## [param attacker_ids] attack, and so does each creature that must (CR 508.1d); at a
+## blockers decision they are already attacking and are ignored. [param blocks] are
+## [blocker, attacker] pairs.
 func fight(attacker_ids: Array[int], blocks: Array) -> AiFightResult:
 	var key: String = "%s|%s" % [attacker_ids, blocks]
 	if _fights.has(key):
@@ -64,8 +65,15 @@ func fight(attacker_ids: Array[int], blocks: Array) -> AiFightResult:
 	for pair: Variant in blocks:
 		involved.append_array(pair as Array)
 	var defender_id: int = 1 - _source.player_id
-	if copy.pending_decision() is DeclareAttackersDecision:
-		if copy.submit(attacker_ids.duplicate()) != "":
+	var declaring: DeclareAttackersDecision = copy.pending_decision() as DeclareAttackersDecision
+	if declaring != null:
+		# CR 508.1d: a creature that attacks each combat if able attacks in every fight asked about.
+		var declared: Array[int] = attacker_ids.duplicate()
+		for required_id: int in declaring.required_ids:
+			if not declared.has(required_id):
+				declared.append(required_id)
+				involved.append(required_id)
+		if copy.submit(declared) != "":
 			_fights[key] = result
 			return result
 		_play_until_blocks(copy)

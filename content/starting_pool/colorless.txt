@@ -17,14 +17,18 @@ modern_horizons_2/myr_scrapling
 modern_horizons_2/ornithopter_of_paradise
 outlaws_of_thunder_junction/sterling_hound
 rise_of_the_eldrazi/prophetic_prism
+secrets_of_strixhaven/mage_tower_referee
 the_brothers_war/aeronauts_wings
 the_brothers_war/supply_drop
+the_hobbit/old_thrush
+throne_of_eldraine/gingerbrute
 weatherlight/mind_stone
 zendikar/adventuring_gear
 zendikar/expedition_map
 
 # Uncommon
 core_set_2019/meteor_golem
+core_set_2020/pattern_matcher
 ice_age/skull_catapult
 kamigawa_neon_dynasty/circuit_mender
 scars_of_mirrodin/darksteel_axe

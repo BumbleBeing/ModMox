@@ -39,3 +39,46 @@ Coordinated Clobbering says "Tap one or two target untapped creatures you contro
 ## Fourth addendum: no more targets than there is to divide
 
 Storm the Seedcore and Monstrous Onslaught divide an amount among their targets (engine ADR 0115). Each target must be given at least one (CR 601.2d), so a requirement that divides lets its `ChooseTargetsDecision` choose no more targets than the amount it divides, read as the targets are chosen. "Any number of target creatures" dividing six damage is up to six, and with nothing to divide, none. Its places among the stack object's targets are unchanged.
+
+## Fifth addendum: "any other target"
+
+Arc Trail says "Arc Trail deals 2 damage to any target and 1 damage to any other target", and Callous Sell-Sword's Burn Together "Target creature you control deals damage equal to its power to any other target." Two requirements may choose the same object (CR 115.3), so "other" is said. **`TargetRequirement.is_other` leaves out of what it offers every target already chosen for the same spell or ability**, read from the stack object's targets as its turn to be chosen comes (`TargetChoice`); requirements are chosen in order, so those are the earlier ones. Nothing changes on resolution: each target is rechecked alone, and an illegal first target leaves the other its damage (CR 608.2b). Whether the spell can be cast is still asked of each requirement alone, since every "any target" has both players to choose; a card that could run out waits. `AbilityText` says "any other target". The Agent chooses among what it is offered.
+
+## Sixth addendum: "up to two lands", chosen as it resolves
+
+Cloud of Faeries says "When this creature enters, untap up to two lands." The lands are chosen, not targeted (CR 115.10), as the ability resolves (CR 608.2d), and any number of them up to two may be chosen, none included.
+
+**`ChosenSelection` has `most`**, 1 by default. Above one, it is "up to [most] [filter]": any number of permanents matching the Filter, up to that many.
+
+- `ResolutionProcedure` asks for them as a `ChoosePermanentsDecision` with purpose UNTAP. It sets the decision's `least` to 0 and its `choice_index` to the Selection's, and marks it `is_for_effect`, so it can never be taken back.
+- `least` defaults to `count`, so every other choice of permanents still asks for exactly that many. The decision refuses an answer with fewer than `least` or more than `count`.
+- With nothing to choose from, nothing is asked, as for a choice of one.
+
+**`MmEffectContext.choices` now holds an Array for each choice index**, so one choice can hold several permanents: one MmReference for a choice of one, those chosen for "up to", and an empty Array when nothing was chosen. `with_choices()` sets several; `with_choice()` sets one as before.
+
+Only an `UntapEffect` asks a choice of several so far. Another effect asking one would need its own Purpose, so that the Info Panel can say what is done to the permanents chosen.
+
+**On screen**, the Hero clicks permanents on the battlefield, as for permanents tapped for a cost.
+
+- The Info Panel says "Cloud of Faeries: untap up to two lands (0 of 2)".
+- The pass button says "Untap nothing" while nothing is picked and "Confirm untap" otherwise.
+- The pick that leaves nothing more to pick answers at once.
+- A tapped land picked is drawn untapped, as it will be.
+
+**The Agent**, FULL or CHEAP, untaps its own tapped permanents, as many as it may, and never the other player's.
+
+`AbilityText` says "untap up to two lands".
+
+## Seventh addendum: "Return target spell to its owner's hand"
+
+Spellscorn Coven's Adventure, Take It Back, says "Return target spell to its owner's hand." **`ReturnToHandEffect` also takes a spell from the stack** when its Selection finds one, so no new effect is needed. Its target requirement is a spell's (`TargetRequirement.Among.SPELLS`), as a counter's is.
+
+- **The spell is not countered** (CR 608.2b), so "can't be countered" doesn't stop it, and nothing that watches for a countered spell sees it. The card moves with reason RETURN_TO_HAND.
+- **A copy of a spell** is put into the hand as a copy, and ceases to exist there by state-based action (CR 707.10a, 704.5e), as a countered copy does in a graveyard.
+- **A spell cast with flashback** is exiled instead (CR 702.34a: anywhere it would go from the stack).
+- **An Adventure** goes to the hand like any spell. It is exiled on an adventure only as it resolves (CR 715.4).
+- **An ability on the stack** is never returned: it is no card.
+
+**The Agent** tags a spell that returns a target spell COUNTER (`AiTiming.returns_a_spell()`), so it is considered only with the other player's spell on top and aimed at the other player's spell. A CHEAP Agent casts it as it casts a counter, at a spell costing at least as much, and also at a spell that can't be countered.
+
+`AbilityText` says "return target spell to its owner's hand".

@@ -14,8 +14,28 @@ Brimaz, King of Oreskos, in the Villain deck `brimaz_king_of_oreskos`, says "Whe
 
 Performing one event for each block instead was rejected. It would need nothing new here, but "Whenever this creature blocks" (CR 509.3a) triggers once however many creatures it blocks, and would then trigger for each, and the declaration every reader of the event log knows (the GUI, the AI, the tests) would become several events. Triggering at most once for each event was rejected too: it is enough while nothing lets a creature block twice, and wrong as soon as something does.
 
-Left out until a card needs them (ADR 0001): "Whenever [a creature] blocks" (CR 509.3a), which would be a field on `BlockersDeclaredTrigger`, and "becomes blocked (by a creature)" (CR 509.3c-d).
+Left out until a card needs them (ADR 0001): "Whenever [a creature] blocks" (CR 509.3a), which would be a field on `BlockersDeclaredTrigger`, and "becomes blocked (by a creature)" (CR 509.3c-d). The third addendum adds "becomes blocked".
 
 ## Addendum: several events of a batch may be one occasion (ADR 0082)
 
 A trigger may say that some events of one batch are one occasion (`MmTrigger.occasion_of()`), and those trigger an ability once, for the first of them, as once each turn does. One lifelink source's damage to several recipients at once is one life gain (CR 119.9), so "Whenever you gain life" triggers once for it.
+
+
+## Addendum: a trigger for each creature that attacks, and for each that becomes blocked
+
+Raid Bombardment says "Whenever a creature you control with power 2 or less attacks, this enchantment deals 1 damage to the player or planeswalker that creature is attacking." Unlike "one or more creatures attack", which is one event and one trigger (CR 603.2c), "a creature attacks" triggers once for each creature declared that matches (CR 508.3a). Tormentor's Helm says "Whenever equipped creature becomes blocked, it deals 1 damage to defending player.", which triggers once for the attacker, however many creatures block it (CR 509.3c).
+
+**Both are `triggering_object_ids()` of the one declaration**, as "blocks a creature" is. `AttackersDeclaredTrigger.is_each` gives each attacker declared that matches, by ID, each as "that creature"; without it the trigger is as before. `BlockersDeclaredTrigger.is_becomes_blocked` turns its Filter onto the attackers, and gives each attacker blocked that matches, once, by ID. The equipped creature is an `IsInSelectionFilter` of `AttachedToSelection`, as Two-Handed Axe's "Whenever equipped creature attacks" is, and the Helm's "it deals" is `DealDamageEffect.source` as `TriggeringObjectSelection`: the creature deals the damage, not the Helm.
+
+**"Defending player" and "the player that creature is attacking" are one `DefendingPlayerSelection`**: the player `MmCombat` holds as defending once attackers are declared, and no one outside combat (CR 506.2). One on one with no planeswalkers (game ADR 0040, ADR 0001), every attacker attacks the defending player, so Raid Bombardment's planeswalker words drop and its "player that creature is attacking" is the same player; `AbilityText` words it so under an `is_each` attack trigger, and "defending player" otherwise.
+
+The Agent needs nothing of its own: the simulation plays out the triggers as attackers and blockers are declared, and sees the damage.
+
+
+## Addendum: a trigger for each block a creature is in, as the blocker or the attacker
+
+The Sluggish Hex gives its creature "Whenever this creature blocks or becomes blocked by a creature, that creature gains first strike until end of turn." "Blocks a creature" triggers once for each attacker it blocks (CR 509.3b), and "becomes blocked by a creature" once for each creature that blocks it (CR 509.3d), so together they trigger once for each block the creature is in, whichever side of it the creature is on.
+
+**`BlockersDeclaredTrigger.is_or_becomes_blocked_by` gives the other creature of each block a creature that matches is in**, as `triggering_object_ids()` of the one declaration: the attacker of a block a matching creature made, and the blocker of a block of a matching attacker, by blocker ID and then attacker ID. A block of two matching creatures triggers it once for each. It is never set with `is_becomes_blocked`. "Becomes blocked by a creature" alone stays out until a card needs it (ADR 0001). `AbilityText` words it as Oracle does: "Whenever this creature blocks or becomes blocked by a creature".
+
+The Agent needs nothing of its own: the simulation plays out the trigger as blockers are declared, and sees the first strike in the damage that follows.

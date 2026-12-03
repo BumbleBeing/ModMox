@@ -23,17 +23,20 @@ const TEXTS: Dictionary[String, String] = {
 	"protection": "It can't be blocked, targeted, dealt damage, enchanted or equipped by anything of that kind.",
 	"equip": "Pay its cost to attach it to target creature you control. Equip only as a sorcery.",
 	"flashback": "You may cast this card from your graveyard for its flashback cost. Then exile it.",
+	"unearth": "Return this card from your graveyard to the battlefield. It gains haste. Exile it at the beginning of the next end step or if it would leave the battlefield. Unearth only as a sorcery.",
 	"ward": "Whenever it becomes the target of a spell or ability an opponent controls, counter that unless its controller pays the ward cost.",
 	"hexproof": "It can't be the target of spells or abilities your opponents control.",
 }
 
 
 ## What each keyword with a Reminder and no Keyword Chip means, by the user's choice
-## (engine ADR 0089, and mentor's and fabricate's): listed after those with chips, with no icon.
+## (engine ADR 0089, and mentor's, fabricate's and devoid's): listed after those with chips,
+## with no icon.
 const WITHOUT_CHIPS: Dictionary[String, String] = {
 	"Bestow": "You may cast this card as an Aura for its bestow cost. It becomes a creature again if it's not attached.",
 	"Mentor": "Whenever this creature attacks, put a +1/+1 counter on target attacking creature with lesser power.",
 	"Fabricate": "When this creature enters, put that many +1/+1 counters on it or create that many 1/1 colorless Servo artifact creature tokens.",
+	"Devoid": "This card has no color.",
 }
 
 
@@ -67,6 +70,8 @@ static func _keywords_without_chips(abilities: Array[MmAbility]) -> Array[String
 			found.append("Mentor")
 		elif ability is FabricateAbility and not found.has("Fabricate"):
 			found.append("Fabricate")
+		elif ability is DevoidAbility and not found.has("Devoid"):
+			found.append("Devoid")
 	return found
 
 
@@ -81,6 +86,8 @@ static func _keyword(chip: KeywordChip, abilities: Array[MmAbility]) -> String:
 				return "Equip"
 			if ability is FlashbackAbility:
 				return "Flashback"
+			if ability is UnearthAbility:
+				return "Unearth"
 			if ability is WardAbility:
 				return "Ward"
 			return AbilityText.of_ability(ability, "it").trim_suffix(".")

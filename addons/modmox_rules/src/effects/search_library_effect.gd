@@ -14,6 +14,10 @@ extends MmEffect
 ## [instead_destination] instead of putting it into [destination] if [instead_condition]", as
 ## Caravan Vigil's morbid (engine ADR 0057's third addendum): once a card is found, while the
 ## condition holds then, the searcher is asked whether it goes there instead, untapped.
+## With the library as [member destination] it is "..., then shuffle and put that card on
+## top", as Old Thrush says (engine ADR 0057's fourth addendum): the cards found never leave
+## the library, which is shuffled first, and then they are put on top, in the order chosen,
+## known to both players if revealed.
 # Later: ask an AsEntersPayOrEntersTappedAbility's cost before a found land moves onto the
 # battlefield (ADR 0052), once a card can find one there; unasked, it enters tapped.
 # Later: several players searching in turn, as "each player searches", once a card says so.
@@ -25,8 +29,8 @@ extends MmEffect
 ## Whether the cards found are revealed (CR 701.20): one put into a hand is then a Known
 ## Card there for the other player.
 @export var reveal: bool = true
-## Where the cards found go: any zone but the library. A card put onto the battlefield
-## enters under the searcher's control.
+## Where the cards found go. A card put onto the battlefield enters under the searcher's
+## control. The library is "then shuffle and put that card on top".
 @export var destination: MmZone.Kind = MmZone.Kind.HAND
 ## For the battlefield: "onto the battlefield tapped" (CR 110.5b).
 @export var tapped: bool = false
@@ -41,7 +45,6 @@ extends MmEffect
 
 
 func decision_as_it_begins(state: MmGameState, context: MmEffectContext, stack_object_id: int) -> MmPendingDecision:
-	assert(destination != MmZone.Kind.LIBRARY, "A search puts what it finds into another zone.")
 	var searcher_id: int = _searcher_id(state, context)
 	if searcher_id == MmGameState.NO_PLAYER:
 		return null  # Nobody to search: nothing is found, and no library is shuffled.
@@ -95,6 +98,8 @@ func next_batch(state: MmGameState, context: MmEffectContext, step: int, numbers
 	if searcher_id == MmGameState.NO_PLAYER:
 		return []
 	var library: MmZone = state.player(searcher_id).library
+	if not numbers.is_empty() and (numbers[0] as MmZone.Kind) == MmZone.Kind.LIBRARY:
+		return _shuffled_then_on_top(searcher_id, library, step, numbers.slice(1))
 	var moves_first: bool = numbers.size() > 1
 	if step == 0 and moves_first:
 		var to_kind: MmZone.Kind = numbers[0] as MmZone.Kind
@@ -111,6 +116,18 @@ func next_batch(state: MmGameState, context: MmEffectContext, step: int, numbers
 		return batch
 	if step == (1 if moves_first else 0):
 		return [ShuffleEvent.new(library)]
+	return []
+
+
+## Engine ADR 0057's fourth addendum: the library shuffled, then [param found_ids] put on top
+## of it, the first on top.
+func _shuffled_then_on_top(searcher_id: int, library: MmZone, step: int, found_ids: Array[int]) -> Array[MmEvent]:
+	if step == 0:
+		return [ShuffleEvent.new(library)]
+	if step == 1:
+		var on_top: LibraryTopOrderedEvent = LibraryTopOrderedEvent.new(searcher_id, found_ids)
+		on_top.is_revealed = reveal
+		return [on_top]
 	return []
 
 

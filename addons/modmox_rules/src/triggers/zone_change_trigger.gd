@@ -12,6 +12,10 @@ extends MmTrigger
 ## Dour Port-Mage says. With [member is_one_or_more] it is "Whenever one or more [filter]
 ## ...": every matching move of one batch is one occasion, so it triggers once for all of
 ## them (occasion_of(), engine ADR 0082's addendum), and "that creature" is the first.
+## With [member is_sacrifice_only] it is "Whenever you sacrifice [filter]", as Ulvenwald
+## Mysteries says (CR 701.21a, engine ADR 0098's addendum): only a move from the battlefield
+## by sacrifice, wherever a replacement sends it; [member whose] is the player who sacrificed
+## it, its controller.
 
 @export var any_from_zone: bool = true
 @export var from_zone: MmZone.Kind = MmZone.Kind.BATTLEFIELD
@@ -26,6 +30,8 @@ extends MmTrigger
 @export var filter: MmFilter = null
 ## Compared with the object's controller (its owner outside the battlefield and stack).
 @export var whose: MmTrigger.Whose = MmTrigger.Whose.ANY
+## True for "Whenever you sacrifice": only a move by sacrifice.
+@export var is_sacrifice_only: bool = false
 
 
 func matches(state: MmGameState, event: MmEvent, context: MmEffectContext) -> bool:
@@ -33,9 +39,12 @@ func matches(state: MmGameState, event: MmEvent, context: MmEffectContext) -> bo
 	if created != null:
 		if created.new_object_id == 0:
 			return false  # CR 303.4g: no token was created.
-		return any_from_zone and _goes_to(MmZone.Kind.BATTLEFIELD) and _matches_object(state, created.new_object_id, context)
+		return any_from_zone and not is_sacrifice_only and _goes_to(MmZone.Kind.BATTLEFIELD) \
+			and _matches_object(state, created.new_object_id, context)
 	var moved: ZoneChangeEvent = event as ZoneChangeEvent
 	if moved == null or not _goes_to(moved.to_zone_kind):
+		return false
+	if is_sacrifice_only and moved.reason != ZoneChangeEvent.Reason.SACRIFICE:
 		return false
 	if not any_from_zone and moved.from_zone_kind != from_zone:
 		return false

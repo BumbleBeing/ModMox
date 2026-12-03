@@ -10,10 +10,14 @@ extends MmFilter
 
 func matches(state: MmGameState, candidate: MmReference, _context: MmEffectContext) -> bool:
 	var game_object: MmGameObject = object_of(state, candidate)
-	if game_object == null:
-		return false
+	return game_object != null and name_matched(state, game_object) == original_name
+
+
+## The name [param game_object] goes by when a name is matched: its Original's, or with no
+## Original its current name.
+static func name_matched(state: MmGameState, game_object: MmGameObject) -> String:
 	# The Original is not a characteristic: nothing in an encounter changes it.
 	var original: MmCardDefinition = game_object.definition.original if game_object.definition != null else null
 	if original != null:
-		return original.name == original_name
-	return state.characteristics_of(game_object).name == original_name
+		return original.name
+	return state.characteristics_of(game_object).name

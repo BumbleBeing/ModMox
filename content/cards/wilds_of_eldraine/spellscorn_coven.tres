@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_6u5lp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_byoct"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flying_ability.gd" id="2_llhg8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_i5xwx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_wlhr8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="4_a3awq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/each_opponent_selection.gd" id="5_j6hbd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/discard_effect.gd" id="6_a2rwt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="7_xymd0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="8_0gyr5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_k3c73"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="10_h1ead"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="11_x0bfs"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/return_to_hand_effect.gd" id="12_od6kw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="13_jd002"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="14_lk24g"]
+
+[sub_resource type="Resource" id="Resource_pd422"]
+script = ExtResource("2_llhg8")
+
+[sub_resource type="Resource" id="Resource_p2f4t"]
+script = ExtResource("4_a3awq")
+value = 1
+
+[sub_resource type="Resource" id="Resource_p21a8"]
+script = ExtResource("5_j6hbd")
+
+[sub_resource type="Resource" id="Resource_lecxu"]
+script = ExtResource("6_a2rwt")
+amount = SubResource("Resource_p2f4t")
+players = SubResource("Resource_p21a8")
+
+[sub_resource type="Resource" id="Resource_2oj68"]
+script = ExtResource("10_h1ead")
+
+[sub_resource type="Resource" id="Resource_dinrt"]
+script = ExtResource("11_x0bfs")
+filter = SubResource("Resource_2oj68")
+
+[sub_resource type="Resource" id="Resource_pe7ol"]
+script = ExtResource("8_0gyr5")
+trigger = SubResource("Resource_dinrt")
+effects = Array[ExtResource("3_wlhr8")]([SubResource("Resource_lecxu")])
+
+[sub_resource type="Resource" id="Resource_v3neh"]
+script = ExtResource("13_jd002")
+
+[sub_resource type="Resource" id="Resource_p5onk"]
+script = ExtResource("12_od6kw")
+selection = SubResource("Resource_v3neh")
+
+[sub_resource type="Resource" id="Resource_yuh6w"]
+script = ExtResource("9_k3c73")
+among = 1
+
+[sub_resource type="Resource" id="Resource_htv7g"]
+script = ExtResource("14_lk24g")
+targets = Array[ExtResource("9_k3c73")]([SubResource("Resource_yuh6w")])
+effects = Array[ExtResource("3_wlhr8")]([SubResource("Resource_p5onk")])
+
+[sub_resource type="Resource" id="Resource_rtiqm"]
+script = ExtResource("2_byoct")
+generic = 2
+symbols = Array[int]([1])
+
+[sub_resource type="Resource" id="Resource_5fom5"]
+script = ExtResource("3_i5xwx")
+name = "Take It Back"
+card_types = Array[int]([3])
+subtypes = Array[String](["Adventure"])
+mana_cost = SubResource("Resource_rtiqm")
+abilities = Array[ExtResource("1_6u5lp")]([SubResource("Resource_htv7g")])
+
+[sub_resource type="Resource" id="Resource_3xa3j"]
+script = ExtResource("2_byoct")
+generic = 3
+symbols = Array[int]([2])
+
+[resource]
+script = ExtResource("3_i5xwx")
+name = "Spellscorn Coven"
+card_types = Array[int]([1])
+subtypes = Array[String](["Faerie", "Warlock"])
+mana_cost = SubResource("Resource_3xa3j")
+power = 2
+toughness = 3
+abilities = Array[ExtResource("1_6u5lp")]([SubResource("Resource_pd422"), SubResource("Resource_pe7ol")])
+rarity = 1
+adventure = SubResource("Resource_5fom5")

@@ -14,12 +14,12 @@ const MOST_OF_HEIGHT: float = 0.2
 const GAP: float = 0.12
 
 ## Where a card is drawn, which decides the keywords that get a chip. A keyword gets one only
-## where it matters: flashback is cast from a graveyard, so it is chipped there and nowhere
-## else, and a graveyard card shows no other chip.
+## where it matters: flashback is cast from a graveyard and unearth activated there, so they
+## are chipped there and nowhere else, and a graveyard card shows no other chip.
 enum Place {
-	## A Battlefield Face: every keyword but flashback.
+	## A Battlefield Face: every keyword but flashback and unearth.
 	BATTLEFIELD,
-	## A Card Face in a graveyard: flashback alone.
+	## A Card Face in a graveyard: flashback and unearth alone.
 	GRAVEYARD,
 	## Wherever the card is, as the Inspector lists its Reminders: every keyword.
 	ANYWHERE,
@@ -34,18 +34,20 @@ static func chips_for(abilities: Array[MmAbility], place: Place = Place.BATTLEFI
 		FlyingAbility, ReachAbility, VigilanceAbility, HasteAbility, DeathtouchAbility,
 		LifelinkAbility, DefenderAbility, FirstStrikeAbility, DoubleStrikeAbility, TrampleAbility,
 		MenaceAbility, SkulkAbility, IndestructibleAbility, ProtectionAbility, EquipAbility, FlashbackAbility,
-		WardAbility, HexproofAbility,
+		UnearthAbility, WardAbility, HexproofAbility,
 	]
-	var letters: Array[String] = ["F", "R", "V", "H", "DT", "LL", "DF", "FS", "DS", "T", "M", "SK", "I", "P", "EQ", "FB", "W", "HX"]
+	var letters: Array[String] = ["F", "R", "V", "H", "DT", "LL", "DF", "FS", "DS", "T", "M", "SK", "I", "P", "EQ", "FB", "UE", "W",
+		"HX"]
 	var icons: Array[String] = [
 		"flying", "reach", "vigilance", "haste", "deathtouch", "lifelink", "defender",
 		"first_strike", "double_strike", "trample", "menace", "skulk", "indestructible", "protection", "equip", "flashback",
-		"ward", "hexproof",
+		"unearth", "ward", "hexproof",
 	]
 	var chips: Array[KeywordChip] = []
 	var seen: Dictionary[String, bool] = {}
 	for index: int in order.size():
-		if (order[index] == FlashbackAbility) != (place == Place.GRAVEYARD) and place != Place.ANYWHERE:
+		var is_from_graveyard: bool = order[index] == FlashbackAbility or order[index] == UnearthAbility
+		if is_from_graveyard != (place == Place.GRAVEYARD) and place != Place.ANYWHERE:
 			continue
 		for ability: MmAbility in abilities:
 			if not is_instance_of(ability, order[index]):

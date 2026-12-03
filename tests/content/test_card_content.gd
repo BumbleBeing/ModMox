@@ -3281,6 +3281,36 @@ func test_two_handed_axe_doubles_the_power_of_the_creature_it_equips_as_that_cre
 	assert_eq(Scenario.pt(engine, bear), [2, 2], "Until end of turn.")
 
 
+func test_tormentors_helm_has_its_creature_deal_one_to_defending_player_once_however_many_block_it() -> void:
+	# The first "Whenever equipped creature becomes blocked" (engine ADR 0017's third addendum):
+	# the attacker the Helm is attached to, not the other, and "it deals" is that creature.
+	var rock: MmCardDefinition = Scenario.artifact("Rock", [Scenario.tap_for_mana(MmMana.Type.RED, 2)])
+	var permanents: Array[MmCardDefinition] = [Scenario.free_copy(_alpha("grizzly_bears")),
+		Scenario.free_copy(_alpha("savannah_lions")), Scenario.free_copy(_card("kaldheim", "tormentors_helm")), rock]
+	var walls: Array[MmCardDefinition] = Scenario.copies(Scenario.creature("Wall", 0, 4), 3)
+	var engine: MmEngine = Scenario.hero_main(permanents, [] as Array[MmCardDefinition], walls)
+	assert_not_null(engine, "No seed gave the needed board.")
+	var hero_id: int = engine.hero().id
+	var bear: int = Scenario.permanent_named(engine, hero_id, "Grizzly Bears")
+	var lion: int = Scenario.permanent_named(engine, hero_id, "Savannah Lions")
+	assert_eq(Scenario.equip_and_resolve(engine, Scenario.permanent_named(engine, hero_id, "Tormentor's Helm"), bear), "")
+	assert_eq(Scenario.pt(engine, bear), [3, 3])
+	assert_eq(Scenario.play_until_step(engine, 3, MmTurn.Step.DECLARE_ATTACKERS), "")
+	assert_eq(Scenario.declare_attackers(engine, [bear, lion]), "")
+	assert_eq(Scenario.pass_to_blockers(engine), "")
+	var wall_ids: Array[int] = Scenario.permanents_named(engine, engine.villain().id, "Wall")
+	var life: int = engine.villain().life
+
+	assert_eq(Scenario.declare_blockers(engine, [[wall_ids[0], bear], [wall_ids[1], bear], [wall_ids[2], lion]]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(_triggers_of(engine, "Tormentor's Helm"), 1, "Once, for the equipped creature, however many block it.")
+	assert_eq(engine.villain().life, life - 1)
+	var dealt: Array[MmEvent] = Scenario.events_of(engine, DamageEvent).filter(func(event: MmEvent) -> bool:
+		return not (event as DamageEvent).is_combat)
+	assert_eq((dealt.back() as DamageEvent).source_object_id, bear, "\"It deals\": the equipped creature.")
+
+
 func test_abundant_growth_draws_a_card_and_lets_the_land_it_enchants_add_one_mana_of_any_color() -> void:
 	# The first Aura that grants a mana ability: the land it enchants taps for it as for its own.
 	var hand: Array[MmCardDefinition] = [Scenario.free_copy(_card("avacyn_restored", "abundant_growth")), _alpha("forest")]

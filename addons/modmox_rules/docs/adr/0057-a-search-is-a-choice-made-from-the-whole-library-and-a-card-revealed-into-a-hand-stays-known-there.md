@@ -41,3 +41,23 @@ Caravan Vigil says "Search your library for a basic land card, reveal it, put it
 `AbilityText` prints "... then shuffle. You may put that card onto the battlefield instead of putting it into your hand if a creature died this turn.", the ability word dropped as Raid's is. The Info Panel asks "Put Forest onto the battlefield instead?" with Yes and No. The Agent needed nothing: a quick answer says yes to what reaches nothing of the other player's, and a full one scores the land on the battlefield above it in hand.
 
 Still left out: several cards found that may each go elsewhere, and a choice offered without a condition, once a card says so.
+
+## Fourth addendum: a card found and put back on top
+
+Old Thrush says "When this creature enters, you gain 2 life. You may search your library for a basic land card, reveal it, then shuffle and put that card on top."
+
+**A search's `destination` may be the library**: "then shuffle and put that card on top". The card found never leaves the library, so it is the same object throughout (ADR 0008 is about zone changes) and no zone change is made. The library is shuffled first, then the card is put on top by a `LibraryTopOrderedEvent`, as a surveil puts back what it keeps (ADR 0068). Revealed, it is known to both players there (`LibraryTopOrderedEvent.is_revealed`); unrevealed, to its owner only. Finding nothing, only the shuffle happens. The "you may" before it is a `MayEffect`.
+
+`AbilityText` prints "search your library for a basic land card, reveal it, then shuffle and put that card on top". The Agent needed nothing: it chooses what to find as for any search, and its simulation draws the card next.
+
+## Fifth addendum: "you may search"
+
+Ondu Giant, Ecologist's Terrarium, Omen of the Hunt, Old Thrush and Pattern Matcher each say "you may search your library", a `MayEffect` holding a `SearchLibraryEffect`. Until now a yes stopped on an assertion that a "you may" could not hold an effect asking a decision of its own, so nothing was found. **A `MayEffect` asks the decision of the effect it holds once it has been answered yes**, as that effect's later decision (`decision_once_answered()`), and the resolution keeps the search's answer as the later answer rather than over the yes. No asks nothing more: nothing is searched and the library is not shuffled. A second decision of the held effect's own, such as a found card going somewhere else instead, is still left for when a card needs it.
+
+## Sixth addendum: a card put from a hand onto the battlefield
+
+Murasa Rootgrazer says "{T}: You may put a basic land card from your hand onto the battlefield." That is a `MayEffect` holding a **`PutOntoBattlefieldEffect`** with a Filter, "a basic land card": on yes its controller chooses one card of their hand that matches, as the effect begins, in a `ChooseObjectDecision` with the purpose `PUT_ONTO_BATTLEFIELD` and no choice index, among those cards in ID order. The card is chosen, not searched for, so the hand is never revealed or shuffled, and the resolution keeps the answer as it keeps a search's, after the yes. It enters untapped under its owner's control (CR 110.2), by a `ZoneChangeEvent` with the reason `PUT_ONTO_BATTLEFIELD`, so whatever waits for a land to enter sees it. Putting a land onto the battlefield is not playing it (CR 305.4): no land drop is used, and none is needed. With no such card in the hand, yes asks nothing more and nothing happens.
+
+On screen the yes is asked in the ability's own words, "Murasa Rootgrazer's ability: put a basic land card from your hand onto the battlefield?", and then "Choose a basic land card for Murasa Rootgrazer", the cards that may be chosen glowing in the hand, a click on one choosing it.
+
+The Agent needs nothing of its own: a land on the battlefield is worth more to the Board Evaluator than one in hand, so it says yes and chooses one.

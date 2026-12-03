@@ -143,7 +143,7 @@ static func keep_all(engine: MmEngine) -> String:
 
 ## Answers decisions with simple defaults until [param stop] returns true for the engine:
 ## play first, keep, pass priority, bottom or discard the first candidates offered, attack
-## and block with nothing, put all combat damage on the first recipient, stack triggers in
+## with only the creatures that must (CR 508.1d) and block with nothing, put all combat damage on the first recipient, stack triggers in
 ## the order offered, choose the first target and replacement effect offered, and as many
 ## of the first targets offered as an "up to" requirement allows.
 ## With [param play_lands], plays the first land offered instead of passing.
@@ -206,7 +206,9 @@ static func default_answer(decision: MmPendingDecision, play_lands: bool = false
 	if decision is ChooseLookedAtCardsDecision:
 		var look: ChooseLookedAtCardsDecision = decision as ChooseLookedAtCardsDecision
 		return look.answer_taking(look.candidate_ids.slice(0, look.most))
-	if decision is DeclareAttackersDecision or decision is DeclareBlockersDecision:
+	if decision is DeclareAttackersDecision:
+		return (decision as DeclareAttackersDecision).required_ids.duplicate()  # Only those that must (CR 508.1d).
+	if decision is DeclareBlockersDecision:
 		return []
 	if decision is DivideCombatDamageDecision:
 		return all_to_first(decision as DivideCombatDamageDecision)
@@ -694,7 +696,7 @@ static func declare_blockers(engine: MmEngine, pairs: Array) -> String:
 	return engine.submit(pairs)
 
 
-## Passes priority (and answers combat decisions with nothing) until [param step] of the
+## Passes priority (and answers combat decisions as autoplay() does) until [param step] of the
 ## current Game Turn has begun and its first decision is pending.
 static func pass_until_step(engine: MmEngine, step: MmTurn.Step) -> String:
 	return play_until_step(engine, engine.game_state().game_turn, step)
@@ -1770,6 +1772,15 @@ static func create_tokens(made: MmCardDefinition, amount: int = 1) -> CreateToke
 	var effect: CreateTokenEffect = CreateTokenEffect.new()
 	effect.token = made
 	effect.amount = amount
+	return effect
+
+
+## "[param players] create [param amount] [param made]" (CR 111.2): each player found creates
+## the tokens, as "each opponent creates a 1/1 white and black Spirit creature token with
+## flying" (engine ADR 0044's fourth addendum). Each opponent unless other players are given.
+static func others_create_tokens(made: MmCardDefinition, players: MmSelection = null, amount: int = 1) -> CreateTokenEffect:
+	var effect: CreateTokenEffect = create_tokens(made, amount)
+	effect.players = players if players != null else EachOpponentSelection.new()
 	return effect
 
 
@@ -2974,6 +2985,22 @@ static func attacking_tokens(made: MmCardDefinition, amount: int = 1) -> CreateT
 	return effect
 
 
+## "Create [param amount] [param made] that's tapped and attacking" (CR 508.4, 110.5b), as
+## War Effort's Warrior.
+static func tapped_attacking_tokens(made: MmCardDefinition, amount: int = 1) -> CreateTokenEffect:
+	var effect: CreateTokenEffect = attacking_tokens(made, amount)
+	effect.tapped = true
+	return effect
+
+
+## An instant costing {0}: "Create [param amount] tapped [param made]" (CR 110.5b), as
+## Melded Moxite's Robot.
+static func free_tapped_tokens(card_name: String, made: MmCardDefinition, amount: int = 1) -> MmCardDefinition:
+	var effect: CreateTokenEffect = create_tokens(made, amount)
+	effect.tapped = true
+	return instant(card_name, mana_cost(0), [], [effect])
+
+
 ## An instant costing {0}: "Create a 1/1 white Cat creature token that's attacking", or
 ## [param made] instead of the Cat.
 static func free_ambush(card_name: String = "Ambush", made: MmCardDefinition = null) -> MmCardDefinition:
@@ -2991,11 +3018,42 @@ static func brimaz(made: MmCardDefinition = null) -> MmCardDefinition:
 # --- Card track: blocking ---------------------------------------------------------------
 
 
+## "This creature can't be blocked by [param blockers]" (CR 509.1b), or with a NotFilter "...
+## except by ...", as Brushfire Elemental and Gingerbrute say.
+static func cant_be_blocked_by(blockers: MmFilter) -> CantBeBlockedByAbility:
+	var ability: CantBeBlockedByAbility = CantBeBlockedByAbility.new()
+	ability.blockers = blockers
+	return ability
+
+
+## "This creature can block only [param attackers]" (CR 509.1b), as the Drone token Station
+## Monitor creates says.
+static func can_block_only(attackers: MmFilter) -> CanBlockOnlyAbility:
+	var ability: CanBlockOnlyAbility = CanBlockOnlyAbility.new()
+	ability.attackers = attackers
+	return ability
+
+
+## "Creatures with [param kind]", such as "creatures with flying".
+static func creatures_with(kind: Script) -> AllOfFilter:
+	var having: HasAbilityFilter = HasAbilityFilter.new()
+	having.ability_kind = kind
+	return all_of([of_type(MmCardTypes.CardType.CREATURE), having])
+
+
 ## "Whenever [filter] blocks a creature" (CR 509.3b): "this creature" unless another Filter
 ## is given, such as creature_you_control() for "a creature you control".
 static func blocks_a_creature(filter: MmFilter = null) -> BlockersDeclaredTrigger:
 	var trigger: BlockersDeclaredTrigger = BlockersDeclaredTrigger.new()
 	trigger.filter = filter if filter != null else IsSourceFilter.new()
+	return trigger
+
+
+## "Whenever [filter] blocks or becomes blocked by a creature" (CR 509.3b, 509.3d): "this
+## creature" unless another Filter is given (engine ADR 0017's fourth addendum).
+static func blocks_or_becomes_blocked_by(filter: MmFilter = null) -> BlockersDeclaredTrigger:
+	var trigger: BlockersDeclaredTrigger = blocks_a_creature(filter)
+	trigger.is_or_becomes_blocked_by = true
 	return trigger
 
 
@@ -3083,6 +3141,25 @@ static func sentinel(card_name: String = "Sentinel") -> MmCardDefinition:
 	var costs: Array[MmCost] = [TapCost.new(), tap_creatures(1)]
 	var effects: Array[MmEffect] = [any_color()]
 	return creature(card_name, 1, 2, [activated(null, costs, effects)])
+
+
+## "Add one mana of any of this creature's colors": one of its source's colors as it is
+## activated (ADR 0072's addendum).
+static func own_colors() -> AddManaEffect:
+	var effect: AddManaEffect = AddManaEffect.new()
+	effect.is_source_colors = true
+	effect.amount = constant(1)
+	return effect
+
+
+## A 1/1 creature costing {0} with the color indicator [param colors] and "{T}: Add one mana
+## of any of this creature's colors.", as the Mod Druidic gives.
+static func druid(card_name: String, colors: Array[MmCardTypes.CardColor]) -> MmCardDefinition:
+	var costs: Array[MmCost] = [TapCost.new()]
+	var effects: Array[MmEffect] = [own_colors()]
+	var definition: MmCardDefinition = creature(card_name, 1, 1, [activated(null, costs, effects)])
+	definition.color_indicator = colors.duplicate()
+	return definition
 
 
 ## "Add {U}, {B}, or {R}": one mana of one of [param colors], its color chosen as its ability
@@ -4141,6 +4218,20 @@ static func sacrifice(players: MmSelection = null, filter: MmFilter = null, coun
 ## An instant costing {0}: "Each opponent sacrifices a creature."
 static func free_edict(card_name: String = "Edict") -> MmCardDefinition:
 	return instant(card_name, mana_cost(0), [], [sacrifice()])
+
+
+## "Each player chooses a [param filter] they control, then sacrifices the rest" (a creature
+## unless another is given), as Single Combat's (CR 701.21a).
+static func sacrifice_the_rest(filter: MmFilter = null) -> SacrificeTheRestEffect:
+	var effect: SacrificeTheRestEffect = SacrificeTheRestEffect.new()
+	effect.filter = filter if filter != null else of_type(MmCardTypes.CardType.CREATURE)
+	return effect
+
+
+## An instant costing {0}: "Each player chooses a creature they control, then sacrifices the
+## rest."
+static func free_reckoning(card_name: String = "Reckoning") -> MmCardDefinition:
+	return instant(card_name, mana_cost(0), [], [sacrifice_the_rest()])
 
 
 ## Passes priority until a player is asked which permanents to pick.

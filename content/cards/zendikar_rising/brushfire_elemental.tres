@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_8swxh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/haste_ability.gd" id="2_d1wnx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_l4upq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="3_7jouw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_y3ff5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="4_bgy8p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/power_filter.gd" id="5_ns0dv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="6_8rih0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/cant_be_blocked_by_ability.gd" id="7_gydqm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="8_40mks"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/source_selection.gd" id="9_i0ji0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="10_7y3q0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="11_vgnrg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="12_gyuvx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="13_h7dlo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="14_lqwnw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="15_vimmt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="16_l1j86"]
+
+[sub_resource type="Resource" id="Resource_xw22w"]
+script = ExtResource("2_d1wnx")
+
+[sub_resource type="Resource" id="Resource_gjqrw"]
+script = ExtResource("4_bgy8p")
+
+[sub_resource type="Resource" id="Resource_2rt3p"]
+script = ExtResource("5_ns0dv")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_1tdol"]
+script = ExtResource("6_8rih0")
+filters = Array[ExtResource("3_7jouw")]([SubResource("Resource_gjqrw"), SubResource("Resource_2rt3p")])
+
+[sub_resource type="Resource" id="Resource_d81nq"]
+script = ExtResource("7_gydqm")
+blockers = SubResource("Resource_1tdol")
+
+[sub_resource type="Resource" id="Resource_h3s4j"]
+script = ExtResource("9_i0ji0")
+
+[sub_resource type="Resource" id="Resource_mw4sq"]
+script = ExtResource("10_7y3q0")
+value = 2
+
+[sub_resource type="Resource" id="Resource_00nac"]
+script = ExtResource("10_7y3q0")
+value = 2
+
+[sub_resource type="Resource" id="Resource_vfdfy"]
+script = ExtResource("11_vgnrg")
+power = SubResource("Resource_mw4sq")
+toughness = SubResource("Resource_00nac")
+affected = SubResource("Resource_h3s4j")
+
+[sub_resource type="Resource" id="Resource_uul6x"]
+script = ExtResource("12_gyuvx")
+continuous = SubResource("Resource_vfdfy")
+
+[sub_resource type="Resource" id="Resource_sve0n"]
+script = ExtResource("4_bgy8p")
+card_type = 4
+
+[sub_resource type="Resource" id="Resource_gj6ki"]
+script = ExtResource("16_l1j86")
+filter = SubResource("Resource_sve0n")
+whose = 1
+
+[sub_resource type="Resource" id="Resource_twt7p"]
+script = ExtResource("14_lqwnw")
+trigger = SubResource("Resource_gj6ki")
+effects = Array[ExtResource("8_40mks")]([SubResource("Resource_uul6x")])
+
+[sub_resource type="Resource" id="Resource_5v055"]
+script = ExtResource("2_l4upq")
+symbols = Array[int]([3, 4])
+
+[resource]
+script = ExtResource("3_y3ff5")
+name = "Brushfire Elemental"
+card_types = Array[int]([1])
+subtypes = Array[String](["Elemental"])
+mana_cost = SubResource("Resource_5v055")
+power = 1
+toughness = 1
+abilities = Array[ExtResource("1_8swxh")]([SubResource("Resource_xw22w"), SubResource("Resource_d81nq"), SubResource("Resource_twt7p")])
+rarity = 1

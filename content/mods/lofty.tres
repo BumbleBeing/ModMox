@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_c3kfs"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_power_toughness_modification.gd" id="2_lvayg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flying_ability.gd" id="3_vo0me"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="4_nodi0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="5_mgkbd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_mana_cost_modification.gd" id="6_2i4w7"]
+[ext_resource type="Script" path="res://run/mod.gd" id="7_7xxx0"]
+
+[sub_resource type="Resource" id="Resource_xha4x"]
+script = ExtResource("2_lvayg")
+power = 1
+
+[sub_resource type="Resource" id="Resource_x8xli"]
+script = ExtResource("3_vo0me")
+
+[sub_resource type="Resource" id="Resource_r2fru"]
+script = ExtResource("4_nodi0")
+ability = SubResource("Resource_x8xli")
+
+[sub_resource type="Resource" id="Resource_uxer1"]
+script = ExtResource("5_mgkbd")
+symbols = Array[int]([1])
+
+[sub_resource type="Resource" id="Resource_8itvi"]
+script = ExtResource("6_2i4w7")
+cost = SubResource("Resource_uxer1")
+
+[resource]
+script = ExtResource("7_7xxx0")
+name = "Lofty"
+rarity = 1
+augmentation = Array[ExtResource("1_c3kfs")]([SubResource("Resource_xha4x"), SubResource("Resource_r2fru")])
+mod_cost = SubResource("Resource_8itvi")
+card_types = Array[int]([1])

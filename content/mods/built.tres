@@ -22,7 +22,6 @@ cost = SubResource("Resource_dqu4k")
 [resource]
 script = ExtResource("5_0it18")
 name = "Built"
-rarity = 1
 augmentation = Array[ExtResource("1_tl3yt")]([SubResource("Resource_b6re7")])
 mod_cost = SubResource("Resource_fbk6v")
 card_types = Array[int]([1])

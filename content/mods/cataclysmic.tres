@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_xwfcv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_ckkf6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="3_5mc82"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/sacrifice_the_rest_effect.gd" id="4_yxooa"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_mokoo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="6_8w0x5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="7_467x3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="8_hnix3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="9_y1357"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="10_pou1e"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="11_v41as"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_mana_cost_modification.gd" id="12_3qq7w"]
+[ext_resource type="Script" path="res://run/mod.gd" id="13_wq0qb"]
+
+[sub_resource type="Resource" id="Resource_rv261"]
+script = ExtResource("3_5mc82")
+
+[sub_resource type="Resource" id="Resource_tw7qc"]
+script = ExtResource("4_yxooa")
+filter = SubResource("Resource_rv261")
+
+[sub_resource type="Resource" id="Resource_skkqc"]
+script = ExtResource("8_hnix3")
+
+[sub_resource type="Resource" id="Resource_cac0o"]
+script = ExtResource("9_y1357")
+filter = SubResource("Resource_skkqc")
+
+[sub_resource type="Resource" id="Resource_mp83u"]
+script = ExtResource("6_8w0x5")
+trigger = SubResource("Resource_cac0o")
+effects = Array[ExtResource("2_ckkf6")]([SubResource("Resource_tw7qc")])
+
+[sub_resource type="Resource" id="Resource_2h75y"]
+script = ExtResource("10_pou1e")
+ability = SubResource("Resource_mp83u")
+
+[sub_resource type="Resource" id="Resource_v4gsi"]
+script = ExtResource("11_v41as")
+generic = 1
+symbols = Array[int]([0])
+
+[sub_resource type="Resource" id="Resource_rtx02"]
+script = ExtResource("12_3qq7w")
+cost = SubResource("Resource_v4gsi")
+
+[resource]
+script = ExtResource("13_wq0qb")
+name = "Cataclysmic"
+rarity = 3
+augmentation = Array[ExtResource("1_xwfcv")]([SubResource("Resource_2h75y")])
+mod_cost = SubResource("Resource_rtx02")
+card_types = Array[int]([1])

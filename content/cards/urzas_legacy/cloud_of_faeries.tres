@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_6lq4p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_20xlm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flying_ability.gd" id="2_eijth"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_g0ghh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_sxmi3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/untap_effect.gd" id="4_ytghg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="5_wuaa2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/chosen_selection.gd" id="6_umvwl"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="7_vldsc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="8_tlsbf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_m2auu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="10_xsvob"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="11_gve3n"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="12_3s0hx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/discard_this_card_cost.gd" id="13_radcc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="14_ypyv1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="15_tynoq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="16_brk23"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/cycling_ability.gd" id="18_7ethq"]
+
+[sub_resource type="Resource" id="Resource_7fwyk"]
+script = ExtResource("2_eijth")
+
+[sub_resource type="Resource" id="Resource_rdubj"]
+script = ExtResource("5_wuaa2")
+card_type = 4
+
+[sub_resource type="Resource" id="Resource_pjreo"]
+script = ExtResource("6_umvwl")
+filter = SubResource("Resource_rdubj")
+most = 2
+
+[sub_resource type="Resource" id="Resource_n6y36"]
+script = ExtResource("4_ytghg")
+selection = SubResource("Resource_pjreo")
+
+[sub_resource type="Resource" id="Resource_krspq"]
+script = ExtResource("10_xsvob")
+
+[sub_resource type="Resource" id="Resource_q7r7r"]
+script = ExtResource("11_gve3n")
+filter = SubResource("Resource_krspq")
+
+[sub_resource type="Resource" id="Resource_ubdex"]
+script = ExtResource("8_tlsbf")
+trigger = SubResource("Resource_q7r7r")
+effects = Array[ExtResource("3_g0ghh")]([SubResource("Resource_n6y36")])
+
+[sub_resource type="Resource" id="Resource_blkjx"]
+script = ExtResource("13_radcc")
+
+[sub_resource type="Resource" id="Resource_0m4a0"]
+script = ExtResource("14_ypyv1")
+value = 1
+
+[sub_resource type="Resource" id="Resource_k48r2"]
+script = ExtResource("15_tynoq")
+
+[sub_resource type="Resource" id="Resource_01ls7"]
+script = ExtResource("16_brk23")
+amount = SubResource("Resource_0m4a0")
+players = SubResource("Resource_k48r2")
+
+[sub_resource type="Resource" id="Resource_7dlab"]
+script = ExtResource("2_20xlm")
+generic = 2
+
+[sub_resource type="Resource" id="Resource_ef3wo"]
+script = ExtResource("18_7ethq")
+mana_cost = SubResource("Resource_7dlab")
+costs = Array[ExtResource("12_3s0hx")]([SubResource("Resource_blkjx")])
+effects = Array[ExtResource("3_g0ghh")]([SubResource("Resource_01ls7")])
+is_activated_from_hand = true
+
+[sub_resource type="Resource" id="Resource_pfr2a"]
+script = ExtResource("2_20xlm")
+generic = 1
+symbols = Array[int]([1])
+
+[resource]
+script = ExtResource("3_sxmi3")
+name = "Cloud of Faeries"
+card_types = Array[int]([1])
+subtypes = Array[String](["Faerie"])
+mana_cost = SubResource("Resource_pfr2a")
+power = 1
+toughness = 1
+abilities = Array[ExtResource("1_6lq4p")]([SubResource("Resource_7fwyk"), SubResource("Resource_ubdex"), SubResource("Resource_ef3wo")])

@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_sj1m3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_hxo0t"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_d0f0q"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/source_selection.gd" id="4_8vb5x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/put_counters_effect.gd" id="5_61lw5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="6_jwga4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="7_vwmfv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_scuuh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="9_7mori"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/becomes_tapped_trigger.gd" id="10_pvx0x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="11_vgepn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="12_tjpir"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_mana_cost_modification.gd" id="13_s42s7"]
+[ext_resource type="Script" path="res://run/mod.gd" id="14_4jc1a"]
+
+[sub_resource type="Resource" id="Resource_160sj"]
+script = ExtResource("3_d0f0q")
+value = 1
+
+[sub_resource type="Resource" id="Resource_2xm5p"]
+script = ExtResource("4_8vb5x")
+
+[sub_resource type="Resource" id="Resource_0va7n"]
+script = ExtResource("5_61lw5")
+kind = 2
+amount = SubResource("Resource_160sj")
+recipients = SubResource("Resource_2xm5p")
+
+[sub_resource type="Resource" id="Resource_2valy"]
+script = ExtResource("9_7mori")
+
+[sub_resource type="Resource" id="Resource_wnq0c"]
+script = ExtResource("10_pvx0x")
+filter = SubResource("Resource_2valy")
+
+[sub_resource type="Resource" id="Resource_trvsg"]
+script = ExtResource("7_vwmfv")
+trigger = SubResource("Resource_wnq0c")
+effects = Array[ExtResource("2_hxo0t")]([SubResource("Resource_0va7n")])
+
+[sub_resource type="Resource" id="Resource_a6sim"]
+script = ExtResource("11_vgepn")
+ability = SubResource("Resource_trvsg")
+
+[sub_resource type="Resource" id="Resource_alt6x"]
+script = ExtResource("12_tjpir")
+
+[sub_resource type="Resource" id="Resource_he4gr"]
+script = ExtResource("13_s42s7")
+cost = SubResource("Resource_alt6x")
+
+[resource]
+script = ExtResource("14_4jc1a")
+name = "Sleepy"
+is_hex = true
+augmentation = Array[ExtResource("1_sj1m3")]([SubResource("Resource_a6sim")])
+mod_cost = SubResource("Resource_he4gr")
+card_types = Array[int]([1])

@@ -39,6 +39,12 @@ enum Among { PLAYERS_AND_PERMANENTS = 0, SPELLS = 1, GRAVEYARD_CARDS = 2, ABILIT
 ## no more targets may be chosen than it is. A divided PutCountersEffect or DealDamageEffect
 ## gives each target its share. Null for anything not divided.
 @export var divided: MmValue = null
+# Later: whether a spell can be cast at all counts the targets its earlier requirements
+# would take, once a card could have too few to choose from; every "any target" has both
+# players.
+## "Any other target", as Arc Trail's second (CR 115.3, engine ADR 0014's fifth addendum):
+## never a target already chosen for the same spell or ability.
+@export var is_other: bool = false
 
 ## The places an "any number" requirement takes, and so the most it may choose.
 const ANY_NUMBER_PLACES: int = 64

@@ -125,6 +125,14 @@ static func of(decision: MmPendingDecision, view: MmPlayerView, paying: PayManaD
 		var copying: ChooseObjectDecision = decision as ChooseObjectDecision
 		prompt.text = "Choose %s for %s to copy" % [AbilityText.chosen_words(copying.filter),
 			stack_name(view, copying.stack_object_id)]
+	elif decision is ChooseObjectDecision and (decision as ChooseObjectDecision).purpose \
+			== ChooseObjectDecision.Purpose.PUT_ONTO_BATTLEFIELD:
+		# Engine ADR 0057's sixth addendum, the user's words: "Choose a basic land card for
+		# Murasa Rootgrazer", the card clicked in the hand.
+		var putting: ChooseObjectDecision = decision as ChooseObjectDecision
+		var put_by: MmObjectView = _stack_item(view, putting.stack_object_id)
+		prompt.text = "Choose %s for %s" % [AbilityText.chosen_card_words(putting.filter),
+			source_name(view, put_by) if put_by != null else "this"]
 	elif decision is ChooseObjectDecision:
 		var choice: ChooseObjectDecision = decision as ChooseObjectDecision
 		# Engine ADR 0080: a card among the cards just milled is "an instant or sorcery card".
@@ -145,6 +153,25 @@ static func of(decision: MmPendingDecision, view: MmPlayerView, paying: PayManaD
 			var sacrificed_by: MmObjectView = _stack_item(view, pick.stack_object_id)
 			prompt.text = "%s: sacrifice %s" % [source_name(view, sacrificed_by) if sacrificed_by != null else "This",
 				picked]
+		elif pick.purpose == ChoosePermanentsDecision.Purpose.KEEP:
+			# The user's words: "Cataclysmic Grizzly Bears: choose a creature to keep", what "each
+			# player chooses a creature they control, then sacrifices the rest" asks as it
+			# resolves (CR 701.21a), as a sacrifice effect's prompt says it.
+			var kept_for: MmObjectView = _stack_item(view, pick.stack_object_id)
+			prompt.text = "%s: choose %s to keep" % [source_name(view, kept_for) if kept_for != null else "This",
+				picked]
+		elif pick.purpose == ChoosePermanentsDecision.Purpose.UNTAP:
+			# "Cloud of Faeries: untap up to two lands", what "untap up to two lands" asks as it
+			# resolves (engine ADR 0014's sixth addendum), as a sacrifice effect's prompt says it.
+			var untapped_by: MmObjectView = _stack_item(view, pick.stack_object_id)
+			prompt.text = "%s: untap up to %s" % [source_name(view, untapped_by) if untapped_by != null else "This",
+				picked]
+		elif pick.purpose == ChoosePermanentsDecision.Purpose.REMOVE_COUNTERS:
+			# The user's words: "Remove a +1/+1 counter from a creature you control for
+			# Bolrac-Clan Crusher", in the words of the sacrifice cost's below.
+			var removing_for: MmObjectView = _stack_item(view, pick.stack_object_id)
+			prompt.text = "Remove %s from %s for %s" % [AbilityText.counters_words(pick.counters_removed, pick.counter_kind),
+				picked, source_name(view, removing_for) if removing_for != null else "this"]
 		elif pick.purpose == ChoosePermanentsDecision.Purpose.SACRIFICE:
 			# The user's words: "Sacrifice an artifact for Selfcraft Mechan".
 			var paying_for: MmObjectView = _stack_item(view, pick.stack_object_id)

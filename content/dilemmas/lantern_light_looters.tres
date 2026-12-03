@@ -1,0 +1,96 @@
+[gd_resource type="Resource" script_class="Dilemma" format=3]
+
+[ext_resource type="Script" path="res://run/dilemma_choice.gd" id="1_qk7th"]
+[ext_resource type="Script" path="res://run/dilemma_fall.gd" id="2_h7tny"]
+[ext_resource type="Script" path="res://run/consequence.gd" id="3_lxos2"]
+[ext_resource type="Resource" path="res://content/mods/feeble.tres" id="4_vthpn"]
+[ext_resource type="Script" path="res://run/starting_conditions/life_starting_condition.gd" id="5_up1cc"]
+[ext_resource type="Resource" path="res://content/emblems/laid_to_rest.tres" id="6_26itg"]
+[ext_resource type="Script" path="res://run/starting_conditions/emblem_starting_condition.gd" id="7_cwuco"]
+[ext_resource type="Script" path="res://run/dilemma.gd" id="8_tcsl1"]
+
+[sub_resource type="Resource" id="Resource_chpbh"]
+script = ExtResource("3_lxos2")
+kind = 4
+
+[sub_resource type="Resource" id="Resource_d8ti0"]
+script = ExtResource("2_h7tny")
+odds = 40
+words = "Under the lid you find a ring, a rusted blade, and something still wrapped in oilcloth. You choose to gamble on the mysterious item."
+button = "Fill in the hole"
+consequences = Array[ExtResource("3_lxos2")]([SubResource("Resource_chpbh")])
+
+[sub_resource type="Resource" id="Resource_kvipy"]
+script = ExtResource("3_lxos2")
+amount = 35
+
+[sub_resource type="Resource" id="Resource_q8ir0"]
+script = ExtResource("2_h7tny")
+odds = 30
+words = "Under the lid you find two coins on a dead man's eyes, and a few more in his pockets. You split them three ways."
+button = "Fill in the hole"
+consequences = Array[ExtResource("3_lxos2")]([SubResource("Resource_kvipy")])
+
+[sub_resource type="Resource" id="Resource_r7ssv"]
+script = ExtResource("3_lxos2")
+kind = 6
+mod = ExtResource("4_vthpn")
+
+[sub_resource type="Resource" id="Resource_na5ck"]
+script = ExtResource("5_up1cc")
+amount = -5
+
+[sub_resource type="Resource" id="Resource_pd7b6"]
+script = ExtResource("3_lxos2")
+kind = 7
+starting_condition = SubResource("Resource_na5ck")
+
+[sub_resource type="Resource" id="Resource_n5ysj"]
+script = ExtResource("2_h7tny")
+odds = 30
+words = "Under the lid you find someone who is not yet finished with their business. The diggers run, but you are slower."
+button = "Run"
+art = "Unearth"
+consequences = Array[ExtResource("3_lxos2")]([SubResource("Resource_r7ssv"), SubResource("Resource_pd7b6")])
+
+[sub_resource type="Resource" id="Resource_o8fr6"]
+script = ExtResource("1_qk7th")
+words = "Help them dig"
+falls = Array[ExtResource("2_h7tny")]([SubResource("Resource_d8ti0"), SubResource("Resource_q8ir0"), SubResource("Resource_n5ysj")])
+
+[sub_resource type="Resource" id="Resource_bdly4"]
+script = ExtResource("7_cwuco")
+emblem = ExtResource("6_26itg")
+
+[sub_resource type="Resource" id="Resource_32hc3"]
+script = ExtResource("3_lxos2")
+kind = 7
+starting_condition = SubResource("Resource_bdly4")
+
+[sub_resource type="Resource" id="Resource_ij0lx"]
+script = ExtResource("2_h7tny")
+words = "They scatter immediately. You shovel the earth back alone, and when you are done the place feels more peaceful than it did at first."
+button = "Carry on"
+consequences = Array[ExtResource("3_lxos2")]([SubResource("Resource_32hc3")])
+
+[sub_resource type="Resource" id="Resource_clm5k"]
+script = ExtResource("1_qk7th")
+words = "Chase them off"
+falls = Array[ExtResource("2_h7tny")]([SubResource("Resource_ij0lx")])
+
+[sub_resource type="Resource" id="Resource_4ymro"]
+script = ExtResource("2_h7tny")
+words = "\"It is too dark tonight,\" you say to him, leaving as you do so."
+button = "Carry on"
+
+[sub_resource type="Resource" id="Resource_a7tt5"]
+script = ExtResource("1_qk7th")
+words = "Ignore them"
+falls = Array[ExtResource("2_h7tny")]([SubResource("Resource_4ymro")])
+
+[resource]
+script = ExtResource("8_tcsl1")
+title = "Lantern-Light Looters"
+art = "Gravedig"
+words = "You choose to forgo sleep for a night as you continue on your journey. As you look for the next waypoint in the dark, you find two figures digging by lantern light in the ruins of an old necropolis. One looks up and puts a finger to his lips. \"Plenty for everyone,\" he whispers. \"Grab a shovel.\""
+choices = Array[ExtResource("1_qk7th")]([SubResource("Resource_o8fr6"), SubResource("Resource_clm5k"), SubResource("Resource_a7tt5")])

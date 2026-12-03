@@ -72,6 +72,9 @@ static func printed(definition: MmCardDefinition) -> MmCharacteristics:
 		# CR 604.3, 613.3: a characteristic-defining ability, in every zone and first in layer 4.
 		if ability is ChangelingAbility:
 			result.is_every_creature_type = true
+		# CR 702.114a: likewise, first in layer 5 (ADR 0075's addendum).
+		if ability is DevoidAbility:
+			result.colors.clear()
 	result.add_basic_land_abilities()
 	if definition.adventure != null:
 		result.adventure = printed(definition.adventure)

@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_q2xn8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_78vt1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="3_8n84s"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/first_strike_ability.gd" id="4_ls5y2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/triggering_object_selection.gd" id="5_ueejg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/gain_abilities_continuous_effect.gd" id="6_ayyb1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="7_o3clw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="8_i2juc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="9_pspyc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_eld88"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="11_78pmk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/blockers_declared_trigger.gd" id="12_fqyke"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="13_qh4di"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="14_kg361"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_mana_cost_modification.gd" id="15_rehff"]
+[ext_resource type="Script" path="res://run/mod.gd" id="16_oi4q4"]
+
+[sub_resource type="Resource" id="Resource_vkw2k"]
+script = ExtResource("4_ls5y2")
+
+[sub_resource type="Resource" id="Resource_c3twr"]
+script = ExtResource("5_ueejg")
+
+[sub_resource type="Resource" id="Resource_6nqrb"]
+script = ExtResource("6_ayyb1")
+abilities = Array[ExtResource("3_8n84s")]([SubResource("Resource_vkw2k")])
+affected = SubResource("Resource_c3twr")
+
+[sub_resource type="Resource" id="Resource_6we5f"]
+script = ExtResource("7_o3clw")
+continuous = SubResource("Resource_6nqrb")
+
+[sub_resource type="Resource" id="Resource_bf5gx"]
+script = ExtResource("11_78pmk")
+
+[sub_resource type="Resource" id="Resource_q0xhj"]
+script = ExtResource("12_fqyke")
+filter = SubResource("Resource_bf5gx")
+is_or_becomes_blocked_by = true
+
+[sub_resource type="Resource" id="Resource_epugc"]
+script = ExtResource("9_pspyc")
+trigger = SubResource("Resource_q0xhj")
+effects = Array[ExtResource("2_78vt1")]([SubResource("Resource_6we5f")])
+
+[sub_resource type="Resource" id="Resource_pbcvx"]
+script = ExtResource("13_qh4di")
+ability = SubResource("Resource_epugc")
+
+[sub_resource type="Resource" id="Resource_vebe0"]
+script = ExtResource("14_kg361")
+
+[sub_resource type="Resource" id="Resource_xpunt"]
+script = ExtResource("15_rehff")
+cost = SubResource("Resource_vebe0")
+
+[resource]
+script = ExtResource("16_oi4q4")
+name = "Sluggish"
+is_hex = true
+augmentation = Array[ExtResource("1_q2xn8")]([SubResource("Resource_pbcvx")])
+mod_cost = SubResource("Resource_xpunt")
+card_types = Array[int]([1])

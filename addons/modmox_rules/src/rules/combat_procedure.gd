@@ -8,6 +8,9 @@ extends RefCounted
 
 enum Kind { DECLARE_ATTACKERS, DECLARE_BLOCKERS, COMBAT_DAMAGE }
 
+## How many creatures may block an attacker with no limit on that.
+const NO_MOST_BLOCKERS: int = -1
+
 var _state: MmGameState
 var _kind: Kind
 var _is_done: bool = false
@@ -105,7 +108,7 @@ func next_decision() -> MmPendingDecision:
 		Kind.DECLARE_ATTACKERS:
 			var candidates: Array[int] = _attacker_candidates()
 			if not candidates.is_empty():
-				return DeclareAttackersDecision.new(_state.active_player_id, candidates)
+				return DeclareAttackersDecision.new(_state.active_player_id, candidates, _required_attackers(candidates))
 		Kind.DECLARE_BLOCKERS:
 			var attackers: Array[int] = _state.combat.attackers(_state)
 			var defending_id: int = _state.combat.defending_player_id
@@ -117,7 +120,8 @@ func next_decision() -> MmPendingDecision:
 			if not attackers.is_empty():
 				candidates = _blocker_candidates(defending_id, attackers, legal, most)
 			if not candidates.is_empty():
-				return DeclareBlockersDecision.new(defending_id, candidates, attackers, legal, most, _least_blockers(attackers))
+				return DeclareBlockersDecision.new(defending_id, candidates, attackers, legal, most, _least_blockers(attackers),
+					_most_blockers(attackers))
 		Kind.COMBAT_DAMAGE:
 			while _next_attacker < _striking_attacker_ids.size():
 				var division: DivideCombatDamageDecision = _assign_or_ask(_striking_attacker_ids[_next_attacker])
@@ -179,6 +183,16 @@ func _attacker_candidates() -> Array[int]:
 	return candidates
 
 
+## CR 508.1d: those of [param candidates] that attack each combat if able
+## (AttacksEachCombatAbility). Being a candidate is being able to attack.
+func _required_attackers(candidates: Array[int]) -> Array[int]:
+	var required: Array[int] = []
+	for id: int in candidates:
+		if _state.characteristics_of(_state.object(id)).has_ability(AttacksEachCombatAbility):
+			required.append(id)
+	return required
+
+
 ## CR 509.1a: untapped creatures the defending player controls that can block at least
 ## one attacker, but not one that can't block (CantBlockAbility), nor one that can't block this
 ## turn (CantBlockThisTurnEffect). Fills [param legal] with the attackers each one can block, and
@@ -210,19 +224,51 @@ func _blocker_candidates(defending_id: int, attackers: Array[int], legal: Dictio
 func _least_blockers(attackers: Array[int]) -> Dictionary[int, int]:
 	var least: Dictionary[int, int] = {}
 	for attacker_id: int in attackers:
-		if _state.characteristics_of(_state.object(attacker_id)).has_ability(MenaceAbility):
-			least[attacker_id] = 2
+		if _least_blockers_of(_state.object(attacker_id)) > 1:
+			least[attacker_id] = _least_blockers_of(_state.object(attacker_id))
 	return least
+
+
+## CR 509.1b, engine ADR 0118: each of [param attackers] that can't be blocked by more than
+## one creature (CantBeBlockedByMoreThanOneAbility). Those any number may block are left out.
+func _most_blockers(attackers: Array[int]) -> Dictionary[int, int]:
+	var most: Dictionary[int, int] = {}
+	for attacker_id: int in attackers:
+		if _most_blockers_of(_state.object(attacker_id)) != NO_MOST_BLOCKERS:
+			most[attacker_id] = _most_blockers_of(_state.object(attacker_id))
+	return most
+
+
+## How many creatures must block [param attacker] if any do: two with menace, otherwise one.
+func _least_blockers_of(attacker: MmGameObject) -> int:
+	return 2 if _state.characteristics_of(attacker).has_ability(MenaceAbility) else 1
+
+
+## How many creatures may block [param attacker]: one if it can't be blocked by more than
+## one creature, otherwise NO_MOST_BLOCKERS.
+func _most_blockers_of(attacker: MmGameObject) -> int:
+	return 1 if _state.characteristics_of(attacker).has_ability(CantBeBlockedByMoreThanOneAbility) else NO_MOST_BLOCKERS
 
 
 ## CR 702.9b and 702.17b: a creature with flying can be blocked only by creatures with
 ## flying or reach. CR 702.16c: nor can a creature it has protection from block it.
 ## CR 702.118b: nor can a creature with greater power block one with skulk.
-## CR 509.1b: nothing can block a creature that can't be blocked.
+## CR 509.1b: nothing can block a creature that can't be blocked, nor one that needs more
+## blockers than it may have (menace beside "can't be blocked by more than one creature"),
+## nothing a "can't be blocked by" ability names can block its creature, and a creature that
+## "can block only" some creatures can block no other.
 func _can_block(blocker: MmGameObject, attacker: MmGameObject) -> bool:
 	var attacking: MmCharacteristics = _state.characteristics_of(attacker)
 	if attacking.has_ability(CantBeBlockedAbility):
 		return false
+	if _most_blockers_of(attacker) != NO_MOST_BLOCKERS and _most_blockers_of(attacker) < _least_blockers_of(attacker):
+		return false
+	for ability: MmAbility in attacking.abilities:
+		if ability is CantBeBlockedByAbility and (ability as CantBeBlockedByAbility).keeps_from_blocking(_state, attacker, blocker):
+			return false
+	for ability: MmAbility in _state.characteristics_of(blocker).abilities:
+		if ability is CanBlockOnlyAbility and not (ability as CanBlockOnlyAbility).may_block(_state, blocker, attacker):
+			return false
 	if ProtectionRules.protects(_state, attacker, blocker.id):
 		return false
 	var blocking: MmCharacteristics = _state.characteristics_of(blocker)

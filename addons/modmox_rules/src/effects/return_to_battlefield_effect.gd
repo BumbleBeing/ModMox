@@ -11,7 +11,8 @@ extends MmEffect
 ## attacking", as Phoenix Chick's: it enters attacking the player the combat's attackers
 ## attack, never declared as an attacker (CR 508.4), as CreateTokenEffect's tokens do (ADR
 ## 0044), and only under the control of the attacking player once attackers are declared
-## (CR 506.3b); otherwise it just enters.
+## (CR 506.3b); otherwise it just enters. It remembers the cards it returned, so an effect
+## after it finds "it" (MovedCardsSelection, engine ADR 0080), as unearth's "It gains haste".
 # Later: "under your control", for a card returned from another player's graveyard.
 # Later: ask an AsEntersPayOrEntersTappedAbility's cost before the move (ADR 0052), once a
 # card can return a land; unasked, it enters tapped.
@@ -54,3 +55,7 @@ func next_batch(state: MmGameState, context: MmEffectContext, step: int, worked_
 
 func selections() -> Array[MmSelection]:
 	return [selection]
+
+
+func remembers_moved_cards() -> bool:
+	return true

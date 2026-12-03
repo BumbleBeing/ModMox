@@ -62,8 +62,10 @@ static func can_afford(state: MmGameState, player_id: int, cost: MmManaCost, tap
 			var ability: ActivatedAbility = abilities[index] as ActivatedAbility
 			if ability == null or not pays_while_paying(state, source, ability, index, tapping_source_id):
 				continue
+			if ability.has_no_color_to_choose(state, source):
+				continue  # CR 106.5: it would add no mana.
 			var context: MmEffectContext = MmEffectContext.new(player_id, source.id)
-			var colors: Array[MmMana.Type] = ability.mana_types_to_choose()
+			var colors: Array[MmMana.Type] = ability.mana_types_to_choose(state, source)
 			var made: Array = []
 			if colors.is_empty():
 				made.append(mana_made_by(state, ability, context))
@@ -162,10 +164,10 @@ static func mana_made_by(state: MmGameState, ability: ActivatedAbility, context:
 	var made: Array[MmMana.Type] = []
 	for effect: MmEffect in ability.effects:
 		var add_mana: AddManaEffect = effect as AddManaEffect
-		if add_mana == null or add_mana.type_added(context) == MmMana.NO_TYPE:
+		if add_mana == null or add_mana.type_added(context, state) == MmMana.NO_TYPE:
 			continue
 		for _index: int in add_mana.amount.evaluate(state, context):
-			made.append(add_mana.type_added(context) as MmMana.Type)
+			made.append(add_mana.type_added(context, state) as MmMana.Type)
 	return made
 
 

@@ -17,7 +17,7 @@ extends MmEvent
 ## EXPLORE is CR 701.44a: a card an explore revealed, put into its owner's hand or graveyard.
 enum Reason { DRAW, MULLIGAN, PUT_ON_BOTTOM, DISCARD, PLAY_LAND, CAST, RESOLVED, DID_NOT_RESOLVE, DESTROY, ZERO_TOUGHNESS, COUNTER, RETURN_TO_HAND,
 	EXILE, RETURN_TO_BATTLEFIELD, LEGEND_RULE, SEARCH, UNATTACHED_AURA, SURVEIL, SACRIFICE, MILL, LOOK, EXPLORE, ROLE_RULE,
-	SHUFFLE_INTO_LIBRARY }
+	SHUFFLE_INTO_LIBRARY, PUT_ONTO_BATTLEFIELD }
 
 ## The object leaving. It stops existing once this event is applied.
 var object_id: int
@@ -135,6 +135,8 @@ func apply(state: MmGameState) -> void:
 		last_known = state.characteristics_of(leaving)
 		leaving.freeze_last_known(last_known)
 		state.record_departure(leaving)
+	if from_zone_kind == MmZone.Kind.BATTLEFIELD:
+		state.record_leaving_battlefield(object_id)  # Engine ADR 0095's fourth addendum.
 	if from_zone_kind == MmZone.Kind.BATTLEFIELD and to_zone_kind == MmZone.Kind.GRAVEYARD:
 		state.record_death(object_id)  # CR 700.4, ADR 0095
 	if from_zone_kind == MmZone.Kind.BATTLEFIELD and reason == Reason.SACRIFICE:

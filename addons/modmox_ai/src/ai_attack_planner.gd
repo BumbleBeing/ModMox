@@ -11,7 +11,8 @@ extends RefCounted
 ## longer clears the bar stays home, until the rest do. A creature its player's own delayed
 ## trigger will sacrifice before the other player's turn (engine ADR 0103), as Harried
 ## Dronesmith's Thopter, is worth nothing at home: it always attacks, and is never kept home
-## or counted on to block the swing back.
+## or counted on to block the swing back. A creature that attacks each combat if able
+## (CR 508.1d) always attacks too, and is never kept home.
 
 ## The aggression levels.
 enum Aggression { STAY_HOME = 0, EVASION_ONLY = 1, SAFE = 2, GOOD_TRADES = 3, EXPECT_TRADES = 4, ALL_OUT = 5 }
@@ -26,6 +27,7 @@ var _profile: AiProfile
 var _rng: MmRng
 var _duel: Callable
 var _blockable: Dictionary[int, Array]
+var _required: Array[int] = []
 
 
 ## [param duel] answers (attacker ID, blocker ID, the IDs attacking with it, itself
@@ -41,8 +43,10 @@ func _init(state: MmGameState, player_id: int, profile: AiProfile, rng: MmRng, d
 	_blockable = blockable
 
 
-## The attackers to declare from [param candidate_ids].
-func plan(candidate_ids: Array[int]) -> Array[int]:
+## The attackers to declare from [param candidate_ids], every one of [param required_ids]
+## among them (CR 508.1d).
+func plan(candidate_ids: Array[int], required_ids: Array[int] = []) -> Array[int]:
+	_required = required_ids.duplicate()
 	var attacking: Array[int] = []
 	if candidate_ids.is_empty():
 		return attacking
@@ -53,7 +57,8 @@ func plan(candidate_ids: Array[int]) -> Array[int]:
 	aggression = _aggression(candidate_ids)
 	var doomed: Array[int] = _doomed_ids()
 	for attacker_id: int in candidate_ids:
-		if doomed.has(attacker_id) or _should_attack(attacker_id, aggression, [attacker_id] as Array[int]):
+		if doomed.has(attacker_id) or _required.has(attacker_id) \
+				or _should_attack(attacker_id, aggression, [attacker_id] as Array[int]):
 			attacking.append(attacker_id)
 	if _any_has(attacking, BattleCryAbility):
 		attacking = _beside_battle_cry(candidate_ids, attacking)
@@ -90,7 +95,7 @@ func _together(attacking: Array[int]) -> Array[int]:
 	while kept.size() > 1:
 		var weakest: int = -1
 		for attacker_id: int in kept:
-			if _should_attack(attacker_id, aggression, kept):
+			if _required.has(attacker_id) or _should_attack(attacker_id, aggression, kept):
 				continue
 			if weakest == -1 or _value(attacker_id) < _value(weakest):
 				weakest = attacker_id
@@ -210,7 +215,7 @@ func _hold_back(attacking: Array[int]) -> Array[int]:
 	while not kept.is_empty() and _swing_back(kept) >= _state.player(_player_id).life:
 		var sturdiest: int = -1
 		for attacker_id: int in kept:
-			if _has(attacker_id, VigilanceAbility) or doomed.has(attacker_id):
+			if _has(attacker_id, VigilanceAbility) or doomed.has(attacker_id) or _required.has(attacker_id):
 				continue
 			if sturdiest == -1 or _toughness(attacker_id) > _toughness(sturdiest):
 				sturdiest = attacker_id

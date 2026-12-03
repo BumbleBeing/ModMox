@@ -79,6 +79,8 @@ throne_of_eldraine/foulmire_knight
 torment/chainers_edict
 war_of_the_spark/dreadmalkin
 wilds_of_eldraine/ashioks_reaper
+wilds_of_eldraine/callous_sell_sword
+wilds_of_eldraine/spellscorn_coven
 zendikar_rising/scion_of_the_swarm
 
 # Rare

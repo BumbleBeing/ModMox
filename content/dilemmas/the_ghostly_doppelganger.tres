@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="Dilemma" format=3]
+
+[ext_resource type="Script" path="res://run/dilemma_choice.gd" id="1_6ae5x"]
+[ext_resource type="Script" path="res://run/dilemma_fall.gd" id="2_tpnq0"]
+[ext_resource type="Script" path="res://run/consequence.gd" id="3_k1i4v"]
+[ext_resource type="Resource" path="res://content/villains/unique/the_doppelganger.tres" id="4_mtvin"]
+[ext_resource type="Script" path="res://run/starting_conditions/life_starting_condition.gd" id="5_52qoe"]
+[ext_resource type="Script" path="res://run/dilemma.gd" id="6_0byra"]
+
+[sub_resource type="Resource" id="Resource_hepxp"]
+script = ExtResource("3_k1i4v")
+kind = 8
+villain = ExtResource("4_mtvin")
+
+[sub_resource type="Resource" id="Resource_wm20n"]
+script = ExtResource("2_tpnq0")
+words = "The stranger smiles with your teeth, then exclaims, \"I've been waiting for someone like you to come around... The others simply aren't worth imitating.\""
+button = "Fight the Doppelganger"
+consequences = Array[ExtResource("3_k1i4v")]([SubResource("Resource_hepxp")])
+
+[sub_resource type="Resource" id="Resource_ja6d1"]
+script = ExtResource("1_6ae5x")
+words = "Confront the Doppelganger"
+falls = Array[ExtResource("2_tpnq0")]([SubResource("Resource_wm20n")])
+
+[sub_resource type="Resource" id="Resource_wose7"]
+script = ExtResource("5_52qoe")
+amount = -5
+
+[sub_resource type="Resource" id="Resource_1pi8q"]
+script = ExtResource("3_k1i4v")
+kind = 7
+starting_condition = SubResource("Resource_wose7")
+
+[sub_resource type="Resource" id="Resource_pwlfv"]
+script = ExtResource("2_tpnq0")
+words = "The mist is unnaturally thick, and you stumble on a rock in your attempt to flee. Your wrist is sprained, but you make it to safety without any more trouble."
+button = "Carry on"
+consequences = Array[ExtResource("3_k1i4v")]([SubResource("Resource_1pi8q")])
+
+[sub_resource type="Resource" id="Resource_ncfhg"]
+script = ExtResource("1_6ae5x")
+words = "Turn and run"
+falls = Array[ExtResource("2_tpnq0")]([SubResource("Resource_pwlfv")])
+
+[resource]
+script = ExtResource("6_0byra")
+title = "The Ghostly Doppelganger"
+art = "Copycrook"
+words = "As you continue on your journey, a thick mist rises from the earth. It envelops the path until you can hardly see your own shoes through the fog. A few paces away, a stranger emerges from the mist, their skin slightly aglow. After squinting to make out their features, it dawns upon you: they are wearing your face."
+choices = Array[ExtResource("1_6ae5x")]([SubResource("Resource_ja6d1"), SubResource("Resource_ncfhg")])
+is_rare = true

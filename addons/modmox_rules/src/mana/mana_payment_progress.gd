@@ -122,7 +122,7 @@ func _options(state: MmGameState) -> Array[MmAction]:
 				continue
 			if ability.mana_cost != null:
 				continue  # Later: mana abilities with mana in their cost.
-			var activations: Array[MmAction] = ActivateAbilityAction.each_for(source.id, ability_index, ability)
+			var activations: Array[MmAction] = ActivateAbilityAction.each_for(source.id, ability_index, ability, state)
 			for activation: MmAction in activations:
 				if _pays_something(state, ability, activation as ActivateAbilityAction):
 					options.append_array(activations)

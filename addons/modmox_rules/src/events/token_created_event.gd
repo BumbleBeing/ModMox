@@ -9,6 +9,9 @@ var player_id: int
 ## combat's attackers attack: attacking as it arrives, so it is never on the battlefield
 ## and not attacking. It was never declared as an attacker (ADR 0044).
 var attacking_on_arrival: bool = false
+## True when the token is put onto the battlefield tapped (CR 110.5b): tapped as it arrives,
+## so that its "enters" abilities see it tapped (engine ADR 0044's second addendum).
+var tapped_on_arrival: bool = false
 ## The attacker the token is put onto the battlefield blocking (CR 509.7), or 0: blocking as
 ## it arrives, so it is never on the battlefield and not blocking. It was never declared as
 ## a blocker (ADR 0044).
@@ -33,6 +36,7 @@ func _init(token_definition: MmCardDefinition, creating_player_id: int) -> void:
 func copy() -> TokenCreatedEvent:
 	var same: TokenCreatedEvent = new(token, player_id)
 	same.attacking_on_arrival = attacking_on_arrival
+	same.tapped_on_arrival = tapped_on_arrival
 	same.blocking_on_arrival = blocking_on_arrival
 	same.attached_to_on_arrival = attached_to_on_arrival
 	same.counters_on_arrival = counters_on_arrival.duplicate()
@@ -54,6 +58,8 @@ func apply(state: MmGameState) -> void:
 			return
 		created.attach_to(attached_to_on_arrival)
 	new_object_id = created.id
+	if tapped_on_arrival:
+		created.set_tapped(true)
 	for kind: MmCounter.Kind in counters_on_arrival:
 		created.put_counters(kind, counters_on_arrival[kind])
 	# CR 302.6: summoning sickness counts from when its controller began controlling it.
@@ -65,7 +71,7 @@ func apply(state: MmGameState) -> void:
 
 
 func describe() -> String:
-	var attacking: String = " attacking" if attacking_on_arrival else ""
+	var attacking: String = (" tapped" if tapped_on_arrival else "") + (" attacking" if attacking_on_arrival else "")
 	var blocking: String = "" if blocking_on_arrival == 0 else " blocking object %d" % blocking_on_arrival
 	var attached: String = "" if attached_to_on_arrival == 0 else " attached to object %d" % attached_to_on_arrival
 	return "TOKEN CREATED: %s for player %d as object %d%s%s%s" % [token.name, player_id, new_object_id, attacking, blocking,

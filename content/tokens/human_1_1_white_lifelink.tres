@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_xgj7r"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/lifelink_ability.gd" id="2_brdga"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_3g8jf"]
+
+[sub_resource type="Resource" id="Resource_n4103"]
+script = ExtResource("2_brdga")
+
+[resource]
+script = ExtResource("3_3g8jf")
+name = "Human Token"
+card_types = Array[int]([1])
+subtypes = Array[String](["Human"])
+color_indicator = Array[int]([0])
+power = 1
+toughness = 1
+abilities = Array[ExtResource("1_xgj7r")]([SubResource("Resource_n4103")])

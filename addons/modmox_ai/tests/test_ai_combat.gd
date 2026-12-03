@@ -174,6 +174,19 @@ func test_gang_blocks_a_menace_attacker_with_two_creatures() -> void:
 	assert_eq(engine.submit(blocks), "")
 
 
+func test_never_gang_blocks_an_attacker_that_cant_be_blocked_by_more_than_one() -> void:
+	# Engine ADR 0118, as Wolfrider's Saddle gives: two Bears would kill it, but only one may block.
+	var abilities: Array[MmAbility] = [CantBeBlockedByMoreThanOneAbility.new()]
+	var rider: MmCardDefinition = Scenario.creature("Rider", 3, 3, abilities)
+	var bears: MmCardDefinition = AiScenario.free_alpha("grizzly_bears")
+	var engine: MmEngine = _villain_to_block([rider], [bears, bears])
+
+	var blocks: Array = AiScenario.ask(engine, AiAgent.new())
+
+	assert_lt(blocks.size(), 2)
+	assert_eq(engine.submit(blocks), "")
+
+
 func test_chump_blocks_a_menace_attacker_with_two_creatures_when_the_attack_would_be_lethal() -> void:
 	var brute: MmCardDefinition = Scenario.creature("Brute", 6, 6, [MenaceAbility.new()])
 	var cub: MmCardDefinition = Scenario.creature("Cub", 1, 1)
@@ -230,6 +243,34 @@ func test_a_creature_with_skulk_does_not_attack_into_a_blocker_with_no_more_powe
 
 	assert_eq(AiScenario.ask(engine, AiAgent.new()), [], "The Wall's 1 power is not greater, so it may block and kill.")
 	assert_eq(AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.CHEAP)), [])
+
+
+func test_a_creature_that_cant_be_blocked_by_low_power_attacks_past_a_blocker_that_would_kill_it() -> void:
+	# Brushfire Elemental's "can't be blocked by creatures with power 2 or less" (CR 509.1b):
+	# the Grizzly Bears' 2 power is 2 or less, so it can't block the 1/1.
+	var low_power: PowerFilter = PowerFilter.new()
+	low_power.amount = 2
+	var filter: MmFilter = Scenario.all_of([Scenario.of_type(MmCardTypes.CardType.CREATURE), low_power])
+	var ember: MmCardDefinition = Scenario.creature("Ember", 1, 1, [Scenario.cant_be_blocked_by(filter)])
+	var engine: MmEngine = Scenario.combat_ready([ember], [AiScenario.free_alpha("grizzly_bears")])
+	assert_not_null(engine)
+
+	assert_eq((AiScenario.ask(engine, AiAgent.new()) as Array).size(), 1)
+	assert_eq((AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.CHEAP)) as Array).size(), 1,
+		"A CHEAP Agent guesses that the Bears can't block it either.")
+
+
+func test_a_creature_attacks_past_a_blocker_that_can_block_only_creatures_with_flying() -> void:
+	# The Drone token's "can block only creatures with flying" (CR 509.1b): the 3/3 Warden
+	# would kill the Grizzly Bears, but can't block them.
+	var warden: MmCardDefinition = Scenario.creature("Warden", 3, 3,
+		[FlyingAbility.new(), Scenario.can_block_only(Scenario.creatures_with(FlyingAbility))])
+	var engine: MmEngine = Scenario.combat_ready([AiScenario.free_alpha("grizzly_bears")], [warden])
+	assert_not_null(engine)
+
+	assert_eq((AiScenario.ask(engine, AiAgent.new()) as Array).size(), 1)
+	assert_eq((AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.CHEAP)) as Array).size(), 1,
+		"A CHEAP Agent guesses that the Warden can't block it either.")
 
 
 func test_does_not_attack_into_an_even_trade_when_the_race_is_even() -> void:

@@ -19,3 +19,18 @@ Reconfigure (CR 702.151) arrived with Lion Sash, an Equipment that is also a cre
 Auras arrived with Nylea's Presence (ADR 0064). An Aura spell enters attached to its target, carried on its zone change, which is the one exception to a new object being attached to nothing. `AttachmentRules.can_be_attached()` also asks the Aura's enchant ability. An Aura attached illegally, or to nothing, goes to its owner's graveyard (CR 704.5m) instead of becoming unattached. `AttachedToSelection` is "enchanted land" on an Aura.
 
 Left out until a card needs it (ADR 0001): "enchanted" as a Filter beside "equipped"; and the new timestamp an Equipment gets as it becomes attached (CR 613.7e), which cannot matter while every Equipment only adds to power and toughness and reconfigure's type change applies before every other one in layer 4.
+
+## Addendum: what an Aura enchanted, as it last existed
+
+Tezzeret's Touch says "When enchanted artifact is put into a graveyard, return that card to its owner's hand." By the time that triggers, the artifact has left the battlefield, and the Aura may have left with it, as when both are destroyed at once (CR 603.10a). So **`AttachedToSelection` has `is_as_it_last_existed`**, false by default. When it is true:
+
+- the source, and what it was attached to, are each found as they last existed (`MmGameState.object_or_last_known()`);
+- what it was attached to is found even once it has left the battlefield.
+
+As before, a source attached to nothing selects nothing.
+
+The trigger is a `ZoneChangeTrigger` from the battlefield to a graveyard. Its Filter is an `IsInSelectionFilter` over that Selection. The trigger looks back, so an Aura that left in the same batch still watches, and still knows what it enchanted. "That card" is a `TriggeringCardSelection` (ADR 0096): the card in the graveyard, which a `ReturnToHandEffect` returns to its owner's hand. An artifact exiled, or returned to a hand, was never put into a graveyard, so nothing triggers.
+
+`AbilityText` says "when enchanted artifact is put into a graveyard". What is enchanted is on the battlefield, so "from the battlefield" goes unsaid, and it says "dies" only of an enchanted creature (CR 700.4). Its `TriggeringCardSelection` is "that card" here, and "it" for undying's "return it".
+
+The default keeps every static ability's "enchanted" and "equipped" to what is on the battlefield now.

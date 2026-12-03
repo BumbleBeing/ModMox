@@ -74,16 +74,30 @@ func is_mana_ability() -> bool:
 
 ## The colors its activator chooses among as it is activated (CR 605.3a, ADR 0072), in WUBRG
 ## order: the five colors for a mana ability that adds mana of any color, its colors for one
-## that adds "{U}, {B}, or {R}", and none for any other ability.
-func mana_types_to_choose() -> Array[MmMana.Type]:
+## that adds "{U}, {B}, or {R}", the colors [param source] has in [param state] for one that
+## adds mana of any of its source's colors, and none for any other ability.
+func mana_types_to_choose(state: MmGameState, source: MmGameObject) -> Array[MmMana.Type]:
 	var none: Array[MmMana.Type] = []
 	if not is_mana_ability():
 		return none  # Later: an ability that uses the stack asks its color as it resolves.
 	for effect: MmEffect in effects:
 		var add_mana: AddManaEffect = effect as AddManaEffect
-		if add_mana != null and not add_mana.colors_to_choose().is_empty():
-			return add_mana.colors_to_choose()
+		if add_mana != null and add_mana.is_color_chosen():
+			return add_mana.colors_to_choose(state, source)
 	return none
+
+
+## Whether it is a mana ability whose color is chosen as it is activated but that has no
+## color to choose now, as mana of any of its source's colors from a colorless source: it
+## would add no mana (CR 106.5), so it is never offered.
+func has_no_color_to_choose(state: MmGameState, source: MmGameObject) -> bool:
+	if not is_mana_ability():
+		return false
+	for effect: MmEffect in effects:
+		var add_mana: AddManaEffect = effect as AddManaEffect
+		if add_mana != null and add_mana.is_color_chosen():
+			return add_mana.colors_to_choose(state, source).is_empty()
+	return false
 
 
 ## Whether this ability works where [param source] is now (CR 113.6): from the hand or the

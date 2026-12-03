@@ -106,7 +106,8 @@ static func creature_value(state: MmGameState, creature: MmGameObject) -> int:
 			value += 5 * (damage + toughness)
 		elif ability is TrampleAbility:
 			value += 5 * (damage - 1)
-		elif ability is MenaceAbility or ability is SkulkAbility:
+		elif ability is MenaceAbility or ability is SkulkAbility or ability is CantBeBlockedByAbility \
+				or ability is CantBeBlockedByMoreThanOneAbility:
 			value += 5 * damage
 		elif ability is CantBeBlockedAbility:
 			value += 15 * damage
@@ -118,6 +119,8 @@ static func creature_value(state: MmGameState, creature: MmGameObject) -> int:
 			value -= 9 * damage + 40  # Either way it never attacks (CR 702.3b, 508.1a).
 		elif ability is CantBlockAbility:
 			value -= 5 * toughness  # It never stands in the way of an attack.
+		elif ability is CanBlockOnlyAbility:
+			value -= 2 * toughness  # It stands in the way of only some attacks.
 		elif ability is ActivatedAbility:
 			value += 10
 	return value

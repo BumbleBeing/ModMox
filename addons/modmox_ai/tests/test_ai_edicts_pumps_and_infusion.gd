@@ -1,10 +1,12 @@
 extends GutTest
 ## How the AI plays a sacrifice effect (Agent of the Fates's "each opponent sacrifices a
-## creature"), an ability it may activate only once each turn (Cutthroat Centurion's), and
-## an "if you gained life this turn" (Poisoner's Apprentice's), and a Role token created
-## attached to a creature (Price of Beauty's). None of them needs anything
-## of its own: the Agent picks what to sacrifice as it picks a cost's, it is offered only
-## what it may activate, and the simulation sees a -4/-4 that does nothing without a gain.
+## creature", and Single Combat's "each player chooses a creature they control, then
+## sacrifices the rest"), an ability it may activate only once each turn (Cutthroat
+## Centurion's), and an "if you gained life this turn" (Poisoner's Apprentice's), and a Role
+## token created attached to a creature (Price of Beauty's). None of them needs anything of
+## its own: the Agent picks what to sacrifice as it picks a cost's, and what to keep the
+## other way round, it is offered only what it may activate, and the simulation sees a
+## -4/-4 that does nothing without a gain.
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const AiScenario := preload("res://addons/modmox_ai/tests/support/ai_scenario.gd")
@@ -34,6 +36,30 @@ func test_both_agents_sacrifice_their_least_valuable_creature_to_an_edict() -> v
 
 	assert_eq(cheap, squirrel_id, "CHEAP: not the Giant.")
 	assert_eq(full, squirrel_id, "FULL: not the Giant.")
+
+
+func test_both_agents_keep_their_most_valuable_creature_when_each_player_sacrifices_the_rest() -> void:
+	# Reckoning: "Each player chooses a creature they control, then sacrifices the rest." What
+	# is kept is picked as what is sacrificed is, the other way round.
+	var giant: MmCardDefinition = Scenario.creature("Giant", 4, 4)
+	var squirrel: MmCardDefinition = Scenario.creature("Squirrel", 1, 1)
+	var reckoning: Array[MmCardDefinition] = [Scenario.free_reckoning()]
+	var deck: Array[MmCardDefinition] = reckoning.duplicate()
+	deck.append_array(Scenario.copies(Scenario.creature("Costly", 5, 5, [], Scenario.mana_cost(5)), 39))
+	var villain_creatures: Array[MmCardDefinition] = [giant, squirrel]
+	var engine: MmEngine = Scenario.permanents_ready_with(Scenario.setup_with(deck, Scenario.cycled(villain_creatures)),
+		NO_CARDS, villain_creatures, reckoning, NO_CARDS, 3, Step.PRECOMBAT_MAIN)
+	assert_not_null(engine, "No seed gave the needed hands.")
+	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, engine.hero(), "Reckoning")), "")
+	assert_eq(Scenario.pass_to_permanents_choice(engine), "")
+	assert_eq(engine.pending_decision().player_id, engine.villain().id)
+	var giant_id: Array[int] = [Scenario.permanent_named(engine, engine.villain().id, "Giant")]
+
+	var cheap: Array = AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.CHEAP))
+	var full: Array = AiScenario.ask(engine, AiAgent.new())
+
+	assert_eq(cheap, giant_id, "CHEAP: not the Squirrel.")
+	assert_eq(full, giant_id, "FULL: not the Squirrel.")
 
 
 func test_a_full_agent_sacrifices_a_spare_creature_so_its_blocked_centurion_wins_the_fight() -> void:

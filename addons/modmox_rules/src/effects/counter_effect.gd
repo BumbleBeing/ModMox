@@ -11,6 +11,10 @@ extends MmEffect
 ## cast's mana is, and nothing is countered; no counters it. One who could not pay is not
 ## asked, and it is countered.
 ##
+## With [member is_exiled_instead], "If that spell is countered this way, exile it instead of
+## putting it into its owner's graveyard", as No More Lies says (CR 614.1a, engine ADR 0062's
+## addendum): each spell it counters goes from the stack to exile.
+##
 ## A spell that can't be countered (CounterRules.can_be_countered()), by its own
 ## CantBeCounteredAbility or by a SpellsCantBeCounteredAbility of a permanent its controller
 ## controls, is passed over (CR 101.2): it may be targeted, but it is never countered, and no
@@ -25,6 +29,9 @@ const PAID: int = 1
 ## What its controller may pay to keep it from being countered, or null for a plain
 ## "counter".
 @export var unless_paid: MmManaCost = null
+## "exile it instead of putting it into its owner's graveyard": a spell it counters is put
+## into exile.
+@export var is_exiled_instead: bool = false
 
 
 func decision_as_it_begins(state: MmGameState, context: MmEffectContext, stack_object_id: int) -> MmPendingDecision:
@@ -54,8 +61,8 @@ func next_batch(state: MmGameState, context: MmEffectContext, step: int, worked_
 		return events
 	for countered: MmGameObject in _on_the_stack(state, context):
 		if countered.is_card_or_copy():
-			events.append(ZoneChangeEvent.new(countered, state.graveyard_from_stack(countered), MmZone.BOTTOM,
-				ZoneChangeEvent.Reason.COUNTER))
+			var to_zone: MmZone = state.exile if is_exiled_instead else state.graveyard_from_stack(countered)
+			events.append(ZoneChangeEvent.new(countered, to_zone, MmZone.BOTTOM, ZoneChangeEvent.Reason.COUNTER))
 		else:
 			events.append(AbilityLeftStackEvent.new(countered.id, false, true))
 	return events

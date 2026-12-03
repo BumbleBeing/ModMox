@@ -2043,9 +2043,10 @@ func _on_object_clicked(object_id: int) -> void:
 		return
 	if _picks.is_picking_permanents():
 		# The click that makes the last pick answers at once: nothing is left to decide
-		# (game ADR 0049).
+		# (game ADR 0049). "Up to" some permanents answers with fewer from the pass button.
+		var was_picked: bool = _picks.is_picked(object_id)
 		if _picks.toggle(object_id):
-			if _picks.is_complete():
+			if not was_picked and _picks.has_nothing_left_to_pick():
 				_confirm_picks()
 			else:
 				_redraw()
@@ -2218,7 +2219,7 @@ func _redraw() -> void:
 		# After the panel: a ward cost's answer reads as the panel's own does.
 		var has_answer: bool = _selected_answer != InfoPanel.NOTHING
 		_pass_button.show_confirm(_selected_answer_text() if has_answer else CHOOSE_AN_ANSWER, has_answer, has_answer)
-	_info.show_undeclare(not _selection.attacker_ids().is_empty())
+	_info.show_undeclare(_selection.can_clear_attackers())
 	_hold_panel.place(regions["hold"])
 	_show_hand()
 	_info.show_option(_release_text())
@@ -2468,9 +2469,12 @@ func _tapped(permanents: Array[MmObjectView]) -> Array[bool]:
 
 
 ## Whether [param permanent] is drawn turned: tapped, or picked to be tapped for a cost, as
-## it will be once the pick is confirmed (game ADR 0049).
+## it will be once the pick is confirmed (game ADR 0049). One picked to be untapped is drawn
+## untapped, as it will be.
 func _is_drawn_tapped(permanent: MmObjectView) -> bool:
-	return permanent.is_tapped or (_picks.is_picking_permanents() and _picks.is_picked(permanent.id))
+	if _picks.is_picking_permanents() and _picks.is_picked(permanent.id):
+		return not _picks.is_untapping()
+	return permanent.is_tapped
 
 
 ## The look [param permanent]'s face is drawn from: the snapshot's, tapped for one picked to
@@ -3079,7 +3083,13 @@ func _on_menu_closed() -> void:
 ## otherwise one click does nothing (A371).
 func _click_hand(card_id: int) -> void:
 	var in_hand: MmObjectView = _hand_view(card_id)
-	if _is_paused or in_hand == null or not _picks.is_discarding():
+	if _is_paused or in_hand == null:
+		return
+	if not _picks.is_discarding():
+		# Engine ADR 0057's sixth addendum: a card of the hand chosen as an effect resolves,
+		# as Murasa Rootgrazer's basic land, is clicked as a target is.
+		if _snapshot.decision is ChooseObjectDecision:
+			_on_object_clicked(in_hand.id)
 		return
 	if _picks.toggle(in_hand.id):
 		_show_picks()
@@ -3185,7 +3195,7 @@ func _show_picks() -> void:
 		return
 	if _picks.is_picking_permanents():
 		_panels[HERO].show_undo(_picks.can_undo() or (_snapshot.can_undo and not _snapshot.is_villain_thinking))
-		_show_confirm("Tap %d" % _picks.count(), _picks.is_complete(), _picks.can_undo())
+		_show_confirm(_picks.permanents_confirm_text(), _picks.is_complete(), _picks.can_undo())
 		_info.show_prompt("%s (%d of %d)" % [InfoPrompt.of(_snapshot.decision, _snapshot.view).text, _picks.picked().size(),
 			_picks.count()])
 		return

@@ -3,23 +3,38 @@ extends MmPendingDecision
 ## A player picks exactly [member count] of [member candidate_ids] to pay part of a cost,
 ## such as "Tap three untapped creatures you control" or "return a permanent you control to
 ## its owner's hand" (CR 601.2h), or for an effect as it resolves, as "each opponent
-## sacrifices a creature" asks (CR 701.21a). Answer: an Array of [member count] distinct object IDs from
-## [member candidate_ids] (ADR 0016).
+## sacrifices a creature" asks (CR 701.21a), or the one a player keeps as "each player
+## chooses a creature they control, then sacrifices the rest" asks, or the permanents an "up
+## to" choice of an effect finds, as Cloud of Faeries' "untap up to two lands" (engine ADR
+## 0014's sixth addendum). Answer: an Array of distinct object IDs from
+## [member candidate_ids], from [member least] to [member count] of them (ADR 0016).
 
 ## What paying does to the permanents picked, so that what is asked can be put in words.
-enum Purpose { TAP = 0, RETURN_TO_HAND = 1, SACRIFICE = 2 }
+## KEEP is the one exception: the permanent picked stays, and the others go.
+enum Purpose { TAP = 0, RETURN_TO_HAND = 1, SACRIFICE = 2, REMOVE_COUNTERS = 3, KEEP = 4, UNTAP = 5 }
 
 ## The spell or ability, on the stack, whose cost or effect this is; for a mana ability's
 ## cost, which uses no stack, the ability's source ([member is_for_mana_ability]).
 var stack_object_id: int
+## The most that may be picked; for a cost or a sacrifice, exactly that many.
 var count: int
+## The fewest that may be picked: [member count] unless the choice is "up to" some number,
+## when it is 0.
+var least: int
+## For an "up to" choice of an effect, the choice index its ChosenSelection reads;
+## otherwise ChooseObjectDecision.NO_CHOICE_INDEX.
+var choice_index: int = ChooseObjectDecision.NO_CHOICE_INDEX
 ## The permanents that may be picked, in ID order.
 var candidate_ids: Array[int]
 ## What may be picked, so that what is asked can be put in words. Card data, never changed.
 var filter: MmFilter
 var purpose: Purpose = Purpose.TAP
-## Whether an effect asks it as it resolves (SacrificeEffect), rather than a cost being
-## paid, so it can never be taken back.
+## For REMOVE_COUNTERS, the kind and how many come off the permanent picked, as Bolrac-Clan
+## Crusher's "Remove a +1/+1 counter from a creature you control" says.
+var counter_kind: MmCounter.Kind = MmCounter.Kind.PLUS_ONE_PLUS_ONE
+var counters_removed: int = 0
+## Whether an effect asks it as it resolves (SacrificeEffect, SacrificeTheRestEffect),
+## rather than a cost being paid, so it can never be taken back.
 var is_for_effect: bool = false
 ## Whether a mana ability's cost asks it as the ability is activated (CR 605.3a, engine ADR
 ## 0105), as Jaspera Sentinel's "Tap an untapped creature you control": nothing is on the
@@ -31,12 +46,18 @@ func _init(deciding_player_id: int, object_id: int, pick_count: int, candidates:
 	super(deciding_player_id)
 	stack_object_id = object_id
 	count = pick_count
+	least = pick_count
 	candidate_ids = candidates.duplicate()
 	filter = picked_from
 
 
 func validate(answer: Variant) -> String:
-	return _check_distinct_ids(answer, count, candidate_ids)
+	if least == count:
+		return _check_distinct_ids(answer, count, candidate_ids)
+	var error: String = _check_distinct_ids(answer, ANY_COUNT, candidate_ids)
+	if error == "" and ((answer as Array).size() < least or (answer as Array).size() > count):
+		return "Choose from %d to %d, not %d." % [least, count, (answer as Array).size()]
+	return error
 
 
 func describe() -> String:

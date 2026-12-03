@@ -611,13 +611,15 @@ static func _target_lists(spell: SpellAbility) -> Array[Array]:
 ## The cheapest counter worth casting at the other player's spell on top of the stack: one
 ## that costs no more than that spell does. -1 if there is none. A counter that can only
 ## be aimed at an ability is never cast: what an ability would do is not read from a cost.
+## A spell that returns a spell to its owner's hand (AiTiming.returns_a_spell()) is cast as
+## a counter is, even at a spell that can't be countered, since nothing is countered.
 func _cheap_counter(decision: PriorityDecision, world: MmGameState) -> int:
 	if world.stack.is_empty():
 		return -1
 	var top: MmGameObject = world.stack.objects().back()
-	if not top.is_card_or_copy() or top.controller_id == decision.player_id \
-			or not CounterRules.can_be_countered(world, top):
+	if not top.is_card_or_copy() or top.controller_id == decision.player_id:
 		return -1
+	var can_be_countered: bool = CounterRules.can_be_countered(world, top)
 	var top_cost: int = world.characteristics_of(top).mana_value()
 	var best: int = -1
 	var best_cost: int = top_cost + 1
@@ -625,6 +627,9 @@ func _cheap_counter(decision: PriorityDecision, world: MmGameState) -> int:
 		var cast: CastSpellAction = decision.actions[index] as CastSpellAction
 		if cast == null or _rewound_plays.has(index) or AiTiming.tag_of_action(world, cast) != AiTiming.Tag.COUNTER \
 				or not _targets_spells(world, cast):
+			continue
+		var returning: SpellAbility = AiTiming.spell_of_action(world, cast)
+		if not can_be_countered and not (returning != null and AiTiming.returns_a_spell(returning)):
 			continue
 		var cost: int = AiTiming.characteristics_of_cast(world, cast).mana_value()
 		if cost < best_cost:
@@ -737,7 +742,8 @@ static func _less_one(cost: MmManaCost, type: MmMana.Type) -> MmManaCost:
 ## FULL: simulates each target; a tap, through the turn, with the CHEAP pick the default.
 ## CHEAP: harmful effects at the most valuable opposing creature they would kill, else the
 ## opponent; a tap at the most valuable untapped one; helpful ones at its own best
-## creature; a counter at the other player's most expensive spell; a copy effect at the most
+## creature; a counter, or a return of a spell to its owner's hand, at the other player's most
+## expensive spell; a copy effect at the most
 ## valuable creature on either side, which is what its creature becomes. With none of those, the
 ## most valuable on that side all the same, never one on the other side while that side has
 ## a candidate. A fight (CR 701.14) sends
@@ -784,10 +790,13 @@ func _cheap_target(decision: ChooseTargetDecision, world: MmGameState) -> int:
 	var me: int = decision.player_id
 	var effects: Array[MmEffect] = _effects_of_stack_object(world, decision.stack_object_id)
 	var tag: AiTiming.Tag = AiTiming.tag_of_effects(effects)
-	var harmful: bool = AiTiming.is_harmful(effects) or _is_harmful_aura(world, decision.stack_object_id)
+	var returns_a_spell: bool = _returns_a_spell(world, decision.stack_object_id)
+	if returns_a_spell:
+		tag = AiTiming.Tag.COUNTER
+	var harmful: bool = AiTiming.is_harmful(effects) or returns_a_spell or _is_harmful_aura(world, decision.stack_object_id)
 	var taps: bool = AiTiming.taps(effects)
 	var untaps: bool = AiTiming.untaps(effects)
-	var damage: int = _damage_of(effects, world, decision.stack_object_id)
+	var damage: int = _damage_of(effects, world, decision.stack_object_id, decision.target_index)
 	var fight: FightEffect = _fight_of(effects)
 	if fight != null:
 		if _is_target(fight.creature, decision.target_index):
@@ -821,7 +830,7 @@ func _cheap_target(decision: ChooseTargetDecision, world: MmGameState) -> int:
 			or (harmful and damage > 0 and world.characteristics_of(target).toughness - target.damage_marked > damage) \
 			or (taps and target.is_tapped) \
 			or (untaps and not target.is_tapped) \
-			or (tag == AiTiming.Tag.COUNTER and not CounterRules.can_be_countered(world, target))
+			or (tag == AiTiming.Tag.COUNTER and not returns_a_spell and not CounterRules.can_be_countered(world, target))
 		if is_wasted:
 			if value > wasted_value:
 				wasted = index
@@ -1151,7 +1160,8 @@ func _order_triggers(decision: OrderTriggersDecision, source: MmSimulationSource
 ## candidate. CHEAP: its own least valuable permanent, which costs it least to lose or have
 ## returned to its hand; with none of its own, the first. A card chosen from among cards
 ## that are not permanents, such as the cards just milled (engine ADR 0080), is going to
-## its hand, so CHEAP takes the one with the greatest mana value. A card of its graveyard
+## its hand, so CHEAP takes the one with the greatest mana value, as it does for a card of
+## its hand put onto the battlefield (engine ADR 0057's sixth addendum). A card of its graveyard
 ## exiled to pay a cost (engine ADR 0088) is the one with the least mana value, in both
 ## modes, since no simulation sees a graveyard. What a permanent enters as a copy of (engine
 ## ADR 0052's second addendum) is worth what it copies, so CHEAP takes the most valuable,
@@ -1231,9 +1241,19 @@ static func _greatest_mana_value(candidates: Array[MmReference], world: MmGameSt
 ## The permanents picked to pay part of a cost, such as creatures to tap (CR 601.2h).
 ## FULL: simulates every pick while there are at most MOST_PICKS_SIMULATED of them. Otherwise,
 ## and at CHEAP, its least valuable, which puts first a creature with summoning sickness,
-## since it could not attack this turn anyway (AiBoardEvaluator.permanent_value()).
+## since it could not attack this turn anyway (AiBoardEvaluator.permanent_value()), and last
+## a creature that losing the +1/+1 counters a cost removes would kill. What it keeps, as
+## "then sacrifices the rest" asks, is the other way round: its most valuable. What it may
+## untap, as "untap up to two lands" asks, is its own tapped permanents, in ID order, as many
+## as it may: an untapped permanent of its own is worth at least as much, and one of the
+## other player's is never worth untapping.
 func _choose_permanents(decision: ChoosePermanentsDecision, world: MmGameState, source: MmSimulationSource,
 		rng: MmRng) -> Array[int]:
+	if decision.purpose == ChoosePermanentsDecision.Purpose.UNTAP:
+		_reason = Reason.BEST_SCORE
+		var untapped: Array[int] = decision.candidate_ids.filter(func(id: int) -> bool:
+			return world.object(id).is_tapped and world.object(id).controller_id == decision.player_id)
+		return untapped.slice(0, decision.count)
 	if decision.candidate_ids.size() == decision.count:
 		_reason = Reason.ONLY_CHOICE
 		return decision.candidate_ids.duplicate()
@@ -1249,12 +1269,32 @@ func _choose_permanents(decision: ChoosePermanentsDecision, world: MmGameState, 
 			return chosen
 	var ranked: Array[int] = decision.candidate_ids.duplicate()
 	var values: Dictionary[int, int] = {}
+	var dies: Dictionary[int, bool] = {}
 	for id: int in ranked:
 		values[id] = AiBoardEvaluator.permanent_value(world, world.object(id), profile)
-	ranked.sort_custom(func(a: int, b: int) -> bool: return values[a] < values[b] or (values[a] == values[b] and a < b))
-	var least: Array[int] = ranked.slice(0, decision.count)
-	least.sort()
-	return least
+		dies[id] = _dies_losing_counters(world, world.object(id), decision)
+	ranked.sort_custom(func(a: int, b: int) -> bool:
+		if dies[a] != dies[b]:
+			return dies[b]
+		return values[a] < values[b] or (values[a] == values[b] and a < b))
+	if decision.purpose == ChoosePermanentsDecision.Purpose.KEEP:
+		ranked.reverse()
+	var picked: Array[int] = ranked.slice(0, decision.count)
+	picked.sort()
+	return picked
+
+
+## Whether taking the +1/+1 counters [param decision]'s cost removes off [param permanent]
+## leaves it a creature with no toughness past the damage marked on it (CR 704.5f, 704.5g).
+static func _dies_losing_counters(world: MmGameState, permanent: MmGameObject, decision: ChoosePermanentsDecision) -> bool:
+	if decision.purpose != ChoosePermanentsDecision.Purpose.REMOVE_COUNTERS \
+			or decision.counter_kind != MmCounter.Kind.PLUS_ONE_PLUS_ONE:
+		return false
+	var characteristics: MmCharacteristics = world.characteristics_of(permanent)
+	if not characteristics.has_card_type(MmCardTypes.CardType.CREATURE):
+		return false
+	var toughness: int = characteristics.toughness - decision.counters_removed
+	return toughness <= 0 or permanent.damage_marked >= toughness
 
 
 ## The legend kept by the legend rule (CR 704.5j). FULL: simulates keeping each. CHEAP: its
@@ -1640,7 +1680,7 @@ func _attackers(decision: DeclareAttackersDecision, world: MmGameState, source: 
 		duel = func(attacker_id: int, blocker_id: int, _attacking: Array[int]) -> Array[bool]:
 			return AiQuickCombat.duel(world, attacker_id, blocker_id)
 	var planner: AiAttackPlanner = AiAttackPlanner.new(world, me, profile, rng, duel, blockable)
-	var attacking: Array[int] = planner.plan(decision.candidate_ids)
+	var attacking: Array[int] = planner.plan(decision.candidate_ids, decision.required_ids)
 	_reason = Reason.LETHAL_ATTACK if planner.was_lethal else Reason.AGGRESSION
 	_detail = "aggression %d" % planner.aggression
 	return attacking
@@ -1724,8 +1764,9 @@ func _divide_among_targets(decision: DivideAmongTargetsDecision, world: MmGameSt
 
 
 ## Blocks a CHEAP Agent assumes possible: flying attackers only by flying or reach, skulking
-## ones only by creatures with no greater power (CR 702.118b), and none of an attacker that
-## can't be blocked.
+## ones only by creatures with no greater power (CR 702.118b), none of an attacker that
+## can't be blocked, and none by a creature an attacker's "can't be blocked by" names
+## (CR 509.1b).
 func _guess_blockable(world: MmGameState, me: int, candidate_ids: Array[int]) -> Dictionary[int, Array]:
 	var blockable: Dictionary[int, Array] = {}
 	for blocker: MmGameObject in _creatures_of(world, 1 - me):
@@ -1740,11 +1781,27 @@ func _guess_blockable(world: MmGameState, me: int, candidate_ids: Array[int]) ->
 				continue
 			if attacker.has_ability(SkulkAbility) and blocking.power > attacker.power:
 				continue
+			if _is_kept_from_blocking(world, world.object(attacker_id), attacker, blocker, blocking):
+				continue
 			if reaches or not attacker.has_ability(FlyingAbility):
 				attackers.append(attacker_id)
 		if not attackers.is_empty():
 			blockable[blocker.id] = attackers
 	return blockable
+
+
+## Whether one of [param attacking]'s "can't be blocked by" abilities names [param blocker],
+## or one of [param blocking]'s "can block only" abilities leaves [param attacker] out
+## (CR 509.1b), [param attacking] and [param blocking] being their characteristics.
+static func _is_kept_from_blocking(world: MmGameState, attacker: MmGameObject, attacking: MmCharacteristics,
+		blocker: MmGameObject, blocking: MmCharacteristics) -> bool:
+	for ability: MmAbility in attacking.abilities:
+		if ability is CantBeBlockedByAbility and (ability as CantBeBlockedByAbility).keeps_from_blocking(world, attacker, blocker):
+			return true
+	for ability: MmAbility in blocking.abilities:
+		if ability is CanBlockOnlyAbility and not (ability as CanBlockOnlyAbility).may_block(world, blocker, attacker):
+			return true
+	return false
 
 
 # --- Pregame and hand size ---------------------------------------------------------
@@ -1854,6 +1911,18 @@ func _pass_index(decision: PriorityDecision) -> int:
 
 ## What the spell or ability [param object_id] on the stack does, each "you may" read as
 ## what it offers (CR 603.5).
+## Whether the spell [param object_id] returns a target spell to its owner's hand
+## (AiTiming.returns_a_spell()).
+static func _returns_a_spell(world: MmGameState, object_id: int) -> bool:
+	var item: MmGameObject = world.object(object_id)
+	if item == null or not item.is_card_or_copy():
+		return false
+	for ability: MmAbility in world.characteristics_of(item).abilities:
+		if ability is SpellAbility and AiTiming.returns_a_spell(ability as SpellAbility):
+			return true
+	return false
+
+
 func _effects_of_stack_object(world: MmGameState, object_id: int) -> Array[MmEffect]:
 	var effects: Array[MmEffect] = []
 	var item: MmGameObject = world.object(object_id)
@@ -1907,10 +1976,13 @@ static func _with_cost(total: MmManaCost, more: MmManaCost) -> MmManaCost:
 
 ## The damage the first damage effect of [param stack_object_id] would deal, its Value
 ## worked out on [param world] as if it resolved now, such as "1 plus [Domain]"; 0 when it
-## deals none.
-func _damage_of(effects: Array[MmEffect], world: MmGameState, stack_object_id: int) -> int:
+## deals none. One dealt to the targets of requirement [param target_index] comes first, as
+## Arc Trail's 1 damage to its other target (engine ADR 0014's fifth addendum).
+func _damage_of(effects: Array[MmEffect], world: MmGameState, stack_object_id: int, target_index: int = -1) -> int:
 	var item: MmGameObject = world.object(stack_object_id)
-	for effect: MmEffect in effects:
+	var aimed: Array[MmEffect] = effects.filter(func(effect: MmEffect) -> bool:
+		return effect is DealDamageEffect and _is_target((effect as DealDamageEffect).recipients, target_index))
+	for effect: MmEffect in aimed + effects:
 		var damage: DealDamageEffect = effect as DealDamageEffect
 		if damage != null and damage.is_divided:
 			continue  # Engine ADR 0115: divided among "up to" targets, never one target's damage.

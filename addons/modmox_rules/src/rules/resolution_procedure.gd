@@ -188,7 +188,7 @@ func next_decision() -> MmPendingDecision:
 					return paying
 				effect = _effects[_effect_index] if _effect_in_place == null else _effect_in_place
 			# ADR 0061: what "if you do" chooses is chosen only once X is paid.
-			var choice: ChooseObjectDecision = null if effect is MayPayXEffect else _next_choice(effect)
+			var choice: MmPendingDecision = null if effect is MayPayXEffect else _next_choice(effect)
 			if choice != null:
 				return choice
 			if not _has_begin_answer:
@@ -295,14 +295,22 @@ func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
 		_pay_chosen_cost(decision, answer)  # Irreverent Gremlin's "you may discard a card".
 		return
 	var picked: ChoosePermanentsDecision = decision as ChoosePermanentsDecision
+	if picked != null and picked.choice_index != ChooseObjectDecision.NO_CHOICE_INDEX:
+		# Engine ADR 0014's sixth addendum: Cloud of Faeries' "up to two lands".
+		var chosen_ones: Array[MmReference] = []
+		for id: int in MmPendingDecision.sorted_ids_of(answer):
+			chosen_ones.append(MmReference.to_object(id))
+		_context = _context.with_choices(picked.choice_index, chosen_ones)
+		return
 	if decision is ChooseCardsInLibraryDecision or decision is ChooseCardsToDiscardDecision \
 			or decision is ChooseLookedAtCardsDecision or (picked != null and picked.is_for_effect):
-		_begin_answer = (answer as Array).duplicate()
-		_has_begin_answer = true
+		_keep_effect_answer((answer as Array).duplicate())
 		return
 	if decision is SurveilDecision:
-		_begin_answer = (answer as Array).duplicate(true)  # Two lists, kept whole (ADR 0068).
-		_has_begin_answer = true
+		_keep_effect_answer((answer as Array).duplicate(true))  # Two lists, kept whole (ADR 0068).
+		return
+	if copied != null and copied.purpose == ChooseObjectDecision.Purpose.PUT_ONTO_BATTLEFIELD:
+		_keep_effect_answer(answer as int)  # Murasa Rootgrazer's (engine ADR 0057's sixth addendum).
 		return
 	if decision is ChooseYesOrNoDecision:
 		var asked: ChooseYesOrNoDecision = decision as ChooseYesOrNoDecision
@@ -350,6 +358,18 @@ func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
 	_context = _context.with_choice(choice.choice_index, choice.candidates[answer as int])
 
 
+## Keeps [param answer] to the decision the current effect asked of its own: as its first
+## answer, or, once a "you may" holding it has been answered yes, as its later one (engine
+## ADR 0057's fifth addendum).
+func _keep_effect_answer(answer: Variant) -> void:
+	if _has_begin_answer:
+		_later_answer = answer
+		_has_later_answer = true
+	else:
+		_begin_answer = answer
+		_has_begin_answer = true
+
+
 ## Engine ADR 0088: what is chosen in [param decision] pays the cost said yes to, and "if
 ## you do" holds.
 func _pay_chosen_cost(decision: MmPendingDecision, answer: Variant) -> void:
@@ -390,9 +410,11 @@ func _begin_paid_effect() -> MmPendingDecision:
 
 
 ## The choice [param effect] still needs before it begins, or null. One with nothing to
-## choose from is made at once, as nothing (CR 608.2d).
+## choose from is made at once, as nothing (CR 608.2d). An "up to" choice of several is a
+## ChoosePermanentsDecision, any number up to its most, none included (engine ADR 0014's
+## sixth addendum); any other is a ChooseObjectDecision.
 # Later: a choice inside another Selection, such as "its controller" of a chosen creature.
-func _next_choice(effect: MmEffect) -> ChooseObjectDecision:
+func _next_choice(effect: MmEffect) -> MmPendingDecision:
 	for selection: MmSelection in effect.selections():
 		var chosen: ChosenSelection = selection as ChosenSelection
 		if chosen == null or _context.choices.has(chosen.choice_index):
@@ -401,8 +423,27 @@ func _next_choice(effect: MmEffect) -> ChooseObjectDecision:
 		if legal.is_empty():
 			_context = _context.with_choice(chosen.choice_index, null)
 			continue
+		if chosen.most > 1:
+			return _up_to_choice(effect, chosen, legal)
 		return ChooseObjectDecision.new(_context.controller_id, _object_id, chosen.choice_index, chosen.filter, legal)
 	return null
+
+
+## "Up to [most] [filter]" for [param chosen], among [param legal], as Cloud of Faeries'
+## "untap up to two lands" asks it.
+# Later: another effect choosing several, with its own Purpose, once a card has one.
+func _up_to_choice(effect: MmEffect, chosen: ChosenSelection, legal: Array[MmReference]) -> ChoosePermanentsDecision:
+	assert(effect is UntapEffect, "Only an untap chooses up to several so far.")
+	var ids: Array[int] = []
+	for candidate: MmReference in legal:
+		ids.append(candidate.id)
+	var choosing: ChoosePermanentsDecision = ChoosePermanentsDecision.new(_context.controller_id, _object_id, chosen.most, ids,
+		chosen.filter)
+	choosing.least = 0
+	choosing.choice_index = chosen.choice_index
+	choosing.purpose = ChoosePermanentsDecision.Purpose.UNTAP
+	choosing.is_for_effect = true
+	return choosing
 
 
 ## What a resolving permanent spell with an EntersAsCopyAbility asks before it enters, or

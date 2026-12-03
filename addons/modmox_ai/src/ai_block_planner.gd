@@ -94,12 +94,14 @@ func _trade_blocks(blocks: Dictionary[int, int], when_even: bool) -> void:
 
 
 ## Two blockers on an attacker neither kills alone, when it dies and losing at most the
-## cheaper of them is worth it.
+## cheaper of them is worth it; never on one that can't be blocked by more than one creature
+## (engine ADR 0118).
 func _gang_blocks(blocks: Dictionary[int, int]) -> void:
 	if not _gang.is_valid():
 		return
 	for attacker_id: int in _attackers_by_threat():
-		if blocks.values().has(attacker_id) or _decision.least_blockers_of(attacker_id) > 2:
+		if blocks.values().has(attacker_id) or _decision.least_blockers_of(attacker_id) > 2 \
+				or _decision.most_blockers_of(attacker_id) < 2:
 			continue
 		var free: Array[int] = _blockers_by_value(_free_blockers(blocks, attacker_id))
 		for first: int in range(free.size()):

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_vc6v5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/defender_ability.gd" id="2_sxp1k"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="3_mwl0x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="4_yrh8d"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_mana_cost_modification.gd" id="5_mkyji"]
+[ext_resource type="Script" path="res://run/mod.gd" id="6_suawu"]
+
+[sub_resource type="Resource" id="Resource_h222q"]
+script = ExtResource("2_sxp1k")
+
+[sub_resource type="Resource" id="Resource_c8v3b"]
+script = ExtResource("3_mwl0x")
+ability = SubResource("Resource_h222q")
+
+[sub_resource type="Resource" id="Resource_8ex6j"]
+script = ExtResource("4_yrh8d")
+
+[sub_resource type="Resource" id="Resource_b2xcb"]
+script = ExtResource("5_mkyji")
+cost = SubResource("Resource_8ex6j")
+
+[resource]
+script = ExtResource("6_suawu")
+name = "Pacifist"
+is_hex = true
+augmentation = Array[ExtResource("1_vc6v5")]([SubResource("Resource_c8v3b")])
+mod_cost = SubResource("Resource_b2xcb")
+card_types = Array[int]([1])

@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_gifl1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_power_toughness_modification.gd" id="2_mi4ts"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/devoid_ability.gd" id="3_61ls0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="4_su08v"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="5_434hf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_mana_cost_modification.gd" id="6_xecaj"]
+[ext_resource type="Script" path="res://run/mod.gd" id="7_35qml"]
+
+[sub_resource type="Resource" id="Resource_p8sq0"]
+script = ExtResource("2_mi4ts")
+power = 1
+toughness = 1
+
+[sub_resource type="Resource" id="Resource_txp5a"]
+script = ExtResource("3_61ls0")
+
+[sub_resource type="Resource" id="Resource_qqip7"]
+script = ExtResource("4_su08v")
+ability = SubResource("Resource_txp5a")
+
+[sub_resource type="Resource" id="Resource_6w2bg"]
+script = ExtResource("5_434hf")
+
+[sub_resource type="Resource" id="Resource_nuxeo"]
+script = ExtResource("6_xecaj")
+cost = SubResource("Resource_6w2bg")
+
+[resource]
+script = ExtResource("7_35qml")
+name = "Null"
+rarity = 4
+augmentation = Array[ExtResource("1_gifl1")]([SubResource("Resource_p8sq0"), SubResource("Resource_qqip7")])
+mod_cost = SubResource("Resource_nuxeo")
+card_types = Array[int]([1])
+is_once_per_card = true

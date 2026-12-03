@@ -414,7 +414,7 @@ func _legal_actions(player_id: int) -> Array[MmAction]:
 		for index: int in abilities.size():
 			var ability: ActivatedAbility = abilities[index] as ActivatedAbility
 			if ability != null and _may_activate(player, source, ability, index):
-				actions.append_array(ActivateAbilityAction.each_for(source.id, index, ability))
+				actions.append_array(ActivateAbilityAction.each_for(source.id, index, ability, _state))
 	return actions
 
 

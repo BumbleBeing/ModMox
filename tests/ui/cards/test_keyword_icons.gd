@@ -6,7 +6,7 @@ const ALPHA: String = "res://content/cards/alpha/%s.tres"
 const KEYWORDS: Array[String] = [
 	"flying", "reach", "vigilance", "haste", "deathtouch", "lifelink", "defender",
 	"first_strike", "double_strike", "trample", "menace", "skulk", "indestructible", "protection", "equip", "flashback",
-	"ward", "hexproof",
+	"unearth", "ward", "hexproof",
 ]
 const WHITE: Color = Color(1, 1, 1, 1)
 const GRAY: Color = Color("#9aa3b5")
@@ -18,7 +18,7 @@ func test_every_keyword_has_an_icon() -> void:
 		DeathtouchAbility.new(), LifelinkAbility.new(), DefenderAbility.new(),
 		FirstStrikeAbility.new(), DoubleStrikeAbility.new(), TrampleAbility.new(), MenaceAbility.new(),
 		SkulkAbility.new(), IndestructibleAbility.new(),
-		ProtectionAbility.new(), EquipAbility.new(), FlashbackAbility.new(), WardAbility.new(),
+		ProtectionAbility.new(), EquipAbility.new(), FlashbackAbility.new(), UnearthAbility.new(), WardAbility.new(),
 		HexproofAbility.new(),
 	]
 

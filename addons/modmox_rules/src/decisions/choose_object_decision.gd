@@ -12,9 +12,13 @@ extends MmPendingDecision
 ## With the purpose COPY it is the permanent a resolving permanent spell with an
 ## EntersAsCopyAbility enters as a copy of, once its controller said yes, and it has no choice
 ## index (engine ADR 0052's second addendum).
+## With the purpose PUT_ONTO_BATTLEFIELD it is the card of the chooser's hand a
+## PutOntoBattlefieldEffect puts onto the battlefield, "a basic land card from your hand",
+## among the cards of the hand that match in ID order, and it has no choice index (engine ADR
+## 0057's sixth addendum).
 
 ## What the card is chosen for: a choice of a ChosenSelection, or a cost being paid.
-enum Purpose { CHOOSE = 0, EXILE_FROM_GRAVEYARD = 1, COPY = 2 }
+enum Purpose { CHOOSE = 0, EXILE_FROM_GRAVEYARD = 1, COPY = 2, PUT_ONTO_BATTLEFIELD = 3 }
 
 ## The choice index of a decision that is not for a ChosenSelection.
 const NO_CHOICE_INDEX: int = -1

@@ -77,6 +77,22 @@ func test_all_attack_chooses_every_candidate_without_confirming() -> void:
 	assert_false(CombatSelection.new(_blocks()).select_all(), "Only attackers have it.")
 
 
+func test_a_creature_that_must_attack_starts_chosen_and_stays_chosen() -> void:
+	# CR 508.1d: "This creature attacks each combat if able."
+	var decision: DeclareAttackersDecision = DeclareAttackersDecision.new(HERO, [1, 2, 3] as Array[int], [2] as Array[int])
+	var selection: CombatSelection = CombatSelection.new(decision)
+	assert_eq(selection.answer(), [2] as Array[int])
+	assert_false(selection.can_undo(), "Nothing was done to choose it.")
+
+	assert_false(selection.click(2), "Clicking it does not put it back.")
+	assert_false(selection.can_clear_attackers(), "Only it is chosen, so there is nothing to put back.")
+	selection.click(1)
+	assert_true(selection.clear_attackers())
+
+	assert_eq(selection.answer(), [2] as Array[int], "Putting every attacker back leaves it chosen.")
+	assert_eq(decision.validate(selection.answer()), "")
+
+
 func test_a_blocker_is_picked_up_then_paired_with_the_attacker_clicked() -> void:
 	var decision: DeclareBlockersDecision = _blocks()
 	var selection: CombatSelection = CombatSelection.new(decision)
@@ -236,6 +252,29 @@ func test_a_group_is_refused_when_one_of_it_has_no_block_to_spare() -> void:
 	assert_true(selection.click(21), "One it blocks already is left as it is.")
 
 	assert_eq(selection.pairs(), [[1, 20], [1, 21], [2, 21]])
+	assert_eq(decision.validate(selection.answer()), "")
+
+
+func test_an_attacker_that_cant_be_blocked_by_more_than_one_takes_one_blocker() -> void:
+	# Engine ADR 0118: attacker 20 can't be blocked by more than one creature.
+	var decision: DeclareBlockersDecision = DeclareBlockersDecision.new(HERO, [1, 2] as Array[int], [20, 21] as Array[int],
+		{1: [20, 21], 2: [20, 21]} as Dictionary[int, Array], {1: 1, 2: 1} as Dictionary[int, int],
+		{} as Dictionary[int, int], {20: 1} as Dictionary[int, int])
+	var selection: CombatSelection = CombatSelection.new(decision)
+	selection.click(1)
+	selection.click(2)
+
+	assert_false(selection.click(20), "Two at once are one too many.")
+
+	assert_eq(selection.refused(), [[2, 20]], "The second of the group is the one refused.")
+	assert_eq(selection.pairs().size(), 0)
+
+	selection.click(2)
+	assert_true(selection.click(20))
+	assert_eq(selection.pairs(), [[1, 20]])
+	selection.click(2)
+	assert_eq(selection.target_ids(), [21] as Array[int], "Attacker 20 has its one blocker.")
+	assert_false(selection.click(20), "No target now.")
 	assert_eq(decision.validate(selection.answer()), "")
 
 

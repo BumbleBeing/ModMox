@@ -87,7 +87,7 @@ Whatever answers Pending Decisions on behalf of a player: the human through the 
 _Avoid_: Controller, input, brain
 
 **Target Requirement**:
-One instance of the word "target" on a spell or ability, with a Filter saying what may be chosen for it. An "up to" one, as in "up to two target creatures", chooses any number of different objects from none to its most, and can always be chosen, since none is a legal choice. An "any number" one, as in "any number of target creatures you control", is an "up to" with no number: from none to every legal target.
+One instance of the word "target" on a spell or ability, with a Filter saying what may be chosen for it. An "up to" one, as in "up to two target creatures", chooses any number of different objects from none to its most, and can always be chosen, since none is a legal choice. An "any number" one, as in "any number of target creatures you control", is an "up to" with no number: from none to every legal target. An "other" one, as Arc Trail's "any other target", never offers what an earlier Target Requirement of the same spell or ability chose (CR 115.3, ADR 0014's fifth addendum).
 _Avoid_: Target slot, targeting rule
 
 **Division**:
@@ -141,6 +141,10 @@ _Avoid_: Discard from the library, self-mill (as a term)
 **Discard**:
 To put a card from one's own hand into one's graveyard (CR 701.9a): discarding down to maximum hand size in cleanup (CR 514.1), or an effect's "discard a card". The player chooses which cards, and is asked only when there is a choice: holding that many cards or fewer, they discard them all.
 _Avoid_: Mill (which takes from the library), sacrifice (which takes from the battlefield)
+
+**Put onto the Battlefield**:
+For an effect to move a card onto the battlefield, as Murasa Rootgrazer's "You may put a basic land card from your hand onto the battlefield" does, the card chosen from the hand as the effect begins. It is not playing it: a land put onto the battlefield uses no land drop and needs none (CR 305.4, ADR 0057's sixth addendum). It enters under its owner's control.
+_Avoid_: Play, cheat in, drop
 
 **On an Adventure**:
 A card exiled as its Adventure resolved (CR 715.3d). Its owner may cast it from exile as the creature, never as the Adventure again, for as long as it stays there.
@@ -244,6 +248,10 @@ _Avoid_: Recast, graveyard cast, rebuy
 A keyword, "Cycling [cost]": "[Cost], Discard this card: Draw a card", an activated ability that works only while its card is in its owner's hand, whenever they have priority (CR 702.29). Discarding the card is part of the cost, paid once the mana is, so the card is gone even if the ability is countered (ADR 0059). Every other activated ability works anywhere but the hand. Typecycling, such as "Basic landcycling [cost]", is cycling that searches your library for a card of that quality, reveals it and puts it into your hand instead of drawing (CR 702.29e). "When you cycle this card" means "when you discard this card to pay a cycling cost", and triggers from the graveyard the card went to, so the card there is its source (CR 702.29c, ADR 0059's addendum).
 _Avoid_: Cycle away, recycle, loot (a different action: draw, then discard)
 
+**Unearth**:
+A keyword, "Unearth [cost]": "[Cost]: Return this card from your graveyard to the battlefield. It gains haste. Exile it at the beginning of the next end step. If it would leave the battlefield, exile it instead of putting it anywhere else. Activate only as a sorcery." It is an activated ability that works only while its card is in its owner's graveyard (CR 702.84a, engine ADR 0094's second addendum). The end step's exile and the exile instead of leaving apply only to the permanent it returned, never to the card once it is a new object.
+_Avoid_: Reanimate, dig up
+
 **Kindred**:
 A card type that always stands beside another, as in "Kindred Sorcery — Elf" (CR 308). Its subtypes are creature types, so a Kindred card is an Elf card wherever it is, though it is cast, and is a permanent or not, by its other card type (engine ADR 0114).
 _Avoid_: Tribal (its old name)
@@ -281,12 +289,16 @@ A cost paid instead of a spell's mana cost (CR 118.9). Flashback's and bestow's 
 _Avoid_: Free cast, replacement cost, optional cost (an additional one, such as kicker)
 
 **Cost Reduction**:
-A static ability of a spell that makes it cost less to cast: "This spell costs {1} less to cast for each basic land type among lands you control" takes off as much generic mana as a Value comes to, and affinity ("This spell costs {1} less to cast for each Cat you control", CR 702.41a) one for each matching permanent. What it takes off may be generic or colored mana, and comes off the mana cost or an alternative cost such as a flashback cost, by CR 118.7, as the cast begins (CR 601.2f). The spell's mana value never changes (ADR 0050). An activated ability may carry its own, as part of its text: "This ability costs {1} less to activate for each basic land type among lands you control" (CR 602.2b) takes generic mana off its mana cost as the activation begins. A permanent may make its controller's spells cost less too: "The second spell you cast each turn costs {1} less to cast" takes generic mana off the caster's second spell this turn, counting the spells cast before the permanent arrived (ADR 0050's addendum). A Cost Reduction may hold a condition, "This spell costs {3} less to cast if you've cast another spell this turn", and take its mana off only while that is true as the cast begins (ADR 0050's second addendum).
+A static ability of a spell that makes it cost less to cast: "This spell costs {1} less to cast for each basic land type among lands you control" takes off as much generic mana as a Value comes to, and affinity ("This spell costs {1} less to cast for each Cat you control", CR 702.41a) one for each matching permanent. What it takes off may be generic or colored mana, and comes off the mana cost or an alternative cost such as a flashback cost, by CR 118.7, as the cast begins (CR 601.2f). The spell's mana value never changes (ADR 0050). An activated ability may carry its own, as part of its text: "This ability costs {1} less to activate for each basic land type among lands you control" (CR 602.2b) takes generic mana off its mana cost as the activation begins. A permanent may make its controller's spells cost less too: "The second spell you cast each turn costs {1} less to cast" takes generic mana off the caster's second spell this turn, counting the spells cast before the permanent arrived (ADR 0050's addendum). A Cost Reduction may hold a condition, "This spell costs {3} less to cast if you've cast another spell this turn", and take its mana off only while that is true as the cast begins (ADR 0050's second addendum), or during a step, "This spell costs {2} less to cast during your end step" (ADR 0050's fifth addendum).
 _Avoid_: Discount, cheaper cost, cost modifier
 
 **Differently Named**:
 Objects whose names are not the same; two objects have the same name when their names are identical (CR 201.2a). "The number of differently named lands you control", as Fungal Colossus counts them, counts each name among those lands once, from their current characteristics, so two Forests are one name and a Plains Island a name of its own.
 _Avoid_: Different lands (two Forests are different lands with one name), unique names
+
+**Same Original Name**:
+What Pattern Matcher's "a card with the same original name as another creature you control" asks of two objects (CR 201.2): that the names they go by are identical, each its Original's name, or with no Original its current name, as a printed "named" is matched (ADR 0004's addendum). So a Violent Grizzly Bears has the same original name as a Grizzly Bears. An object with no name has the same name as nothing.
+_Avoid_: Matching card, copy (a copy is another thing), Differently Named (which counts current names)
 
 **Linked Abilities**:
 Two abilities of one object where the second refers to what the first did, as Oblivion Ring's "exile another target nonland permanent" and "return the exiled card" are (CR 607). A card the first exiles remembers the object that exiled it, and the second finds only the cards that object exiled. An exile nothing links to, such as Lion Sash's, leaves its cards remembering nothing. An object that changes zones is a new object, so the link does not follow it.
@@ -398,11 +410,19 @@ Which creatures are attacking and blocking, which player is defending, and which
 _Avoid_: Battle (a card type in Magic), fight (a keyword action: see Fight)
 
 **Attacks**:
-A creature being declared as an attacker (CR 508.1), as in "Whenever this creature attacks" (CR 508.3a). A creature put onto the battlefield attacking is attacking but never attacked (CR 508.4). A player attacked this turn once they declared one or more attackers in it, as raid's "if you attacked this turn" asks (engine ADR 0095's addendum).
+A creature being declared as an attacker (CR 508.1), as in "Whenever this creature attacks" (CR 508.3a). A creature put onto the battlefield attacking is attacking but never attacked (CR 508.4). A player attacked this turn once they declared one or more attackers in it, as raid's "if you attacked this turn" asks (engine ADR 0095's addendum). "Whenever one or more creatures attack" triggers once for the declaration, and "Whenever a creature you control attacks", as Raid Bombardment says, once for each creature declared that matches (ADR 0017's third addendum).
 _Avoid_: Is attacking (that is a state)
 
 **Blocks**:
 A creature blocks as it is declared as a blocker (CR 509.1); it blocks a creature once for each attacker it is declared blocking (CR 509.3b). A creature put onto the battlefield blocking is blocking but never blocked (CR 509.7).
+
+**Becomes Blocked**:
+An attacking creature becomes blocked as blockers are declared, once however many creatures are declared blocking it (CR 509.3c), as Tormentor's Helm's "Whenever equipped creature becomes blocked" waits for (ADR 0017's third addendum). It stays blocked for the rest of combat even if its blockers leave (CR 509.1h).
+_Avoid_: Is blocked (that is a state)
+
+**Defending Player**:
+The player the attacking creatures attack, held by Combat once attackers are declared (CR 506.2), as in Tormentor's Helm's "it deals 1 damage to defending player". One on one with no planeswalkers, it is also "the player that creature is attacking", as Raid Bombardment says (ADR 0017's third addendum). Outside combat there is none.
+_Avoid_: Opponent (a player is the defending player only in combat), blocking player
 
 **Deals Combat Damage to a Player**:
 A source dealing combat damage to a player in a combat damage step, as in "Whenever this creature deals combat damage to a player" (CR 510.2). Each source deals its combat damage to each recipient at once, so a creature does it once in each combat damage step it damages a player in: once with trample over a blocker, twice with double strike. Prevented damage is never dealt, and damage from a spell or ability is not combat damage.
@@ -441,7 +461,7 @@ What an effect such as Arena Athlete's "target creature an opponent controls can
 _Avoid_: Pacified, scared
 
 **Sacrifice**:
-To sacrifice a permanent is for its controller to move it from the battlefield to its owner's graveyard (CR 701.21a), as Ominous Parcel's cost "Sacrifice this artifact" does, or Selfcraft Mechan's "you may sacrifice an artifact", whose payer chooses which (ADR 0088's addendum), or as an effect, as Agent of the Fates's "each opponent sacrifices a creature", whose player chooses which as it resolves (ADR 0088's second addendum). Only its controller can, and it is not destruction, so indestructible and regeneration never stop it. A sacrificed creature dies, and an ability whose cost sacrificed its source resolves from the source's last-known information. "The sacrificed creature", or "that creature" after a sacrifice, is what the spell or ability itself sacrificed, as a cost or by an earlier effect of its own, seen from its Last-Known Information, so its power and toughness are what they were (engine ADR 0098).
+To sacrifice a permanent is for its controller to move it from the battlefield to its owner's graveyard (CR 701.21a), as Ominous Parcel's cost "Sacrifice this artifact" does, or Selfcraft Mechan's "you may sacrifice an artifact", whose payer chooses which (ADR 0088's addendum), or as an effect, as Agent of the Fates's "each opponent sacrifices a creature", whose player chooses which as it resolves (ADR 0088's second addendum), or the Mod Cataclysmic's "each player chooses a creature they control, then sacrifices the rest", where in turn order each player keeps the one they choose and the rest go at once (ADR 0088's addendum "each player keeping one and sacrificing the rest"). Only its controller can, and it is not destruction, so indestructible and regeneration never stop it. A sacrificed creature dies, and an ability whose cost sacrificed its source resolves from the source's last-known information. "The sacrificed creature", or "that creature" after a sacrifice, is what the spell or ability itself sacrificed, as a cost or by an earlier effect of its own, seen from its Last-Known Information, so its power and toughness are what they were (engine ADR 0098). "Whenever you sacrifice a Clue", as Ulvenwald Mysteries says, waits for a sacrifice by the permanent's controller, even one a replacement sends to exile (engine ADR 0098's addendum).
 _Avoid_: Destroy (which indestructible stops), discard (which is from a hand)
 
 **Marked Damage**:
@@ -461,7 +481,7 @@ An enchantment that is an Attachment from the moment it enters, made so by its e
 _Avoid_: Enchantment (an Aura is one kind, and most enchantments are not Auras), buff, modifier; "falls off" (an Aura is put into the graveyard, an Equipment becomes unattached)
 
 **Role**:
-An Aura token with the subtype Role, created attached to a creature, as Price of Beauty's "Create a Wicked Role token attached to target creature you control" (CR 111.10, 303.7). A token created attached enters already attached, and one that could not legally be attached is never created. A player keeps one Role on each permanent: when a permanent has two or more Roles of the same player attached, all but the newest go to their owner's graveyard, a state-based action (the Role rule, ADR 0044's addendum). A Role is named by its name, not by its subtypes and "Token".
+An Aura token with the subtype Role, created attached to a creature, as Price of Beauty's "Create a Wicked Role token attached to target creature you control" (CR 111.10, 303.7). A token created attached enters already attached, and one that could not legally be attached is never created. A player keeps one Role on each permanent: when a permanent has two or more Roles of the same player attached, all but the newest go to their owner's graveyard, a state-based action (the Role rule, ADR 0044's addendum). A Role is named by its name, not by its subtypes and "Token". "For each of those creatures, create a Monster Role token attached to it", as Become Brutes says, creates one for each creature, each attached to its own (ADR 0044's third addendum).
 _Avoid_: Role Token as its name, buff token, costume
 
 **Bestow**:
@@ -513,7 +533,7 @@ What answers "if these attack and these block, what happens?" by running the eng
 _Avoid_: Combat math, damage predictor
 
 **Timing Tag**:
-When a spell or ability is worth considering, worked out from what its effects do: a combat trick only in a fight or a response, evasion (a trick that only grants abilities) from the declare attackers step so it can change who blocks whom, removal (damage, fights, destruction and -1/-1 counters) also in its controller's main phases and the other player's end step, a counter only with the other player's spell or ability on top of the stack. A permanent spell has none, unless it has flash and its own "enters" trigger is removal or a trick: then it has that trigger's; or its own "enters" trigger works only if its controller attacked this turn (raid): then it is considered only in their postcombat main phase. It never decides whether a play is good.
+When a spell or ability is worth considering, worked out from what its effects do: a combat trick only in a fight or a response, evasion (a trick that only grants abilities) from the declare attackers step so it can change who blocks whom, removal (damage, fights, destruction and -1/-1 counters) also in its controller's main phases and the other player's end step, a counter, or a spell that returns a target spell to its owner's hand, only with the other player's spell or ability on top of the stack. A permanent spell has none, unless it has flash and its own "enters" trigger is removal or a trick: then it has that trigger's; or its own "enters" trigger works only if its controller attacked this turn (raid): then it is considered only in their postcombat main phase. Unearth is considered only in its controller's precombat main phase, while its creature can still attack. It never decides whether a play is good.
 _Avoid_: AI hint, card flag, AILogic
 
 **AI Profile**:

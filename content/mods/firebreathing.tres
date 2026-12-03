@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_a67dj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_jmyf5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_m46so"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/source_selection.gd" id="4_fp4c4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="5_hfku7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="6_mb6vx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="7_ebfdl"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="8_yu2f4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="9_v77xr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_4fhdi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="11_r2mcq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_mana_cost_modification.gd" id="12_hfj33"]
+[ext_resource type="Script" path="res://run/mod.gd" id="13_xgb4p"]
+
+[sub_resource type="Resource" id="Resource_jc4cd"]
+script = ExtResource("4_fp4c4")
+
+[sub_resource type="Resource" id="Resource_xtxde"]
+script = ExtResource("5_hfku7")
+value = 1
+
+[sub_resource type="Resource" id="Resource_jcr82"]
+script = ExtResource("5_hfku7")
+
+[sub_resource type="Resource" id="Resource_top14"]
+script = ExtResource("6_mb6vx")
+power = SubResource("Resource_xtxde")
+toughness = SubResource("Resource_jcr82")
+affected = SubResource("Resource_jc4cd")
+
+[sub_resource type="Resource" id="Resource_mbk6l"]
+script = ExtResource("7_ebfdl")
+continuous = SubResource("Resource_top14")
+
+[sub_resource type="Resource" id="Resource_i8cuu"]
+script = ExtResource("8_yu2f4")
+symbols = Array[int]([3])
+
+[sub_resource type="Resource" id="Resource_wemod"]
+script = ExtResource("9_v77xr")
+mana_cost = SubResource("Resource_i8cuu")
+effects = Array[ExtResource("3_m46so")]([SubResource("Resource_mbk6l")])
+
+[sub_resource type="Resource" id="Resource_7gn6o"]
+script = ExtResource("11_r2mcq")
+ability = SubResource("Resource_wemod")
+
+[sub_resource type="Resource" id="Resource_ikr2b"]
+script = ExtResource("8_yu2f4")
+
+[sub_resource type="Resource" id="Resource_msj1i"]
+script = ExtResource("12_hfj33")
+cost = SubResource("Resource_ikr2b")
+
+[resource]
+script = ExtResource("13_xgb4p")
+name = "Firebreathing"
+rarity = 1
+augmentation = Array[ExtResource("1_a67dj")]([SubResource("Resource_7gn6o")])
+mod_cost = SubResource("Resource_msj1i")
+card_types = Array[int]([1])

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_r7mqh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/lifelink_ability.gd" id="2_b1kl7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="3_8k4o0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="4_8mxtt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_mana_cost_modification.gd" id="5_d2x82"]
+[ext_resource type="Script" path="res://run/mod.gd" id="6_ifrlo"]
+
+[sub_resource type="Resource" id="Resource_3y68u"]
+script = ExtResource("2_b1kl7")
+
+[sub_resource type="Resource" id="Resource_e2uss"]
+script = ExtResource("3_8k4o0")
+ability = SubResource("Resource_3y68u")
+
+[sub_resource type="Resource" id="Resource_b3qs8"]
+script = ExtResource("4_8mxtt")
+hybrid_symbols = Array[Vector2i]([Vector2i(0, 2)])
+
+[sub_resource type="Resource" id="Resource_s5g0s"]
+script = ExtResource("5_d2x82")
+cost = SubResource("Resource_b3qs8")
+
+[resource]
+script = ExtResource("6_ifrlo")
+name = "Lively"
+rarity = 1
+augmentation = Array[ExtResource("1_r7mqh")]([SubResource("Resource_e2uss")])
+mod_cost = SubResource("Resource_s5g0s")
+card_types = Array[int]([1])

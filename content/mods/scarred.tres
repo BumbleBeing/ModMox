@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_7x1m2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/damage_stays_ability.gd" id="2_2j6t3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="3_2576v"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="4_shhil"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_mana_cost_modification.gd" id="5_btxn1"]
+[ext_resource type="Script" path="res://run/mod.gd" id="6_mdmgl"]
+
+[sub_resource type="Resource" id="Resource_q3dcl"]
+script = ExtResource("2_2j6t3")
+
+[sub_resource type="Resource" id="Resource_oglaf"]
+script = ExtResource("3_2576v")
+ability = SubResource("Resource_q3dcl")
+
+[sub_resource type="Resource" id="Resource_7d6k3"]
+script = ExtResource("4_shhil")
+
+[sub_resource type="Resource" id="Resource_l2du6"]
+script = ExtResource("5_btxn1")
+cost = SubResource("Resource_7d6k3")
+
+[resource]
+script = ExtResource("6_mdmgl")
+name = "Scarred"
+is_hex = true
+augmentation = Array[ExtResource("1_7x1m2")]([SubResource("Resource_oglaf")])
+mod_cost = SubResource("Resource_l2du6")
+card_types = Array[int]([1])

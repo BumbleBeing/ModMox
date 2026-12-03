@@ -56,6 +56,7 @@ wilds_of_eldraine/hollow_scavenger
 aether_revolt/monstrous_onslaught
 core_set_2020/gnarlback_rhino
 core_set_2020/season_of_growth
+core_set_2020/wolfriders_saddle
 dominaria_united/strength_of_the_coalition
 duskmourn_house_of_horror/coordinated_clobbering
 duskmourn_house_of_horror/fear_of_exposure
@@ -77,6 +78,7 @@ march_of_the_machine/storm_the_seedcore
 morningtide/hunting_triad
 secrets_of_strixhaven/thornfist_striker
 shadows_over_innistrad/pack_guardian
+shadows_over_innistrad/ulvenwald_mysteries
 strixhaven_school_of_mages/devouring_tendrils
 the_brothers_war/alloy_animist
 the_brothers_war/audacity

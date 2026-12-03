@@ -163,6 +163,59 @@ func test_a_cheap_agent_aims_a_counter_at_the_spell_that_cost_the_most() -> void
 	assert_eq(target.id, on_stack[0], "The Bolt cost {1}; the free Craw Wurm is the better creature, but that is not what it goes by.")
 
 
+func test_returning_a_spell_to_its_owners_hand_is_tagged_as_a_counter() -> void:
+	# Engine ADR 0014's seventh addendum: it stops the spell as a counter does, though the spell
+	# is not countered.
+	assert_eq(AiTiming.tag_of_spell(_take().abilities[0] as SpellAbility), Tag.COUNTER)
+
+
+func test_a_spell_that_would_hurt_is_returned_to_its_owners_hand() -> void:
+	var engine: MmEngine = _villain_facing_bears()
+
+	var play: int = AiScenario.ask(engine, AiAgent.new())
+
+	assert_eq(AiScenario.cast_name(engine, play), "Take")
+	engine.submit(play)
+	Scenario.resolve_stack(engine)
+	assert_eq(Scenario.permanents_named(engine, engine.hero().id, "Grizzly Bears"), [] as Array[int])
+	assert_ne(Scenario.card_in_hand(engine, engine.hero(), "Grizzly Bears"), -1)
+
+
+func test_a_cheap_agent_returns_a_spell_as_it_counters_one() -> void:
+	var engine: MmEngine = _villain_facing_bears()
+
+	var play: int = AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.CHEAP))
+
+	assert_eq(AiScenario.cast_name(engine, play), "Take")
+
+
+func test_a_cheap_agent_returns_a_spell_that_cant_be_countered() -> void:
+	var bears: MmCardDefinition = AiScenario.alpha("grizzly_bears")
+	bears.abilities.append(CantBeCounteredAbility.new())
+	var engine: MmEngine = _villain_facing_bears(bears)
+
+	var play: int = AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.CHEAP))
+
+	assert_eq(AiScenario.cast_name(engine, play), "Take", "It is returned, not countered.")
+
+
+func test_a_cheap_agent_aims_a_return_at_the_other_players_spell() -> void:
+	var engine: MmEngine = AiScenario.ready_with([], [], [Scenario.free_shock("Shock", 2), _take()],
+		[Scenario.free_shock("Jolt", 2)])
+	var hero: MmPlayer = engine.hero()
+	Scenario.cast(engine, Scenario.card_in_hand(engine, hero, "Shock"), [MmReference.to_player(engine.villain().id)])
+	Scenario.pass_priority(engine)
+	Scenario.cast(engine, Scenario.card_in_hand(engine, engine.villain(), "Jolt"), [MmReference.to_player(hero.id)])
+	Scenario.pass_priority(engine)
+	var jolt: int = Scenario.stack_ids(engine)[0]
+	engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision, Scenario.card_in_hand(engine, hero, "Take")))
+	assert_eq((engine.pending_decision() as ChooseTargetDecision).candidates.size(), 2)
+
+	var target: MmReference = AiScenario.chosen_target(engine, AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.CHEAP)))
+
+	assert_eq(target.id, jolt)
+
+
 ## The Hero, holding a free Counter, has priority with the Villain's Jolt on top of the
 ## Hero's own Shock.
 func _hero_facing_a_response() -> MmEngine:
@@ -179,6 +232,36 @@ func _hero_facing_a_response() -> MmEngine:
 ## The Hero has cast [param spell] and passed, so the Villain, holding [param counter],
 ## has priority with it on the stack. Each held exactly one copy, among lands, so neither
 ## play-out can simply do the same again with the next copy.
+## An instant costing {0}: "Return target spell to its owner's hand", as Spellscorn Coven's
+## Take It Back says.
+func _take() -> MmCardDefinition:
+	return Scenario.instant("Take", Scenario.mana_cost(0), [Scenario.target_spell()], [Scenario.return_to_hand(Scenario.targeted(0))])
+
+
+## The Hero, in their main phase of Game Turn 3, has tapped both their Forests to cast
+## [param bears], Grizzly Bears costing {1}{G} unless given, and passed, so the Villain,
+## holding a Take, has priority with it on the stack. Returned, it can't be cast again
+## this turn.
+func _villain_facing_bears(bears: MmCardDefinition = null) -> MmEngine:
+	var spell: MmCardDefinition = AiScenario.alpha("grizzly_bears") if bears == null else bears
+	var setup: MmEncounterSetup = Scenario.setup_with(Scenario.deck_of(Scenario.basic_land("Forest"), 24, spell, 16),
+		Scenario.deck_of(Scenario.basic_land("Island"), 32, _take(), 8))
+	var engine: MmEngine = Scenario.find_engine(setup, func(running: MmEngine) -> bool:
+		if Scenario.play_until_step(running, 3, MmTurn.Step.PRECOMBAT_MAIN, true) != "":
+			return false
+		if Scenario.names(running, running.villain().hand).count("Take") != 1:
+			return false
+		return Scenario.card_in_hand(running, running.hero(), spell.name) != -1 \
+			and Scenario.card_in_hand(running, running.hero(), "Forest") != -1 \
+			and Scenario.permanents_named(running, running.hero().id, "Forest").size() == 1)
+	assert_not_null(engine, "No seed gave the needed hands.")
+	assert_ne(Scenario.play_first_land(engine), -1)
+	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, engine.hero(), spell.name)), "")
+	assert_eq(Scenario.autoplay(engine, func(running: MmEngine) -> bool:
+		return running.pending_decision() is PriorityDecision and running.pending_decision().player_id == running.villain().id), "")
+	return engine
+
+
 ## Craw Wurm, costing {0}, with "This spell can't be countered."
 func _stubborn_wurm() -> MmCardDefinition:
 	var wurm: MmCardDefinition = AiScenario.free_alpha("craw_wurm")

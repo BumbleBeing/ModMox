@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_nc125"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/deathtouch_ability.gd" id="2_6fbdg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="3_orcev"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="4_55a48"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_mana_cost_modification.gd" id="5_53lku"]
+[ext_resource type="Script" path="res://run/mod.gd" id="6_r75jy"]
+
+[sub_resource type="Resource" id="Resource_djjau"]
+script = ExtResource("2_6fbdg")
+
+[sub_resource type="Resource" id="Resource_3rib4"]
+script = ExtResource("3_orcev")
+ability = SubResource("Resource_djjau")
+
+[sub_resource type="Resource" id="Resource_gihwc"]
+script = ExtResource("4_55a48")
+hybrid_symbols = Array[Vector2i]([Vector2i(2, 4)])
+
+[sub_resource type="Resource" id="Resource_iqxi5"]
+script = ExtResource("5_53lku")
+cost = SubResource("Resource_gihwc")
+
+[resource]
+script = ExtResource("6_r75jy")
+name = "Noxious"
+rarity = 1
+augmentation = Array[ExtResource("1_nc125")]([SubResource("Resource_3rib4")])
+mod_cost = SubResource("Resource_iqxi5")
+card_types = Array[int]([1])

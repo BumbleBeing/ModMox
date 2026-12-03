@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_7qgat"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_bqhbv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_x8j70"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/counter_effect.gd" id="3_nhmas"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_rv21m"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_8u6u2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="6_fdjfd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="7_el5jt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="8_bifbe"]
+
+[sub_resource type="Resource" id="Resource_vaxuk"]
+script = ExtResource("4_8u6u2")
+
+[sub_resource type="Resource" id="Resource_hel2e"]
+script = ExtResource("2_bqhbv")
+generic = 3
+
+[sub_resource type="Resource" id="Resource_dsvfr"]
+script = ExtResource("3_nhmas")
+selection = SubResource("Resource_vaxuk")
+unless_paid = SubResource("Resource_hel2e")
+is_exiled_instead = true
+
+[sub_resource type="Resource" id="Resource_rc5x7"]
+script = ExtResource("7_el5jt")
+among = 1
+
+[sub_resource type="Resource" id="Resource_lboyc"]
+script = ExtResource("8_bifbe")
+targets = Array[ExtResource("7_el5jt")]([SubResource("Resource_rc5x7")])
+effects = Array[ExtResource("2_x8j70")]([SubResource("Resource_dsvfr")])
+
+[sub_resource type="Resource" id="Resource_pkr0w"]
+script = ExtResource("2_bqhbv")
+symbols = Array[int]([0, 1])
+
+[resource]
+script = ExtResource("3_rv21m")
+name = "No More Lies"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_pkr0w")
+abilities = Array[ExtResource("1_7qgat")]([SubResource("Resource_lboyc")])
+rarity = 1

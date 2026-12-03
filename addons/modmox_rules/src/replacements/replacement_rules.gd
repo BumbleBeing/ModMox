@@ -100,6 +100,15 @@ static func _from_static_abilities(state: MmGameState, event: MmEvent) -> Array[
 				# ADR 0052: unpaid, or never asked, it enters tapped.
 				found.append(ActiveReplacementEffect.of_static(unless_paid.replacement(), entering, index))
 		return found
+	if moved != null and moved.from_zone_kind == MmZone.Kind.BATTLEFIELD and state.object(moved.object_id) != null:
+		# Gloomshrieker's "If this creature would die, exile it instead": its own permanent's.
+		var leaving: MmGameObject = state.object(moved.object_id)
+		var abilities_leaving: Array[MmAbility] = state.characteristics_of(leaving).abilities
+		for index: int in abilities_leaving.size():
+			var exiled_instead: ExileInsteadOfDyingAbility = abilities_leaving[index] as ExileInsteadOfDyingAbility
+			if exiled_instead != null:
+				found.append(ActiveReplacementEffect.of_static(exiled_instead.replacement(), leaving, index))
+		return found
 	var permanents: Array[MmGameObject] = MmGameObject.sort_by_id(state.battlefield.objects())
 	if event is DrawCardEvent:
 		for permanent: MmGameObject in permanents:

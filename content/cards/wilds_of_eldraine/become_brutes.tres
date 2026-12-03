@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_rl1r7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_6erpk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_pca13"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/haste_ability.gd" id="3_bl2f5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_ji40b"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_iuw1p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/gain_abilities_continuous_effect.gd" id="5_8lo5e"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="6_55jpn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="7_2dwmt"]
+[ext_resource type="Resource" path="res://content/tokens/monster_role.tres" id="8_56u22"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="9_ydcoo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_21wkw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="11_iv8iq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="12_c4ipt"]
+
+[sub_resource type="Resource" id="Resource_x0lle"]
+script = ExtResource("3_bl2f5")
+
+[sub_resource type="Resource" id="Resource_2y77f"]
+script = ExtResource("4_iuw1p")
+
+[sub_resource type="Resource" id="Resource_l6dny"]
+script = ExtResource("5_8lo5e")
+abilities = Array[ExtResource("1_rl1r7")]([SubResource("Resource_x0lle")])
+affected = SubResource("Resource_2y77f")
+
+[sub_resource type="Resource" id="Resource_msndi"]
+script = ExtResource("6_55jpn")
+continuous = SubResource("Resource_l6dny")
+
+[sub_resource type="Resource" id="Resource_7tx1s"]
+script = ExtResource("4_iuw1p")
+
+[sub_resource type="Resource" id="Resource_xetne"]
+script = ExtResource("7_2dwmt")
+token = ExtResource("8_56u22")
+attached_to = SubResource("Resource_7tx1s")
+is_for_each_attached = true
+
+[sub_resource type="Resource" id="Resource_7o8fu"]
+script = ExtResource("12_c4ipt")
+
+[sub_resource type="Resource" id="Resource_di0av"]
+script = ExtResource("10_21wkw")
+filter = SubResource("Resource_7o8fu")
+most = 2
+is_up_to = true
+least = 1
+
+[sub_resource type="Resource" id="Resource_5fhos"]
+script = ExtResource("11_iv8iq")
+targets = Array[ExtResource("10_21wkw")]([SubResource("Resource_di0av")])
+effects = Array[ExtResource("2_6erpk")]([SubResource("Resource_msndi"), SubResource("Resource_xetne")])
+
+[sub_resource type="Resource" id="Resource_qi6l1"]
+script = ExtResource("2_pca13")
+generic = 1
+symbols = Array[int]([3])
+
+[resource]
+script = ExtResource("3_ji40b")
+name = "Become Brutes"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_qi6l1")
+abilities = Array[ExtResource("1_rl1r7")]([SubResource("Resource_5fhos")])
+rarity = 1
