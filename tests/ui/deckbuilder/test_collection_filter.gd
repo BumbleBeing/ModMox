@@ -90,6 +90,18 @@ func test_mana_values_filter_with_six_meaning_six_or_more() -> void:
 	assert_eq(_shown(), ["Serra Angel", "Craw Wurm"] as Array[String])
 
 
+func test_rarities_combine_as_any_of_these() -> void:
+	_filter.rarities = [MmCardDefinition.Rarity.RARE]
+	assert_eq(_shown(), ["Ivory Tower"] as Array[String])
+
+	_filter.rarities = [MmCardDefinition.Rarity.COMMON, MmCardDefinition.Rarity.RARE]
+	assert_eq(_shown(), ["Lightning Bolt", "Giant Growth", "Grizzly Bears", "Craw Wurm", "Ember Bears", "Ivory Tower"]
+			as Array[String], "A Mod changes nothing of a card's Rarity.")
+
+	_filter.rarities = [MmCardDefinition.Rarity.MYTHIC]
+	assert_eq(_shown(), [] as Array[String])
+
+
 func test_filters_of_different_kinds_must_all_hold() -> void:
 	_filter.colors = [MmCardTypes.CardColor.GREEN]
 	_filter.card_types = [MmCardTypes.CardType.CREATURE]
@@ -115,6 +127,8 @@ func test_sorting_by_mana_value_name_and_type() -> void:
 
 func test_an_active_filter_is_reported_and_can_be_cleared() -> void:
 	assert_false(_filter.is_active())
+	_filter.rarities = [MmCardDefinition.Rarity.UNCOMMON]
+	assert_true(_filter.is_active(), "A rarity alone is a filter.")
 	_filter.search = "x"
 	_filter.colorless = true
 	assert_true(_filter.is_active())

@@ -5,8 +5,10 @@ extends ZoneWindow
 ## edge, centered however it is resized, and no close button. A press on a card holds it;
 ## while the row may be ordered, moving the press more than DRAG_START drags the card, the
 ## row making room where it is held, and letting go says where it went; a press let go
-## without a drag clicks its card. It changes nothing itself: what a drag, a click or the
-## button means is the screen's.
+## without a drag clicks its card. A row wider than the window scrolls sideways as a line
+## of the battlefield does (ScrollRow): an arrow at each end it can scroll toward, colored
+## like the Glow of a card hidden past it, and a thin bar under the cards. It changes nothing
+## itself: what a drag, a click or the button means is the screen's.
 
 ## A card was clicked: it is selected, or let go if it was.
 signal card_clicked(object_id: int)
@@ -25,6 +27,10 @@ const UNIT: float = 4.0
 ## No card, as SurveilChoice.NONE and LookChoice.NONE are.
 const NONE: int = 0
 
+## The view the row is shown in, as wide as the window lets it be, and the scrolling line in
+## it that holds the row.
+var _view: Control
+var _line: ScrollRow
 var _row_area: Control
 var _button: Button
 ## The cards in the row, in the order drawn: the choice's, or a drag's while one is held.
@@ -62,11 +68,21 @@ static func card_size() -> Vector2:
 func _init(title: String, cards_wide: int, words: String, button_size: Vector2) -> void:
 	super(title, false, TINT)
 	size = ZoneWindow.size_around(row_size(cards_wide), button_size.y)
+	# The row scrolls sideways by its own arrows, never by the window's scroll bar.
+	scroll().horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_view = Control.new()
+	_view.custom_minimum_size = Vector2(0.0, row_size(1).y)
+	_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body().add_child(_view)
 	_row_area = Control.new()
-	_row_area.custom_minimum_size = row_size(cards_wide)
+	_row_area.size = row_size(cards_wide)
 	_row_area.mouse_filter = Control.MOUSE_FILTER_STOP
 	_row_area.gui_input.connect(_on_row_input)
-	body().add_child(_row_area)
+	_line = ScrollRow.new(Rect2(Vector2.ZERO, _row_area.size), _row_area.size.x, 0.0)
+	_line.content().add_child(_row_area)
+	_view.add_child(_line)
+	_view.resized.connect(_fit_line)
 	_button = Button.new()
 	_button.text = words
 	_button.focus_mode = Control.FOCUS_NONE
@@ -87,6 +103,11 @@ func entries() -> Array[int]:
 	return _order.duplicate()
 
 
+## The line the row scrolls in.
+func row_line() -> ScrollRow:
+	return _line
+
+
 ## The face of [param object_id] in the row, or null.
 func face_of(object_id: int) -> CardFace:
 	return _faces.get(object_id, null) as CardFace
@@ -102,7 +123,8 @@ func slot_center(place: int) -> Vector2:
 	return _row_area.get_global_transform() * (slot_at(place) + card_size() / 2.0)
 
 
-## Every card but the one dragged eases toward its place.
+## Every card but the one dragged eases toward its place, and the arrows show the Glow of a
+## card hidden past them.
 func _process(_delta: float) -> void:
 	for place: int in _order.size():
 		var object_id: int = _order[place]
@@ -110,6 +132,35 @@ func _process(_delta: float) -> void:
 			continue
 		var face: CardFace = _faces[object_id]
 		face.position = face.position.lerp(slot_at(place), EASE)
+	_tint_arrows()
+
+
+## Fits the line to the view and to the row, which keeps to the left of a view wider than it.
+## Until the window has laid out its contents, the view is taken to be as wide as the area
+## they scroll in, so a click on a card lands from the moment the window opens.
+func _fit_line() -> void:
+	_row_area.size.x = row_size(maxi(_order.size(), 1)).x
+	var view: Vector2 = Vector2(_view.size.x if _view.size.x > 0.0 else scroll().size.x, row_size(1).y)
+	_line.refit(view, maxf(_row_area.size.x, view.x))
+
+
+## A glowing card whose place is scrolled past an end of the line colors that end's arrow, so
+## a card that may be chosen is never out of sight without a sign, as on the battlefield.
+func _tint_arrows() -> void:
+	var left: Variant = null
+	var right: Variant = null
+	if _line.can_scroll():
+		for place: int in _order.size():
+			var color: Variant = BorderEffects.glow_color(_faces[_order[place]]) if _faces.has(_order[place]) else null
+			if color == null:
+				continue
+			var middle: float = _line.content().position.x + slot_at(place).x + card_size().x / 2.0
+			var side: int = EncounterLayout.hidden_past(middle, _line.size.x, ScrollRow.ARROW_WIDTH)
+			if side < 0:
+				left = color
+			elif side > 0:
+				right = color
+	_line.tint_arrows(left, right)
 
 
 ## Draws [param row] afresh from [param looks], by object ID, each card where its face was
@@ -134,6 +185,7 @@ func _show_row(row: Array[int], looks: Dictionary[int, CardLook]) -> void:
 		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_row_area.add_child(face)
 		_faces[object_id] = face
+	_fit_line()
 
 
 ## The button in the bottom edge was pressed: the window that shows it says so.

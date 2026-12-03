@@ -1,6 +1,6 @@
 extends GutTest
-## The filter bar draws a Collection Filter: a toggle for each color, card type and mana
-## value, a place kept for rarity, the sort order and how many cards are showing.
+## The filter bar draws a Collection Filter: a toggle for each color, card type, mana value
+## and rarity, the sort order and how many cards are showing.
 
 var _bar: FilterBar
 
@@ -18,12 +18,14 @@ func test_clicking_a_toggle_changes_the_filter_and_says_so() -> void:
 	_bar.press("multicolor")
 	_bar.press("type:Instant")
 	_bar.press("mana:6")
+	_bar.press("rarity:power_nine")
 
 	assert_eq(filter.colors, [MmCardTypes.CardColor.RED] as Array[MmCardTypes.CardColor])
 	assert_true(filter.multicolor)
 	assert_eq(filter.card_types, [MmCardTypes.CardType.INSTANT] as Array[MmCardTypes.CardType])
 	assert_eq(filter.mana_values, [6] as Array[int])
-	assert_signal_emit_count(_bar, "changed", 4)
+	assert_eq(filter.rarities, [MmCardDefinition.Rarity.POWER_NINE] as Array[MmCardDefinition.Rarity])
+	assert_signal_emit_count(_bar, "changed", 5)
 	assert_eq(_icon_alpha("color:r"), 1.0)
 
 	_bar.press("color:r")
@@ -49,6 +51,7 @@ func test_clear_turns_everything_off_and_keeps_the_sort_order() -> void:
 	var filter: CollectionFilter = CollectionFilter.new()
 	filter.search = "bear"
 	filter.colorless = true
+	filter.rarities = [MmCardDefinition.Rarity.RARE]
 	filter.sort_key = CollectionFilter.SortKey.TYPE
 	_show(filter, 3)
 
@@ -58,6 +61,7 @@ func test_clear_turns_everything_off_and_keeps_the_sort_order() -> void:
 	assert_eq(filter.sort_key, CollectionFilter.SortKey.TYPE)
 	assert_eq(_bar.search_box().text, "")
 	assert_almost_eq(_icon_alpha("colorless"), FilterBar.OFF_ALPHA, 0.001)
+	assert_almost_eq(_icon_alpha("rarity:rare"), FilterBar.OFF_ALPHA, 0.001)
 	assert_true(_is_clear_disabled())
 
 

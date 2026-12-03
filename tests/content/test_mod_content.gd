@@ -21,7 +21,7 @@ const ACCEPTED: Dictionary[String, String] = {
 	"centaurs": "Modified card gains \"{G}, {T}, Sacrifice this land: Target creature gets +3/+3 until end of turn.\"",
 	"cephalids": "Modified card gains \"{U}, {T}, Sacrifice this land: Target player draws three cards. That player "
 		+ "discards three cards.\"",
-	"chromatic": "Modified card gains \"{T}: Add {W}{U}{B}{R}{G}.\"",
+	"chromatic": "Modified card gains \"{4}, {T}: Add {W}{U}{B}{R}{G}.\"",
 	"complex": "Modified card costs {1} more to cast.",
 	"confluent": "Modified card gains \"{T}, Pay 1 life: Add one mana of any color.\"",
 	"craggy": "Modified card gains \"This land is a Mountain in addition to its other types.\"",
@@ -30,8 +30,8 @@ const ACCEPTED: Dictionary[String, String] = {
 		+ "It costs {W/B} more to cast.",
 	"deserted": "Modified card gains \"When this land enters, this land deals 1 damage to each opponent.\"",
 	"dormant": "Modified card gains \"This permanent enters tapped.\"",
-	"druidic": "Modified card gets +0/+1 and gains \"{T}: Add one mana of any of this creature's colors.\" and \"This "
-		+ "creature is a Druid in addition to its other types.\"",
+	"druidic": "Modified card gains \"{T}: Add one mana of any of this creature's colors.\" and \"This creature is a "
+		+ "Druid in addition to its other types.\"",
 	"echoic": "Modified card gains flashback—{1} plus its mana cost.",
 	"erupting": "Modified card gains \"Each creature you control has haste.\" and \"Whenever a creature you control enters, "
 		+ "it deals 1 damage to each opponent.\" It costs {R} more to cast.",

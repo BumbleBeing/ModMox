@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_6hqmy"]
 [ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="9_uppll"]
 [ext_resource type="Script" path="res://run/mod.gd" id="10_ebuae"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="11_chrm4"]
 
 [sub_resource type="Resource" id="Resource_xfi48"]
 script = ExtResource("3_1x86t")
@@ -59,8 +60,13 @@ script = ExtResource("6_rtr5e")
 mana_type = 4
 amount = SubResource("Resource_hrp41")
 
+[sub_resource type="Resource" id="Resource_c4gen"]
+script = ExtResource("11_chrm4")
+generic = 4
+
 [sub_resource type="Resource" id="Resource_m0ry6"]
 script = ExtResource("7_k8t7n")
+mana_cost = SubResource("Resource_c4gen")
 costs = Array[ExtResource("2_x7huw")]([SubResource("Resource_xfi48")])
 effects = Array[ExtResource("4_5auss")]([SubResource("Resource_bb3ot"), SubResource("Resource_quowu"), SubResource("Resource_7p8kc"), SubResource("Resource_td8cx"), SubResource("Resource_bygxi")])
 

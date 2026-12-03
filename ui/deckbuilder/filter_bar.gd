@@ -1,7 +1,7 @@
 class_name FilterBar
 extends HBoxContainer
-## The strip above the Collection pane: a search box, then toggles for color, card type and
-## mana value, a place kept for rarity, the sort order, Clear and how many cards are showing. It
+## The strip above the Collection pane: a search box, then toggles for color, card type, mana
+## value and rarity, the sort order, Clear and how many cards are showing. It
 ## shows a CollectionFilter and changes it: every click or keystroke updates the filter and
 ## then emits changed, and the bar is never rebuilt for it, so the search box keeps its
 ## cursor.
@@ -11,6 +11,8 @@ signal changed
 
 const TOGGLE: float = 32.0
 const ICON: float = 24.0
+## A rarity's toggle is smaller, so the bar keeps its width for the search box.
+const SMALL_TOGGLE: float = 22.0
 const ON_FILL: Color = DeckbuilderLook.BUTTON_PRESSED
 const ON_RING: Color = Color("#e8cf8a")
 const OFF_ALPHA: float = 0.38
@@ -36,8 +38,8 @@ const SORT_NAMES: Dictionary[CollectionFilter.SortKey, String] = {
 	CollectionFilter.SortKey.COLOR: "Color", CollectionFilter.SortKey.MANA_VALUE: "Mana value",
 	CollectionFilter.SortKey.NAME: "Name", CollectionFilter.SortKey.TYPE: "Type",
 }
-## Common, uncommon, rare and mythic, for the place rarity will take.
-const RARITY_COLORS: Array[Color] = [Color("#c9ccd1"), Color("#9fb6c9"), Color("#d9b55a"), Color("#e0703a")]
+## How wide a rarity's gem is, before it is turned on its point.
+const GEM: float = 11.0
 
 var _filter: CollectionFilter = null
 var _toggles: Dictionary[String, Control] = {}
@@ -84,7 +86,10 @@ func setup(filter: CollectionFilter, shown: int, owned: int) -> void:
 				func() -> bool: return _filter.mana_values.has(mana_value),
 				func(is_on: bool) -> void: _set_member(_filter.mana_values, mana_value, is_on))
 	_add_divider()
-	_add_rarity_placeholder()
+	for rarity: MmCardDefinition.Rarity in MmCardDefinition.Rarity.values():
+		_add_toggle("rarity:" + MmCardDefinition.Rarity.keys()[rarity].to_lower(), _gem(Inspector.glow_of(rarity)),
+				func() -> bool: return _filter.rarities.has(rarity),
+				func(is_on: bool) -> void: _set_member(_filter.rarities, rarity, is_on), SMALL_TOGGLE)
 	_add_divider()
 	_add_sort()
 	var clear: Button = _chip_button("Clear", false)
@@ -109,7 +114,8 @@ func show_count(shown: int, owned: int) -> void:
 
 
 ## The toggle or chip named [param key], such as "color:r", "multicolor", "type:Creature",
-## "mana:6" or "clear". Clear is always there, and disabled while nothing is filtered.
+## "mana:6", "rarity:power_nine" or "clear". Clear is always there, and disabled while
+## nothing is filtered.
 func toggle(key: String) -> Control:
 	return _toggles.get(key, null) as Control
 
@@ -181,19 +187,26 @@ static func _set_member(list: Array, value: Variant, is_in: bool) -> void:
 		list.append(value)
 
 
-## A round toggle around [param icon]: lit with a ring when on, faint when off.
-func _add_toggle(key: String, icon: Control, read: Callable, write: Callable) -> void:
+## A round toggle [param diameter] across around [param icon]: lit with a ring when on,
+## faint when off.
+func _add_toggle(key: String, icon: Control, read: Callable, write: Callable, diameter: float = TOGGLE) -> void:
 	var button: Button = Button.new()
 	button.toggle_mode = true
 	button.focus_mode = Control.FOCUS_NONE
-	button.custom_minimum_size = Vector2(TOGGLE, TOGGLE)
+	button.custom_minimum_size = Vector2(diameter, diameter)
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var radius: int = roundi(TOGGLE / 2.0)
-	button.add_theme_stylebox_override("normal", _shaded(_flat(OFF_FILL, Color.TRANSPARENT, 0, radius)))
-	button.add_theme_stylebox_override("hover", _shaded(_flat(HOVER_FILL, Color.TRANSPARENT, 0, radius)))
+	var radius: int = roundi(diameter / 2.0)
+	var lip: int = LIP if diameter >= TOGGLE else LIP - 1
+	for state: String in ["normal", "hover"]:
+		var style: StyleBoxFlat = _shaded(_flat(OFF_FILL if state == "normal" else HOVER_FILL, Color.TRANSPARENT, 0, radius), lip)
+		# Unsmoothed: HoverEase lights the toggle with a see-through copy of its hover, and the
+		# smoothed edges of a circle's two halves overlap down its middle, which drawn
+		# see-through was a bright line through the toggle under the cursor.
+		style.anti_aliasing = false
+		button.add_theme_stylebox_override(state, style)
 	for state: String in ["pressed", "hover_pressed"]:
 		button.add_theme_stylebox_override(state, _flat(ON_FILL, ON_RING, 2, radius))
-	icon.position = Vector2.ONE * (TOGGLE - ICON) / 2.0
+	icon.position = (Vector2.ONE * diameter - icon.size) / 2.0
 	button.add_child(icon)
 	button.toggled.connect(_on_toggled.bind(write))
 	add_child(button)
@@ -297,28 +310,25 @@ func _add_divider() -> void:
 	add_child(margin)
 
 
-## Four faint gems where the rarity toggles will go once cards have a rarity.
-func _add_rarity_placeholder() -> void:
-	var group: HBoxContainer = HBoxContainer.new()
-	group.add_theme_constant_override("separation", 9)
-	group.modulate.a = 0.4
-	group.tooltip_text = "Rarity filters arrive when cards have a rarity."
-	for color: Color in RARITY_COLORS:
-		var cell: Control = Control.new()
-		cell.custom_minimum_size = Vector2(16, 16)
-		cell.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var gem: ColorRect = ColorRect.new()
-		gem.color = color
-		gem.size = Vector2(11, 11)
-		gem.pivot_offset = gem.size / 2.0
-		gem.position = Vector2(2.5, 2.5)
-		gem.rotation_degrees = 45.0
-		gem.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cell.add_child(gem)
-		group.add_child(cell)
-	add_child(group)
-	_toggles["rarity"] = group
+## A gem in [param color], the glow of a card of its Rarity, turned on its point, in a cell
+## as wide as it is across.
+func _gem(color: Color) -> Control:
+	var cell: Control = Control.new()
+	cell.size = Vector2.ONE * ceilf(GEM * sqrt(2.0))
+	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var gem: Panel = Panel.new()
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = color
+	style.border_color = color.darkened(0.55)
+	style.set_border_width_all(1)
+	gem.add_theme_stylebox_override("panel", style)
+	gem.size = Vector2(GEM, GEM)
+	gem.pivot_offset = gem.size / 2.0
+	gem.position = (cell.size - gem.size) / 2.0
+	gem.rotation_degrees = 45.0
+	gem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cell.add_child(gem)
+	return cell
 
 
 ## A mana symbol at icon size, with [param suffix] written small at its top right.

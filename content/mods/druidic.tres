@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="Mod" format=3]
 
 [ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_ann5e"]
-[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_power_toughness_modification.gd" id="2_ugbft"]
 [ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="3_qaui3"]
 [ext_resource type="Script" path="res://addons/modmox_rules/src/costs/tap_cost.gd" id="4_3nqp2"]
 [ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="5_w1uop"]
@@ -17,10 +16,6 @@
 [ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="15_t2qal"]
 [ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_mana_cost_modification.gd" id="16_wwsug"]
 [ext_resource type="Script" path="res://run/mod.gd" id="17_bik50"]
-
-[sub_resource type="Resource" id="Resource_b00s1"]
-script = ExtResource("2_ugbft")
-toughness = 1
 
 [sub_resource type="Resource" id="Resource_tsi5y"]
 script = ExtResource("4_3nqp2")
@@ -70,6 +65,6 @@ cost = SubResource("Resource_f0oyh")
 script = ExtResource("17_bik50")
 name = "Druidic"
 rarity = 2
-augmentation = Array[ExtResource("1_ann5e")]([SubResource("Resource_b00s1"), SubResource("Resource_qnhih"), SubResource("Resource_aq011")])
+augmentation = Array[ExtResource("1_ann5e")]([SubResource("Resource_qnhih"), SubResource("Resource_aq011")])
 mod_cost = SubResource("Resource_dhohh")
 card_types = Array[int]([1])

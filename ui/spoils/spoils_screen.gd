@@ -10,7 +10,8 @@ extends Control
 ## 29, ADR 0116).
 ## An Item the win paid stands on parchment of its own beside the gold (milestone 24): its
 ## picture at twice its size as the Satchel draws it, its name and the type line the Satchel
-## gives it; hovering over it does nothing.
+## gives it; hovering over it does nothing. A win that paid no cards, as The Doppelganger's
+## (milestone 27), has no card row, and the window shrinks to what it did pay.
 ##
 ## --spoils opens it on a debug run's win (--run-seed=N, --stage=red, --rank=lesser, elite
 ## or boss), honoring --screenshot=/absolute/path.png.
@@ -189,7 +190,8 @@ func begin(run: Run) -> void:
 		_ignore_mouse(_item_panel)
 		rewards.add_child(_item_panel)
 	column.add_child(rewards)
-	column.add_child(_card_row())
+	if not _spoils.cards.is_empty():
+		column.add_child(_card_row())
 	_button_frame = _shadowed(_continue_button(), BUTTON_RADIUS + 1, PART_SHADOW_DROP)
 	_button_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(_button_frame)
@@ -418,7 +420,7 @@ func _on_paper(content: Control) -> Control:
 
 
 ## A Card Face for each card paid, glowing its Rarity, over a card-shaped shadow and under
-## its back, to be dealt and flipped. The row is wide enough for three.
+## its back, to be dealt and flipped. The row is wide enough for three, however few were paid.
 func _card_row() -> Control:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER

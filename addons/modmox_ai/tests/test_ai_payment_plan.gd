@@ -279,7 +279,7 @@ func _dry_well() -> MmCardDefinition:
 ## The land named [param land_name]: a basic land, the Savage ("{T}: Add {B}, {R}, or {G}."),
 ## the Quarry ("{T}: Add {C}.") or the Grove, a Forest with the Confluent Mod's "{T}, Pay 1
 ## life: Add one mana of any color." before its own "{T}: Add {G}.", or the Prism, a Plains with
-## the Chromatic Mod's "{T}: Add {W}{U}{B}{R}{G}." before its own "{T}: Add {W}.".
+## "{T}: Add {W}{U}{B}{R}{G}." before its own "{T}: Add {W}.".
 func _land(land_name: String) -> MmCardDefinition:
 	if land_name == "Prism":
 		var prism: MmCardDefinition = Scenario.basic_land("Plains")

@@ -20,6 +20,7 @@ const GLOW_ROOM: float = 8.0
 ## How wide and how tall the triangle on an arrow is.
 const ARROWHEAD: Vector2 = Vector2(10.0, 14.0)
 
+var _window: Control
 var _content: Control
 var _left: Button
 var _right: Button
@@ -31,31 +32,44 @@ var _offset: float = 0.0
 ## Shows a line [param content_width] wide in [param view_rect], scrolled to [param offset].
 func _init(view_rect: Rect2, content_width: float, offset: float) -> void:
 	position = view_rect.position
-	size = view_rect.size
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_content_width = content_width
-	var window: Control = Control.new()
 	# It cuts the line off at its two ends only, with room above and below for a Glow.
-	window.position = Vector2(0.0, -GLOW_ROOM)
-	window.size = view_rect.size + Vector2(0.0, GLOW_ROOM * 2.0)
-	window.clip_contents = true
-	window.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(window)
+	_window = Control.new()
+	_window.clip_contents = true
+	_window.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_window)
 	_content = Control.new()
 	_content.position.y = GLOW_ROOM
 	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	window.add_child(_content)
-	_left = _arrow(0.0, -1.0)
-	_right = _arrow(view_rect.size.x - ARROW_WIDTH, 1.0)
+	_window.add_child(_content)
+	_left = _arrow(-1.0)
+	_right = _arrow(1.0)
 	_bar = HScrollBar.new()
-	_bar.position = Vector2(ARROW_WIDTH, view_rect.size.y - BAR_HEIGHT)
-	_bar.size = Vector2(view_rect.size.x - ARROW_WIDTH * 2.0, BAR_HEIGHT)
-	_bar.max_value = content_width
-	_bar.page = view_rect.size.x
-	_bar.visible = can_scroll()
 	_bar.value_changed.connect(func(value: float) -> void: scroll_to(value))
 	add_child(_bar)
+	refit(view_rect.size, content_width)
 	scroll_to(offset)
+
+
+## Fits the line to a view [param view_size] big, the line [param content_width] wide, as a
+## window it is shown in is resized: its arrows, its bar and its place, kept as nearly as
+## the new sizes let it be.
+func refit(view_size: Vector2, content_width: float) -> void:
+	size = view_size
+	_content_width = content_width
+	_window.position = Vector2(0.0, -GLOW_ROOM)
+	_window.size = view_size + Vector2(0.0, GLOW_ROOM * 2.0)
+	_place_arrow(_left, 0.0, -1.0)
+	_place_arrow(_right, view_size.x - ARROW_WIDTH, 1.0)
+	# Its new size is not a scroll: the bar says nothing of it, and scroll_to() places the line.
+	_bar.set_block_signals(true)
+	_bar.position = Vector2(ARROW_WIDTH, view_size.y - BAR_HEIGHT)
+	_bar.size = Vector2(view_size.x - ARROW_WIDTH * 2.0, BAR_HEIGHT)
+	_bar.max_value = content_width
+	_bar.page = view_size.x
+	_bar.set_block_signals(false)
+	_bar.visible = can_scroll()
+	scroll_to(_offset)
 
 
 func _process(delta: float) -> void:
@@ -133,20 +147,26 @@ static func arrowhead(arrow_size: Vector2, direction: float) -> PackedVector2Arr
 
 ## An arrow's triangle is drawn, not written: the "◀" character is not in the game's font,
 ## and laying out a character from a fallback font takes about a millisecond every time,
-## which with four lines of two arrows was a third of every redraw.
-func _arrow(x: float, direction: float) -> Button:
+## which with four lines of two arrows was a third of every redraw. It points left
+## ([param direction] -1) or right (1); refit() places it.
+func _arrow(direction: float) -> Button:
 	var arrow: Button = Button.new()
 	arrow.focus_mode = Control.FOCUS_NONE
-	arrow.position = Vector2(x, 0)
-	arrow.size = Vector2(ARROW_WIDTH, size.y - BAR_HEIGHT)
 	var head: Polygon2D = Polygon2D.new()
-	head.polygon = arrowhead(arrow.size, direction)
 	head.color = Color(0.88, 0.88, 0.88)
 	arrow.add_child(head)
 	_paint(arrow, null)
 	arrow.button_down.connect(func() -> void: scroll_by(NUDGE * direction))
 	add_child(arrow)
 	return arrow
+
+
+## Puts [param arrow], pointing left ([param direction] -1) or right (1), at [param x], as
+## tall as the line above its bar.
+func _place_arrow(arrow: Button, x: float, direction: float) -> void:
+	arrow.position = Vector2(x, 0)
+	arrow.size = Vector2(ARROW_WIDTH, size.y - BAR_HEIGHT)
+	(arrow.get_child(0) as Polygon2D).polygon = arrowhead(arrow.size, direction)
 
 
 func _paint(arrow: Button, tint: Variant) -> void:

@@ -64,9 +64,12 @@ static func card(time: float, index: int) -> Vector4:
 	return Vector4(DROP * (1.0 - _ease_out_cubic(dropped)), dropped, width, face_up)
 
 
-## When Continue starts to fade in, for [param cards] cards.
+## When Continue starts to fade in, for [param cards] cards: once the count is done and,
+## when there are any, the last card is face up.
 static func button_at(cards: int) -> float:
-	var last_up: float = FIRST_CARD_AT + DEAL_GAP * maxi(cards - 1, 0) + DROP_SECONDS + FLIP_SECONDS
+	if cards <= 0:
+		return GOLD_AT + COUNT_SECONDS
+	var last_up: float = FIRST_CARD_AT + DEAL_GAP * (cards - 1) + DROP_SECONDS + FLIP_SECONDS
 	return maxf(last_up, GOLD_AT + COUNT_SECONDS)
 
 
