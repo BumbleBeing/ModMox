@@ -136,6 +136,6 @@ func _mode_decision() -> ChooseModeDecision:
 
 
 func _choose_mode(mode_index: int) -> void:
-	_state.perform(ModeChosenEvent.new(_stack_object_id, mode_index))
+	_state.perform(ModeChosenEvent.new(_stack_object_id, [mode_index]))
 	_target_requirements = (_state.object(_stack_object_id).ability as TriggeredAbility).modes[mode_index].targets
 	_is_choosing_mode = false

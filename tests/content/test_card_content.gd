@@ -580,6 +580,33 @@ func test_coordinated_maneuver_deals_damage_equal_to_its_casters_creatures_or_de
 		+ Scenario.permanents_named(engine, engine.hero().id, "Savannah Lions").size(), 2, "And the exiled creature came back.")
 
 
+func test_settle_beyond_reality_with_both_modes_returns_only_the_creature_its_caster_controls() -> void:
+	# Engine ADR 0046's addendum: the first mode's exile is not linked to Settle, so the
+	# second mode's "the exiled card" is only its own.
+	var settle: MmCardDefinition = Scenario.free_copy(_card("modern_horizons", "settle_beyond_reality"))
+	var engine: MmEngine = Scenario.combat_ready([Scenario.free_copy(_alpha("grizzly_bears"))],
+		[Scenario.free_copy(_alpha("hill_giant"))], [settle])
+	assert_not_null(engine, "No seed gave the needed hand.")
+	Scenario.declare_attackers(engine, [])
+	Scenario.pass_until_step(engine, MmTurn.Step.POSTCOMBAT_MAIN)
+	var giant: int = Scenario.permanent_named(engine, engine.villain().id, "Hill Giant")
+	var bears: int = Scenario.permanent_named(engine, engine.hero().id, "Grizzly Bears")
+	assert_eq(engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision,
+		Scenario.card_in_hand(engine, engine.hero(), "Settle Beyond Reality"))), "")
+
+	assert_eq(engine.submit([0, 1]), "", "Choose one or both: both.")
+	assert_eq(Scenario.choose_target(engine, MmReference.to_object(giant)), "")
+	assert_eq(Scenario.choose_target(engine, MmReference.to_object(bears)), "")
+	assert_eq(Scenario.auto_pay(engine), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(Scenario.permanent_named(engine, engine.villain().id, "Hill Giant"), -1)
+	assert_ne(Scenario.card_in_exile(engine, engine.villain(), "Hill Giant"), -1, "Exiled for good.")
+	var returned: int = Scenario.permanent_named(engine, engine.hero().id, "Grizzly Bears")
+	assert_ne(returned, -1, "Back under its owner's control.")
+	assert_ne(returned, bears, "CR 400.7: a new object.")
+
+
 func test_destroy_evil_cannot_target_a_three_three_but_destroys_a_two_four_or_an_enchantment() -> void:
 	var destroy_evil: MmCardDefinition = Scenario.free_copy(_card("dominaria_united", "destroy_evil"))
 	var engine: MmEngine = Scenario.combat_ready(

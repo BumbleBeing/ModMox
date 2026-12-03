@@ -17,6 +17,12 @@ const SCRY_ONE: String = "Scry: put any of these on the bottom."
 const SCRY_SEVERAL: String = "Scry: put any of these on the bottom, and order the rest. The leftmost will be on top."
 ## What an explore asks of the nonland card it revealed (engine ADR 0090), the words shown to the user.
 const EXPLORE: String = "Explore: graveyard this card, or keep it on top."
+## The mana symbol each color's answer shows, by MmCardTypes.CardColor (game ADR 0120).
+const COLOR_SYMBOLS: Array[String] = ["W", "U", "B", "R", "G"]
+## Each color's name, by MmCardTypes.CardColor, as the Pass Button reads it (game ADR 0120).
+const COLOR_NAMES: Array[String] = ["White", "Blue", "Black", "Red", "Green"]
+## The answers to odd or even, in ChooseOddOrEvenDecision.Choice order (game ADR 0120).
+const PARITY_WORDS: Array[String] = ["Odd", "Even"]
 
 var text: String = ""
 ## While paying: what is still owed. Null otherwise.
@@ -41,6 +47,20 @@ var affirmative: String = ""
 ## While what a spell divides among its targets is divided: the panel's Answer Row shows how
 ## much is left on its left and Cancel on its right (game ADR 0113).
 var divides: bool = false
+## While a color, or odd or even, is asked as a spell resolves (engine ADR 0119): the words
+## of each answer, in order, across the panel's Answer Row, a color as its mana symbol
+## ("{R}"). A click gives one, and the Pass Button the one selected (game ADR 0120). Empty
+## for every other question.
+var answers: Array[String] = []
+
+
+## How many modes [param decision] asks for: "one", "one or both" for a spell that may
+## choose both of two, and "one or more" for one that may choose more of more (engine ADR
+## 0046's addendum).
+static func how_many_modes(decision: ChooseModeDecision) -> String:
+	if not decision.may_choose_more_than_one():
+		return "one"
+	return "one or both" if decision.most == 2 else "one or more"
 
 
 ## What the panel says while a card is held where letting go would play it, from the
@@ -85,7 +105,7 @@ static func of(decision: MmPendingDecision, view: MmPlayerView, paying: PayManaD
 		prompt.can_cancel = true
 	elif decision is ChooseModeDecision:
 		var choosing: int = (decision as ChooseModeDecision).stack_object_id
-		prompt.text = "Choose one for %s" % stack_name(view, choosing)
+		prompt.text = "Choose %s for %s" % [how_many_modes(decision as ChooseModeDecision), stack_name(view, choosing)]
 		prompt.can_cancel = not _is_trigger(view, choosing)
 	elif decision is ChooseTargetDecision:
 		var targeting: int = (decision as ChooseTargetDecision).stack_object_id
@@ -260,6 +280,14 @@ static func of(decision: MmPendingDecision, view: MmPlayerView, paying: PayManaD
 		prompt.can_cancel = true
 	elif decision is ChooseCreatureTypeDecision:
 		prompt.text = "Choose a creature type for %s" % stack_name(view, (decision as ChooseCreatureTypeDecision).stack_object_id)
+	elif decision is ChooseColorDecision:
+		var coloring: ChooseColorDecision = decision as ChooseColorDecision
+		prompt.text = "Choose a color for %s" % stack_name(view, coloring.stack_object_id)
+		for color: MmCardTypes.CardColor in coloring.colors:
+			prompt.answers.append("{%s}" % COLOR_SYMBOLS[color])
+	elif decision is ChooseOddOrEvenDecision:
+		prompt.text = "Choose odd or even for %s" % stack_name(view, (decision as ChooseOddOrEvenDecision).stack_object_id)
+		prompt.answers.assign(PARITY_WORDS)
 	elif decision is ChooseLegendToKeepDecision:
 		prompt.text = "Choose which %s to keep" % (decision as ChooseLegendToKeepDecision).legend_name
 	elif decision is DeclareAttackersDecision:

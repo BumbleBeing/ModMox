@@ -61,7 +61,7 @@ ability = SubResource("Resource_1gjf1")
 [sub_resource type="Resource" id="Resource_l23pu"]
 script = ExtResource("16_ublst")
 generic = 1
-hybrid_symbols = Array[Vector2i]([Vector2i(0, 4)])
+hybrid_symbols = Array[Vector2i]([Vector2i(4, 0)])
 
 [sub_resource type="Resource" id="Resource_b0klx"]
 script = ExtResource("17_bkunk")

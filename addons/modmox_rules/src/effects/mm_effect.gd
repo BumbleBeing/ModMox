@@ -39,6 +39,14 @@ func numbers_with_answers(state: MmGameState, context: MmEffectContext, answer: 
 	return numbers_with_answer(state, context, answer)
 
 
+## [param context] with what this effect chose as it began kept for the effects after it,
+## as a ChooseColorEffect keeps "the color of your choice" (engine ADR 0119), worked out
+## from [param worked_out], its numbers; [param context] itself for an effect that chooses
+## nothing for later.
+func with_choice_made(context: MmEffectContext, _worked_out: Array[int]) -> MmEffectContext:
+	return context
+
+
 ## The events this effect proposes at [param step], counting from 0, as one simultaneous
 ## batch worked out from the game as it is now. An empty batch means the effect is done.
 ## Effects never perform events themselves: resolution performs each batch, and can stop

@@ -13,6 +13,10 @@ const USED_COLOR: Color = Color("#7c8492")
 const USED_SUFFIX: String = EmblemFace.USED_SUFFIX
 ## The square shown for an Emblem that has no art yet, as on its Emblem Face (A534).
 const NO_ART_COLOR: Color = EmblemFace.NO_ART_COLOR
+const GROUND: Color = Color("#2c323c")
+## A picked entry's border and ground (game ADR 0120).
+const PICKED_BORDER: Color = Color.WHITE
+const PICKED_GROUND: Color = Color("#3a4250")
 
 var _name: Label
 var _detail: Label
@@ -22,6 +26,7 @@ var _picture: Control
 var _style: StyleBoxFlat
 var _tint: Color
 var _catcher: ClickCatcher = null
+var _is_picked: bool = false
 ## The lines under the name when show_lines() set them, and which of them are Spent.
 var _line_texts: Array[String] = []
 var _spent: Array[int] = []
@@ -31,7 +36,7 @@ var _spent: Array[int] = []
 func _init(art_key: String, entry_name: String, detail: String, tint: Color) -> void:
 	_tint = tint
 	_style = StyleBoxFlat.new()
-	_style.bg_color = Color("#2c323c")
+	_style.bg_color = GROUND
 	_style.border_color = tint
 	_style.set_border_width_all(2)
 	_style.set_corner_radius_all(5)
@@ -182,6 +187,22 @@ func make_usable() -> ClickCatcher:
 	_style.shadow_size = 6
 	_catcher = ClickCatcher.add(self, size)
 	return _catcher
+
+
+## Draws it as picked, its border white and wider over a lighter ground, as a mode picked
+## among those of a spell that may choose more than one is (game ADR 0120), or, with
+## [param is_picked] false, as usable again.
+func show_picked(is_picked: bool) -> void:
+	_is_picked = is_picked
+	_style.border_color = PICKED_BORDER if is_picked else DecisionClicks.color_of(DecisionClicks.Kind.PLAY)
+	_style.set_border_width_all(4 if is_picked else 3)
+	_style.shadow_color = Color(_style.border_color, 0.5 if is_picked else 0.6)
+	_style.bg_color = PICKED_GROUND if is_picked else GROUND
+
+
+## Whether it is drawn as picked.
+func is_picked() -> bool:
+	return _is_picked
 
 
 ## What takes a click on it, or null if clicking it does nothing.

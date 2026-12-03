@@ -43,8 +43,9 @@ static func of(seen: MmObjectView, view: MmPlayerView, names: PlayerNames = null
 		var rules: String = AbilityText.of_card(seen.abilities, seen.card_types, seen.supertypes, seen.name)
 		var spell: SpellAbility = spell_of(seen)
 		if spell != null and spell.is_modal() and seen.chosen_mode != SpellAbility.NO_MODE:
-			# ADR 0046: a modal spell on the stack does only what its chosen mode does.
-			rules = AbilityText.mode_text(spell, seen.chosen_mode, seen.name)
+			# ADR 0046: a modal spell on the stack does only what its chosen modes do, each on
+			# a line of its own (its addendum).
+			rules = _chosen_modes_text(spell, seen)
 		item.full_text = seen.name if rules == "" else "%s — %s" % [seen.name, rules.replace("\n", " · ")]
 		if seen.cast_with_flashback:
 			# CR 702.34a, game ADR 0049: both players see it, and where it will go.
@@ -97,14 +98,36 @@ static func of(seen: MmObjectView, view: MmPlayerView, names: PlayerNames = null
 	return item
 
 
+## The words of the modes chosen for [param seen], a modal spell, in printed order, each
+## on a line of its own (engine ADR 0046's addendum).
+static func _chosen_modes_text(spell: SpellAbility, seen: MmObjectView) -> String:
+	var texts: PackedStringArray = []
+	for mode: int in _chosen_modes_of(seen):
+		texts.append(AbilityText.mode_text(spell, mode, seen.name))
+	return "\n".join(texts)
+
+
+## The modes chosen for [param seen], in printed order: one, or each of a spell that may
+## choose more than one (engine ADR 0046's addendum).
+static func _chosen_modes_of(seen: MmObjectView) -> Array[int]:
+	var modes: Array[int] = seen.chosen_modes.duplicate()
+	if modes.is_empty():
+		modes.append(seen.chosen_mode)
+	return modes
+
+
 ## Whether [param seen] divides damage among its targets, rather than counters.
 static func _divides_damage(seen: MmObjectView) -> bool:
 	var effects: Array[MmEffect] = []
 	if seen.ability is ActivatedAbility:
 		effects = (seen.ability as ActivatedAbility).effects
 	var spell: SpellAbility = spell_of(seen)
-	if spell != null:
-		effects = spell.modes[seen.chosen_mode].effects if spell.is_modal() and seen.chosen_mode != SpellAbility.NO_MODE else spell.effects
+	if spell != null and spell.is_modal() and seen.chosen_mode != SpellAbility.NO_MODE:
+		effects = []
+		for mode: int in _chosen_modes_of(seen):
+			effects.append_array(spell.modes[mode].effects)
+	elif spell != null:
+		effects = spell.effects
 	for effect: MmEffect in effects:
 		if effect is DealDamageEffect and (effect as DealDamageEffect).is_divided:
 			return true

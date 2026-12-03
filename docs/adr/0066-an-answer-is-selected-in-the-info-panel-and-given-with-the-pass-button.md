@@ -43,3 +43,7 @@ What stands:
 - Undo takes an answer back wherever it could before.
 
 The panel no longer says what a press of an answer means: it reports the press (`answer_pressed`), and the Encounter Screen gives the answer, or selects it while an X is asked.
+
+## Addendum: a question of more than two answers (game ADR 0120)
+
+A color, which Feat of Resistance asks, and odd or even, which Extinction Event asks, are asked in the Answer Row with an answer for each: five mana symbols, or "Odd" and "Even". Each starts on nothing. A click gives an answer at once. Left and Right step through them from the first, and the Pass Button gives the one selected, reading its name.

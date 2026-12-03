@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_g87ub"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_xkm4y"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/tap_cost.gd" id="3_xx0ov"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/pay_life_cost.gd" id="4_bjg4a"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="5_lkxds"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="6_jjkb8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/add_mana_effect.gd" id="7_dyjm8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="8_wnlml"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_m7nvp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="10_kb72d"]
+[ext_resource type="Script" path="res://run/mod.gd" id="11_nv3jf"]
+
+[sub_resource type="Resource" id="Resource_k8rvl"]
+script = ExtResource("3_xx0ov")
+
+[sub_resource type="Resource" id="Resource_mshrj"]
+script = ExtResource("4_bjg4a")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_gmqdf"]
+script = ExtResource("6_jjkb8")
+value = 2
+
+[sub_resource type="Resource" id="Resource_3vidt"]
+script = ExtResource("7_dyjm8")
+amount = SubResource("Resource_gmqdf")
+
+[sub_resource type="Resource" id="Resource_b33ef"]
+script = ExtResource("8_wnlml")
+costs = Array[ExtResource("2_xkm4y")]([SubResource("Resource_k8rvl"), SubResource("Resource_mshrj")])
+effects = Array[ExtResource("5_lkxds")]([SubResource("Resource_3vidt")])
+
+[sub_resource type="Resource" id="Resource_jkgar"]
+script = ExtResource("10_kb72d")
+ability = SubResource("Resource_b33ef")
+
+[resource]
+script = ExtResource("11_nv3jf")
+name = "Ancient"
+rarity = 3
+augmentation = Array[ExtResource("1_g87ub")]([SubResource("Resource_jkgar")])
+card_types = Array[int]([4])

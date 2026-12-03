@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_4wtpt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/mm_continuous_effect.gd" id="2_qlvmv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/source_selection.gd" id="3_p45jl"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/add_subtypes_continuous_effect.gd" id="4_m22ct"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/continuous_static_ability.gd" id="5_l2a4b"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="6_feej5"]
+[ext_resource type="Script" path="res://run/mod.gd" id="7_h4cd8"]
+
+[sub_resource type="Resource" id="Resource_qhme8"]
+script = ExtResource("3_p45jl")
+
+[sub_resource type="Resource" id="Resource_rq00c"]
+script = ExtResource("4_m22ct")
+subtypes = Array[String](["Plains"])
+affected = SubResource("Resource_qhme8")
+
+[sub_resource type="Resource" id="Resource_yrxl8"]
+script = ExtResource("5_l2a4b")
+effects = Array[ExtResource("2_qlvmv")]([SubResource("Resource_rq00c")])
+
+[sub_resource type="Resource" id="Resource_t7onl"]
+script = ExtResource("6_feej5")
+ability = SubResource("Resource_yrxl8")
+
+[resource]
+script = ExtResource("7_h4cd8")
+name = "Meadowy"
+rarity = 2
+augmentation = Array[ExtResource("1_4wtpt")]([SubResource("Resource_t7onl")])
+card_types = Array[int]([4])

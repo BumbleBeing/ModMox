@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_drb6p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_4q28w"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_hsc6e"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="4_o537g"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/gain_life_effect.gd" id="5_nu6qr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="6_w1fk2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="7_6wwqf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_w4fkt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="9_op80k"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="10_wcpvx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="11_fuw7w"]
+[ext_resource type="Script" path="res://run/mod.gd" id="12_5p5wr"]
+
+[sub_resource type="Resource" id="Resource_t6xgg"]
+script = ExtResource("3_hsc6e")
+value = 1
+
+[sub_resource type="Resource" id="Resource_khgxm"]
+script = ExtResource("4_o537g")
+
+[sub_resource type="Resource" id="Resource_kffkg"]
+script = ExtResource("5_nu6qr")
+amount = SubResource("Resource_t6xgg")
+players = SubResource("Resource_khgxm")
+
+[sub_resource type="Resource" id="Resource_se6s8"]
+script = ExtResource("9_op80k")
+
+[sub_resource type="Resource" id="Resource_l33y0"]
+script = ExtResource("10_wcpvx")
+filter = SubResource("Resource_se6s8")
+
+[sub_resource type="Resource" id="Resource_u4aro"]
+script = ExtResource("7_6wwqf")
+trigger = SubResource("Resource_l33y0")
+effects = Array[ExtResource("2_4q28w")]([SubResource("Resource_kffkg")])
+
+[sub_resource type="Resource" id="Resource_h0xv6"]
+script = ExtResource("11_fuw7w")
+ability = SubResource("Resource_u4aro")
+
+[resource]
+script = ExtResource("12_5p5wr")
+name = "Blossoming"
+augmentation = Array[ExtResource("1_drb6p")]([SubResource("Resource_h0xv6")])
+card_types = Array[int]([4])

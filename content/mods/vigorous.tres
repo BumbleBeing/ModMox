@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_cl08p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_tapped_filter.gd" id="2_uro1n"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/conditions/selection_matches_condition.gd" id="3_x52pk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/source_selection.gd" id="4_cjrgw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="5_62tso"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/untap_effect.gd" id="6_b5lxn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="7_lwfrl"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="8_10i0b"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_ndsgx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="10_sl0f7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="11_ynmqn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="12_5k2dl"]
+[ext_resource type="Script" path="res://run/mod.gd" id="13_071wm"]
+
+[sub_resource type="Resource" id="Resource_qoqif"]
+script = ExtResource("2_uro1n")
+
+[sub_resource type="Resource" id="Resource_ahixt"]
+script = ExtResource("4_cjrgw")
+
+[sub_resource type="Resource" id="Resource_wj1f0"]
+script = ExtResource("3_x52pk")
+selection = SubResource("Resource_ahixt")
+filter = SubResource("Resource_qoqif")
+
+[sub_resource type="Resource" id="Resource_cpfe6"]
+script = ExtResource("4_cjrgw")
+
+[sub_resource type="Resource" id="Resource_i1off"]
+script = ExtResource("6_b5lxn")
+selection = SubResource("Resource_cpfe6")
+
+[sub_resource type="Resource" id="Resource_yhoaq"]
+script = ExtResource("10_sl0f7")
+
+[sub_resource type="Resource" id="Resource_4gow7"]
+script = ExtResource("11_ynmqn")
+filter = SubResource("Resource_yhoaq")
+
+[sub_resource type="Resource" id="Resource_jmlyj"]
+script = ExtResource("8_10i0b")
+trigger = SubResource("Resource_4gow7")
+condition = SubResource("Resource_wj1f0")
+effects = Array[ExtResource("5_62tso")]([SubResource("Resource_i1off")])
+
+[sub_resource type="Resource" id="Resource_o0x4x"]
+script = ExtResource("12_5k2dl")
+ability = SubResource("Resource_jmlyj")
+
+[resource]
+script = ExtResource("13_071wm")
+name = "Vigorous"
+rarity = 2
+augmentation = Array[ExtResource("1_cl08p")]([SubResource("Resource_o0x4x")])
+card_types = Array[int]([4])

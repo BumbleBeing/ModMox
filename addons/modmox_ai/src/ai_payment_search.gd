@@ -92,8 +92,9 @@ func _find_sources() -> bool:
 			if source.kind == AiManaSource.Kind.TAPS_ANOTHER:
 				continue
 			var context: MmEffectContext = MmEffectContext.new(_player_id, activate.object_id)
-			is_weighed = source.add_action(index, ManaPayment.mana_made_by(_state,
-				AiTiming.activated_ability_of(_state, activate), context.with_chosen_mana_type(activate.mana_type)))
+			var ability: ActivatedAbility = AiTiming.activated_ability_of(_state, activate)
+			is_weighed = source.add_action(index, ManaPayment.mana_made_by(_state, ability,
+				context.with_chosen_mana_type(activate.mana_type)), AiPaymentPlanner.life_paid_by(ability))
 		elif action is ImproviseAction:
 			var artifact: MmGameObject = _state.object((action as ImproviseAction).object_id)
 			source = _source_of(artifact)
@@ -393,7 +394,8 @@ func _sources_of(way: PackedInt32Array) -> Array[AiManaSource]:
 
 ## The index of the action to take first of [param way]: one that pays a colored symbol
 ## before one that pays generic mana, pool mana before a source, then by Kind and age, as
-## the planner always has. It never takes a step the rest of the way could not follow.
+## the planner always has, and of one source's actions that make the same, the one that pays
+## the least life. It never takes a step the rest of the way could not follow.
 func _first_step_of(way: PackedInt32Array) -> int:
 	var sources: Array[AiManaSource] = _sources_of(way)
 	var rest: AiManaSupply = AiManaSupply.new()
@@ -410,7 +412,7 @@ func _first_step_of(way: PackedInt32Array) -> int:
 				continue
 			var is_pool: bool = source.kind == AiManaSource.Kind.POOL
 			var tier: int = source.kind if paid == ManaPayment.PAYS_GENERIC else (0 if is_pool else 1)
-			var rank: Array[int] = [tier, source.kind, source.object_id, source.action_indexes[at]]
+			var rank: Array[int] = [tier, source.kind, source.object_id, source.action_life[at], source.action_indexes[at]]
 			if best != NO_ANSWER and not rank < best_rank:
 				continue
 			if _owed_after(source.action_types[at], source.pay_units).is_covered_by(rest):

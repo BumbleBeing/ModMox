@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_i0wig"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/mm_continuous_effect.gd" id="2_dn8lh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/source_selection.gd" id="3_w7qd3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/add_subtypes_continuous_effect.gd" id="4_5x71i"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/continuous_static_ability.gd" id="5_53gxw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="6_t6r5l"]
+[ext_resource type="Script" path="res://run/mod.gd" id="7_fkw2h"]
+
+[sub_resource type="Resource" id="Resource_p5u68"]
+script = ExtResource("3_w7qd3")
+
+[sub_resource type="Resource" id="Resource_y0d7p"]
+script = ExtResource("4_5x71i")
+subtypes = Array[String](["Mountain"])
+affected = SubResource("Resource_p5u68")
+
+[sub_resource type="Resource" id="Resource_1th3w"]
+script = ExtResource("5_53gxw")
+effects = Array[ExtResource("2_dn8lh")]([SubResource("Resource_y0d7p")])
+
+[sub_resource type="Resource" id="Resource_tmxjg"]
+script = ExtResource("6_t6r5l")
+ability = SubResource("Resource_1th3w")
+
+[resource]
+script = ExtResource("7_fkw2h")
+name = "Craggy"
+rarity = 2
+augmentation = Array[ExtResource("1_i0wig")]([SubResource("Resource_tmxjg")])
+card_types = Array[int]([4])

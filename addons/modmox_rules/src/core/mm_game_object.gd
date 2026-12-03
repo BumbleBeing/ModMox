@@ -53,6 +53,10 @@ var targets: Array[MmReference] = []
 ## an index into its spell ability's or triggered ability's modes. SpellAbility.NO_MODE for
 ## anything else, or until it is chosen.
 var chosen_mode: int = SpellAbility.NO_MODE
+## Every mode chosen, in printed order (CR 608.2c): [[member chosen_mode]] alone for one, and
+## more for a spell that may choose more than one, as "Choose one or both —" (engine ADR
+## 0046's addendum). Empty with no mode chosen.
+var chosen_modes: Array[int] = []
 ## For a spell on the stack with {X} in its mana cost: the X chosen as it was cast (CR 107.3a,
 ## ADR 0076). 0 for anything else.
 var chosen_x: int = 0
@@ -233,6 +237,7 @@ func duplicate_object() -> MmGameObject:
 	copy.controlled_since_game_turn = controlled_since_game_turn
 	copy.targets = targets.duplicate()  # MmReferences never change, so sharing them is safe.
 	copy.chosen_mode = chosen_mode
+	copy.chosen_modes = chosen_modes.duplicate()
 	copy.chosen_x = chosen_x
 	copy.divided_shares = divided_shares.duplicate()
 	copy.overloaded_amounts = overloaded_amounts.duplicate()
@@ -354,6 +359,7 @@ func become_copy() -> void:
 ## Later: whether it is an Adventure (CR 715.3), once a card can copy one (engine ADR 0078).
 func record_copied_choices(original: MmGameObject) -> void:
 	chosen_mode = original.chosen_mode
+	chosen_modes = original.chosen_modes.duplicate()
 	chosen_x = original.chosen_x
 	divided_shares = original.divided_shares.duplicate()
 	overloaded_amounts = original.overloaded_amounts.duplicate()
@@ -548,10 +554,11 @@ func record_chosen_creature_type(creature_type: String) -> void:
 	chosen_creature_type = creature_type
 
 
-## Event-only: records the mode chosen for a modal spell or triggered ability (CR 601.2b,
-## 603.3c).
-func set_chosen_mode(mode_index: int) -> void:
-	chosen_mode = mode_index
+## Event-only: records the modes chosen for a modal spell or triggered ability (CR 601.2b,
+## 603.3c), in printed order: the first is [member chosen_mode].
+func set_chosen_modes(mode_indexes: Array[int]) -> void:
+	chosen_modes = mode_indexes.duplicate()
+	chosen_mode = SpellAbility.NO_MODE if chosen_modes.is_empty() else chosen_modes[0]
 
 
 func set_chosen_x(x: int) -> void:

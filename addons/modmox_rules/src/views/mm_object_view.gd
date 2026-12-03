@@ -50,6 +50,9 @@ var divided_shares: Array[int] = []
 ## players see (CR 700.2).
 ## SpellAbility.NO_MODE otherwise.
 var chosen_mode: int = SpellAbility.NO_MODE
+## Every mode chosen, in printed order: more than one for a spell that may choose more, as
+## "Choose one or both —" (engine ADR 0046's addendum). Empty otherwise.
+var chosen_modes: Array[int] = []
 ## For a spell on the stack: cast with flashback, so it will be exiled as it leaves the
 ## stack (CR 702.34a). Both players see it.
 var cast_with_flashback: bool = false
@@ -170,6 +173,7 @@ static func of(state: MmGameState, game_object: MmGameObject) -> MmObjectView:
 	view.targets = game_object.targets.duplicate()
 	view.divided_shares = game_object.divided_shares.duplicate()
 	view.chosen_mode = game_object.chosen_mode
+	view.chosen_modes = game_object.chosen_modes.duplicate()
 	view.cast_with_flashback = game_object.cast_with_flashback
 	view.cast_from_library = game_object.cast_from_library
 	view.is_adventure_spell = game_object.is_adventure_spell

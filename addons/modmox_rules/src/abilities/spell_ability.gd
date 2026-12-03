@@ -14,6 +14,9 @@ const NO_MODE: int = -1
 @export var overloaded_targets: Array[TargetRequirement] = []
 ## "Choose one —": one entry for each "•" line. Empty for a spell that is not modal.
 @export var modes: Array[AbilityMode] = []
+## How many of [member modes] may be chosen: 1 for "Choose one —", 2 for "Choose one or
+## both —" (engine ADR 0046's addendum). At least one is always chosen.
+@export var most_modes: int = 1
 
 
 ## Its modes: empty when it is not modal.

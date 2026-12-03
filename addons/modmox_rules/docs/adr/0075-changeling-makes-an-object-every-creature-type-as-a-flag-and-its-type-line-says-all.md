@@ -8,7 +8,7 @@ Universal Automaton brings changeling: "Changeling (This card is every creature 
 
 **Its type line says (All).** `CardLook.type_line_texts()` gives the type line in runs: any subtypes that are not creature types, then "(All)" in a run of its own, drawn in `CardLook.EVERY_CREATURE_TYPE_COLOR` rather than black, as the user asked. Universal Automaton reads "Artifact Creature — (All)": Shapeshifter is a creature type, so it is part of the All. Changeling needs no Keyword Chip, by the user's choice, so it has no Keyword Icon and no Reminder. It prints "Changeling" in the rules text.
 
-Left out until a card needs it (ADR 0001): an effect that gives an object every creature type, or changeling, for a while (Amoeboid Changeling, Maskwood Nexus), which would be a layer 4 continuous effect that sets the flag; and Kindred cards with changeling, since the engine has no Kindred type.
+Left out until a card needs it (ADR 0001): an effect that gives an object every creature type, or changeling, for a while (Amoeboid Changeling, Maskwood Nexus), which would be a layer 4 continuous effect that sets the flag (built for the Mutable Mod: see the addendum on every creature type for a while); and Kindred cards with changeling, since the engine has no Kindred type.
 
 
 ## Addendum: devoid
@@ -21,3 +21,11 @@ The Unique Mod Null gives "+1/+1 and devoid", the first object that is colorless
 
 Left out until something needs it (ADR 0001): devoid given for a while by another object's effect, which as a granted ability would not change the color at all (CR 604.3a).
 
+
+## Addendum: every creature type for a while
+
+The Mythic land Mod Mutable was asked for as "{1}: This land becomes a 2/2 creature with changeling until end of turn." Changeling given by an effect is no characteristic-defining ability (CR 604.3a), and it would be gained in layer 6, after layer 4 has set the creature types, so the land would have the keyword and no creature type at all, as devoid given that way would leave the colors alone. The user agreed to word it as Mutavault does instead: "{1}: This land becomes a 2/2 creature with all creature types until end of turn."
+
+**`EveryCreatureTypeContinuousEffect` is the layer 4 effect this ADR left out.** It has no fields but what it affects, and it sets `MmCharacteristics.is_every_creature_type`, the flag changeling sets, so the object keeps its own subtypes and `has_subtype()` answers yes for any creature type while it lasts. It applies in timestamp order among the layer's effects (CR 613.7): a later `SetCreatureTypesContinuousEffect` clears the flag as it would clear changeling's. It is no ability, so an object that loses all abilities in layer 6 is still every creature type. A Player View shows the flag as it shows changeling's, and the type line says (All).
+
+`AbilityText` says it only inside a "becomes" clause, after the card types and any subtypes and before the base power and toughness, as Mutavault's "with all creature types". Said alone, as Amoeboid Changeling's "Target creature gains all creature types until end of turn", it waits until a card needs it.

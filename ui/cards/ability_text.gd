@@ -1023,9 +1023,16 @@ func _triggered(ability: TriggeredAbility) -> String:
 	return text + (" " + ONCE_EACH_TURN if ability.is_once_each_turn else "")
 
 
-## CR 700.2: "Choose one —", then a bullet for each mode of [param ability].
+## CR 700.2: "Choose one —", then a bullet for each mode of [param ability]. A spell that
+## may choose two of two modes says "Choose one or both —", and of more, "Choose one or
+## more —" (engine ADR 0046's addendum).
 func _choose_one(ability: MmAbility) -> String:
-	return "Choose one —" + _bullets(ability)
+	var spell: SpellAbility = ability as SpellAbility
+	var most: int = spell.most_modes if spell != null else 1
+	var choose: String = "Choose one —"
+	if most > 1:
+		choose = "Choose one or both —" if spell.modes.size() == 2 else "Choose one or more —"
+	return choose + _bullets(ability)
 
 
 ## A new line and a "•" for each mode of [param ability].
@@ -1637,6 +1644,8 @@ func _sentences(effects: Array[MmEffect], starts_sentence: bool) -> String:
 	while index < effects.size():
 		var effect: MmEffect = effects[index]
 		index += 1
+		if effect is ChooseColorEffect and index < effects.size() and _reads_chosen_color(effects[index]):
+			continue  # Feat of Resistance's "the color of your choice" says the choice itself.
 		_where = ""
 		_for_each = ""
 		_for_each_of = ""
@@ -1646,9 +1655,14 @@ func _sentences(effects: Array[MmEffect], starts_sentence: bool) -> String:
 		var after_attach: bool = index >= 2 and effects[index - 2] is AttachEffect
 		_names_again_with_that = after_attach
 		var becoming: int = _becomes_run(effects, index - 1)
+		var adding: int = _fixed_mana_run(effects, index - 1)
 		if becoming > 0:
 			clause = _becomes(effects.slice(index - 1, index - 1 + becoming))
 			index += becoming - 1  # The rest of the run is said in the same clause.
+		elif adding > 1:
+			clause = "add " + "".join(effects.slice(index - 1, index - 1 + adding).map(
+				func(each: MmEffect) -> String: return _mana(each as AddManaEffect)))
+			index += adding - 1  # The rest of the run is said in the same clause.
 		elif index < effects.size():
 			clause = _gets_and_gains(effect, effects[index])
 			if clause != "":
@@ -1981,7 +1995,18 @@ func _effect(effect: MmEffect) -> String:
 	if effect is ScryEffect:
 		# CR 701.22a, with its number as digits, as Oracle words it ("scry 1").
 		return "scry " + _amount((effect as ScryEffect).amount)
+	if effect is ChooseColorEffect:
+		return "choose a color"  # Engine ADR 0119.
+	if effect is ChooseOddOrEvenEffect:
+		return "choose odd or even"  # Extinction Event's, engine ADR 0119.
 	return _fallback(effect, "_effect")
+
+
+## Whether [param effect] reads the color a ChooseColorEffect just before it chose, so that
+## it says the choice itself: "protection from the color of your choice" (engine ADR 0119).
+static func _reads_chosen_color(effect: MmEffect) -> bool:
+	var created: CreateContinuousEffect = effect as CreateContinuousEffect
+	return created != null and created.continuous is ProtectionFromChosenColorContinuousEffect
 
 
 ## CR 701.23, as Oracle words it: "search your library for a basic land card, reveal it,
@@ -2152,6 +2177,26 @@ func _token_phrase(printed: MmCharacteristics) -> String:
 	return " ".join(words)
 
 
+## How many of [param effects] from [param start] add mana of a fixed type in a number of
+## symbols, as Chromatic's "{T}: Add {W}{U}{B}{R}{G}." does with one effect for each color,
+## said as one "add" in Oracle's way. 0 when the first does not.
+func _fixed_mana_run(effects: Array[MmEffect], start: int) -> int:
+	var at: int = start
+	while at < effects.size() and _is_fixed_mana(effects[at]):
+		at += 1
+	return at - start
+
+
+## Whether [param effect] adds a fixed type of mana, a constant number of it that is said
+## in symbols ("{G}", "{C}{C}"), with no color to choose.
+static func _is_fixed_mana(effect: MmEffect) -> bool:
+	var adding: AddManaEffect = effect as AddManaEffect
+	if adding == null or adding.is_color_chosen():
+		return false
+	var constant: ConstantValue = adding.amount as ConstantValue
+	return constant != null and constant.value >= 1 and constant.value <= 10
+
+
 ## "{G}", "{B}{B}{B}", for mana of any color "one mana of any color" (CR 106.1a) or, as
 ## Black Lotus's, "three mana of any one color", for mana of one of some colors
 ## "{U}, {B}, or {R}" in the order printed, for mana of its source's colors "one mana of any
@@ -2206,6 +2251,9 @@ func _continuous(continuous: MmContinuousEffect, is_static: bool, is_bare: bool 
 		var set_to: SetPowerToughnessContinuousEffect = continuous as SetPowerToughnessContinuousEffect
 		return "%s %s base power and toughness %s/%s" % [affected, "have" if affected == "you" or is_bare else "has",
 			_value_phrase(set_to.power), _value_phrase(set_to.toughness)]
+	if continuous is ProtectionFromChosenColorContinuousEffect:
+		# Feat of Resistance's, its color chosen as it resolves (engine ADR 0119).
+		return "%s %s protection from the color of your choice" % [affected, _bare_or_verb(continuous.affected, is_bare, "gain")]
 	if continuous is GainAbilitiesContinuousEffect and not _restrictions_granted(continuous as GainAbilitiesContinuousEffect).is_empty():
 		# Cooped Up's "Enchanted creature can't attack or block." (CR 508.1a, 509.1a): what
 		# it may not do, said as Oracle says it, rather than abilities it has.
@@ -2370,6 +2418,7 @@ static func _card_type_words(card_types: Array[MmCardTypes.CardType]) -> String:
 ## Life's "target noncreature artifact you control becomes a 0/0 artifact creature" (engine
 ## ADR 0091) and Destiny Spinner's "target land you control becomes an X/X Elemental creature
 ## with trample and haste until end of turn": card types added, then any subtypes added, then
+## every creature type if it is made that, as Mutavault's "with all creature types", then
 ## base power and toughness set, then any abilities gained, each of the same object for as
 ## long. 0 when they say no such clause.
 func _becomes_run(effects: Array[MmEffect], start: int) -> int:
@@ -2378,6 +2427,8 @@ func _becomes_run(effects: Array[MmEffect], start: int) -> int:
 		return 0
 	var at: int = start + 1
 	if _continues(effects, at, first, AddSubtypesContinuousEffect):
+		at += 1
+	if _continues(effects, at, first, EveryCreatureTypeContinuousEffect):
 		at += 1
 	if not _continues(effects, at, first, SetPowerToughnessContinuousEffect):
 		return 0
@@ -2400,7 +2451,8 @@ func _continues(effects: Array[MmEffect], at: int, first: CreateContinuousEffect
 ## The "becomes" clause [param run] says (_becomes_run()): "becomes a 4/4 artifact creature",
 ## or with an X for power and toughness alike "becomes an X/X Elemental creature with trample
 ## and haste", what X is kept for the end of the sentence. The object keeps its other types
-## (CR 205.1b), as "It's still a land." says, so that is not said.
+## (CR 205.1b), as "It's still a land." says, so that is not said. Made every creature type,
+## it becomes "a 2/2 creature with all creature types", in Mutavault's words.
 func _becomes(run: Array[MmEffect]) -> String:
 	var types: CreateContinuousEffect = run[0] as CreateContinuousEffect
 	var adding: AddCardTypesContinuousEffect = types.continuous as AddCardTypesContinuousEffect
@@ -2412,6 +2464,8 @@ func _becomes(run: Array[MmEffect]) -> String:
 			made.insert(0, _base_words(continuous as SetPowerToughnessContinuousEffect))
 		elif continuous is AddSubtypesContinuousEffect:
 			made.append(" ".join(PackedStringArray((continuous as AddSubtypesContinuousEffect).subtypes)))
+		elif continuous is EveryCreatureTypeContinuousEffect:
+			with.insert(0, "all creature types")
 		elif continuous is GainAbilitiesContinuousEffect:
 			for ability: MmAbility in (continuous as GainAbilitiesContinuousEffect).abilities:
 				var text: String = _ability(ability)
@@ -3035,6 +3089,8 @@ func _collect(filter: MmFilter, is_negated: bool, adjectives: Array[String], nou
 			after.append("without " + _counters_on(counted))
 		else:
 			after.append("with fewer than %s %s counters on it" % [_number_word(counted.at_least), MmCounter.label(counted.kind)])
+	elif filter is ManaValueFilter and (filter as ManaValueFilter).is_of_chosen_parity:
+		after.append("with mana value of the chosen quality")  # Extinction Event's, engine ADR 0119.
 	elif filter is ManaValueFilter:
 		after.append("with mana value " + _mana_value_bound(filter as ManaValueFilter, is_negated))
 	elif filter is PowerFilter:

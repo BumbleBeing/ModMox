@@ -16,8 +16,9 @@ enum Kind {
 	CREATURE = 6,
 	## Its mana ability taps another creature too, as Jaspera Sentinel's (engine ADR 0105).
 	TAPS_ANOTHER = 7,
-	## Its mana ability sacrifices it, as a Treasure's.
-	SACRIFICED = 8,
+	## Its mana ability sacrifices it, as a Treasure's. The planner's tier 8 is a mana ability
+	## that pays life, which a search weighs action by action instead (action_life).
+	SACRIFICED = 9,
 }
 
 ## The permanent, or 0 for a unit of pool mana.
@@ -36,6 +37,10 @@ var has_free_tap_ability: bool = false
 ## the type of mana that action makes, MmMana.NO_TYPE for improvise.
 var action_indexes: PackedInt32Array = PackedInt32Array()
 var action_types: PackedInt32Array = PackedInt32Array()
+## How much life each of those actions pays, as the Confluent Mod's "{T}, Pay 1 life: Add
+## one mana of any color." does, so that a color one of its free actions makes is made by
+## that one.
+var action_life: PackedInt32Array = PackedInt32Array()
 ## How many units each of those actions makes.
 var pay_units: int = 0
 ## The types those actions make between them, as a set.
@@ -132,10 +137,10 @@ static func of_pool_unit(type: MmMana.Type) -> AiManaSource:
 
 
 ## Records that the action at [param action_index] of the payment uses this source and
-## makes [param made], one entry for each unit. Returns false if the planner cannot weigh
-## that: mana of two types at once, a different amount from another of this source's
-## actions, or two or more mana of a color chosen among several.
-func add_action(action_index: int, made: Array[MmMana.Type]) -> bool:
+## makes [param made], one entry for each unit, paying [param life] life. Returns false if
+## the planner cannot weigh that: mana of two types at once, a different amount from another
+## of this source's actions, or two or more mana of a color chosen among several.
+func add_action(action_index: int, made: Array[MmMana.Type], life: int = 0) -> bool:
 	if made.is_empty():
 		return true  # ADR 0072: a color that is not one of its colors makes nothing.
 	for type: MmMana.Type in made:
@@ -145,7 +150,7 @@ func add_action(action_index: int, made: Array[MmMana.Type]) -> bool:
 	# would be wrong.
 	if pays_now() and (made.size() != pay_units or (made.size() > 1 and made[0] != action_types[0])):
 		return false
-	_add(action_index, made[0], made.size())
+	_add(action_index, made[0], made.size(), life)
 	return true
 
 
@@ -154,7 +159,7 @@ func add_action(action_index: int, made: Array[MmMana.Type]) -> bool:
 func add_improvise(action_index: int) -> bool:
 	if pays_now() and pay_units != 1:
 		return false
-	_add(action_index, MmMana.NO_TYPE, 1)
+	_add(action_index, MmMana.NO_TYPE, 1, 0)
 	return true
 
 
@@ -172,8 +177,9 @@ func key() -> String:
 	return "%d %d %d %s %d" % [kind, left_types, left_units, action_types, pay_units]
 
 
-func _add(action_index: int, type: int, units: int) -> void:
+func _add(action_index: int, type: int, units: int, life: int) -> void:
 	action_indexes.append(action_index)
 	action_types.append(type)
+	action_life.append(life)
 	pay_units = units
 	pay_types |= AiManaSupply.set_of(type)

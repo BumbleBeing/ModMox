@@ -238,6 +238,7 @@ const PRINTED: Dictionary[String, String] = {
 	"expedition_map": "{2}, {T}, Sacrifice this artifact: Search your library for a land card, reveal it, put it into your hand, then shuffle.",
 	"experimental_synthesizer": "When this artifact enters, exile the top card of your library. You may play it this turn.\nWhen this artifact leaves the battlefield, exile the top card of your library. You may play it this turn.\n{2}{R}, Sacrifice this artifact: Create a 2/2 white Samurai creature token with vigilance. Activate only as a sorcery.",
 	"explore": "You may play an additional land this turn. Draw a card.",
+	"extinction_event": "Choose odd or even. Exile each creature with mana value of the chosen quality.",
 	"faerie_guidemother": "Flying",
 	"faerie_mechanist": "Flying\nWhen this creature enters, look at the top three cards of your library. You may reveal an artifact card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
 	"faerie_vandal": "Flash, flying\nWhenever you draw your second card each turn, put a +1/+1 counter on this creature.",
@@ -248,6 +249,7 @@ const PRINTED: Dictionary[String, String] = {
 	"fear_of_isolation": "As an additional cost to cast this spell, return a permanent you control to its owner's hand.\nFlying",
 	"fear_of_lost_teeth": "When this creature dies, this creature deals 1 damage to any target. You gain 1 life.",
 	"fearless_fledgling": "Whenever a land you control enters, put a +1/+1 counter on this creature. This creature gains flying until end of turn.",
+	"feat_of_resistance": "Put a +1/+1 counter on target creature you control. It gains protection from the color of your choice until end of turn.",
 	"feather_of_flight": "Flash\nEnchant creature\nWhen this Aura enters, draw a card.\nEnchanted creature gets +1/+0. Enchanted creature has flying.",
 	"felidar_retreat": "Whenever a land you control enters, choose one —\n"
 		+ "• Create a 2/2 white Cat Beast creature token.\n"
@@ -603,6 +605,7 @@ const PRINTED: Dictionary[String, String] = {
 	"serra_angel": "Flying, vigilance",
 	"serra_redeemer": "Flying\nWhenever another creature you control with power 2 or less enters, put two +1/+1 counters on that creature.",
 	"setessan_champion": "Whenever an enchantment you control enters, put a +1/+1 counter on this creature. Draw a card.",
+	"settle_beyond_reality": "Choose one or both —\n• Exile target creature you don't control.\n• Exile target creature you control. Return the exiled card to the battlefield under its owner's control.",
 	"shadowbeast_sighting": "Create a 4/4 green Beast creature token.\nFlashback {6}{G}",
 	"shatter": "Destroy target artifact.",
 	"shatter_the_oath": "Destroy target creature or enchantment. Create a Wicked Role token attached to up to one target creature you control.",

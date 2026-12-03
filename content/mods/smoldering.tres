@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_gctmm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_5eqd8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/cant_block_this_turn_effect.gd" id="3_o3dl1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_b8dq3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_wqxiv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="6_sn8u7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="7_vuyrs"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="8_n0uxf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="9_1e088"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="10_nwr4k"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="11_xwo5v"]
+[ext_resource type="Script" path="res://run/mod.gd" id="12_u173o"]
+
+[sub_resource type="Resource" id="Resource_02r8r"]
+script = ExtResource("4_b8dq3")
+
+[sub_resource type="Resource" id="Resource_cs6wq"]
+script = ExtResource("3_o3dl1")
+selection = SubResource("Resource_02r8r")
+
+[sub_resource type="Resource" id="Resource_quvjs"]
+script = ExtResource("8_n0uxf")
+
+[sub_resource type="Resource" id="Resource_stu7n"]
+script = ExtResource("7_vuyrs")
+filter = SubResource("Resource_quvjs")
+
+[sub_resource type="Resource" id="Resource_5hl55"]
+script = ExtResource("9_1e088")
+
+[sub_resource type="Resource" id="Resource_vd3i3"]
+script = ExtResource("10_nwr4k")
+filter = SubResource("Resource_5hl55")
+
+[sub_resource type="Resource" id="Resource_fqonu"]
+script = ExtResource("6_sn8u7")
+trigger = SubResource("Resource_vd3i3")
+targets = Array[ExtResource("7_vuyrs")]([SubResource("Resource_stu7n")])
+effects = Array[ExtResource("2_5eqd8")]([SubResource("Resource_cs6wq")])
+
+[sub_resource type="Resource" id="Resource_w7qa0"]
+script = ExtResource("11_xwo5v")
+ability = SubResource("Resource_fqonu")
+
+[resource]
+script = ExtResource("12_u173o")
+name = "Smoldering"
+augmentation = Array[ExtResource("1_gctmm")]([SubResource("Resource_w7qa0")])
+card_types = Array[int]([4])

@@ -386,7 +386,7 @@ func next_decision() -> MmPendingDecision:
 					return null
 				if decision.modes.size() > 1:
 					return decision
-				_choose_mode(decision.modes[0])  # The only mode that can be chosen needs no asking.
+				_choose_modes([decision.modes[0]])  # The only mode that can be chosen needs no asking.
 			Stage.CHOOSE_X:
 				return ChooseXDecision.new(_player_id, _stack_object_id, most_x(_state, _player_id, _x_cost, _payment.improvises,
 					_payment.convokes))
@@ -468,10 +468,11 @@ func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
 		_state.perform(DivisionChosenEvent.new(_stack_object_id, TargetRequirement.first_place(_target_requirements, _dividing), shares))
 		_dividing = -1
 		return
-	var index: int = answer
 	if decision is ChooseModeDecision:
-		_choose_mode((decision as ChooseModeDecision).modes[index])
-	elif decision is ChooseXDecision:
+		_choose_modes((decision as ChooseModeDecision).chosen_modes(answer))
+		return
+	var index: int = answer
+	if decision is ChooseXDecision:
 		# CR 601.2f: the spell now costs X more for each {X}.
 		_state.perform(XChosenEvent.new(_stack_object_id, index))
 		_payment.remaining_generic += index * _x_cost.x_count
@@ -501,12 +502,17 @@ func _take_off_reductions_for_targets() -> void:
 ## The modes that may be chosen, each with what its targets could be, or null when none
 ## may (CR 700.2a).
 func _mode_decision() -> ChooseModeDecision:
-	return ChooseModeDecision.of(_state, _player_id, _stack_object_id, (_ability as SpellAbility).modes, _context())
+	var spell: SpellAbility = _ability as SpellAbility
+	return ChooseModeDecision.of(_state, _player_id, _stack_object_id, spell.modes, _context(), spell.most_modes)
 
 
-func _choose_mode(mode_index: int) -> void:
-	_state.perform(ModeChosenEvent.new(_stack_object_id, mode_index))
-	_target_requirements = (_ability as SpellAbility).modes[mode_index].targets
+## Records [param mode_indexes] as the modes chosen. Their targets are chosen in printed
+## order, one mode's after another's (engine ADR 0046's addendum).
+func _choose_modes(mode_indexes: Array[int]) -> void:
+	_state.perform(ModeChosenEvent.new(_stack_object_id, mode_indexes))
+	_target_requirements = []
+	for mode_index: int in _state.object(_stack_object_id).chosen_modes:
+		_target_requirements.append_array((_ability as SpellAbility).modes[mode_index].targets)
 	_stage = Stage.CHOOSE_X if _x_cost != null else Stage.CHOOSE_TARGETS
 
 
@@ -573,8 +579,13 @@ func _effects() -> Array[MmEffect]:
 	var spell: SpellAbility = _ability as SpellAbility
 	if spell == null:
 		return (_ability as ActivatedAbility).effects if _ability is ActivatedAbility else [] as Array[MmEffect]
-	var mode: int = _state.object(_stack_object_id).chosen_mode
-	return spell.modes[mode].effects if mode != SpellAbility.NO_MODE else spell.effects
+	var chosen: Array[int] = _state.object(_stack_object_id).chosen_modes
+	if chosen.is_empty():
+		return spell.effects
+	var effects: Array[MmEffect] = []
+	for mode_index: int in chosen:
+		effects.append_array(spell.modes[mode_index].effects)
+	return effects
 
 
 ## The choice the next of [member _costs] before [param end] asks, or null once each has been

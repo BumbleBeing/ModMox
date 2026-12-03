@@ -2039,6 +2039,16 @@
 		"scryfall_id": "d8f81e8a-e309-4bac-81de-326756cd8901",
 		"set": "wwk"
 	},
+	"extinction_event": {
+		"artist": "Filip Burburan",
+		"collector_number": "88",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "8725a869-462b-4381-880a-b4bcc63a655b",
+		"set": "iko"
+	},
 	"faerie_guidemother": {
 		"artist": "Mila Pesic",
 		"collector_number": "11",
@@ -2138,6 +2148,16 @@
 		],
 		"scryfall_id": "02d73eb7-4e76-48d4-90fa-fa972dc0fccb",
 		"set": "znr"
+	},
+	"feat_of_resistance": {
+		"artist": "David Gaillet",
+		"collector_number": "10",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "b6173466-30db-4b95-a556-dd69e03b731e",
+		"set": "ktk"
 	},
 	"feather_of_flight": {
 		"artist": "Borja Pindado",
@@ -5539,6 +5559,16 @@
 		"scryfall_id": "f8ce9858-747e-441c-95a8-6af44aa2098d",
 		"set": "thb"
 	},
+	"settle_beyond_reality": {
+		"artist": "Anthony Palumbo",
+		"collector_number": "27",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "72ed8e57-61bb-4e89-9484-ff2be800a449",
+		"set": "mh1"
+	},
 	"shadowbeast_sighting": {
 		"artist": "Piotr Foksowicz",
 		"collector_number": "198",
@@ -5829,6 +5859,16 @@
 		"scryfall_id": "badc7db8-386e-4fb6-aefa-591e99747eb2",
 		"set": "dom"
 	},
+	"spellscorn_coven": {
+		"artist": "Uriah Voth",
+		"collector_number": "237",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "8c112f62-6034-4636-a75b-4a45bc916a91",
+		"set": "woe"
+	},
 	"spinehorn_minotaur": {
 		"artist": "Jesper Ejsing",
 		"collector_number": "147",
@@ -6098,6 +6138,16 @@
 		],
 		"scryfall_id": "d901b9d7-6af9-40ce-afb7-d3c9f9143c18",
 		"set": "jou"
+	},
+	"tezzerets_touch": {
+		"artist": "Chris Rallis",
+		"collector_number": "138",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "3c2e917f-734e-4b8b-abc6-ea33c0fc722e",
+		"set": "aer"
 	},
 	"thopter_mechanic": {
 		"artist": "Joshua Raphael",
@@ -6578,6 +6628,16 @@
 		],
 		"scryfall_id": "3663e79b-2bf9-44af-a638-c0ad9067d8d4",
 		"set": "tone"
+	},
+	"tokens/plant_0_1_green": {
+		"artist": "Daren Bader",
+		"collector_number": "5",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "c1424e8d-1f96-44af-9382-c337b6695ddf",
+		"set": "twwk"
 	},
 	"tokens/rabbit_1_1_white": {
 		"artist": "Gina Matarazzo",

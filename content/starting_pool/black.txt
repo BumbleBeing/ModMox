@@ -88,6 +88,7 @@ apocalypse/phyrexian_arena
 avacyn_restored/harvester_of_souls
 core_set_2019/open_the_graves
 dragons_maze/blood_scrivener
+ikoria_lair_of_behemoths/extinction_event
 innistrad_crimson_vow/headless_rider
 innistrad_midnight_hunt/bloodline_culling
 journey_into_nyx/doomwake_giant

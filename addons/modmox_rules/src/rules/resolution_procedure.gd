@@ -13,6 +13,9 @@ extends RefCounted
 var _state: MmGameState
 var _object_id: int
 var _effects: Array[MmEffect] = []
+## For each of [member _effects]: where the target requirements of the mode it belongs to
+## begin among the spell's (engine ADR 0046's addendum), 0 for a spell of one mode or none.
+var _first_requirements: Array[int] = []
 var _context: MmEffectContext
 var _resolves: bool = false
 var _effect_index: int = 0
@@ -67,7 +70,15 @@ static func begin(state: MmGameState) -> ResolutionProcedure:
 	var overloaded_specs: Array[TargetRequirement] = []
 	if resolving.is_card_or_copy():
 		var spell: SpellAbility = CastProcedure.spell_ability_of(state.characteristics_of(resolving))
-		if spell != null:
+		if spell != null and resolving.chosen_modes.size() > 1:
+			# Engine ADR 0046's addendum: each chosen mode in printed order, its targets
+			# numbered from 0 among its own.
+			for mode_index: int in resolving.chosen_modes:
+				for effect: MmEffect in spell.effects_for(mode_index):
+					procedure._effects.append(effect)
+					procedure._first_requirements.append(specs.size())
+				specs.append_array(spell.targets_for(mode_index))
+		elif spell != null:
 			# ADR 0046: a modal spell does only what its chosen mode does.
 			specs = spell.targets_for(resolving.chosen_mode)
 			overloaded_specs = spell.overloaded_targets_for(resolving.chosen_mode)
@@ -131,6 +142,7 @@ func copy_for(state: MmGameState) -> ResolutionProcedure:
 	var copy: ResolutionProcedure = ResolutionProcedure.new(state)
 	copy._object_id = _object_id
 	copy._effects = _effects  # Card data, never changed.
+	copy._first_requirements = _first_requirements  # Never changed once made.
 	copy._context = _context  # Never changed once made.
 	copy._resolves = _resolves
 	copy._effect_index = _effect_index
@@ -180,6 +192,8 @@ func next_decision() -> MmPendingDecision:
 			return null
 		var effect: MmEffect = _effects[_effect_index] if _effect_in_place == null else _effect_in_place
 		if _step == 0:
+			if not _first_requirements.is_empty() and _context.first_requirement != _first_requirements[_effect_index]:
+				_context = _context.with_first_requirement(_first_requirements[_effect_index])
 			if _cost_choice != null:
 				return _cost_choice
 			if _payment != null:
@@ -193,6 +207,8 @@ func next_decision() -> MmPendingDecision:
 				return choice
 			if not _has_begin_answer:
 				var asked: MmPendingDecision = effect.decision_as_it_begins(_state, _context, _object_id)
+				if asked is ChooseOddOrEvenDecision:
+					(asked as ChooseOddOrEvenDecision).reached = _reached_by_each_parity()
 				if asked != null:
 					return asked
 			elif not _has_later_answer:
@@ -203,6 +219,7 @@ func next_decision() -> MmPendingDecision:
 				_numbers = effect.numbers_with_answers(_state, _context, _begin_answer, _later_answer)
 			else:
 				_numbers = effect.numbers_with_answer(_state, _context, _begin_answer) if _has_begin_answer else effect.numbers(_state, _context)
+			_context = effect.with_choice_made(_context, _numbers)  # Engine ADR 0119.
 			if effect.is_you_may():
 				# What "If you do" reads (YouDidCondition). A cost that could not be paid,
 				# or a "you may" an IfEffect did not ask, was never asked, which is no yes.
@@ -238,6 +255,25 @@ func next_decision() -> MmPendingDecision:
 			_remember_moved(batch)
 		_remember_sacrificed(batch)
 	return null
+
+
+## For odd and then even: the IDs of the objects the effects after the current one would
+## reach were it chosen now, in ascending order (ChooseOddOrEvenDecision.reached).
+func _reached_by_each_parity() -> Array[Array]:
+	var reached: Array[Array] = []
+	for parity: int in ChooseOddOrEvenDecision.Choice.size():
+		var context: MmEffectContext = _context.with_chosen_parity(parity)
+		var ids: Array[int] = []
+		for later: int in range(_effect_index + 1, _effects.size()):
+			for selection: MmSelection in _effects[later].selections():
+				if selection == null:
+					continue
+				for found: MmGameObject in selection.select_objects(_state, context):
+					if not ids.has(found.id):
+						ids.append(found.id)
+		ids.sort()
+		reached.append(ids)
+	return reached
 
 
 ## Remembers the new objects of the cards [param batch] moved as "them" (engine ADR 0080),
@@ -308,6 +344,9 @@ func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
 		return
 	if decision is SurveilDecision:
 		_keep_effect_answer((answer as Array).duplicate(true))  # Two lists, kept whole (ADR 0068).
+		return
+	if decision is ChooseColorDecision or decision is ChooseOddOrEvenDecision:
+		_keep_effect_answer(answer as int)  # Engine ADR 0119.
 		return
 	if copied != null and copied.purpose == ChooseObjectDecision.Purpose.PUT_ONTO_BATTLEFIELD:
 		_keep_effect_answer(answer as int)  # Murasa Rootgrazer's (engine ADR 0057's sixth addendum).

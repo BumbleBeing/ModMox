@@ -16,12 +16,14 @@ foundations/luminous_rebuke
 ikoria_lair_of_behemoths/garrison_cat
 innistrad_crimson_vow/traveling_minister
 kamigawa_neon_dynasty/spirited_companion
+khans_of_tarkir/feat_of_resistance
 lorwyn/oblivion_ring
 lorwyn_eclipsed/keep_out
 magic_2011/inspired_charge
 magic_2013/attended_knight
 march_of_the_machine/scrollshift
 modern_horizons/irregular_cohort
+modern_horizons/settle_beyond_reality
 modern_horizons_2/landscaper_colos
 murders_at_karlov_manor/auspicious_arrival
 murders_at_karlov_manor/haazda_vigilante

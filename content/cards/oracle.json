@@ -2223,6 +2223,15 @@
 		"set_name": "Worldwake",
 		"type_line": "Sorcery"
 	},
+	"extinction_event": {
+		"mana_cost": "{3}{B}",
+		"name": "Extinction Event",
+		"oracle_id": "0a11a3a8-ee5f-4caf-bf84-c8248e07c825",
+		"oracle_text": "Choose odd or even. Exile each creature with mana value of the chosen quality. (Zero is even.)",
+		"rarity": "rare",
+		"set_name": "Ikoria: Lair of Behemoths",
+		"type_line": "Sorcery"
+	},
 	"faerie_guidemother": {
 		"card_faces": [
 			{
@@ -2356,6 +2365,15 @@
 		"set_name": "Zendikar Rising",
 		"toughness": "1",
 		"type_line": "Creature — Griffin"
+	},
+	"feat_of_resistance": {
+		"mana_cost": "{1}{W}",
+		"name": "Feat of Resistance",
+		"oracle_id": "2038f505-7b03-4c63-bc44-c5139729dd05",
+		"oracle_text": "Put a +1/+1 counter on target creature you control. It gains protection from the color of your choice until end of turn. (It can't be blocked, targeted, dealt damage, enchanted, or equipped by anything of that color.)",
+		"rarity": "common",
+		"set_name": "Khans of Tarkir",
+		"type_line": "Instant"
 	},
 	"feather_of_flight": {
 		"mana_cost": "{1}{W}",
@@ -6122,6 +6140,15 @@
 		"set_name": "Theros Beyond Death",
 		"toughness": "3",
 		"type_line": "Creature — Human Warrior"
+	},
+	"settle_beyond_reality": {
+		"mana_cost": "{4}{W}",
+		"name": "Settle Beyond Reality",
+		"oracle_id": "2debd9f1-6d3a-4f0a-8488-603447c44490",
+		"oracle_text": "Choose one or both —\n• Exile target creature you don't control.\n• Exile target creature you control, then return it to the battlefield under its owner's control.",
+		"rarity": "common",
+		"set_name": "Modern Horizons",
+		"type_line": "Sorcery"
 	},
 	"shadowbeast_sighting": {
 		"mana_cost": "{3}{G}",

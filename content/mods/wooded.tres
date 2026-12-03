@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_nbhnr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/mm_continuous_effect.gd" id="2_wpifd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/source_selection.gd" id="3_oq0ph"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/add_subtypes_continuous_effect.gd" id="4_tglyq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/continuous_static_ability.gd" id="5_1whhv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="6_hnnm8"]
+[ext_resource type="Script" path="res://run/mod.gd" id="7_s1he8"]
+
+[sub_resource type="Resource" id="Resource_vbge1"]
+script = ExtResource("3_oq0ph")
+
+[sub_resource type="Resource" id="Resource_uvvdy"]
+script = ExtResource("4_tglyq")
+subtypes = Array[String](["Forest"])
+affected = SubResource("Resource_vbge1")
+
+[sub_resource type="Resource" id="Resource_n8rrv"]
+script = ExtResource("5_1whhv")
+effects = Array[ExtResource("2_wpifd")]([SubResource("Resource_uvvdy")])
+
+[sub_resource type="Resource" id="Resource_371ml"]
+script = ExtResource("6_hnnm8")
+ability = SubResource("Resource_n8rrv")
+
+[resource]
+script = ExtResource("7_s1he8")
+name = "Wooded"
+rarity = 2
+augmentation = Array[ExtResource("1_nbhnr")]([SubResource("Resource_371ml")])
+card_types = Array[int]([4])

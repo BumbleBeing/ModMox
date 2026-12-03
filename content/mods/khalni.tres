@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_1wmao"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_dk3hi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="3_2nf10"]
+[ext_resource type="Resource" path="res://content/tokens/plant_0_1_green.tres" id="4_m7p3s"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_4naic"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="6_a0k7v"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="7_fsl00"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="8_fxg84"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="9_ogmdp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="10_w5xvw"]
+[ext_resource type="Script" path="res://run/mod.gd" id="11_vluke"]
+
+[sub_resource type="Resource" id="Resource_q3jve"]
+script = ExtResource("3_2nf10")
+token = ExtResource("4_m7p3s")
+
+[sub_resource type="Resource" id="Resource_ru4kf"]
+script = ExtResource("8_fxg84")
+
+[sub_resource type="Resource" id="Resource_i5tdn"]
+script = ExtResource("9_ogmdp")
+filter = SubResource("Resource_ru4kf")
+
+[sub_resource type="Resource" id="Resource_07ubo"]
+script = ExtResource("6_a0k7v")
+trigger = SubResource("Resource_i5tdn")
+effects = Array[ExtResource("2_dk3hi")]([SubResource("Resource_q3jve")])
+
+[sub_resource type="Resource" id="Resource_2n5l5"]
+script = ExtResource("10_w5xvw")
+ability = SubResource("Resource_07ubo")
+
+[resource]
+script = ExtResource("11_vluke")
+name = "Khalni"
+rarity = 1
+augmentation = Array[ExtResource("1_1wmao")]([SubResource("Resource_2n5l5")])
+card_types = Array[int]([4])

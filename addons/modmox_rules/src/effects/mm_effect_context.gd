@@ -6,6 +6,10 @@ extends RefCounted
 
 ## [member paid_x] when no X has been paid (ADR 0061).
 const NONE_PAID: int = -1
+## [member chosen_color] when no color has been chosen (engine ADR 0119).
+const NO_COLOR: int = -1
+## [member chosen_parity] when neither odd nor even has been chosen (engine ADR 0119).
+const NO_PARITY: int = -1
 
 var controller_id: int
 ## "This": a spell itself, or the permanent, Emblem or Potion an ability came from.
@@ -60,6 +64,19 @@ var divided_shares: Array[int] = []
 ## For an overloaded spell: the whole each overloaded requirement would have divided, by its
 ## number, read as the spell was cast (engine ADR 0115's addendum).
 var overloaded_amounts: Array[int] = []
+## The color chosen as the spell or ability resolved, an MmCardTypes.CardColor, for the
+## effects after the ChooseColorEffect that chose it: "the color of your choice" (engine ADR
+## 0119), or NO_COLOR.
+var chosen_color: int = NO_COLOR
+## Odd or even, a ChooseOddOrEvenDecision.Choice, chosen as the spell or ability resolved,
+## for the effects after the ChooseOddOrEvenEffect that chose it: "the chosen quality"
+## (engine ADR 0119), or NO_PARITY.
+var chosen_parity: int = NO_PARITY
+## Where the target requirements of the effects resolving now begin among the spell's: for
+## a spell that chose more than one mode, the first requirement of the mode they belong to,
+## so each mode numbers its own targets from 0 (engine ADR 0046's addendum), and 0 for
+## anything else.
+var first_requirement: int = 0
 
 
 func _init(controlling_player_id: int, source_id: int, chosen_targets: Array[MmReference] = [],
@@ -93,6 +110,7 @@ static func of_stack_object(stack_object: MmGameObject, chosen_targets: Array[Mm
 ## Every target of requirement [param requirement_index] that was chosen and is still legal,
 ## in the order chosen.
 func targets_of(requirement_index: int) -> Array[MmReference]:
+	requirement_index += first_requirement  # Engine ADR 0046's addendum.
 	var first: int = requirement_index
 	var count: int = 1
 	if not target_counts.is_empty():
@@ -215,6 +233,30 @@ func with_chosen_mana_type(type: int) -> MmEffectContext:
 	return copy
 
 
+## This context with [param color], an MmCardTypes.CardColor, as the color chosen (engine
+## ADR 0119), a new context as with_choice() makes.
+func with_chosen_color(color: int) -> MmEffectContext:
+	var copy: MmEffectContext = _copy()
+	copy.chosen_color = color
+	return copy
+
+
+## This context with [param parity], a ChooseOddOrEvenDecision.Choice, as odd or even chosen
+## (engine ADR 0119), a new context as with_choice() makes.
+func with_chosen_parity(parity: int) -> MmEffectContext:
+	var copy: MmEffectContext = _copy()
+	copy.chosen_parity = parity
+	return copy
+
+
+## This context with its effects' target requirements beginning at the spell's requirement
+## [param first] (engine ADR 0046's addendum), a new context as with_choice() makes.
+func with_first_requirement(first: int) -> MmEffectContext:
+	var copy: MmEffectContext = _copy()
+	copy.first_requirement = first
+	return copy
+
+
 ## A new context holding everything this one does.
 func _copy() -> MmEffectContext:
 	var copy: MmEffectContext = MmEffectContext.new(controller_id, source_object_id, targets,
@@ -232,4 +274,7 @@ func _copy() -> MmEffectContext:
 	copy.overloaded_amounts = overloaded_amounts.duplicate()
 	copy.overloaded = overloaded.duplicate()
 	copy.overloaded_counts = overloaded_counts.duplicate()
+	copy.chosen_color = chosen_color
+	copy.chosen_parity = chosen_parity
+	copy.first_requirement = first_requirement
 	return copy

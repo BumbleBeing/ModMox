@@ -178,7 +178,7 @@ func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
 		_cast.apply_answer(decision, answer)  # Engine ADR 0086: a cost's choice, such as which card to exile.
 	elif decision is ChooseObjectDecision or decision is ChooseCreatureTypeDecision or decision is ChooseCardsInLibraryDecision \
 			or decision is ChooseYesOrNoDecision or decision is ChooseXToPayDecision or decision is SurveilDecision \
-			or decision is ChooseLookedAtCardsDecision:
+			or decision is ChooseLookedAtCardsDecision or decision is ChooseColorDecision or decision is ChooseOddOrEvenDecision:
 		_resolution.apply_answer(decision, answer)
 	elif (decision is PayManaDecision or decision is ChoosePermanentsDecision or decision is ChooseCardsToDiscardDecision) \
 			and _cast == null and _resolution != null:

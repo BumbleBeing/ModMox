@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_vbo53"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_e58i5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_id2af"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/choose_odd_or_even_effect.gd" id="3_myyic"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_w52jp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/exile_effect.gd" id="4_ccuv5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="5_u7mm6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="6_wauh5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mana_value_filter.gd" id="7_2x1lc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="8_blhkx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/each_selection.gd" id="9_800fo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="10_hmom5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="11_n7s66"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="12_nds4w"]
+
+[sub_resource type="Resource" id="Resource_tn0tv"]
+script = ExtResource("3_myyic")
+
+[sub_resource type="Resource" id="Resource_lp6dn"]
+script = ExtResource("6_wauh5")
+
+[sub_resource type="Resource" id="Resource_awwp1"]
+script = ExtResource("7_2x1lc")
+is_of_chosen_parity = true
+
+[sub_resource type="Resource" id="Resource_eviik"]
+script = ExtResource("8_blhkx")
+filters = Array[ExtResource("5_u7mm6")]([SubResource("Resource_lp6dn"), SubResource("Resource_awwp1")])
+
+[sub_resource type="Resource" id="Resource_tokrx"]
+script = ExtResource("9_800fo")
+filter = SubResource("Resource_eviik")
+
+[sub_resource type="Resource" id="Resource_5qf2r"]
+script = ExtResource("4_ccuv5")
+selection = SubResource("Resource_tokrx")
+links_to_source = false
+
+[sub_resource type="Resource" id="Resource_7u5wn"]
+script = ExtResource("12_nds4w")
+effects = Array[ExtResource("2_id2af")]([SubResource("Resource_tn0tv"), SubResource("Resource_5qf2r")])
+
+[sub_resource type="Resource" id="Resource_isp0i"]
+script = ExtResource("2_e58i5")
+generic = 3
+symbols = Array[int]([2])
+
+[resource]
+script = ExtResource("3_w52jp")
+name = "Extinction Event"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_isp0i")
+abilities = Array[ExtResource("1_vbo53")]([SubResource("Resource_7u5wn")])
+rarity = 2

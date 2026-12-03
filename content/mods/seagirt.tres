@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_1p8p6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/mm_continuous_effect.gd" id="2_3jigv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/source_selection.gd" id="3_7h0io"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/add_subtypes_continuous_effect.gd" id="4_8fer8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/continuous_static_ability.gd" id="5_8ti3k"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="6_dxulh"]
+[ext_resource type="Script" path="res://run/mod.gd" id="7_qdmqp"]
+
+[sub_resource type="Resource" id="Resource_cxib8"]
+script = ExtResource("3_7h0io")
+
+[sub_resource type="Resource" id="Resource_8konx"]
+script = ExtResource("4_8fer8")
+subtypes = Array[String](["Island"])
+affected = SubResource("Resource_cxib8")
+
+[sub_resource type="Resource" id="Resource_jtrii"]
+script = ExtResource("5_8ti3k")
+effects = Array[ExtResource("2_3jigv")]([SubResource("Resource_8konx")])
+
+[sub_resource type="Resource" id="Resource_pq5ua"]
+script = ExtResource("6_dxulh")
+ability = SubResource("Resource_jtrii")
+
+[resource]
+script = ExtResource("7_qdmqp")
+name = "Seagirt"
+rarity = 2
+augmentation = Array[ExtResource("1_1p8p6")]([SubResource("Resource_pq5ua")])
+card_types = Array[int]([4])

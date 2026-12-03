@@ -75,6 +75,9 @@ enum Reason {
 	## Counters divided among targets went one to each and the rest to the most valuable
 	## (engine ADR 0115).
 	MOST_VALUABLE_GETS_THE_REST,
+	## A color was chosen as the other player's: that of their spell or ability answered, or
+	## the one most common among their creatures (engine ADR 0119).
+	THEIR_COLOR,
 }
 
 var profile: AiProfile
@@ -196,6 +199,11 @@ func _answer(decision: MmPendingDecision, source: MmSimulationSource) -> Variant
 		return _choose_legend(decision as ChooseLegendToKeepDecision, world, source, rng)
 	if decision is ChooseCreatureTypeDecision:
 		return _choose_creature_type(decision as ChooseCreatureTypeDecision, world, source, rng)
+	if decision is ChooseColorDecision:
+		_reason = Reason.THEIR_COLOR
+		return _their_color(decision as ChooseColorDecision, world)
+	if decision is ChooseOddOrEvenDecision:
+		return _choose_parity(decision as ChooseOddOrEvenDecision, world, source, rng)
 	if decision is ChooseCardsInLibraryDecision:
 		return _search(decision as ChooseCardsInLibraryDecision, world, source, rng)
 	if decision is ChooseLookedAtCardsDecision:
@@ -1383,11 +1391,98 @@ static func _combinations(ids: Array[int], count: int) -> Array:
 	return result
 
 
+## The color chosen as a ChooseColorEffect begins, as Feat of Resistance's protection asks
+## (engine ADR 0119), for FULL and CHEAP alike: protection is worth most against what the
+## other player does, and a one-step simulation sees little of what it does in later turns.
+## The color of the other player's spell or ability nearest under the one asking, which is
+## likely what it answers; else the color most common among the other player's creatures,
+## then among their other permanents; ties, and a colorless board, go to WUBRG order.
+static func _their_color(decision: ChooseColorDecision, world: MmGameState) -> int:
+	var stack: Array[MmGameObject] = world.stack.objects()
+	for index: int in range(stack.size() - 1, -1, -1):
+		var item: MmGameObject = stack[index]
+		if item.id == decision.stack_object_id or item.controller_id == decision.player_id:
+			continue
+		var colored: MmGameObject = item if item.is_card_or_copy() else world.object_or_last_known(item.source_object_id)
+		if colored == null:
+			continue
+		var colors: Array[MmCardTypes.CardColor] = world.characteristics_of(colored).colors
+		for answer: int in decision.colors.size():
+			if colors.has(decision.colors[answer]):
+				return answer
+	for creatures_only: bool in [true, false]:
+		var counts: Array[int] = []
+		counts.resize(decision.colors.size())
+		counts.fill(0)
+		for permanent: MmGameObject in world.battlefield.objects():
+			var characteristics: MmCharacteristics = world.characteristics_of(permanent)
+			if permanent.controller_id == decision.player_id \
+					or (creatures_only and not characteristics.has_card_type(MmCardTypes.CardType.CREATURE)):
+				continue
+			for answer: int in decision.colors.size():
+				if characteristics.colors.has(decision.colors[answer]):
+					counts[answer] += 1
+		var most: int = counts.max()
+		if most > 0:
+			return counts.find(most)
+	return 0
+
+
+## Odd or even, as a ChooseOddOrEvenEffect begins (engine ADR 0119). CHEAP: the answer whose
+## reach (ChooseOddOrEvenDecision.reached) takes more of the other player's permanents' worth
+## than of its own, by the Board Evaluator; odd on a tie. FULL: simulates both, with CHEAP's
+## answer the default.
+func _choose_parity(decision: ChooseOddOrEvenDecision, world: MmGameState, source: MmSimulationSource, rng: MmRng) -> int:
+	_reason = Reason.BEST_SCORE
+	var gains: Array[int] = []
+	for parity: int in ChooseOddOrEvenDecision.Choice.size():
+		var gain: int = 0
+		for id: Variant in decision.reached[parity]:
+			var reached: MmGameObject = world.object(id as int)
+			if reached == null or reached.zone() != world.battlefield:
+				continue
+			var worth: int = AiBoardEvaluator.permanent_value(world, reached, profile)
+			gain += -worth if reached.controller_id == decision.player_id else worth
+		gains.append(gain)
+	var cheap: int = ChooseOddOrEvenDecision.Choice.EVEN if gains[ChooseOddOrEvenDecision.Choice.EVEN] \
+		> gains[ChooseOddOrEvenDecision.Choice.ODD] else ChooseOddOrEvenDecision.Choice.ODD
+	if mode == Mode.CHEAP:
+		return cheap
+	var other: int = ChooseOddOrEvenDecision.Choice.ODD if cheap == ChooseOddOrEvenDecision.Choice.EVEN \
+		else ChooseOddOrEvenDecision.Choice.EVEN
+	var options: Array[int] = [cheap, other]
+	return _best_option(options, _simulate_each(source, rng, options, decision.player_id), rng, 1)
+
+
+## The modes of a spell that may choose more than one, as "Choose one or both —" (engine ADR
+## 0046's addendum): an Array of the entries chosen. CHEAP: as many as it may, the first
+## ones. FULL: simulates each way to choose them, the most modes first.
+func _choose_modes(decision: ChooseModeDecision, source: MmSimulationSource, rng: MmRng) -> Array:
+	var entries: Array[int] = []
+	for index: int in decision.modes.size():
+		entries.append(index)
+	var answers: Array = []
+	for count: int in range(mini(decision.most, entries.size()), 0, -1):
+		answers.append_array(_combinations(entries, count))
+	if answers.size() == 1:
+		_reason = Reason.ONLY_CHOICE
+		return answers[0]
+	_reason = Reason.BEST_SCORE
+	if mode == Mode.CHEAP:
+		return answers[0]
+	var options: Array[int] = []
+	for index: int in answers.size():
+		options.append(index)
+	return answers[_best_option(options, _simulate_each(source, rng, answers, decision.player_id), rng, 0)]
+
+
 ## The mode of a modal spell being cast (CR 601.2b), or of a modal triggered ability being
 ## put on the stack (CR 603.3c). FULL: simulates each mode. CHEAP:
 ## the first mode that could reach a permanent or player of the other player's; with none,
-## the first.
-func _choose_mode(decision: ChooseModeDecision, world: MmGameState, source: MmSimulationSource, rng: MmRng) -> int:
+## the first. A spell that may choose more than one mode is answered by _choose_modes().
+func _choose_mode(decision: ChooseModeDecision, world: MmGameState, source: MmSimulationSource, rng: MmRng) -> Variant:
+	if decision.may_choose_more_than_one():
+		return _choose_modes(decision, source, rng)
 	if decision.modes.size() == 1:
 		_reason = Reason.ONLY_CHOICE
 		return 0
@@ -1936,7 +2031,10 @@ func _effects_of_stack_object(world: MmGameState, object_id: int) -> Array[MmEff
 		effects.append_array((item.ability as TriggeredAbility).effects_for(item.chosen_mode))
 		return AiTiming.unwrapped(effects)
 	for ability: MmAbility in world.characteristics_of(item).abilities:
-		if ability is SpellAbility:
+		if ability is SpellAbility and item.chosen_modes.size() > 1:
+			for mode_index: int in item.chosen_modes:  # Engine ADR 0046's addendum: each, in order.
+				effects.append_array((ability as SpellAbility).effects_for(mode_index))
+		elif ability is SpellAbility:
 			# A modal spell does what its chosen mode does (ADR 0046).
 			effects.append_array((ability as SpellAbility).effects_for(item.chosen_mode))
 	return AiTiming.unwrapped(effects)

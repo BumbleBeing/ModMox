@@ -7,8 +7,9 @@ extends RefCounted
 ## is ranked one action at a time, as every payment once was: mana already in the pool
 ## first, then the source that is cheapest to lose: a land, then another source, then a
 ## creature, then a source whose mana ability taps another creature too, as Jaspera
-## Sentinel's does (engine ADR 0105), then a source its mana ability sacrifices, such as a
-## Treasure, which is lost for good. The creature such an ability taps is the one least
+## Sentinel's does (engine ADR 0105), then a mana ability that pays life, as the Confluent
+## Mod's "{T}, Pay 1 life: Add one mana of any color.", then a source its mana ability
+## sacrifices, such as a Treasure, which is lost for good. The creature such an ability taps is the one least
 ## missed (choose_tapped()). Colored symbols, hybrid ones too (ADR 0077), are paid before
 ## generic mana, with sources making that color, so a payment the engine offered is always
 ## finished; mana of any color is made only in a color that pays something (ADR 0072). An
@@ -26,8 +27,9 @@ const _LAND: int = 4
 const _OTHER_SOURCE: int = 5
 const _CREATURE: int = 6
 const _TAPS_ANOTHER: int = 7
-const _SACRIFICED: int = 8
-const _UNUSABLE: int = 9
+const _PAYS_LIFE: int = 8
+const _SACRIFICED: int = 9
+const _UNUSABLE: int = 10
 
 
 ## The index of the action in [param decision] to take next, reading [param state]: the
@@ -135,14 +137,27 @@ static func _rank(state: MmGameState, decision: PayManaDecision, action: MmActio
 	return [kind, 0, demand, _object_id(action)]
 
 
+## How much life [param ability]'s costs pay, as the Confluent Mod's "Pay 1 life".
+static func life_paid_by(ability: ActivatedAbility) -> int:
+	var life: int = 0
+	for cost: MmCost in ability.costs:
+		if cost is PayLifeCost:
+			life += (cost as PayLifeCost).amount
+	return life
+
+
 ## The tier of the source [param action] taps: one its mana ability sacrifices, one whose
-## mana ability taps another creature too, a land, a creature, or anything else.
+## mana ability pays life, one whose mana ability taps another creature too, a land, a
+## creature, or anything else.
 static func _kind_of(state: MmGameState, action: ActivateAbilityAction) -> int:
 	var taps_another: bool = false
-	for cost: MmCost in AiTiming.activated_ability_of(state, action).costs:
+	var ability: ActivatedAbility = AiTiming.activated_ability_of(state, action)
+	for cost: MmCost in ability.costs:
 		if cost is SacrificeThisCost:
 			return _SACRIFICED
 		taps_another = taps_another or cost is TapCreaturesCost
+	if life_paid_by(ability) > 0:
+		return _PAYS_LIFE
 	if taps_another:
 		return _TAPS_ANOTHER
 	var characteristics: MmCharacteristics = state.characteristics_of(state.object(action.object_id))

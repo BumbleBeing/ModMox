@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_qu6bk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/enters_tapped_ability.gd" id="2_a3xg3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="3_f6y2x"]
+[ext_resource type="Script" path="res://run/mod.gd" id="4_rhfor"]
+
+[sub_resource type="Resource" id="Resource_oc55p"]
+script = ExtResource("2_a3xg3")
+
+[sub_resource type="Resource" id="Resource_6oxn5"]
+script = ExtResource("3_f6y2x")
+ability = SubResource("Resource_oc55p")
+
+[resource]
+script = ExtResource("4_rhfor")
+name = "Dormant"
+is_hex = true
+augmentation = Array[ExtResource("1_qu6bk")]([SubResource("Resource_6oxn5")])
+card_types = Array[int]([0, 1, 2, 4])

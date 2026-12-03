@@ -214,10 +214,13 @@ static func default_answer(decision: MmPendingDecision, play_lands: bool = false
 		return all_to_first(decision as DivideCombatDamageDecision)
 	if decision is OrderTriggersDecision:
 		return range((decision as OrderTriggersDecision).source_object_ids.size())
+	if decision is ChooseModeDecision and (decision as ChooseModeDecision).may_choose_more_than_one():
+		return [0]  # Engine ADR 0046's addendum: the first mode alone.
 	if decision is ChooseTargetDecision or decision is ChooseReplacementEffectDecision or decision is ChooseObjectDecision \
 			or decision is ChooseModeDecision or decision is ChooseLegendToKeepDecision \
-			or decision is ChooseCreatureTypeDecision:
-		return 0
+			or decision is ChooseCreatureTypeDecision or decision is ChooseColorDecision \
+			or decision is ChooseOddOrEvenDecision:
+		return 0  # White, or odd (engine ADR 0119).
 	return null
 
 
@@ -954,6 +957,13 @@ static func add_subtypes(subtypes: Array[String], affected: MmSelection) -> AddS
 static func set_creature_types(creature_types: Array[String], affected: MmSelection) -> SetCreatureTypesContinuousEffect:
 	var effect: SetCreatureTypesContinuousEffect = SetCreatureTypesContinuousEffect.new()
 	effect.creature_types = creature_types
+	effect.affected = affected
+	return effect
+
+
+## "[affected] is every creature type", as Mutavault's "with all creature types".
+static func every_creature_type(affected: MmSelection) -> EveryCreatureTypeContinuousEffect:
+	var effect: EveryCreatureTypeContinuousEffect = EveryCreatureTypeContinuousEffect.new()
 	effect.affected = affected
 	return effect
 

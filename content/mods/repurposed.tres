@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_ske1d"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_c3ubx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/discard_this_card_cost.gd" id="3_a8njs"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="4_my11q"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="5_dumj0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="6_qlcov"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="7_swq3t"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="8_0xpv3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/cycling_ability.gd" id="9_4y5b5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_jehwm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="11_lndtt"]
+[ext_resource type="Script" path="res://run/mod.gd" id="12_a2ra3"]
+
+[sub_resource type="Resource" id="Resource_i2l23"]
+script = ExtResource("3_a8njs")
+
+[sub_resource type="Resource" id="Resource_0n5ww"]
+script = ExtResource("5_dumj0")
+value = 1
+
+[sub_resource type="Resource" id="Resource_ovtw0"]
+script = ExtResource("6_qlcov")
+
+[sub_resource type="Resource" id="Resource_gfbmw"]
+script = ExtResource("7_swq3t")
+amount = SubResource("Resource_0n5ww")
+players = SubResource("Resource_ovtw0")
+
+[sub_resource type="Resource" id="Resource_4t83v"]
+script = ExtResource("8_0xpv3")
+generic = 2
+
+[sub_resource type="Resource" id="Resource_xoswg"]
+script = ExtResource("9_4y5b5")
+mana_cost = SubResource("Resource_4t83v")
+costs = Array[ExtResource("2_c3ubx")]([SubResource("Resource_i2l23")])
+effects = Array[ExtResource("4_my11q")]([SubResource("Resource_gfbmw")])
+is_activated_from_hand = true
+
+[sub_resource type="Resource" id="Resource_a25nm"]
+script = ExtResource("11_lndtt")
+ability = SubResource("Resource_xoswg")
+
+[resource]
+script = ExtResource("12_a2ra3")
+name = "Repurposed"
+rarity = 1
+augmentation = Array[ExtResource("1_ske1d")]([SubResource("Resource_a25nm")])
+card_types = Array[int]([0, 1, 2, 3, 4, 5])

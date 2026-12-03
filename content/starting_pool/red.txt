@@ -40,7 +40,6 @@ stronghold/shock
 tarkir_dragonstorm/devoted_duelist
 tarkir_dragonstorm/seize_opportunity
 the_brothers_war/conscripted_infantry
-the_brothers_war/scrapwork_mutt
 the_lost_caverns_of_ixalan/panicked_altisaur
 the_lost_caverns_of_ixalan/plundering_pirate
 theros/akroan_crusader

@@ -103,11 +103,11 @@ A Target Requirement an Overload changed to "each". As the spell begins to resol
 _Avoid_: Each requirement, overloaded target
 
 **Modal Spell**:
-An instant or sorcery that says "Choose one —" and lists its Modes (CR 700.2). Its controller chooses the Mode as it is cast, before any target; a Mode whose targets could not all be chosen can't be, and when only one can, it is chosen without asking.
+An instant or sorcery that says "Choose one —", or "Choose one or both —", and lists its Modes (CR 700.2). Its controller chooses the Mode, or for "one or both" one Mode or both, as it is cast, before any target; a Mode whose targets could not all be chosen can't be, and when only one can, it is chosen without asking. Each chosen Mode's targets are chosen in printed order, and each numbers its own from the first (engine ADR 0046's addendum).
 _Avoid_: Charm (a card name, not a rule), choice spell
 
 **Mode**:
-One "•" line of a Modal Spell or of a modal triggered ability, with Target Requirements and effects of its own. The chosen Mode is all the spell or ability does. A modal triggered ability's controller chooses its Mode as they put it on the stack, before any target, by the same rules as a Modal Spell's; one with no Mode that can be chosen is removed instead.
+One "•" line of a Modal Spell or of a modal triggered ability, with Target Requirements and effects of its own. The chosen Modes are all the spell or ability does, in printed order, whatever order they were chosen in (CR 608.2c). A modal triggered ability's controller chooses its Mode as they put it on the stack, before any target, by the same rules as a Modal Spell's; one with no Mode that can be chosen is removed instead.
 _Avoid_: Option (an Option Menu's row), branch, choice
 
 **Selection**:
@@ -394,6 +394,14 @@ _Avoid_: Shroud (no player may target it), ward, protection (different keywords)
 **Chosen Creature Type**:
 The creature type chosen for a permanent with "As this enters, choose a creature type" as it enters (ADR 0052), before it is on the battlefield, and kept on it from the moment it arrives, so its abilities that say "the chosen type" mean it at once. It is chosen from every creature type there is (CR 205.3m), is public, and is forgotten when the permanent leaves, since it becomes a new Game Object.
 _Avoid_: Named type, selected type, tribe
+
+**Chosen Color**:
+The color a spell or ability's controller chooses as it resolves, by "choose a color" (engine ADR 0119), for the effects after the choice in that same resolution, such as Feat of Resistance's "protection from the color of your choice". A continuous effect it creates keeps the color after the spell is gone. Nothing else remembers it.
+_Avoid_: Named color, selected color, color of choice
+
+**Chosen Quality**:
+Odd or even, chosen by a spell or ability's controller as it resolves (engine ADR 0119), for the effects after the choice in that resolution, such as Extinction Event's "each creature with mana value of the chosen quality". Zero is even. In code it is the chosen parity.
+_Avoid_: Parity (in prose), odd-or-even choice
 
 **Draw**:
 A player taking the top card of their library into their hand, one card at a time (CR 121.2). Replacement effects see each draw before its card is known, so a draw that replaces another takes whatever is on top as it happens, and a draw from an empty library can be replaced too (CR 614.11, engine ADR 0097).

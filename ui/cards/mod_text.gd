@@ -4,7 +4,9 @@ extends RefCounted
 ## for its Augmentation and one for its Mod Cost. "Modified card gets +1/+1 and gains
 ## trample. It costs {1} more to cast." Power and toughness come first, with "gets", then
 ## every ability after one "gains", keywords before quoted abilities, joined as Oracle text
-## joins them. A quoted ability calls the card what its own text would (AbilityText).
+## joins them. A quoted ability calls the card what its own text would (AbilityText), or
+## "this permanent" when the Mod accepts only permanents, of more than one type, and a
+## quotation inside it takes single quotes.
 ##
 ## An overload changes words on the card rather than adding to it (CR 702.96b): "Modified
 ## card has every "target" in its text changed to "each."", its period inside the
@@ -16,6 +18,14 @@ extends RefCounted
 const SUBJECT: String = "Modified card"
 ## What a quoted ability calls a card that is none of the types AbilityText names.
 const ANY_CARD_NOUN: String = "this card"
+## What a quoted ability calls the card of a Mod that accepts only permanents, of more than
+## one type, as Dormant's "This permanent enters tapped." does: the card may be any of them.
+const PERMANENT_NOUN: String = "this permanent"
+## The card types whose cards are permanents (CR 110.4).
+const PERMANENT_TYPES: Array[MmCardTypes.CardType] = [
+	MmCardTypes.CardType.ARTIFACT, MmCardTypes.CardType.CREATURE,
+	MmCardTypes.CardType.ENCHANTMENT, MmCardTypes.CardType.LAND,
+]
 ## What an OverloadModification does to the card (CR 702.96b).
 const OVERLOADED: String = "has every \"target\" in its text changed to \"each\""
 
@@ -54,7 +64,7 @@ static func of(mod: Mod) -> String:
 
 ## The sentence for what [param mod] does to the card.
 static func augmentation_of(mod: Mod) -> String:
-	var noun: String = AbilityText.self_noun(mod.card_types, ANY_CARD_NOUN)
+	var noun: String = _self_noun(mod)
 	var power: int = 0
 	var toughness: int = 0
 	var has_power_toughness: bool = false
@@ -75,7 +85,10 @@ static func augmentation_of(mod: Mod) -> String:
 				# Only the keyword's first letter: "cycling {R}", never "cycling {r}".
 				keywords.append(words.left(1).to_lower() + words.substr(1))
 			else:
-				quoted.append("\"%s\"" % words)
+				# A quotation inside the quoted ability takes single quotes, so the two pairs
+				# are not mistaken for each other: "Target creature gains 'This creature can't
+				# be blocked.' until end of turn."
+				quoted.append("\"%s\"" % words.replace("\"", "'"))
 		elif modification is OverloadModification:
 			is_overloaded = true
 		else:
@@ -112,6 +125,20 @@ static func joined(parts: Array[String]) -> String:
 	if parts.size() <= 2:
 		return " and ".join(PackedStringArray(parts))
 	return ", ".join(PackedStringArray(parts.slice(0, parts.size() - 1))) + ", and " + parts.back()
+
+
+## What a quoted ability on [param mod] calls the card: [constant PERMANENT_NOUN] for a Mod
+## that accepts only permanents, of more than one type, or else what AbilityText calls a card
+## of the types it accepts.
+static func _self_noun(mod: Mod) -> String:
+	var permanent_types: int = 0
+	for card_type: MmCardTypes.CardType in mod.card_types:
+		if not PERMANENT_TYPES.has(card_type):
+			return AbilityText.self_noun(mod.card_types, ANY_CARD_NOUN)
+		permanent_types += 1
+	if permanent_types > 1:
+		return PERMANENT_NOUN
+	return AbilityText.self_noun(mod.card_types, ANY_CARD_NOUN)
 
 
 static func _signed(amount: int) -> String:

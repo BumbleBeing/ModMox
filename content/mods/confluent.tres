@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_whwvb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_dxiys"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/tap_cost.gd" id="3_u0jg4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/pay_life_cost.gd" id="4_3n6f7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="5_1abi2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="6_thexw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/add_mana_effect.gd" id="7_w465q"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="8_705xd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_au84n"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="10_jm1he"]
+[ext_resource type="Script" path="res://run/mod.gd" id="11_d3t8p"]
+
+[sub_resource type="Resource" id="Resource_snlr5"]
+script = ExtResource("3_u0jg4")
+
+[sub_resource type="Resource" id="Resource_my5ep"]
+script = ExtResource("4_3n6f7")
+
+[sub_resource type="Resource" id="Resource_cpfoh"]
+script = ExtResource("6_thexw")
+value = 1
+
+[sub_resource type="Resource" id="Resource_w6nhu"]
+script = ExtResource("7_w465q")
+amount = SubResource("Resource_cpfoh")
+is_any_color = true
+
+[sub_resource type="Resource" id="Resource_jpppp"]
+script = ExtResource("8_705xd")
+costs = Array[ExtResource("2_dxiys")]([SubResource("Resource_snlr5"), SubResource("Resource_my5ep")])
+effects = Array[ExtResource("5_1abi2")]([SubResource("Resource_w6nhu")])
+
+[sub_resource type="Resource" id="Resource_io7gx"]
+script = ExtResource("10_jm1he")
+ability = SubResource("Resource_jpppp")
+
+[resource]
+script = ExtResource("11_d3t8p")
+name = "Confluent"
+rarity = 3
+augmentation = Array[ExtResource("1_whwvb")]([SubResource("Resource_io7gx")])
+card_types = Array[int]([4])

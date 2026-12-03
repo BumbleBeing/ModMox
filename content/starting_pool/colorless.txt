@@ -19,6 +19,7 @@ outlaws_of_thunder_junction/sterling_hound
 rise_of_the_eldrazi/prophetic_prism
 secrets_of_strixhaven/mage_tower_referee
 the_brothers_war/aeronauts_wings
+the_brothers_war/scrapwork_mutt
 the_brothers_war/supply_drop
 the_hobbit/old_thrush
 throne_of_eldraine/gingerbrute

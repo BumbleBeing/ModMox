@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_teidi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_x7huw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/tap_cost.gd" id="3_1x86t"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="4_5auss"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="5_pagnk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/add_mana_effect.gd" id="6_rtr5e"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="7_k8t7n"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_6hqmy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="9_uppll"]
+[ext_resource type="Script" path="res://run/mod.gd" id="10_ebuae"]
+
+[sub_resource type="Resource" id="Resource_xfi48"]
+script = ExtResource("3_1x86t")
+
+[sub_resource type="Resource" id="Resource_kfqb5"]
+script = ExtResource("5_pagnk")
+value = 1
+
+[sub_resource type="Resource" id="Resource_bb3ot"]
+script = ExtResource("6_rtr5e")
+mana_type = 0
+amount = SubResource("Resource_kfqb5")
+
+[sub_resource type="Resource" id="Resource_ug7fx"]
+script = ExtResource("5_pagnk")
+value = 1
+
+[sub_resource type="Resource" id="Resource_quowu"]
+script = ExtResource("6_rtr5e")
+mana_type = 1
+amount = SubResource("Resource_ug7fx")
+
+[sub_resource type="Resource" id="Resource_x2jew"]
+script = ExtResource("5_pagnk")
+value = 1
+
+[sub_resource type="Resource" id="Resource_7p8kc"]
+script = ExtResource("6_rtr5e")
+mana_type = 2
+amount = SubResource("Resource_x2jew")
+
+[sub_resource type="Resource" id="Resource_py54w"]
+script = ExtResource("5_pagnk")
+value = 1
+
+[sub_resource type="Resource" id="Resource_td8cx"]
+script = ExtResource("6_rtr5e")
+mana_type = 3
+amount = SubResource("Resource_py54w")
+
+[sub_resource type="Resource" id="Resource_hrp41"]
+script = ExtResource("5_pagnk")
+value = 1
+
+[sub_resource type="Resource" id="Resource_bygxi"]
+script = ExtResource("6_rtr5e")
+mana_type = 4
+amount = SubResource("Resource_hrp41")
+
+[sub_resource type="Resource" id="Resource_m0ry6"]
+script = ExtResource("7_k8t7n")
+costs = Array[ExtResource("2_x7huw")]([SubResource("Resource_xfi48")])
+effects = Array[ExtResource("4_5auss")]([SubResource("Resource_bb3ot"), SubResource("Resource_quowu"), SubResource("Resource_7p8kc"), SubResource("Resource_td8cx"), SubResource("Resource_bygxi")])
+
+[sub_resource type="Resource" id="Resource_6fiui"]
+script = ExtResource("9_uppll")
+ability = SubResource("Resource_m0ry6")
+
+[resource]
+script = ExtResource("10_ebuae")
+name = "Chromatic"
+rarity = 2
+augmentation = Array[ExtResource("1_teidi")]([SubResource("Resource_6fiui")])
+card_types = Array[int]([4])

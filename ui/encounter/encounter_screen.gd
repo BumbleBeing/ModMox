@@ -71,6 +71,11 @@ const CAST_X_FORMAT: String = "Cast with {%d}"
 const CHOOSE_AN_ANSWER: String = "Choose an answer"
 ## What the Pass Button reads while the Hero surveils (game ADR 0069).
 const DONE: String = "Done"
+## What the Pass Button reads while the modes of a spell that may choose more than one are
+## picked, and can be pressed once one is (game ADR 0120).
+const CONFIRM_MODES: String = "Confirm modes"
+## The room between the Stack Window and the mode window placed beside it (game ADR 0120).
+const BESIDE_STACK_GAP: float = 10.0
 ## The size of the window that asks which replacement effect applies first.
 const REPLACEMENT_WINDOW_SIZE: Vector2 = Vector2(470, 260)
 ## The mode window's width, the room each mode's entry takes, and the room round them.
@@ -116,6 +121,17 @@ var _x_to_pay: int = 0
 ## Info Panel numbers them, and the question it is of (game ADR 0066).
 var _selected_answer: int = InfoPanel.NOTHING
 var _answer_asked: MmPendingDecision = null
+## The answer of a question of its own answers the cursor is over, or InfoPanel.NOTHING
+## (game ADR 0120).
+var _pointed_answer: int = InfoPanel.NOTHING
+## The ChooseModeDecision of a spell that may choose more than one mode, while it is asked,
+## and the answers of the modes picked in its mode window so far, in the order picked: the
+## Pass Button gives them (game ADR 0120).
+var _modes_asked: ChooseModeDecision = null
+var _picked_modes: Array[int] = []
+## Whether the mode window of the spell that may choose more than one mode has been placed
+## beside the Stack Window; it is once, as the question is first asked.
+var _is_mode_window_beside_stack: bool = false
 var _board: Control
 var _panels: Dictionary[int, PlayerPanel] = {}
 var _stack_window: ZoneWindow
@@ -401,6 +417,7 @@ func _ready() -> void:
 			_redraw())
 	# Game ADR 0066: a press of an answer only selects it; the Pass Button gives it.
 	_info.answer_pressed.connect(_on_answer_pressed)
+	_info.answer_pointed.connect(_on_answer_pointed)
 	_info.x_lowered.connect(_step_x.bind(-1))
 	_info.x_raised.connect(_step_x.bind(1))
 	add_child(_info)
@@ -800,9 +817,9 @@ func press_key(keycode: Key) -> void:
 				elif _info.cancel_button() != null:
 					_command(_presenter.cancel_cast)
 			KeyBindings.Action.PREVIOUS_ANSWER:
-				_select_answer(InfoPanel.AFFIRMATIVE)
+				_step_answer(-1)
 			KeyBindings.Action.NEXT_ANSWER:
-				_select_answer(InfoPanel.NO_ANSWER)
+				_step_answer(1)
 			KeyBindings.Action.RAISE_X:
 				_step_x(1)
 			KeyBindings.Action.LOWER_X:
@@ -906,6 +923,12 @@ func pass_priority() -> void:
 			_taken_at_done = _look.taken()
 			_fly_rest_to_library()
 			_answer(_look.answer())
+	elif _modes_asked != null:
+		# Game ADR 0120: it gives the modes picked, and nothing while none is.
+		if not _is_paused and not _picked_modes.is_empty():
+			var picked: Array[int] = _picked_modes.duplicate()
+			picked.sort()
+			_answer(picked)
 	elif _answer_asked != null:
 		# Game ADR 0066: it gives the Selected Answer, and nothing while there is none.
 		if not _is_paused and _selected_answer != InfoPanel.NOTHING:
@@ -948,8 +971,59 @@ func _select_answer(index: int) -> void:
 	_redraw()
 
 
+## Left or Right was pressed, [param by] -1 or 1. A yes-or-no question selects its
+## affirmative or its "No"; a question of its own answers, a color's five or odd or even's
+## two, the answer before or after the one selected, the first while none is (game ADR 0120).
+func _step_answer(by: int) -> void:
+	var count: int = _own_answer_count()
+	if count == 0:
+		_select_answer(InfoPanel.AFFIRMATIVE if by < 0 else InfoPanel.NO_ANSWER)
+		return
+	# The keys take over from the cursor: the answer stepped to is the one marked.
+	_pointed_answer = InfoPanel.NOTHING
+	_select_answer(0 if _selected_answer == InfoPanel.NOTHING else clampi(_selected_answer + by, 0, count - 1))
+
+
+## How many answers of its own the question asked has, a color's five or odd or even's two,
+## shown across the Answer Row (game ADR 0120); 0 for any other question.
+func _own_answer_count() -> int:
+	if _answer_asked is ChooseColorDecision:
+		return (_answer_asked as ChooseColorDecision).colors.size()
+	if _answer_asked is ChooseOddOrEvenDecision:
+		return ChooseOddOrEvenDecision.Choice.size()
+	return 0
+
+
+## The cursor came over answer [param index] of a question of its own answers, or left them
+## all (InfoPanel.NOTHING): while odd or even is asked, the creatures that answer would
+## exile are marked as targets are, and with the cursor gone, the Selected Answer's
+## (game ADR 0120).
+func _on_answer_pointed(index: int) -> void:
+	if index == _pointed_answer:
+		return
+	_pointed_answer = index
+	if _is_redrawing or not (_answer_asked is ChooseOddOrEvenDecision):
+		return
+	_clear_marks()
+	_mark_reached()
+
+
+## While odd or even is asked, marks what the answer pointed at would reach, or the
+## Selected Answer's while none is pointed at (game ADR 0120).
+func _mark_reached() -> void:
+	var asked: ChooseOddOrEvenDecision = _snapshot.decision as ChooseOddOrEvenDecision if _snapshot != null else null
+	var answer: int = _pointed_answer if _pointed_answer != InfoPanel.NOTHING else _selected_answer
+	if asked == null or answer < 0 or answer >= asked.reached.size():
+		return
+	var color: Color = DecisionClicks.color_of(DecisionClicks.Kind.TARGET)
+	for reached: Variant in asked.reached[answer]:
+		_mark_face(reached as int, color, false)
+
+
 ## What the engine is answered for the Selected Answer.
 func _selected_answer_value() -> Variant:
+	if _own_answer_count() > 0:
+		return _selected_answer
 	var is_yes: bool = _selected_answer == InfoPanel.AFFIRMATIVE
 	if _x_asked is ChooseXDecision:
 		return _x_to_pay
@@ -958,8 +1032,13 @@ func _selected_answer_value() -> Variant:
 	return ChooseYesOrNoDecision.Choice.YES if is_yes else ChooseYesOrNoDecision.Choice.NO
 
 
-## What the Pass Button reads for the Selected Answer: "Yes", "No", "Pay {2}".
+## What the Pass Button reads for the Selected Answer: "Yes", "No", "Pay {2}", or a color's
+## name or "Odd" or "Even" (game ADR 0120).
 func _selected_answer_text() -> String:
+	if _answer_asked is ChooseColorDecision:
+		return InfoPrompt.COLOR_NAMES[(_answer_asked as ChooseColorDecision).colors[_selected_answer]]
+	if _answer_asked is ChooseOddOrEvenDecision:
+		return InfoPrompt.PARITY_WORDS[_selected_answer]
 	if _selected_answer == InfoPanel.NO_ANSWER:
 		return InfoPanel.NO
 	if _x_asked is ChooseXDecision:
@@ -1599,14 +1678,24 @@ func _show(snapshot: EncounterSnapshot) -> void:
 	if asked_x != _x_asked:
 		_x_asked = asked_x
 		_x_to_pay = _presenter.starting_x() if asked_x != null else 0
-	# Game ADR 0066: a "you may" starts on Yes; a question that spends mana, on nothing.
+	# Game ADR 0066: a "you may" starts on Yes; a question that spends mana, on nothing, and
+	# so does one of its own answers, a color or odd or even (game ADR 0120).
 	var asked_answer: MmPendingDecision = snapshot.decision \
-		if snapshot.decision is ChooseYesOrNoDecision or asked_x != null else null
+		if snapshot.decision is ChooseYesOrNoDecision or asked_x != null or snapshot.decision is ChooseColorDecision \
+			or snapshot.decision is ChooseOddOrEvenDecision else null
 	if asked_answer != _answer_asked:
 		_answer_asked = asked_answer
+		_pointed_answer = InfoPanel.NOTHING
 		var is_free: bool = asked_answer is ChooseYesOrNoDecision and (asked_answer as ChooseYesOrNoDecision).cost == null \
 			and (asked_answer as ChooseYesOrNoDecision).entry_cost == null
 		_selected_answer = InfoPanel.AFFIRMATIVE if is_free else InfoPanel.NOTHING
+	var asked_modes: ChooseModeDecision = snapshot.decision as ChooseModeDecision
+	if asked_modes != null and not asked_modes.may_choose_more_than_one():
+		asked_modes = null
+	if asked_modes != _modes_asked:
+		_modes_asked = asked_modes
+		_picked_modes.clear()
+		_is_mode_window_beside_stack = false
 	var previous: EncounterSnapshot = _snapshot
 	# Nothing flies through the pregame, whose cards the overlay holds.
 	var may_fly: bool = not _opening.is_open()
@@ -2176,6 +2265,8 @@ func _redraw() -> void:
 	elif _look.is_active():
 		_panels[HERO].show_undo(_look.can_undo() or (_snapshot.can_undo and not _snapshot.is_villain_thinking))
 		_show_confirm(DONE, true, _look.can_undo())
+	elif _modes_asked != null:
+		_show_confirm(CONFIRM_MODES, not _picked_modes.is_empty(), false)
 	_add_player_stepper()
 	# Like the Hero's, the Villain's hand eases aside for a drawn card that has landed.
 	_villain_hand.show_hand(view.hand_sizes.get(VILLAIN, 0) - _flight_layer.drawn_in_air(VILLAIN).size(),
@@ -3491,6 +3582,9 @@ func _on_stack_entry_hovered(is_over: bool, object_id: int) -> void:
 ## (ADR 0062); a "you may pay {1}" counters nothing, so it marks its targets as a "you may"
 ## does (ADR 0076's addendum).
 func _mark_asked_targets() -> void:
+	if _snapshot != null and _snapshot.decision is ChooseOddOrEvenDecision:
+		_mark_reached()
+		return
 	var asked: ChooseYesOrNoDecision = _snapshot.decision as ChooseYesOrNoDecision if _snapshot != null else null
 	if asked == null or not _stack_items.has(asked.stack_object_id):
 		return
@@ -3842,8 +3936,14 @@ func _fill_mode_window(decision: ChooseModeDecision, view: MmPlayerView) -> void
 	var modal: MmAbility = StackItem.modal_of(seen)
 	var mode_count: int = modal.modes_or_none().size()
 	var look: CardLook = _snapshot.look_of(seen.id)
-	_choice_window.show_title("%s: choose one" % StackItem.name_of(seen))
+	var may_pick: bool = decision.may_choose_more_than_one()
+	_choice_window.show_title("%s: choose %s" % [StackItem.name_of(seen), InfoPrompt.how_many_modes(decision)])
 	_choice_window.size = Vector2(MODE_WINDOW_WIDTH, ZoneWindow.BAR_HEIGHT + MODE_WINDOW_PAD + MODE_ENTRY_HEIGHT * mode_count)
+	if may_pick and not _is_mode_window_beside_stack:
+		# Game ADR 0120: beside the Stack Window, where the spell is, its tops level.
+		_is_mode_window_beside_stack = true
+		_choice_window.position = Vector2(_stack_window.position.x - BESIDE_STACK_GAP - _choice_window.size.x,
+			_stack_window.position.y)
 	_choice_window.fit()
 	_choice_window.move_to_front()
 	for mode_index: int in mode_count:
@@ -3858,9 +3958,31 @@ func _fill_mode_window(decision: ChooseModeDecision, view: MmPlayerView) -> void
 			entry.modulate = UNCHOOSABLE_MODE
 			continue
 		var catcher: ClickCatcher = entry.make_usable()
-		catcher.clicked.connect(_choose_replacement.bind(answer))
+		if may_pick:
+			entry.show_picked(_picked_modes.has(answer))
+			catcher.clicked.connect(_pick_mode.bind(answer))
+		else:
+			catcher.clicked.connect(_choose_replacement.bind(answer))
 		catcher.mouse_entered.connect(_on_mode_hovered.bind(true, answer, mode_index))
 		catcher.mouse_exited.connect(_on_mode_hovered.bind(false, answer, mode_index))
+
+
+## A mode of a spell that may choose more than one was clicked in the mode window, by its
+## answer: it is picked, or let go if it was; the Pass Button gives the modes picked (game
+## ADR 0120).
+func _pick_mode(answer: int) -> void:
+	if _is_paused or _modes_asked == null:
+		return
+	if _picked_modes.has(answer):
+		_picked_modes.erase(answer)
+	elif _picked_modes.size() < _modes_asked.most:
+		_picked_modes.append(answer)
+	else:
+		return
+	var at: int = _modes_asked.modes[answer]
+	if at < _choice_entries.size():
+		_choice_entries[at].show_picked(_picked_modes.has(answer))
+	_show_confirm(CONFIRM_MODES, not _picked_modes.is_empty(), false)
 
 
 ## The cursor came over a mode in the mode window, or left it: everything the mode could

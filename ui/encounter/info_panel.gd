@@ -15,8 +15,12 @@ signal cancel_pressed
 signal all_attack_pressed
 ## "Undeclare All" was pressed: the same button, while an attacker is declared (A496).
 signal undeclare_all_pressed
-## An answer was pressed, AFFIRMATIVE or NO_ANSWER. The panel does nothing with it.
+## An answer was pressed, AFFIRMATIVE or NO_ANSWER, or for a question of its own answers
+## (InfoPrompt.answers), that answer's index. The panel does nothing with it.
 signal answer_pressed(index: int)
+## The cursor came over an answer of a question of its own answers, by its index, or left
+## them all (NOTHING), so the screen can mark what it would do (game ADR 0120).
+signal answer_pointed(index: int)
 ## An end of the X stepper was pressed (game ADR 0063).
 signal x_lowered
 signal x_raised
@@ -55,6 +59,8 @@ const SMALL_FONT: int = 16
 const BUTTON_FONT: int = 20
 ## A refusal takes one line, or two when it must, growing upward from the Answer Row.
 const REFUSAL_HEIGHT: float = 48.0
+## How big a color's mana symbol is drawn on its answer (game ADR 0120).
+const PIP_SIZE: float = 30.0
 const FLASH_TIME: float = 0.3
 
 var _back: Panel = null
@@ -79,6 +85,8 @@ var _is_undeclaring: bool = false
 var _affirmative: Button = null
 var _no: Button = null
 var _x_stepper: XStepper = null
+## The answers of a question of its own answers (InfoPrompt.answers), in order.
+var _answer_buttons: Array[Button] = []
 var _x: int = 0
 ## While a spell's division among its targets is answered: the chip saying how much is left
 ## (game ADR 0113), and that amount, or -1.
@@ -104,6 +112,7 @@ func show_snapshot(snapshot: EncounterSnapshot, error: String, box: Rect2, hint:
 	_affirmative = null
 	_no = null
 	_x_stepper = null
+	_answer_buttons.clear()
 	_left_chip = null
 	_option = null
 	position = box.position
@@ -167,12 +176,13 @@ func show_selected(index: int) -> void:
 	if _selected == index:
 		return
 	_selected = index
-	if _asked != null and (_asked.offers_no or _asked.chooses_x):
+	if _asked != null and (_asked.offers_no or _asked.chooses_x or not _asked.answers.is_empty()):
 		_build_row()
 		_arrange()
 
 
-## The Selected Answer as the row shows it: NOTHING, AFFIRMATIVE or NO_ANSWER.
+## The Selected Answer as the row shows it: NOTHING, AFFIRMATIVE or NO_ANSWER, or for a
+## question of its own answers, that answer's index.
 func selected() -> int:
 	return _selected
 
@@ -287,6 +297,12 @@ func no_button() -> Button:
 	return _no
 
 
+## The answers of a question of its own answers, a color's or odd or even's, in order; empty
+## for any other question (game ADR 0120).
+func answer_buttons() -> Array[Button]:
+	return _answer_buttons
+
+
 ## The Cancel button, or null when the decision is not a step of a cast.
 func cancel_button() -> Button:
 	return _cancel
@@ -320,10 +336,13 @@ func flash_count() -> int:
 
 ## Builds the Answer Row from what is asked: two answers, one action, or nothing.
 func _build_row() -> void:
-	for old: Button in [_cancel, _all_attack, _affirmative, _no, _x_stepper]:
+	var olds: Array[Button] = [_cancel, _all_attack, _affirmative, _no, _x_stepper]
+	olds.append_array(_answer_buttons)
+	for old: Button in olds:
 		if old != null:
 			remove_child(old)
 			old.queue_free()
+	_answer_buttons.clear()
 	if _left_chip != null:
 		remove_child(_left_chip)
 		_left_chip.queue_free()
@@ -352,7 +371,10 @@ func _build_row() -> void:
 				undeclare_all_pressed.emit()
 			else:
 				all_attack_pressed.emit())
+	if not _asked.answers.is_empty():
+		_build_answers(row)
 	if not _asked.offers_no and not _asked.chooses_x:
+		_raise_overlays()
 		return
 	var is_yes: bool = _selected == AFFIRMATIVE
 	if _asked.chooses_x:
@@ -368,10 +390,39 @@ func _build_row() -> void:
 	if _asked.offers_no:
 		_no = _button(NO, right, _selected == NO_ANSWER)
 		_no.pressed.connect(func() -> void: answer_pressed.emit(NO_ANSWER))
+	_raise_overlays()
+
+
+## Keeps the option's words and the flash over the Answer Row just built.
+func _raise_overlays() -> void:
 	if _option != null:
 		move_child(_option, -1)
 	if _flash != null:
 		move_child(_flash, -1)
+
+
+## The answers of a question of its own answers across [param row], equal in width: a
+## color's as its mana symbol, odd or even's as its word (game ADR 0120). A press of one is
+## reported, and so is the cursor coming over one or leaving it.
+func _build_answers(row: Rect2) -> void:
+	var count: int = _asked.answers.size()
+	var width: float = (row.size.x - ROW_GAP * (count - 1)) / count
+	for index: int in count:
+		var box: Rect2 = Rect2(row.position + Vector2((width + ROW_GAP) * index, 0), Vector2(width, row.size.y))
+		var words: String = _asked.answers[index]
+		var is_pip: bool = words.length() == 3 and words.begins_with("{") and words.ends_with("}")
+		var button: Button = _button("" if is_pip else words, box, _selected == index)
+		button.set_meta("words", words)
+		if is_pip:
+			var face: float = SteelFrame.face_height(box.size.y)
+			var pip: TextureRect = CardShapes.image(ManaSymbols.texture(ManaSymbols.image_for(words)),
+				Rect2((box.size.x - PIP_SIZE) / 2.0, (face - PIP_SIZE) / 2.0, PIP_SIZE, PIP_SIZE))
+			pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			button.add_child(pip)
+		button.pressed.connect(func() -> void: answer_pressed.emit(index))
+		button.mouse_entered.connect(func() -> void: answer_pointed.emit(index))
+		button.mouse_exited.connect(func() -> void: answer_pointed.emit(NOTHING))
+		_answer_buttons.append(button)
 
 
 ## A button of the Answer Row in [param box], framed, its ring white when [param is_lit].

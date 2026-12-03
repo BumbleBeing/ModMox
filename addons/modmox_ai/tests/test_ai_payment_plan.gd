@@ -193,6 +193,45 @@ func test_the_source_a_cost_taps_is_not_counted_as_mana_left() -> void:
 # --- Helpers ---------------------------------------------------------------------------
 
 
+
+func test_a_land_that_also_makes_mana_for_life_pays_its_own_color_for_free() -> void:
+	var engine: MmEngine = _ready_to_pay(["Grove"], [_one_drop("Sprout", Type.GREEN)])
+	var life: int = engine.hero().life
+
+	_cast_and_let_the_agent_pay(engine, "Sprout")
+
+	assert_eq(_tapped(engine), ["Grove"] as Array[String])
+	assert_eq(engine.hero().life, life, "Its \"{T}: Add {G}\" pays, not 1 life for any color.")
+
+
+func test_mana_for_life_pays_a_color_nothing_else_makes() -> void:
+	var engine: MmEngine = _ready_to_pay(["Grove"], [_one_drop("Drop", Type.BLUE)])
+	var life: int = engine.hero().life
+
+	_cast_and_let_the_agent_pay(engine, "Drop")
+
+	assert_eq(_tapped(engine), ["Grove"] as Array[String])
+	assert_eq(engine.hero().life, life - 1)
+
+
+func test_a_free_source_pays_generic_mana_before_mana_for_life() -> void:
+	var engine: MmEngine = _ready_to_pay(["Grove", "Forest", "Forest"], [_bear()])
+	var life: int = engine.hero().life
+
+	_cast_and_let_the_agent_pay(engine, "Bear")
+
+	assert_eq(engine.hero().life, life, "Two of the three lands pay {1}{G} with no life paid.")
+
+
+func test_a_land_that_adds_every_color_at_once_pays_blue() -> void:
+	var engine: MmEngine = _ready_to_pay(["Prism"], [_one_drop("Drop", Type.BLUE)])
+
+	_cast_and_let_the_agent_pay(engine, "Drop")
+
+	assert_eq(_tapped(engine), ["Prism"] as Array[String])
+	assert_eq(Scenario.resolve_stack(engine), "")
+	assert_ne(Scenario.permanent_named(engine, engine.hero().id, "Drop"), -1, "The Drop was cast.")
+
 ## A 2/2 creature costing {1}{G}.
 func _bear() -> MmCardDefinition:
 	return Scenario.creature("Bear", 2, 2, [], Scenario.mana_cost(1, [Type.GREEN]))
@@ -237,9 +276,26 @@ func _dry_well() -> MmCardDefinition:
 	return definition
 
 
-## The land named [param land_name]: a basic land, the Savage ("{T}: Add {B}, {R}, or {G}.")
-## or the Quarry ("{T}: Add {C}.").
+## The land named [param land_name]: a basic land, the Savage ("{T}: Add {B}, {R}, or {G}."),
+## the Quarry ("{T}: Add {C}.") or the Grove, a Forest with the Confluent Mod's "{T}, Pay 1
+## life: Add one mana of any color." before its own "{T}: Add {G}.", or the Prism, a Plains with
+## the Chromatic Mod's "{T}: Add {W}{U}{B}{R}{G}." before its own "{T}: Add {W}.".
 func _land(land_name: String) -> MmCardDefinition:
+	if land_name == "Prism":
+		var prism: MmCardDefinition = Scenario.basic_land("Plains")
+		prism.name = "Prism"
+		var every_color: Array[MmEffect] = []
+		for type: MmMana.Type in MmMana.COLORS:
+			every_color.append(Scenario.add_mana(type, 1))
+		prism.abilities = [Scenario.activated(null, [TapCost.new()], every_color)]
+		return prism
+	if land_name == "Grove":
+		var grove: MmCardDefinition = Scenario.basic_land("Forest")
+		grove.name = "Grove"
+		var life: PayLifeCost = PayLifeCost.new()
+		life.amount = 1
+		grove.abilities = [Scenario.activated(null, [TapCost.new(), life], [Scenario.any_color()])]
+		return grove
 	if land_name == "Savage":
 		return Scenario.choice_land("Savage", [Type.BLACK, Type.RED, Type.GREEN])
 	if land_name == "Quarry":

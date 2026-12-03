@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="Mod" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_modification.gd" id="1_r2bw2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_0dycw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/tap_cost.gd" id="3_iy221"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/sacrifice_this_cost.gd" id="4_5hvpk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="5_emta4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/destroy_effect.gd" id="6_ik0tp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="7_eji36"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="8_fhsjh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_504mb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="10_kvjuv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_supertype_filter.gd" id="11_jfkv4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/not_filter.gd" id="12_jci1v"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="13_qgoat"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="14_tjr4u"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/add_ability_modification.gd" id="15_8w4py"]
+[ext_resource type="Script" path="res://run/mod.gd" id="16_42d4b"]
+
+[sub_resource type="Resource" id="Resource_rytj0"]
+script = ExtResource("3_iy221")
+
+[sub_resource type="Resource" id="Resource_tf3ml"]
+script = ExtResource("4_5hvpk")
+
+[sub_resource type="Resource" id="Resource_srwdp"]
+script = ExtResource("7_eji36")
+
+[sub_resource type="Resource" id="Resource_yri3u"]
+script = ExtResource("6_ik0tp")
+selection = SubResource("Resource_srwdp")
+
+[sub_resource type="Resource" id="Resource_f7d2j"]
+script = ExtResource("11_jfkv4")
+
+[sub_resource type="Resource" id="Resource_hepwc"]
+script = ExtResource("12_jci1v")
+filter = SubResource("Resource_f7d2j")
+
+[sub_resource type="Resource" id="Resource_yv4a1"]
+script = ExtResource("13_qgoat")
+card_type = 4
+
+[sub_resource type="Resource" id="Resource_jxtwc"]
+script = ExtResource("14_tjr4u")
+filters = Array[ExtResource("10_kvjuv")]([SubResource("Resource_hepwc"), SubResource("Resource_yv4a1")])
+
+[sub_resource type="Resource" id="Resource_tkrmi"]
+script = ExtResource("9_504mb")
+filter = SubResource("Resource_jxtwc")
+
+[sub_resource type="Resource" id="Resource_djf1f"]
+script = ExtResource("8_fhsjh")
+costs = Array[ExtResource("2_0dycw")]([SubResource("Resource_rytj0"), SubResource("Resource_tf3ml")])
+targets = Array[ExtResource("9_504mb")]([SubResource("Resource_tkrmi")])
+effects = Array[ExtResource("5_emta4")]([SubResource("Resource_yri3u")])
+
+[sub_resource type="Resource" id="Resource_u3pyf"]
+script = ExtResource("15_8w4py")
+ability = SubResource("Resource_djf1f")
+
+[resource]
+script = ExtResource("16_42d4b")
+name = "Wasteful"
+rarity = 3
+augmentation = Array[ExtResource("1_r2bw2")]([SubResource("Resource_u3pyf")])
+card_types = Array[int]([4])
