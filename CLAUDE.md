@@ -38,3 +38,11 @@ Whenever the glossaries, an ADR, the roadmap or the conventions change, copy the
 - the root `GLOSSARY.md` to `Game Glossary.md`
 
 Then regenerate the wikilinked index `Rules Engine/Design Decisions.md`. The repo copy is the source of truth.
+
+## Keeping the devlog list
+
+`docs/devlog/next.md` is the running list of what a player would notice has changed since the last demo version, which the next devlog is written from. Whenever you change something a player would notice, add it to the list as you make the change, in a line written for players rather than about the code:
+- under **Major**, something new a player meets: a screen, a mechanic, a kind of Node, a Villain, a batch of cards;
+- under **Minor**, a fix, a balance change, polish, or a single card.
+
+A further change to something already on the list is folded into its line rather than added beside it, and cards added together share one line. Work a player would not notice (tests, tools, docs, refactoring) stays off. A skill's subagents leave the list to the session that started them. `tools/export/push.sh` saves the list as `docs/devlog/<version>.md` when it pushes that version, and starts it again empty.
