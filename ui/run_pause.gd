@@ -115,6 +115,12 @@ func is_open() -> bool:
 	return _menu.is_open()
 
 
+## The Key Bindings its Controls Page shows and changes, which the screen beneath reads its
+## keys from (the Stage Map's Look ahead and Look back, game ADR 0121).
+func key_bindings() -> KeyBindings:
+	return _settings.key_bindings
+
+
 ## Opens on its first page, in the middle of the screen: as a run's while there is one, and
 ## with the reports this build offers, the picture they send taken before it is drawn.
 func open() -> void:

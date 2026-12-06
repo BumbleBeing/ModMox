@@ -15,6 +15,16 @@ extends Control
 ## Item is taken; the Satchel opens over it. A beaten Boss's Spoils lead on to the next Tier's Stage Intro, or to Run Won
 ## (milestone 19), so the map is never shown with its Boss beaten.
 ##
+## The player looks along the Stage (game ADR 0121, signed off as prototypes/stage_map_scroll):
+## Look ahead and Look back (Up and Down until rebound) and each notch of the wheel move the
+## view a row up or down the Stage, easing over LOOK_SECONDS, counted from the Hero and never
+## past either end. The Stage Rail down the left always shows the whole Stage and where the
+## view is on it, and a click on a row's box there moves the view so that row is framed where
+## the Hero's is. While the view is off the Hero, the return button at the rail's foot brings
+## it back; setting off for a Node does too, the view following the Hero as it always has.
+## Nothing moves the view under the Satchel, the Trove's window or the Pause Menu, or while
+## the Hero glides.
+##
 ## Opened on its own (godot --path . res://ui/stage_map/stage_map_screen.tscn, or the main
 ## menu's --stage-map) it begins a debug run: --run-seed=N picks the run, --stage=red its
 ## Tier 1 Stage, --tier=N walks it up to Tier N, and --screenshot=/absolute/path.png saves
@@ -56,6 +66,9 @@ const ROCK_SECONDS: float = 3.4
 ## How quickly the view eases after the Hero (per second), so the Portrait is seen to move
 ## up the screen and the view settles after it.
 const SCROLL_RATE: float = 3.0
+## How long a look along the Stage eases, slow at both ends, at every Game Speed: the view is
+## the player's, not the game's pace (game ADR 0121).
+const LOOK_SECONDS: float = 0.6
 ## A link is a row of square dots this big, this far apart, kept this far from a Node.
 const DOT: float = 6.0
 const DOT_STEP: float = 16.0
@@ -96,6 +109,7 @@ var _run: Run = null
 var _icons: Dictionary[StageMap.Kind, Texture2D] = {}
 var _portrait: Texture2D
 var _bar: RunBar
+var _rail: StageRail
 var _satchel: SatchelWindow
 var _trove: TroveWindow
 var _label: PanelContainer
@@ -115,6 +129,16 @@ var _glow_levels: Dictionary[int, float] = {}
 var _halos: Dictionary[float, Texture2D] = {}
 ## Where the view is, in rows: the row framed at the bottom.
 var _scroll_row: float = 1.0
+## How many rows ahead of the Hero the view looks (back along the Stage, below zero).
+var _look: int = 0
+## A look's move under way: from and to which row, how far through it and how long it takes,
+## in seconds; none while _look_seconds is 0, when the view eases after the Hero.
+var _look_from: float = 0.0
+var _look_to: float = 0.0
+var _look_elapsed: float = 0.0
+var _look_seconds: float = 0.0
+## Notches of the wheel not yet a whole row, as a touchpad gives them.
+var _wheel: float = 0.0
 ## The Node being glided to, how far along (0 to 1) and how long it takes; -1 when the
 ## Hero stands still.
 var _gliding_to: int = -1
@@ -177,6 +201,13 @@ func begin(run: Run) -> void:
 	add_child(_bar)
 	_bar.show_run(run)
 	_bar.deckbox_pressed.connect(func() -> void: navigate.call(Screens.scene(RunFlow.open_deckbox())))
+	# Over the map and under the windows that open over it.
+	_rail = StageRail.new()
+	add_child(_rail)
+	_rail.ease_seconds = GameSpeed.seconds(StageRail.EASE_SECONDS, game_speed) if is_paced else 0.0
+	_rail.setup(_portrait, run.stage_visit.boss.sprite)
+	_rail.row_pressed.connect(look_at_row)
+	_rail.return_pressed.connect(return_to_hero)
 	# Under the Pause Menu, which opens over it. What it always draws is painted now, while the
 	# map is still behind the Scene Fade's black, so that opening it does not stall.
 	SatchelLook.warm()
@@ -196,6 +227,9 @@ func begin(run: Run) -> void:
 		_satchel.close()
 		return true
 	_scroll_row = StageMapLayout.framed_row(_hero_row())
+	_look = 0
+	_look_seconds = 0.0
+	_show_rail()
 	_links.ease_toward(run.stage_visit, -1, 1.0)
 	_ease_glows(1.0)
 	_scenery = SceneryLayout.place(run.stage_visit)
@@ -267,8 +301,70 @@ func run_bar() -> RunBar:
 	return _bar
 
 
+func stage_rail() -> StageRail:
+	return _rail
+
+
 func scroll_row() -> float:
 	return _scroll_row
+
+
+## Whether the view looks ahead of the Hero or back along the Stage, rather than at them.
+func is_looking() -> bool:
+	return _look != 0
+
+
+## The Key Bindings that say which keys look ahead and back: the Pause Menu's, which its
+## Controls Page changes.
+func key_bindings() -> KeyBindings:
+	return run_pause.key_bindings()
+
+
+## Moves the view a row up the Stage, unless it frames the Boss already.
+func look_ahead() -> void:
+	_look_by(1)
+
+
+## Moves the view a row down the Stage, unless it is at the Start already.
+func look_back() -> void:
+	_look_by(-1)
+
+
+## Moves the view so that [param row] is framed where the Hero's row is, or as near as
+## either end of the map allows: a click on the Stage Rail.
+func look_at_row(row: int) -> void:
+	_look_at(StageMapLayout.look_to(_hero_row(), row))
+
+
+## Brings the view back to the Hero: the return button.
+func return_to_hero() -> void:
+	_look_at(0)
+
+
+## Moves the view a row for each of [param notches] of the wheel, up the Stage (above zero)
+## or down it; parts of a notch add up.
+func wheel(notches: float) -> void:
+	_wheel += notches
+	var rows: int = int(_wheel)
+	_wheel -= rows
+	for step: int in absi(rows):
+		_look_by(signi(rows))
+
+
+## Does what pressing [param keycode] does on the map, Look ahead or Look back as the Key
+## Bindings say, and says whether the key was one of theirs. Under the Pause Menu, the Satchel
+## or the Trove's window no key is the map's.
+func press_key(keycode: Key) -> bool:
+	if _run == null or run_pause.is_open() or _satchel.is_open() or _trove.is_open():
+		return false
+	match key_bindings().map_action(keycode):
+		KeyBindings.Action.LOOK_AHEAD:
+			look_ahead()
+		KeyBindings.Action.LOOK_BACK:
+			look_back()
+		_:
+			return false
+	return true
 
 
 func is_gliding() -> bool:
@@ -341,6 +437,9 @@ func click_at(point: Vector2) -> bool:
 	if id == -1 or not glowing().has(id):
 		return false
 	var from: MapNode = _run.stage_visit.node()
+	# Setting off ends a look: the view follows the Hero.
+	_look = 0
+	_look_seconds = 0.0
 	_gliding_to = id
 	_glide = 0.0
 	_glide_seconds = StageMapLayout.glide_seconds(from, _run.stage_visit.map.nodes[id], game_speed)
@@ -349,28 +448,32 @@ func click_at(point: Vector2) -> bool:
 	return true
 
 
-## Names the Node under [param point] in the label, or hides it. Asked each frame from
-## where the cursor is; tests call it.
+## Names the Node under [param point] in the label, or hides it, and grows the Stage Rail's
+## box under it while a click there would move the view. Asked each frame from where the
+## cursor is; tests call it.
 func point_at(point: Vector2) -> void:
 	var id: int = -1
 	# Under the open Satchel or the Trove's window, the map is only dimmed.
 	if _gliding_to == -1 and not _satchel.is_open() and not _trove.is_open():
 		id = StageMapLayout.node_at(point, _run.stage_visit, _scroll_row)
 	_point(id)
+	var is_clickable: bool = _gliding_to == -1 and not _satchel.is_open() and not _trove.is_open() \
+		and not run_pause.is_open()
+	# Off the rail: its own place starts at its top left corner.
+	_rail.point_at(point - _rail.position if is_clickable else -Vector2.ONE)
 
 
-## Moves time on by [param delta] seconds: the glide, the view easing after the Hero, the
-## links easing, the rocking and breathing.
+## Moves time on by [param delta] seconds: the glide, the view easing along the Stage or after
+## the Hero, the links easing, the rocking and breathing, and the Stage Rail.
 func advance(delta: float) -> void:
 	_time += delta
 	if _gliding_to != -1:
 		_glide = minf(1.0, _glide + delta / _glide_seconds)
 		if _glide >= 1.0:
 			_arrive()
-	var target: float = StageMapLayout.framed_row(_hero_row())
-	_scroll_row = lerpf(_scroll_row, target, 1.0 - exp(-SCROLL_RATE * delta))
-	if absf(_scroll_row - target) < 0.002:
-		_scroll_row = target
+	_move_view(delta)
+	_show_rail()
+	_rail.frame(delta)
 	var step: float = 1.0 if not is_paced else delta / GameSpeed.seconds(StageMapLinks.FADE_SECONDS, game_speed)
 	_links.ease_toward(_run.stage_visit, _gliding_to, step)
 	_ease_glows(delta / GameSpeed.seconds(GLOW_FADE_SECONDS, game_speed) if is_paced else 1.0)
@@ -385,13 +488,27 @@ func _process(delta: float) -> void:
 	point_at(get_local_mouse_position())
 
 
-## A press on the map itself; buttons and the Run Bar take their own.
+## A press on the map itself, or a notch of the wheel over it; buttons, the Run Bar and the
+## Stage Rail's boxes take their own presses.
 func _gui_input(event: InputEvent) -> void:
 	var press: InputEventMouseButton = event as InputEventMouseButton
-	if press == null or not press.pressed or press.button_index != MOUSE_BUTTON_LEFT or _run == null:
+	if press == null or not press.pressed or _run == null:
 		return
-	if click_at(press.position):
+	if press.button_index == MOUSE_BUTTON_WHEEL_UP or press.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+		# A wheel that does not say how far it turned turned a notch.
+		var notches: float = press.factor if press.factor > 0.0 else 1.0
+		wheel(notches if press.button_index == MOUSE_BUTTON_WHEEL_UP else -notches)
 		accept_event()
+	elif press.button_index == MOUSE_BUTTON_LEFT and click_at(press.position):
+		accept_event()
+
+
+## The keys of Look ahead and Look back are taken here, before a button with the focus could
+## take Up or Down to move it. While the Pause Menu is open every key is its.
+func _input(event: InputEvent) -> void:
+	var key: InputEventKey = event as InputEventKey
+	if key != null and key.pressed and press_key(key.keycode):
+		get_viewport().set_input_as_handled()
 
 
 ## The glide is over: the Hero is on the Node, an encounter there opens the Deckbox, and a
@@ -417,6 +534,57 @@ func _hero_row() -> float:
 	if _gliding_to == -1:
 		return row
 	return lerpf(row, _run.stage_visit.map.nodes[_gliding_to].row, StageMapLayout.eased(_glide))
+
+
+## A row ahead ([param direction] 1) or back (-1), unless the view is at that end of the
+## Stage already: a look past an end is not counted.
+func _look_by(direction: int) -> void:
+	var hero: float = _hero_row()
+	if StageMapLayout.looked_row(hero, _look + direction) != StageMapLayout.looked_row(hero, _look):
+		_look_at(_look + direction)
+
+
+## Looks [param look] rows ahead of the Hero (back, below zero), easing there, unless the
+## Satchel, the Trove's window or the Pause Menu is open or the Hero glides.
+func _look_at(look: int) -> void:
+	if _run == null or look == _look or _gliding_to != -1 or _satchel.is_open() or _trove.is_open() \
+			or run_pause.is_open():
+		return
+	_look = look
+	var row: float = StageMapLayout.looked_row(_hero_row(), look)
+	if not is_paced:
+		_scroll_row = row
+		_look_seconds = 0.0
+		return
+	_look_from = _scroll_row
+	_look_to = row
+	_look_elapsed = 0.0
+	_look_seconds = LOOK_SECONDS
+
+
+## The view eases along the Stage while a look's move is under way, slow at both ends, and
+## otherwise after the Hero, wherever the look leaves it.
+func _move_view(delta: float) -> void:
+	if _look_seconds > 0.0:
+		_look_elapsed = minf(_look_seconds, _look_elapsed + delta)
+		var t: float = _look_elapsed / _look_seconds
+		_scroll_row = lerpf(_look_from, _look_to, (1.0 - cos(PI * t)) / 2.0)
+		if _look_elapsed >= _look_seconds:
+			_look_seconds = 0.0
+		return
+	var target: float = StageMapLayout.looked_row(_hero_row(), _look)
+	_scroll_row = lerpf(_scroll_row, target, 1.0 - exp(-SCROLL_RATE * delta))
+	if absf(_scroll_row - target) < 0.002:
+		_scroll_row = target
+
+
+## Hands the Stage Rail the rows walked, where the Hero and the view are, and the look.
+func _show_rail() -> void:
+	var walked: Dictionary[int, bool] = {}
+	for node: MapNode in _run.stage_visit.map.nodes:
+		if _run.stage_visit.is_visited(node.id):
+			walked[node.row] = true
+	_rail.show_view(walked, _hero_row(), _scroll_row, _look)
 
 
 func _point(id: int) -> void:

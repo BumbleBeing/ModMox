@@ -15,3 +15,7 @@ Until 13g the Encounter Screen compared key codes itself: Space passed, Z undid,
 ## Addendum: cancel closes an open Option Menu first (ADR 0073)
 
 While the Option Menu is open the cancel key closes it without choosing, and does nothing else: a cast being paid for goes on, and the next press cancels it as the Cancel button does. Before, it did nothing at priority while the menu was open, and canceled the cast while paying.
+
+## Addendum: an action is done on one screen, and only a key shared on one screen clashes (game ADR 0121)
+
+The Stage Map's Look ahead and Look back joined the encounter's actions, on Up and Down, which already raise and lower X. Each action belongs to one screen, the encounter's (`KeyBindings.ENCOUNTER_ACTIONS`) or the Stage Map's (`MAP_ACTIONS`), and a key does only that screen's actions there: `pressed_action()` answers for the encounter and `map_action()` for the map. The Controls Page draws a row red only when another action of the same screen has its key; a key an encounter's action and the map's share is no clash.

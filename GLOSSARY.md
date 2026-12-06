@@ -70,9 +70,9 @@ _Avoid_: Event (an engine term for a change to the game), room, space
 The map of a Stage's Nodes and the links between them, and the screen that shows it, where the Hero chooses which Node to go to next. The Hero moves one link at a time and must play an encounter before moving on.
 _Avoid_: Stage Navigation, navigation screen, world map, overworld
 
-**Map View**:
-The overlay that shows a Stage Map whole: its shape, every Node and the Path walked so far. The Stage Map itself shows only the Hero's row and the two rows ahead.
-_Avoid_: Minimap, full map, overview
+**Stage Rail**:
+The slim rail down the left of the Stage Map that always shows the whole Stage: a box for each row from the Start's up to the Boss's, lit once walked, the Hero's Portrait at their row and a bracket over the rows in view. The Stage Map frames the Hero's row near the bottom and the two rows ahead; Look ahead and Look back, or the wheel, move the view a row up or down the Stage, and a click on a row's box moves it there. While the view is off the Hero, the return button at the rail's foot, their Portrait with an arrow, brings it back.
+_Avoid_: Minimap, scroll bar, Map View
 
 **Map Backdrop**:
 The one picture behind a Stage's Stage Map, belonging to that Stage alone: as wide as the screen and as tall as the whole map, pixel art drawn six screen pixels to each of its own, never tiled and never dimmed. It scrolls with the map, so the Nodes sit on its ground. A Stage without one shows the plain slate.
@@ -608,11 +608,11 @@ A hurt player is Winded: their Portrait sinks quickly to the bottom of its Breat
 _Avoid_: Breathless, stunned
 
 **Key Binding**:
-The key that does one of the four actions that have a key: passing priority (Space), undo (Z), cancel (X) and holding priority (Control). Any single key can be bound to any of them, a modifier included; never Escape, which is the Pause Menu's, and never a combination or a mouse button. Two actions may share a key: a press of it does only the first of pass, undo and cancel bound to it, and holding priority goes with any of them. Cancel closes an open Option Menu before it cancels a cast. Buttons that name a key name the one bound. They are kept in the settings file.
+The key that does one of the actions that have a key. In an encounter: passing priority (Space), undo (Z), cancel (X), holding priority (Control), the previous and next answer (Left and Right) and raising and lowering X (Up and Down). On the Stage Map: Look ahead (Up) and Look back (Down). Any single key can be bound to any of them, a modifier included; never Escape, which is the Pause Menu's, and never a combination or a mouse button. Two actions may share a key: in an encounter a press of it does only the first of pass, undo and cancel bound to it, and holding priority goes with any of them. A key an encounter's action and the Stage Map's share is no clash, since no screen does both. Cancel closes an open Option Menu before it cancels a cast. Buttons that name a key name the one bound. They are kept in the settings file.
 _Avoid_: Hotkey, shortcut, keymap, control (the key)
 
 **Controls Page**:
-The page of the Pause Menu that the Controls button on its settings page opens: a row for each Key Binding showing its key, "Reset controls" and Back. A row that is clicked reads "Press a key…" and takes the next key pressed, Escape only stopping it waiting. Rows whose actions share a key are red.
+The page of the Pause Menu that the Controls button on its settings page opens: a row for each Key Binding showing its key, "Reset controls" and Back. A row that is clicked reads "Press a key…" and takes the next key pressed, Escape only stopping it waiting. Rows whose actions share a key on the same screen are red.
 _Avoid_: Keys page, keybind menu, input settings
 
 **Hold Panel**:

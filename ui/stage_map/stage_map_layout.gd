@@ -3,7 +3,9 @@ extends RefCounted
 ## Where the Stage Map draws things (milestone 17, signed off as prototypes/stage_map_screen):
 ## the map split into even cells, a row 320 pixels tall and a column 192 wide, each Node
 ## somewhere in its own cell; and the view, which frames the Hero's row near the bottom and
-## the two rows ahead under the Run Bar, scrolling only up and down. Pure: no Nodes.
+## the two rows ahead under the Run Bar, scrolling only up and down, and which the player can
+## look ahead and back along the Stage a row at a time, with the Stage Rail down the left
+## (game ADR 0121). Pure: no Nodes.
 
 const SCREEN: Vector2 = Vector2(1920, 1080)
 const BAR_HEIGHT: float = 96.0
@@ -34,12 +36,68 @@ const HALO_PIXELS: int = 32
 const HALO_REACH: float = 12.0
 const HALO_WIDEN: float = 1.1
 const HALO_ALPHAS: Array[float] = [0.5, 0.3, 0.15]
+## The Stage Rail (game ADR 0121): RAIL_WIDTH wide, down the left of the screen from
+## RAIL_MARGIN under the Run Bar to RAIL_GAP above the return button, which stands
+## RAIL_MARGIN in from the screen's corner, the rail centered over it. The first and last
+## rows' boxes stand RAIL_INSET in from the rail's ends.
+const RAIL_WIDTH: float = 44.0
+const RAIL_MARGIN: float = 24.0
+const RAIL_GAP: float = 16.0
+const RAIL_INSET: float = 22.0
+const RETURN_BUTTON_SIZE: Vector2 = Vector2(96, 112)
 
 
 ## The row framed at the bottom while the Hero is at [param hero_row], never past either
 ## end of the map.
 static func framed_row(hero_row: float) -> float:
 	return clampf(hero_row, 1.0, StageMap.ROWS - 2)
+
+
+## The row framed at the bottom while the view looks [param look] rows ahead of the Hero at
+## [param hero_row] (back along the Stage, below zero), never past either end of the map.
+static func looked_row(hero_row: float, look: int) -> float:
+	return framed_row(framed_row(hero_row) + look)
+
+
+## How many rows ahead of the Hero at [param hero_row] the view looks with [param row]
+## framed at the bottom, or as near as either end of the map allows (back, below zero).
+static func look_to(hero_row: float, row: int) -> int:
+	return roundi(framed_row(row) - framed_row(hero_row))
+
+
+## The rows in view with the view at [param scroll_row]: from the one at the screen's foot
+## (x) to the one at the Run Bar's (y), in parts of rows.
+static func rows_in_view(scroll_row: float) -> Vector2:
+	return Vector2(scroll_row - (SCREEN.y - FRAMED_ROW_Y) / ROW_PITCH, scroll_row + (FRAMED_ROW_Y - BAR_HEIGHT) / ROW_PITCH)
+
+
+## Where the Stage Rail is drawn on the screen.
+static func rail_rect() -> Rect2:
+	var top: float = BAR_HEIGHT + RAIL_MARGIN
+	var bottom: float = return_button_rect().position.y - RAIL_GAP
+	return Rect2(return_button_rect().get_center().x - RAIL_WIDTH / 2.0, top, RAIL_WIDTH, bottom - top)
+
+
+## Where the return button stands, eased in: at the Stage Rail's foot.
+static func return_button_rect() -> Rect2:
+	return Rect2(Vector2(RAIL_MARGIN, SCREEN.y - RAIL_MARGIN - RETURN_BUTTON_SIZE.y), RETURN_BUTTON_SIZE)
+
+
+## How far down the Stage Rail [param row] stands (in parts of rows): the Start's at its
+## foot, the Boss's at its top.
+static func rail_y(row: float) -> float:
+	var height: float = rail_rect().size.y
+	return height - RAIL_INSET - (row - 1.0) * _rail_step()
+
+
+## The row whose box on the Stage Rail is nearest [param y], down from the rail's top.
+static func rail_row_at(y: float) -> int:
+	var height: float = rail_rect().size.y
+	return clampi(roundi(1.0 + (height - RAIL_INSET - y) / _rail_step()), 1, StageMap.ROWS)
+
+
+static func _rail_step() -> float:
+	return (rail_rect().size.y - 2.0 * RAIL_INSET) / (StageMap.ROWS - 1)
 
 
 ## The center of the cell at [param row] and [param column] with the view at

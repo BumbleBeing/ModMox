@@ -1,11 +1,14 @@
 extends GutTest
-## Key Bindings: which key does each of the four actions that have one (13g, ADR 0034).
+## Key Bindings: which key does each action that has one (13g, ADR 0034): the encounter's,
+## and the Stage Map's Look ahead and Look back (game ADR 0121).
 
 const PATH: String = "user://test_key_bindings.cfg"
 const PASS: KeyBindings.Action = KeyBindings.Action.PASS
 const UNDO: KeyBindings.Action = KeyBindings.Action.UNDO
 const CANCEL: KeyBindings.Action = KeyBindings.Action.CANCEL
 const HOLD: KeyBindings.Action = KeyBindings.Action.HOLD
+const LOOK_AHEAD: KeyBindings.Action = KeyBindings.Action.LOOK_AHEAD
+const LOOK_BACK: KeyBindings.Action = KeyBindings.Action.LOOK_BACK
 
 
 func before_each() -> void:
@@ -23,7 +26,7 @@ func test_the_defaults_are_space_z_x_and_control() -> void:
 	assert_eq(keys.key_of(UNDO), KEY_Z)
 	assert_eq(keys.key_of(CANCEL), KEY_X)
 	assert_eq(keys.key_of(HOLD), KEY_CTRL)
-	assert_eq(KeyBindings.ACTIONS.size(), 8)
+	assert_eq(KeyBindings.ACTIONS.size(), 10)
 
 
 func test_the_arrows_move_the_selected_answer_and_step_x() -> void:
@@ -38,6 +41,49 @@ func test_the_arrows_move_the_selected_answer_and_step_x() -> void:
 	assert_eq(KeyBindings.name_of(KeyBindings.Action.NEXT_ANSWER), "Next answer")
 	assert_eq(KeyBindings.name_of(KeyBindings.Action.RAISE_X), "Raise X")
 	assert_eq(KeyBindings.name_of(KeyBindings.Action.LOWER_X), "Lower X")
+
+
+## LA8: Look ahead and Look back are the Stage Map's, on Up and Down until rebound.
+func test_the_stage_map_looks_ahead_with_up_and_back_with_down() -> void:
+	var keys: KeyBindings = KeyBindings.new()
+
+	assert_eq(keys.key_of(LOOK_AHEAD), KEY_UP)
+	assert_eq(keys.key_of(LOOK_BACK), KEY_DOWN)
+	assert_eq(KeyBindings.name_of(LOOK_AHEAD), "Look ahead")
+	assert_eq(KeyBindings.name_of(LOOK_BACK), "Look back")
+	assert_eq(keys.map_action(KEY_UP), LOOK_AHEAD)
+	assert_eq(keys.map_action(KEY_DOWN), LOOK_BACK)
+	assert_eq(keys.map_action(KEY_SPACE), KeyBindings.NOTHING, "Passing is the encounter's.")
+
+
+## LA8: an encounter's key does only an encounter's action, and the Stage Map's only the map's,
+## so Up raises X in an encounter and looks ahead on the map.
+func test_the_encounter_and_the_stage_map_each_do_only_their_own_actions() -> void:
+	var keys: KeyBindings = KeyBindings.new()
+
+	assert_eq(keys.pressed_action(KEY_UP), KeyBindings.Action.RAISE_X)
+	keys.bind(KeyBindings.Action.RAISE_X, KEY_W)
+	assert_eq(keys.pressed_action(KEY_UP), KeyBindings.NOTHING, "Look ahead is not the encounter's.")
+	keys.bind(LOOK_AHEAD, KEY_SPACE)
+	assert_eq(keys.pressed_action(KEY_SPACE), PASS)
+	assert_eq(keys.map_action(KEY_SPACE), LOOK_AHEAD)
+
+
+## LA8: a key shared by an encounter's action and the map's is no clash, since no screen does
+## both; two of the map's on one key are.
+func test_only_actions_of_one_screen_that_share_a_key_clash() -> void:
+	var keys: KeyBindings = KeyBindings.new()
+
+	assert_false(keys.is_shared(KeyBindings.Action.RAISE_X), "Up raises X and looks ahead.")
+	assert_false(keys.is_shared(LOOK_AHEAD))
+	assert_false(keys.is_shared(LOOK_BACK))
+
+	keys.bind(LOOK_BACK, KEY_UP)
+
+	assert_true(keys.is_shared(LOOK_AHEAD))
+	assert_true(keys.is_shared(LOOK_BACK))
+	assert_false(keys.is_shared(KeyBindings.Action.RAISE_X))
+	assert_eq(keys.map_action(KEY_UP), LOOK_AHEAD, "Look ahead comes before Look back.")
 
 
 func test_a_key_does_the_action_it_is_bound_to() -> void:
@@ -130,6 +176,18 @@ func test_saved_bindings_are_read_back_with_the_other_settings() -> void:
 	assert_eq(read.key_bindings.key_of(HOLD), KEY_SHIFT)
 	assert_eq(read.key_bindings.key_of(UNDO), KEY_Z)
 	assert_eq(read.game_speed, GameSpeed.Speed.FAST)
+
+
+## LA8: the Stage Map's keys are kept with the others.
+func test_the_look_keys_are_read_back_with_the_other_settings() -> void:
+	var settings: GameSettings = GameSettings.new()
+	settings.key_bindings.bind(LOOK_AHEAD, KEY_W)
+
+	assert_true(settings.save_to(PATH))
+	var read: KeyBindings = GameSettings.load_from(PATH).key_bindings
+
+	assert_eq(read.key_of(LOOK_AHEAD), KEY_W)
+	assert_eq(read.key_of(LOOK_BACK), KEY_DOWN)
 
 
 func test_a_key_the_game_does_not_know_or_a_missing_line_gives_the_default() -> void:

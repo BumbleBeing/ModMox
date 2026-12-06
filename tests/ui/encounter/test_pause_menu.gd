@@ -204,7 +204,10 @@ func test_the_settings_page_has_a_keys_button_that_opens_the_controls_page() -> 
 	assert_eq(menu.key_button(KeyBindings.Action.NEXT_ANSWER).text, "RIGHT")
 	assert_eq(menu.key_button(KeyBindings.Action.RAISE_X).text, "UP")
 	assert_eq(menu.key_button(KeyBindings.Action.LOWER_X).text, "DOWN")
-	assert_eq(menu.window_rect(), EncounterLayout.pause_rect(10, FIELD), "Eight rows, Reset controls and Back.")
+	assert_eq(menu.key_button(KeyBindings.Action.LOOK_AHEAD).text, "UP", "Game ADR 0121: the Stage Map's keys.")
+	assert_eq(menu.key_button(KeyBindings.Action.LOOK_BACK).text, "DOWN")
+	assert_false(menu.shows_shared(KeyBindings.Action.LOOK_AHEAD), "Up raises X only in an encounter.")
+	assert_eq(menu.window_rect(), EncounterLayout.pause_rect(12, FIELD), "Ten rows, Reset controls and Back.")
 	assert_true(FIELD.encloses(menu.window_rect()), "Still inside the battlefield.")
 
 	menu.button(PauseMenu.BACK).pressed.emit()
