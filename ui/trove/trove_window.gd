@@ -12,10 +12,9 @@ extends Control
 ## the Hero's Portrait, their name and the three Armor Slots, each showing the Armor Worn there
 ## or the faint outline of its kind. Beside it the three Items are stacked on parchment as the
 ## Satchel's entries are (SatchelEntries), sharing the column's height, each with its own Take
-## button. A first click on Take turns it to Confirm, the cursor leaving turns it back, and a
-## second click takes the Item through RunFlow, which saves the run: its entry is ringed in
-## white while the other two fade to a quarter over the fade, an Armor put on shows in its
-## Armor Slot at once, ringed too, and no button takes a click. After TroveLook.HOLD_SECONDS at
+## button. A click on Take takes the Item through RunFlow, which saves the run: its entry is
+## ringed in white while the other two fade to a quarter over the fade, an Armor put on shows
+## in its Armor Slot at once, ringed too, and no button takes a click. After TroveLook.HOLD_SECONDS at
 ## the Game Speed the window fades out as it faded in, and the Stage Map takes clicks again from
 ## the moment it starts to. Nothing but a take closes it: not a click on the dimmed ground, nor
 ## a key. The Run Bar's Satchel and Deckbox buttons work above the dimming, the Satchel opening
@@ -31,7 +30,6 @@ signal closed
 const FLAG: String = "--trove"
 const TITLE: String = "Trove"
 const TAKE: String = "Take"
-const CONFIRM: String = "Confirm"
 
 ## How long it fades in and out, and how long a take shows before it does: none until
 ## use_pace() gives the Game Speed's, so that a test sees everything at once.
@@ -444,9 +442,8 @@ func _fit_paper(panel: PanelContainer) -> void:
 	panel.add_theme_stylebox_override("panel", SatchelLook.paper_style(height))
 
 
-## The Take button of the Item [param index], in the Steel Frame as the Spoils' Continue is. Its
-## first click turns it to Confirm, its second takes the Item, and the cursor leaving it turns
-## it back, as the Satchel's sell button does.
+## The Take button of the Item [param index], in the Steel Frame as the Spoils' Continue is. A
+## click takes the Item.
 func _take_button(index: int) -> Button:
 	var button: Button = Button.new()
 	button.text = TAKE
@@ -462,16 +459,8 @@ func _take_button(index: int) -> Button:
 		button.add_theme_color_override(state, Color.WHITE)
 	button.add_theme_color_override("font_disabled_color", ButtonShading.DISABLED_TEXT)
 	button.pressed.connect(func() -> void:
-		if _taken != -1:
-			return
-		if button.text == TAKE:
-			button.text = CONFIRM
-			return
-		_take(index))
-	button.mouse_exited.connect(func() -> void:
-		# Not once an Item is taken, nor while the button is being taken away.
-		if _taken == -1 and button.is_inside_tree() and not button.is_queued_for_deletion():
-			button.text = TAKE)
+		if _taken == -1:
+			_take(index))
 	return button
 
 

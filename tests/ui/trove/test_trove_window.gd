@@ -3,9 +3,8 @@ extends GutTest
 ## window over the Stage Map, driven by real mouse events. It opens when the glide onto a
 ## Trove's Node ends, in the Spoils' window style with "Trove" on its bar, the Worn column down
 ## its left and the three Items stacked beside it as the Satchel's entries are, each with its
-## own Take button. A first click turns it to Confirm, the cursor leaving turns it back, and a
-## second click takes the Item: its entry is ringed, the other two fade, and after a moment
-## the window closes to the Stage Map. Nothing else closes it. The Run Bar stays lit above the
+## own Take button. A click on Take takes the Item: its entry is ringed, the other two fade, and
+## after a moment the window closes to the Stage Map. Nothing else closes it. The Run Bar stays lit above the
 ## dimming.
 
 const Walk := preload("res://tests/support/trove_walk.gd")
@@ -94,34 +93,14 @@ func test_the_worn_column_shows_the_hero_and_their_armor_slots() -> void:
 		assert_eq(_trove().slot_picture(slot).texture, SatchelLook.slot_outline(slot))
 
 
-## S5: a first click on Take turns it to "Confirm", the cursor leaving turns it back, and
-## nothing is taken.
-func test_a_first_click_turns_take_to_confirm_and_leaving_turns_it_back() -> void:
-	await _open_at_the_trove(true)
-	var held: Array = _held()
-	var take: Button = _trove().take_button(1)
-	assert_eq(take.text, "Take")
-
-	await _click(_center(take))
-	assert_eq(take.text, "Confirm")
-	assert_eq(_trove().taken(), -1)
-	assert_eq(_held(), held)
-
-	await _move_mouse(Vector2(100, 600))
-	assert_eq(take.text, "Take")
-	assert_eq(_held(), held)
-	assert_not_null(_run.trove_offer())
-
-
-## S6: a second click takes the Item: its entry is ringed, the other two fade, and no button
-## takes a click.
-func test_a_second_click_takes_the_item() -> void:
+## S5, S6: one click on Take takes the Item: its entry is ringed, the other two fade, and no
+## button takes a click.
+func test_a_click_on_take_takes_the_item() -> void:
 	await _open_at_the_trove(true)
 	var mod: Mod = _run.trove_offer().items()[1] as Mod
 	var held: int = _run.held_mods.count_of(mod)
 	var take: Button = _trove().take_button(1)
 
-	await _click(_center(take))
 	await _click(_center(take))
 
 	assert_eq(_trove().taken(), 1)
@@ -136,7 +115,6 @@ func test_a_second_click_takes_the_item() -> void:
 		assert_true(_trove().take_button(index).disabled, "button %d" % index)
 	var after: Array = _held()
 	await _click(_center(_trove().take_button(0)))
-	await _click(_center(_trove().take_button(0)))
 	assert_eq(_held(), after, "no button takes a click")
 
 
@@ -144,7 +122,6 @@ func test_a_second_click_takes_the_item() -> void:
 func test_after_the_moment_the_window_closes_to_the_map() -> void:
 	await _open_at_the_trove(true)
 	var take: Button = _trove().take_button(2)
-	await _click(_center(take))
 	await _click(_center(take))
 	assert_true(_trove().is_open(), "for the moment after the take")
 
@@ -227,7 +204,6 @@ func test_not_paced_it_opens_and_closes_at_once() -> void:
 	await wait_process_frames(3)
 	var take: Button = _trove().take_button(0)
 	await _click(_center(take))
-	await _click(_center(take))
 	assert_eq(_trove().taken(), 0)
 	_trove().advance(0.0)
 	assert_false(_trove().is_open())
@@ -237,7 +213,6 @@ func test_not_paced_it_opens_and_closes_at_once() -> void:
 ## S11: a click on an emptied Trove's Node does nothing.
 func test_a_click_on_an_emptied_troves_node_does_nothing() -> void:
 	await _open_at_the_trove(true)
-	await _click(_center(_trove().take_button(1)))
 	await _click(_center(_trove().take_button(1)))
 	_trove().advance(1.0)
 	await wait_process_frames(2)
