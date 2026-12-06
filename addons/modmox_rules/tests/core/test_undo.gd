@@ -121,6 +121,34 @@ func test_a_replay_of_a_game_with_undos_matches_the_original() -> void:
 	assert_eq(replayed.villain().life, 17)
 
 
+## The answers behind the last undo barrier are settled: undo reaches back to them and no
+## further. Handing the other player priority settles every answer.
+func test_the_answers_behind_the_last_barrier_are_settled() -> void:
+	var engine: MmEngine = _hero_with_bolt(3, 2)
+	var lands: Array[int] = engine.game_state().battlefield.object_ids()
+	var settled: int = engine.settled_decision_count()
+	engine.submit(Scenario.activate_index(engine.pending_decision() as PriorityDecision, lands[0]))
+	engine.submit(Scenario.activate_index(engine.pending_decision() as PriorityDecision, lands[1]))
+
+	assert_eq(engine.settled_decision_count(), settled, "A mana ability can be undone, so it settles nothing.")
+	for undone: int in engine.decision_count() - settled:
+		assert_eq(engine.undo(), "")
+	assert_false(engine.can_undo())
+	Scenario.pass_priority(engine)
+	assert_eq(engine.settled_decision_count(), engine.decision_count())
+
+
+## Once the encounter is over every answer is settled.
+func test_every_answer_is_settled_once_the_encounter_is_over() -> void:
+	var engine: MmEngine = _hero_with_bolt(3, 2)
+	var lands: Array[int] = engine.game_state().battlefield.object_ids()
+	engine.submit(Scenario.activate_index(engine.pending_decision() as PriorityDecision, lands[0]))
+
+	engine.concede(engine.villain())
+
+	assert_eq(engine.settled_decision_count(), engine.decision_count())
+
+
 func _hero_with_bolt(game_turn: int, lands: int = 1) -> MmEngine:
 	var cards: Array[MmCardDefinition] = Scenario.deck_of(Scenario.basic_land("Mountain"), 20, Scenario.bolt(), 20)
 	var engine: MmEngine = Scenario.find_engine(Scenario.setup_with(cards, Scenario.copies(Scenario.vanilla("Card"), 40)),

@@ -8,6 +8,8 @@ const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const DefaultAnswerAgent := preload("res://addons/modmox_rules/tests/support/default_answer_agent.gd")
 const FOREST: String = "res://content/cards/alpha/forest.tres"
 const BIG_GULP: String = "res://content/potions/big_gulp.tres"
+const HERO: int = MmEncounterSetup.HERO_PLAYER_ID
+const VILLAIN: int = MmEncounterSetup.VILLAIN_PLAYER_ID
 
 
 ## S7: each answer is recorded with who gave it, its decision's words and the answer; a
@@ -98,6 +100,78 @@ func test_the_presenter_records_its_own_encounter() -> void:
 
 	assert_eq(record["answers"], [])
 	assert_eq(record["turns"], 0)
+
+
+## The presenter keeps its record as the encounter is played, a few answers each poll, so
+## that nothing is left to work out once it is over: working the whole encounter out then
+## froze the game for seconds as the Hero pressed Continue. It is what record_of() works out.
+func test_the_presenter_keeps_its_record_as_the_encounter_is_played() -> void:
+	var setup: MmEncounterSetup = _forests()
+	var presenter: EncounterPresenter = _started(setup)
+	var twin: MmEngine = MmEngine.start(setup)
+	_play_in_step(presenter, twin, func(running: MmEngine) -> bool: return running.game_state().game_turn >= 5)
+	presenter.concede()
+	twin.concede(twin.hero())
+
+	for frame: int in 200:
+		presenter.poll()
+
+	assert_eq(presenter.answers_left_to_record(), 0, "Polling worked the record out before it was asked for.")
+	assert_eq(presenter.record(), EncounterPresenter.record_of(setup, twin.decision_log()))
+
+
+## A record asked for mid-encounter, as a report asks, holds the answers that may still be
+## undone; the encounter goes on, and an answer undone never reaches the record at its end.
+func test_a_record_asked_for_mid_encounter_holds_answers_that_may_still_be_undone() -> void:
+	var setup: MmEncounterSetup = _forests()
+	var presenter: EncounterPresenter = _started(setup)
+	var twin: MmEngine = MmEngine.start(setup)
+	_play_in_step(presenter, twin, func(running: MmEngine) -> bool:
+		var priority: PriorityDecision = running.pending_decision() as PriorityDecision
+		return running.game_state().game_turn >= 3 and priority != null and priority.player_id == HERO \
+			and Scenario.action_index(priority, func(action: MmAction) -> bool: return action is PlayLandAction) != -1)
+	var land: int = Scenario.action_index(twin.pending_decision() as PriorityDecision,
+		func(action: MmAction) -> bool: return action is PlayLandAction)
+	assert_eq(presenter.answer(land), "")
+	twin.submit(land)
+	presenter.poll()
+
+	var so_far: Dictionary = presenter.record()
+
+	assert_eq(so_far, EncounterPresenter.record_of(setup, twin.decision_log()))
+	assert_string_contains(str(so_far["answers"].back().get("chosen", "")), "play land")
+	assert_eq(presenter.undo(), "")
+	assert_eq(twin.undo(), "")
+	_play_in_step(presenter, twin, func(running: MmEngine) -> bool: return running.game_state().game_turn >= 5)
+	presenter.concede()
+	twin.concede(twin.hero())
+	assert_eq(presenter.record(), EncounterPresenter.record_of(setup, twin.decision_log()))
+
+
+## A presenter of [param setup], its Villain answering as Scenario.autoplay() does, asking the
+## Hero at every priority, started.
+func _started(setup: MmEncounterSetup) -> EncounterPresenter:
+	var presenter: EncounterPresenter = EncounterPresenter.new(setup, DefaultAnswerAgent.new())
+	presenter.set_auto_passing(false)
+	presenter.start()
+	return presenter
+
+
+## Plays [param presenter] and [param twin] in step, both Villains and the Hero answering as
+## Scenario.autoplay() does, a poll after each of the Hero's answers as a frame would make it,
+## until [param is_done] says so of the twin at a decision of the Hero's.
+func _play_in_step(presenter: EncounterPresenter, twin: MmEngine, is_done: Callable) -> void:
+	var driver: MmEncounterDriver = MmEncounterDriver.new(twin, {VILLAIN: DefaultAnswerAgent.new()} as Dictionary[int, MmAgent])
+	for answered: int in 1000:
+		presenter.wait_until_idle()
+		driver.run()
+		if twin.is_over() or is_done.call(twin):
+			return
+		var answer: Variant = Scenario.default_answer(twin.pending_decision())
+		assert_eq(presenter.answer(answer), "", "The twin and the presenter are in step.")
+		twin.submit(answer)
+		presenter.poll()
+	fail_test("The encounter never got there.")
 
 
 func _forests() -> MmEncounterSetup:

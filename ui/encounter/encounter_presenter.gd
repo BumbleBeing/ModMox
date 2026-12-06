@@ -40,6 +40,8 @@ const PAYING: String = "Your mana is being paid."
 const STOPPED: String = "The encounter has been left."
 const NO_TURN: int = -1
 const NOT_CHECKED: int = -1
+## How many settled answers the record works out at each poll, a few milliseconds' work.
+const RECORD_ANSWERS_EACH_POLL: int = 2
 
 ## The steps auto-pass stops at. Change them with toggle_stop().
 var stops: StepStops = StepStops.new()
@@ -131,12 +133,17 @@ var _printed_names: Dictionary[MmRunCard, String] = {}
 ## The setup the encounter began from, which says what each Emblem and Potion was authored
 ## as: the engine's views carry no file names.
 var _setup: MmEncounterSetup
+## What the encounter gives the Run Log, worked out as it is played: each answer once it is
+## settled, a few at each poll. Working out the whole encounter only as it ended froze the
+## game for seconds when the Hero pressed Continue.
+var _record: Record
 
 
 ## An encounter from [param setup], with [param villain_agent] answering for the Villain
 ## and nobody for the Hero. Nothing runs until start().
 func _init(setup: MmEncounterSetup, villain_agent: MmAgent) -> void:
 	_setup = setup
+	_record = Record.new(setup)
 	_engine = MmEngine.start(setup)
 	_villain_agent = villain_agent
 	_driver = MmEncounterDriver.new(_engine, {VILLAIN: villain_agent} as Dictionary[int, MmAgent])
@@ -146,8 +153,18 @@ func _init(setup: MmEncounterSetup, villain_agent: MmAgent) -> void:
 
 ## What the encounter gives the Run Log (milestone 21, ADR 0074), as record_of() works it
 ## out. Ask it only once the encounter is over or stopped, never while the Villain thinks.
+## Only the answers not yet worked out at a poll are worked out now: once the encounter is
+## over, hardly any.
 func record() -> Dictionary:
-	return record_of(_setup, _engine.decision_log())
+	var answers: Array = _engine.decision_log()
+	_record.feed(answers, _engine.settled_decision_count())
+	return _record.result_with(answers)
+
+
+## How many of the encounter's answers the record has still to work out: record() works them
+## out at once, and each poll() a few.
+func answers_left_to_record() -> int:
+	return _engine.decision_count() - _record.fed()
 
 
 ## What the encounter from [param setup] answered with [param answers] gives the Run Log:
@@ -159,58 +176,9 @@ func record() -> Dictionary:
 ## places in the setup, for the run to use up (milestone 24). It is worked out on an engine of
 ## its own fed the same answers, which is how the Run Log is replayed too.
 static func record_of(setup: MmEncounterSetup, answers: Array) -> Dictionary:
-	var engine: MmEngine = MmEngine.start(setup)
-	var lines: Array = []
-	for answer: Variant in answers:
-		if answer is Array and answer.size() == 2 and str(answer[0]) == MmEngine.CONCEDE:
-			var conceding: MmPlayer = engine.game_state().player(int(answer[1]))
-			lines.append({"by": _who(int(answer[1])), "decision": "concede", "answer": answer})
-			engine.concede(conceding)
-			continue
-		var decision: MmPendingDecision = engine.pending_decision()
-		if decision == null:
-			break
-		var line: Dictionary = {"by": _who(decision.player_id), "decision": decision.describe(), "answer": answer}
-		var actions: Array[MmAction] = _actions_of(decision)
-		if not actions.is_empty() and typeof(answer) == TYPE_INT and answer >= 0 and answer < actions.size():
-			line["options"] = actions.size()
-			line["chosen"] = _words_of(engine, actions[answer])
-		lines.append(line)
-		var refusal: String = engine.submit(answer)
-		if refusal != "":
-			line["refused"] = refusal
-			break
-	var winners: Dictionary[MmEngine.Outcome, String] = {
-		MmEngine.Outcome.HERO_WON: "hero", MmEngine.Outcome.VILLAIN_WON: "villain", MmEngine.Outcome.DRAW: "draw",
-	}
-	return {
-		"answers": lines, "winner": winners.get(engine.outcome(), ""), "turns": engine.game_state().game_turn,
-		"hero_life": engine.hero().life, "villain_life": engine.villain().life,
-		"potions_used": engine.used_potion_indexes(engine.hero()),
-	}
-
-
-static func _who(player_id: int) -> String:
-	return "hero" if player_id == HERO else "villain"
-
-
-## The Actions [param decision] is answered from by index, or none.
-static func _actions_of(decision: MmPendingDecision) -> Array[MmAction]:
-	if decision is PriorityDecision:
-		return (decision as PriorityDecision).actions
-	if decision is PayManaDecision:
-		return (decision as PayManaDecision).actions
-	return []
-
-
-## [param action]'s own words, with the name of the card it is about.
-static func _words_of(engine: MmEngine, action: MmAction) -> String:
-	var words: String = action.describe()
-	if "object_id" in action:
-		var game_object: MmGameObject = engine.game_state().object(int(action.get("object_id")))
-		if game_object != null:
-			words += " (%s)" % engine.game_state().characteristics_of(game_object).name
-	return words
+	var made: Record = Record.new(setup)
+	made.feed(answers, answers.size())
+	return made.result()
 
 
 ## Hands out the first snapshot and sets the Villain thinking if it is theirs to decide.
@@ -335,8 +303,10 @@ func x_payment_plan(x: int) -> PaymentPlan:
 
 ## Call every frame on the main thread: once the Villain has answered and the last snapshot
 ## has been up for its wait, carries on; and makes a pass for the Hero that was put off
-## while a step was shown. Time spent paused counts toward the waits (A368).
+## while a step was shown. Time spent paused counts toward the waits (A368). The record
+## works out a few more of the answers that are settled, paused or not.
 func poll() -> void:
+	_keep_record()
 	if _is_paused:
 		return
 	var now: int = clock.call()
@@ -977,3 +947,124 @@ func _art_key(seen: MmObjectView) -> String:
 
 func _busy() -> String:
 	return BUSY_FORMAT % names.starting(VILLAIN)
+
+
+## Works out a few more of the settled answers for the record, unless the Villain is
+## thinking: the engine is the worker's then.
+func _keep_record() -> void:
+	if _task != -1:
+		return
+	var settled: int = _engine.settled_decision_count()
+	if _record.fed() < settled:
+		_record.feed(_engine.decision_log(), mini(settled, _record.fed() + RECORD_ANSWERS_EACH_POLL))
+
+
+## What an encounter gives the Run Log, as record_of() says, worked out on an engine of its
+## own fed the encounter's answers in order, as many at a time as it is handed.
+class Record:
+	extends RefCounted
+
+	var _setup: MmEncounterSetup
+	var _engine: MmEngine
+	var _lines: Array = []
+	## How many of the encounter's answers it has been fed, those after it stopped among them.
+	var _fed: int = 0
+	## Whether an answer was refused, or came once the encounter was over: nothing after it
+	## is recorded.
+	var _has_stopped: bool = false
+
+	func _init(setup: MmEncounterSetup) -> void:
+		_setup = setup
+		_start()
+
+	## How many of the encounter's answers it has been fed.
+	func fed() -> int:
+		return _fed
+
+	## Feeds it [param answers], the encounter's, from the first it has not been fed up to
+	## [param end].
+	func feed(answers: Array, end: int) -> void:
+		while _fed < end:
+			var answer: Variant = answers[_fed]
+			_fed += 1
+			if not _has_stopped:
+				_take(answer)
+
+	## What it gives the Run Log once fed [param answers] to their end. Those it had not been
+	## fed are taken back again afterwards, as an undo takes them back (ADR 0015), since the
+	## encounter may still undo them: they are the ones that are not settled.
+	func result_with(answers: Array) -> Dictionary:
+		if _fed >= answers.size():
+			return result()
+		var fed_before: int = _fed
+		var lines_before: int = _lines.size()
+		var had_stopped: bool = _has_stopped
+		var decisions_before: int = _engine.decision_count()
+		feed(answers, answers.size())
+		var made: Dictionary = result()
+		while _engine.decision_count() > decisions_before:
+			if _engine.undo() != "":
+				push_error("The record could not take back an answer that was not settled; it starts again.")
+				_start()
+				return made
+		_fed = fed_before
+		_lines.resize(lines_before)
+		_has_stopped = had_stopped
+		return made
+
+	## What it gives the Run Log, fed what it has been fed.
+	func result() -> Dictionary:
+		var winners: Dictionary[MmEngine.Outcome, String] = {
+			MmEngine.Outcome.HERO_WON: "hero", MmEngine.Outcome.VILLAIN_WON: "villain", MmEngine.Outcome.DRAW: "draw",
+		}
+		return {
+			"answers": _lines.duplicate(true), "winner": winners.get(_engine.outcome(), ""),
+			"turns": _engine.game_state().game_turn, "hero_life": _engine.hero().life,
+			"villain_life": _engine.villain().life, "potions_used": _engine.used_potion_indexes(_engine.hero()),
+		}
+
+	func _start() -> void:
+		_engine = MmEngine.start(_setup)
+		_lines = []
+		_fed = 0
+		_has_stopped = false
+
+	func _take(answer: Variant) -> void:
+		if answer is Array and answer.size() == 2 and str(answer[0]) == MmEngine.CONCEDE:
+			_lines.append({"by": _who(int(answer[1])), "decision": "concede", "answer": answer})
+			_engine.concede(_engine.game_state().player(int(answer[1])))
+			return
+		var decision: MmPendingDecision = _engine.pending_decision()
+		if decision == null:
+			_has_stopped = true
+			return
+		var line: Dictionary = {"by": _who(decision.player_id), "decision": decision.describe(), "answer": answer}
+		var actions: Array[MmAction] = _actions_of(decision)
+		if not actions.is_empty() and typeof(answer) == TYPE_INT and answer >= 0 and answer < actions.size():
+			line["options"] = actions.size()
+			line["chosen"] = _words_of(actions[answer])
+		_lines.append(line)
+		var refusal: String = _engine.submit(answer)
+		if refusal != "":
+			line["refused"] = refusal
+			_has_stopped = true
+
+	static func _who(player_id: int) -> String:
+		return "hero" if player_id == HERO else "villain"
+
+	## The Actions [param decision] is answered from by index, or none.
+	static func _actions_of(decision: MmPendingDecision) -> Array[MmAction]:
+		if decision is PriorityDecision:
+			return (decision as PriorityDecision).actions
+		if decision is PayManaDecision:
+			return (decision as PayManaDecision).actions
+		return []
+
+	## [param action]'s own words, with the name of the card it is about.
+	func _words_of(action: MmAction) -> String:
+		var words: String = action.describe()
+		if "object_id" in action:
+			var game_object: MmGameObject = _engine.game_state().object(int(action.get("object_id")))
+			if game_object != null:
+				words += " (%s)" % _engine.game_state().characteristics_of(game_object).name
+		return words

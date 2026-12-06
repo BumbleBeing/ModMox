@@ -9,3 +9,4 @@
 ## Minor
 
 - A Trove's Take takes the Item at once, without asking to Confirm.
+- Pressing Continue after an encounter no longer freezes the game for seconds before the Spoils; quitting or abandoning mid-encounter and sending a report no longer stall either.

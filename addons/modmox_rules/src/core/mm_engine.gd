@@ -275,6 +275,13 @@ func decision_count() -> int:
 	return _decisions_before_copy + _decision_log.size()
 
 
+## How many of those answers are settled: behind the last undo barrier, where no undo,
+## canceled cast or rewind can reach them (ADR 0015). Once the encounter is over, every one.
+## The game works out what each settled answer gives the Run Log as the encounter goes.
+func settled_decision_count() -> int:
+	return decision_count() if is_over() else _decisions_before_copy + _checkpoint_log_size
+
+
 ## Whether this is a Simulation Copy (ADR 0020).
 func is_simulation() -> bool:
 	return _is_simulation
