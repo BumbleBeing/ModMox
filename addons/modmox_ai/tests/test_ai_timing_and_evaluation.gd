@@ -38,11 +38,11 @@ func test_the_evaluator_counts_a_pump_until_end_of_turn() -> void:
 		[Scenario.pump_spell("Pump", 1, 1)])
 	assert_not_null(engine)
 	var lions: int = Scenario.permanent_named(engine, engine.hero().id, "Savannah Lions")
-	var before: int = AiBoardEvaluator.creature_value(engine.game_state(), engine.game_state().object(lions))
+	var before: int = AiBoardEvaluator.creature_value(engine.game_state(), engine.game_state().object(lions), AiProfile.new())
 
 	Scenario.cast_and_resolve(engine, "Pump", [MmReference.to_object(lions)])
 
-	assert_eq(AiBoardEvaluator.creature_value(engine.game_state(), engine.game_state().object(lions)), before + 25,
+	assert_eq(AiBoardEvaluator.creature_value(engine.game_state(), engine.game_state().object(lions), AiProfile.new()), before + 25,
 		"+1/+1 is worth 15 + 10.")
 
 
@@ -51,7 +51,7 @@ func test_flying_is_worth_ten_per_point_of_power() -> void:
 	assert_not_null(engine)
 	var state: MmGameState = engine.game_state()
 
-	var angel: int = AiBoardEvaluator.creature_value(state, state.object(Scenario.permanent_named(engine, engine.hero().id, "Serra Angel")))
+	var angel: int = AiBoardEvaluator.creature_value(state, state.object(Scenario.permanent_named(engine, engine.hero().id, "Serra Angel")), AiProfile.new())
 
 	# 80 + 15 x 4 + 10 x 4 + 5 x 0 (a free copy), flying 10 x 4, vigilance 5 x 8.
 	assert_eq(angel, 80 + 60 + 40 + 0 + 40 + 40)
@@ -63,8 +63,8 @@ func test_lifelink_is_worth_ten_and_ten_per_point_of_power() -> void:
 	assert_not_null(engine)
 	var state: MmGameState = engine.game_state()
 
-	var cleric: int = AiBoardEvaluator.creature_value(state, state.object(Scenario.permanent_named(engine, engine.hero().id, "Cleric")))
-	var guard: int = AiBoardEvaluator.creature_value(state, state.object(Scenario.permanent_named(engine, engine.hero().id, "Guard")))
+	var cleric: int = AiBoardEvaluator.creature_value(state, state.object(Scenario.permanent_named(engine, engine.hero().id, "Cleric")), AiProfile.new())
+	var guard: int = AiBoardEvaluator.creature_value(state, state.object(Scenario.permanent_named(engine, engine.hero().id, "Guard")), AiProfile.new())
 
 	assert_eq(cleric - guard, 10 + 10 * 3, "Counted once however many times it has it.")
 
@@ -119,10 +119,9 @@ func test_a_one_shot_token_is_worth_about_a_cheap_card_in_hand() -> void:
 	for permanent: MmGameObject in state.battlefield.objects():
 		values[state.characteristics_of(permanent).name] = AiBoardEvaluator.permanent_value(state, permanent, profile)
 
-	assert_eq(values["Treasure Token"], AiBoardEvaluator.ONE_SHOT_TOKEN_VALUE)
-	assert_eq(values["Clue Token"], AiBoardEvaluator.ONE_SHOT_TOKEN_VALUE)
-	assert_eq(values["Map Token"], AiBoardEvaluator.ONE_SHOT_TOKEN_VALUE)
-	assert_eq(AiBoardEvaluator.ONE_SHOT_TOKEN_VALUE, profile.hand_card_value + profile.hand_mana_value_bonus)
+	assert_eq(values["Treasure Token"], profile.used_up_token_value)
+	assert_eq(values["Clue Token"], profile.used_up_token_value)
+	assert_eq(values["Map Token"], profile.used_up_token_value)
 	assert_eq(values["Lasting Token"], 50, "A token with a lasting ability is not used up.")
 	assert_eq(values["Parcel"], 50, "A card is worth the card it cost, though it is used up too.")
 

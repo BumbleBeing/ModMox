@@ -18,11 +18,11 @@ func test_a_keyword_granted_twice_counts_once() -> void:
 	assert_not_null(engine)
 	var lions: int = Scenario.permanent_named(engine, engine.hero().id, "Savannah Lions")
 	assert_eq(Scenario.cast_and_resolve(engine, "Jump", [MmReference.to_object(lions)]), "")
-	var once: int = AiBoardEvaluator.creature_value(engine.game_state(), engine.game_state().object(lions))
+	var once: int = AiBoardEvaluator.creature_value(engine.game_state(), engine.game_state().object(lions), AiProfile.new())
 
 	assert_eq(Scenario.cast_and_resolve(engine, "Jump", [MmReference.to_object(lions)]), "")
 
-	assert_eq(AiBoardEvaluator.creature_value(engine.game_state(), engine.game_state().object(lions)), once)
+	assert_eq(AiBoardEvaluator.creature_value(engine.game_state(), engine.game_state().object(lions), AiProfile.new()), once)
 
 
 func test_two_different_activated_abilities_count_separately() -> void:
@@ -31,8 +31,8 @@ func test_two_different_activated_abilities_count_separately() -> void:
 	assert_not_null(engine)
 	var state: MmGameState = engine.game_state()
 
-	var plain: int = AiBoardEvaluator.creature_value(state, state.object(Scenario.permanent_named(engine, engine.hero().id, "Plain")))
-	var tricky: int = AiBoardEvaluator.creature_value(state, state.object(Scenario.permanent_named(engine, engine.hero().id, "Tricky")))
+	var plain: int = AiBoardEvaluator.creature_value(state, state.object(Scenario.permanent_named(engine, engine.hero().id, "Plain")), AiProfile.new())
+	var tricky: int = AiBoardEvaluator.creature_value(state, state.object(Scenario.permanent_named(engine, engine.hero().id, "Tricky")), AiProfile.new())
 
 	assert_eq(tricky, plain + 20)
 
@@ -45,8 +45,8 @@ func test_a_second_way_of_becoming_a_copy_counts_nothing_more() -> void:
 	assert_not_null(engine)
 	var state: MmGameState = engine.game_state()
 
-	var once: int = AiBoardEvaluator.creature_value(state, state.object(Scenario.permanent_named(engine, engine.hero().id, "Once")))
-	var twice: int = AiBoardEvaluator.creature_value(state, state.object(Scenario.permanent_named(engine, engine.hero().id, "Twice")))
+	var once: int = AiBoardEvaluator.creature_value(state, state.object(Scenario.permanent_named(engine, engine.hero().id, "Once")), AiProfile.new())
+	var twice: int = AiBoardEvaluator.creature_value(state, state.object(Scenario.permanent_named(engine, engine.hero().id, "Twice")), AiProfile.new())
 
 	assert_eq(twice, once)
 
@@ -59,8 +59,8 @@ func test_a_creature_that_assigns_damage_by_toughness_is_worth_what_it_assigns()
 	assert_not_null(engine)
 	var state: MmGameState = engine.game_state()
 
-	var plain: int = AiBoardEvaluator.creature_value(state, state.object(Scenario.permanent_named(engine, engine.hero().id, "Plain")))
-	var oak: int = AiBoardEvaluator.creature_value(state, state.object(Scenario.permanent_named(engine, engine.hero().id, "Oak")))
+	var plain: int = AiBoardEvaluator.creature_value(state, state.object(Scenario.permanent_named(engine, engine.hero().id, "Plain")), AiProfile.new())
+	var oak: int = AiBoardEvaluator.creature_value(state, state.object(Scenario.permanent_named(engine, engine.hero().id, "Oak")), AiProfile.new())
 
 	assert_eq(oak, plain)
 
@@ -582,11 +582,11 @@ func test_lion_sash_s_bonus_from_its_counters_is_valued_on_the_creature_it_is_at
 	var sash: int = Scenario.permanent_named(engine, engine.hero().id, "Lion Sash")
 	var bear: int = Scenario.permanent_named(engine, engine.hero().id, "Bear")
 	assert_eq(Scenario.cast_and_resolve(engine, "Grow", [MmReference.to_object(sash)]), "")
-	var loose: int = AiBoardEvaluator.creature_value(engine.game_state(), engine.game_state().object(bear))
+	var loose: int = AiBoardEvaluator.creature_value(engine.game_state(), engine.game_state().object(bear), AiProfile.new())
 
 	assert_eq(Scenario.equip_and_resolve(engine, sash, bear), "")
 
-	var equipped: int = AiBoardEvaluator.creature_value(engine.game_state(), engine.game_state().object(bear))
+	var equipped: int = AiBoardEvaluator.creature_value(engine.game_state(), engine.game_state().object(bear), AiProfile.new())
 	assert_eq(equipped - loose, 25 * 3, "+3/+3 at 15 a power and 10 a toughness.")
 
 

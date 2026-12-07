@@ -298,7 +298,7 @@ func _combat_damage(object_id: int) -> int:
 
 
 func _value(object_id: int) -> int:
-	return AiBoardEvaluator.creature_value(_state, _state.object(object_id))
+	return AiBoardEvaluator.creature_value(_state, _state.object(object_id), _profile)
 
 
 func _toughness(object_id: int) -> int:

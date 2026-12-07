@@ -845,7 +845,7 @@ func _cheap_target(decision: ChooseTargetDecision, world: MmGameState) -> int:
 		var target: MmGameObject = world.object(candidate.id)
 		if (target.controller_id != me) != harmful:
 			continue
-		var value: int = AiBoardEvaluator.creature_value(world, target)
+		var value: int = AiBoardEvaluator.creature_value(world, target, profile)
 		if tag == AiTiming.Tag.COUNTER:
 			value = world.characteristics_of(target).mana_value()
 		var is_wasted: bool = not _can_pay_ward_of(world, me, target, decision.stack_object_id) \
@@ -921,7 +921,7 @@ static func _copies_target(effects: Array[MmEffect], target_index: int) -> bool:
 
 
 ## Among the candidates, the creature worth the most on either side, the first of equals.
-static func _most_valuable_creature(decision: ChooseTargetDecision, world: MmGameState) -> int:
+func _most_valuable_creature(decision: ChooseTargetDecision, world: MmGameState) -> int:
 	var best: int = 0
 	var best_value: int = -1
 	for index: int in decision.candidates.size():
@@ -929,7 +929,7 @@ static func _most_valuable_creature(decision: ChooseTargetDecision, world: MmGam
 		var creature: MmGameObject = world.object(candidate.id) if candidate.is_object() else null
 		if creature == null:
 			continue
-		var value: int = AiBoardEvaluator.creature_value(world, creature)
+		var value: int = AiBoardEvaluator.creature_value(world, creature, profile)
 		if value > best_value:
 			best = index
 			best_value = value
@@ -1146,7 +1146,7 @@ func _cheap_up_to_targets(decision: ChooseTargetsDecision, world: MmGameState) -
 			continue
 		if not _can_pay_ward_of(world, me, target, decision.stack_object_id):
 			continue
-		values[index] = AiBoardEvaluator.creature_value(world, target)
+		values[index] = AiBoardEvaluator.creature_value(world, target, profile)
 		ranked.append(index)
 	ranked.sort_custom(func(a: int, b: int) -> bool: return values[a] > values[b] or (values[a] == values[b] and a < b))
 	if ranked.size() < decision.least:
@@ -1156,7 +1156,7 @@ func _cheap_up_to_targets(decision: ChooseTargetsDecision, world: MmGameState) -
 		var rest: Array[int] = []
 		for index: int in decision.candidates.size():
 			if not ranked.has(index):
-				values[index] = AiBoardEvaluator.creature_value(world, world.object(decision.candidates[index].id))
+				values[index] = AiBoardEvaluator.creature_value(world, world.object(decision.candidates[index].id), profile)
 				rest.append(index)
 		rest.sort_custom(func(a: int, b: int) -> bool: return values[a] > values[b] or (values[a] == values[b] and a < b))
 		ranked.append_array(rest.slice(0, decision.least - ranked.size()))
@@ -2136,7 +2136,7 @@ func _creatures_of(world: MmGameState, player_id: int) -> Array[MmGameObject]:
 
 func _reference_value(world: MmGameState, reference: MmReference) -> int:
 	var creature: MmGameObject = world.object(reference.id)
-	return 0 if creature == null else AiBoardEvaluator.creature_value(world, creature)
+	return 0 if creature == null else AiBoardEvaluator.creature_value(world, creature, profile)
 
 
 func _permutations(count: int) -> Array:

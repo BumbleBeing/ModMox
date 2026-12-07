@@ -18,12 +18,12 @@
 # outside the cap stops the command once it has stalled on memory for 30 s, or once the
 # machine itself is down to a twentieth of its memory free, and says which limit stopped it.
 #
-# It refuses to start while another test run or Tournament (tools/ai/tournament.sh) is going,
-# since two at once is what fills the memory.
+# It refuses to start while another test run, Tournament (tools/ai/tournament.sh) or
+# Calibration (tools/ai/calibration.sh) is going, since two at once is what fills the memory.
 set -euo pipefail
 
-if pgrep -f 'addons/gut/gut_cmdln\.gd|tools/ai/tournament_runner\.gd' >/dev/null 2>&1; then
-	echo "A test run or Tournament is already going (see: pgrep -af 'gut_cmdln|tournament_runner'). Wait for it, or stop it first." >&2
+if pgrep -f 'addons/gut/gut_cmdln\.gd|-s res://tools/ai/(tournament|calibration)_runner\.gd' >/dev/null 2>&1; then
+	echo "A test run, Tournament or Calibration is already going (see: pgrep -af 'gut_cmdln|_runner.gd'). Wait for it, or stop it first." >&2
 	exit 75
 fi
 

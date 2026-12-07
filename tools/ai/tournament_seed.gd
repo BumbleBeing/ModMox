@@ -10,6 +10,7 @@ const DECISION_CAP: int = 6000
 
 static func play(tournament: Tournament, encounter_seed: int) -> SeedResult:
 	var result: SeedResult = SeedResult.new(encounter_seed)
+	result.opponent = tournament.opponent_of(encounter_seed)
 	for seed_pair_decks: PackedStringArray in tournament.decks_of(encounter_seed):
 		for first_seat: int in [MmEncounterSetup.HERO_PLAYER_ID, MmEncounterSetup.VILLAIN_PLAYER_ID]:
 			_play(tournament, encounter_seed, seed_pair_decks, first_seat, result)
@@ -19,7 +20,7 @@ static func play(tournament: Tournament, encounter_seed: int) -> SeedResult:
 static func _play(tournament: Tournament, encounter_seed: int, seed_pair_decks: PackedStringArray,
 		first_seat: int, result: SeedResult) -> void:
 	var first: Contender = tournament.contenders[Tournament.FIRST]
-	var second: Contender = tournament.contenders[Tournament.SECOND]
+	var second: Contender = tournament.second_of(encounter_seed)
 	var first_is_hero: bool = first_seat == MmEncounterSetup.HERO_PLAYER_ID
 	var setup: MmEncounterSetup = MmEncounterSetup.new()
 	setup.hero = _deck(seed_pair_decks[0] if first_is_hero else seed_pair_decks[1])

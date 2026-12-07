@@ -21,7 +21,6 @@ extends SceneTree
 ## this process reads them back in seed order, so the verdict is the same with any number of
 ## workers. The report is written to report.txt there.
 
-const WORKER_SCRIPT: String = "res://tools/ai/tournament_runner.gd"
 const FOLDERS: String = "res://.godot/tournaments/"
 const DEFAULT_WORKERS: int = 5
 ## How often the workers' files are read, in seconds.
@@ -30,10 +29,7 @@ const POLL_SECONDS: float = 1.0
 const PROGRESS_EVERY: int = 25
 
 var _tournament: Tournament
-var _folder: String = ""
-var _workers: Array[int] = []
-## How many complete lines of each worker file have been read.
-var _lines_read: Dictionary[String, int] = {}
+var _folder: TournamentFolder
 var _since_poll: float = 0.0
 var _last_progress: int = 0
 
@@ -57,16 +53,17 @@ func _process(delta: float) -> bool:
 	if _since_poll < POLL_SECONDS:
 		return false
 	_since_poll = 0.0
-	_read_results()
+	_folder.read_into(_tournament)
 	if _tournament.next_seed() - _tournament.first_seed >= _last_progress + PROGRESS_EVERY:
 		_last_progress = _tournament.next_seed() - _tournament.first_seed
 		print("%d seeds: %s scores %+.3f a game (ratio %.2f)" % [_tournament.sequential_test.count,
 			_tournament.contenders[Tournament.FIRST].title, _tournament.sequential_test.mean(),
 			_tournament.sequential_test.log_likelihood_ratio()])
-	if not _tournament.is_decided() and _workers.any(func(pid: int) -> bool: return not OS.is_process_running(pid)):
-		_read_results()
-		if not _tournament.is_decided():
-			printerr("A worker stopped before the Tournament was decided; see its output above.")
+	if not _tournament.is_decided() and _folder.is_stuck(_tournament):
+		_folder.read_into(_tournament)
+		if not _tournament.is_decided() and _folder.is_stuck(_tournament):
+			printerr("The worker playing seed %d stopped before the Tournament was decided; see its output above."
+				% _tournament.next_seed())
 			_finish(1)
 			return false
 	if _tournament.is_decided():
@@ -78,31 +75,24 @@ func _process(delta: float) -> bool:
 ## starts its workers. Returns why it cannot, or "".
 func _begin(options: Dictionary[String, String]) -> String:
 	var folder_name: String = options.get("name", Time.get_datetime_string_from_system().replace(":", "."))
-	_folder = ProjectSettings.globalize_path(FOLDERS + folder_name + "/")
-	var spec_path: String = _folder + "spec.json"
-	if FileAccess.file_exists(spec_path):
-		_tournament = Tournament.from_spec(JSON.parse_string(FileAccess.get_file_as_string(spec_path)) as Dictionary)
-		print("Taking up the Tournament in %s." % _folder)
+	_folder = TournamentFolder.new(ProjectSettings.globalize_path(FOLDERS + folder_name + "/"))
+	if _folder.has_spec():
+		_tournament = _folder.read_spec()
+		print("Taking up the Tournament in %s." % _folder.path)
 	else:
 		var problem: String = _tournament_from(options)
 		if problem != "":
 			return problem
-		DirAccess.make_dir_recursive_absolute(_folder)
-		var spec: FileAccess = FileAccess.open(spec_path, FileAccess.WRITE)
-		spec.store_string(JSON.stringify(_tournament.to_spec(), "\t"))
-		spec.close()
-	_read_results()
+		_folder.write_spec(_tournament)
+	_folder.read_into(_tournament)
 	if _tournament.is_decided():
 		_finish(0 if _tournament.failures.is_empty() else 1)
 		return ""
 	var workers: int = maxi(options.get("workers", str(DEFAULT_WORKERS)).to_int(), 1)
 	print("%s against %s, %s: %d workers, from seed %d. Its files are in %s" % [
 		_tournament.contenders[Tournament.FIRST].title, _tournament.contenders[Tournament.SECOND].title,
-		Tournament.Pairing.find_key(_tournament.pairing).to_lower(), workers, _tournament.next_seed(), _folder])
-	for index: int in workers:
-		_workers.append(OS.create_process(OS.get_executable_path(), ["--headless", "--path",
-			ProjectSettings.globalize_path("res://"), "-s", WORKER_SCRIPT, "--", "--worker",
-			"--folder=" + _folder, "--index=%d" % index, "--workers=%d" % workers]))
+		Tournament.Pairing.find_key(_tournament.pairing).to_lower(), workers, _tournament.next_seed(), _folder.path])
+	_folder.start_workers(workers)
 	return ""
 
 
@@ -136,32 +126,12 @@ func _tournament_from(options: Dictionary[String, String]) -> String:
 	return ""
 
 
-## Reads the lines each worker has finished since the last time, and records their seeds.
-func _read_results() -> void:
-	for file: String in DirAccess.get_files_at(_folder):
-		if not (file.begins_with("worker_") and file.ends_with(".jsonl")):
-			continue
-		var lines: PackedStringArray = FileAccess.get_file_as_string(_folder + file).split("\n")
-		# The last piece is what follows the last newline: a line still being written, or "".
-		var complete: int = lines.size() - 1
-		for index: int in range(_lines_read.get(file, 0), complete):
-			var data: Variant = JSON.parse_string(lines[index])  # A line of JSON: open by nature.
-			if data is Dictionary:
-				_tournament.record(SeedResult.from_dictionary(data as Dictionary))
-		_lines_read[file] = maxi(complete, _lines_read.get(file, 0))
-
-
 ## Stops the workers, writes the report and ends with [param status].
 func _finish(status: int) -> void:
-	for pid: int in _workers:
-		if OS.is_process_running(pid):
-			OS.kill(pid)
-	_workers.clear()
-	var report: FileAccess = FileAccess.open(_folder + "report.txt", FileAccess.WRITE)
-	report.store_string(_tournament.report() + "\n")
-	report.close()
+	_folder.stop_workers()
+	_folder.write_report(_tournament.report())
 	print("\n".join([_tournament.summary()] + _tournament.failures))
-	print("Every encounter is listed in %sreport.txt" % _folder)
+	print("Every encounter is listed in %sreport.txt" % _folder.path)
 	_tournament = null
 	quit(status)
 
@@ -172,8 +142,7 @@ func _work(options: Dictionary[String, String]) -> void:
 	var folder: String = options.get("folder", "")
 	var index: int = options.get("index", "0").to_int()
 	var workers: int = maxi(options.get("workers", "1").to_int(), 1)
-	var tournament: Tournament = Tournament.from_spec(
-		JSON.parse_string(FileAccess.get_file_as_string(folder + "spec.json")) as Dictionary)
+	var tournament: Tournament = TournamentFolder.new(folder).read_spec()
 	var played: Dictionary[int, bool] = {}
 	for file: String in DirAccess.get_files_at(folder):
 		if file.begins_with("worker_") and file.ends_with(".jsonl"):
@@ -184,8 +153,8 @@ func _work(options: Dictionary[String, String]) -> void:
 	var path: String = folder + "worker_%d.jsonl" % index
 	var out: FileAccess = FileAccess.open(path, FileAccess.READ_WRITE if FileAccess.file_exists(path) else FileAccess.WRITE)
 	out.seek_end()
-	# The coordinator stops it once the Tournament is decided; twice its seeds is a backstop.
-	var last_seed: int = tournament.first_seed + 2 * tournament.sequential_test.most_seeds
+	# The coordinator stops it once the Tournament is decided.
+	var last_seed: int = tournament.last_seed()
 	var encounter_seed: int = tournament.first_seed + index
 	while encounter_seed <= last_seed:
 		if not played.has(encounter_seed):

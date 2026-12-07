@@ -3,16 +3,12 @@ extends RefCounted
 ## Turns a game state into a number from one player's point of view (glossary "Board
 ## Evaluator"): their side's worth minus the other side's. The starting numbers follow
 ## Forge's published calibration (A162); every characteristic is read through
-## characteristics_of(), so pumps, granted keywords and Modifications all count.
+## characteristics_of(), so pumps, granted keywords and Modifications all count. What each
+## thing is worth is an AI Profile setting, so a Calibration can tune it (ADR 0123).
 
-## The score of an encounter won; minus this for one lost.
+## The score of an encounter won; minus this for one lost. Not a setting: every win is worth
+## the same, however soon it comes.
 const WIN: int = 1000000
-const LAND_VALUE: int = 8
-## A noncreature token used up by its own abilities, as a Treasure, a Clue or a Map is: one
-## payoff and gone, and no card was spent on it, so it is worth what a card of mana value 1
-## is in hand rather than the 50 a noncreature permanent card starts at. At 50 the Agent
-## would not trade one for a +1/+1 counter and a card, as Selfcraft Mechan offers.
-const ONE_SHOT_TOKEN_VALUE: int = 15
 
 
 ## [param player_id]'s score of [param state].
@@ -27,7 +23,7 @@ static func score(state: MmGameState, player_id: int, profile: AiProfile) -> int
 ## The worth of everything [param player_id] has: life, cards in hand and permanents.
 static func side_value(state: MmGameState, player_id: int, profile: AiProfile) -> int:
 	var owner: MmPlayer = state.player(player_id)
-	var value: int = owner.life * 2
+	var value: int = owner.life * profile.life_value
 	for card: MmGameObject in owner.hand.objects():
 		value += hand_card_value(state, card, profile)
 	for permanent: MmGameObject in state.battlefield.objects():
@@ -47,15 +43,15 @@ static func hand_card_value(state: MmGameState, card: MmGameObject, profile: AiP
 static func permanent_value(state: MmGameState, permanent: MmGameObject, profile: AiProfile) -> int:
 	var characteristics: MmCharacteristics = state.characteristics_of(permanent)
 	if characteristics.has_card_type(MmCardTypes.CardType.CREATURE):
-		var value: int = creature_value(state, permanent)
+		var value: int = creature_value(state, permanent, profile)
 		if state.is_summoning_sick(permanent):
 			value = value * profile.summoning_sick_percent / 100
 		return value
 	if characteristics.has_card_type(MmCardTypes.CardType.LAND):
-		return LAND_VALUE
+		return profile.land_value
 	if permanent.is_token and _is_used_up_by_its_abilities(characteristics):
-		return ONE_SHOT_TOKEN_VALUE
-	return 50 + 30 * characteristics.mana_value()
+		return profile.used_up_token_value
+	return profile.noncreature_value + profile.noncreature_mana_value_bonus * characteristics.mana_value()
 
 
 ## Whether every ability of [param characteristics] sacrifices its permanent as it is used,
@@ -71,13 +67,14 @@ static func _is_used_up_by_its_abilities(characteristics: MmCharacteristics) -> 
 
 
 ## A creature's worth as it is now, before summoning sickness.
-static func creature_value(state: MmGameState, creature: MmGameObject) -> int:
+static func creature_value(state: MmGameState, creature: MmGameObject, profile: AiProfile) -> int:
 	var characteristics: MmCharacteristics = state.characteristics_of(creature)
 	# Its worth in a fight is the combat damage it assigns: its power, or its toughness when
 	# an ability says so (CombatProcedure.combat_damage_amount()).
 	var damage: int = CombatProcedure.combat_damage_amount(state, creature)
 	var toughness: int = characteristics.toughness
-	var value: int = 80 + 15 * damage + 10 * toughness + 5 * characteristics.mana_value()
+	var value: int = profile.creature_base_value + profile.creature_damage_value * damage \
+		+ profile.creature_toughness_value * toughness + profile.creature_mana_value_bonus * characteristics.mana_value()
 	# A keyword a creature has twice does nothing more than one, so each counts once. So does
 	# a second way of becoming a copy, as a copy of a Mirroring copy has (CR 707.9b).
 	var counted: Dictionary[Script, bool] = {}
@@ -93,36 +90,36 @@ static func creature_value(state: MmGameState, creature: MmGameObject) -> int:
 				continue
 			counted[kind] = true
 		if ability is FlyingAbility:
-			value += 10 * damage
+			value += profile.flying_bonus_per_damage * damage
 		elif ability is DeathtouchAbility:
-			value += 25
+			value += profile.deathtouch_bonus
 		elif ability is LifelinkAbility:
-			value += 10 + 10 * damage
+			value += profile.lifelink_bonus + profile.lifelink_bonus_per_damage * damage
 		elif ability is DoubleStrikeAbility:
-			value += 10 + 15 * damage
+			value += profile.double_strike_bonus + profile.double_strike_bonus_per_damage * damage
 		elif ability is FirstStrikeAbility:
-			value += 10 + 5 * damage
+			value += profile.first_strike_bonus + profile.first_strike_bonus_per_damage * damage
 		elif ability is VigilanceAbility:
-			value += 5 * (damage + toughness)
+			value += profile.vigilance_bonus_per_damage_and_toughness * (damage + toughness)
 		elif ability is TrampleAbility:
-			value += 5 * (damage - 1)
+			value += profile.trample_bonus_per_damage_over_one * (damage - 1)
 		elif ability is MenaceAbility or ability is SkulkAbility or ability is CantBeBlockedByAbility \
 				or ability is CantBeBlockedByMoreThanOneAbility:
-			value += 5 * damage
+			value += profile.evasion_bonus_per_damage * damage
 		elif ability is CantBeBlockedAbility:
-			value += 15 * damage
+			value += profile.unblockable_bonus_per_damage * damage
 		elif ability is IndestructibleAbility:
-			value += 70
+			value += profile.indestructible_bonus
 		elif ability is ProtectionAbility:
-			value += 20
+			value += profile.protection_bonus
 		elif ability is DefenderAbility or ability is CantAttackAbility:
-			value -= 9 * damage + 40  # Either way it never attacks (CR 702.3b, 508.1a).
+			value -= profile.defender_cost_per_damage * damage + profile.defender_cost
 		elif ability is CantBlockAbility:
-			value -= 5 * toughness  # It never stands in the way of an attack.
+			value -= profile.cant_block_cost_per_toughness * toughness
 		elif ability is CanBlockOnlyAbility:
-			value -= 2 * toughness  # It stands in the way of only some attacks.
+			value -= profile.can_block_only_cost_per_toughness * toughness
 		elif ability is ActivatedAbility:
-			value += 10
+			value += profile.activated_ability_bonus
 	return value
 
 

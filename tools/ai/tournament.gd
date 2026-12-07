@@ -1,7 +1,9 @@
 class_name Tournament
 extends RefCounted
 ## Two AI contenders playing Seed Pairs until a sequential test says whether the first plays
-## better than the second, or a set limit is reached (glossary "Tournament", ADR 0123).
+## better than the second, or a set limit is reached (glossary "Tournament", ADR 0123). The
+## second may be a Nash Mixture, a member of it drawn for each seed by its chances; and a
+## Calibration's search step plays a fixed number of seeds instead.
 ##
 ## Seeds are counted in order from [member first_seed], whatever order their results arrive
 ## in, so the verdict, the seeds it took and the report are the same however many workers
@@ -28,6 +30,15 @@ var claim: Claim = Claim.GAIN
 var decks: Array[String] = []
 var first_seed: int = 1
 var sequential_test: SequentialTest
+## The members the second contender is drawn from for each seed by [member chances], when the
+## first plays a Nash Mixture; empty when the second contender plays every seed.
+var opponents: Array[Contender] = []
+var chances: PackedFloat64Array = PackedFloat64Array()
+## When more than 0, it is decided once this many seeds are counted, whatever the sequential
+## test says.
+var fixed_seeds: int = 0
+## The results counted, in seed order.
+var counted: Array[SeedResult] = []
 ## A line for each encounter, counted so far, that did not end cleanly or replay exactly.
 var failures: Array[String] = []
 var _lines: Array[String] = []
@@ -79,6 +90,39 @@ func decks_of(encounter_seed: int) -> Array[PackedStringArray]:
 	return [pair, PackedStringArray([pair[1], pair[0]])]
 
 
+## Which of [member opponents] plays second on [param encounter_seed], drawn by [member chances]
+## from that seed alone, so every worker draws the same; or -1 when there are none.
+func opponent_of(encounter_seed: int) -> int:
+	if opponents.is_empty():
+		return -1
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = encounter_seed
+	var draw: float = rng.randf()
+	var last: int = 0
+	for index: int in chances.size():
+		if chances[index] <= 0.0:
+			continue
+		last = index
+		draw -= chances[index]
+		if draw < 0.0:
+			return index
+	return last  # A draw that rounding left past the last chance.
+
+
+## The contender that plays second on [param encounter_seed].
+func second_of(encounter_seed: int) -> Contender:
+	var opponent: int = opponent_of(encounter_seed)
+	return contenders[SECOND] if opponent == -1 else opponents[opponent]
+
+
+## The last seed a worker plays. A fixed number of seeds ends there; a sequential test is
+## decided by its most seeds counted, so twice as many is a backstop for seeds that failed.
+func last_seed() -> int:
+	if fixed_seeds > 0:
+		return first_seed + fixed_seeds - 1
+	return first_seed + 2 * sequential_test.most_seeds
+
+
 ## Takes in one seed's [param result], counting it once every seed before it is counted.
 func record(result: SeedResult) -> void:
 	if is_decided() or result.encounter_seed < _next_seed:
@@ -94,6 +138,8 @@ func record(result: SeedResult) -> void:
 
 
 func is_decided() -> bool:
+	if fixed_seeds > 0:
+		return counted.size() >= fixed_seeds
 	return sequential_test.verdict != SequentialTest.Verdict.UNDECIDED
 
 
@@ -114,6 +160,10 @@ func report() -> String:
 
 ## The verdict in a line.
 func summary() -> String:
+	if fixed_seeds > 0:
+		return "%s against %s, %s: %d seeds played; %s scores %+.3f a game" % [contenders[FIRST].title,
+			contenders[SECOND].title, Pairing.find_key(pairing).to_lower(), counted.size(), contenders[FIRST].title,
+			sequential_test.mean()]
 	var shown: String = "a gain" if claim == Claim.GAIN else "no loss"
 	var verdict: String = "undecided"
 	match sequential_test.verdict:
@@ -134,7 +184,15 @@ func summary() -> String:
 func to_spec() -> Dictionary:
 	return {"contenders": contenders.map(func(contender: Contender) -> Dictionary: return contender.to_dictionary()),
 		"pairing": Pairing.find_key(pairing), "claim": Claim.find_key(claim), "decks": decks,
-		"first_seed": first_seed}
+		"first_seed": first_seed, "fixed_seeds": fixed_seeds,
+		"opponents": opponents.map(func(opponent: Contender) -> Dictionary: return opponent.to_dictionary()),
+		"chances": Array(chances)}
+
+
+## [method to_spec] as JSON, every number written in full, so a worker draws each seed's opponent
+## from the very chances this process holds.
+func spec_text() -> String:
+	return JSON.stringify(to_spec(), "\t", true, true)
 
 
 ## [param spec] as [method to_spec] wrote it, read back from JSON. Its values are open, since
@@ -148,7 +206,14 @@ static func from_spec(spec: Dictionary) -> Tournament:
 		read_decks.append(str(deck))
 	var read_pairing: Pairing = Pairing.get(str(spec.get("pairing", "MIRROR")), Pairing.MIRROR) as Pairing
 	var read_claim: Claim = Claim.get(str(spec.get("claim", "GAIN")), Claim.GAIN) as Claim
-	return Tournament.new(read_contenders, read_pairing, read_claim, read_decks, int(spec.get("first_seed", 1)))
+	var tournament: Tournament = Tournament.new(read_contenders, read_pairing, read_claim, read_decks,
+		int(spec.get("first_seed", 1)))
+	tournament.fixed_seeds = int(spec.get("fixed_seeds", 0))
+	for data: Variant in spec.get("opponents", []):
+		tournament.opponents.append(Contender.from_dictionary(data as Dictionary))
+	for chance: Variant in spec.get("chances", []):
+		tournament.chances.append(float(chance))
+	return tournament
 
 
 func _count(result: SeedResult) -> void:
@@ -156,6 +221,7 @@ func _count(result: SeedResult) -> void:
 		var winner: int = result.winners[index]
 		var won: String = "nobody" if winner == NOBODY else contenders[winner].title
 		_lines.append("%s: %s won on Game Turn %d" % [result.labels[index], won, result.game_turns[index]])
+	counted.append(result)
 	if not result.failures.is_empty():
 		failures.append_array(result.failures)
 		return

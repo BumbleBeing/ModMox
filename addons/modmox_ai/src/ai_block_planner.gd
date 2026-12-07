@@ -193,7 +193,7 @@ func _blockers_by_value(blocker_ids: Array[int]) -> Array[int]:
 
 
 func _value(object_id: int) -> int:
-	return AiBoardEvaluator.creature_value(_state, _state.object(object_id))
+	return AiBoardEvaluator.creature_value(_state, _state.object(object_id), _profile)
 
 
 func _characteristics(object_id: int) -> MmCharacteristics:

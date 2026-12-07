@@ -5,6 +5,9 @@ extends RefCounted
 ## replay exactly, why. A worker writes it as a line of JSON and the Tournament reads it back.
 
 var encounter_seed: int = 0
+## Which of the Tournament's opponents played second, when it plays a Nash Mixture
+## (Tournament.opponents), or -1.
+var opponent: int = -1
 ## How each encounter is named in the report, without its winner.
 var labels: Array[String] = []
 ## Who won each encounter: Tournament.FIRST, SECOND or NOBODY.
@@ -36,14 +39,15 @@ func score() -> float:
 
 
 func to_dictionary() -> Dictionary:
-	return {"seed": encounter_seed, "labels": labels, "winners": winners, "game_turns": game_turns,
-		"failures": failures}
+	return {"seed": encounter_seed, "opponent": opponent, "labels": labels, "winners": winners,
+		"game_turns": game_turns, "failures": failures}
 
 
 ## [param data] as [method to_dictionary] wrote it, read back from JSON. Its values are open,
 ## since JSON keeps every number as a float.
 static func from_dictionary(data: Dictionary) -> SeedResult:
 	var result: SeedResult = SeedResult.new(int(data.get("seed", 0)))
+	result.opponent = int(data.get("opponent", -1))
 	var labels_read: Array = data.get("labels", [])
 	var winners_read: Array = data.get("winners", [])
 	var turns_read: Array = data.get("game_turns", [])
