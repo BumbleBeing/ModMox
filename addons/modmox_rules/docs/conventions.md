@@ -62,7 +62,9 @@ ui/              the GUI (game-side): ui/cards/ draws Card Faces and Battlefield
                  ui/deckbox/ the Deckbox, ui/deckbuilder/ the deckbuilder
 docs/adr/        the game's own ADRs, numbered on from the engine's (0021 is the first)
 tools/           developer tools: tools/art/ fetches card art, tools/card_gallery/ shows every card,
-                 tools/cards/ fetches Oracle Data and writes cards' printed characteristics (ADR 0040)
+                 tools/cards/ fetches Oracle Data and writes cards' printed characteristics (ADR 0040),
+                 tools/ai/ plays Tournaments headless (ADR 0123), the one tool that drives the engine
+                 itself, so the GUI boundary test (ADR 0021) leaves it out
 tests/           game-side tests, mirroring run/, ui/ and tools/ (tests/run/, tests/ui/cards/, tests/tools/)
 ```
 
@@ -316,7 +318,7 @@ When a run leaks, find the cause in this order:
 - A flying attacker that no creature can block gets no blockers decision at all, so check that none is asked rather than waiting for one.
 - `AiAgent.new()` plays at Normal, with Flat Monte Carlo. A test about one-step simulation's own reasons (`BEST_SCORE`, `SCORES_WORSE_THAN_PASS`) uses `AiDifficulty.easy()`. `rollout_count()` says how many Rollouts the last answer played.
 - The hand in an `AiScenario.ready_with()` setup holds every copy its cycled deck dealt, so count Monte Carlo candidates from `explain_detail()` rather than assuming one per card named.
-- A whole encounter takes seconds at Easy and much longer at Normal. Slow checks run at Easy by default, and only on request at other levels: the soak with `MODMOX_SOAK_DIFFICULTY`, tournaments with `MODMOX_TOURNAMENT_SEEDS` (see `test_tournament.gd`). A tournament can be split across processes with `MODMOX_TOURNAMENT_FIRST_SEED`.
+- A whole encounter takes seconds at Easy and much longer at Normal. Slow checks run at Easy by default, and only on request at other levels: the soak with `MODMOX_SOAK_DIFFICULTY`. A Tournament is not a test: `tools/ai/tournament.sh` plays one with worker processes (ADR 0123), and `tests/tools/ai/` tests its scoring, its sequential test and that its verdict does not depend on how many workers play it.
 
 ## Game-side code
 

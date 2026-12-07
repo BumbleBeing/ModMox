@@ -4,6 +4,9 @@ extends GutTest
 ## worker thread is changing, or show the Hero something they may not see.
 
 const FOLDERS: Array[String] = ["res://ui/", "res://tools/"]
+## Headless tools that play encounters without a GUI, as the AI's soak test does: Tournaments
+## (ADR 0123). They draw nothing, so nothing in them can show the Hero what they may not see.
+const HEADLESS_FOLDERS: Array[String] = ["res://tools/ai/"]
 const PRESENTER: String = "res://ui/encounter/encounter_presenter.gd"
 const FORBIDDEN: Array[String] = ["MmEngine", "MmGameState", "MmEncounterDriver", "game_state(", "simulation_source_for("]
 
@@ -27,6 +30,8 @@ func test_the_presenter_is_where_the_engine_lives() -> void:
 
 
 func _collect(folder: String, files: Array[String]) -> void:
+	if HEADLESS_FOLDERS.has(folder):
+		return
 	for sub: String in DirAccess.get_directories_at(folder):
 		_collect(folder + sub + "/", files)
 	for file: String in DirAccess.get_files_at(folder):

@@ -545,7 +545,7 @@ When a spell or ability is worth considering, worked out from what its effects d
 _Avoid_: AI hint, card flag, AILogic
 
 **AI Profile**:
-An AI Agent's temperament as a saved, moddable resource: whether it plays first, its mulligan land range, how readily it trades in combat, when its life is in danger, what the Board Evaluator thinks things are worth, and how much more or less than its AI Difficulty it searches.
+An AI Agent's temperament as a saved, moddable resource: whether it plays first, its mulligan land range, how readily it trades in combat, when its life is in danger, what the Board Evaluator thinks things are worth, and how much more or less than its AI Difficulty it searches. Its defaults are what the last accepted Calibration found; a Villain's own AI Profile holds only where its temperament differs from them.
 _Avoid_: Villain Profile, difficulty, personality file
 
 **AI Difficulty**:
@@ -569,5 +569,29 @@ A file written for each real encounter, beside the Run Logs, of every answer the
 _Avoid_: AI trace, debug log, Run Log (which records the choices themselves)
 
 **Tournament**:
-Two AI contenders, each an AI Profile and an AI Difficulty, playing many seeded encounters with the seats swapped on each seed, to measure which plays better. It is how AI settings are tuned.
+Two AI contenders, each an AI Profile and an AI Difficulty, playing Seed Pairs until a sequential test says whether one plays better than the other, or a set limit is reached. Each encounter scores the winner a win and its Speed Bonus, and the loser as much below nothing; a draw scores nothing. It is how AI settings are tuned.
 _Avoid_: Match, ladder, self-play run
+
+**Seed Pair**:
+One Encounter Seed played twice by the same two contenders, with their seats swapped, so seat and the deal even out. Two contenders that play alike split it exactly.
+_Avoid_: Game pair, double
+
+**Speed Bonus**:
+What a Tournament adds to a win for ending the encounter sooner: a quarter of a win on Game Turn 8 or sooner, falling evenly to nothing on Game Turn 30. It never makes a slow win worth less than a win.
+_Avoid_: Tempo score, turn bonus
+
+**Mirror Tournament**:
+A Tournament in which both contenders play the same deck, so the deck matchup cannot decide it.
+_Avoid_: Mirror match, self-play (the Doppelganger's copied deck is unrelated)
+
+**Calibration**:
+The search for the AI Profile's default worths: challengers play Mirror Tournaments against the Calibration Pool, those that clearly beat its Nash Mixture join it, and the member that does best against the Nash Mixture is offered as the new defaults. Nothing changes until the user accepts it.
+_Avoid_: Tuning (unqualified), training, optimization
+
+**Calibration Pool**:
+The weight sets a Calibration has accepted so far, starting from the defaults it began with.
+_Avoid_: Population, league
+
+**Nash Mixture**:
+The blend of the Calibration Pool's members, each played with some chance, that no single member beats on average.
+_Avoid_: Meta-strategy, equilibrium (unqualified)
