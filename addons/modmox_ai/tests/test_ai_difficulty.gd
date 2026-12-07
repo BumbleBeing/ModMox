@@ -1,6 +1,6 @@
 extends GutTest
 ## Difficulty (A194, A195): a global setting that only changes how much the AI searches.
-## Easy is the milestone 11 Agent; Normal and Hard add Flat Monte Carlo. A Villain's AI
+## Easy is Normal's judgment without Rollouts; Normal and Hard add Flat Monte Carlo. A Villain's AI
 ## Profile can scale the budget for itself.
 
 const AiScenario := preload("res://addons/modmox_ai/tests/support/ai_scenario.gd")
@@ -53,7 +53,8 @@ func test_the_shipped_difficulty_files_match_the_built_in_levels() -> void:
 		var built_in: AiDifficulty = levels[level]
 		assert_not_null(shipped, level)
 		for setting: String in ["uses_monte_carlo", "one_step_samples", "rollout_candidates", "rollout_samples",
-				"judges_tricks_after_the_turn", "repeat_plan_length"]:
+				"judges_tricks_after_the_turn", "repeat_plan_length", "weighs_land_plays",
+				"judges_until_end_of_turn_effects_after_the_turn", "scores_plays_after_the_step"]:
 			assert_eq(shipped.get(setting), built_in.get(setting), "%s %s" % [level, setting])
 
 

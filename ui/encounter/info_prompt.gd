@@ -8,6 +8,9 @@ extends RefCounted
 ## payment, and has no Cancel: nothing is being cast (ADR 0062). Choosing X for a "you may
 ## pay {X}" reads "Pay {X} for Taj-Nar Swordsmith?", with a stepper and No in the panel, and
 ## paying it reads "Pay for Taj-Nar Swordsmith:" with what is owed after it (game ADR 0063).
+## The mana a mana ability costs, paid inside another payment or at priority, is paid for
+## that ability's source: "Pay for Prophetic Prism", or "Paying for Prophetic Prism" while
+## Auto-tap pays it (engine ADR 0122).
 
 ## What a surveil asks (game ADR 0069), of one card and of more.
 const SURVEIL_ONE: String = "Surveil: graveyard any of these."
@@ -77,16 +80,21 @@ static func of(decision: MmPendingDecision, view: MmPlayerView, paying: PayManaD
 		names: PlayerNames = null) -> InfoPrompt:
 	var prompt: InfoPrompt = InfoPrompt.new()
 	var resolving: MmObjectView = _trigger_resolving(view)
+	var mana_ability_source: String = _mana_ability_paid_for(view, decision as PayManaDecision if decision != null else paying)
 	if resolving != null and (decision is PayManaDecision or (decision == null and paying != null)):
 		# ADR 0062, game ADR 0063: paying a ward cost or an X, by hand or by Auto-tap, says
 		# what it is for, and a payment on resolution cannot be canceled.
-		prompt.text = ward_words(view, resolving) if resolving.ability is WardAbility \
-			else "Pay for %s:" % source_name(view, resolving)
+		if mana_ability_source != "":
+			prompt.text = "Pay for %s:" % mana_ability_source  # Engine ADR 0122.
+		else:
+			prompt.text = ward_words(view, resolving) if resolving.ability is WardAbility \
+				else "Pay for %s:" % source_name(view, resolving)
 		prompt.owed = _owed(decision as PayManaDecision if decision != null else paying)
 		prompt.is_owed_inline = true
 		return prompt
 	if decision == null and paying != null:
-		prompt.text = "Paying for %s" % stack_name(view, view.stack.back().id if not view.stack.is_empty() else -1)
+		prompt.text = "Paying for %s" % (mana_ability_source if mana_ability_source != "" \
+			else stack_name(view, view.stack.back().id if not view.stack.is_empty() else -1))
 		prompt.owed = _owed(paying)
 		prompt.can_cancel = true
 		return prompt
@@ -100,7 +108,8 @@ static func of(decision: MmPendingDecision, view: MmPlayerView, paying: PayManaD
 		prompt.text = "Your priority\n%s, %s" % [step, whose] if step != "" else "Your priority"
 	elif decision is PayManaDecision:
 		var pay: PayManaDecision = decision as PayManaDecision
-		prompt.text = "Pay for %s" % stack_name(view, view.stack.back().id if not view.stack.is_empty() else -1)
+		prompt.text = "Pay for %s" % (mana_ability_source if mana_ability_source != "" \
+			else stack_name(view, view.stack.back().id if not view.stack.is_empty() else -1))
 		prompt.owed = _owed(pay)
 		prompt.can_cancel = true
 	elif decision is ChooseModeDecision:
@@ -353,6 +362,14 @@ static func source_name(view: MmPlayerView, item: MmObjectView) -> String:
 		return item.name
 	var source: String = EncounterSnapshot.name_in(view, item.source_object_id)
 	return item.name if source.begins_with("object ") else source
+
+
+## The name of the permanent whose mana ability's mana [param payment] pays, as a Prophetic
+## Prism's {1} (engine ADR 0122), or "" for any other payment or none.
+static func _mana_ability_paid_for(view: MmPlayerView, payment: PayManaDecision) -> String:
+	if payment == null or payment.paid_for_source_id == 0:
+		return ""
+	return EncounterSnapshot.name_in(view, payment.paid_for_source_id)
 
 
 ## The triggered ability resolving on top of the stack, such as ward's, or null: a payment

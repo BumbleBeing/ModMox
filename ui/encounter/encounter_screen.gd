@@ -2710,8 +2710,8 @@ func previewed_answer() -> int:
 
 
 ## Asks the cursor what it wants previewed and, if that has changed, shows it, easing over
-## [param seconds]: only what paying for it would tap keeps its blue Glow, and the pool
-## mana it would spend glows (the Tap Preview). Called every frame. Nothing is rebuilt,
+## [param seconds]: only what paying for it would tap glows for mana, in Auto-tap's color
+## rather than blue, and the pool mana it would spend glows (the Tap Preview). Called every frame. Nothing is rebuilt,
 ## which also keeps it within the rule for a held card.
 func follow_preview(seconds: float) -> void:
 	var wanted: int = _hovered_answer()
@@ -2736,7 +2736,8 @@ func _preview_plan() -> PaymentPlan:
 
 
 ## The colors Game Object [param object_id] glows in: what [param glow] says, with its blue
-## for mana kept only on what the Tap Preview's plan would tap.
+## for mana in Auto-tap's color on what the Tap Preview's plan would tap, and taken from the
+## rest.
 func _glow_colors(object_id: int, glow: DecisionClicks) -> Array[Color]:
 	var plan: PaymentPlan = _preview_plan()
 	return glow.colors_of(object_id) if plan == null else glow.preview_colors_of(object_id, plan)

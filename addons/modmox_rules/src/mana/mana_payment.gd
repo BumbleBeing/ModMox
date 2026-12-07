@@ -10,6 +10,10 @@ const CANNOT_PAY: int = -1
 ## What symbol_paid_by() returns when the mana pays a hybrid symbol: the first in
 ## [method MmManaCost.hybrid_index_in] order with its color.
 const PAYS_HYBRID: int = -3
+## What a choice of can_afford() pays: anything, as a mana ability's mana does, or only the
+## cost asked about, as an artifact tapped for improvise does (engine ADR 0122).
+const PAYS_ANY: int = 0
+const PAYS_COST_ONLY: int = 1
 
 
 ## The index in [param symbols] of the symbol a unit of [param type] should pay, PAYS_HYBRID,
@@ -39,7 +43,10 @@ static func symbol_paid_by(type: MmMana.Type, symbols: Array[MmMana.Type], gener
 ## spell with convoke, which each untapped creature the player controls may pay one mana of,
 ## of a color it has or generic (CR 702.51a, engine ADR 0113). [param kept_untapped] are
 ## permanents another part of the cost will tap: they neither make mana nor are tapped for a
-## mana ability's cost (engine ADR 0093's addendum).
+## mana ability's cost (engine ADR 0093's addendum). A mana ability with mana in its cost,
+## as Prophetic Prism's "{1}, {T}: Add one mana of any color.", is paid from the mana there
+## is before it, the pool's and that of the abilities activated before it, and never with
+## improvise's or convoke's, which pay only [param cost] (engine ADR 0122).
 static func can_afford(state: MmGameState, player_id: int, cost: MmManaCost, tapping_source_id: int = 0,
 		improvises: bool = false, convokes: bool = false, kept_untapped: Array[int] = []) -> bool:
 	if cost == null:
@@ -51,7 +58,9 @@ static func can_afford(state: MmGameState, player_id: int, cost: MmManaCost, tap
 	# sacrifices it. Later: a mana ability that could be activated twice, as one costing
 	# only life could, or two that do not share {T}, either of which could let one source
 	# pay twice.
-	# Each choice is [the mana made, the permanent its cost taps besides its source or 0].
+	# Each choice is [the mana made, the permanent its cost taps besides its source or 0,
+	# what it pays]: PAYS_ANY, PAYS_COST_ONLY for improvise's and convoke's, or the mana cost
+	# of a mana ability that has one, whose choice holds every way its mana could be made.
 	var choices_per_source: Array = []
 	var source_ids: Array[int] = []
 	var taps_another: bool = false
@@ -71,20 +80,24 @@ static func can_afford(state: MmGameState, player_id: int, cost: MmManaCost, tap
 				made.append(mana_made_by(state, ability, context))
 			for color: MmMana.Type in colors:
 				made.append(mana_made_by(state, ability, context.with_chosen_mana_type(color)))
+			var paid_for: MmManaCost = ability.mana_to_pay(state, source)
+			if paid_for != null:
+				choices.append([made, 0, paid_for])  # Engine ADR 0122: activated, if at all, last.
+				continue
 			var tapped_ids: Array[int] = _tapped_for_cost(state, ability, source, tapping_source_id)
 			for mana: Variant in made:
 				for tapped_id: int in tapped_ids:
-					choices.append([mana, tapped_id])
+					choices.append([mana, tapped_id, PAYS_ANY])
 			taps_another = taps_another or tapped_ids != [0]
 		# CR 702.126a: an untapped artifact may instead tap for improvise, which pays only
 		# generic mana (engine ADR 0099).
 		if improvises and is_improviser(state, source, player_id):
-			choices.append([[MmMana.NO_TYPE], 0])
+			choices.append([[MmMana.NO_TYPE], 0, PAYS_COST_ONLY])
 		# CR 702.51a: an untapped creature may instead tap for convoke, which pays one mana of
 		# a color it has, or generic mana only for one with none (engine ADR 0113).
 		if convokes and is_convoker(state, source, player_id):
 			for convoked: int in convoke_types_of(state, source):
-				choices.append([[convoked], 0])
+				choices.append([[convoked], 0, PAYS_COST_ONLY])
 		if not choices.is_empty():
 			choices_per_source.append(choices)
 			source_ids.append(source.id)
@@ -92,7 +105,7 @@ static func can_afford(state: MmGameState, player_id: int, cost: MmManaCost, tap
 	var tapped: Dictionary[int, bool] = {}
 	for kept_id: int in kept_untapped:
 		tapped[kept_id] = true  # Counted as tapped already, it is passed over as a source too.
-	return _covers_with_choices(available, choices_per_source, source_ids, 0, cost, used, tapped, taps_another)
+	return _covers_with_choices(available, [], [], choices_per_source, source_ids, 0, cost, used, tapped, taps_another)
 
 
 ## The permanents [param ability]'s cost may tap besides [param source] (engine ADR 0105),
@@ -178,12 +191,16 @@ static func mana_made_by(state: MmGameState, ability: ActivatedAbility, context:
 ## [param tapping_source_id], whose own {T} is part of the cost being paid, cannot pay with
 ## a mana ability that taps it: one {T} pays once (CR 107.5, ADR 0048). Later: other costs
 ## two abilities of one source cannot both be paid, as sacrificing it for mana and for the
-## cost.
+## cost. One with mana in its cost, as Prophetic Prism's "{1}, {T}: Add one mana of any
+## color.", may be, whether or not that mana can be paid (engine ADR 0122). Later: one with
+## mana in its cost whose cost also asks a choice (engine ADR 0105).
 static func pays_while_paying(state: MmGameState, source: MmGameObject, ability: ActivatedAbility, ability_index: int,
 		tapping_source_id: int = 0) -> bool:
 	if source.id == tapping_source_id and ability.has_tap_cost():
 		return false
 	if not ability.is_mana_ability() or not ability.works_in(state, source) or not ability.can_pay_costs(state, source):
+		return false
+	if ability.mana_cost != null and ability.cost_choice(state, source) != null:
 		return false
 	return not ability.is_sorcery_speed and not ability.is_spent_on(source, ability_index, state.game_turn) \
 		and ability.is_attachment_allowed(state, source) and ability.is_condition_met(state, source, source.controller_id)
@@ -218,32 +235,136 @@ static func sorted_permanents_of(state: MmGameState, player_id: int) -> Array[Mm
 ## used for mana ([param used]) can't be tapped for another's cost, and one tapped for
 ## another's cost ([param tapped]) makes none. More mana never hurts, so every source is used
 ## for one of its abilities unless [param may_skip]: some source's cost taps another, and
-## then leaving one untapped, for another's cost, may be what pays.
-static func _covers_with_choices(available: Array[MmMana.Type], choices_per_source: Array, source_ids: Array[int],
-		source_index: int, cost: MmManaCost, used: Dictionary[int, bool], tapped: Dictionary[int, bool],
-		may_skip: bool) -> bool:
+## then leaving one untapped, for another's cost, may be what pays. [param available] is the
+## mana so far, [param cost_only] what pays only [param cost], and [param paid_for] each
+## mana ability with mana in its cost chosen so far, as [its ways to make mana, its cost].
+static func _covers_with_choices(available: Array[MmMana.Type], cost_only: Array[MmMana.Type], paid_for: Array,
+		choices_per_source: Array, source_ids: Array[int], source_index: int, cost: MmManaCost,
+		used: Dictionary[int, bool], tapped: Dictionary[int, bool], may_skip: bool) -> bool:
 	if source_index == choices_per_source.size():
-		return _covers(available, cost)
+		if paid_for.is_empty():
+			return _covers(_joined(available, cost_only), cost)
+		var failed: Dictionary[String, bool] = {}
+		return _covers_with_paid_for(available, cost_only, paid_for, 0, cost, failed)
 	var source_id: int = source_ids[source_index]
 	if not tapped.has(source_id):
 		for choice: Variant in choices_per_source[source_index]:
 			var tapped_id: int = choice[1]
 			if tapped_id != 0 and (used.has(tapped_id) or tapped.has(tapped_id)):
 				continue
-			var with_choice: Array[MmMana.Type] = available.duplicate()
-			with_choice.append_array(choice[0])
+			var with_choice: Array[MmMana.Type] = available
+			var cost_only_with_choice: Array[MmMana.Type] = cost_only
+			var paid_for_with_choice: Array = paid_for
+			if choice[2] is MmManaCost:
+				paid_for_with_choice = paid_for + [[choice[0], choice[2]]]
+			elif choice[2] == PAYS_COST_ONLY:
+				cost_only_with_choice = cost_only.duplicate()
+				cost_only_with_choice.append_array(choice[0])
+			else:
+				with_choice = available.duplicate()
+				with_choice.append_array(choice[0])
 			used[source_id] = true
 			if tapped_id != 0:
 				tapped[tapped_id] = true
-			var covers: bool = _covers_with_choices(with_choice, choices_per_source, source_ids, source_index + 1, cost,
-				used, tapped, may_skip)
+			var covers: bool = _covers_with_choices(with_choice, cost_only_with_choice, paid_for_with_choice,
+				choices_per_source, source_ids, source_index + 1, cost, used, tapped, may_skip)
 			used.erase(source_id)
 			tapped.erase(tapped_id)
 			if covers:
 				return true
 		if not may_skip:
 			return false
-	return _covers_with_choices(available, choices_per_source, source_ids, source_index + 1, cost, used, tapped, may_skip)
+	return _covers_with_choices(available, cost_only, paid_for, choices_per_source, source_ids, source_index + 1, cost,
+		used, tapped, may_skip)
+
+
+## Whether [param available] and [param cost_only] pay [param cost] once some of the mana
+## abilities with mana in their cost in [param paid_for] are activated, in any order, each
+## paid from the mana there is when it is, in any way that mana could pay it, and adding one
+## of its ways to make mana (engine ADR 0122). [param activated] holds a bit for each one
+## activated already, and [param failed] each mana left and set of bits already tried.
+static func _covers_with_paid_for(available: Array[MmMana.Type], cost_only: Array[MmMana.Type], paid_for: Array,
+		activated: int, cost: MmManaCost, failed: Dictionary[String, bool]) -> bool:
+	if _covers(_joined(available, cost_only), cost):
+		return true
+	var most_made: int = 0
+	for index: int in paid_for.size():
+		if (activated & (1 << index)) == 0:
+			most_made += maxi(0, _most_units_of(paid_for[index][0]) - _units_of(paid_for[index][1]))
+	if available.size() + cost_only.size() + most_made < _units_of(cost):
+		return false
+	var counted: Array[MmMana.Type] = available.duplicate()
+	counted.sort()
+	var key: String = "%d %s" % [activated, counted]
+	if failed.has(key):
+		return false
+	for index: int in paid_for.size():
+		if (activated & (1 << index)) != 0:
+			continue
+		for spent: Array[MmMana.Type] in _ways_to_pay(available, paid_for[index][1]):
+			var left: Array[MmMana.Type] = available.duplicate()
+			for unit: MmMana.Type in spent:
+				left.erase(unit)
+			for made: Variant in paid_for[index][0]:
+				var after: Array[MmMana.Type] = left.duplicate()
+				after.append_array(made)
+				if _covers_with_paid_for(after, cost_only, paid_for, activated | (1 << index), cost, failed):
+					return true
+	failed[key] = true
+	return false
+
+
+## Each different handful of the mana in [param available] that pays [param cost] exactly,
+## one unit for each of its symbols and each generic mana.
+static func _ways_to_pay(available: Array[MmMana.Type], cost: MmManaCost) -> Array[Array]:
+	var counts: Dictionary[int, int] = {}
+	for unit: MmMana.Type in available:
+		counts[unit] = counts.get(unit, 0) + 1
+	var types: Array[int] = []
+	types.assign(counts.keys())
+	types.sort()
+	var ways: Array[Array] = []
+	var taken: Array[MmMana.Type] = []
+	_gather_ways_to_pay(types, counts, 0, _units_of(cost), taken, cost, ways)
+	return ways
+
+
+## Adds to [param ways] each handful of [param left_to_take] more units, of the types from
+## [param from] on, that with [param taken] pays [param cost].
+static func _gather_ways_to_pay(types: Array[int], counts: Dictionary[int, int], from: int, left_to_take: int,
+		taken: Array[MmMana.Type], cost: MmManaCost, ways: Array[Array]) -> void:
+	if left_to_take == 0:
+		if _covers(taken, cost):
+			ways.append(taken.duplicate())
+		return
+	if from == types.size():
+		return
+	for take: int in range(mini(counts[types[from]], left_to_take), -1, -1):
+		for _unit: int in take:
+			taken.append(types[from] as MmMana.Type)
+		_gather_ways_to_pay(types, counts, from + 1, left_to_take - take, taken, cost, ways)
+		for _unit: int in take:
+			taken.pop_back()
+
+
+## [param first] and then [param second], in one new array.
+static func _joined(first: Array[MmMana.Type], second: Array[MmMana.Type]) -> Array[MmMana.Type]:
+	var joined: Array[MmMana.Type] = first.duplicate()
+	joined.append_array(second)
+	return joined
+
+
+## How many units of mana pay [param cost]: one for each symbol and each generic mana.
+static func _units_of(cost: MmManaCost) -> int:
+	return cost.generic + cost.symbols.size() + cost.hybrid_symbols.size()
+
+
+## The most units any of [param ways] to make mana makes.
+static func _most_units_of(ways: Array) -> int:
+	var most: int = 0
+	for made: Variant in ways:
+		most = maxi(most, (made as Array).size())
+	return most
 
 
 ## Whether the mana in [param available] can pay [param cost]: every symbol by its own type,

@@ -28,16 +28,26 @@ extends Resource
 ## rolled out against passing when it scores worse, so the AI does not play a land into
 ## its own Ankh of Mishra at 1 life. Without it the AI plays a land whenever it can.
 @export var weighs_land_plays: bool = true
+## Whether a priority decision that offers a play creating an effect that lasts "until end
+## of turn" is scored once the Game Turn is over too, whatever the play's Timing Tag, so
+## Defiant Strike's +1/+0 beside its draw counts for nothing by itself. Only with
+## judges_tricks_after_the_turn. A setting so that a Tournament can measure the AI without
+## it (ADR 0020's addendum of 2026-12-06, ADR 0123).
+@export var judges_until_end_of_turn_effects_after_the_turn: bool = true
+## Whether one-step simulation scores a play at the same moment as passing: once the play
+## has played out, its player passes until the step ends, as passing does. Without it a
+## play was scored as soon as its player had priority again with an empty stack, and
+## passing only after the next step's turn-based actions, such as the other player's draw.
+## A setting so that a Tournament can measure the AI without it (ADR 0020's addendum of
+## 2026-12-06, ADR 0123).
+@export var scores_plays_after_the_step: bool = true
 
 
-## Milestone 11's AI: one-step simulation only, scored at once, one activation at a time,
-## and a land played whenever it can be.
+## Normal's judgment without Rollouts: one-step simulation alone (ADR 0020's addendum of
+## 2026-12-06).
 static func easy() -> AiDifficulty:
 	var difficulty: AiDifficulty = AiDifficulty.new()
 	difficulty.uses_monte_carlo = false
-	difficulty.judges_tricks_after_the_turn = false
-	difficulty.repeat_plan_length = 1
-	difficulty.weighs_land_plays = false
 	return difficulty
 
 

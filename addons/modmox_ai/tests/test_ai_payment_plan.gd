@@ -232,6 +232,45 @@ func test_a_land_that_adds_every_color_at_once_pays_blue() -> void:
 	assert_eq(Scenario.resolve_stack(engine), "")
 	assert_ne(Scenario.permanent_named(engine, engine.hero().id, "Drop"), -1, "The Drop was cast.")
 
+func test_a_lens_turns_a_lands_mana_into_a_color_nothing_else_makes() -> void:
+	var engine: MmEngine = _ready_to_pay(["Swamp"], [_one_drop("Drop", Type.BLUE)], [_lens()])
+
+	_cast_and_let_the_agent_pay(engine, "Drop")
+
+	assert_eq(_tapped(engine), ["Lens", "Swamp"] as Array[String])
+	assert_eq(Scenario.resolve_stack(engine), "")
+	assert_ne(Scenario.permanent_named(engine, engine.hero().id, "Drop"), -1, "The Drop was cast.")
+
+
+func test_a_lens_is_used_only_for_a_color_the_lands_cannot_pay() -> void:
+	var twin: MmCardDefinition = Scenario.creature("Twin", 2, 2, [], Scenario.mana_cost(0, [Type.BLUE, Type.BLUE]))
+	var needs_it: MmEngine = _ready_to_pay(["Swamp", "Island"], [twin], [_lens()])
+	var does_not: MmEngine = _ready_to_pay(["Swamp", "Island"], [_one_drop("Drop", Type.BLUE)], [_lens()])
+
+	_cast_and_let_the_agent_pay(needs_it, "Twin")
+	_cast_and_let_the_agent_pay(does_not, "Drop")
+
+	assert_eq(_tapped(needs_it), ["Island", "Lens", "Swamp"] as Array[String], "The Island pays one {U}, the Lens the other.")
+	assert_eq(needs_it.game_state().stack.size(), 1, "The Twin was cast.")
+	assert_eq(_tapped(does_not), ["Island"] as Array[String])
+
+
+func test_a_land_that_pays_four_for_every_color_pays_two_colors_the_others_cannot() -> void:
+	var duo: MmCardDefinition = Scenario.creature("Duo", 2, 2, [], Scenario.mana_cost(0, [Type.WHITE, Type.BLUE]))
+	var engine: MmEngine = _ready_to_pay(["Chromatic", "Mountain", "Mountain", "Mountain", "Mountain"], [duo])
+
+	_cast_and_let_the_agent_pay(engine, "Duo")
+
+	assert_eq(_tapped(engine), ["Chromatic", "Mountain", "Mountain", "Mountain", "Mountain"] as Array[String],
+		"Tapping it for {W} alone would leave no {U}.")
+	assert_eq(engine.game_state().stack.size(), 1, "The Duo was cast.")
+
+
+## An artifact costing {0} with Prophetic Prism's "{1}, {T}: Add one mana of any color."
+func _lens() -> MmCardDefinition:
+	return Scenario.artifact("Lens", [Scenario.activated(Scenario.mana_cost(1), [TapCost.new()], [Scenario.any_color()])])
+
+
 ## A 2/2 creature costing {1}{G}.
 func _bear() -> MmCardDefinition:
 	return Scenario.creature("Bear", 2, 2, [], Scenario.mana_cost(1, [Type.GREEN]))
@@ -276,11 +315,22 @@ func _dry_well() -> MmCardDefinition:
 	return definition
 
 
-## The land named [param land_name]: a basic land, the Savage ("{T}: Add {B}, {R}, or {G}."),
+## The land named [param land_name]: a basic land, the Chromatic, a land with "{T}: Add {W}."
+## and then the Chromatic Mod's "{4}, {T}: Add {W}{U}{B}{R}{G}.", in the order a Plains with
+## the Mod has them, the Savage ("{T}: Add {B}, {R}, or {G}."),
 ## the Quarry ("{T}: Add {C}.") or the Grove, a Forest with the Confluent Mod's "{T}, Pay 1
 ## life: Add one mana of any color." before its own "{T}: Add {G}.", or the Prism, a Plains with
 ## "{T}: Add {W}{U}{B}{R}{G}." before its own "{T}: Add {W}.".
 func _land(land_name: String) -> MmCardDefinition:
+	if land_name == "Chromatic":
+		var chromatic: MmCardDefinition = Scenario.mana_land("Chromatic", Type.WHITE, 1)
+		var every_color: Array[MmEffect] = []
+		for type: MmMana.Type in MmMana.COLORS:
+			every_color.append(Scenario.add_mana(type, 1))
+		var abilities: Array[MmAbility] = chromatic.abilities.duplicate()
+		abilities.append(Scenario.activated(Scenario.mana_cost(4), [TapCost.new()], every_color))
+		chromatic.abilities = abilities
+		return chromatic
 	if land_name == "Prism":
 		var prism: MmCardDefinition = Scenario.basic_land("Plains")
 		prism.name = "Prism"

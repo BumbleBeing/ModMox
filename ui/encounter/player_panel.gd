@@ -598,15 +598,17 @@ func _show_mana(type: int, amount: int) -> void:
 	_glow_mana(type)
 
 
-## A mana button glows while its color can pay, or is marked as about to be spent.
+## A mana button glows blue while its color can pay, and in Auto-tap's color while it is
+## marked as about to be spent.
 func _glow_mana(type: int) -> void:
 	var button: Button = _mana[type]
-	var glows: bool = _pay_answers.has(type) or _pool_marks.has(type)
-	if glows != (BorderEffects.glow_color(button) != null):
-		if glows:
-			BorderEffects.add_glow(button, button.size, DecisionClicks.color_of(DecisionClicks.Kind.MANA), glow_seconds)
-		else:
-			BorderEffects.remove_glow(button, glow_seconds)
+	var colors: Array[Color] = []
+	if _pool_marks.has(type):
+		colors.append(DecisionClicks.color_of(DecisionClicks.Kind.AUTO_TAP))
+	elif _pay_answers.has(type):
+		colors.append(DecisionClicks.color_of(DecisionClicks.Kind.MANA))
+	if colors != BorderEffects.glow_colors(button):
+		BorderEffects.set_glow_of(button, button.size, colors, glow_seconds)
 
 
 ## Gold while any Emblem has something left to give, and gray with none or once every one

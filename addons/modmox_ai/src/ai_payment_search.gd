@@ -12,8 +12,9 @@ extends RefCounted
 ## It answers one step, as every Agent does, and is asked again for the next (ADR 0020).
 ## Each answer is the first step of the best whole payment, so the steps agree. Sources
 ## that are alike, as five Forests are, are weighed as one, which keeps the ways few. A
-## mana ability that taps another creature too (engine ADR 0105) is never weighed: a
-## payment that needs one is left to the planner's ranking, as is any it cannot weigh.
+## mana ability that taps another creature too (engine ADR 0105), or that has mana in its
+## cost (engine ADR 0122), is never weighed: a payment that needs one is left to the
+## planner's ranking, as is any it cannot weigh.
 
 ## What choose() returns when it finds no way of paying that it can weigh.
 const NO_ANSWER: int = -1
@@ -86,6 +87,8 @@ func _find_sources() -> bool:
 			is_weighed = source.add_action(index, made)
 		elif action is ActivateAbilityAction:
 			var activate: ActivateAbilityAction = action as ActivateAbilityAction
+			if AiTiming.activated_ability_of(_state, activate).mana_cost != null:
+				continue  # Engine ADR 0122: a way without it is weighed, or none is.
 			source = _source_of(_state.object(activate.object_id))
 			if source == null:
 				return false

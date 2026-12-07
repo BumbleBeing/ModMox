@@ -10,6 +10,21 @@ func test_the_villain_plays_at_the_requested_difficulty() -> void:
 	assert_eq((request.villain_agent() as AiAgent).difficulty.rollout_samples, 12)
 
 
+func test_the_villain_plays_with_its_own_ai_profile() -> void:
+	var request: EncounterRequest = EncounterRequest.new()
+	var defaults: AiProfile = AiProfile.new()
+	assert_eq((request.villain_agent() as AiAgent).profile.life_danger_threshold, defaults.life_danger_threshold,
+		"Outside a run, the defaults.")
+
+	request.villain = Villain.new()
+	assert_eq((request.villain_agent() as AiAgent).profile.life_danger_threshold, defaults.life_danger_threshold,
+		"A Villain with no AI Profile plays the defaults.")
+
+	request.villain.ai_profile = AiProfile.new()
+	request.villain.ai_profile.life_danger_threshold = 9
+	assert_eq((request.villain_agent() as AiAgent).profile.life_danger_threshold, 9)
+
+
 func test_the_encounter_is_against_the_villain_met_in_front_of_the_stages_backdrop() -> void:
 	var run: Run = Run.debug(3)
 	_move_to_an_encounter(run)

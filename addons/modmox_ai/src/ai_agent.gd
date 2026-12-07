@@ -255,7 +255,7 @@ func _priority(decision: PriorityDecision, world: MmGameState, source: MmSimulat
 ## the Game Turn, or the CHEAP Agent would play the land later in the turn instead. Without
 ## Flat Monte Carlo the land is kept only if it loses the game in every re-dealt world.
 func _is_land_worth_playing(source: MmSimulationSource, rng: MmRng, land: int, passing: int, me: int) -> bool:
-	var scores: Array[int] = _simulate_each(source, rng, [passing, land], me)
+	var scores: Array[int] = _simulate_each(source, rng, [passing, land], me, _priority_horizon(false))
 	if scores[1] >= scores[0]:
 		return true
 	if not difficulty.uses_monte_carlo:
@@ -272,8 +272,9 @@ func _is_land_worth_playing(source: MmSimulationSource, rng: MmRng, land: int, p
 ## a spell that only adds mana nothing could be spent on and an ability that would go on
 ## top of its own earlier activation, by one-step simulation and then, if the AI Difficulty
 ## uses it, by Flat Monte Carlo (A188). An activated ability is weighed as its best Repeat
-## Plan. With a trick among the plays, every option is scored once the Game Turn is over,
-## if the AI Difficulty says so. CHEAP Agents use a fixed order instead.
+## Plan. With a trick among the plays, or a play that creates an "until end of turn" effect,
+## every option is scored once the Game Turn is over, if the AI Difficulty says so
+## (_priority_horizon()). CHEAP Agents use a fixed order instead.
 func _choose_play(decision: PriorityDecision, world: MmGameState, source: MmSimulationSource, rng: MmRng, passing: int) -> int:
 	var me: int = decision.player_id
 	if mode == Mode.CHEAP:
@@ -281,7 +282,7 @@ func _choose_play(decision: PriorityDecision, world: MmGameState, source: MmSimu
 	var candidates: Array[int] = []
 	var held_trick: bool = false
 	var held_removal: bool = false
-	var offers_trick: bool = false
+	var lasts_the_turn: bool = false
 	for index: int in decision.actions.size():
 		var action: MmAction = decision.actions[index]
 		if action is PassAction or action is PlayLandAction:
@@ -296,19 +297,21 @@ func _choose_play(decision: PriorityDecision, world: MmGameState, source: MmSimu
 			held_trick = held_trick or AiTiming.is_trick(tag)
 			held_removal = held_removal or tag == AiTiming.Tag.REMOVAL
 			continue
-		if _only_adds_mana(AiTiming.effects_of_action(world, action)) and not _mana_unlocks_a_play(decision, index, source, rng):
+		var effects: Array[MmEffect] = AiTiming.effects_of_action(world, action)
+		if _only_adds_mana(effects) and not _mana_unlocks_a_play(decision, index, source, rng):
 			continue
-		offers_trick = offers_trick or AiTiming.is_trick(tag)
+		lasts_the_turn = lasts_the_turn or AiTiming.is_trick(tag) \
+			or (difficulty.judges_until_end_of_turn_effects_after_the_turn and AiTiming.lasts_the_turn(effects))
 		candidates.append(index)
 	if candidates.is_empty():
 		_reason = Reason.WAIT_FOR_COMBAT if held_trick else (Reason.OUTSIDE_WINDOW if held_removal else Reason.NOTHING_WORTH_DOING)
 		return passing
 	var options: Array[int] = [passing]
 	options.append_array(candidates)
-	var through_turn: bool = offers_trick and difficulty.judges_tricks_after_the_turn
-	var scores: Array[int] = _simulate_each(source, rng, options, me, through_turn)
-	var repeats: Dictionary[int, int] = _plan_repeats(decision, world, source, rng, options, scores, through_turn)
-	_plan_follow_ups(decision, world, source, options, scores, through_turn)
+	var horizon: AiSimulation.Horizon = _priority_horizon(lasts_the_turn)
+	var scores: Array[int] = _simulate_each(source, rng, options, me, horizon)
+	var repeats: Dictionary[int, int] = _plan_repeats(decision, world, source, rng, options, scores, horizon)
+	_plan_follow_ups(decision, world, source, options, scores, horizon)
 	var best: int = _best_option(options, scores, rng, 1)
 	if best == passing:
 		_reason = Reason.SCORES_WORSE_THAN_PASS
@@ -331,6 +334,17 @@ func _choose_play(decision: PriorityDecision, world: MmGameState, source: MmSimu
 	return chosen
 
 
+## How far one-step simulation plays out each option of a priority decision: until the Game
+## Turn is over when a play's worth may only last until then ([param lasts_the_turn]), so
+## it counts for nothing by itself; otherwise until the step is over, so a play and passing
+## are scored at the same moment. Each as far as the AI Difficulty says (ADR 0020's addendum
+## of 2026-12-06).
+func _priority_horizon(lasts_the_turn: bool) -> AiSimulation.Horizon:
+	if lasts_the_turn and difficulty.judges_tricks_after_the_turn:
+		return AiSimulation.Horizon.TURN
+	return AiSimulation.Horizon.STEP if difficulty.scores_plays_after_the_step else AiSimulation.Horizon.PRIORITY
+
+
 ## Weighs each activated ability among [param options] as a Repeat Plan (glossary): the
 ## ability activated several times, each after the last has resolved, up to as many as
 ## the engine allows on a Simulation Copy and the AI Difficulty's limit (_plan_lengths()). Where a longer
@@ -339,7 +353,7 @@ func _choose_play(decision: PriorityDecision, world: MmGameState, source: MmSimu
 ## re-dealt worlds as the single activation, so they differ only by their length. Returns the length of each plan longer
 ## than one, by option. Only the best length of an ability goes on to Flat Monte Carlo.
 func _plan_repeats(decision: PriorityDecision, world: MmGameState, source: MmSimulationSource, rng: MmRng,
-		options: Array[int], scores: Array[int], through_turn: bool) -> Dictionary[int, int]:
+		options: Array[int], scores: Array[int], horizon: AiSimulation.Horizon) -> Dictionary[int, int]:
 	var repeats: Dictionary[int, int] = {}
 	if difficulty.repeat_plan_length < 2:
 		return repeats
@@ -355,7 +369,7 @@ func _plan_repeats(decision: PriorityDecision, world: MmGameState, source: MmSim
 			var score: int = 0
 			for world_seed: int in world_seeds:
 				var copy: MmEngine = source.simulation_copy(MmRng.new(world_seed))
-				score += AiSimulation.score_answer(copy, option, me, profile, length, through_turn)
+				score += AiSimulation.score_answer(copy, option, me, profile, length, horizon)
 			if score > scores[index]:
 				scores[index] = score
 				repeats[option] = length
@@ -373,7 +387,7 @@ func _plan_repeats(decision: PriorityDecision, world: MmGameState, source: MmSim
 ## it is made first; the waiting spell is weighed again at the next priority, with what the
 ## first play did by then. A waiting spell is never the first of a pair.
 func _plan_follow_ups(decision: PriorityDecision, world: MmGameState, source: MmSimulationSource,
-		options: Array[int], scores: Array[int], through_turn: bool) -> void:
+		options: Array[int], scores: Array[int], horizon: AiSimulation.Horizon) -> void:
 	var me: int = decision.player_id
 	var waiting: Array[int] = []
 	for index: int in range(1, options.size()):
@@ -394,7 +408,7 @@ func _plan_follow_ups(decision: PriorityDecision, world: MmGameState, source: Mm
 			var score: int = 0
 			for world_seed: int in world_seeds:
 				var copy: MmEngine = source.simulation_copy(MmRng.new(world_seed))
-				score += _score_then(copy, options[first_index], then_key, me, through_turn)
+				score += _score_then(copy, options[first_index], then_key, me, horizon)
 			if score > alone[first_index] and score > alone[waiting_index] and score > scores[first_index]:
 				scores[first_index] = score
 				_detail += ", %d then %d: %d" % [options[first_index], options[waiting_index], score]
@@ -432,7 +446,7 @@ func _waits_for_life_gain(world: MmGameState, action: MmAction) -> bool:
 ## Submits [param first] on [param copy] and plays it out; then, with [param player_id] to act
 ## again in the same step, makes the play [param then_key] names (_play_key()) and scores the
 ## result as score_answer() does. AiSimulation.FAILED when the second play can't be made.
-func _score_then(copy: MmEngine, first: int, then_key: String, player_id: int, through_turn: bool) -> int:
+func _score_then(copy: MmEngine, first: int, then_key: String, player_id: int, horizon: AiSimulation.Horizon) -> int:
 	if AiSimulation.submit_plan(copy, first, 1, player_id, profile) == 0:
 		return AiSimulation.FAILED
 	var step: MmTurn.Step = copy.game_state().step
@@ -443,7 +457,7 @@ func _score_then(copy: MmEngine, first: int, then_key: String, player_id: int, t
 		return AiSimulation.FAILED
 	for index: int in after.actions.size():
 		if _play_key(after.actions[index]) == then_key:
-			return AiSimulation.score_answer(copy, index, player_id, profile, 1, through_turn)
+			return AiSimulation.score_answer(copy, index, player_id, profile, 1, horizon)
 	return AiSimulation.FAILED
 
 
@@ -789,7 +803,7 @@ func _target(decision: ChooseTargetDecision, world: MmGameState, source: MmSimul
 				options.append(index)
 		var lasts_the_turn: bool = AiTiming.is_trick(AiTiming.tag_of_effects(effects)) or taps
 		var scores: Array[int] = _simulate_each(source, rng, options, decision.player_id,
-			lasts_the_turn and difficulty.judges_tricks_after_the_turn)
+			AiSimulation.Horizon.TURN if lasts_the_turn and difficulty.judges_tricks_after_the_turn else AiSimulation.Horizon.PRIORITY)
 		_reason = Reason.BEST_SCORE
 		return _best_option(options, scores, rng, 1 if taps else 0)
 	return _cheap_target(decision, world)
@@ -1104,7 +1118,7 @@ func _up_to_targets(decision: ChooseTargetsDecision, world: MmGameState, source:
 		for index: int in answers.size():
 			options.append(index)
 		var scores: Array[int] = _simulate_each(source, rng, answers, decision.player_id,
-			lasts_the_turn and difficulty.judges_tricks_after_the_turn)
+			AiSimulation.Horizon.TURN if lasts_the_turn and difficulty.judges_tricks_after_the_turn else AiSimulation.Horizon.PRIORITY)
 		# Stopping is the default: another target must score better to be added.
 		var best: int = _best_option(options, scores, rng, 1 if may_stop else 0)
 		if may_stop and best == 0:
@@ -1531,8 +1545,9 @@ func _yes_or_no(decision: ChooseYesOrNoDecision, world: MmGameState, source: MmS
 	var other: int = ChooseYesOrNoDecision.Choice.NO if cheap == ChooseYesOrNoDecision.Choice.YES \
 		else ChooseYesOrNoDecision.Choice.YES
 	var options: Array[int] = [cheap, other]
+	var lasts_the_turn: bool = (AiTiming.taps(offered) or AiTiming.untaps(offered)) and difficulty.judges_tricks_after_the_turn
 	var scores: Array[int] = _simulate_each(source, rng, options, decision.player_id,
-		(AiTiming.taps(offered) or AiTiming.untaps(offered)) and difficulty.judges_tricks_after_the_turn)
+		AiSimulation.Horizon.TURN if lasts_the_turn else AiSimulation.Horizon.PRIORITY)
 	return _best_option(options, scores, rng, 1)
 
 
@@ -1959,9 +1974,9 @@ func _lands_controlled(world: MmGameState, player_id: int) -> int:
 
 ## Scores each of [param answers] by one-step simulation (A181, A182): each sample is one
 ## re-dealt world, shared by every answer so they are compared on the same cards. Returns
-## the total score of each answer, in order. With [param through_turn] each is scored once
-## the Game Turn is over.
-func _simulate_each(source: MmSimulationSource, rng: MmRng, answers: Array, me: int, through_turn: bool = false) -> Array[int]:
+## the total score of each answer, in order, each played out to [param horizon].
+func _simulate_each(source: MmSimulationSource, rng: MmRng, answers: Array, me: int,
+		horizon: AiSimulation.Horizon = AiSimulation.Horizon.PRIORITY) -> Array[int]:
 	var scores: Array[int] = []
 	scores.resize(answers.size())
 	scores.fill(0)
@@ -1972,7 +1987,7 @@ func _simulate_each(source: MmSimulationSource, rng: MmRng, answers: Array, me: 
 		_world_seeds.append(world_seed)
 		for index: int in answers.size():
 			var copy: MmEngine = source.simulation_copy(MmRng.new(world_seed))
-			scores[index] += AiSimulation.score_answer(copy, answers[index], me, profile, 1, through_turn)
+			scores[index] += AiSimulation.score_answer(copy, answers[index], me, profile, 1, horizon)
 	for index: int in answers.size():
 		details.append("%s: %d" % [answers[index], scores[index]])
 	_detail = ", ".join(details)

@@ -136,22 +136,23 @@ func test_giant_growth_waits_for_combat() -> void:
 
 
 func test_giant_growth_saves_a_blocked_attacker_and_kills_its_blocker() -> void:
-	var engine: MmEngine = AiScenario.ready_with([AiScenario.free_alpha("grizzly_bears")],
-		[AiScenario.free_alpha("hill_giant")], [AiScenario.free_alpha("giant_growth")], [], Step.DECLARE_ATTACKERS)
-	assert_not_null(engine)
-	var bears: int = Scenario.permanent_named(engine, engine.hero().id, "Grizzly Bears")
-	var giant: int = Scenario.permanent_named(engine, engine.villain().id, "Hill Giant")
-	engine.submit([bears])
-	Scenario.pass_to_blockers(engine)
-	engine.submit([[giant, bears]])
-	AiScenario.pass_to(engine, engine.hero().id, PriorityDecision)
-	var agent: AiAgent = AiAgent.new()
+	for difficulty: AiDifficulty in [AiDifficulty.normal(), AiDifficulty.easy()]:
+		var engine: MmEngine = AiScenario.ready_with([AiScenario.free_alpha("grizzly_bears")],
+			[AiScenario.free_alpha("hill_giant")], [AiScenario.free_alpha("giant_growth")], [], Step.DECLARE_ATTACKERS)
+		assert_not_null(engine)
+		var bears: int = Scenario.permanent_named(engine, engine.hero().id, "Grizzly Bears")
+		var giant: int = Scenario.permanent_named(engine, engine.villain().id, "Hill Giant")
+		engine.submit([bears])
+		Scenario.pass_to_blockers(engine)
+		engine.submit([[giant, bears]])
+		AiScenario.pass_to(engine, engine.hero().id, PriorityDecision)
+		var agent: AiAgent = AiAgent.new(null, AiAgent.Mode.FULL, difficulty)
 
-	var play: int = AiScenario.ask(engine, agent)
+		var play: int = AiScenario.ask(engine, agent)
 
-	assert_eq(AiScenario.cast_name(engine, play), "Giant Growth")
-	engine.submit(play)
-	assert_eq(AiScenario.chosen_target(engine, AiScenario.ask(engine, agent)).id, bears)
+		assert_eq(AiScenario.cast_name(engine, play), "Giant Growth", "Judged after the turn, the Giant is still dead.")
+		engine.submit(play)
+		assert_eq(AiScenario.chosen_target(engine, AiScenario.ask(engine, agent)).id, bears)
 
 
 func test_fog_is_held_until_combat_damage_would_be_lethal() -> void:

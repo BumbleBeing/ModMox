@@ -26,9 +26,10 @@ var _legends_kept: Array[int] = []
 ## The land being played while its controller is asked whether to pay for it to enter
 ## untapped (ADR 0052), or 0.
 var _land_entering_id: int = 0
-## A mana ability activated at priority whose cost waits for a choice (engine ADR 0105), or
-## null.
-var _mana_activation: ManaAbilityActivation = null
+## A mana ability activated at priority whose cost waits for a choice (engine ADR 0105) or
+## for its mana to be paid (engine ADR 0122), held by a payment that owes nothing, so its
+## mana goes to the pool; or null.
+var _mana_payment: ManaPaymentProgress = null
 
 
 func _init(state: MmGameState) -> void:
@@ -50,7 +51,7 @@ func copy_for(state: MmGameState) -> TurnProcedure:
 	copy._needs_rewind = _needs_rewind
 	copy._legends_kept = _legends_kept.duplicate()
 	copy._land_entering_id = _land_entering_id
-	copy._mana_activation = null if _mana_activation == null else _mana_activation.copy()
+	copy._mana_payment = null if _mana_payment == null else _mana_payment.copy()
 	return copy
 
 
@@ -69,9 +70,10 @@ static func land_plays_allowed(state: MmGameState, player: MmPlayer) -> int:
 
 
 ## Whether a spell is being cast, or an ability activated, right now: a mana ability too,
-## while its cost's choice is asked (engine ADR 0105), so it can be taken back.
+## while its cost's choice is asked (engine ADR 0105) or its mana paid (engine ADR 0122), so
+## it can be taken back.
 func is_casting() -> bool:
-	return _cast != null or _mana_activation != null
+	return _cast != null or _mana_payment != null
 
 
 ## Whether the spell or ability being cast can no longer be paid for, so the engine must
@@ -88,8 +90,13 @@ func next_decision() -> MmPendingDecision:
 			return _state.replacement_decision()  # A143: whatever proposed it carries on after.
 		if _land_entering_id != 0:
 			return _entry_choice()
-		if _mana_activation != null:
-			return _mana_activation.choice(_state)
+		if _mana_payment != null:
+			var asked: MmPendingDecision = _mana_payment.choice(_state)
+			if asked == null:
+				asked = _mana_payment.decision(_state)
+			if asked == null:
+				_needs_rewind = true  # Its mana can no longer be paid.
+			return asked
 		if _cast != null:
 			var casting: MmPendingDecision = _cast.next_decision()
 			if casting != null:
@@ -166,8 +173,12 @@ func next_decision() -> MmPendingDecision:
 
 ## Applies an already-validated [param answer] to [param decision].
 func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
-	if _mana_activation != null:
-		_finish_mana_activation(answer as Array)
+	if _mana_payment != null:
+		if _mana_payment.is_choosing():
+			_mana_payment.answer_choice(_state, MmPendingDecision.sorted_ids_of(answer))  # Engine ADR 0105.
+		else:
+			_mana_payment.apply_answer(_state, decision as PayManaDecision, answer as int)  # Engine ADR 0122.
+		_end_mana_activation_once_paid()
 	elif decision is ChooseLegendToKeepDecision:
 		_legends_kept.append((decision as ChooseLegendToKeepDecision).candidate_ids[answer as int])  # next_decision() carries on.
 	elif decision is ChooseReplacementEffectDecision:
@@ -591,8 +602,8 @@ func _may_activate(player: MmPlayer, source: MmGameObject, ability: ActivatedAbi
 	if not ability.can_pay_costs(_state, source):
 		return false
 	if ability.mana_cost != null:
-		if ability.is_mana_ability():
-			return false  # Later: mana abilities with mana in their cost, such as "{1}: Add {R}".
+		if ability.is_mana_ability() and ability.cost_choice(_state, source) != null:
+			return false  # Later: a mana ability with mana in its cost whose cost asks a choice too.
 		# Later: a tap cost and the mana are each checked alone here, as a cast's were before
 		# engine ADR 0093's addendum; no ability has both yet.
 		var mana: MmManaCost = ability.mana_to_pay(_state, source)
@@ -648,20 +659,17 @@ func _activate(action: ActivateAbilityAction, player_id: int) -> void:
 	var source: MmGameObject = _state.object(action.object_id)
 	var ability: ActivatedAbility = _state.characteristics_of(source).abilities[action.ability_index] as ActivatedAbility
 	if ability.is_mana_ability():
-		var activation: ManaAbilityActivation = ManaAbilityActivation.new(action)
-		if activation.choice(_state) != null:
-			_mana_activation = activation  # Engine ADR 0105: next_decision() asks it.
-			return
-		activation.finish(_state)
-		_passes_in_succession = 0
+		# Engine ADR 0105, 0122: a choice its cost asks, or its mana, is asked by next_decision().
+		_mana_payment = ManaPaymentProgress.new(player_id)
+		_mana_payment.activate(_state, action)
+		_end_mana_activation_once_paid()
 	else:
 		_cast = CastProcedure.activate_ability(_state, player_id, source, action.ability_index)
 
 
-## Engine ADR 0105: pays the waiting mana ability with the permanents chosen in [param answer]
-## and adds its mana; the player keeps priority (CR 605.3a).
-func _finish_mana_activation(answer: Array) -> void:
-	var activation: ManaAbilityActivation = _mana_activation
-	_mana_activation = null
-	activation.finish(_state, MmPendingDecision.sorted_ids_of(answer))
-	_passes_in_succession = 0
+## Forgets the mana ability activated at priority once its cost is paid and its mana is in
+## the pool; the player keeps priority (CR 605.3a).
+func _end_mana_activation_once_paid() -> void:
+	if _mana_payment.is_paid():
+		_mana_payment = null
+		_passes_in_succession = 0

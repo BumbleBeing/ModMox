@@ -3,7 +3,9 @@ extends RefCounted
 ## What clicking each object or player answers for a Pending Decision, and the Glow (game
 ## glossary) drawn from the same map: targets orange-red, mana sources blue, attackers and
 ## blockers to choose gold, abilities to activate purple, and everything else, such as cards
-## that can be cast or played, green. A thing with a click answer always glows. Cards to discard glow too, but are
+## that can be cast or played, green. What Auto-tap would tap, in the Tap Preview, or is
+## tapping glows in a color of its own, so it does not read as a source to click. A thing
+## with a click answer always glows. Cards to discard glow too, but are
 ## chosen with a CardPicks, which a click on a card of the hand builds.
 ##
 ## An object that offers more than one kind of thing has each kind, and its Glow is split
@@ -27,7 +29,8 @@ extends RefCounted
 ## "Add {W}" to "Add {G}"; while the Hero pays by hand, a color that pays something still
 ## owed has a green Glow on its row (game ADR 0073).
 
-enum Kind { TARGET, MANA, COMBAT, ABILITY, PLAY, OTHER }
+## AUTO_TAP is never offered: it is the Glow of what Auto-tap would tap or is tapping.
+enum Kind { TARGET, MANA, COMBAT, ABILITY, PLAY, OTHER, AUTO_TAP }
 
 const COLORS: Dictionary[Kind, Color] = {
 	Kind.TARGET: Color("#ff5a2a"),
@@ -36,6 +39,7 @@ const COLORS: Dictionary[Kind, Color] = {
 	Kind.ABILITY: Color("#b77cff"),
 	Kind.PLAY: Color("#7be36a"),
 	Kind.OTHER: Color("#7be36a"),
+	Kind.AUTO_TAP: Color("#ff6ad5"),
 }
 
 ## The kinds one object can have together, in the order its Glow shows them.
@@ -200,7 +204,7 @@ func is_only_in_piles() -> bool:
 static func of_payment(left: PaymentPlan) -> DecisionClicks:
 	var clicks: DecisionClicks = DecisionClicks.new()
 	for object_id: int in left.source_ids:
-		clicks.glow_as(object_id, Kind.MANA)
+		clicks.glow_as(object_id, Kind.AUTO_TAP)
 	clicks.pool_marks = left.pool_types.duplicate()
 	return clicks
 
@@ -268,13 +272,16 @@ func colors_of(object_id: int, is_bright: bool = false) -> Array[Color]:
 
 
 ## The colors of Game Object [param object_id]'s Glow while the Tap Preview (game glossary)
-## shows [param plan]: as colors_of(), but blue for mana only on what the plan would tap.
-## Everything else it offers keeps its color, so a permanent with an ability stays purple.
+## shows [param plan]: as colors_of(), but the blue of mana is taken from what the plan
+## leaves alone, and is Auto-tap's color on what it would tap. Everything else it offers
+## keeps its color, so a permanent with an ability stays purple.
 func preview_colors_of(object_id: int, plan: PaymentPlan) -> Array[Color]:
 	var colors: Array[Color] = []
 	for kind: Kind in kinds_of(object_id):
-		if kind != Kind.MANA or plan.taps(object_id):
+		if kind != Kind.MANA:
 			colors.append(color_of(kind))
+		elif plan.taps(object_id):
+			colors.append(color_of(Kind.AUTO_TAP))
 	return colors.slice(0, MOST_COLORS)
 
 

@@ -70,4 +70,13 @@ This happened at every difficulty, because at Normal and Hard the rollouts tied 
 
 **Passing and playing are scored at the same moment.** After a play resolves, its player passes until the step ends, as passing does, so both are scored after the same turn-based actions. The Lion's cast that changes nothing then ties passing and is held, as it already was in main phases. Many close decisions move, at every difficulty. Narrowing the window of a flash permanent that returns its controller's permanent was rejected, because it would have left the bias in place for every other play.
 
-Each fix plays a Mirror Tournament against the AI without it, on fresh seeds, and must show no loss (ADR 0123).
+Building it showed that the step had been counted from after the answer, so passing, which ends the step, would have been played on through the next one as well. The step and the Game Turn a play-out runs to are now counted from the decision, before the answer, as a Rollout's horizon already was (A193). This also mends a trick judged after the turn: when passing ended the Game Turn, passing had been played through the whole of the next one. A land play is weighed against passing at the same moment too.
+
+A play that hands the other player priority again in their own main phase still scores what they do with it, since the play really gives them that chance.
+
+Each fix plays a Mirror Tournament against the AI without it, on fresh seeds, and must show no loss (ADR 0123). Each is an AI Difficulty setting, on by default, so a Tournament can turn it off:
+
+- `judges_until_end_of_turn_effects_after_the_turn` for "until end of turn" plays;
+- `scores_plays_after_the_step` for passing and playing at the same moment.
+
+Easy's own change is measured against Easy with `judges_tricks_after_the_turn`, `repeat_plan_length` and `weighs_land_plays` set back to what they were.

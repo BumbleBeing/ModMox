@@ -203,11 +203,13 @@ func names() -> PlayerNames:
 	return PlayerNames.new(hero_name, villain_name)
 
 
-## The Agent that plays the Villain, at this request's difficulty. Given a [param log_folder],
-## it writes an AI Log of its answers there, a file for this encounter (AiLoggingAgent).
+## The Agent that plays the Villain, at this request's difficulty, with the Villain's own AI
+## Profile, or the defaults when it has none (ADR 0123). Given a [param log_folder], it
+## writes an AI Log of its answers there, a file for this encounter (AiLoggingAgent).
 func villain_agent(log_folder: String = "") -> MmAgent:
 	var level: AiDifficulty = load("res://content/ai/difficulty_%s.tres" % difficulty) as AiDifficulty
-	var agent: AiAgent = AiAgent.new(null, AiAgent.Mode.FULL, level)
+	var profile: AiProfile = villain.ai_profile if villain != null else null
+	var agent: AiAgent = AiAgent.new(profile, AiAgent.Mode.FULL, level)
 	if log_folder == "":
 		return agent
 	return AiLoggingAgent.begin(log_folder, encounter_seed, agent, Time.get_datetime_string_from_system())

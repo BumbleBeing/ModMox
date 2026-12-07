@@ -17,8 +17,9 @@ enum Kind {
 	## Its mana ability taps another creature too, as Jaspera Sentinel's (engine ADR 0105).
 	TAPS_ANOTHER = 7,
 	## Its mana ability sacrifices it, as a Treasure's. The planner's tier 8 is a mana ability
-	## that pays life, which a search weighs action by action instead (action_life).
-	SACRIFICED = 9,
+	## that pays life, which a search weighs action by action instead (action_life), and its
+	## tier 9 one with mana in its cost, which a search never weighs (engine ADR 0122).
+	SACRIFICED = 10,
 }
 
 ## The permanent, or 0 for a unit of pool mana.
@@ -72,7 +73,8 @@ static func of_object(state: MmGameState, object: MmGameObject, tapping_source_i
 				source.has_other_tap_ability = true
 				source.has_free_tap_ability = source.has_free_tap_ability or ability.mana_cost == null
 			continue
-		# Later: mana abilities with mana in their cost, as the engine leaves them out too.
+		# Engine ADR 0122: one with mana in its cost makes no more mana than it is paid, and
+		# only the planner's ranking pays with it.
 		if ability.mana_cost != null or not ManaPayment.pays_while_paying(state, object, ability, index, tapping_source_id):
 			continue
 		makes_mana = true

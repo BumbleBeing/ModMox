@@ -117,11 +117,10 @@ func test_flying_is_not_gained_once_blockers_are_declared() -> void:
 	var engine: MmEngine = _unblocked_attacker(AiScenario.free_alpha("goblin_balloon_brigade"), AiScenario.alpha("mountain"))
 	assert_not_null(engine)
 
-	var normal: int = AiScenario.ask(engine, AiAgent.new())
-	var easy: int = AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.FULL, AiDifficulty.easy()))
+	for difficulty: AiDifficulty in [AiDifficulty.normal(), AiDifficulty.easy()]:
+		var play: int = AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.FULL, difficulty))
 
-	assert_true(AiScenario.action_at(engine, normal) is PassAction, "Nothing lasting changes.")
-	assert_true(AiScenario.action_at(engine, easy) is ActivateAbilityAction, "Easy still counts the flying it has now.")
+		assert_true(AiScenario.action_at(engine, play) is PassAction, "Nothing lasting changes.")
 
 
 func test_a_creature_out_of_the_fight_is_not_pumped() -> void:
@@ -133,11 +132,10 @@ func test_a_creature_out_of_the_fight_is_not_pumped() -> void:
 	engine.submit([Scenario.permanent_named(engine, engine.hero().id, "Grizzly Bears")])
 	_pass_to_hero_after_blocks(engine)
 
-	var normal: int = AiScenario.ask(engine, AiAgent.new())
-	var easy: int = AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.FULL, AiDifficulty.easy()))
+	for difficulty: AiDifficulty in [AiDifficulty.normal(), AiDifficulty.easy()]:
+		var play: int = AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.FULL, difficulty))
 
-	assert_true(AiScenario.action_at(engine, normal) is PassAction, "The Shade is not attacking.")
-	assert_true(AiScenario.action_at(engine, easy) is ActivateAbilityAction, "Easy still counts the pump it has now.")
+		assert_true(AiScenario.action_at(engine, play) is PassAction, "The Shade is not attacking.")
 
 
 func test_an_unblocked_attacker_is_pumped() -> void:
@@ -154,11 +152,10 @@ func test_a_pump_is_skipped_when_its_mana_would_cast_a_creature() -> void:
 	var engine: MmEngine = _unblocked_attacker(AiScenario.free_alpha("frozen_shade"), AiScenario.alpha("swamp"), [recruit])
 	assert_not_null(engine)
 
-	var normal: int = AiScenario.ask(engine, AiAgent.new())
-	var easy: int = AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.FULL, AiDifficulty.easy()))
+	for difficulty: AiDifficulty in [AiDifficulty.normal(), AiDifficulty.easy()]:
+		var play: int = AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.FULL, difficulty))
 
-	assert_true(AiScenario.action_at(engine, normal) is PassAction, "The Swamp casts the Recruit after combat.")
-	assert_true(AiScenario.action_at(engine, easy) is ActivateAbilityAction, "Easy does not look past combat.")
+		assert_true(AiScenario.action_at(engine, play) is PassAction, "The Swamp casts the Recruit after combat.")
 
 
 # --- Repeat Plans ------------------------------------------------------------------
@@ -202,12 +199,13 @@ func test_no_plan_is_made_when_no_count_wins_the_fight() -> void:
 func test_a_free_ability_is_planned_at_most_eight_times() -> void:
 	var engine: MmEngine = _unblocked_attacker(Scenario.creature("Wraith", 1, 1, [_free_pump(1, 0)]))
 	assert_not_null(engine)
-	var agent: AiAgent = AiAgent.new()
+	for difficulty: AiDifficulty in [AiDifficulty.normal(), AiDifficulty.easy()]:
+		var agent: AiAgent = AiAgent.new(null, AiAgent.Mode.FULL, difficulty)
 
-	var play: int = AiScenario.ask(engine, agent)
+		var play: int = AiScenario.ask(engine, agent)
 
-	assert_true(AiScenario.action_at(engine, play) is ActivateAbilityAction)
-	assert_eq(agent.repeat_count(), 8, "Every pump is more damage, and eight is the most a plan may hold.")
+		assert_true(AiScenario.action_at(engine, play) is ActivateAbilityAction)
+		assert_eq(agent.repeat_count(), 8, "Every pump is more damage, and eight is the most a plan may hold.")
 
 
 func test_an_ability_that_taps_is_planned_once() -> void:
@@ -234,11 +232,14 @@ func test_a_difficulty_can_turn_repeat_plans_off() -> void:
 	assert_true(AiScenario.action_at(engine, play) is PassAction, "One pump alone changes nothing.")
 
 
-func test_easy_judges_tricks_now_and_makes_no_repeat_plans() -> void:
-	assert_false(AiDifficulty.easy().judges_tricks_after_the_turn)
-	assert_eq(AiDifficulty.easy().repeat_plan_length, 1)
-	assert_true(AiDifficulty.normal().judges_tricks_after_the_turn)
-	assert_eq(AiDifficulty.normal().repeat_plan_length, 8)
+func test_easy_is_normals_judgment_without_rollouts() -> void:
+	var easy: AiDifficulty = AiDifficulty.easy()
+	var normal: AiDifficulty = AiDifficulty.normal()
+	assert_false(easy.uses_monte_carlo)
+	for property: Dictionary in normal.get_property_list():
+		var setting: String = property["name"]
+		if property["usage"] & PROPERTY_USAGE_STORAGE and setting != "uses_monte_carlo" and setting != "script":
+			assert_eq(easy.get(setting), normal.get(setting), setting)
 	assert_eq(AiDifficulty.hard().repeat_plan_length, 8)
 
 

@@ -91,6 +91,17 @@ static func tag_of_effects(wrapped: Array[MmEffect]) -> Tag:
 	return Tag.EVASION if is_evasion else Tag.COMBAT_TRICK
 
 
+## Whether any of [param effects] creates an effect that lasts until end of turn, as
+## Defiant Strike's +1/+0 does beside its draw: worth something only while it lasts, so a
+## play with one is judged once the Game Turn is over (ADR 0020's addendum of 2026-12-06).
+static func lasts_the_turn(effects: Array[MmEffect]) -> bool:
+	for effect: MmEffect in unwrapped(effects):
+		var created: CreateContinuousEffect = effect as CreateContinuousEffect
+		if created != null and created.duration == CreateContinuousEffect.Duration.UNTIL_END_OF_TURN:
+			return true
+	return false
+
+
 ## Whether [param effects] harm what they reach, so they are aimed at the other player's
 ## permanents: removal, a counter, or a tap, which keeps a creature from blocking or
 ## attacking. A tap keeps its tag: it is not removal.

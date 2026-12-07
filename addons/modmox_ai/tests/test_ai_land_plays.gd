@@ -2,7 +2,7 @@ extends GutTest
 ## Land plays are weighed (AiDifficulty.weighs_land_plays): at Normal and Hard a land that
 ## scores worse than passing one step ahead is rolled out against passing, with the land
 ## as the default, so the AI no longer plays a land into its own Ankh's Curse at 1 life.
-## Easy still plays a land whenever it can.
+## Easy weighs them one step ahead, without rollouts (ADR 0020's addendum of 2026-12-06).
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const AiScenario := preload("res://addons/modmox_ai/tests/support/ai_scenario.gd")
@@ -48,10 +48,20 @@ func test_normal_casts_what_it_can_instead_of_playing_its_land() -> void:
 	assert_eq(AiScenario.cast_name(engine, play), "Lightning Bolt")
 
 
-func test_easy_plays_its_land_whatever_it_costs() -> void:
+func test_easy_holds_a_land_that_would_lose_the_game() -> void:
 	var engine: MmEngine = _cursed(1)
 	assert_not_null(engine)
 	var agent: AiAgent = AiAgent.new(null, AiAgent.Mode.FULL, AiDifficulty.easy())
+
+	assert_true(AiScenario.action_at(engine, AiScenario.ask(engine, agent)) is PassAction, "At 1 life the land loses the game.")
+
+
+func test_a_difficulty_that_does_not_weigh_land_plays_plays_its_land_whatever_it_costs() -> void:
+	var engine: MmEngine = _cursed(1)
+	assert_not_null(engine)
+	var difficulty: AiDifficulty = AiDifficulty.easy()
+	difficulty.weighs_land_plays = false
+	var agent: AiAgent = AiAgent.new(null, AiAgent.Mode.FULL, difficulty)
 
 	assert_true(AiScenario.action_at(engine, AiScenario.ask(engine, agent)) is PlayLandAction)
 	assert_eq(agent.explain(), AiAgent.Reason.PLAY_LAND)
@@ -70,7 +80,6 @@ func test_a_land_that_scores_well_is_played_without_rollouts() -> void:
 
 func test_without_monte_carlo_a_land_is_kept_only_when_it_would_lose_the_game() -> void:
 	var difficulty: AiDifficulty = AiDifficulty.easy()
-	difficulty.weighs_land_plays = true
 	for life: int in [1, 3]:
 		var engine: MmEngine = _cursed(life)
 		assert_not_null(engine)

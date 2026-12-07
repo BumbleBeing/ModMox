@@ -13,20 +13,39 @@ const ROLLOUT_EXTRA_TURNS: int = 1
 ## The most answers one rollout may give.
 const ROLLOUT_DECISION_CAP: int = 1500
 
+## How far one-step simulation plays a choice out before it is scored (play_out()). In
+## combat each plays on until combat is over, so the damage counts, except TURN.
+enum Horizon {
+	## Until the stack is empty and the choosing player has priority again, or the step ends,
+	## counted from once the choice is made: so passing, which ends the step, was scored
+	## after the next step's turn-based actions, and a play before them.
+	PRIORITY,
+	## Until the step of the decision ends, the choosing player passing whenever it has
+	## priority with nothing pending, as passing does, so a play and passing are scored at
+	## the same moment (ADR 0020's addendum of 2026-12-06).
+	STEP,
+	## Until the Game Turn of the decision is over, so everything that lasts until end of
+	## turn has worn off.
+	TURN,
+}
+
 
 ## Submits [param answer] on [param copy], [param repeats] times if it is a Repeat Plan,
-## plays on until the choice has played out, or through the Game Turn with
-## [param through_turn], and returns [param player_id]'s score of the result.
+## plays on to [param horizon], and returns [param player_id]'s score of the result. STEP
+## and TURN are counted from the decision, before the answer is submitted, so a pass that
+## ends the step or the Game Turn is played no further than any other answer (as a rollout's
+## horizon is, A193).
 static func score_answer(copy: MmEngine, answer: Variant, player_id: int, profile: AiProfile,
-		repeats: int = 1, through_turn: bool = false) -> int:
+		repeats: int = 1, horizon: Horizon = Horizon.PRIORITY) -> int:
+	var decided: MmGameState = copy.game_state()
+	var game_turn: int = decided.game_turn
+	var step: MmTurn.Step = decided.step
 	if submit_plan(copy, answer, repeats, player_id, profile) == 0:
 		return FAILED
-	return score_after_play_out(copy, player_id, profile, through_turn)
-
-
-## Plays [param copy] on to the end of the current choice and scores it.
-static func score_after_play_out(copy: MmEngine, player_id: int, profile: AiProfile, through_turn: bool = false) -> int:
-	play_out(copy, player_id, profile, through_turn)
+	if horizon == Horizon.PRIORITY:
+		play_out(copy, player_id, profile)
+	else:
+		_play_out_from(copy, player_id, profile, horizon, game_turn, step)
 	if copy.has_failed():
 		return FAILED
 	return AiBoardEvaluator.score(copy.game_state(), player_id, profile)
@@ -121,31 +140,54 @@ static func _cheap_driver(copy: MmEngine, player_id: int, profile: AiProfile, ca
 	return driver
 
 
-## Plays [param copy] on with CHEAP Agents until whatever was just chosen has played out:
-## the stack is empty and [param player_id] has priority again, or the step ends. In
-## combat it plays on until combat is over, so the damage counts. With
-## [param through_turn] it plays on until the Game Turn is over instead, so everything that
-## lasts until end of turn has worn off. [param profile] answers for [param player_id]; the
-## other player gets the default AI Profile (A180).
-static func play_out(copy: MmEngine, player_id: int, profile: AiProfile, through_turn: bool = false) -> void:
+## Plays [param copy] on with CHEAP Agents until whatever was just chosen has played out,
+## as far as [param horizon] says, counted from where [param copy] is now. [param profile]
+## answers for [param player_id]; the other player gets the default AI Profile (A180).
+static func play_out(copy: MmEngine, player_id: int, profile: AiProfile, horizon: Horizon = Horizon.PRIORITY) -> void:
+	_play_out_from(copy, player_id, profile, horizon, copy.game_state().game_turn, copy.game_state().step)
+
+
+## play_out(), with [param horizon] counted from [param start_step] of Game Turn
+## [param start_turn].
+static func _play_out_from(copy: MmEngine, player_id: int, profile: AiProfile, horizon: Horizon, start_turn: int,
+		start_step: MmTurn.Step) -> void:
 	var driver: MmEncounterDriver = _cheap_driver(copy, player_id, profile, DECISION_CAP)
-	var start: MmGameState = copy.game_state()
-	var start_turn: int = start.game_turn
-	var start_step: MmTurn.Step = start.step
 	var in_combat: bool = AiTiming.COMBAT_STEPS.has(start_step)
-	driver.run_until(func(running: MmEngine) -> bool:
+	var stop: Callable = func(running: MmEngine) -> bool:
 		var state: MmGameState = running.game_state()
 		if state.game_turn != start_turn:
 			return true
-		if through_turn:
+		if horizon == Horizon.TURN:
 			return false
 		if in_combat:
 			return not AiTiming.COMBAT_STEPS.has(state.step)
-		if state.step != start_step:
-			return true
-		var pending: MmPendingDecision = running.pending_decision()
-		return pending is PriorityDecision and pending.player_id == player_id \
-			and state.stack.is_empty() and state.pending_triggers.is_empty())
+		return state.step != start_step or _has_priority_with_nothing_pending(running, player_id)
+	var passes: int = 0
+	while driver.run_until(stop) == MmEncounterDriver.Status.STOPPED and horizon == Horizon.STEP and not in_combat \
+			and passes < DECISION_CAP:
+		var state: MmGameState = copy.game_state()
+		if state.game_turn != start_turn or state.step != start_step:
+			return
+		if copy.submit(_passing(copy.pending_decision() as PriorityDecision)) != "":
+			return
+		passes += 1
+
+
+## Whether [param player_id] has priority on [param copy] with nothing on the stack and no
+## trigger waiting to be put there: what it chose has played out.
+static func _has_priority_with_nothing_pending(copy: MmEngine, player_id: int) -> bool:
+	var state: MmGameState = copy.game_state()
+	var pending: MmPendingDecision = copy.pending_decision()
+	return pending is PriorityDecision and pending.player_id == player_id \
+		and state.stack.is_empty() and state.pending_triggers.is_empty()
+
+
+## The index of passing among [param decision]'s actions.
+static func _passing(decision: PriorityDecision) -> int:
+	for index: int in decision.actions.size():
+		if decision.actions[index] is PassAction:
+			return index
+	return 0
 
 
 ## Submits [param answer] on [param copy], [param repeats] times if it is a Repeat Plan,

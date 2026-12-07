@@ -14,6 +14,12 @@ var remaining_hybrid_symbols: Array[Vector2i]
 ## among [member actions], since one {T} pays once (CR 107.5, ADR 0048), and it will be
 ## tapped once the mana is paid, so an Agent planning the payment counts it as spent.
 var tapping_source_id: int = 0
+## The permanent whose mana ability's mana cost this pays, as a Prophetic Prism's {1} paid
+## inside a spell's payment, or 0 for any other cost (engine ADR 0122).
+var paid_for_source_id: int = 0
+## The permanents whose {T} the costs around this payment will pay (engine ADR 0122): none
+## of them is among [member actions], and an Agent planning the payment counts them as spent.
+var kept_untapped_ids: Array[int] = []
 
 
 func _init(deciding_player_id: int, payment_actions: Array[MmAction], generic: int, symbols: Array[MmMana.Type],

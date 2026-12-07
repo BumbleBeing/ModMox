@@ -234,24 +234,16 @@ _Avoid_: Armor art, armor sprite, Armor Slot (the place, not the picture)
 One of the losses a run can survive. Losing an encounter costs one, and a Dilemma may cost one or give one back. The run is lost when none are left.
 _Avoid_: Life (a rules term), health, HP
 
-**Pool**:
-A Starting Pool or a Store Pool: a set of cards something in a run is drawn from, each card in it at most once, never a basic land or a Power-9 card. It is its Base, the cards it holds from the start, and every Pool Addition that augments it and has been unlocked. Which cards are in each is authored and can be changed at any time.
-_Avoid_: Card pool, card list
+**Store Pool**:
+The cards a Store's stock is drawn from: one for each Tier, not divided by color, so a Store's cards favor no color, the Hero's included. Each card is in it at most once, and it never holds a basic land or a Power-9 card. It is its Base, the cards it holds from the start, and every Pool Addition that augments it and has been unlocked. Which cards are in each is authored and can be changed at any time.
+_Avoid_: Shop pool, store list, card pool, Pool (alone)
 
 **Pool Addition**:
-An authored set of cards that joins one or more Pools once it is unlocked, named with the Bases it augments: an Achievement's cards joining the Starting Pool, or a Bazaar unlock's joining the Store Pools of its Tiers. Until it is unlocked, a run draws nothing from it.
+An authored set of cards that joins the Store Pools of one or more Tiers once the Bazaar unlocks it, named with the Bases it augments. Until it is unlocked, a run draws nothing from it.
 _Avoid_: Expansion, unlock pool, bonus pool
 
-**Starting Pool**:
-The cards a run's first Collection is dealt from, authored as one Pool. Each card falls in one of its groups by what the card is: lands, then the five colors, colorless cards and multicolored cards; a multicolored card is in the multicolored group, whatever its colors. The deal is random but for a head start: a few cards from the Hero Color's group first, then the rest from the whole Pool, that group included. Achievements can add cards to it, some of them new and powerful.
-_Avoid_: Starter deck, card pool, starting collection
-
-**Store Pool**:
-The cards a Store's stock is drawn from: one for each Tier, authored apart from the Starting Pool and not divided by color, so a Store's cards favor no color, the Hero's included. It never holds a basic land.
-_Avoid_: Shop pool, store list, card pool
-
 **Achievement**:
-A goal met across runs, kept in the Profile, shown in the Gallery. Some add cards to the Starting Pool or unlock a Boon; nothing an Achievement unlocks is sold in the Bazaar.
+A goal met across runs, kept in the Profile, shown in the Gallery. Some unlock a Pack or a Boon; nothing an Achievement unlocks is sold in the Bazaar.
 _Avoid_: Trophy, unlock, milestone (a roadmap term)
 
 **Choose your Hero**:
@@ -271,15 +263,27 @@ The Hero the player makes on Choose your Hero. The player gives its name and, al
 _Avoid_: Custom character, blank Hero, player-made Hero
 
 **Hero Color**:
-The one color of mage the Hero plays as, or none. A Named Hero's is its own; the Custom Hero's is chosen on Choose your Hero. It weights the deal from the Starting Pool toward that color, and with none the deal favors no color; the Hero can still play cards of any color.
+The one color of mage the Hero plays as, or none. A Named Hero's is its own; the Custom Hero's is chosen on Choose your Hero. It sets the first three Packs offered on Choose your Packs: three that hold that color, or for a Hero with none, three of any colors. The Hero can still play cards of any color.
 _Avoid_: Class, mage type, deck color
+
+**Pack**:
+One of the authored sets of 20 cards a run's first Deck is made from, about eight of them basic lands, holding the same cards every time. It has a name, a Face Card, and the colors of its cards that are not lands: most often one, sometimes two or more, or none. It may hold any card but a Power-9 card. Some are locked until an Achievement unlocks them, and a locked Pack is never offered. The Hero chooses two on Choose your Packs, and the two together are the run's first Deck, 40 cards and legal: their basic lands are free basic lands in it, and every other card is a Run Card, the first in the Collection.
+_Avoid_: Packet, booster, half-deck, theme, starter deck
+
+**Face Card**:
+The card of a Pack shown for it on Choose your Packs, always one of the Pack's own: its art alone, in the Pack's frame.
+_Avoid_: Cover card, iconic card, theme card (Jumpstart's card that lists a pack's contents)
+
+**Choose your Packs**:
+The screen that follows Choose your Hero, where the Hero chooses two Packs, one from each of two offers of three: first three that hold the Hero Color, then three of any colors. The six Packs offered are all different, drawn evenly from the Run Seed with no other rule, so three of one color can come up by chance, and none can be rerolled or passed over. Each shows only its name, its colors and its Face Card; its cards are seen once it is chosen. The two chosen together are the run's first Deck, its Active Deck.
+_Avoid_: Pack selection, pack draft, Jump In
 
 **Vault**:
 The gold kept between runs: whatever gold the Hero still holds when a run is won goes into it, raised or lowered by the run's Statuses. A lost run puts nothing in it. It is kept in the Profile and spent only in the Bazaar.
 _Avoid_: Bank, meta-currency, savings
 
 **Bazaar**:
-The store on the main menu where gold from the Vault buys unlocks: new cards and Items for future runs. An unlocked card joins the Store Pool of each Tier it is unlocked for, and never the Starting Pool, which only Achievements add to; an unlocked Item can turn up wherever Items do. Nothing sold here is also an Achievement's reward.
+The store on the main menu where gold from the Vault buys unlocks: new cards and Items for future runs. An unlocked card joins the Store Pool of each Tier it is unlocked for; an unlocked Item can turn up wherever Items do. Nothing sold here is also an Achievement's reward.
 _Avoid_: Meta shop, unlock store, Store (a Node in a run)
 
 **Profile**:
@@ -504,7 +508,7 @@ The standing setting that pays the Hero's mana costs for them. When a spell or a
 _Avoid_: Auto-pay, smart tap, auto-mana
 
 **Tap Preview**:
-What the board shows while the cursor is on something that costs mana and Auto-tap would pay for it: only the sources that would be tapped keep their blue Glow, and the pool mana that would be spent glows on its button. It shows for a card of the hand under the cursor or held, a permanent's ability, and the row of the Option Menu the cursor is on.
+What the board shows while the cursor is on something that costs mana and Auto-tap would pay for it: only the sources that would be tapped glow, pink rather than the blue of a source to click, and the pool mana that would be spent glows pink on its button. It shows for a card of the hand under the cursor or held, a permanent's ability, and the row of the Option Menu the cursor is on.
 _Avoid_: Payment preview, mana highlight, tap suggestion
 
 **Yield**:
@@ -552,7 +556,7 @@ The words on a card for what its abilities do. They are generated from the abili
 _Avoid_: Oracle text (the real card's), description, tooltip
 
 **Glow**:
-The colored outline on everything a Pending Decision can choose: orange-red for targets, blue for mana sources, gold for attackers and blockers to choose, purple for abilities to activate, green for anything else (cards that can be cast or played, among others). Something that offers two kinds of thing glows in both colors, split: the first along the top and left, the second along the bottom and right. A permanent with a mana ability and another ability is purple and blue; a card in hand that can be cast and has an ability used from there is green and purple. Whatever a click answers something on always glows. A creature that is attacking or blocking glows gold too, until combat ends, though no decision offers it and it takes no click for it; where a decision offers something on it as well, its Glow is split, that color first and gold second. It eases in and out rather than popping.
+The colored outline on everything a Pending Decision can choose: orange-red for targets, blue for mana sources, gold for attackers and blockers to choose, purple for abilities to activate, green for anything else (cards that can be cast or played, among others). What Auto-tap would tap, in the Tap Preview, or has still to tap while it pays glows pink, and takes no click for it. Something that offers two kinds of thing glows in both colors, split: the first along the top and left, the second along the bottom and right. A permanent with a mana ability and another ability is purple and blue; a card in hand that can be cast and has an ability used from there is green and purple. Whatever a click answers something on always glows. A creature that is attacking or blocking glows gold too, until combat ends, though no decision offers it and it takes no click for it; where a decision offers something on it as well, its Glow is split, that color first and gold second. It eases in and out rather than popping.
 _Avoid_: Highlight, selection, halo
 
 **Info Panel**:

@@ -328,7 +328,7 @@ func test_while_auto_tap_pays_what_is_left_to_tap_glows_and_nothing_takes_a_clic
 
 	var clicks: DecisionClicks = DecisionClicks.of_payment(left)
 
-	assert_eq(clicks.kinds_of(LAND_ID), [DecisionClicks.Kind.MANA] as Array[DecisionClicks.Kind])
+	assert_eq(clicks.kinds_of(LAND_ID), [DecisionClicks.Kind.AUTO_TAP] as Array[DecisionClicks.Kind])
 	assert_true(clicks.options_of(LAND_ID).is_empty())
 	assert_true(clicks.clickable_ids().is_empty())
 	assert_eq(clicks.pool_marks, [MmMana.Type.RED] as Array[MmMana.Type])
