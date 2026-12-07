@@ -80,3 +80,11 @@ Each fix plays a Mirror Tournament against the AI without it, on fresh seeds, an
 - `scores_plays_after_the_step` for passing and playing at the same moment.
 
 Easy's own change is measured against Easy with `judges_tricks_after_the_turn`, `repeat_plan_length` and `weighs_land_plays` set back to what they were.
+
+All three were played at Easy, the level runs play, each from its own seeds, and each showed no loss:
+
+- **Easy's change**, from seed 10001: no loss after 120 Seed Pairs, scoring +0.014 a game (ratio 2.95, bound 2.94). It won 6 Seed Pairs outright and lost 5, and the other 109 split.
+- **"Until end of turn" plays**, from seed 20001: no loss after 62 Seed Pairs, scoring −0.002 a game (ratio 2.99).
+- **Passing and playing at the same moment**, from seed 30001: no loss after 59 Seed Pairs, scoring +0.001 a game (ratio 2.98).
+
+In the last two, every Seed Pair split, each contender winning once, so neither fix decided an encounter on those seeds; the score moved only with how soon games ended. The fixes are for play that looks sensible, so no gain was required, and none was shown.
