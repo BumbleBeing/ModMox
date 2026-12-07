@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_edgdx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_7m1n7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_equipped_filter.gd" id="2_cnjrg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_b2p0q"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/conditions/selection_matches_condition.gd" id="3_cuvt4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/source_selection.gd" id="4_nwawe"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/mm_continuous_effect.gd" id="5_afi7y"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/menace_ability.gd" id="6_n7hmk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/gain_abilities_continuous_effect.gd" id="7_068eg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/continuous_static_ability.gd" id="8_ya1ed"]
+
+[sub_resource type="Resource" id="Resource_6ra81"]
+script = ExtResource("2_cnjrg")
+
+[sub_resource type="Resource" id="Resource_u1mvx"]
+script = ExtResource("4_nwawe")
+
+[sub_resource type="Resource" id="Resource_w0ibk"]
+script = ExtResource("3_cuvt4")
+selection = SubResource("Resource_u1mvx")
+filter = SubResource("Resource_6ra81")
+
+[sub_resource type="Resource" id="Resource_hx6rt"]
+script = ExtResource("6_n7hmk")
+
+[sub_resource type="Resource" id="Resource_tlspc"]
+script = ExtResource("4_nwawe")
+
+[sub_resource type="Resource" id="Resource_t1rnc"]
+script = ExtResource("7_068eg")
+abilities = Array[ExtResource("1_edgdx")]([SubResource("Resource_hx6rt")])
+affected = SubResource("Resource_tlspc")
+
+[sub_resource type="Resource" id="Resource_c6li7"]
+script = ExtResource("8_ya1ed")
+effects = Array[ExtResource("5_afi7y")]([SubResource("Resource_t1rnc")])
+condition = SubResource("Resource_w0ibk")
+
+[sub_resource type="Resource" id="Resource_ncslw"]
+script = ExtResource("2_7m1n7")
+generic = 1
+symbols = Array[int]([3])
+
+[resource]
+script = ExtResource("3_b2p0q")
+name = "Armory Veteran"
+card_types = Array[int]([1])
+subtypes = Array[String](["Orc", "Warrior"])
+mana_cost = SubResource("Resource_ncslw")
+power = 2
+toughness = 2
+abilities = Array[ExtResource("1_edgdx")]([SubResource("Resource_c6li7")])

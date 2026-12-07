@@ -51,6 +51,10 @@ var moved_ids: Array[int] = []
 ## of its own, by the IDs they had on the battlefield: "the sacrificed creature"
 ## (SacrificedSelection, engine ADR 0098).
 var sacrificed_ids: Array[int] = []
+## The permanents an earlier effect of this spell or ability attached, by their IDs, in the
+## order attached: what "one or more Equipment become attached to that creature this way"
+## reads (AttachedThisWayCondition, engine ADR 0088's eighth addendum).
+var attached_ids: Array[int] = []
 ## Whether the latest "you may" of this spell or ability, a MayEffect or MayPayEffect, was
 ## answered yes, its cost paid: "If you do" (YouDidCondition). False before any is asked.
 var answered_yes: bool = false
@@ -201,6 +205,14 @@ func with_sacrificed(ids: Array[int]) -> MmEffectContext:
 	return copy
 
 
+## This context remembering [param ids] as attached by this spell or ability too (engine ADR
+## 0088's eighth addendum), a new context as with_choice() makes.
+func with_attached(ids: Array[int]) -> MmEffectContext:
+	var copy: MmEffectContext = _copy()
+	copy.attached_ids.append_array(ids)
+	return copy
+
+
 ## This context with [param is_yes] as the answer to its latest "you may" (YouDidCondition),
 ## a new context as with_choice() makes.
 func with_answered_yes(is_yes: bool) -> MmEffectContext:
@@ -268,6 +280,7 @@ func _copy() -> MmEffectContext:
 	copy.chosen_mana_type = chosen_mana_type
 	copy.moved_ids = moved_ids.duplicate()
 	copy.sacrificed_ids = sacrificed_ids.duplicate()
+	copy.attached_ids = attached_ids.duplicate()
 	copy.answered_yes = answered_yes
 	copy.unless_cost_paid = unless_cost_paid
 	copy.divided_shares = divided_shares.duplicate()

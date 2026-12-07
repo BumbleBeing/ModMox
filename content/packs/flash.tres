@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Pack" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="1_4dpys"]
+[ext_resource type="Resource" path="res://content/cards/kaldheim/brinebarrow_intruder.tres" id="2_2kj2k"]
+[ext_resource type="Resource" path="res://content/cards/core_set_2020/brineborn_cutthroat.tres" id="3_3wo1j"]
+[ext_resource type="Resource" path="res://content/cards/guilds_of_ravnica/capture_sphere.tres" id="4_jchwk"]
+[ext_resource type="Resource" path="res://content/cards/reality_fracture/divining_duelist.tres" id="5_vk866"]
+[ext_resource type="Resource" path="res://content/cards/foundations/elementalist_adept.tres" id="6_ya7l3"]
+[ext_resource type="Resource" path="res://content/cards/ravnica_allegiance/essence_capture.tres" id="7_wgajc"]
+[ext_resource type="Resource" path="res://content/cards/throne_of_eldraine/hypnotic_sprite.tres" id="8_8thff"]
+[ext_resource type="Resource" path="res://content/cards/alpha/island.tres" id="9_hhabf"]
+[ext_resource type="Resource" path="res://content/cards/ikoria_lair_of_behemoths/neutralize.tres" id="10_wud8g"]
+[ext_resource type="Resource" path="res://content/cards/wilds_of_eldraine/obyras_attendants.tres" id="11_saxrg"]
+[ext_resource type="Resource" path="res://content/cards/core_set_2020/spectral_sailor.tres" id="12_yxxyc"]
+[ext_resource type="Resource" path="res://content/cards/salvat_2005/terramorphic_expanse.tres" id="13_75dhm"]
+[ext_resource type="Resource" path="res://content/cards/alpha/unsummon.tres" id="14_8ltes"]
+[ext_resource type="Resource" path="res://content/cards/theros_beyond_death/wavebreak_hippocamp.tres" id="15_5fquo"]
+[ext_resource type="Script" path="res://run/pack.gd" id="16_bcr34"]
+
+[resource]
+script = ExtResource("16_bcr34")
+name = "Flash"
+face = ExtResource("12_yxxyc")
+cards = Array[ExtResource("1_4dpys")]([ExtResource("2_2kj2k"), ExtResource("3_3wo1j"), ExtResource("4_jchwk"), ExtResource("5_vk866"), ExtResource("6_ya7l3"), ExtResource("7_wgajc"), ExtResource("8_8thff"), ExtResource("9_hhabf"), ExtResource("9_hhabf"), ExtResource("9_hhabf"), ExtResource("9_hhabf"), ExtResource("9_hhabf"), ExtResource("9_hhabf"), ExtResource("9_hhabf"), ExtResource("10_wud8g"), ExtResource("11_saxrg"), ExtResource("12_yxxyc"), ExtResource("13_75dhm"), ExtResource("14_8ltes"), ExtResource("15_5fquo")])

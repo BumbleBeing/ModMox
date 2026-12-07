@@ -271,11 +271,11 @@ One of the authored sets of 20 cards a run's first Deck is made from, about eigh
 _Avoid_: Packet, booster, half-deck, theme, starter deck
 
 **Face Card**:
-The card of a Pack shown for it on Choose your Packs, always one of the Pack's own: its art alone, in the Pack's frame.
+The card of a Pack shown for it on Choose your Packs, always one of the Pack's own: its art alone, on the Pack's sealed wrapper.
 _Avoid_: Cover card, iconic card, theme card (Jumpstart's card that lists a pack's contents)
 
 **Choose your Packs**:
-The screen that follows Choose your Hero, where the Hero chooses two Packs, one from each of two offers of three: first three that hold the Hero Color, then three of any colors. The six Packs offered are all different, drawn evenly from the Run Seed with no other rule, so three of one color can come up by chance, and none can be rerolled or passed over. Each shows only its name, its colors and its Face Card; its cards are seen once it is chosen. The two chosen together are the run's first Deck, its Active Deck.
+The screen that follows Choose your Hero, where the Hero chooses two Packs, one from each of two offers of three: first three that hold the Hero Color, then three of any colors. The six Packs offered are all different, drawn evenly from the Run Seed with no other rule, so three of one color can come up by chance, and none can be rerolled or passed over. Each shows only its name, its colors and its Face Card. The second offer follows the first pick at once, and the two chosen together are the run's first Deck, its Active Deck, which the deckbuilder then shows before the first Stage Intro.
 _Avoid_: Pack selection, pack draft, Jump In
 
 **Vault**:
@@ -353,7 +353,7 @@ A named list of Run Cards from the Collection, each at most once, plus any numbe
 _Avoid_: Decklist, loadout, build
 
 **Deckbox**:
-The Decks the Hero has saved in the run, and the screen that lists them, sets the Active Deck and is the only way into the deckbuilder. It can be opened from the Stage Map, and it opens from the Encounter Reveal before an encounter, with a Start button that is disabled while the Active Deck is illegal.
+The Decks the Hero has saved in the run, and the screen that lists them, sets the Active Deck and is the only way into the deckbuilder, but for the one time the deckbuilder opens by itself, on the first Deck, after Choose your Packs. It can be opened from the Stage Map, and it opens from the Encounter Reveal before an encounter, with a Start button that is disabled while the Active Deck is illegal.
 _Avoid_: Deck list, deck slots, saved decks
 
 **Active Deck**:

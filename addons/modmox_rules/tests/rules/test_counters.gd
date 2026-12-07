@@ -96,6 +96,23 @@ func test_a_permanent_with_both_kinds_loses_the_same_number_of_each() -> void:
 	assert_eq(kinds, [PLUS, MINUS])
 
 
+func test_a_creature_left_with_no_toughness_dies_with_both_kinds_still_on_it() -> void:
+	# CR 704.3: it is put into the graveyard in the same check that would cancel its counters
+	# (CR 704.5f, 704.5q), so it leaves with both, as what it last was says.
+	var engine: MmEngine = _hero_main([Scenario.creature("Wisp", 1, 1)], [],
+		[Scenario.free_counters("Grow", PLUS, 1), Scenario.free_counters("Wither", MINUS, 3)])
+	var wisp: int = Scenario.permanent_named(engine, engine.hero().id, "Wisp")
+	Scenario.cast_and_resolve(engine, "Grow", [_object(wisp)])
+
+	Scenario.cast_and_resolve(engine, "Wither", [_object(wisp)])
+
+	assert_eq(Scenario.permanents_named(engine, engine.hero().id, "Wisp").size(), 0)
+	assert_eq(Scenario.last_reason_into(engine, MmZone.Kind.GRAVEYARD), ZoneChangeEvent.Reason.ZERO_TOUGHNESS)
+	assert_eq(Scenario.events_of(engine, CountersRemovedEvent).size(), 0, "Nothing is left to cancel them on.")
+	var last: MmGameObject = engine.game_state().object_or_last_known(wisp)
+	assert_eq([last.counters_of(PLUS), last.counters_of(MINUS)], [1, 3])
+
+
 func test_a_card_that_leaves_the_battlefield_comes_back_without_its_counters() -> void:
 	var engine: MmEngine = _hero_main([_bear()], [],
 		[Scenario.free_counters("Grow", PLUS, 2), Scenario.free_destroy("Murder"), Scenario.free_raise("Raise")])

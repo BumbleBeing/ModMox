@@ -4,6 +4,9 @@ extends GutTest
 ## land type among lands you control." The generic mana it takes off is fixed as the
 ## activation begins, and the ability is offered only when the reduced cost can be paid.
 ## The Hero's only mana is the lands a free_land_fetch() puts onto the battlefield.
+## Starport Security's "{3}{W}, {T}: Tap another target creature. This ability costs {2}
+## less to activate if you control a creature with a +1/+1 counter on it." takes its
+## reduction off only while its condition holds (ADR 0050's sixth addendum).
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const Step := MmTurn.Step
@@ -93,8 +96,73 @@ func test_a_copy_and_a_replay_pay_the_reduced_cost() -> void:
 	assert_eq(replayed.fingerprint(), engine.fingerprint())
 
 
+func test_it_costs_two_less_while_you_control_a_creature_with_a_plus_one_counter() -> void:
+	var engine: MmEngine = _hero_main([Scenario.starport(), _grown()], [_cub()])
+	assert_eq(Scenario.fetch_lands(engine, ["Plains", "Forest"]), "")
+
+	var payment: PayManaDecision = _aimed_at_the_cub(engine)
+
+	assert_not_null(payment)
+	assert_eq([payment.remaining_generic, payment.remaining_symbols], [1, [W]], "CR 602.2b: {2} off {3}{W}.")
+
+
+func test_without_such_a_creature_it_costs_its_printed_mana() -> void:
+	var engine: MmEngine = _hero_main([Scenario.starport()], [_cub()])
+	assert_eq(Scenario.fetch_lands(engine, ["Plains", "Forest", "Forest", "Forest"]), "")
+
+	var payment: PayManaDecision = _aimed_at_the_cub(engine)
+
+	assert_not_null(payment)
+	assert_eq([payment.remaining_generic, payment.remaining_symbols], [3, [W]])
+
+
+func test_a_creature_with_a_counter_the_opponent_controls_does_not_count() -> void:
+	var engine: MmEngine = _hero_main([Scenario.starport()], [_cub(), _grown()])
+	assert_eq(Scenario.fetch_lands(engine, ["Plains", "Forest", "Forest", "Forest"]), "")
+
+	var payment: PayManaDecision = _aimed_at_the_cub(engine)
+
+	assert_not_null(payment)
+	assert_eq([payment.remaining_generic, payment.remaining_symbols], [3, [W]], "\"You\" is the ability's controller.")
+
+
+func test_it_is_offered_for_its_reduced_cost_only_while_the_condition_holds() -> void:
+	var with_counter: MmEngine = _hero_main([Scenario.starport(), _grown()], [_cub()])
+	assert_eq(Scenario.fetch_lands(with_counter, ["Plains", "Forest"]), "")
+	var without: MmEngine = _hero_main([Scenario.starport()], [_cub()])
+	assert_eq(Scenario.fetch_lands(without, ["Plains", "Forest"]), "")
+
+	var offered: int = Scenario.activate_index(with_counter.pending_decision() as PriorityDecision, _starport(with_counter))
+	var not_offered: int = Scenario.activate_index(without.pending_decision() as PriorityDecision, _starport(without))
+
+	assert_ne(offered, -1, "Two lands pay {1}{W}.")
+	assert_eq(not_offered, -1, "Two lands cannot pay {3}{W}.")
+
+
 func _codex(engine: MmEngine) -> int:
 	return Scenario.permanent_named(engine, engine.hero().id, "Codex")
+
+
+func _starport(engine: MmEngine) -> int:
+	return Scenario.permanent_named(engine, engine.hero().id, "Starport")
+
+
+## A 1/1 creature costing {0} that enters with a +1/+1 counter on it.
+func _grown() -> MmCardDefinition:
+	return Scenario.creature("Grown", 1, 1, [Scenario.enters_with_counters(Scenario.constant(1))])
+
+
+## A 1/1 creature costing {0}, for the Starport to tap.
+func _cub() -> MmCardDefinition:
+	return Scenario.creature("Cub", 1, 1)
+
+
+## Activates the Hero's Starport at the Villain's Cub, and returns the payment it asks.
+func _aimed_at_the_cub(engine: MmEngine) -> PayManaDecision:
+	assert_eq(engine.submit(Scenario.activate_index(engine.pending_decision() as PriorityDecision, _starport(engine))), "")
+	var cub: int = Scenario.permanent_named(engine, engine.villain().id, "Cub")
+	assert_eq(Scenario.choose_target(engine, MmReference.to_object(cub)), "")
+	return engine.pending_decision() as PayManaDecision
 
 
 ## How many of the Hero's lands are tapped.

@@ -201,7 +201,7 @@ A triggered ability that has triggered but has not been put on the stack yet, to
 _Avoid_: Queued trigger, trigger instance
 
 **Reflexive Triggered Ability**:
-A triggered ability that a resolving ability creates as its controller takes the action it offers, "When you do, [ability]", as Kishla Trawlers's "you may exile a creature card from your graveyard. When you do, return target instant or sorcery card from your graveyard to your hand." (CR 603.12). It has no trigger of its own: it triggers as the action is taken, waits as a Pending Trigger, and goes on the stack the next time a player would receive priority, its targets chosen then, so the opponent may respond to it. Its source is the ability's source, as it last existed if it has gone (ADR 0088). After "you may pay {X}" it carries the X paid, so its own "X" reads it, as Wildborn Preserver's "When you do, put X +1/+1 counters on this creature" does (ADR 0088's fifth addendum).
+A triggered ability that a resolving ability creates as its controller takes the action it offers, "When you do, [ability]", as Kishla Trawlers's "you may exile a creature card from your graveyard. When you do, return target instant or sorcery card from your graveyard to your hand." (CR 603.12). It has no trigger of its own: it triggers as the action is taken, waits as a Pending Trigger, and goes on the stack the next time a player would receive priority, its targets chosen then, so the opponent may respond to it. Its source is the ability's source, as it last existed if it has gone (ADR 0088). After "you may pay {X}" it carries the X paid, so its own "X" reads it, as Wildborn Preserver's "When you do, put X +1/+1 counters on this creature" does (ADR 0088's fifth addendum). One may trigger only if an earlier effect of its ability did what it names, as Thorin, Mountain-king's "When one or more Equipment become attached to that creature this way" does only if one became attached, and its "that creature" is what that was done to (ADR 0088's eighth addendum).
 _Avoid_: Follow-up ability, "if you do" (an effect of the same ability, which uses no stack), delayed trigger
 
 **Delayed Triggered Ability**:
@@ -217,7 +217,7 @@ An untapped permanent changing to tapped, for any reason: attacking, paying a {T
 _Avoid_: Is tapped (that is a state, not a change), taps (a player taps a permanent; the permanent becomes tapped)
 
 **Counters Put**:
-Counters being put on a permanent, by an effect or as it enters with them (CR 122.6), as in "Whenever one or more +1/+1 counters are put on this creature". An effect puts its counters on each permanent at once, so it triggers such an ability once for each permanent it reaches, however many counters go there.
+Counters being put on a permanent, by an effect or as it enters with them (CR 122.6), as in "Whenever one or more +1/+1 counters are put on this creature". An effect puts its counters on each permanent at once, so it triggers such an ability once for each permanent it reaches, however many counters go there. "Put its counters on [recipients]", as Dockworker Drone's "When this creature dies, put its counters on target creature you control", puts as many of each kind as the permanent had as it last existed, all at once; they are put, never moved (CR 122.8, engine ADR 0096's second addendum).
 _Avoid_: Gets counters, counters added
 
 **Life Gain**:
@@ -276,6 +276,10 @@ _Avoid_: Comes back, recursion, persist (the same with -1/-1 counters)
 A keyword, "Fabricate N": "When this permanent enters, you may put N +1/+1 counters on it. If you don't, create N 1/1 colorless Servo artifact creature tokens" (CR 702.123a). The "you may" is asked only while the permanent is still on the battlefield as the ability resolves; one that has left gets its Servos unasked. The Servo is the Token Definition in Content that the card names (engine ADR 0080's fourth addendum).
 _Avoid_: Servo ability, choose counters or tokens (the choice is a "you may", not a mode)
 
+**Modular**:
+A keyword, "Modular N": "This permanent enters with N +1/+1 counters on it" and "When this permanent is put into a graveyard from the battlefield, you may put a +1/+1 counter on target artifact creature for each +1/+1 counter on this permanent" (CR 702.43a). The counters are counted on the permanent as it last existed, so they are counted even once its card has left the graveyard, and the target may be either player's. One triggered ability stands for both, and makes its own permanent enter with the counters (engine ADR 0125).
+_Avoid_: Move its counters, put its counters (Dockworker Drone's, every kind of counter), graft
+
 **Additional Cost**:
 A cost a spell asks for besides its mana cost or alternative cost, "As an additional cost to cast this spell, [cost]" (CR 601.2f, 118.8), as Fear of Isolation's "return a permanent you control to its owner's hand". The spell may be cast only while it can be paid. Its choice is asked once the mana is paid, so a land just tapped for mana may be returned for it (ADR 0086), and it stays paid whatever becomes of the spell. One with a choice, as Bayou Groff's "sacrifice a creature or pay {3}", is offered as two casts from the hand, one for each choice (ADR 0086's second addendum). An optional one, "you may sacrifice an artifact", is the same choice with nothing on one side, and the spell remembers whether it was paid, as "If this spell's additional cost was paid" asks (ADR 0086's third addendum).
 _Avoid_: Extra cost, cost increase
@@ -289,7 +293,7 @@ A cost paid instead of a spell's mana cost (CR 118.9). Flashback's and bestow's 
 _Avoid_: Free cast, replacement cost, optional cost (an additional one, such as kicker)
 
 **Cost Reduction**:
-A static ability of a spell that makes it cost less to cast: "This spell costs {1} less to cast for each basic land type among lands you control" takes off as much generic mana as a Value comes to, and affinity ("This spell costs {1} less to cast for each Cat you control", CR 702.41a) one for each matching permanent. What it takes off may be generic or colored mana, and comes off the mana cost or an alternative cost such as a flashback cost, by CR 118.7, as the cast begins (CR 601.2f). The spell's mana value never changes (ADR 0050). An activated ability may carry its own, as part of its text: "This ability costs {1} less to activate for each basic land type among lands you control" (CR 602.2b) takes generic mana off its mana cost as the activation begins. A permanent may make its controller's spells cost less too: "The second spell you cast each turn costs {1} less to cast" takes generic mana off the caster's second spell this turn, counting the spells cast before the permanent arrived (ADR 0050's addendum). A Cost Reduction may hold a condition, "This spell costs {3} less to cast if you've cast another spell this turn", and take its mana off only while that is true as the cast begins (ADR 0050's second addendum), or during a step, "This spell costs {2} less to cast during your end step" (ADR 0050's fifth addendum).
+A static ability of a spell that makes it cost less to cast: "This spell costs {1} less to cast for each basic land type among lands you control" takes off as much generic mana as a Value comes to, and affinity ("This spell costs {1} less to cast for each Cat you control", CR 702.41a) one for each matching permanent. What it takes off may be generic or colored mana, and comes off the mana cost or an alternative cost such as a flashback cost, by CR 118.7, as the cast begins (CR 601.2f). The spell's mana value never changes (ADR 0050). An activated ability may carry its own, as part of its text: "This ability costs {1} less to activate for each basic land type among lands you control" (CR 602.2b) takes generic mana off its mana cost as the activation begins. A permanent may make its controller's spells cost less too: "The second spell you cast each turn costs {1} less to cast" takes generic mana off the caster's second spell this turn, counting the spells cast before the permanent arrived (ADR 0050's addendum). A Cost Reduction may hold a condition, "This spell costs {3} less to cast if you've cast another spell this turn", and take its mana off only while that is true as the cast begins (ADR 0050's second addendum), or during a step, "This spell costs {2} less to cast during your end step" (ADR 0050's fifth addendum). An activated ability's may hold one too: "This ability costs {2} less to activate if you control a creature with a +1/+1 counter on it" takes its mana off only while that is true as the activation begins (ADR 0050's sixth addendum).
 _Avoid_: Discount, cheaper cost, cost modifier
 
 **Differently Named**:
@@ -346,7 +350,7 @@ A continuous effect in the control layer that gives a permanent to another playe
 _Avoid_: Steal (as a rules term), ownership change, mind control (an Aura's own name)
 
 **Timestamp**:
-When an object entered its zone or a continuous effect was created. Within a layer, earlier timestamps apply first. An object's ID is its timestamp.
+When an object entered its zone, when an Aura or Equipment last became attached, or when a continuous effect was created. Within a layer, earlier timestamps apply first. An object's timestamp is its ID until it becomes attached.
 _Avoid_: Creation order, age
 
 **Characteristic-Defining Ability**:

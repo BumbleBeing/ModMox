@@ -157,6 +157,14 @@ static func _effect_text(active: ActiveContinuousEffect) -> String:
 		return "Has " + _series(words)
 	if active.effect is LoseAllAbilitiesContinuousEffect:
 		return "Loses all abilities"
+	var lost: LoseAbilitiesContinuousEffect = active.effect as LoseAbilitiesContinuousEffect
+	if lost != null:
+		# Rebel Salvo's: "Loses indestructible", or "Loses flying and trample".
+		var words: PackedStringArray = []
+		for ability: MmAbility in lost.abilities:
+			var text: String = AbilityText.of_ability(ability, "it").trim_suffix(".")
+			words.append(text.to_lower() if AbilityText.is_keyword(ability) else "\"%s.\"" % text)
+		return "Loses " + _series(words)
 	return "An effect"
 
 

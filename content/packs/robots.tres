@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Pack" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="1_r3uef"]
+[ext_resource type="Resource" path="res://content/cards/magic_origins/chief_of_the_foundry.tres" id="2_msg30"]
+[ext_resource type="Resource" path="res://content/cards/the_lost_caverns_of_ixalan/cogwork_wrestler.tres" id="3_fvdt2"]
+[ext_resource type="Resource" path="res://content/cards/the_brothers_war/combat_courier.tres" id="4_xo6tq"]
+[ext_resource type="Resource" path="res://content/cards/edge_of_eternities/emissary_escort.tres" id="5_t7dvm"]
+[ext_resource type="Resource" path="res://content/cards/modern_horizons_2/filigree_attendant.tres" id="6_k0rgf"]
+[ext_resource type="Resource" path="res://content/cards/alpha/island.tres" id="7_yi58l"]
+[ext_resource type="Resource" path="res://content/cards/edge_of_eternities/mechan_assembler.tres" id="8_ppfcx"]
+[ext_resource type="Resource" path="res://content/cards/edge_of_eternities/mechan_navigator.tres" id="9_ymgd4"]
+[ext_resource type="Resource" path="res://content/cards/aether_revolt/metallic_rebuke.tres" id="10_bay3d"]
+[ext_resource type="Resource" path="res://content/cards/aether_revolt/pacification_array.tres" id="11_eibbn"]
+[ext_resource type="Resource" path="res://content/cards/edge_of_eternities/selfcraft_mechan.tres" id="12_whpou"]
+[ext_resource type="Resource" path="res://content/cards/aetherdrift/scrap_compactor.tres" id="13_a5faw"]
+[ext_resource type="Resource" path="res://content/cards/salvat_2005/terramorphic_expanse.tres" id="14_6mkj7"]
+[ext_resource type="Resource" path="res://content/cards/duskmourn_house_of_horror/unable_to_scream.tres" id="15_8y1sn"]
+[ext_resource type="Script" path="res://run/pack.gd" id="16_b5lc1"]
+
+[resource]
+script = ExtResource("16_b5lc1")
+name = "Robots"
+face = ExtResource("8_ppfcx")
+cards = Array[ExtResource("1_r3uef")]([ExtResource("2_msg30"), ExtResource("3_fvdt2"), ExtResource("4_xo6tq"), ExtResource("5_t7dvm"), ExtResource("6_k0rgf"), ExtResource("7_yi58l"), ExtResource("7_yi58l"), ExtResource("7_yi58l"), ExtResource("7_yi58l"), ExtResource("7_yi58l"), ExtResource("7_yi58l"), ExtResource("7_yi58l"), ExtResource("8_ppfcx"), ExtResource("9_ymgd4"), ExtResource("10_bay3d"), ExtResource("11_eibbn"), ExtResource("12_whpou"), ExtResource("13_a5faw"), ExtResource("14_6mkj7"), ExtResource("15_8y1sn")])

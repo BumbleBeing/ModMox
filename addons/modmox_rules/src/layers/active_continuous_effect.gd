@@ -6,7 +6,8 @@ extends RefCounted
 
 var effect: MmContinuousEffect
 ## CR 613.7: earlier effects apply first within a layer. Object IDs and these timestamps
-## come from the same counter (A117, A127).
+## come from the same counter (A117, A127). A static ability's effect has its source's
+## MmGameObject.timestamp.
 var timestamp: int
 var controller_id: int
 var source_object_id: int
@@ -45,10 +46,10 @@ func _init(continuous: MmContinuousEffect, effect_timestamp: int, controlling_pl
 	copied_from = null
 
 
-## The effect of [param ability] on [param source], with the source's timestamp (its object
-## ID, CR 613.7a).
+## The effect of [param ability] on [param source], with the source's timestamp (CR 613.7a):
+## its ID, or when it last became attached (CR 613.7e).
 static func of_static(continuous: MmContinuousEffect, ability: ContinuousStaticAbility, source: MmGameObject) -> ActiveContinuousEffect:
-	var active: ActiveContinuousEffect = ActiveContinuousEffect.new(continuous, source.id, source.controller_id, source.id, source.card_id)
+	var active: ActiveContinuousEffect = ActiveContinuousEffect.new(continuous, source.timestamp, source.controller_id, source.id, source.card_id)
 	active.static_ability = ability
 	return active
 

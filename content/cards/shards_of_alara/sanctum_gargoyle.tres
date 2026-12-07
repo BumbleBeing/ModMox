@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_8cp85"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flying_ability.gd" id="2_6scmf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_wnbmo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_gycdd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_tfig7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/return_to_hand_effect.gd" id="4_x0hj4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="5_g2bpv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/may_effect.gd" id="6_bopb8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="7_mjop3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="8_l53x3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_r7j5d"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="10_citpq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="11_m50ws"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/owned_by_filter.gd" id="12_lp158"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="13_3n8f6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="14_o6y0e"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="15_s8f20"]
+
+[sub_resource type="Resource" id="Resource_ps0wt"]
+script = ExtResource("2_6scmf")
+
+[sub_resource type="Resource" id="Resource_jwl0d"]
+script = ExtResource("5_g2bpv")
+
+[sub_resource type="Resource" id="Resource_nb2cr"]
+script = ExtResource("4_x0hj4")
+selection = SubResource("Resource_jwl0d")
+
+[sub_resource type="Resource" id="Resource_gcprb"]
+script = ExtResource("6_bopb8")
+effect = SubResource("Resource_nb2cr")
+
+[sub_resource type="Resource" id="Resource_eqf71"]
+script = ExtResource("11_m50ws")
+card_type = 0
+
+[sub_resource type="Resource" id="Resource_csgy0"]
+script = ExtResource("12_lp158")
+
+[sub_resource type="Resource" id="Resource_xr56b"]
+script = ExtResource("13_3n8f6")
+filters = Array[ExtResource("10_citpq")]([SubResource("Resource_eqf71"), SubResource("Resource_csgy0")])
+
+[sub_resource type="Resource" id="Resource_ay7ch"]
+script = ExtResource("9_r7j5d")
+filter = SubResource("Resource_xr56b")
+among = 2
+
+[sub_resource type="Resource" id="Resource_0bdwm"]
+script = ExtResource("14_o6y0e")
+
+[sub_resource type="Resource" id="Resource_qpr18"]
+script = ExtResource("15_s8f20")
+filter = SubResource("Resource_0bdwm")
+
+[sub_resource type="Resource" id="Resource_gwwlj"]
+script = ExtResource("8_l53x3")
+trigger = SubResource("Resource_qpr18")
+targets = Array[ExtResource("9_r7j5d")]([SubResource("Resource_ay7ch")])
+effects = Array[ExtResource("3_tfig7")]([SubResource("Resource_gcprb")])
+
+[sub_resource type="Resource" id="Resource_5g5hb"]
+script = ExtResource("2_wnbmo")
+generic = 3
+symbols = Array[int]([0])
+
+[resource]
+script = ExtResource("3_gycdd")
+name = "Sanctum Gargoyle"
+card_types = Array[int]([0, 1])
+subtypes = Array[String](["Gargoyle"])
+mana_cost = SubResource("Resource_5g5hb")
+power = 2
+toughness = 3
+abilities = Array[ExtResource("1_8cp85")]([SubResource("Resource_ps0wt"), SubResource("Resource_gwwlj")])

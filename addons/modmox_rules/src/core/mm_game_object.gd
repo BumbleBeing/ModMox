@@ -20,6 +20,10 @@ const THROUGH_NEXT_TURN: int = 1 << 30
 
 ## This object's identity. Every stored, logged or answered reference uses it.
 var id: int
+## When it entered its zone, which is its ID (CR 613.7d), or for an Aura or Equipment when it
+## last became attached (CR 613.7e). Its static abilities' effects have it (CR 613.7a), so
+## within a layer they apply after everything older (engine ADR 0018's addendum on attaching).
+var timestamp: int
 ## The physical card's identity, which survives zone changes. Used only to relate the
 ## object back to its Run Card for presentation and rewards; rules code never uses it.
 var card_id: int
@@ -213,6 +217,7 @@ var _zone_ref: WeakRef = null
 
 func _init(object_id: int, object_card_id: int, object_owner_id: int, object_definition: MmCardDefinition) -> void:
 	id = object_id
+	timestamp = object_id
 	card_id = object_card_id
 	owner_id = object_owner_id
 	controller_id = object_owner_id
@@ -229,6 +234,7 @@ static func sort_by_id(objects: Array[MmGameObject]) -> Array[MmGameObject]:
 ## A copy of this object, not yet in any zone.
 func duplicate_object() -> MmGameObject:
 	var copy: MmGameObject = MmGameObject.new(id, card_id, owner_id, definition)
+	copy.timestamp = timestamp
 	copy.controller_id = controller_id
 	copy.is_tapped = is_tapped
 	copy.damage_marked = damage_marked
@@ -370,6 +376,12 @@ func record_copied_choices(original: MmGameObject) -> void:
 ## Event-only: attaches this permanent to [param object_id], or to nothing for 0.
 func attach_to(object_id: int) -> void:
 	attached_to_object_id = object_id
+
+
+## Event-only: this permanent receives [param new_timestamp], as an Aura or Equipment does
+## each time it becomes attached (CR 613.7e).
+func receive_timestamp(new_timestamp: int) -> void:
+	timestamp = new_timestamp
 
 
 ## Event-only: taps or untaps this permanent.

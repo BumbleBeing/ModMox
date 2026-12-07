@@ -103,6 +103,9 @@ var _chosen_mana_type: int = MmMana.NO_TYPE
 ## Whether the words written so far say "that creature", the object a trigger's event was
 ## about.
 var _says_triggering_object: bool = false
+## What a reflexive ability's "that creature" calls what it is about, while its words are
+## written (engine ADR 0088's eighth addendum), or "" outside one.
+var _reflexive_noun: String = ""
 ## Whether the ability being written works from its card's graveyard (engine ADR 0094), so
 ## it calls its source "this card" and returns it "from your graveyard", as Sanitarium
 ## Skeleton's does.
@@ -291,6 +294,7 @@ static func effect_of(ability: MmAbility, noun: String, mode_index: int = SpellA
 		writer._targets = triggered.targets
 		writer._trigger = triggered.trigger
 		writer._read_where_triggered_works(triggered)
+		writer._read_reflexive_alone(triggered)
 		return writer._sentences(triggered.effects, true)
 	return writer._ability(ability)
 
@@ -547,6 +551,8 @@ func _ability(ability: MmAbility) -> String:
 		return "Ward " + (ward.describe() if ward != null else "{0}")
 	if ability is FabricateAbility:
 		return "Fabricate %d" % (ability as FabricateAbility).count  # CR 702.123a, as ward prints its cost.
+	if ability is ModularAbility:
+		return "Modular %d" % (ability as ModularAbility).count  # CR 702.43a, as fabricate prints its count.
 	if ability is BestowAbility:
 		# CR 702.103a: as ward does, it prints its cost alone, without its reminder text.
 		var bestow: MmManaCost = (ability as BestowAbility).mana_cost
@@ -556,15 +562,7 @@ func _ability(ability: MmAbility) -> String:
 		return "Affinity for " + _noun_phrase((ability as AffinityAbility).filter, true)
 	if ability is CostReductionAbility:
 		var reducing: CostReductionAbility = ability as CostReductionAbility
-		if reducing.condition is StepCondition and reducing.amount is ConstantValue:
-			# Engine ADR 0050's fifth addendum, as Closing Statement words it.
-			return "This spell costs {%d} less to cast during %s." % [(reducing.amount as ConstantValue).value,
-				_during(reducing.condition as StepCondition)]
-		if reducing.condition != null and reducing.amount is ConstantValue:
-			# Engine ADR 0050's addendum, as Gigastorm Titan words it.
-			return "This spell costs {%d} less to cast if %s." % [(reducing.amount as ConstantValue).value,
-				_condition(reducing.condition)]
-		return _costs_less("This spell", "cast", reducing.amount)
+		return _costs_less("This spell", "cast", reducing.amount, reducing.condition)
 	if ability is SpellsCostLessAbility:
 		# Engine ADR 0050's addendum: "The second spell you cast each turn costs {1} less to cast."
 		var cheaper: SpellsCostLessAbility = ability as SpellsCostLessAbility
@@ -716,7 +714,7 @@ static func is_keyword(ability: MmAbility) -> bool:
 	return _keyword(ability) != "" or ability is ProtectionAbility or ability is EquipAbility or ability is FlashbackAbility \
 		or ability is AffinityAbility or ability is CyclingAbility or ability is ReconfigureAbility or ability is WardAbility \
 		or ability is ReinforceAbility or ability is EnchantAbility or ability is BestowAbility or ability is FabricateAbility or ability is KickerAbility \
-		or ability is UnearthAbility
+		or ability is UnearthAbility or ability is ModularAbility
 
 
 ## Whether a second instance of [param ability] on an object does nothing more, as a
@@ -806,13 +804,22 @@ func _reduction(ability: ActivatedAbility) -> String:
 	var value: MmValue = ability.generic_reduction
 	if value == null:
 		return ""
-	return " " + _costs_less("This ability", "activate", value)
+	return " " + _costs_less("This ability", "activate", value, ability.reduction_condition)
 
 
 ## "[param subject] costs {1} less to [param verb] for each" a basic land type, as Domain
 ## says it, or "... costs {X} less to [param verb], where X is" any other [param value]
-## (CR 601.2f, ADR 0050).
-func _costs_less(subject: String, verb: String, value: MmValue) -> String:
+## (CR 601.2f, ADR 0050). A constant [param value] with a [param condition] is "{N} less ...
+## if [condition]", or "during [step]", the same for a spell and an activated ability.
+func _costs_less(subject: String, verb: String, value: MmValue, condition: MmCondition = null) -> String:
+	var constant: ConstantValue = value as ConstantValue
+	if condition is StepCondition and constant != null:
+		# Engine ADR 0050's fifth addendum, as Closing Statement words it.
+		return "%s costs {%d} less to %s during %s." % [subject, constant.value, verb, _during(condition as StepCondition)]
+	if condition != null and constant != null:
+		# Engine ADR 0050's addendum, as Gigastorm Titan words it, and its sixth, as Starport
+		# Security does.
+		return "%s costs {%d} less to %s if %s." % [subject, constant.value, verb, _condition(condition)]
 	var among: EachSelection = (value as BasicLandTypeCountValue).selection as EachSelection \
 		if value is BasicLandTypeCountValue else null
 	if among != null:
@@ -923,7 +930,16 @@ func _cost_parts(mana: MmManaCost, costs: Array[MmCost]) -> PackedStringArray:
 ## your hand".
 func _reflexive_words(reflexive: ReflexiveTriggerEffect) -> String:
 	var outer: Array[TargetRequirement] = _targets
+	var outer_named: Dictionary[int, bool] = _named
+	var outer_noun: String = _reflexive_noun
+	# Engine ADR 0088's eighth addendum: Thorin, Mountain-king's "that creature", what it is
+	# about, is named by the ability holding it, so read before its own targets are.
+	_reflexive_noun = _about_noun(reflexive.triggering_object)
 	_targets = reflexive.ability.targets
+	# Its targets are its own, numbered from 0, so one of the outer ability's named already
+	# never makes its own read "it".
+	var own_named: Dictionary[int, bool] = {}
+	_named = own_named
 	# Selfcraft Mechan's "put a +1/+1 counter on target creature and draw a card": what it
 	# does is one clause after "When you do", so a later effect never reads as a sentence of
 	# its own, which would happen whether or not you did.
@@ -932,7 +948,31 @@ func _reflexive_words(reflexive: ReflexiveTriggerEffect) -> String:
 		var one: Array[MmEffect] = [effect]
 		clauses.append(_sentences(one, false).trim_suffix("."))
 	_targets = outer
+	_named = outer_named
+	_reflexive_noun = outer_noun
 	return _listed(clauses)
+
+
+## The noun of what [param about] finds, a reflexive ability's "that creature" (engine ADR
+## 0088's eighth addendum): its target requirement's, "creature"; "" for nothing.
+func _about_noun(about: MmSelection) -> String:
+	if about == null:
+		return ""
+	var targeted: TargetSelection = about as TargetSelection
+	var noun: String = ""
+	if targeted != null and targeted.target_index < _targets.size():
+		noun = _filter_words(_targets[targeted.target_index].filter).noun
+	return noun if noun != "" else "permanent"
+
+
+## A reflexive ability worded alone, as on the stack, has no trigger to say what it is about
+## (engine ADR 0088's eighth addendum), which is so far always a creature, Thorin,
+## Mountain-king's "that creature".
+# Later: what it is about read from the ability that held it, once one is about something
+# other than a creature.
+func _read_reflexive_alone(ability: TriggeredAbility) -> void:
+	if ability.trigger == null:
+		_reflexive_noun = "creature"
 
 
 ## What a delayed triggered ability does, then when, as one clause without its full stop
@@ -1009,6 +1049,7 @@ func _triggered(ability: TriggeredAbility) -> String:
 	_says_triggering_object = false
 	_sacrificed_noun = _sacrificed_noun_of([], ability.effects)
 	_sacrifices_itself = false
+	_read_reflexive_alone(ability)
 	var condition: String = "" if ability.condition == null else "if %s, " % _condition(ability.condition)
 	if ability.is_modal():
 		# Later: "one or more" for a modal one, whose modes are worded apart.
@@ -1056,6 +1097,10 @@ func _bullets(ability: MmAbility) -> String:
 ## object plays as triggering once for all of them does (engine ADR 0054's addendum).
 func _trigger_text(trigger: MmTrigger, is_one_or_more: bool = false) -> String:
 	if trigger == null:
+		# Later: a reflexive ability with a condition, as Thorin, Mountain-king's "When one or
+		# more Equipment become attached to that creature this way", still reads "when you do"
+		# shown alone, as in an order of triggers, which has only the ability and not the
+		# effect holding it (engine ADR 0088's eighth addendum).
 		return "when you do"  # CR 603.12: a reflexive ability, shown alone as on the stack.
 	var step: StepBeganTrigger = trigger as StepBeganTrigger
 	if step != null and step.step == MmTurn.Step.BEGINNING_OF_COMBAT:
@@ -1156,10 +1201,17 @@ func _trigger_text(trigger: MmTrigger, is_one_or_more: bool = false) -> String:
 	if block != null and block.is_becomes_blocked:
 		# Tormentor's Helm's "Whenever equipped creature becomes blocked" (CR 509.3c).
 		var blocked: String = "a creature"
+		var blocked_either: AnyOfFilter = block.filter as AnyOfFilter
 		if block.filter is IsSourceFilter:
 			blocked = _noun
 		elif block.filter is IsInSelectionFilter:
 			blocked = _selection((block.filter as IsInSelectionFilter).selection)
+		elif blocked_either != null and blocked_either.filters.size() == 2 \
+				and blocked_either.filters[0] is IsSourceFilter and blocked_either.filters[1] is IsInSelectionFilter:
+			# Simian Sling's "Whenever this creature or equipped creature becomes blocked": only an
+			# attacking creature becomes blocked (CR 509.1h), so Oracle says "this creature" even on
+			# a card with reconfigure, which otherwise calls itself "this permanent".
+			blocked = "this creature or " + _selection((blocked_either.filters[1] as IsInSelectionFilter).selection)
 		elif block.filter != null:
 			blocked = _with_article(_noun_phrase(block.filter, false))
 		return "whenever %s becomes blocked" % blocked
@@ -1303,6 +1355,16 @@ static func _during(condition: StepCondition) -> String:
 
 
 func _condition(condition: MmCondition) -> String:
+	var attached: AttachedThisWayCondition = condition as AttachedThisWayCondition
+	if attached != null:
+		# Engine ADR 0088's eighth addendum: "one or more Equipment become attached to that
+		# creature this way", what they became attached to named again.
+		var naming_again: bool = _names_again_with_that
+		_names_again_with_that = true
+		var to: String = _selection(attached.to)
+		_names_again_with_that = naming_again
+		var what: String = "permanents" if attached.filter == null else _noun_phrase(attached.filter, true)
+		return "one or more %s become attached to %s this way" % [what, to]
 	if condition is TargetsCondition:
 		# Luminous Rebuke's "it targets a tapped creature" (engine ADR 0050's third addendum).
 		return "it targets " + _with_article(_noun_phrase((condition as TargetsCondition).filter, false))
@@ -1697,9 +1759,11 @@ func _effect(effect: MmEffect) -> String:
 	if effect is DealDamageEffect:
 		var damage: DealDamageEffect = effect as DealDamageEffect
 		var dealer: String = _noun
-		if damage.source is TriggeringObjectSelection:
+		if damage.source is TriggeringObjectSelection and _reflexive_noun == "":
 			dealer = "it"  # Oracle wording: "Whenever a creature you control enters, it deals ...".
 		elif damage.source != null:
+			# Thorin, Mountain-king's reflexive "that creature deals damage" (engine ADR 0088's
+			# eighth addendum).
 			dealer = _selection(damage.source)
 		if damage.is_divided:
 			# Monstrous Onslaught's "deals X damage divided as you choose among any number of
@@ -1719,7 +1783,12 @@ func _effect(effect: MmEffect) -> String:
 			return "%s each deal damage to %s equal to their power" % [dealer, _selection(damage.recipients)]
 		if not damage.amount is ConstantValue:
 			# Oracle wording: "deals damage to target creature equal to the number of ...".
-			return "%s deals damage to %s equal to %s" % [dealer, _selection(damage.recipients), _value_phrase(damage.amount)]
+			var power: PowerValue = damage.amount as PowerValue
+			# "That creature deals damage ... equal to its power": the dealer is named already.
+			var its_own: bool = power != null and power.selection is TriggeringObjectSelection \
+				and damage.source is TriggeringObjectSelection
+			return "%s deals damage to %s equal to %s" % [dealer, _selection(damage.recipients),
+				"its power" if its_own else _value_phrase(damage.amount)]
 		return "%s deals %s damage to %s" % [dealer, _amount(damage.amount), _selection(damage.recipients)]
 	if effect is DrawCardsEffect:
 		var draw: DrawCardsEffect = effect as DrawCardsEffect
@@ -1898,9 +1967,22 @@ func _effect(effect: MmEffect) -> String:
 			# creatures you control" (engine ADR 0115).
 			var verb: String = "put %s on %s" if put.recipients is OverloadedSelection else "distribute %s among %s"
 			return verb % [_counters(_divided_of(put.recipients), put.kind), _selection(put.recipients)]
+		var counted: CounterCountValue = put.amount as CounterCountValue
+		if counted != null:
+			# Modular's, as CR 702.43a words it (engine ADR 0125): "put a +1/+1 counter on
+			# target artifact creature for each +1/+1 counter on this permanent".
+			return "put a %s counter on %s for each %s counter on %s" % [MmCounter.label(put.kind), _selection(put.recipients),
+				MmCounter.label(counted.kind), _selection(counted.selection)]
 		# "On each of up to two target creatures": the counters go on every one chosen.
 		var each_of: String = "each of " if _is_several_targets(put.recipients) else ""
 		return "put %s on %s%s" % [_counters(put.amount, put.kind), each_of, _selection(put.recipients)]
+	if effect is PutItsCountersEffect:
+		# Dockworker Drone's "put its counters on target creature you control" (CR 122.8, engine
+		# ADR 0096's second addendum): "its" is what the ability was about, as "it" deals damage.
+		var putting: PutItsCountersEffect = effect as PutItsCountersEffect
+		var whose: String = "its" if putting.selection is TriggeringObjectSelection \
+			else _possessive(_selection(putting.selection))
+		return "put %s counters on %s" % [whose, _selection(putting.recipients)]
 	if effect is FightEffect:
 		# CR 701.14a, without its reminder text.
 		var fight: FightEffect = effect as FightEffect
@@ -1938,7 +2020,11 @@ func _effect(effect: MmEffect) -> String:
 		# Engine ADR 0054's second addendum: Irreverent Gremlin's, a sentence of its own.
 		return done + (". Do this only once each turn" if paying.is_once_each_turn else "")
 	if effect is ReflexiveTriggerEffect:
-		return "when you do, " + _reflexive_words(effect as ReflexiveTriggerEffect)
+		var reflexive: ReflexiveTriggerEffect = effect as ReflexiveTriggerEffect
+		# Engine ADR 0088's eighth addendum, as Thorin, Mountain-king words it: "When one or
+		# more Equipment become attached to that creature this way, that creature deals ...".
+		var when: String = "you do" if reflexive.condition == null else _condition(reflexive.condition)
+		return "when %s, %s" % [when, _reflexive_words(reflexive)]
 	if effect is CreateDelayedTriggerEffect:
 		return _delayed_words(effect as CreateDelayedTriggerEffect)
 	if effect is SacrificeSelectedEffect:
@@ -2253,7 +2339,13 @@ func _prevention(effect: PreventDamageEffect) -> String:
 ## effect's says "gains" and "becomes" ([param is_static]). With [param is_bare] its verb is
 ## as it is after "have": "target creature get -2/-2".
 func _continuous(continuous: MmContinuousEffect, is_static: bool, is_bare: bool = false) -> String:
+	var naming_again: bool = _names_again_with_that
+	if continuous is LoseAbilitiesContinuousEffect:
+		# Rebel Salvo's "That permanent loses indestructible": a target named before is "that
+		# creature", where "it" could be the spell that named it.
+		_names_again_with_that = true
 	var affected: String = _selection(continuous.affected)
+	_names_again_with_that = naming_again
 	if continuous is ModifyPowerToughnessContinuousEffect:
 		var modify: ModifyPowerToughnessContinuousEffect = continuous as ModifyPowerToughnessContinuousEffect
 		var get: String = _bare_or_verb(continuous.affected, is_bare, "get")
@@ -2305,6 +2397,13 @@ func _continuous(continuous: MmContinuousEffect, is_static: bool, is_bare: bool 
 			_with_article(" ".join(creature_types))]
 	if continuous is LoseAllAbilitiesContinuousEffect:
 		return "%s %s all abilities" % [affected, _bare_or_verb(continuous.affected, is_bare, "lose")]
+	if continuous is LoseAbilitiesContinuousEffect:
+		# CR 113.10: "loses", static or resolved, as Oracle says it.
+		var lost: PackedStringArray = []
+		for ability: MmAbility in (continuous as LoseAbilitiesContinuousEffect).abilities:
+			var text: String = _granted(ability, continuous.affected)
+			lost.append(text.to_lower() if is_keyword(ability) else "\"%s\"" % text)
+		return "%s %s %s" % [affected, _bare_or_verb(continuous.affected, is_bare, "lose"), " and ".join(lost)]
 	if continuous is SetColorsContinuousEffect:
 		# CR 105.3: "Target creature becomes black", the new colors replacing the others.
 		var colors: PackedStringArray = _colors_words((continuous as SetColorsContinuousEffect).colors)
@@ -2832,6 +2931,8 @@ func _is_any_target(filter: MmFilter) -> bool:
 
 
 func _triggering_noun() -> String:
+	if _reflexive_noun != "":
+		return _reflexive_noun  # Engine ADR 0088's eighth addendum: what a reflexive ability is about.
 	if _trigger is SpellCastTrigger:
 		return "spell"
 	if _trigger is BecomesTargetTrigger:
@@ -3304,6 +3405,10 @@ func _value_phrase(value: MmValue) -> String:
 		var among_power: EachSelection = (value as GreatestPowerValue).selection as EachSelection
 		if among_power != null:
 			return "the greatest power among " + _noun_phrase(among_power.filter, true)  # Monstrous Onslaught.
+	if value is GreatestManaValueValue:
+		var among_mana_value: EachSelection = (value as GreatestManaValueValue).selection as EachSelection
+		if among_mana_value != null:
+			return "the greatest mana value among " + _noun_phrase(among_mana_value.filter, true)  # Emissary Escort.
 	if value is HandSizeValue:
 		return "the number of cards in %s hand" % _possessive(_selection((value as HandSizeValue).players))
 	if value is CardsDrawnThisTurnValue:

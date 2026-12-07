@@ -1216,6 +1216,48 @@ func test_kemba_attaches_the_equipment_its_controller_targets_to_a_cat_that_ente
 	assert_eq(Scenario.pt(engine, Scenario.permanent_named(engine, hero_id, kemba.name)), [2, 2], "Kemba is unequipped.")
 
 
+func test_thorin_attaches_the_chosen_equipment_to_the_chosen_creature_which_deals_damage_equal_to_its_power() -> void:
+	# The first card whose reflexive trigger waits on what its ability attached (engine ADR
+	# 0088's eighth addendum): the Bears with the Sword and the Claw are a 4/3, and they, not
+	# Thorin, deal 4 to the Villain's 4/4, its target chosen once both are attached.
+	var thorin: MmCardDefinition = Scenario.free_copy(_card("the_hobbit", "thorin_mountain_king"))
+	var permanents: Array[MmCardDefinition] = [Scenario.free_copy(_alpha("grizzly_bears")),
+		Scenario.free_copy(_card("dominaria", "short_sword")), Scenario.free_copy(_card("mirrodin_besieged", "viridian_claw"))]
+	var villain_permanents: Array[MmCardDefinition] = [Scenario.creature("Ogre", 4, 4)]
+	var hand: Array[MmCardDefinition] = [thorin]
+	var no_cards: Array[MmCardDefinition] = []
+	var engine: MmEngine = Scenario.permanents_ready_with(Scenario.combat_setup(permanents, villain_permanents, hand),
+		permanents, villain_permanents, hand, no_cards, 3, MmTurn.Step.PRECOMBAT_MAIN)
+	assert_not_null(engine, "No seed gave the needed hand.")
+	var hero_id: int = engine.hero().id
+	var bears: int = Scenario.permanent_named(engine, hero_id, "Grizzly Bears")
+	var sword: int = Scenario.permanent_named(engine, hero_id, "Short Sword")
+	var claw: int = Scenario.permanent_named(engine, hero_id, "Viridian Claw")
+	var ogre: int = Scenario.permanent_named(engine, engine.villain().id, "Ogre")
+
+	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, engine.hero(), thorin.name)), "")
+	assert_eq(Scenario.autoplay(engine, func(running: MmEngine) -> bool:
+		return running.pending_decision() is ChooseTargetsDecision), "")
+	assert_eq(Scenario.choose_targets(engine, [MmReference.to_object(sword), MmReference.to_object(claw)]), "")
+	assert_eq(Scenario.choose_target(engine, MmReference.to_object(bears)), "")
+	assert_eq(Scenario.autoplay(engine, func(running: MmEngine) -> bool:
+		return running.pending_decision() is ChooseTargetsDecision), "")
+
+	assert_eq([Scenario.attached_to(engine, sword), Scenario.attached_to(engine, claw)], [bears, bears],
+		"Both are attached before the damage's target is chosen, with no equip cost paid.")
+	assert_eq(Scenario.pt(engine, bears), [4, 3])
+	assert_eq(Scenario.choose_targets(engine, [MmReference.to_object(ogre)]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	var dealt: Array[MmEvent] = Scenario.events_of(engine, DamageEvent).filter(func(event: MmEvent) -> bool:
+		var damage: DamageEvent = event as DamageEvent
+		return damage.recipient.is_object() and damage.recipient.id == ogre)
+	assert_eq(dealt.size(), 1)
+	assert_eq((dealt[0] as DamageEvent).amount, 4, "The Bears' power with both Equipment.")
+	assert_eq((dealt[0] as DamageEvent).source_object_id, bears, "That creature deals it, not Thorin.")
+	assert_ne(Scenario.card_in_graveyard(engine, engine.villain(), "Ogre"), -1)
+
+
 func test_nyleas_presence_on_a_forest_draws_a_card_and_lets_the_forest_tap_for_white() -> void:
 	var presence: MmCardDefinition = Scenario.free_copy(_card("theros", "nyleas_presence"))
 	var dawn: MmCardDefinition = Scenario.instant("Dawn", Scenario.mana_cost(0, [MmMana.Type.WHITE]), [],
@@ -1339,6 +1381,36 @@ func test_armguard_familiar_reconfigured_gives_its_creature_ward_that_counters_a
 
 	assert_eq(Scenario.resolve_stack(engine), "")
 	assert_eq(engine.game_state().object(bear).damage_marked, 0, "The Villain cannot pay {2}, so the Zap is countered.")
+
+
+func test_bronze_guardian_gives_each_other_artifact_you_control_ward_and_has_one_ward_itself() -> void:
+	var guardian_card: MmCardDefinition = Scenario.free_copy(_card("commander_2021", "bronze_guardian"))
+	var brass_bird: MmCardDefinition = Scenario.creature("Brass Bird", 1, 1)
+	brass_bird.card_types = [MmCardTypes.CardType.ARTIFACT, MmCardTypes.CardType.CREATURE]
+	var bears: MmCardDefinition = Scenario.free_copy(_alpha("grizzly_bears"))
+	var zap: MmCardDefinition = Scenario.free_shock("Zap", 1)
+	var hero_permanents: Array[MmCardDefinition] = [guardian_card, brass_bird, bears]
+	var no_cards: Array[MmCardDefinition] = []
+	var villain_hand: Array[MmCardDefinition] = [zap]
+	var engine: MmEngine = Scenario.permanents_ready_with(Scenario.combat_setup(hero_permanents, no_cards, no_cards, villain_hand),
+		hero_permanents, no_cards, no_cards, villain_hand, 4, MmTurn.Step.PRECOMBAT_MAIN)
+	assert_not_null(engine, "No seed gave the needed hands.")
+	var guardian: int = Scenario.permanent_named(engine, engine.hero().id, "Bronze Guardian")
+	var bird: int = Scenario.permanent_named(engine, engine.hero().id, "Brass Bird")
+	var bear: int = Scenario.permanent_named(engine, engine.hero().id, "Grizzly Bears")
+	assert_eq(Scenario.pt(engine, guardian), [2, 5], "Its power is the two artifacts the Hero controls.")
+	assert_true(Scenario.now(engine, bird).has_ability(WardAbility))
+	assert_false(Scenario.now(engine, bear).has_ability(WardAbility), "Not an artifact.")
+
+	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, engine.villain(), "Zap"), [MmReference.to_object(bird)]), "")
+	assert_eq(Scenario.stack_ids(engine).size(), 2, "The ward it gave the Brass Bird triggers above the Zap.")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	assert_eq(engine.game_state().object(bird).damage_marked, 0, "The Villain cannot pay {2}, so the Zap is countered.")
+
+	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, engine.villain(), "Zap"), [MmReference.to_object(guardian)]), "")
+	assert_eq(Scenario.stack_ids(engine).size(), 2, "Only its own ward triggers: it is not among the other artifacts.")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	assert_eq(engine.game_state().object(guardian).damage_marked, 0)
 
 
 func test_dour_port_mage_returning_another_creature_draws_a_card_for_it() -> void:
@@ -1621,6 +1693,31 @@ func test_twinshot_sniper_channels_from_the_hand_to_deal_2_damage_as_the_discard
 	assert_eq(Scenario.resolve_stack(engine), "")
 	assert_eq(engine.villain().life, villain_life - 2, "It deals the damage from the graveyard.")
 	assert_eq(Scenario.permanent_named(engine, hero.id, "Twinshot Sniper"), -1, "Never cast.")
+
+
+func test_combat_courier_sacrificed_after_its_unearth_is_exiled_and_still_draws() -> void:
+	var courier: MmCardDefinition = Scenario.free_copy(_card("the_brothers_war", "combat_courier"))
+	var ritual: MmCardDefinition = Scenario.instant("Ritual", Scenario.mana_cost(0), [], [Scenario.add_mana(MmMana.Type.BLUE, 5)])
+	var engine: MmEngine = Scenario.hero_main([courier], [ritual])
+	assert_not_null(engine, "No seed gave the needed hand.")
+	var hero: MmPlayer = engine.hero()
+	assert_eq(Scenario.cast_and_resolve(engine, "Ritual"), "")
+	var hand_before: int = hero.hand.size()
+
+	assert_eq(Scenario.activate(engine, Scenario.permanent_named(engine, hero.id, "Combat Courier")), "", "{2}, sacrificed.")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	var dead: int = Scenario.card_in_graveyard(engine, hero, "Combat Courier")
+	assert_ne(dead, -1)
+	assert_eq(Scenario.activate(engine, dead), "", "Unearth {U}.")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	var unearthed: int = Scenario.permanent_named(engine, hero.id, "Combat Courier")
+	assert_ne(unearthed, -1)
+	assert_eq(Scenario.activate(engine, unearthed), "", "{2} again, sacrificed again.")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_ne(Scenario.card_in_exile(engine, hero, "Combat Courier"), -1, "Exiled instead of put into the graveyard.")
+	assert_eq(Scenario.card_in_graveyard(engine, hero, "Combat Courier"), -1)
+	assert_eq(hero.hand.size(), hand_before + 2, "Each sacrifice drew a card.")
 
 
 func test_crumbling_necropolis_enters_tapped_and_later_taps_for_each_of_its_three_colors() -> void:
@@ -3334,6 +3431,51 @@ func test_tormentors_helm_has_its_creature_deal_one_to_defending_player_once_how
 	assert_eq(_triggers_of(engine, "Tormentor's Helm"), 1, "Once, for the equipped creature, however many block it.")
 	assert_eq(engine.villain().life, life - 1)
 	var dealt: Array[MmEvent] = Scenario.events_of(engine, DamageEvent).filter(func(event: MmEvent) -> bool:
+		return not (event as DamageEvent).is_combat)
+	assert_eq((dealt.back() as DamageEvent).source_object_id, bear, "\"It deals\": the equipped creature.")
+
+
+func test_simian_sling_deals_one_to_defending_player_when_it_or_the_creature_it_is_reconfigured_onto_becomes_blocked() -> void:
+	# The first "Whenever this creature or equipped creature becomes blocked": the Sling's own
+	# block while it is a creature, then once reconfigured its creature's, never another attacker's.
+	var rock: MmCardDefinition = Scenario.artifact("Rock", [Scenario.tap_for_mana(MmMana.Type.RED, 2)])
+	var permanents: Array[MmCardDefinition] = [Scenario.free_copy(_alpha("grizzly_bears")),
+		Scenario.free_copy(_alpha("savannah_lions")),
+		Scenario.free_copy(_card("kamigawa_neon_dynasty", "simian_sling")), rock]
+	var walls: Array[MmCardDefinition] = Scenario.copies(Scenario.creature("Wall", 0, 4), 3)
+	var engine: MmEngine = Scenario.hero_main(permanents, [] as Array[MmCardDefinition], walls)
+	assert_not_null(engine, "No seed gave the needed board.")
+	var hero_id: int = engine.hero().id
+	var bear: int = Scenario.permanent_named(engine, hero_id, "Grizzly Bears")
+	var lion: int = Scenario.permanent_named(engine, hero_id, "Savannah Lions")
+	var sling: int = Scenario.permanent_named(engine, hero_id, "Simian Sling")
+	var wall_ids: Array[int] = Scenario.permanents_named(engine, engine.villain().id, "Wall")
+
+	assert_eq(Scenario.play_until_step(engine, 3, MmTurn.Step.DECLARE_ATTACKERS), "")
+	assert_eq(Scenario.declare_attackers(engine, [sling, lion]), "")
+	assert_eq(Scenario.pass_to_blockers(engine), "")
+	var life: int = engine.villain().life
+	assert_eq(Scenario.declare_blockers(engine, [[wall_ids[0], sling], [wall_ids[1], lion]]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	assert_eq(_triggers_of(engine, "Simian Sling"), 1, "Once, for the Sling itself, not the Lions.")
+	assert_eq(engine.villain().life, life - 1)
+	var dealt: Array[MmEvent] = Scenario.events_of(engine, DamageEvent).filter(func(event: MmEvent) -> bool:
+		return not (event as DamageEvent).is_combat)
+	assert_eq((dealt.back() as DamageEvent).source_object_id, sling, "\"It deals\": the Sling.")
+
+	assert_eq(Scenario.play_until_step(engine, 5, MmTurn.Step.PRECOMBAT_MAIN), "")
+	assert_eq(Scenario.equip_and_resolve(engine, sling, bear), "", "Reconfigure {2}, paid by the Rock.")
+	assert_eq(Scenario.attached_to(engine, sling), bear)
+	assert_eq(Scenario.pt(engine, bear), [3, 3])
+	assert_eq(Scenario.play_until_step(engine, 5, MmTurn.Step.DECLARE_ATTACKERS), "")
+	assert_eq(Scenario.declare_attackers(engine, [bear, lion]), "")
+	assert_eq(Scenario.pass_to_blockers(engine), "")
+	life = engine.villain().life
+	assert_eq(Scenario.declare_blockers(engine, [[wall_ids[0], bear], [wall_ids[1], bear], [wall_ids[2], lion]]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	assert_eq(_triggers_of(engine, "Simian Sling"), 2, "Once more, for the equipped creature, however many block it.")
+	assert_eq(engine.villain().life, life - 1)
+	dealt = Scenario.events_of(engine, DamageEvent).filter(func(event: MmEvent) -> bool:
 		return not (event as DamageEvent).is_combat)
 	assert_eq((dealt.back() as DamageEvent).source_object_id, bear, "\"It deals\": the equipped creature.")
 

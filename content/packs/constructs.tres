@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Pack" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="1_3us6l"]
+[ext_resource type="Resource" path="res://content/cards/modern_horizons_2/arcbound_mouser.tres" id="2_h8aeg"]
+[ext_resource type="Resource" path="res://content/cards/modern_horizons_2/arcbound_prototype.tres" id="3_kupm0"]
+[ext_resource type="Resource" path="res://content/cards/commander_2021/bronze_guardian.tres" id="4_k0hnc"]
+[ext_resource type="Resource" path="res://content/cards/edge_of_eternities/dockworker_drone.tres" id="5_g7os6"]
+[ext_resource type="Resource" path="res://content/cards/throne_of_eldraine/glass_casket.tres" id="6_t7yyh"]
+[ext_resource type="Resource" path="res://content/cards/phyrexia_all_will_be_one/mandible_justiciar.tres" id="7_032iq"]
+[ext_resource type="Resource" path="res://content/cards/lorwyn/oblivion_ring.tres" id="8_omr14"]
+[ext_resource type="Resource" path="res://content/cards/alpha/plains.tres" id="9_15vd2"]
+[ext_resource type="Resource" path="res://content/cards/phyrexia_all_will_be_one/plated_onslaught.tres" id="10_wxig5"]
+[ext_resource type="Resource" path="res://content/cards/adventures_in_the_forgotten_realms/portable_hole.tres" id="11_m1hvl"]
+[ext_resource type="Resource" path="res://content/cards/shards_of_alara/sanctum_gargoyle.tres" id="12_taeck"]
+[ext_resource type="Resource" path="res://content/cards/duskmourn_house_of_horror/splitskin_doll.tres" id="13_wvim8"]
+[ext_resource type="Resource" path="res://content/cards/edge_of_eternities/starport_security.tres" id="14_sbg5b"]
+[ext_resource type="Resource" path="res://content/cards/salvat_2005/terramorphic_expanse.tres" id="15_c2nyv"]
+[ext_resource type="Script" path="res://run/pack.gd" id="16_s1u80"]
+
+[resource]
+script = ExtResource("16_s1u80")
+name = "Constructs"
+face = ExtResource("2_h8aeg")
+cards = Array[ExtResource("1_3us6l")]([ExtResource("2_h8aeg"), ExtResource("3_kupm0"), ExtResource("4_k0hnc"), ExtResource("5_g7os6"), ExtResource("6_t7yyh"), ExtResource("7_032iq"), ExtResource("8_omr14"), ExtResource("9_15vd2"), ExtResource("9_15vd2"), ExtResource("9_15vd2"), ExtResource("9_15vd2"), ExtResource("9_15vd2"), ExtResource("9_15vd2"), ExtResource("9_15vd2"), ExtResource("10_wxig5"), ExtResource("11_m1hvl"), ExtResource("12_taeck"), ExtResource("13_wvim8"), ExtResource("14_sbg5b"), ExtResource("15_c2nyv")])

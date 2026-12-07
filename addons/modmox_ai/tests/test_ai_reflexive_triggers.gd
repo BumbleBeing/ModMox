@@ -7,6 +7,10 @@ extends GutTest
 ## And Selfcraft Mechan's "you may sacrifice an artifact. When you do, put a +1/+1 counter on
 ## target creature and draw a card.": with a Treasure out it says yes, sacrifices the
 ## Treasure, not the Mechan itself, and puts the counter on a creature of its own.
+## And Thorin, Mountain-king's "attach any number of target Equipment you control to target
+## creature you control. When one or more Equipment become attached to that creature this
+## way, that creature deals damage equal to its power to up to one target creature.": it
+## attaches its Equipment to the creature whose damage then kills, and aims it there.
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const AiScenario := preload("res://addons/modmox_ai/tests/support/ai_scenario.gd")
@@ -50,6 +54,34 @@ func test_it_sacrifices_a_treasure_for_a_counter_on_its_own_creature_and_a_card(
 		assert_eq(engine.game_state().object(target.id).controller_id, engine.hero().id, "Its own creature grows.")
 
 
+func test_it_attaches_its_equipment_where_the_damage_then_kills_and_aims_it_there() -> void:
+	# Engine ADR 0088's eighth addendum: the Greatsword makes the Thorin a 5/6, whose damage
+	# kills the 4/4; on the Elf, a 3/3, it would not.
+	for agent: AiAgent in [AiAgent.new(null, AiAgent.Mode.CHEAP), AiAgent.new(null, AiAgent.Mode.FULL, AiDifficulty.easy()),
+			AiAgent.new()]:
+		var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Elf", 1, 1), Scenario.sword("Greatsword", 2)],
+			[Scenario.creature("Ogre", 4, 4)], [Scenario.thorin()])
+		assert_not_null(engine)
+		var greatsword: int = Scenario.permanent_named(engine, engine.hero().id, "Greatsword")
+		assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, engine.hero(), "Thorin")), "")
+		assert_eq(AiScenario.pass_to(engine, engine.hero().id, ChooseTargetsDecision), "")
+		var thorin: int = Scenario.permanent_named(engine, engine.hero().id, "Thorin")
+
+		var equipment: Array = AiScenario.ask(engine, agent)
+		assert_eq(_chosen_ids(engine, equipment), [greatsword], "It attaches its Equipment.")
+		assert_eq(engine.submit(equipment), "")
+		assert_eq(AiScenario.chosen_target(engine, AiScenario.ask(engine, agent)).id, thorin,
+			"The creature whose power then kills.")
+		assert_eq(AiScenario.let_answer(engine, agent), "")
+		assert_eq(AiScenario.pass_to(engine, engine.hero().id, ChooseTargetsDecision), "")
+		var aimed: Array = AiScenario.ask(engine, agent)
+		assert_eq(_chosen_ids(engine, aimed), [Scenario.permanent_named(engine, engine.villain().id, "Ogre")])
+		assert_eq(engine.submit(aimed), "")
+		assert_eq(Scenario.resolve_stack(engine), "")
+
+		assert_ne(Scenario.card_in_graveyard(engine, engine.villain(), "Ogre"), -1)
+
+
 ## The Hero, with a Bird, having put a Big Husk, a Husk, a Big Gift and a Gift into their
 ## graveyard and cast a Trawler, asked its "you may".
 func _trawler_question_asked() -> MmEngine:
@@ -68,6 +100,14 @@ func _trawler_question_asked() -> MmEngine:
 ## An instant costing {[param cost]}: "You gain 1 life."
 func _gift(card_name: String, cost: int) -> MmCardDefinition:
 	return Scenario.instant(card_name, Scenario.mana_cost(cost), [], [Scenario.gain_life(1, Scenario.you())])
+
+
+## The IDs of the candidates an answer of indexes to the pending choice of targets chose.
+func _chosen_ids(engine: MmEngine, answer: Array) -> Array[int]:
+	var ids: Array[int] = []
+	for index: int in answer:
+		ids.append((engine.pending_decision() as ChooseTargetsDecision).candidates[index].id)
+	return ids
 
 
 func _name_of(engine: MmEngine, reference: MmReference) -> String:

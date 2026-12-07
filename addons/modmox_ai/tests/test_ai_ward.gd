@@ -2,7 +2,9 @@ extends GutTest
 ## Ward (CR 702.21a, ADR 0062): an Agent pays ward to keep its own spell from being
 ## countered, and a CHEAP Agent aims a harmful spell at a warded permanent only when it
 ## could pay both the spell and the ward. A FULL Agent simulates either way, the ward
-## trigger and its payment included. Neither knows any card's name.
+## trigger and its payment included. Neither knows any card's name. An activated ability
+## costs what its activation owes, its reduction taken off (engine ADR 0050's sixth
+## addendum).
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const AiScenario := preload("res://addons/modmox_ai/tests/support/ai_scenario.gd")
@@ -40,6 +42,20 @@ func test_a_cheap_agent_aims_at_a_warded_creature_when_it_can_pay_the_ward() -> 
 	var answer: int = AiScenario.ask(engine, cheap)
 
 	assert_eq(_name_of(engine, answer), "Warden", "The more valuable creature, and the Bird pays its ward.")
+
+
+func test_a_cheap_agent_counts_an_abilitys_reduction_toward_paying_ward() -> void:
+	var grown: MmCardDefinition = Scenario.creature("Grown", 1, 1, [Scenario.enters_with_counters(Scenario.constant(1))])
+	var starport: MmCardDefinition = Scenario.starport(Scenario.mana_cost(2, [MmMana.Type.WHITE]))
+	var engine: MmEngine = AiScenario.ready_with([starport, Scenario.mana_bird(), grown], [Scenario.warden(), _cub()])
+	assert_not_null(engine, "No seed gave the needed permanents.")
+	var tapper: int = Scenario.permanent_named(engine, engine.hero().id, "Starport")
+	assert_eq(engine.submit(Scenario.activate_index(engine.pending_decision() as PriorityDecision, tapper)), "")
+	var cheap: AiAgent = AiAgent.new(null, AiAgent.Mode.CHEAP)
+
+	var answer: int = AiScenario.ask(engine, cheap)
+
+	assert_eq(_name_of(engine, answer), "Warden", "{W} owed with the reduction, and the Bird's {W}{W}{W} pays its ward too.")
 
 
 ## A 1/1 creature costing {0}, worth less than the Warden.

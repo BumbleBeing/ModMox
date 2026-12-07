@@ -45,11 +45,6 @@ static func _actions(state: MmGameState, kept_ids: Array[int]) -> Array[MmEvent]
 		actions.append(_to_graveyard(state, creature, ZoneChangeEvent.Reason.DESTROY))
 	for creature: MmGameObject in _indestructible_creatures_dealt_deathtouch_damage(state):
 		actions.append(DeathtouchDamageClearedEvent.new(creature.id))
-	for permanent: MmGameObject in _permanents_with_both_kinds_of_counter(state):
-		var canceled: int = mini(permanent.counters_of(MmCounter.Kind.PLUS_ONE_PLUS_ONE),
-			permanent.counters_of(MmCounter.Kind.MINUS_ONE_MINUS_ONE))
-		actions.append(CountersRemovedEvent.new(permanent.id, MmCounter.Kind.PLUS_ONE_PLUS_ONE, canceled))
-		actions.append(CountersRemovedEvent.new(permanent.id, MmCounter.Kind.MINUS_ONE_MINUS_ONE, canceled))
 	for permanent: MmGameObject in _permanents_attached_illegally(state):
 		actions.append(UnattachedEvent.new(permanent.id))
 	for aura: MmGameObject in _auras_attached_illegally(state):
@@ -74,6 +69,21 @@ static func _actions(state: MmGameState, kept_ids: Array[int]) -> Array[MmEvent]
 				# Later: an owner's graveyard other than the controller's, once something
 				# changes control.
 				actions.append(_to_graveyard(state, state.object(id), ZoneChangeEvent.Reason.LEGEND_RULE))
+	# CR 704.3: a permanent put into a graveyard by this same check leaves with both kinds
+	# of counter on it, as its last-known information says (modular counts them), so none
+	# are canceled on it.
+	var leaving_ids: Dictionary[int, bool] = {}
+	for action: MmEvent in actions:
+		var moved: ZoneChangeEvent = action as ZoneChangeEvent
+		if moved != null:
+			leaving_ids[moved.object_id] = true
+	for permanent: MmGameObject in _permanents_with_both_kinds_of_counter(state):
+		if leaving_ids.has(permanent.id):
+			continue
+		var canceled: int = mini(permanent.counters_of(MmCounter.Kind.PLUS_ONE_PLUS_ONE),
+			permanent.counters_of(MmCounter.Kind.MINUS_ONE_MINUS_ONE))
+		actions.append(CountersRemovedEvent.new(permanent.id, MmCounter.Kind.PLUS_ONE_PLUS_ONE, canceled))
+		actions.append(CountersRemovedEvent.new(permanent.id, MmCounter.Kind.MINUS_ONE_MINUS_ONE, canceled))
 	return actions
 
 

@@ -316,6 +316,28 @@
 		"set_name": "Shards of Alara",
 		"type_line": "Land"
 	},
+	"arcbound_mouser": {
+		"mana_cost": "{W}",
+		"name": "Arcbound Mouser",
+		"oracle_id": "5e59199c-facc-46b4-9681-988de0cfaba2",
+		"oracle_text": "Lifelink\nModular 1 (This creature enters with a +1/+1 counter on it. When it dies, you may put its +1/+1 counters on target artifact creature.)",
+		"power": "0",
+		"rarity": "common",
+		"set_name": "Modern Horizons 2",
+		"toughness": "0",
+		"type_line": "Artifact Creature — Cat"
+	},
+	"arcbound_prototype": {
+		"mana_cost": "{1}{W}",
+		"name": "Arcbound Prototype",
+		"oracle_id": "ac1003b4-1f7c-4801-9dd3-5cb7d9881af8",
+		"oracle_text": "Modular 2 (This creature enters with two +1/+1 counters on it. When it dies, you may put its +1/+1 counters on target artifact creature.)",
+		"power": "0",
+		"rarity": "common",
+		"set_name": "Modern Horizons 2",
+		"toughness": "0",
+		"type_line": "Artifact Creature — Assembly-Worker"
+	},
 	"archaeomender": {
 		"mana_cost": "{2}{U}",
 		"name": "Archaeomender",
@@ -373,6 +395,17 @@
 		"toughness": "1",
 		"type_line": "Creature — Human"
 	},
+	"argivian_phalanx": {
+		"mana_cost": "{5}{W}",
+		"name": "Argivian Phalanx",
+		"oracle_id": "1ca8d2cb-58ba-476b-a4f2-1bf273a54cf3",
+		"oracle_text": "Affinity for creatures (This spell costs {1} less to cast for each creature you control.)\nVigilance (Attacking doesn't cause this creature to tap.)",
+		"power": "4",
+		"rarity": "common",
+		"set_name": "Dominaria United",
+		"toughness": "4",
+		"type_line": "Creature — Human Kor Soldier"
+	},
 	"armguard_familiar": {
 		"mana_cost": "{1}{U}",
 		"name": "Armguard Familiar",
@@ -383,6 +416,17 @@
 		"set_name": "Kamigawa: Neon Dynasty",
 		"toughness": "1",
 		"type_line": "Artifact Creature — Equipment Beast"
+	},
+	"armory_veteran": {
+		"mana_cost": "{1}{R}",
+		"name": "Armory Veteran",
+		"oracle_id": "2b51bbb3-1514-4a79-861f-b9cec9f0ec1b",
+		"oracle_text": "As long as this creature is equipped, it has menace. (It can't be blocked except by two or more creatures.)",
+		"power": "2",
+		"rarity": "common",
+		"set_name": "Adventures in the Forgotten Realms",
+		"toughness": "2",
+		"type_line": "Creature — Orc Warrior"
 	},
 	"artificers_assistant": {
 		"mana_cost": "{U}",
@@ -880,6 +924,17 @@
 		"toughness": "4",
 		"type_line": "Legendary Creature — Cat Soldier"
 	},
+	"brinebarrow_intruder": {
+		"mana_cost": "{U}",
+		"name": "Brinebarrow Intruder",
+		"oracle_id": "eba73313-5ec5-4004-8040-658861b71a8f",
+		"oracle_text": "Flash\nWhen this creature enters, target creature an opponent controls gets -2/-0 until end of turn.",
+		"power": "1",
+		"rarity": "common",
+		"set_name": "Kaldheim",
+		"toughness": "2",
+		"type_line": "Creature — Human Rogue"
+	},
 	"brineborn_cutthroat": {
 		"mana_cost": "{1}{U}",
 		"name": "Brineborn Cutthroat",
@@ -899,6 +954,17 @@
 		"rarity": "common",
 		"set_name": "Ravnica Allegiance",
 		"type_line": "Sorcery"
+	},
+	"bronze_guardian": {
+		"mana_cost": "{4}{W}",
+		"name": "Bronze Guardian",
+		"oracle_id": "922a030c-857b-4c61-93df-b70ebb32abd3",
+		"oracle_text": "Double strike\nWard {2} (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}.)\nOther artifacts you control have ward {2}.\nBronze Guardian's power is equal to the number of artifacts you control.",
+		"power": "*",
+		"rarity": "rare",
+		"set_name": "Commander 2021",
+		"toughness": "5",
+		"type_line": "Artifact Creature — Golem"
 	},
 	"brushfire_elemental": {
 		"mana_cost": "{R}{G}",
@@ -1058,6 +1124,15 @@
 		"toughness": "4",
 		"type_line": "Creature — Unicorn"
 	},
+	"capture_sphere": {
+		"mana_cost": "{3}{U}",
+		"name": "Capture Sphere",
+		"oracle_id": "2dc59566-10cb-468a-b6a2-17d6c0186e6d",
+		"oracle_text": "Flash (You may cast this spell any time you could cast an instant.)\nEnchant creature\nWhen this Aura enters, tap enchanted creature.\nEnchanted creature doesn't untap during its controller's untap step.",
+		"rarity": "common",
+		"set_name": "Guilds of Ravnica",
+		"type_line": "Enchantment — Aura"
+	},
 	"carapace_forger": {
 		"mana_cost": "{1}{G}",
 		"name": "Carapace Forger",
@@ -1186,6 +1261,17 @@
 		"rarity": "common",
 		"set_name": "Odyssey",
 		"type_line": "Sorcery"
+	},
+	"chief_of_the_foundry": {
+		"mana_cost": "{3}",
+		"name": "Chief of the Foundry",
+		"oracle_id": "4fdfa41a-75a5-4b36-8c9e-083e26d137e2",
+		"oracle_text": "Other artifact creatures you control get +1/+1.",
+		"power": "2",
+		"rarity": "uncommon",
+		"set_name": "Magic Origins",
+		"toughness": "3",
+		"type_line": "Artifact Creature — Construct"
 	},
 	"chimney_rabble": {
 		"mana_cost": "{3}{R}",
@@ -1330,6 +1416,17 @@
 		"set_name": "The Lost Caverns of Ixalan",
 		"toughness": "2",
 		"type_line": "Artifact Creature — Gnome"
+	},
+	"combat_courier": {
+		"mana_cost": "{1}",
+		"name": "Combat Courier",
+		"oracle_id": "54d32245-c796-4e8e-b61e-c218e3902565",
+		"oracle_text": "{2}, Sacrifice this creature: Draw a card.\nUnearth {U} ({U}: Return this card from your graveyard to the battlefield. It gains haste. Exile it at the beginning of the next end step or if it would leave the battlefield. Unearth only as a sorcery.)",
+		"power": "1",
+		"rarity": "common",
+		"set_name": "The Brothers' War",
+		"toughness": "1",
+		"type_line": "Artifact Creature — Construct"
 	},
 	"conceited_witch": {
 		"card_faces": [
@@ -1855,6 +1952,17 @@
 		"toughness": "2",
 		"type_line": "Enchantment Creature — Human Citizen"
 	},
+	"dockworker_drone": {
+		"mana_cost": "{1}{W}",
+		"name": "Dockworker Drone",
+		"oracle_id": "aa704b26-729a-4d0f-b92d-56aadb1e20b9",
+		"oracle_text": "This creature enters with a +1/+1 counter on it.\nWhen this creature dies, put its counters on target creature you control.",
+		"power": "1",
+		"rarity": "common",
+		"set_name": "Edge of Eternities",
+		"toughness": "1",
+		"type_line": "Artifact Creature — Robot"
+	},
 	"domris_ambush": {
 		"mana_cost": "{R}{G}",
 		"name": "Domri's Ambush",
@@ -2135,6 +2243,17 @@
 		"set_name": "Zendikar",
 		"toughness": "3",
 		"type_line": "Creature — Angel"
+	},
+	"emissary_escort": {
+		"mana_cost": "{1}{U}",
+		"name": "Emissary Escort",
+		"oracle_id": "7d8b53f4-bdb5-4ba1-b6c0-f4846d8d3565",
+		"oracle_text": "This creature gets +X/+0, where X is the greatest mana value among other artifacts you control.",
+		"power": "0",
+		"rarity": "rare",
+		"set_name": "Edge of Eternities",
+		"toughness": "4",
+		"type_line": "Artifact Creature — Robot Soldier"
 	},
 	"enter_the_enigma": {
 		"mana_cost": "{U}",
@@ -2981,6 +3100,15 @@
 		"toughness": "3",
 		"type_line": "Creature — Phyrexian Warlock"
 	},
+	"glass_casket": {
+		"mana_cost": "{1}{W}",
+		"name": "Glass Casket",
+		"oracle_id": "d9167046-7908-4d16-8cc1-3eb02d1ba547",
+		"oracle_text": "When this artifact enters, exile target creature an opponent controls with mana value 3 or less until this artifact leaves the battlefield.",
+		"rarity": "uncommon",
+		"set_name": "Throne of Eldraine",
+		"type_line": "Artifact"
+	},
 	"glaze_fiend": {
 		"mana_cost": "{1}{B}",
 		"name": "Glaze Fiend",
@@ -3635,6 +3763,17 @@
 		"set_name": "Dragons of Tarkir",
 		"type_line": "Enchantment"
 	},
+	"impassioned_orator": {
+		"mana_cost": "{1}{W}",
+		"name": "Impassioned Orator",
+		"oracle_id": "c7107a2d-2dcf-42e9-9ea9-d0fc0d6d2ec6",
+		"oracle_text": "Whenever another creature you control enters, you gain 1 life.",
+		"power": "2",
+		"rarity": "common",
+		"set_name": "Ravnica Allegiance",
+		"toughness": "2",
+		"type_line": "Creature — Human Cleric"
+	},
 	"impede_momentum": {
 		"mana_cost": "{1}{U}",
 		"name": "Impede Momentum",
@@ -4204,6 +4343,17 @@
 		"rarity": "uncommon",
 		"set_name": "Kamigawa: Neon Dynasty",
 		"type_line": "Sorcery"
+	},
+	"mandible_justiciar": {
+		"mana_cost": "{1}{W}",
+		"name": "Mandible Justiciar",
+		"oracle_id": "ee8f3dbd-6e86-46c2-9393-7da6c3c4b46d",
+		"oracle_text": "Lifelink\nWhenever another artifact you control enters, this creature gets +1/+1 until end of turn.",
+		"power": "2",
+		"rarity": "common",
+		"set_name": "Phyrexia: All Will Be One",
+		"toughness": "1",
+		"type_line": "Artifact Creature — Phyrexian Cleric"
 	},
 	"maned_serval": {
 		"mana_cost": "{1}{W}",
@@ -5167,6 +5317,15 @@
 		"toughness": "4",
 		"type_line": "Creature — Bird Bear"
 	},
+	"pacification_array": {
+		"mana_cost": "{1}",
+		"name": "Pacification Array",
+		"oracle_id": "b2c14195-2747-490e-99ef-5b71048ff51a",
+		"oracle_text": "{2}, {T}: Tap target artifact or creature.",
+		"rarity": "uncommon",
+		"set_name": "Aether Revolt",
+		"type_line": "Artifact"
+	},
 	"pack_guardian": {
 		"mana_cost": "{2}{G}{G}",
 		"name": "Pack Guardian",
@@ -5492,6 +5651,15 @@
 		"toughness": "2",
 		"type_line": "Artifact Creature — Toy"
 	},
+	"ragged_short_spear": {
+		"mana_cost": "{1}{R}",
+		"name": "Ragged Short Spear",
+		"oracle_id": "bb67d0a4-864e-4f46-8538-fdd920bf0197",
+		"oracle_text": "When this Equipment enters, you may discard a card. If you do, draw two cards.\nEquipped creature gets +2/+0.\nEquip {3} ({3}: Attach to target creature you control. Equip only as a sorcery.)",
+		"rarity": "common",
+		"set_name": "The Hobbit",
+		"type_line": "Artifact — Equipment"
+	},
 	"raid_bombardment": {
 		"mana_cost": "{2}{R}",
 		"name": "Raid Bombardment",
@@ -5537,6 +5705,15 @@
 		"set_name": "Kaldheim",
 		"type_line": "Enchantment"
 	},
+	"ramosian_greatsword": {
+		"mana_cost": "{4}{R}",
+		"name": "Ramosian Greatsword",
+		"oracle_id": "8c53a177-c8c8-4b9f-a221-f205da67daa5",
+		"oracle_text": "Convoke (Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color.)\nEquipped creature gets +3/+1 and has trample.\nEquip {2} ({2}: Attach to target creature you control. Equip only as a sorcery.)",
+		"rarity": "uncommon",
+		"set_name": "March of the Machine",
+		"type_line": "Artifact — Equipment"
+	},
 	"rapacious_dragon": {
 		"mana_cost": "{4}{R}",
 		"name": "Rapacious Dragon",
@@ -5580,6 +5757,15 @@
 		"set_name": "Archenemy",
 		"toughness": "1",
 		"type_line": "Creature — Skeleton Warrior"
+	},
+	"rebel_salvo": {
+		"mana_cost": "{2}{R}",
+		"name": "Rebel Salvo",
+		"oracle_id": "a35b7fd3-fdef-4414-b720-978f7ce70bff",
+		"oracle_text": "Affinity for Equipment (This spell costs {1} less to cast for each Equipment you control.)\nRebel Salvo deals 5 damage to target creature or planeswalker. That permanent loses indestructible until end of turn.",
+		"rarity": "uncommon",
+		"set_name": "Phyrexia: All Will Be One",
+		"type_line": "Instant"
 	},
 	"reckless_abandon": {
 		"mana_cost": "{R}",
@@ -5702,6 +5888,15 @@
 		"set_name": "Scars of Mirrodin",
 		"toughness": "1",
 		"type_line": "Creature — Human Artificer"
+	},
+	"righteous_blow": {
+		"mana_cost": "{W}",
+		"name": "Righteous Blow",
+		"oracle_id": "bc2bf46f-2c9b-4f85-b8d6-d13a3b64436d",
+		"oracle_text": "Righteous Blow deals 2 damage to target attacking or blocking creature.",
+		"rarity": "common",
+		"set_name": "Avacyn Restored",
+		"type_line": "Instant"
 	},
 	"rimrock_knight": {
 		"card_faces": [
@@ -5870,6 +6065,17 @@
 		"toughness": "2",
 		"type_line": "Creature — Cat"
 	},
+	"sanctum_gargoyle": {
+		"mana_cost": "{3}{W}",
+		"name": "Sanctum Gargoyle",
+		"oracle_id": "6ee9802a-7a44-49c7-93d9-f75c4d42e71e",
+		"oracle_text": "Flying\nWhen this creature enters, you may return target artifact card from your graveyard to your hand.",
+		"power": "2",
+		"rarity": "common",
+		"set_name": "Shards of Alara",
+		"toughness": "3",
+		"type_line": "Artifact Creature — Gargoyle"
+	},
 	"sandsteppe_citadel": {
 		"mana_cost": "",
 		"name": "Sandsteppe Citadel",
@@ -5980,6 +6186,15 @@
 		"rarity": "common",
 		"set_name": "Modern Horizons",
 		"type_line": "Sorcery"
+	},
+	"scrap_compactor": {
+		"mana_cost": "{1}",
+		"name": "Scrap Compactor",
+		"oracle_id": "7f113875-a411-463b-8b4d-91d1dee95c2a",
+		"oracle_text": "{3}, {T}, Sacrifice this artifact: It deals 3 damage to target creature.\n{6}, {T}, Sacrifice this artifact: Destroy target creature or Vehicle.",
+		"rarity": "common",
+		"set_name": "Aetherdrift",
+		"type_line": "Artifact"
 	},
 	"scrapwork_mutt": {
 		"mana_cost": "{2}",
@@ -6278,6 +6493,17 @@
 		"set_name": "Dragons of Tarkir",
 		"type_line": "Enchantment"
 	},
+	"simian_sling": {
+		"mana_cost": "{R}",
+		"name": "Simian Sling",
+		"oracle_id": "e49c4d9a-6413-440f-ba5b-396fea6c03d9",
+		"oracle_text": "Equipped creature gets +1/+1.\nWhenever this creature or equipped creature becomes blocked, it deals 1 damage to defending player.\nReconfigure {2} ({2}: Attach to target creature you control; or unattach from a creature. Reconfigure only as a sorcery. While attached, this isn't a creature.)",
+		"power": "1",
+		"rarity": "common",
+		"set_name": "Kamigawa: Neon Dynasty",
+		"toughness": "1",
+		"type_line": "Artifact Creature — Equipment Monkey"
+	},
 	"sinister_monolith": {
 		"mana_cost": "{3}{B}",
 		"name": "Sinister Monolith",
@@ -6464,6 +6690,17 @@
 		"toughness": "1",
 		"type_line": "Artifact Creature — Construct"
 	},
+	"spectral_sailor": {
+		"mana_cost": "{U}",
+		"name": "Spectral Sailor",
+		"oracle_id": "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29",
+		"oracle_text": "Flash (You may cast this spell any time you could cast an instant.)\nFlying\n{3}{U}: Draw a card.",
+		"power": "1",
+		"rarity": "uncommon",
+		"set_name": "Core Set 2020",
+		"toughness": "1",
+		"type_line": "Creature — Spirit Pirate"
+	},
 	"spellscorn_coven": {
 		"card_faces": [
 			{
@@ -6566,6 +6803,17 @@
 		"rarity": "uncommon",
 		"set_name": "Secrets of Strixhaven",
 		"type_line": "Instant"
+	},
+	"starport_security": {
+		"mana_cost": "{W}",
+		"name": "Starport Security",
+		"oracle_id": "5454dddf-c6e5-4b0d-b96d-4904c13606dc",
+		"oracle_text": "{3}{W}, {T}: Tap another target creature. This ability costs {2} less to activate if you control a creature with a +1/+1 counter on it.",
+		"power": "1",
+		"rarity": "common",
+		"set_name": "Edge of Eternities",
+		"toughness": "1",
+		"type_line": "Artifact Creature — Robot Soldier"
 	},
 	"station_monitor": {
 		"mana_cost": "{W}{U}",
@@ -6748,6 +6996,15 @@
 		"set_name": "Ravnica: City of Guilds",
 		"type_line": "Land — Forest Plains"
 	},
+	"terramorphic_expanse": {
+		"mana_cost": "",
+		"name": "Terramorphic Expanse",
+		"oracle_id": "1bd3e453-aa21-4ee6-95c2-d6d920ee8e7a",
+		"oracle_text": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+		"rarity": "common",
+		"set_name": "Salvat 2005",
+		"type_line": "Land"
+	},
 	"territorial_scythecat": {
 		"mana_cost": "{2}{G}",
 		"name": "Territorial Scythecat",
@@ -6809,6 +7066,17 @@
 		"set_name": "The Brothers' War",
 		"toughness": "1",
 		"type_line": "Creature — Human Artificer"
+	},
+	"thorin_mountain_king": {
+		"mana_cost": "{3}{R}",
+		"name": "Thorin, Mountain-king",
+		"oracle_id": "94917b80-ac32-45ab-b4ee-157ade024bcd",
+		"oracle_text": "Trample\nWhen Thorin enters, attach any number of target Equipment you control to target creature you control. When one or more Equipment become attached to that creature this way, that creature deals damage equal to its power to up to one target creature.",
+		"power": "3",
+		"rarity": "mythic",
+		"set_name": "The Hobbit",
+		"toughness": "4",
+		"type_line": "Legendary Creature — Dwarf Noble"
 	},
 	"thornfist_striker": {
 		"mana_cost": "{2}{G}",
@@ -7140,6 +7408,15 @@
 		"rarity": "uncommon",
 		"set_name": "Shadows over Innistrad",
 		"type_line": "Enchantment"
+	},
+	"unable_to_scream": {
+		"mana_cost": "{U}",
+		"name": "Unable to Scream",
+		"oracle_id": "3d240726-5214-4493-8537-29bf65db1e4b",
+		"oracle_text": "Enchant creature\nEnchanted creature loses all abilities and is a Toy artifact creature with base power and toughness 0/2 in addition to its other types.\nAs long as enchanted creature is face down, it can't be turned face up.",
+		"rarity": "common",
+		"set_name": "Duskmourn: House of Horror",
+		"type_line": "Enchantment — Aura"
 	},
 	"undergrowth_leopard": {
 		"mana_cost": "{1}{G}",

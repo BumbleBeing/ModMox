@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_f5drb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_7weuj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flash_ability.gd" id="2_fgemi"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flying_ability.gd" id="3_iwaml"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_ou6jm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="4_e0vnk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="5_4ioin"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="6_n8g1k"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="7_q1o2y"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="8_7k256"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="10_nbyc5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="11_miqpw"]
+
+[sub_resource type="Resource" id="Resource_8ixtu"]
+script = ExtResource("2_fgemi")
+
+[sub_resource type="Resource" id="Resource_txg0a"]
+script = ExtResource("3_iwaml")
+
+[sub_resource type="Resource" id="Resource_dewst"]
+script = ExtResource("6_n8g1k")
+value = 1
+
+[sub_resource type="Resource" id="Resource_jr6kb"]
+script = ExtResource("7_q1o2y")
+
+[sub_resource type="Resource" id="Resource_sblwu"]
+script = ExtResource("8_7k256")
+amount = SubResource("Resource_dewst")
+players = SubResource("Resource_jr6kb")
+
+[sub_resource type="Resource" id="Resource_wntcp"]
+script = ExtResource("2_7weuj")
+generic = 3
+symbols = Array[int]([1])
+
+[sub_resource type="Resource" id="Resource_anwxf"]
+script = ExtResource("10_nbyc5")
+mana_cost = SubResource("Resource_wntcp")
+effects = Array[ExtResource("5_4ioin")]([SubResource("Resource_sblwu")])
+
+[sub_resource type="Resource" id="Resource_h535c"]
+script = ExtResource("2_7weuj")
+symbols = Array[int]([1])
+
+[resource]
+script = ExtResource("3_ou6jm")
+name = "Spectral Sailor"
+card_types = Array[int]([1])
+subtypes = Array[String](["Spirit", "Pirate"])
+mana_cost = SubResource("Resource_h535c")
+power = 1
+toughness = 1
+abilities = Array[ExtResource("1_f5drb")]([SubResource("Resource_8ixtu"), SubResource("Resource_txg0a"), SubResource("Resource_anwxf")])
+rarity = 1

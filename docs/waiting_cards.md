@@ -15,7 +15,11 @@ None now. A Ready card goes under the Starting Pool list it would join, which go
 
 ## Blocked
 
-None now.
+### Restricted mana
+
+"Spend this mana only to [purpose]" (CR 106.6): the mana units an `AddManaEffect` adds carry a restriction, and pay only for what it allows. ADR 0013 left room on the mana unit for it. The proposal has to say how a restricted {U} is shown and spent beside a plain {U} in the Player Panel's pool, which has one button per mana type today, and how Auto-tap and the AI choose which unit to spend. That may make it Set Aside for a GUI prototype instead.
+
+- Steelswarm Operator (Edge of Eternities, Uncommon): "Flying / {T}: Add {U}. Spend this mana only to cast an artifact spell. / {T}: Add {U}{U}. Spend this mana only to activate abilities of artifact sources." Without the restriction it would be a stronger card, a Rebalance. Triaged for the Robots Pack on 2026-12-06, and swapped out of it for Scrap Compactor.
 
 ## Set Aside
 

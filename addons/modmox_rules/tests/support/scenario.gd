@@ -1010,6 +1010,21 @@ static func lose_all_abilities(affected: MmSelection) -> LoseAllAbilitiesContinu
 	return effect
 
 
+## Layer 6: "[affected] lose(s) [abilities]", each named by an ability of its kind.
+static func lose_abilities(abilities: Array[MmAbility], affected: MmSelection) -> LoseAbilitiesContinuousEffect:
+	var effect: LoseAbilitiesContinuousEffect = LoseAbilitiesContinuousEffect.new()
+	effect.abilities = abilities
+	effect.affected = affected
+	return effect
+
+
+## An instant costing {0}, after Rebel Salvo without its affinity: "[card_name] deals
+## [amount] damage to target creature. That creature loses indestructible until end of turn."
+static func free_salvo(card_name: String = "Salvo", amount: int = 5) -> MmCardDefinition:
+	return instant(card_name, mana_cost(0), [target(of_type(MmCardTypes.CardType.CREATURE))], [deal_damage(amount, targeted(0)),
+		until_end_of_turn(lose_abilities([IndestructibleAbility.new()], targeted(0)))])
+
+
 ## "[continuous] until end of turn", as a one-shot effect.
 static func until_end_of_turn(continuous: MmContinuousEffect) -> CreateContinuousEffect:
 	var effect: CreateContinuousEffect = CreateContinuousEffect.new()
@@ -1708,6 +1723,16 @@ static func lion_sash(card_name: String = "Lion Sash") -> MmCardDefinition:
 	bonus.affected = attached()
 	var definition: MmCardDefinition = sash(card_name)
 	definition.abilities[0] = continuous_static([bonus])
+	return definition
+
+
+## An Equipment costing {0}, after Ramosian Greatsword without convoke: "Equipped creature
+## gets +3/+1 and has trample. Equip {0}".
+static func greatsword(card_name: String = "Greatsword") -> MmCardDefinition:
+	var definition: MmCardDefinition = artifact(card_name, [
+		continuous_static([modify_pt(3, 1, attached()), gain_abilities([TrampleAbility.new()], attached())]),
+		equip(mana_cost(0))])
+	definition.subtypes = ["Equipment"]
 	return definition
 
 
@@ -2727,6 +2752,24 @@ static func codex(mana: MmManaCost = null, is_reduced: bool = true) -> MmCardDef
 	return artifact("Codex", [ability])
 
 
+## Starport Security as a 1/1 artifact creature costing {0}: "[param mana], {T}: Tap another
+## target creature. This ability costs {2} less to activate if you control a creature with a
+## +1/+1 counter on it." ({3}{W} unless another cost is given; engine ADR 0050's sixth
+## addendum).
+static func starport(mana: MmManaCost = null) -> MmCardDefinition:
+	var ability: ActivatedAbility = ActivatedAbility.new()
+	ability.mana_cost = mana if mana != null else mana_cost(3, [MmMana.Type.WHITE])
+	ability.costs = [TapCost.new()]
+	ability.targets = [target(another_creature())]
+	ability.effects = [tap(targeted(0))]
+	ability.generic_reduction = constant(2)
+	var countered: MmFilter = all_of([of_type(MmCardTypes.CardType.CREATURE), has_counters(MmCounter.Kind.PLUS_ONE_PLUS_ONE, 1)])
+	ability.reduction_condition = at_least(count_yours(countered), 1)
+	var definition: MmCardDefinition = creature("Starport", 1, 1, [ability])
+	definition.card_types = [MmCardTypes.CardType.ARTIFACT, MmCardTypes.CardType.CREATURE]
+	return definition
+
+
 # --- Card track: Auras ------------------------------------------------------------------
 
 
@@ -2745,6 +2788,13 @@ static func aura(card_name: String = "Aura", filter: MmFilter = null, abilities:
 	var definition: MmCardDefinition = enchantment(card_name, all)
 	definition.subtypes = ["Aura"]
 	return definition
+
+
+## An Aura costing {0}, after Unable to Scream without its types: "Enchant creature.
+## Enchanted creature loses all abilities and has base power and toughness 0/2."
+static func scream(card_name: String = "Scream") -> MmCardDefinition:
+	return aura(card_name, of_type(MmCardTypes.CardType.CREATURE), [
+		continuous_static([lose_all_abilities(attached()), set_pt(0, 2, attached())])])
 
 
 ## Layer 4: "[affected] is every basic land type in addition to its other types", as Nylea's
@@ -3904,6 +3954,47 @@ static func mechan(card_name: String = "Mechan") -> MmCardDefinition:
 	return definition
 
 
+## "One or more [param filter] become attached to [param to] this way" (CR 603.12, 701.3b,
+## engine ADR 0088's eighth addendum).
+static func attached_this_way(filter: MmFilter, to: MmSelection) -> AttachedThisWayCondition:
+	var attached_condition: AttachedThisWayCondition = AttachedThisWayCondition.new()
+	attached_condition.filter = filter
+	attached_condition.to = to
+	return attached_condition
+
+
+## A 3/4 legendary creature with trample costing {0}, with Thorin, Mountain-king's ability
+## (engine ADR 0088's eighth addendum): "When this creature enters, attach any number of
+## target Equipment you control to target creature you control. When one or more Equipment
+## become attached to that creature this way, that creature deals damage equal to its power
+## to up to one target creature."
+static func thorin(card_name: String = "Thorin") -> MmCardDefinition:
+	var attaching: AttachEffect = AttachEffect.new()
+	attaching.attachment = targeted(0)
+	attaching.to = targeted(1)
+	var its_power: PowerValue = PowerValue.new()
+	its_power.selection = TriggeringObjectSelection.new()
+	var damage: DealDamageEffect = DealDamageEffect.new()
+	damage.amount = its_power
+	damage.source = TriggeringObjectSelection.new()
+	damage.recipients = targeted(0)
+	var deals: ReflexiveTriggerEffect = reflexive([damage], [up_to_targets(of_type(MmCardTypes.CardType.CREATURE), 1)])
+	deals.condition = attached_this_way(has_subtype("Equipment"), targeted(1))
+	deals.triggering_object = targeted(1)
+	var yours: ControlledByFilter = ControlledByFilter.new()
+	yours.whose = MmTrigger.Whose.YOU
+	var definition: MmCardDefinition = creature(card_name, 3, 4, [TrampleAbility.new(),
+		triggered(enters(IsSourceFilter.new()), [attaching, deals],
+			[any_number_of_targets(all_of([has_subtype("Equipment"), yours])), target(creature_you_control())])])
+	definition.supertypes = [MmCardTypes.Supertype.LEGENDARY]
+	return definition
+
+
+## An instant costing {0}: "Destroy target artifact."
+static func free_shatter(card_name: String = "Shatter") -> MmCardDefinition:
+	return instant(card_name, mana_cost(0), [target(of_type(MmCardTypes.CardType.ARTIFACT))], [destroy(targeted(0))])
+
+
 # --- Card track: bestow ---------------------------------------------------------------
 
 
@@ -4815,3 +4906,79 @@ static func discard_hand_cost() -> DiscardHandCost:
 static func rummage(card_name: String = "Rummage") -> MmCardDefinition:
 	var costs: Array[MmCost] = [discard_hand_cost(), SacrificeThisCost.new()]
 	return enchantment(card_name, [activated(mana_cost(1), costs, [draw_cards(2, you())])])
+
+
+# --- Card track: modular ------------------------------------------------------------------------
+
+
+## "Modular [param count]" (CR 702.43a, engine ADR 0125).
+static func modular(count: int = 1) -> ModularAbility:
+	var ability: ModularAbility = ModularAbility.new()
+	ability.count = count
+	return ability
+
+
+## A 0/0 artifact creature costing {0} with modular [param count], then [param abilities].
+static func arcbound(card_name: String = "Arcbound", count: int = 1, abilities: Array[MmAbility] = []) -> MmCardDefinition:
+	var all: Array[MmAbility] = [modular(count)]
+	all.append_array(abilities)
+	return golem(card_name, 0, 0, all)
+
+
+## An artifact creature costing {0}, a 2/2 unless other numbers are given, with
+## [param abilities].
+static func golem(card_name: String = "Golem", power: int = 2, toughness: int = 2,
+		abilities: Array[MmAbility] = []) -> MmCardDefinition:
+	var definition: MmCardDefinition = creature(card_name, power, toughness, abilities)
+	definition.card_types = [MmCardTypes.CardType.ARTIFACT, MmCardTypes.CardType.CREATURE]
+	return definition
+
+
+# --- Card track: putting its counters ----------------------------------------------------------
+
+
+## "Put its counters on [param recipients]" (CR 122.8, engine ADR 0096's second addendum):
+## every counter of every kind on [param selection] as it last existed, the permanent a "dies"
+## ability was about unless another Selection is given.
+static func put_its_counters(recipients: MmSelection, selection: MmSelection = null) -> PutItsCountersEffect:
+	var effect: PutItsCountersEffect = PutItsCountersEffect.new()
+	effect.selection = selection if selection != null else TriggeringObjectSelection.new()
+	effect.recipients = recipients
+	return effect
+
+
+## A 1/1 costing {0} with Dockworker Drone's abilities: "This creature enters with a +1/+1
+## counter on it." ([param counters] of them, and no such ability when it is 0) and "When this
+## creature dies, put its counters on target creature you control."
+static func drone(card_name: String = "Drone", counters: int = 1) -> MmCardDefinition:
+	var abilities: Array[MmAbility] = []
+	if counters > 0:
+		abilities.append(enters_with_counters(constant(counters)))
+	abilities.append(triggered(dies(IsSourceFilter.new()), [put_its_counters(targeted(0))],
+		[target(creature_you_control())]))
+	return creature(card_name, 1, 1, abilities)
+
+
+# --- Card track: the greatest mana value -------------------------------------------------------
+
+
+## "The greatest mana value among [param selection]" (CR 202.3).
+static func greatest_mana_value(selection: MmSelection) -> GreatestManaValueValue:
+	var value: GreatestManaValueValue = GreatestManaValueValue.new()
+	value.selection = selection
+	return value
+
+
+## A 0/4 artifact creature costing [param cost] ({0} unless given) with Emissary Escort's
+## ability: "This creature gets +X/+0, where X is the greatest mana value among other artifacts
+## you control."
+static func escort(card_name: String = "Escort", cost: MmManaCost = null) -> MmCardDefinition:
+	var yours: ControlledByFilter = ControlledByFilter.new()
+	yours.whose = MmTrigger.Whose.YOU
+	var others: EachSelection = each(all_of([of_type(MmCardTypes.CardType.ARTIFACT), yours, is_not(IsSourceFilter.new())]))
+	var pump: ModifyPowerToughnessContinuousEffect = modify_pt(0, 0, SourceSelection.new())
+	pump.power = greatest_mana_value(others)
+	var definition: MmCardDefinition = golem(card_name, 0, 4, [continuous_static([pump])])
+	if cost != null:
+		definition.mana_cost = cost
+	return definition

@@ -763,9 +763,11 @@ static func _less_one(cost: MmManaCost, type: MmMana.Type) -> MmManaCost:
 # --- Targets, triggers and replacement effects --------------------------------------
 
 ## FULL: simulates each target; a tap, through the turn, with the CHEAP pick the default.
-## CHEAP: harmful effects at the most valuable opposing creature they would kill, else the
-## opponent; a tap at the most valuable untapped one; helpful ones at its own best
-## creature; a counter, or a return of a spell to its owner's hand, at the other player's most
+## CHEAP: harmful effects at the most valuable opposing creature they would kill, never by
+## damage or "destroy" an indestructible one, unless they take its indestructible away
+## (CR 702.12b), else the opponent; a tap at the most valuable untapped one; helpful ones
+## at its own best creature; a counter, or a return of a spell to its owner's hand, at the
+## other player's most
 ## expensive spell; a copy effect at the most
 ## valuable creature on either side, which is what its creature becomes. With none of those, the
 ## most valuable on that side all the same, never one on the other side while that side has
@@ -830,6 +832,10 @@ func _cheap_target(decision: ChooseTargetDecision, world: MmGameState) -> int:
 		_reason = Reason.BEST_SCORE
 		return _most_valuable_creature(decision, world)
 	var is_aura: bool = _is_helpful_aura(world, decision.stack_object_id)
+	# CR 702.12b: neither damage, deathtouch damage included, nor "destroy" destroys an
+	# indestructible permanent, unless the effects take indestructible away themselves.
+	var stopped_by_indestructible: bool = harmful and (damage > 0 or _destroys_target(effects, decision.target_index)) \
+		and not _takes_indestructible_from_target(effects, decision.target_index)
 	var best: int = -1
 	var best_value: int = -1
 	# The most valuable on the right side that the effect would be wasted on.
@@ -851,6 +857,7 @@ func _cheap_target(decision: ChooseTargetDecision, world: MmGameState) -> int:
 		var is_wasted: bool = not _can_pay_ward_of(world, me, target, decision.stack_object_id) \
 			or _leaves_it_unpaid(world, me, decision.stack_object_id, candidate) \
 			or (harmful and damage > 0 and world.characteristics_of(target).toughness - target.damage_marked > damage) \
+			or (stopped_by_indestructible and world.characteristics_of(target).has_ability(IndestructibleAbility)) \
 			or (taps and target.is_tapped) \
 			or (untaps and not target.is_tapped) \
 			or (tag == AiTiming.Tag.COUNTER and not returns_a_spell and not CounterRules.can_be_countered(world, target))
@@ -917,6 +924,32 @@ static func _copies_target(effects: Array[MmEffect], target_index: int) -> bool:
 		var copy: BecomeCopyContinuousEffect = null if created == null else created.continuous as BecomeCopyContinuousEffect
 		if copy != null and _is_target(copy.copied, target_index):
 			return true
+	return false
+
+
+## Whether one of [param effects] destroys the target of requirement [param target_index]
+## (CR 701.8), as Terror does.
+static func _destroys_target(effects: Array[MmEffect], target_index: int) -> bool:
+	for effect: MmEffect in AiTiming.unwrapped(effects):
+		var destroyed: DestroyEffect = effect as DestroyEffect
+		if destroyed != null and _is_target(destroyed.selection, target_index):
+			return true
+	return false
+
+
+## Whether one of [param effects] takes indestructible away from the target of requirement
+## [param target_index], as Rebel Salvo's "That permanent loses indestructible until end of
+## turn" does. Read whatever the order of the effects: lethal damage destroys only once the
+## spell has resolved (CR 704.3), and no card destroys first and takes indestructible after.
+static func _takes_indestructible_from_target(effects: Array[MmEffect], target_index: int) -> bool:
+	for effect: MmEffect in AiTiming.unwrapped(effects):
+		var created: CreateContinuousEffect = effect as CreateContinuousEffect
+		var loss: LoseAbilitiesContinuousEffect = null if created == null else created.continuous as LoseAbilitiesContinuousEffect
+		if loss == null or not _is_target(loss.affected, target_index):
+			continue
+		for lost: MmAbility in loss.abilities:
+			if is_instance_of(IndestructibleAbility.new(), lost.get_script()):
+				return true
 	return false
 
 
@@ -2058,7 +2091,9 @@ func _effects_of_stack_object(world: MmGameState, object_id: int) -> Array[MmEff
 
 ## Whether [param player_id] could pay both what [param stack_object_id] still costs and
 ## the ward of [param target], if it has ward and is not theirs (CR 702.21a, ADR 0062): a
-## spell aimed at a warded permanent whose ward cannot also be paid is only countered.
+## spell aimed at a warded permanent whose ward cannot also be paid is only countered. An
+## activated ability costs what its activation owes, its reduction taken off (engine ADR
+## 0050's sixth addendum); a spell, its printed mana cost.
 func _can_pay_ward_of(world: MmGameState, player_id: int, target: MmGameObject, stack_object_id: int) -> bool:
 	if target.controller_id == player_id:
 		return true
@@ -2071,9 +2106,13 @@ func _can_pay_ward_of(world: MmGameState, player_id: int, target: MmGameObject, 
 		return true
 	var item: MmGameObject = world.object(stack_object_id)
 	if item != null and item.is_card():
+		# Later: a spell's cost reductions, once a card needs them (engine ADR 0050).
 		total = _with_cost(total, world.characteristics_of(item).mana_cost)
 	elif item != null and item.ability is ActivatedAbility:
-		total = _with_cost(total, (item.ability as ActivatedAbility).mana_cost)
+		var activated: ActivatedAbility = item.ability as ActivatedAbility
+		var source: MmGameObject = world.object(item.source_object_id)
+		# Fixed as the activation began, and nothing has happened since its targets were asked.
+		total = _with_cost(total, activated.mana_to_pay(world, source) if source != null else activated.mana_cost)
 	return ManaPayment.can_afford(world, player_id, total)
 
 

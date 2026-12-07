@@ -18,7 +18,7 @@ Reconfigure (CR 702.151) arrived with Lion Sash, an Equipment that is also a cre
 
 Auras arrived with Nylea's Presence (ADR 0064). An Aura spell enters attached to its target, carried on its zone change, which is the one exception to a new object being attached to nothing. `AttachmentRules.can_be_attached()` also asks the Aura's enchant ability. An Aura attached illegally, or to nothing, goes to its owner's graveyard (CR 704.5m) instead of becoming unattached. `AttachedToSelection` is "enchanted land" on an Aura.
 
-Left out until a card needs it (ADR 0001): "enchanted" as a Filter beside "equipped"; and the new timestamp an Equipment gets as it becomes attached (CR 613.7e), which cannot matter while every Equipment only adds to power and toughness and reconfigure's type change applies before every other one in layer 4.
+Left out until a card needs it (ADR 0001): "enchanted" as a Filter beside "equipped". The new timestamp an Aura or Equipment gets each time it becomes attached (CR 613.7e) arrived with Ramosian Greatsword and Unable to Scream, in ADR 0018's addendum on attaching.
 
 ## Addendum: what an Aura enchanted, as it last existed
 

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Pack" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="1_t2rgl"]
+[ext_resource type="Resource" path="res://content/cards/adventures_in_the_forgotten_realms/armory_veteran.tres" id="2_wysfh"]
+[ext_resource type="Resource" path="res://content/cards/dominaria/champion_of_the_flame.tres" id="3_kwdxa"]
+[ext_resource type="Resource" path="res://content/cards/scars_of_mirrodin/goblin_gaveleer.tres" id="4_q85qp"]
+[ext_resource type="Resource" path="res://content/cards/alpha/mountain.tres" id="5_xout3"]
+[ext_resource type="Resource" path="res://content/cards/the_hobbit/ragged_short_spear.tres" id="6_ghc07"]
+[ext_resource type="Resource" path="res://content/cards/march_of_the_machine/ramosian_greatsword.tres" id="7_2qdd7"]
+[ext_resource type="Resource" path="res://content/cards/phyrexia_all_will_be_one/rebel_salvo.tres" id="8_41iwl"]
+[ext_resource type="Resource" path="res://content/cards/stronghold/shock.tres" id="9_qb1nv"]
+[ext_resource type="Resource" path="res://content/cards/dominaria/short_sword.tres" id="10_agbx4"]
+[ext_resource type="Resource" path="res://content/cards/kamigawa_neon_dynasty/simian_sling.tres" id="11_yd7bg"]
+[ext_resource type="Resource" path="res://content/cards/salvat_2005/terramorphic_expanse.tres" id="12_g8jv4"]
+[ext_resource type="Resource" path="res://content/cards/the_hobbit/thorin_mountain_king.tres" id="13_by4ox"]
+[ext_resource type="Script" path="res://run/pack.gd" id="14_csvlw"]
+
+[resource]
+script = ExtResource("14_csvlw")
+name = "Equipment"
+face = ExtResource("3_kwdxa")
+cards = Array[ExtResource("1_t2rgl")]([ExtResource("2_wysfh"), ExtResource("3_kwdxa"), ExtResource("3_kwdxa"), ExtResource("4_q85qp"), ExtResource("5_xout3"), ExtResource("5_xout3"), ExtResource("5_xout3"), ExtResource("5_xout3"), ExtResource("5_xout3"), ExtResource("5_xout3"), ExtResource("5_xout3"), ExtResource("6_ghc07"), ExtResource("7_2qdd7"), ExtResource("8_41iwl"), ExtResource("8_41iwl"), ExtResource("9_qb1nv"), ExtResource("10_agbx4"), ExtResource("11_yd7bg"), ExtResource("12_g8jv4"), ExtResource("13_by4ox")])

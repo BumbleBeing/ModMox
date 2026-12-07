@@ -9,8 +9,16 @@ extends MmAbility
 @export var mana_cost: MmManaCost = null
 ## "This ability costs {1} less to activate for each [Value]" (CR 602.2b, 601.2f, ADR
 ## 0050), such as Jodah's Codex's Domain: one generic mana off [member mana_cost] for each
-## point of the Value, fixed as the activation begins. Null for none.
+## point of the Value, fixed as the activation begins. With a
+## [member reduction_condition], a constant Value is "{N} less ... if [condition]". Null
+## for none.
 @export var generic_reduction: MmValue = null
+## "This ability costs {N} less to activate if [condition]" (CR 602.2b, 601.2f, engine ADR
+## 0050's sixth addendum), as Starport Security's "if you control a creature with a +1/+1
+## counter on it": [member generic_reduction] comes off only while it holds for the
+## ability's controller, with its source as the source, as the activation begins. Null for
+## always. Not [member condition], which says whether it may be activated at all.
+@export var reduction_condition: MmCondition = null
 ## Every other part of its cost, such as {T}, paid once the mana is (CR 601.2h).
 @export var costs: Array[MmCost] = []
 @export var targets: Array[TargetRequirement] = []
@@ -155,13 +163,16 @@ func can_pay_costs(state: MmGameState, source: MmGameObject) -> bool:
 
 
 ## The mana [param source]'s controller pays to activate this ability now: its
-## [member mana_cost] less [member generic_reduction], generic mana only (CR 118.7a). Null
-## when it costs no mana.
+## [member mana_cost] less [member generic_reduction], generic mana only (CR 118.7a), while
+## [member reduction_condition] holds. Null when it costs no mana.
 func mana_to_pay(state: MmGameState, source: MmGameObject) -> MmManaCost:
 	if mana_cost == null or generic_reduction == null:
 		return mana_cost
+	var context: MmEffectContext = MmEffectContext.new(source.controller_id, source.id)
+	if reduction_condition != null and not reduction_condition.is_true(state, context):
+		return mana_cost
 	var reduction: MmManaCost = MmManaCost.new()
-	reduction.generic = generic_reduction.evaluate(state, MmEffectContext.new(source.controller_id, source.id))
+	reduction.generic = generic_reduction.evaluate(state, context)
 	return mana_cost.reduced_by(reduction)
 
 

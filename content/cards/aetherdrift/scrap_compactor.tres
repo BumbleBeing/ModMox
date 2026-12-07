@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_jqjit"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_bhl6p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_vnmlf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_dky0p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/tap_cost.gd" id="3_mvcaf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/sacrifice_this_cost.gd" id="4_0jxpf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="5_05ngx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="6_0h1ql"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="7_grx88"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/deal_damage_effect.gd" id="8_8sf4l"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="10_2ghr7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="11_i4xua"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="12_x8bof"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/destroy_effect.gd" id="13_vh3e8"]
+
+[sub_resource type="Resource" id="Resource_k2f6n"]
+script = ExtResource("3_mvcaf")
+
+[sub_resource type="Resource" id="Resource_a58i0"]
+script = ExtResource("4_0jxpf")
+
+[sub_resource type="Resource" id="Resource_jlnk6"]
+script = ExtResource("6_0h1ql")
+value = 3
+
+[sub_resource type="Resource" id="Resource_73o01"]
+script = ExtResource("7_grx88")
+
+[sub_resource type="Resource" id="Resource_2adwv"]
+script = ExtResource("8_8sf4l")
+amount = SubResource("Resource_jlnk6")
+recipients = SubResource("Resource_73o01")
+
+[sub_resource type="Resource" id="Resource_qs122"]
+script = ExtResource("2_bhl6p")
+generic = 3
+
+[sub_resource type="Resource" id="Resource_0ognt"]
+script = ExtResource("12_x8bof")
+
+[sub_resource type="Resource" id="Resource_6jblv"]
+script = ExtResource("11_i4xua")
+filter = SubResource("Resource_0ognt")
+
+[sub_resource type="Resource" id="Resource_5c1qr"]
+script = ExtResource("10_2ghr7")
+mana_cost = SubResource("Resource_qs122")
+costs = Array[ExtResource("2_vnmlf")]([SubResource("Resource_k2f6n"), SubResource("Resource_a58i0")])
+targets = Array[ExtResource("11_i4xua")]([SubResource("Resource_6jblv")])
+effects = Array[ExtResource("5_05ngx")]([SubResource("Resource_2adwv")])
+
+[sub_resource type="Resource" id="Resource_8smyb"]
+script = ExtResource("3_mvcaf")
+
+[sub_resource type="Resource" id="Resource_fhhb0"]
+script = ExtResource("4_0jxpf")
+
+[sub_resource type="Resource" id="Resource_omw80"]
+script = ExtResource("7_grx88")
+
+[sub_resource type="Resource" id="Resource_h4e6t"]
+script = ExtResource("13_vh3e8")
+selection = SubResource("Resource_omw80")
+
+[sub_resource type="Resource" id="Resource_4q54w"]
+script = ExtResource("2_bhl6p")
+generic = 6
+
+[sub_resource type="Resource" id="Resource_kp8xg"]
+script = ExtResource("12_x8bof")
+
+[sub_resource type="Resource" id="Resource_wi8an"]
+script = ExtResource("11_i4xua")
+filter = SubResource("Resource_kp8xg")
+
+[sub_resource type="Resource" id="Resource_uiv3k"]
+script = ExtResource("10_2ghr7")
+mana_cost = SubResource("Resource_4q54w")
+costs = Array[ExtResource("2_vnmlf")]([SubResource("Resource_8smyb"), SubResource("Resource_fhhb0")])
+targets = Array[ExtResource("11_i4xua")]([SubResource("Resource_wi8an")])
+effects = Array[ExtResource("5_05ngx")]([SubResource("Resource_h4e6t")])
+
+[sub_resource type="Resource" id="Resource_5r3kb"]
+script = ExtResource("2_bhl6p")
+generic = 1
+
+[resource]
+script = ExtResource("3_dky0p")
+name = "Scrap Compactor"
+card_types = Array[int]([0])
+mana_cost = SubResource("Resource_5r3kb")
+abilities = Array[ExtResource("1_jqjit")]([SubResource("Resource_5c1qr"), SubResource("Resource_uiv3k")])

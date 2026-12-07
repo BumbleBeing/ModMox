@@ -547,6 +547,85 @@ func _cleric() -> MmCardDefinition:
 	return Scenario.creature("Cleric", 3, 3, [LifelinkAbility.new()])
 
 
+func test_a_salvo_goes_at_the_indestructible_creature_a_plain_blast_cannot_kill() -> void:
+	# Rebel Salvo's "That permanent loses indestructible until end of turn" (engine ADR 0018,
+	# "losing a named ability"): the Statue is worth more, and only the Salvo kills it. The loss
+	# lasts until end of turn, so the play is judged once the turn is over (ADR 0020's
+	# addendum of 2026-12-06): with no attack it would clear the way for, it is cast in its
+	# last window of the turn.
+	var blast: MmCardDefinition = Scenario.instant("Blast", Scenario.mana_cost(0),
+		[Scenario.target(Scenario.of_type(MmCardTypes.CardType.CREATURE))], [Scenario.deal_damage(5, Scenario.targeted(0))])
+	for spell: MmCardDefinition in [Scenario.free_salvo(), blast]:
+		var theirs: Array[MmCardDefinition] = [_guard(), Scenario.creature("Statue", 3, 3, [IndestructibleAbility.new()])]
+		var engine: MmEngine = AiScenario.ready_with([], theirs, [spell], [], MmTurn.Step.POSTCOMBAT_MAIN)
+		assert_not_null(engine)
+		var agent: AiAgent = AiAgent.new()
+		if spell.name == "Salvo":
+			var play: int = AiScenario.ask(engine, agent)
+			assert_eq(AiScenario.cast_name(engine, play), "Salvo")
+			engine.submit(play)
+		else:
+			var decision: PriorityDecision = engine.pending_decision() as PriorityDecision
+			engine.submit(Scenario.cast_index(decision, Scenario.card_in_hand(engine, engine.hero(), "Blast")))
+
+		var target: MmReference = AiScenario.chosen_target(engine, AiScenario.ask(engine, agent))
+
+		var aimed_at: String = "Statue" if spell.name == "Salvo" else "Guard"
+		assert_eq(target.id, Scenario.permanent_named(engine, engine.villain().id, aimed_at), spell.name)
+
+
+func test_a_cheap_agent_aims_damage_or_destruction_at_a_creature_it_destroys_not_an_indestructible_one() -> void:
+	# CR 702.12b: neither damage nor "destroy" destroys an indestructible creature, so the
+	# Statue, worth more for its indestructible, is passed over for the Bear.
+	for spell: MmCardDefinition in [Scenario.free_shock("Shock", 2), AiScenario.free_alpha("terror")]:
+		var theirs: Array[MmCardDefinition] = [_statue(), Scenario.creature("Bear", 2, 2)]
+		var engine: MmEngine = AiScenario.ready_with([], theirs, [spell])
+		assert_not_null(engine)
+		var decision: PriorityDecision = engine.pending_decision() as PriorityDecision
+		engine.submit(Scenario.cast_index(decision, Scenario.card_in_hand(engine, engine.hero(), spell.name)))
+
+		var target: MmReference = AiScenario.chosen_target(engine, AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.CHEAP)))
+
+		assert_eq(target.id, Scenario.permanent_named(engine, engine.villain().id, "Bear"), spell.name)
+
+
+func test_shock_is_cast_at_the_creature_it_kills_beside_an_indestructible_one() -> void:
+	# The Full Agent weighs casting Shock by play-outs whose Cheap Agents pick its target:
+	# aimed at the Statue, it would kill nothing, and Shock would be held.
+	var difficulties: Dictionary[String, AiDifficulty] = {"Easy": AiDifficulty.easy(), "Normal": AiDifficulty.normal()}
+	for level: String in difficulties:
+		var theirs: Array[MmCardDefinition] = [_statue(), Scenario.creature("Bear", 2, 2)]
+		var engine: MmEngine = AiScenario.ready_with([], theirs, [Scenario.free_shock("Shock", 2)])
+		assert_not_null(engine)
+		var agent: AiAgent = AiAgent.new(null, AiAgent.Mode.FULL, difficulties[level])
+		var play: int = AiScenario.ask(engine, agent)
+		assert_eq(AiScenario.cast_name(engine, play), "Shock", level)
+		if AiScenario.cast_name(engine, play) != "Shock":
+			continue
+		engine.submit(play)
+
+		var target: MmReference = AiScenario.chosen_target(engine, AiScenario.ask(engine, agent))
+
+		assert_eq(target.id, Scenario.permanent_named(engine, engine.villain().id, "Bear"), level)
+
+
+func test_a_cheap_agent_aims_a_salvo_at_the_indestructible_creature_it_kills() -> void:
+	# The Salvo takes indestructible away itself, so the Statue, worth more, is not passed over.
+	var theirs: Array[MmCardDefinition] = [_guard(), Scenario.creature("Statue", 3, 3, [IndestructibleAbility.new()])]
+	var engine: MmEngine = AiScenario.ready_with([], theirs, [Scenario.free_salvo()])
+	assert_not_null(engine)
+	var decision: PriorityDecision = engine.pending_decision() as PriorityDecision
+	engine.submit(Scenario.cast_index(decision, Scenario.card_in_hand(engine, engine.hero(), "Salvo")))
+
+	var target: MmReference = AiScenario.chosen_target(engine, AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.CHEAP)))
+
+	assert_eq(target.id, Scenario.permanent_named(engine, engine.villain().id, "Statue"))
+
+
+func _statue() -> MmCardDefinition:
+	return Scenario.creature("Statue", 2, 2, [IndestructibleAbility.new()])
+
+
 func test_exiling_is_removal() -> void:
 	assert_eq(AiTiming.tag_of_effects([Scenario.exile(Scenario.targeted(0))]), AiTiming.Tag.REMOVAL)
 

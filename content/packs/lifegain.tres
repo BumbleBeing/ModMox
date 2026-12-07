@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Pack" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="1_exgr1"]
+[ext_resource type="Resource" path="res://content/cards/core_set_2021/anointed_chorister.tres" id="2_xvn0l"]
+[ext_resource type="Resource" path="res://content/cards/adventures_in_the_forgotten_realms/celestial_unicorn.tres" id="3_gt27s"]
+[ext_resource type="Resource" path="res://content/cards/foundations/dazzling_angel.tres" id="4_huuvj"]
+[ext_resource type="Resource" path="res://content/cards/foundations/exemplar_of_light.tres" id="5_v8fp1"]
+[ext_resource type="Resource" path="res://content/cards/wilds_of_eldraine/food_coma.tres" id="6_0475r"]
+[ext_resource type="Resource" path="res://content/cards/ravnica_allegiance/impassioned_orator.tres" id="7_fdgsn"]
+[ext_resource type="Resource" path="res://content/cards/foundations/joust_through.tres" id="8_s1vst"]
+[ext_resource type="Resource" path="res://content/cards/alpha/plains.tres" id="9_4kvli"]
+[ext_resource type="Resource" path="res://content/cards/dragons_of_tarkir/silkwrap.tres" id="10_21tma"]
+[ext_resource type="Resource" path="res://content/cards/secrets_of_strixhaven/stand_up_for_yourself.tres" id="11_gymv6"]
+[ext_resource type="Resource" path="res://content/cards/dominaria_united/take_up_the_shield.tres" id="12_kvjju"]
+[ext_resource type="Resource" path="res://content/cards/salvat_2005/terramorphic_expanse.tres" id="13_wbptb"]
+[ext_resource type="Resource" path="res://content/cards/innistrad_crimson_vow/traveling_minister.tres" id="14_507q7"]
+[ext_resource type="Resource" path="res://content/cards/reality_fracture/unflinching_hortimancer.tres" id="15_2caeg"]
+[ext_resource type="Script" path="res://run/pack.gd" id="16_dpjx8"]
+
+[resource]
+script = ExtResource("16_dpjx8")
+name = "Lifegain"
+face = ExtResource("2_xvn0l")
+cards = Array[ExtResource("1_exgr1")]([ExtResource("2_xvn0l"), ExtResource("3_gt27s"), ExtResource("4_huuvj"), ExtResource("5_v8fp1"), ExtResource("6_0475r"), ExtResource("7_fdgsn"), ExtResource("8_s1vst"), ExtResource("9_4kvli"), ExtResource("9_4kvli"), ExtResource("9_4kvli"), ExtResource("9_4kvli"), ExtResource("9_4kvli"), ExtResource("9_4kvli"), ExtResource("9_4kvli"), ExtResource("10_21tma"), ExtResource("11_gymv6"), ExtResource("12_kvjju"), ExtResource("13_wbptb"), ExtResource("14_507q7"), ExtResource("15_2caeg")])

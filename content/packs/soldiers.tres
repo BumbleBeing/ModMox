@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Pack" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="1_s8y80"]
+[ext_resource type="Resource" path="res://content/cards/the_brothers_war/ambush_paratrooper.tres" id="2_fjxf5"]
+[ext_resource type="Resource" path="res://content/cards/dominaria_united/argivian_phalanx.tres" id="3_m4jwv"]
+[ext_resource type="Resource" path="res://content/cards/tarkir_dragonstorm/coordinated_maneuver.tres" id="4_1u2vn"]
+[ext_resource type="Resource" path="res://content/cards/foundations/dauntless_veteran.tres" id="5_jcroe"]
+[ext_resource type="Resource" path="res://content/cards/war_of_the_spark/law_rune_enforcer.tres" id="6_14okp"]
+[ext_resource type="Resource" path="res://content/cards/core_set_2019/militia_bugler.tres" id="7_d5hy4"]
+[ext_resource type="Resource" path="res://content/cards/lorwyn/oblivion_ring.tres" id="8_8x1jh"]
+[ext_resource type="Resource" path="res://content/cards/theros_beyond_death/phalanx_tactics.tres" id="9_qq7xp"]
+[ext_resource type="Resource" path="res://content/cards/alpha/plains.tres" id="10_4k0x2"]
+[ext_resource type="Resource" path="res://content/cards/dominaria_united/resolute_reinforcements.tres" id="11_oqywm"]
+[ext_resource type="Resource" path="res://content/cards/avacyn_restored/righteous_blow.tres" id="12_im2k4"]
+[ext_resource type="Resource" path="res://content/cards/dominaria_united/serra_redeemer.tres" id="13_83tgy"]
+[ext_resource type="Resource" path="res://content/cards/salvat_2005/terramorphic_expanse.tres" id="14_4rey3"]
+[ext_resource type="Resource" path="res://content/cards/shadows_over_innistrad/thraben_inspector.tres" id="15_2vmnb"]
+[ext_resource type="Script" path="res://run/pack.gd" id="16_mt0fa"]
+
+[resource]
+script = ExtResource("16_mt0fa")
+name = "Soldiers"
+face = ExtResource("11_oqywm")
+cards = Array[ExtResource("1_s8y80")]([ExtResource("2_fjxf5"), ExtResource("3_m4jwv"), ExtResource("4_1u2vn"), ExtResource("5_jcroe"), ExtResource("6_14okp"), ExtResource("7_d5hy4"), ExtResource("8_8x1jh"), ExtResource("9_qq7xp"), ExtResource("10_4k0x2"), ExtResource("10_4k0x2"), ExtResource("10_4k0x2"), ExtResource("10_4k0x2"), ExtResource("10_4k0x2"), ExtResource("10_4k0x2"), ExtResource("10_4k0x2"), ExtResource("11_oqywm"), ExtResource("12_im2k4"), ExtResource("13_83tgy"), ExtResource("14_4rey3"), ExtResource("15_2vmnb")])

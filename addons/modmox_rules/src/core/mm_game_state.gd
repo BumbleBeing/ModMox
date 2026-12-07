@@ -448,7 +448,8 @@ func end_layer_computation() -> void:
 
 
 ## Event-only: the next timestamp (CR 613.7). Object IDs come from the same counter, so an
-## object's ID is its timestamp (A117, A127).
+## object's ID is its first timestamp (A117, A127), and an Aura or Equipment takes a new one
+## each time it becomes attached (CR 613.7e), using up an ID.
 func next_timestamp() -> int:
 	var timestamp: int = _next_object_id
 	_next_object_id += 1
@@ -766,6 +767,8 @@ func fingerprint() -> String:
 				entries.append("%d returns when its exiler leaves" % game_object.id)
 			if game_object.attached_to_object_id != 0:
 				entries.append("%d attached to %d" % [game_object.id, game_object.attached_to_object_id])
+			if game_object.timestamp != game_object.id:
+				entries.append("%d timestamp %d" % [game_object.id, game_object.timestamp])
 			if game_object.is_token:
 				entries.append("%d token" % game_object.id)
 			if game_object.is_copy:

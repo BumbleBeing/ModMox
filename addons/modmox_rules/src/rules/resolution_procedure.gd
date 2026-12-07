@@ -264,6 +264,7 @@ func next_decision() -> MmPendingDecision:
 		if effect.remembers_moved_cards():
 			_remember_moved(batch)
 		_remember_sacrificed(batch)
+		_remember_attached(batch)
 		var copying: CopySpellEffect = effect as CopySpellEffect
 		if copying != null and copying.may_choose_new_targets:
 			_ask_new_targets_of(batch)
@@ -381,6 +382,19 @@ func _remember_sacrificed(batch: Array[MmEvent]) -> void:
 			ids.append(move.object_id)
 	if not ids.is_empty():
 		_context = _context.with_sacrificed(ids)
+
+
+## Remembers the permanents [param batch] attached, for a later "one or more Equipment
+## become attached to that creature this way" (AttachedThisWayCondition, engine ADR 0088's
+## eighth addendum).
+func _remember_attached(batch: Array[MmEvent]) -> void:
+	var ids: Array[int] = []
+	for event: MmEvent in batch:
+		var attached: AttachedEvent = event as AttachedEvent
+		if attached != null:
+			ids.append(attached.object_id)
+	if not ids.is_empty():
+		_context = _context.with_attached(ids)
 
 
 ## Applies an already-validated answer to a choice this procedure asked.

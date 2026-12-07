@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_8ffqw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_uolts"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flash_ability.gd" id="2_yq7n0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_8c3px"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_fd122"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_v5jyn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="5_wctg3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="6_xuerh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="7_5picc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="8_5cmos"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="9_wgisr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_t17fa"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="11_jsoq3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="12_awydo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/controlled_by_filter.gd" id="13_db3pe"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="14_5k7hw"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="15_1qh5d"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="16_kxwjp"]
+
+[sub_resource type="Resource" id="Resource_gkv0v"]
+script = ExtResource("2_yq7n0")
+
+[sub_resource type="Resource" id="Resource_ae62s"]
+script = ExtResource("4_v5jyn")
+
+[sub_resource type="Resource" id="Resource_6vogg"]
+script = ExtResource("5_wctg3")
+value = -2
+
+[sub_resource type="Resource" id="Resource_llh5s"]
+script = ExtResource("5_wctg3")
+
+[sub_resource type="Resource" id="Resource_urcv6"]
+script = ExtResource("6_xuerh")
+power = SubResource("Resource_6vogg")
+toughness = SubResource("Resource_llh5s")
+affected = SubResource("Resource_ae62s")
+
+[sub_resource type="Resource" id="Resource_hxmju"]
+script = ExtResource("7_5picc")
+continuous = SubResource("Resource_urcv6")
+
+[sub_resource type="Resource" id="Resource_yk3ir"]
+script = ExtResource("12_awydo")
+
+[sub_resource type="Resource" id="Resource_hdyxh"]
+script = ExtResource("13_db3pe")
+whose = 2
+
+[sub_resource type="Resource" id="Resource_ydpuu"]
+script = ExtResource("14_5k7hw")
+filters = Array[ExtResource("11_jsoq3")]([SubResource("Resource_yk3ir"), SubResource("Resource_hdyxh")])
+
+[sub_resource type="Resource" id="Resource_mqrse"]
+script = ExtResource("10_t17fa")
+filter = SubResource("Resource_ydpuu")
+
+[sub_resource type="Resource" id="Resource_rrt07"]
+script = ExtResource("15_1qh5d")
+
+[sub_resource type="Resource" id="Resource_duvby"]
+script = ExtResource("16_kxwjp")
+filter = SubResource("Resource_rrt07")
+
+[sub_resource type="Resource" id="Resource_6hsre"]
+script = ExtResource("9_wgisr")
+trigger = SubResource("Resource_duvby")
+targets = Array[ExtResource("10_t17fa")]([SubResource("Resource_mqrse")])
+effects = Array[ExtResource("3_fd122")]([SubResource("Resource_hxmju")])
+
+[sub_resource type="Resource" id="Resource_jdo3r"]
+script = ExtResource("2_uolts")
+symbols = Array[int]([1])
+
+[resource]
+script = ExtResource("3_8c3px")
+name = "Brinebarrow Intruder"
+card_types = Array[int]([1])
+subtypes = Array[String](["Human", "Rogue"])
+mana_cost = SubResource("Resource_jdo3r")
+power = 1
+toughness = 2
+abilities = Array[ExtResource("1_8ffqw")]([SubResource("Resource_gkv0v"), SubResource("Resource_6hsre")])

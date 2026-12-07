@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_0yh30"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="2_rtfm8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_tuy0y"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/tap_cost.gd" id="3_hc45r"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/sacrifice_this_cost.gd" id="4_rmg0h"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="5_3awek"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="6_hb20i"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="7_fdlyy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_supertype_filter.gd" id="8_1bhaq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="9_bcj17"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="10_1iifl"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/search_library_effect.gd" id="11_h6u67"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="12_nr066"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="13_sxug3"]
+
+[sub_resource type="Resource" id="Resource_s730c"]
+script = ExtResource("3_hc45r")
+
+[sub_resource type="Resource" id="Resource_tpdac"]
+script = ExtResource("4_rmg0h")
+
+[sub_resource type="Resource" id="Resource_lj84m"]
+script = ExtResource("6_hb20i")
+value = 1
+
+[sub_resource type="Resource" id="Resource_e4phi"]
+script = ExtResource("8_1bhaq")
+
+[sub_resource type="Resource" id="Resource_kmq85"]
+script = ExtResource("9_bcj17")
+card_type = 4
+
+[sub_resource type="Resource" id="Resource_544n6"]
+script = ExtResource("10_1iifl")
+filters = Array[ExtResource("7_fdlyy")]([SubResource("Resource_e4phi"), SubResource("Resource_kmq85")])
+
+[sub_resource type="Resource" id="Resource_85o6k"]
+script = ExtResource("11_h6u67")
+filter = SubResource("Resource_544n6")
+amount = SubResource("Resource_lj84m")
+reveal = false
+destination = 3
+tapped = true
+
+[sub_resource type="Resource" id="Resource_ykosd"]
+script = ExtResource("12_nr066")
+costs = Array[ExtResource("2_tuy0y")]([SubResource("Resource_s730c"), SubResource("Resource_tpdac")])
+effects = Array[ExtResource("5_3awek")]([SubResource("Resource_85o6k")])
+
+[resource]
+script = ExtResource("2_rtfm8")
+name = "Terramorphic Expanse"
+card_types = Array[int]([4])
+abilities = Array[ExtResource("1_0yh30")]([SubResource("Resource_ykosd")])

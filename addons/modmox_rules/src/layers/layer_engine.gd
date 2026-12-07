@@ -80,8 +80,9 @@ static func outside_the_battlefield(state: MmGameState, game_object: MmGameObjec
 ## Layer 4 (CR 702.151b): an Equipment with reconfigure attached to something isn't a
 ## creature, and so has no creature types (CR 205.1b, 205.3d). It applies before the
 ## layer's continuous effects, as if its timestamp were earlier than all of theirs.
-# Later: the timestamp it gets as it becomes attached (CR 613.7e), once a card's type
-# change could meet it.
+# Later: applying it at the Equipment's timestamp (MmGameObject.timestamp, CR 613.7e) among
+# the layer's effects, so that Mightstone's Animation on one that was then reconfigured onto
+# a creature no longer makes it a creature (engine ADR 0018's addendum on attaching).
 static func _apply_reconfigure(game_object: MmGameObject, characteristics: MmCharacteristics) -> void:
 	if game_object.attached_to_object_id == 0 or not characteristics.has_ability(ReconfigureAbility):
 		return
