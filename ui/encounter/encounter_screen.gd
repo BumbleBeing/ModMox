@@ -312,8 +312,8 @@ var _searched_window: bool = false
 ## The answer whose payment the Tap Preview (game glossary) shows, or NO_PREVIEW. Kept
 ## outside the redrawn nodes, so a redraw draws the preview again.
 var _previewed: int = NO_PREVIEW
-## The Inspector, which lies over the sidebar while a card is pinned, and which card that
-## is: kept here, outside everything a redraw replaces (ADR 0033).
+## The Inspector, which lies over the sidebar while a card is pinned or hovered, and which
+## card that is: kept here, outside everything a redraw replaces (ADR 0033).
 var _inspector: Inspector
 var _inspection: Inspection = Inspection.new()
 ## The card the Inspector was last told to show.
@@ -737,6 +737,7 @@ func _process(delta: float) -> void:
 	follow_preview(_ease_seconds)
 	follow_tuck_marks(get_local_mouse_position(), _ease_seconds)
 	follow_pointed_pick(get_local_mouse_position())
+	hover_at(get_local_mouse_position(), delta)
 
 
 ## A press on a card of the hand is taken here, before anything under the card can have it:
@@ -1178,12 +1179,12 @@ func sidebar_backing() -> Panel:
 	return _sidebar
 
 
-## The Inspector, which lies over the sidebar while a card is pinned (ADR 0033).
+## The Inspector, which lies over the sidebar while a card is pinned or hovered (ADR 0033).
 func inspector() -> Inspector:
 	return _inspector
 
 
-## Which card is pinned, and so shown in the Inspector.
+## Which card is pinned or hovered, and so shown in the Inspector.
 func inspection() -> Inspection:
 	return _inspection
 
@@ -1197,6 +1198,18 @@ func right_click_at(cursor: Vector2) -> void:
 	_inspection.set_dragging(_is_dragging())
 	_inspection.right_click(inspectable_at(cursor))
 	_show_inspected(false)
+
+
+## The cursor at [param cursor] for [param delta] seconds: while nothing is pinned the
+## Inspector shows the card under it, and a moment after it leaves. On the Inspector itself
+## nothing changes, so a hovered card's Reminders can be pressed. Called every frame.
+func hover_at(cursor: Vector2, delta: float) -> void:
+	if _snapshot == null or _is_over_inspector(cursor):
+		return
+	_inspection.set_dragging(_is_dragging())
+	_inspection.hover(inspectable_at(cursor), delta)
+	if _inspection.shown() != _inspected:
+		_show_inspected(false)
 
 
 ## Lets the Pinned card go.
@@ -1327,7 +1340,8 @@ func _redraw_inspector() -> void:
 	_show_inspected(true)
 
 
-## Shows the Pinned card, if it or the snapshot has changed, and puts the ring on it. An ability on the stack is read as the card it came from: as
+## Shows the Pinned or hovered card, if it or the snapshot has changed, and puts the ring
+## on the Pinned card. An ability on the stack is read as the card it came from: as
 ## that card is now if it can still be seen, and otherwise as its Original.
 func _show_inspected(is_new_snapshot: bool) -> void:
 	var shown: int = _inspection.shown()

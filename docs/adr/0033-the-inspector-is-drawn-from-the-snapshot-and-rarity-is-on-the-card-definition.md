@@ -2,7 +2,7 @@
 
 Until 13h a card could be read only where it was drawn: small on the battlefield, fanned in the hand, one line in a window. Now a right-click on a card pins it, and the Inspector takes the sidebar's place and shows it in full: its Card Face as wide as the sidebar, a View Original button under it, its State List and its Reminders (A455). It was prototyped first, starting from the deckbuilder prototype's inspector, and built after the user signed off on it.
 
-**Only a right-click shows it** (A472). The prototype and the first build also showed whatever card the cursor was on, at once, and held it for a moment after the cursor left so that crossing the gap between two cards did not flash the sidebar (A458). Played, that was too busy: mousing over the hand swapped the sidebar for a card and back over and over. Hovering now shows nothing. The roadmap's "replaces the sidebar while a card is hovered" is given up for this.
+**Only a right-click shows it** (A472). The prototype and the first build also showed whatever card the cursor was on, at once, and held it for a moment after the cursor left so that crossing the gap between two cards did not flash the sidebar (A458). Played, that was too busy: mousing over the hand swapped the sidebar for a card and back over and over. Hovering now shows nothing. The roadmap's "replaces the sidebar while a card is hovered" is given up for this. *Reversed since: hovering shows a card again while nothing is pinned; see "Hovering shows the card again" at the end.*
 
 **Which card is pinned is kept in a pure class, and found from where things are drawn.** `Inspection` holds the Pinned card. The Encounter Screen keeps one outside everything a redraw replaces and tells it of right-clicks (`right_click_at()`), working out the card under the click itself from where the faces and window entries are (`inspectable_at()`). No face takes the mouse for this, so ADR 0022 stands as it was: only what answers a decision has a `ClickCatcher`. A card the Hero may not see cannot be pinned because it is drawn as a back with no Game Object behind it (ADR 0021).
 
@@ -71,3 +71,13 @@ Until 13h a card could be read only where it was drawn: small on the battlefield
 **The two are built from the same parts** (A578). The titled panel, an entry of a title over a sentence, the Reminder row, Card Text with its symbols (a `SymbolLabel`), the centered *None* and the button style live in `ui/`, each taking its colors from the screen that uses it. The deckbuilder prototype switched to them in the same change, keeping its tests, so the two can't drift apart before the deckbuilder's port.
 
 **There was no prototype** (A571). The conventions start each GUI step with one, but this layout was already prototyped and signed off in the deckbuilder (A552 to A555). It was built test-first, and the user signed off on pictures of a creature with state, a card in hand, an Emblem, a Potion and the deckbuilder (A592).
+
+## Hovering shows the card again
+
+**While nothing is pinned, the Inspector shows the card under the cursor** (2026-12-07, at the user's request). This reverses A472 for the encounter and brings it in line with the deckbuilder's inspector, which has always shown the hovered card while none is pinned. Anything a right-click could pin can be hovered, from the same `inspectable_at()`: the battlefield, the hand, a window's entry and the opening hand. A card the Hero may not see is never there, so only a face-up card is shown.
+
+**The Pinned card wins.** While a card is pinned, hovering another changes nothing, so a pin is what holds a card still to read it; letting it go shows whatever is under the cursor. A hovered card gets no ring: the ring still marks only the Pinned card.
+
+**A hovered card is held a moment after the cursor leaves it** (`Inspection.HOVER_HOLD_SECONDS`, 0.15 seconds, as A458 had it), so that crossing the gap between two cards does not flash the sidebar. On the Inspector itself nothing changes, so a hovered card's Reminders can still be pressed. Nothing is hovered while a card or a trigger is dragged, so the player panels are there for the whole of a drag as before. A change of card eases as a change of Pinned card does.
+
+**It is found every frame, as the Tuck Outline is.** The screen calls `hover_at()` from `_process()` with the cursor, and `Inspection` keeps the hovered card beside the Pinned one; `shown()` is the Pinned card, or the hovered one while none is pinned. No face takes the mouse for it, so ADR 0022 stands.

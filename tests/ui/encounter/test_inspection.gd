@@ -1,6 +1,6 @@
 extends GutTest
-## Which card the Inspector shows (13h, ADR 0033): the Pinned card and no other. Hovering
-## shows nothing (A472).
+## Which card the Inspector shows (13h, ADR 0033): the Pinned card, and while none is pinned
+## the card under the cursor, held a moment after the cursor leaves it.
 
 const BEARS: int = 7
 const ANGEL: int = 8
@@ -70,4 +70,57 @@ func test_a_card_that_is_gone_is_forgotten() -> void:
 	inspection.keep_only([BEARS, ANGEL] as Array[int])
 	assert_eq(inspection.shown(), BEARS)
 	inspection.keep_only([ANGEL] as Array[int])
+	assert_eq(inspection.shown(), Inspection.NOTHING)
+
+
+func test_a_hovered_card_is_shown_while_nothing_is_pinned() -> void:
+	var inspection: Inspection = Inspection.new()
+
+	inspection.hover(BEARS, 0.0)
+
+	assert_eq(inspection.shown(), BEARS)
+	assert_eq(inspection.pinned(), Inspection.NOTHING, "Hovering pins nothing.")
+
+
+func test_a_hovered_card_is_held_a_moment_after_the_cursor_leaves_it() -> void:
+	var inspection: Inspection = Inspection.new()
+	inspection.hover(BEARS, 0.0)
+
+	inspection.hover(Inspection.NOTHING, Inspection.HOVER_HOLD_SECONDS / 2.0)
+	assert_eq(inspection.shown(), BEARS, "Crossing the gap to the next card does not let it go.")
+	inspection.hover(ANGEL, Inspection.HOVER_HOLD_SECONDS / 2.0)
+	assert_eq(inspection.shown(), ANGEL)
+
+	inspection.hover(Inspection.NOTHING, Inspection.HOVER_HOLD_SECONDS / 2.0)
+	inspection.hover(Inspection.NOTHING, Inspection.HOVER_HOLD_SECONDS / 2.0)
+	assert_eq(inspection.shown(), Inspection.NOTHING)
+
+
+func test_the_pinned_card_is_shown_over_a_hovered_one() -> void:
+	var inspection: Inspection = Inspection.new()
+	inspection.right_click(BEARS)
+
+	inspection.hover(ANGEL, 0.0)
+	assert_eq(inspection.shown(), BEARS)
+
+	inspection.let_go()
+	assert_eq(inspection.shown(), ANGEL, "The card under the cursor shows once the pin is let go.")
+
+
+func test_nothing_is_hovered_while_something_is_dragged() -> void:
+	var inspection: Inspection = Inspection.new()
+	inspection.hover(BEARS, 0.0)
+
+	inspection.set_dragging(true)
+	inspection.hover(ANGEL, 0.0)
+
+	assert_eq(inspection.shown(), Inspection.NOTHING)
+
+
+func test_a_hovered_card_that_is_gone_is_forgotten() -> void:
+	var inspection: Inspection = Inspection.new()
+	inspection.hover(BEARS, 0.0)
+
+	inspection.keep_only([ANGEL] as Array[int])
+
 	assert_eq(inspection.shown(), Inspection.NOTHING)
