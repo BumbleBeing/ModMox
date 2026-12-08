@@ -384,13 +384,9 @@ static func add_inspector(on: Control, place: Rect2) -> DeckbuilderInspector:
 	inspector.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	inspector.set_hint("")
 	back.add_child(inspector)
-	# The Inspector keeps room for Apply a Mod at its foot whether or not it is shown, so it is
-	# made that much taller than its pane and the pane cuts the room off. Its size is set once
-	# it is in the tree: set before, its wrapped hint makes it far too tall.
-	var apply: Button = inspector.apply_button()
-	apply.visible = false
+	# Its size is set once it is in the tree: set before, its wrapped hint makes it far too tall.
 	inspector.position = Vector2(10, 10)
-	inspector.size = place.size - Vector2(20, 20) + Vector2(0, apply.get_combined_minimum_size().y + DeckbuilderInspector.GAP)
+	inspector.size = place.size - Vector2(20, 20)
 	return inspector
 
 

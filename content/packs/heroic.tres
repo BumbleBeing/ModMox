@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Pack" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="1_motvv"]
+[ext_resource type="Resource" path="res://content/cards/theros/akroan_crusader.tres" id="2_gki7x"]
+[ext_resource type="Resource" path="res://content/cards/innistrad_crimson_vow/ancestral_anger.tres" id="3_eobyc"]
+[ext_resource type="Resource" path="res://content/cards/theros/arena_athlete.tres" id="4_epcf0"]
+[ext_resource type="Resource" path="res://content/cards/reality_fracture/awaken_the_inferno.tres" id="5_p200n"]
+[ext_resource type="Resource" path="res://content/cards/bloomburrow/emberheart_challenger.tres" id="6_cynr1"]
+[ext_resource type="Resource" path="res://content/cards/theros_beyond_death/hero_of_the_games.tres" id="7_xuc6o"]
+[ext_resource type="Resource" path="res://content/cards/wilds_of_eldraine/minecart_daredevil.tres" id="8_bk5gb"]
+[ext_resource type="Resource" path="res://content/cards/alpha/mountain.tres" id="9_es1ir"]
+[ext_resource type="Resource" path="res://content/cards/born_of_the_gods/nyxborn_rollicker.tres" id="10_rds15"]
+[ext_resource type="Resource" path="res://content/cards/bloomburrow/rabid_gnaw.tres" id="11_jxkd2"]
+[ext_resource type="Resource" path="res://content/cards/throne_of_eldraine/rimrock_knight.tres" id="12_7j4sc"]
+[ext_resource type="Resource" path="res://content/cards/journey_into_nyx/satyr_hoplite.tres" id="13_rbumd"]
+[ext_resource type="Resource" path="res://content/cards/streets_of_new_capenna/strangle.tres" id="14_5pttl"]
+[ext_resource type="Resource" path="res://content/cards/salvat_2005/terramorphic_expanse.tres" id="15_1xp83"]
+[ext_resource type="Script" path="res://run/pack.gd" id="16_ljwxo"]
+
+[resource]
+script = ExtResource("16_ljwxo")
+name = "Heroic"
+face = ExtResource("4_epcf0")
+cards = Array[ExtResource("1_motvv")]([ExtResource("2_gki7x"), ExtResource("3_eobyc"), ExtResource("4_epcf0"), ExtResource("5_p200n"), ExtResource("6_cynr1"), ExtResource("7_xuc6o"), ExtResource("8_bk5gb"), ExtResource("9_es1ir"), ExtResource("9_es1ir"), ExtResource("9_es1ir"), ExtResource("9_es1ir"), ExtResource("9_es1ir"), ExtResource("9_es1ir"), ExtResource("9_es1ir"), ExtResource("10_rds15"), ExtResource("11_jxkd2"), ExtResource("12_7j4sc"), ExtResource("13_rbumd"), ExtResource("14_5pttl"), ExtResource("15_1xp83")])

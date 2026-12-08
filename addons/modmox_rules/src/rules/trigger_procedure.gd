@@ -5,7 +5,9 @@ extends RefCounted
 ## their own. A modal one's mode is chosen as it is put on the stack, and one with no mode
 ## that can be chosen is removed instead (CR 603.3c). Targets are chosen next, and one with
 ## no legal target for a requirement is removed instead (CR 603.3d); an "up to" requirement
-## may always choose none, so it never removes one.
+## may always choose none, so it never removes one. What a requirement divides among its
+## targets is divided once they are chosen, as a spell's is as it is cast (CR 603.3d,
+## 601.2d, engine ADR 0115's second addendum).
 ##
 ## Later: no order decision for triggers whose order cannot matter, such as two copies of
 ## the same ability from the same source triggered by the same event.
@@ -25,6 +27,10 @@ var _is_choosing_mode: bool = false
 var _target_requirements: Array[TargetRequirement] = []
 var _next_target: int = 0
 var _controller_id: int = MmGameState.NO_PLAYER
+## The target requirement whose targets are still to be divided among, or -1, and the amount
+## read as they were chosen.
+var _dividing: int = -1
+var _divided_amount: int = 0
 
 
 func _init(state: MmGameState) -> void:
@@ -45,6 +51,8 @@ func copy_for(state: MmGameState) -> TriggerProcedure:
 	copy._target_requirements = _target_requirements
 	copy._next_target = _next_target
 	copy._controller_id = _controller_id
+	copy._dividing = _dividing
+	copy._divided_amount = _divided_amount
 	return copy
 
 
@@ -59,10 +67,12 @@ func next_decision() -> MmPendingDecision:
 				return decision
 			_choose_mode(decision.modes[0])  # The only mode that can be chosen needs no asking.
 			continue
+		if _stack_object_id != 0 and _dividing >= 0:
+			var put: MmGameObject = _state.object(_stack_object_id)
+			return TargetChoice.division_decision(_state, _controller_id, _stack_object_id, _target_requirements,
+				_dividing, _divided_amount, (put.ability as TriggeredAbility).effects_for(put.chosen_mode))
 		if _stack_object_id != 0 and _next_target < _target_requirements.size():
 			var context: MmEffectContext = MmEffectContext.of_stack_object(_state.object(_stack_object_id))
-			assert(_target_requirements[_next_target].divided == null,
-				"Later: a triggered ability dividing among its targets (CR 603.3d), when a card needs it (engine ADR 0115).")
 			var choice: MmPendingDecision = TargetChoice.decision_for(_state, _controller_id, _stack_object_id,
 				_target_requirements, _next_target, context, false)
 			if choice != null:
@@ -104,7 +114,15 @@ func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
 		_choose_mode((decision as ChooseModeDecision).modes[answer as int])
 	elif decision is ChooseTargetDecision or decision is ChooseTargetsDecision:
 		TargetChoice.perform_answer(_state, decision, answer, _target_requirements)
+		var to_divide: int = TargetChoice.begin_division(_state, _stack_object_id, _target_requirements, _next_target,
+			MmEffectContext.of_stack_object(_state.object(_stack_object_id)))
+		if to_divide >= 0:
+			_dividing = _next_target
+			_divided_amount = to_divide
 		_next_target += 1
+	elif decision is DivideAmongTargetsDecision:
+		TargetChoice.perform_division(_state, decision as DivideAmongTargetsDecision, answer, _target_requirements)
+		_dividing = -1
 	else:
 		assert(false, "Stacking triggers cannot answer %s." % decision.describe())
 

@@ -5,7 +5,9 @@ extends RefCounted
 ## requirement asks for one target; an "up to" one asks for any number up to its most. With
 ## nothing to choose, a trigger's "up to" is not asked, while a cast's or an activation's
 ## still is, so its player confirms choosing none or cancels (ADR 0014). Each target chosen
-## goes in its own place in the stack object's targets (ADR 0014).
+## goes in its own place in the stack object's targets (ADR 0014). What a requirement divides
+## among its targets is divided once they are chosen, as a spell is cast or a triggered
+## ability put on the stack (CR 601.2d, 603.3d, engine ADR 0115).
 
 
 ## The decision for requirement [param index] of [param requirements], or null when it is
@@ -27,6 +29,8 @@ static func decision_for(state: MmGameState, player_id: int, stack_object_id: in
 	if requirement.divided != null:
 		# CR 601.2d, engine ADR 0115: each target is given at least one of what is divided.
 		most = mini(most, maxi(requirement.divided.evaluate(state, context), 0))
+		if most == 0 and not asks_with_nothing_to_choose:
+			return null  # Engine ADR 0115's second addendum: nothing to divide chooses none, unasked.
 	return ChooseTargetsDecision.new(player_id, stack_object_id, index, legal, most, requirement.least)
 
 
@@ -54,3 +58,59 @@ static func perform_answer(state: MmGameState, decision: MmPendingDecision, answ
 	var chosen: Array = answer
 	for place: int in chosen.size():
 		state.perform(TargetChosenEvent.new(several.stack_object_id, first + place, several.candidates[chosen[place] as int]))
+
+
+## CR 601.2d, 603.3d, engine ADR 0115: once requirement [param index]'s targets are chosen,
+## what it divides is read. One target is given it all now, unasked, and no target divides
+## nothing. Returns the amount to ask how to divide, with two targets or more, or -1.
+static func begin_division(state: MmGameState, stack_object_id: int, requirements: Array[TargetRequirement],
+		index: int, context: MmEffectContext) -> int:
+	var requirement: TargetRequirement = requirements[index]
+	if requirement.divided == null:
+		return -1
+	var amount: int = maxi(requirement.divided.evaluate(state, context), 0)
+	var chosen: Array[MmReference] = _chosen_targets(state, stack_object_id, requirements, index)
+	if chosen.size() == 1:
+		state.perform(DivisionChosenEvent.new(stack_object_id, TargetRequirement.first_place(requirements, index), [amount]))
+	return amount if chosen.size() > 1 else -1
+
+
+## The decision asking [param player_id] how to divide [param amount] among the targets
+## requirement [param index] chose, for a stack object that does [param effects]: damage or
+## counters, the counters' kind, and how much is lethal to each target.
+static func division_decision(state: MmGameState, player_id: int, stack_object_id: int,
+		requirements: Array[TargetRequirement], index: int, amount: int, effects: Array[MmEffect]) -> DivideAmongTargetsDecision:
+	var chosen: Array[MmReference] = _chosen_targets(state, stack_object_id, requirements, index)
+	var is_damage: bool = false
+	var kind: MmCounter.Kind = MmCounter.Kind.PLUS_ONE_PLUS_ONE
+	for effect: MmEffect in effects:
+		is_damage = is_damage or (effect is DealDamageEffect and (effect as DealDamageEffect).is_divided)
+		if effect is PutCountersEffect and (effect as PutCountersEffect).is_divided:
+			kind = (effect as PutCountersEffect).kind
+	var lethal: Array[int] = []
+	if is_damage:
+		for target: MmReference in chosen:
+			var creature: MmGameObject = state.object(target.id)
+			lethal.append(maxi(state.characteristics_of(creature).toughness - creature.damage_marked, 1))
+	return DivideAmongTargetsDecision.new(player_id, stack_object_id, index, amount, chosen, is_damage, lethal, kind)
+
+
+## Performs the division an already-validated [param answer] to [param decision] makes: each
+## target's share, kept in its place.
+static func perform_division(state: MmGameState, decision: DivideAmongTargetsDecision, answer: Variant,
+		requirements: Array[TargetRequirement]) -> void:
+	var shares: Array[int] = []
+	shares.assign(answer)
+	state.perform(DivisionChosenEvent.new(decision.stack_object_id, TargetRequirement.first_place(requirements, decision.target_index), shares))
+
+
+## The targets requirement [param index] chose, in order.
+static func _chosen_targets(state: MmGameState, stack_object_id: int, requirements: Array[TargetRequirement],
+		index: int) -> Array[MmReference]:
+	var first: int = TargetRequirement.first_place(requirements, index)
+	var targets: Array[MmReference] = state.object(stack_object_id).targets
+	var chosen: Array[MmReference] = []
+	for place: int in range(first, mini(first + requirements[index].place_count(), targets.size())):
+		if targets[place] != null:
+			chosen.append(targets[place])
+	return chosen

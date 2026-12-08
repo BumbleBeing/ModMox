@@ -2,8 +2,9 @@ extends GutTest
 ## The Agent plays the mechanics the red one-drops of this card track brought: an
 ## activation that exiles three cards from its graveyard (Kessig Wolfrider), mentor's target
 ## (Goblin Banneret), equipping the creature that gets more from it (Goblin Gaveleer), a card
-## exiled to be played (Clockwork Percussionist, engine ADR 0100), and paying to return a
-## card from its graveyard attacking (Phoenix Chick, engine ADR 0094's addendum).
+## exiled to be played (Clockwork Percussionist, engine ADR 0100), or by valiant (Emberheart
+## Challenger, engine ADR 0062's addendum), and paying to return a card from its graveyard
+## attacking (Phoenix Chick, engine ADR 0094's addendum).
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const AiScenario := preload("res://addons/modmox_ai/tests/support/ai_scenario.gd")
@@ -94,6 +95,38 @@ func test_it_casts_a_card_exiled_to_be_played() -> void:
 	assert_true(cast_it, "A free 2/2 it may play now is worth casting.")
 
 
+func test_it_casts_the_card_its_valiant_creature_exiled() -> void:
+	var challenger: MmCardDefinition = _challenger()
+	var spur: MmCardDefinition = Scenario.free_counters("Spur", PLUS_ONE, 1)
+	var deck: Array[MmCardDefinition] = [challenger, spur, Scenario.creature("Bear", 2, 2)]
+	var setup: MmEncounterSetup = Scenario.setup_with(Scenario.cycled(deck), Scenario.cycled([]))
+	var engine: MmEngine = Scenario.top_ready(setup, [challenger] as Array[MmCardDefinition], [spur] as Array[MmCardDefinition], ["Bear"])
+	assert_not_null(engine, "No seed gave the needed cards.")
+	var challenger_id: int = Scenario.permanent_named(engine, engine.hero().id, "Challenger")
+	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, engine.hero(), "Spur"), [MmReference.to_object(challenger_id)]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	var exiled: int = Scenario.card_in_exile(engine, engine.hero(), "Bear")
+	assert_ne(exiled, -1, "Valiant exiled the Bear.")
+	var agent: AiAgent = _agent()
+
+	var cast_it: bool = false
+	for _index: int in 12:
+		var priority: PriorityDecision = engine.pending_decision() as PriorityDecision
+		if priority == null or priority.player_id != engine.hero().id:
+			break
+		var answer: int = AiScenario.ask(engine, agent)
+		var cast: CastSpellAction = priority.actions[answer] as CastSpellAction
+		if cast == null:
+			break
+		if cast.object_id == exiled:
+			cast_it = true
+			break
+		assert_eq(engine.submit(answer), "")
+		assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_true(cast_it, "A free 2/2 it may play this turn is worth casting.")
+
+
 func test_it_pays_to_return_its_chick_attacking() -> void:
 	var hero: Array[MmCardDefinition] = [Scenario.creature("Ann", 2, 2), Scenario.creature("Ben", 2, 2),
 		Scenario.creature("Cy", 2, 2), Scenario.mana_bird()]
@@ -160,6 +193,19 @@ func _impulse() -> MmCardDefinition:
 	var may_play: MayPlayExiledEffect = MayPlayExiledEffect.new()
 	may_play.selection = MovedCardsSelection.new()
 	return Scenario.instant("Impulse", Scenario.mana_cost(0), [], [exile, may_play])
+
+
+## A 2/2 costing {0} with Emberheart Challenger's valiant: "Whenever this creature becomes the
+## target of a spell or ability you control for the first time each turn, exile the top card
+## of your library. Until end of turn, you may play that card."
+func _challenger() -> MmCardDefinition:
+	var exile: ExileTopOfLibraryEffect = ExileTopOfLibraryEffect.new()
+	exile.amount = Scenario.constant(1)
+	exile.players = YouSelection.new()
+	var may_play: MayPlayExiledEffect = MayPlayExiledEffect.new()
+	may_play.selection = MovedCardsSelection.new()
+	may_play.duration = MayPlayExiledEffect.Duration.THIS_TURN
+	return Scenario.valiant("Challenger", [exile, may_play])
 
 
 ## A 0/0 flier costing {0} that can't block, with Phoenix Chick's return for {2}: it dies as

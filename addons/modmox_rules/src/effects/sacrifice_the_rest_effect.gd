@@ -7,7 +7,8 @@ extends MmEffect
 ## sacrificed, everyone's at once. A player who controls one keeps it without being asked.
 ## Each choice is the ChoosePermanentsDecision a SacrificeEffect asks, with purpose KEEP: the
 ## first as the effect begins, the second once it is answered (engine ADR 0088's addendum
-## "each player keeping one and sacrificing the rest"). It is not destruction, so
+## "each player keeping one and sacrificing the rest"), carrying the rest of what was kept
+## before it as the decision's bound_ids (game ADR 0127). It is not destruction, so
 ## indestructible and regeneration never stop it. The filter is authored without "they
 ## control".
 # Later: a third player's choice, once a game has more than two players (ADR 0001).
@@ -20,17 +21,17 @@ func decision_as_it_begins(state: MmGameState, context: MmEffectContext, stack_o
 	var first_id: int = _next_chooser_id(state, context, -1)
 	if first_id == MmGameState.NO_PLAYER:
 		return null
-	return _keep_decision(state, context, first_id, stack_object_id)
+	return _keep_decision(state, context, first_id, stack_object_id, [] as Array[int])
 
 
 ## The next player in turn order with a choice to make, once the first has chosen.
-func decision_once_answered(state: MmGameState, context: MmEffectContext, _answer: Variant,
+func decision_once_answered(state: MmGameState, context: MmEffectContext, answer: Variant,
 		stack_object_id: int) -> MmPendingDecision:
 	var order: Array[int] = _turn_order(state)
 	var next_id: int = _next_chooser_id(state, context, order.find(_next_chooser_id(state, context, -1)))
 	if next_id == MmGameState.NO_PLAYER:
 		return null
-	return _keep_decision(state, context, next_id, stack_object_id)
+	return _keep_decision(state, context, next_id, stack_object_id, MmPendingDecision.ids_of(answer))
 
 
 ## Nothing, since no player had a choice: each keeps their one, or has none.
@@ -78,12 +79,25 @@ func _next_chooser_id(state: MmGameState, context: MmEffectContext, after: int) 
 	return MmGameState.NO_PLAYER
 
 
+## [param player_id]'s choice, made knowing [param kept], what the players before them kept
+## (CR 101.4b).
 func _keep_decision(state: MmGameState, context: MmEffectContext, player_id: int,
-		stack_object_id: int) -> ChoosePermanentsDecision:
+		stack_object_id: int, kept: Array[int]) -> ChoosePermanentsDecision:
 	var decision: ChoosePermanentsDecision = ChoosePermanentsDecision.new(player_id, stack_object_id, 1,
 		_candidates(state, context, player_id), filter)
 	decision.purpose = ChoosePermanentsDecision.Purpose.KEEP
 	decision.is_for_effect = true
+	# Game ADR 0127: the rest beside what each player before them kept, so they see it. A
+	# player with one match keeps it, so nothing of theirs is bound.
+	var order: Array[int] = _turn_order(state)
+	for before_id: int in order.slice(0, order.find(player_id)):
+		var theirs: Array[int] = _candidates(state, context, before_id)
+		if theirs.size() <= 1:
+			continue
+		for id: int in theirs:
+			if not kept.has(id):
+				decision.bound_ids.append(id)
+	decision.bound_ids.sort()
 	return decision
 
 

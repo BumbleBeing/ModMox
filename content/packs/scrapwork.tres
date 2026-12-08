@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Pack" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="1_gtw2p"]
+[ext_resource type="Resource" path="res://content/cards/the_brothers_war/clay_revenant.tres" id="2_32dyb"]
+[ext_resource type="Resource" path="res://content/cards/edge_of_eternities/dubious_delicacy.tres" id="3_ewkat"]
+[ext_resource type="Resource" path="res://content/cards/the_brothers_war/emergency_weld.tres" id="4_qhpbw"]
+[ext_resource type="Resource" path="res://content/cards/march_of_the_machine/etched_familiar.tres" id="5_mjd6p"]
+[ext_resource type="Resource" path="res://content/cards/aetherdrift/grim_bauble.tres" id="6_bnsfg"]
+[ext_resource type="Resource" path="res://content/cards/edge_of_eternities/hullcarver.tres" id="7_vk74r"]
+[ext_resource type="Resource" path="res://content/cards/bloomburrow_commander/moonstone_eulogist.tres" id="8_aglwh"]
+[ext_resource type="Resource" path="res://content/cards/aetherdrift/pactdoll_terror.tres" id="9_nf36v"]
+[ext_resource type="Resource" path="res://content/cards/the_brothers_war/powerstone_fracture.tres" id="10_0a7y1"]
+[ext_resource type="Resource" path="res://content/cards/modern_horizons_3/refurbished_familiar.tres" id="11_kyosm"]
+[ext_resource type="Resource" path="res://content/cards/bloomburrow/sinister_monolith.tres" id="12_d6xry"]
+[ext_resource type="Resource" path="res://content/cards/alpha/swamp.tres" id="13_axpny"]
+[ext_resource type="Resource" path="res://content/cards/salvat_2005/terramorphic_expanse.tres" id="14_0oflv"]
+[ext_resource type="Resource" path="res://content/cards/kamigawa_neon_dynasty/virus_beetle.tres" id="15_62u0c"]
+[ext_resource type="Script" path="res://run/pack.gd" id="16_jw2c8"]
+
+[resource]
+script = ExtResource("16_jw2c8")
+name = "Scrapwork"
+face = ExtResource("2_32dyb")
+cards = Array[ExtResource("1_gtw2p")]([ExtResource("2_32dyb"), ExtResource("3_ewkat"), ExtResource("4_qhpbw"), ExtResource("5_mjd6p"), ExtResource("6_bnsfg"), ExtResource("7_vk74r"), ExtResource("8_aglwh"), ExtResource("9_nf36v"), ExtResource("10_0a7y1"), ExtResource("11_kyosm"), ExtResource("12_d6xry"), ExtResource("13_axpny"), ExtResource("13_axpny"), ExtResource("13_axpny"), ExtResource("13_axpny"), ExtResource("13_axpny"), ExtResource("13_axpny"), ExtResource("13_axpny"), ExtResource("14_0oflv"), ExtResource("15_62u0c")])

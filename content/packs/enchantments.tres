@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Pack" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="1_d5h0w"]
+[ext_resource type="Resource" path="res://content/cards/kamigawa_neon_dynasty/commune_with_spirits.tres" id="2_ou67j"]
+[ext_resource type="Resource" path="res://content/cards/wilds_of_eldraine/curse_of_the_werefox.tres" id="3_66es3"]
+[ext_resource type="Resource" path="res://content/cards/theros_beyond_death/destiny_spinner.tres" id="4_ppgvb"]
+[ext_resource type="Resource" path="res://content/cards/journey_into_nyx/eidolon_of_blossoms.tres" id="5_0ockw"]
+[ext_resource type="Resource" path="res://content/cards/kamigawa_neon_dynasty/fang_of_shigeki.tres" id="6_l5453"]
+[ext_resource type="Resource" path="res://content/cards/duskmourn_house_of_horror/fear_of_exposure.tres" id="7_f3v02"]
+[ext_resource type="Resource" path="res://content/cards/alpha/forest.tres" id="8_kqenh"]
+[ext_resource type="Resource" path="res://content/cards/kamigawa_neon_dynasty/generous_visitor.tres" id="9_pt10t"]
+[ext_resource type="Resource" path="res://content/cards/theros/leafcrown_dryad.tres" id="10_2m04b"]
+[ext_resource type="Resource" path="res://content/cards/theros_beyond_death/nyx_herald.tres" id="11_qh720"]
+[ext_resource type="Resource" path="res://content/cards/wilds_of_eldraine/redtooth_vanguard.tres" id="12_r7xdy"]
+[ext_resource type="Resource" path="res://content/cards/dominaria_united/tail_swipe.tres" id="13_levi3"]
+[ext_resource type="Resource" path="res://content/cards/salvat_2005/terramorphic_expanse.tres" id="14_4hdh4"]
+[ext_resource type="Resource" path="res://content/cards/theros_beyond_death/warbriar_blessing.tres" id="15_a8s6p"]
+[ext_resource type="Script" path="res://run/pack.gd" id="16_p2qe5"]
+
+[resource]
+script = ExtResource("16_p2qe5")
+name = "Enchantments"
+face = ExtResource("4_ppgvb")
+cards = Array[ExtResource("1_d5h0w")]([ExtResource("2_ou67j"), ExtResource("3_66es3"), ExtResource("4_ppgvb"), ExtResource("5_0ockw"), ExtResource("6_l5453"), ExtResource("7_f3v02"), ExtResource("8_kqenh"), ExtResource("8_kqenh"), ExtResource("8_kqenh"), ExtResource("8_kqenh"), ExtResource("8_kqenh"), ExtResource("8_kqenh"), ExtResource("8_kqenh"), ExtResource("9_pt10t"), ExtResource("10_2m04b"), ExtResource("11_qh720"), ExtResource("12_r7xdy"), ExtResource("13_levi3"), ExtResource("14_4hdh4"), ExtResource("15_a8s6p")])

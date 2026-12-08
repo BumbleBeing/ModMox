@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Pack" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="1_vmoyo"]
+[ext_resource type="Resource" path="res://content/cards/wilds_of_eldraine/ashioks_reaper.tres" id="2_70j3l"]
+[ext_resource type="Resource" path="res://content/cards/theros/baleful_eidolon.tres" id="3_hh4iw"]
+[ext_resource type="Resource" path="res://content/cards/innistrad/dead_weight.tres" id="4_e3j17"]
+[ext_resource type="Resource" path="res://content/cards/journey_into_nyx/doomwake_giant.tres" id="5_y7rtj"]
+[ext_resource type="Resource" path="res://content/cards/duskmourn_house_of_horror/fear_of_lost_teeth.tres" id="6_e4ujb"]
+[ext_resource type="Resource" path="res://content/cards/journey_into_nyx/grim_guardian.tres" id="7_l6fyr"]
+[ext_resource type="Resource" path="res://content/cards/theros_beyond_death/mires_grasp.tres" id="8_sgufv"]
+[ext_resource type="Resource" path="res://content/cards/theros_beyond_death/omen_of_the_dead.tres" id="9_rrg2j"]
+[ext_resource type="Resource" path="res://content/cards/wilds_of_eldraine/shatter_the_oath.tres" id="10_x61s6"]
+[ext_resource type="Resource" path="res://content/cards/theros_beyond_death/soulreaper_of_mogis.tres" id="11_rq0sg"]
+[ext_resource type="Resource" path="res://content/cards/alpha/swamp.tres" id="12_iw8uk"]
+[ext_resource type="Resource" path="res://content/cards/salvat_2005/terramorphic_expanse.tres" id="13_pjlij"]
+[ext_resource type="Resource" path="res://content/cards/wilds_of_eldraine/warehouse_tabby.tres" id="14_r8ugd"]
+[ext_resource type="Resource" path="res://content/cards/wilds_of_eldraine/wicked_visitor.tres" id="15_exq6v"]
+[ext_resource type="Script" path="res://run/pack.gd" id="16_rg6cu"]
+
+[resource]
+script = ExtResource("16_rg6cu")
+name = "Soulreapers"
+face = ExtResource("2_70j3l")
+cards = Array[ExtResource("1_vmoyo")]([ExtResource("2_70j3l"), ExtResource("3_hh4iw"), ExtResource("4_e3j17"), ExtResource("5_y7rtj"), ExtResource("6_e4ujb"), ExtResource("7_l6fyr"), ExtResource("8_sgufv"), ExtResource("9_rrg2j"), ExtResource("10_x61s6"), ExtResource("11_rq0sg"), ExtResource("12_iw8uk"), ExtResource("12_iw8uk"), ExtResource("12_iw8uk"), ExtResource("12_iw8uk"), ExtResource("12_iw8uk"), ExtResource("12_iw8uk"), ExtResource("12_iw8uk"), ExtResource("13_pjlij"), ExtResource("14_r8ugd"), ExtResource("15_exq6v")])

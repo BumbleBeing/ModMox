@@ -28,7 +28,7 @@ func after_each() -> void:
 func test_a_press_on_the_divider_picks_up_no_card_and_clears_nothing() -> void:
 	var lions: DeckbuilderCard = _spare("Savannah Lions")
 	_screen.right_click_at(_in_collection(lions))
-	assert_eq(_screen.selected(), lions)
+	assert_eq(_screen.pinned(), lions)
 	# Just inside the Collection pane, over a card's bottom edge, is still the Divider.
 	var from: Vector2 = _on_divider() - Vector2(0, DeckbuilderLayout.GUTTER / 2.0 + 2.0)
 
@@ -38,7 +38,7 @@ func test_a_press_on_the_divider_picks_up_no_card_and_clears_nothing() -> void:
 	assert_null(_screen.held_face())
 	assert_eq(_screen.drop_column(), WorkingDeck.NO_COLUMN)
 	_screen.release_at(from + Vector2(0, 80))
-	assert_eq(_screen.selected(), lions)
+	assert_eq(_screen.pinned(), lions)
 	assert_eq(_deck.cards().size(), 40)
 	assert_almost_eq(_screen.collection_pane().size.y, DeckbuilderLayout.DEFAULT_COLLECTION_HEIGHT + 80.0, 0.01)
 

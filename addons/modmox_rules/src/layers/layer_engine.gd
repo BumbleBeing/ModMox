@@ -59,9 +59,13 @@ static func compute(state: MmGameState) -> Dictionary[int, MmCharacteristics]:
 
 ## The characteristics of an object in any other zone: its printed ones with its
 ## characteristic-defining abilities applied (CR 604.3). For an object nothing changes, they
-## are the kept ones themselves (MmGameState.printed_of()), shared and read-only.
-static func outside_the_battlefield(state: MmGameState, game_object: MmGameObject) -> MmCharacteristics:
-	var characteristics: MmCharacteristics = state.printed_of(game_object.definition)
+## are the kept ones themselves (MmGameState.printed_of()), shared and read-only. An
+## overloaded spell's, or with [param as_overloaded] those of a card cast overloaded, have
+## every "target" made "each" as its own text makes them (CR 702.96a, engine ADR 0126).
+static func outside_the_battlefield(state: MmGameState, game_object: MmGameObject, as_overloaded: bool = false) -> MmCharacteristics:
+	var overloaded: bool = as_overloaded or game_object.is_overloaded
+	var characteristics: MmCharacteristics = state.overloaded_of(game_object.definition) if overloaded \
+		else state.printed_of(game_object.definition)
 	if game_object.is_adventure_spell and characteristics.adventure != null:
 		characteristics = characteristics.adventure  # CR 715.3b: the Adventure alone.
 	var has_chosen_x: bool = game_object.chosen_x != 0 and game_object.zone() == state.stack

@@ -214,7 +214,7 @@ func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
 			var cast: CastSpellAction = action as CastSpellAction
 			_cast = CastProcedure.cast_spell(_state, decision.player_id, _state.object(cast.object_id), cast.as_adventure,
 				cast.is_bestowed, cast.is_for_alternative_cost, false, false, cast.is_for_other_additional_cost,
-				cast.flashback_index)
+				cast.flashback_index, cast.is_overloaded)
 		elif action is ActivateAbilityAction:
 			_activate(action as ActivateAbilityAction, decision.player_id)
 		else:
@@ -409,6 +409,10 @@ func _legal_actions(player_id: int) -> Array[MmAction]:
 		if CastProcedure.alternative_cost_of(_state.characteristics_of(card)) != null \
 				and _may_cast(player, card, false, false, true):
 			actions.append(CastSpellAction.new(card.id, false, false, true))
+		# CR 702.96a, engine ADR 0126: a card with overload may be cast overloaded too.
+		if OverloadRules.overload_of(_state.characteristics_of(card)) != null \
+				and _may_cast(player, card, false, false, false, false, 0, true):
+			actions.append(CastSpellAction.new(card.id, false, false, false, false, 0, true))
 	for card: MmGameObject in MmGameObject.sort_by_id(player.graveyard.objects()):
 		# CR 118.9, engine ADR 0048's addendum: a cast for each of its flashbacks, in order.
 		for index: int in maxi(1, CastProcedure.flashbacks_of(_state.characteristics_of(card)).size()):
@@ -491,8 +495,11 @@ func _sorcery_timing(player: MmPlayer) -> bool:
 ## [param for_other_additional_cost]: cast from the hand paying the other choice of its
 ## additional cost (CR 601.2b, engine ADR 0086's second addendum). [param flashback_index]:
 ## from the graveyard, with which of its flashbacks (engine ADR 0048's addendum).
+## [param overloaded]: cast from the hand for its overload cost, every "target" made "each",
+## so it needs no target (CR 702.96a-b, engine ADR 0126).
 func _may_cast(player: MmPlayer, card: MmGameObject, as_adventure: bool = false, bestowed: bool = false,
-		for_alternative_cost: bool = false, for_other_additional_cost: bool = false, flashback_index: int = 0) -> bool:
+		for_alternative_cost: bool = false, for_other_additional_cost: bool = false, flashback_index: int = 0,
+		overloaded: bool = false) -> bool:
 	var characteristics: MmCharacteristics = _state.characteristics_of(card)
 	var alternative: AlternativeCostAbility = null
 	if for_other_additional_cost and (card.zone() != player.hand or not CastProcedure.has_additional_cost_choice(characteristics)):
@@ -509,6 +516,10 @@ func _may_cast(player: MmPlayer, card: MmGameObject, as_adventure: bool = false,
 		if card.zone() != player.hand or BestowRules.bestow_of(characteristics) == null:
 			return false
 		characteristics = BestowRules.as_bestowed(_state, card)
+	elif overloaded:
+		if card.zone() != player.hand or OverloadRules.overload_of(characteristics) == null:
+			return false
+		characteristics = OverloadRules.as_overloaded(_state, card)
 	if card.zone() == _state.exile and not card.is_on_adventure \
 			and not card.may_be_played_by(player.id, _state.game_turn):
 		return false  # Engine ADR 0100: only with a permission to play it.
@@ -520,7 +531,7 @@ func _may_cast(player: MmPlayer, card: MmGameObject, as_adventure: bool = false,
 		costs.append_array(flashback.costs)
 	elif alternative != null:
 		costs.append_array(alternative.costs)
-	else:
+	elif not overloaded:  # The overload cost is paid instead of the mana cost (CR 118.9).
 		if card.zone() == player.library and CastProcedure.top_of_library_permission(_state, player.id, card).is_empty():
 			return false
 		if characteristics.mana_cost == null:
@@ -544,7 +555,7 @@ func _may_cast(player: MmPlayer, card: MmGameObject, as_adventure: bool = false,
 	# reduction (CR 601.2f), one a target could earn included (engine ADR 0050's second
 	# addendum): a target that does not earn it leaves a cost the cast may then rewind.
 	var to_pay: MmManaCost = CastProcedure.least_mana_to_pay(_state, player.id, card, as_adventure, bestowed,
-		for_alternative_cost, for_other_additional_cost, flashback_index)
+		for_alternative_cost, for_other_additional_cost, flashback_index, overloaded)
 	if to_pay == null:
 		return true
 	var improvises: bool = CastProcedure.improvises(characteristics)

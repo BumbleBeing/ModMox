@@ -79,8 +79,9 @@ static func lands_to_play(state: MmGameState, player_id: int) -> Array[Vector2i]
 
 ## The want casting [param card] is, or null for a land, a card with no cost to pay, or one
 ## that some way of casting pays no mana for. [param from_hand]: by each way a card may be
-## cast from the hand, its Adventure, its bestow cost and its alternative cost too; from a
-## graveyard, by each of its flashbacks (engine ADR 0048's addendum).
+## cast from the hand, its Adventure, its bestow cost, its alternative cost and its overload
+## cost too (engine ADR 0126); from a graveyard, by each of its flashbacks (engine ADR 0048's
+## addendum).
 static func _spell(state: MmGameState, player_id: int, card: MmGameObject, from_hand: bool) -> AiManaWant:
 	var characteristics: MmCharacteristics = state.characteristics_of(card)
 	if not card.is_card() or characteristics.has_card_type(MmCardTypes.CardType.LAND):
@@ -92,6 +93,8 @@ static func _spell(state: MmGameState, player_id: int, card: MmGameObject, from_
 		costs.append(CastProcedure.least_mana_to_pay(state, player_id, card, false, true))
 	if from_hand and CastProcedure.alternative_cost_of(characteristics) != null:
 		costs.append(CastProcedure.least_mana_to_pay(state, player_id, card, false, false, true))
+	if from_hand and OverloadRules.overload_of(characteristics) != null:
+		costs.append(CastProcedure.least_mana_to_pay(state, player_id, card, false, false, false, false, 0, true))
 	if card.zone().kind == MmZone.Kind.GRAVEYARD:
 		for index: int in range(1, CastProcedure.flashbacks_of(characteristics).size()):
 			costs.append(CastProcedure.least_mana_to_pay(state, player_id, card, false, false, false, false, index))

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Pack" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="1_trl70"]
+[ext_resource type="Resource" path="res://content/cards/kaladesh/armorcraft_judge.tres" id="2_qynpf"]
+[ext_resource type="Resource" path="res://content/cards/dominaria_united/bite_down.tres" id="3_d3bie"]
+[ext_resource type="Resource" path="res://content/cards/zendikar_rising/dauntless_survivor.tres" id="4_3osuh"]
+[ext_resource type="Resource" path="res://content/cards/the_lost_caverns_of_ixalan/explorers_cache.tres" id="5_dhq4p"]
+[ext_resource type="Resource" path="res://content/cards/foundations/felling_blow.tres" id="6_kkovi"]
+[ext_resource type="Resource" path="res://content/cards/alpha/forest.tres" id="7_pegda"]
+[ext_resource type="Resource" path="res://content/cards/edge_of_eternities/intrepid_tenderfoot.tres" id="8_pfnq1"]
+[ext_resource type="Resource" path="res://content/cards/edge_of_eternities/meltstrider_eulogist.tres" id="9_hwddb"]
+[ext_resource type="Resource" path="res://content/cards/jumpstart_2022/mild_mannered_librarian.tres" id="10_djvu5"]
+[ext_resource type="Resource" path="res://content/cards/dominaria_united/quirion_beastcaller.tres" id="11_pcx0a"]
+[ext_resource type="Resource" path="res://content/cards/dragons_of_tarkir/servant_of_the_scale.tres" id="12_kc8ul"]
+[ext_resource type="Resource" path="res://content/cards/salvat_2005/terramorphic_expanse.tres" id="13_5o46e"]
+[ext_resource type="Resource" path="res://content/cards/ravnica_allegiance/titanic_brawl.tres" id="14_nuc2c"]
+[ext_resource type="Resource" path="res://content/cards/core_set_2021/wildwood_scourge.tres" id="15_jkg67"]
+[ext_resource type="Script" path="res://run/pack.gd" id="16_6x1nm"]
+
+[resource]
+script = ExtResource("16_6x1nm")
+name = "Counters"
+face = ExtResource("15_jkg67")
+cards = Array[ExtResource("1_trl70")]([ExtResource("2_qynpf"), ExtResource("3_d3bie"), ExtResource("4_3osuh"), ExtResource("5_dhq4p"), ExtResource("6_kkovi"), ExtResource("7_pegda"), ExtResource("7_pegda"), ExtResource("7_pegda"), ExtResource("7_pegda"), ExtResource("7_pegda"), ExtResource("7_pegda"), ExtResource("7_pegda"), ExtResource("8_pfnq1"), ExtResource("9_hwddb"), ExtResource("10_djvu5"), ExtResource("11_pcx0a"), ExtResource("12_kc8ul"), ExtResource("13_5o46e"), ExtResource("14_nuc2c"), ExtResource("15_jkg67")])

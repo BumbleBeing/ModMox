@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Pack" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="1_7tbud"]
+[ext_resource type="Resource" path="res://content/cards/modern_horizons_3/accursed_marauder.tres" id="2_4vv2j"]
+[ext_resource type="Resource" path="res://content/cards/avacyn_restored/butcher_ghoul.tres" id="3_uhj72"]
+[ext_resource type="Resource" path="res://content/cards/amonkhet/cursed_minotaur.tres" id="4_d2fct"]
+[ext_resource type="Resource" path="res://content/cards/innistrad/diregraf_ghoul.tres" id="5_pnoxo"]
+[ext_resource type="Resource" path="res://content/cards/wilds_of_eldraine/fell_horseman.tres" id="6_ffv75"]
+[ext_resource type="Resource" path="res://content/cards/throne_of_eldraine/foulmire_knight.tres" id="7_7dxic"]
+[ext_resource type="Resource" path="res://content/cards/scars_of_mirrodin/grasp_of_darkness.tres" id="8_e36kc"]
+[ext_resource type="Resource" path="res://content/cards/core_set_2021/lilianas_devotee.tres" id="9_jtei7"]
+[ext_resource type="Resource" path="res://content/cards/core_set_2019/open_the_graves.tres" id="10_xg6ad"]
+[ext_resource type="Resource" path="res://content/cards/foundations/stab.tres" id="11_iirac"]
+[ext_resource type="Resource" path="res://content/cards/alpha/swamp.tres" id="12_bmflj"]
+[ext_resource type="Resource" path="res://content/cards/salvat_2005/terramorphic_expanse.tres" id="13_g4h74"]
+[ext_resource type="Resource" path="res://content/cards/urzas_legacy/unearth.tres" id="14_wca8y"]
+[ext_resource type="Resource" path="res://content/cards/duskmourn_house_of_horror/withering_torment.tres" id="15_thnk5"]
+[ext_resource type="Script" path="res://run/pack.gd" id="16_tdykk"]
+
+[resource]
+script = ExtResource("16_tdykk")
+name = "Zombies"
+face = ExtResource("5_pnoxo")
+cards = Array[ExtResource("1_7tbud")]([ExtResource("2_4vv2j"), ExtResource("3_uhj72"), ExtResource("4_d2fct"), ExtResource("5_pnoxo"), ExtResource("6_ffv75"), ExtResource("7_7dxic"), ExtResource("8_e36kc"), ExtResource("9_jtei7"), ExtResource("10_xg6ad"), ExtResource("11_iirac"), ExtResource("12_bmflj"), ExtResource("12_bmflj"), ExtResource("12_bmflj"), ExtResource("12_bmflj"), ExtResource("12_bmflj"), ExtResource("12_bmflj"), ExtResource("12_bmflj"), ExtResource("13_g4h74"), ExtResource("14_wca8y"), ExtResource("15_thnk5")])

@@ -520,10 +520,11 @@ func _mana_unlocks_a_play(decision: PriorityDecision, index: int, source: MmSimu
 func _play_key(action: MmAction) -> String:
 	if action is CastSpellAction:
 		var cast: CastSpellAction = action as CastSpellAction
-		return "cast %d%s%s%s%s%s" % [cast.object_id, " adventure" if cast.as_adventure else "",
+		return "cast %d%s%s%s%s%s%s" % [cast.object_id, " adventure" if cast.as_adventure else "",
 			" bestowed" if cast.is_bestowed else "", " alternative" if cast.is_for_alternative_cost else "",
 			" other additional" if cast.is_for_other_additional_cost else "",
-			" flashback %d" % cast.flashback_index if cast.flashback_index > 0 else ""]
+			" flashback %d" % cast.flashback_index if cast.flashback_index > 0 else "",
+			" overloaded" if cast.is_overloaded else ""]
 	if action is ActivateAbilityAction:
 		var activate: ActivateAbilityAction = action as ActivateAbilityAction
 		return "activate %d %d %d" % [activate.object_id, activate.ability_index, activate.mana_type]
@@ -1014,20 +1015,23 @@ func _strongest_own_fighters(decision: ChooseTargetsDecision, world: MmGameState
 
 
 ## The candidate of [param decision] that is its chooser's own creature with the most
-## power, the most toughness breaking a tie: it deals the most and is likeliest to live.
+## power, the most toughness breaking a tie: it deals the most and is likeliest to live. One
+## that would leave the spell unpaid (_leaves_it_unpaid()), as Titanic Brawl's fighter with
+## no +1/+1 counter when only its reduced cost can be paid, is sent in only if all would.
 func _strongest_own_fighter(decision: ChooseTargetDecision, world: MmGameState) -> int:
 	_reason = Reason.BEST_SCORE
 	var best: int = 0
-	var best_power: int = -1
-	var best_toughness: int = -1
+	var best_rank: Vector3i = Vector3i(-1, -1, -1)
 	for index: int in decision.candidates.size():
-		if not _is_own_object(decision.candidates[index], world, decision.player_id):
+		var candidate: MmReference = decision.candidates[index]
+		if not _is_own_object(candidate, world, decision.player_id):
 			continue
-		var characteristics: MmCharacteristics = world.characteristics_of(world.object(decision.candidates[index].id))
-		if characteristics.power > best_power or (characteristics.power == best_power and characteristics.toughness > best_toughness):
+		var characteristics: MmCharacteristics = world.characteristics_of(world.object(candidate.id))
+		var is_paid: int = 0 if _leaves_it_unpaid(world, decision.player_id, decision.stack_object_id, candidate) else 1
+		var rank: Vector3i = Vector3i(is_paid, characteristics.power, characteristics.toughness)
+		if rank > best_rank:
 			best = index
-			best_power = characteristics.power
-			best_toughness = characteristics.toughness
+			best_rank = rank
 	return best
 
 
@@ -1046,7 +1050,9 @@ func _fighter_power(fight: FightEffect, world: MmGameState, stack_object_id: int
 ## Whether choosing [param candidate] as a target of the spell [param stack_object_id] would
 ## leave a cost [param player_id] can't pay, and the cast rewound (ADR 0015): the spell has a
 ## reduction that reads its targets (engine ADR 0050's third addendum), which only makes it
-## affordable, and [param candidate] does not earn it.
+## affordable, and neither [param candidate] nor a target already chosen earns it: Titanic
+## Brawl's creature you don't control earns nothing, but its fighter with a +1/+1 counter,
+## chosen first, has earned it already (the seventh addendum).
 static func _leaves_it_unpaid(world: MmGameState, player_id: int, stack_object_id: int, candidate: MmReference) -> bool:
 	var spell: MmGameObject = world.object(stack_object_id)
 	if spell == null or not spell.is_card():
@@ -1066,7 +1072,8 @@ static func _leaves_it_unpaid(world: MmGameState, player_id: int, stack_object_i
 		return false
 	var context: MmEffectContext = MmEffectContext.new(player_id, stack_object_id)
 	for reducing: CostReductionAbility in for_targets:
-		if (reducing.condition as TargetsCondition).filter.matches(world, candidate, context):
+		if reducing.condition.is_true(world, context) \
+				or (reducing.condition as TargetsCondition).filter.matches(world, candidate, context):
 			cost = cost.reduced_by(reducing.reduction_while_met(world, spell, player_id))
 	return not ManaPayment.can_afford(world, player_id, cost, 0, improvises, convokes)
 

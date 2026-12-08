@@ -1752,6 +1752,11 @@ static func equipped() -> IsEquippedFilter:
 	return IsEquippedFilter.new()
 
 
+## "Enchanted": a permanent with an Aura attached to it, whoever controls the Aura.
+static func enchanted() -> IsEnchantedFilter:
+	return IsEnchantedFilter.new()
+
+
 ## "Equipped creatures you control".
 static func equipped_creature_you_control() -> AllOfFilter:
 	var yours: ControlledByFilter = ControlledByFilter.new()
@@ -2637,6 +2642,26 @@ static func becomes_target_of_a_spell() -> BecomesTargetTrigger:
 ## becomes the target of a spell, this creature deals 2 damage to that spell's controller."
 static func giant(card_name: String = "Giant") -> MmCardDefinition:
 	return creature(card_name, 4, 3, [triggered(becomes_target_of_a_spell(), [deal_damage(2, TriggeringPlayerSelection.new())])])
+
+
+## Valiant's trigger: "Whenever this creature becomes the target of a spell or ability you
+## control for the first time each turn" (engine ADR 0062's addendum).
+static func becomes_target_for_the_first_time() -> BecomesTargetTrigger:
+	var trigger: BecomesTargetTrigger = BecomesTargetTrigger.new()
+	trigger.filter = IsSourceFilter.new()
+	trigger.whose = MmTrigger.Whose.YOU
+	trigger.is_first_time_each_turn = true
+	return trigger
+
+
+## A 2/2 creature costing {0} with valiant: "Whenever this creature becomes the target of a
+## spell or ability you control for the first time each turn, [param effects]", by default
+## "you gain 5 life".
+static func valiant(card_name: String = "Mouse", effects: Array[MmEffect] = []) -> MmCardDefinition:
+	var gained: Array[MmEffect] = effects.duplicate()
+	if gained.is_empty():
+		gained.append(gain_life(5, you()))
+	return creature(card_name, 2, 2, [triggered(becomes_target_for_the_first_time(), gained)])
 
 
 ## A 2/2 creature costing {0} with ward [param cost], {2} unless another cost is given.
@@ -4078,6 +4103,49 @@ static func cast_index_alternative(decision: PriorityDecision, object_id: int, a
 			and cast.is_for_alternative_cost == alternative)
 
 
+# --- Card track: overload -------------------------------------------------------------
+
+
+## "Overload [param cost]" (CR 702.96a, engine ADR 0126), {0} unless another cost is given.
+static func overload(cost: MmManaCost = null) -> OverloadAbility:
+	var ability: OverloadAbility = OverloadAbility.new()
+	ability.mana_cost = mana_cost(0) if cost == null else cost
+	return ability
+
+
+## A sorcery costing [param cost] ({0} unless another is given) after Rise and Shine: "Target
+## noncreature artifact you control becomes a 0/0 artifact creature. Put four +1/+1 counters
+## on it." and "Overload [param overload_cost]" ({0} unless another is given).
+static func free_rise(card_name: String = "Rise", cost: MmManaCost = null, overload_cost: MmManaCost = null) -> MmCardDefinition:
+	var definition: MmCardDefinition = free_animate(card_name)
+	if cost != null:
+		definition.mana_cost = cost
+	definition.abilities.append(overload(overload_cost))
+	return definition
+
+
+## The index of the priority action that casts [param object_id] overloaded, or for its mana
+## cost when [param overloaded] is false, or -1.
+static func cast_index_overloaded(decision: PriorityDecision, object_id: int, overloaded: bool = true) -> int:
+	return action_index(decision, func(action: MmAction) -> bool:
+		var cast: CastSpellAction = action as CastSpellAction
+		return cast != null and cast.object_id == object_id and not cast.as_adventure and not cast.is_bestowed \
+			and not cast.is_for_alternative_cost and cast.is_overloaded == overloaded)
+
+
+## Casts [param object_id] overloaded, which chooses no targets (CR 702.96b), and pays
+## automatically.
+static func cast_overloaded(engine: MmEngine, object_id: int) -> String:
+	var decision: PriorityDecision = engine.pending_decision() as PriorityDecision
+	if decision == null:
+		return "Not a priority decision."
+	var index: int = cast_index_overloaded(decision, object_id)
+	if index == -1:
+		return "Object %d cannot be cast overloaded." % object_id
+	var error: String = engine.submit(index)
+	return error if error != "" else auto_pay(engine)
+
+
 # --- Card track: explore --------------------------------------------------------------
 
 
@@ -4350,6 +4418,14 @@ static func sacrifice(players: MmSelection = null, filter: MmFilter = null, coun
 ## An instant costing {0}: "Each opponent sacrifices a creature."
 static func free_edict(card_name: String = "Edict") -> MmCardDefinition:
 	return instant(card_name, mana_cost(0), [], [sacrifice()])
+
+
+## An instant costing {0} after Innocent Blood: "Each player sacrifices a creature." In turn
+## order from the active player, each player with a choice chooses theirs, and then every
+## creature chosen is sacrificed at once (CR 101.4, engine ADR 0088's addendum "each player
+## sacrificing").
+static func free_innocent_blood(card_name: String = "Innocent Blood") -> MmCardDefinition:
+	return instant(card_name, mana_cost(0), [], [sacrifice(each(IsPlayerFilter.new()))])
 
 
 ## "Each player chooses a [param filter] they control, then sacrifices the rest" (a creature
@@ -4649,6 +4725,11 @@ static func cast_from(zone: MmZone.Kind, is_anywhere_but: bool = false) -> CastF
 	condition.zone = zone
 	condition.is_anywhere_but = is_anywhere_but
 	return condition
+
+
+## "If you cast this spell during your main phase" (CR 505.1), as Tail Swipe says.
+static func cast_during_main_phase() -> CastDuringMainPhaseCondition:
+	return CastDuringMainPhaseCondition.new()
 
 
 # --- Card track: "If they do" ------------------------------------------------------------------
@@ -4959,6 +5040,36 @@ static func drone(card_name: String = "Drone", counters: int = 1) -> MmCardDefin
 	return creature(card_name, 1, 1, abilities)
 
 
+# --- Card track: moving counters ---------------------------------------------------------------
+
+
+## "Move [param amount] [param kind] counters from [param selection] onto [param recipients]"
+## (CR 122.5), from this permanent unless another Selection is given.
+static func move_counters(recipients: MmSelection, amount: int = 1, kind: MmCounter.Kind = MmCounter.Kind.PLUS_ONE_PLUS_ONE,
+		selection: MmSelection = null) -> MoveCountersEffect:
+	var effect: MoveCountersEffect = MoveCountersEffect.new()
+	effect.kind = kind
+	effect.amount = constant(amount)
+	effect.selection = selection if selection != null else SourceSelection.new()
+	effect.recipients = recipients
+	return effect
+
+
+## An artifact costing {0} with Explorer's Cache's first and last abilities: "This artifact
+## enters with [param counters] +1/+1 counters on it." (no such ability when it is 0) and
+## "{T}: Move [param moved] +1/+1 counters from this artifact onto target creature. Activate
+## only as a sorcery."
+static func cache(card_name: String = "Cache", counters: int = 2, moved: int = 1) -> MmCardDefinition:
+	var abilities: Array[MmAbility] = []
+	if counters > 0:
+		abilities.append(enters_with_counters(constant(counters)))
+	var moving: ActivatedAbility = activated(null, [TapCost.new()], [move_counters(targeted(0), moved)],
+		[target(of_type(MmCardTypes.CardType.CREATURE))])
+	moving.is_sorcery_speed = true
+	abilities.append(moving)
+	return artifact(card_name, abilities)
+
+
 # --- Card track: the greatest mana value -------------------------------------------------------
 
 
@@ -4982,3 +5093,19 @@ static func escort(card_name: String = "Escort", cost: MmManaCost = null) -> MmC
 	if cost != null:
 		definition.mana_cost = cost
 	return definition
+
+
+# --- Card track: excess damage -----------------------------------------------------------------
+
+
+## "Excess damage was dealt this way" (CR 120.10, engine ADR 0128).
+static func excess_damage() -> ExcessDamageDealtThisWayCondition:
+	return ExcessDamageDealtThisWayCondition.new()
+
+
+## A sorcery costing {0} after Orbital Plunge: "[card name] deals [param amount] damage to
+## target creature. If excess damage was dealt this way, create [param made]." (a Cat unless
+## another token is given).
+static func free_plunge(card_name: String = "Plunge", amount: int = 6, made: MmCardDefinition = null) -> MmCardDefinition:
+	return sorcery(card_name, mana_cost(0), [target(of_type(MmCardTypes.CardType.CREATURE))],
+		[deal_damage(amount, targeted(0)), if_then(excess_damage(), create_tokens(cat() if made == null else made))])

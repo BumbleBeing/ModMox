@@ -252,8 +252,14 @@ func _work_and_play_on() -> Run:
 	var card: DeckbuilderCard = _a_card_it_fits(run, good.mod)
 	assert_true(run.held_mods.apply(good.mod, card, run.collection))
 	assert_eq(run.remove_mod(card, 0), "")
-	var forest: DeckbuilderCard = DeckbuilderCard.new(0, _forest())
-	assert_true(run.held_mods.apply(load("res://content/mods/nomads.tres") as Mod, forest, run.collection))
+	# A6 (ADR 0029, amended on 2026-12-07): a free basic land takes a Mod as the Satchel offers
+	# it, among the Mod's candidates, and joins the Collection in no Deck.
+	var nomads: Mod = load("res://content/mods/nomads.tres") as Mod
+	var forest: DeckbuilderCard = null
+	for candidate: DeckbuilderCard in run.held_mods.candidates(nomads, run.collection, run.basic_lands):
+		if not run.collection.owns(candidate) and candidate.run_card.base.name == "Forest":
+			forest = candidate
+	assert_true(run.held_mods.apply(nomads, forest, run.collection))
 	# The Forest goes in a Deck, logged, so that the Removal gives the Deck a free Forest back.
 	var deck: Deck = run.deckbox.decks()[0]
 	deck.card_ids.append(forest.id)

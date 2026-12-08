@@ -439,7 +439,7 @@ No card in Content triggers a bug here today, apart from 6.B1 and 6.C1.
 ### Duplicated code
 
 - **7.D1. The window look is written out again beside `WindowLook`.** `ui/spoils/spoils_screen.gd:21-23`, `:33-35`, `:293-297`; `ui/menu/main_menu.gd:38`, `:391-397`; `ui/stage_map/run_bar.gd:13-14`, `:21`, `:39-40`.
-- **7.D2. `ModifyWindow._shade` repeats `InspectorParts.shade_background`.** `ui/deckbuilder/modify_window.gd:371-396`.
+- **7.D2 [gone 2026-12-07, with the Modify Window, ADR 0029 amended]. `ModifyWindow._shade` repeats `InspectorParts.shade_background`.** `ui/deckbuilder/modify_window.gd:371-396`.
 - **7.D3. The reveal's arithmetic exists twice.** `ui/spoils/spoils_reveal.gd:79-84`, `:40-42`, `:29-31` and `ui/run_end/run_end_reveal.gd:61-66`, `:40-42`, `:20-22`; the screens' `is_revealing`/`advance`/`finish_reveal` at `spoils_screen.gd:242-256` and `run_end_screen.gd:241-255`.
 - **7.D4. "Wait some frames, save a PNG, quit" is written seven times.** `deckbuilder_screen.gd:209-216`; `deckbox_screen.gd:72-77`; `stage_map_screen.gd:126-132`; `stage_intro.gd:49-55`; `spoils_screen.gd:100-111`; `run_end_screen.gd:104-114`; `credits_screen.gd:63-69`. An eighth at `ui/encounter/encounter_screen.gd:454-466`.
 - **7.D5. The frame that draws only a drop shadow, four times.** `spoils_screen.gd:418-429`; `main_menu.gd:401-411`; `run_end_screen.gd:457-468`; `credits_screen.gd:279-288`.

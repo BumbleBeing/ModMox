@@ -291,11 +291,14 @@ static func tag_of_spell(spell: SpellAbility) -> Tag:
 
 
 ## The characteristics of what [param cast] casts: its card's, its Adventure's when it
-## casts the card as one (CR 715.3b, engine ADR 0078), or an Aura's when it casts the card
-## bestowed (CR 702.103b, engine ADR 0089).
+## casts the card as one (CR 715.3b, engine ADR 0078), an Aura's when it casts the card
+## bestowed (CR 702.103b, engine ADR 0089), or a spell with every "target" made "each" when
+## it casts the card overloaded (CR 702.96a, engine ADR 0126).
 static func characteristics_of_cast(state: MmGameState, cast: CastSpellAction) -> MmCharacteristics:
 	if cast.is_bestowed:
 		return BestowRules.as_bestowed(state, state.object(cast.object_id))
+	if cast.is_overloaded:
+		return OverloadRules.as_overloaded(state, state.object(cast.object_id))
 	var characteristics: MmCharacteristics = state.characteristics_of(state.object(cast.object_id))
 	return characteristics.adventure if cast.as_adventure and characteristics.adventure != null else characteristics
 

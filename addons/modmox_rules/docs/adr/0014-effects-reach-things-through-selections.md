@@ -82,3 +82,7 @@ Spellscorn Coven's Adventure, Take It Back, says "Return target spell to its own
 **The Agent** tags a spell that returns a target spell COUNTER (`AiTiming.returns_a_spell()`), so it is considered only with the other player's spell on top and aimed at the other player's spell. A CHEAP Agent casts it as it casts a counter, at a spell costing at least as much, and also at a spell that can't be countered.
 
 `AbilityText` says "return target spell to its owner's hand".
+
+## Eighth addendum: the keyword overload
+
+Rise and Shine brought the keyword "Overload [cost]" (CR 702.96a), which makes the change above to one spell, cast for its overload cost, rather than to a card for good. **The rewrite moved from `OverloadModification` into `OverloadRules.overload()`**, which the Mod and the keyword share, and it now passes over a list of plain data, such as the card types an effect adds. Engine ADR 0126 says how the keyword works.

@@ -176,3 +176,96 @@ func test_a_mod_survives_leaving_without_saving_and_shows_in_every_deck_with_the
 	var reopened: WorkingDeck = _fixture.working_deck(_fixture.deckbox.decks()[0])
 	assert_eq(Fixture.names(reopened.cards_in(1)), ["Zap"] as Array[String])
 	assert_false(reopened.has_unsaved_changes(), "A Mod is not part of the Working Deck.")
+
+
+## A1 (changed on 2026-12-07, ADR 0029 amended): a Mod's candidates are exactly the Collection's
+## cards it is applicable to, in the Collection's order.
+func test_a_mods_candidates_are_the_collections_cards_it_is_applicable_to() -> void:
+	var red: Mod = Fixture.add_symbol_mod(MmMana.Type.RED)
+	var bolt: DeckbuilderCard = _fixture.own("lightning_bolt")
+	_fixture.own("grizzly_bears", [red, red, red])
+	var bears: DeckbuilderCard = _fixture.own("grizzly_bears")
+
+	var candidates: Array[DeckbuilderCard] = _fixture.held_mods.candidates(red, _fixture.collection, Fixture.basic_lands())
+
+	assert_eq(candidates, [bolt, bears] as Array[DeckbuilderCard], "Not the one whose Mod Slots are full, and no land.")
+
+
+## A1: a Mod that accepts lands offers one free basic land of each type after the Collection's
+## cards, each standing for a fresh copy the Collection does not own yet.
+func test_a_mod_that_accepts_lands_offers_one_free_basic_land_of_each_type_last() -> void:
+	var ancient: Mod = Fixture.word_mod("Ancient")
+	var bolt: DeckbuilderCard = _fixture.own("lightning_bolt")
+	var modded_plains: DeckbuilderCard = _fixture.own("plains", [ancient])
+
+	var candidates: Array[DeckbuilderCard] = _fixture.held_mods.candidates(ancient, _fixture.collection, Fixture.basic_lands())
+
+	assert_eq(candidates.slice(0, 2), [bolt, modded_plains] as Array[DeckbuilderCard])
+	assert_eq(Fixture.names(candidates.slice(2)), ["Plains", "Island", "Swamp", "Mountain", "Forest"] as Array[String])
+	var identities: Dictionary[int, bool] = {}
+	for land: DeckbuilderCard in candidates.slice(2):
+		assert_false(_fixture.collection.owns(land), "A free basic land is in no Collection.")
+		identities[land.id] = true
+	assert_eq(identities.size(), 5, "Each has an identity of its own to be told apart by.")
+
+
+## A1: a Mod that is once per card does not offer a card that holds it already.
+func test_a_once_per_card_mod_does_not_offer_a_card_that_holds_it() -> void:
+	var ancient: Mod = Fixture.word_mod("Ancient")
+	ancient.is_once_per_card = true
+	_fixture.own("lightning_bolt", [ancient])
+	var bears: DeckbuilderCard = _fixture.own("grizzly_bears")
+
+	var candidates: Array[DeckbuilderCard] = _fixture.held_mods.candidates(ancient, _fixture.collection, [])
+
+	assert_eq(candidates, [bears] as Array[DeckbuilderCard])
+
+
+## A3: a free basic land chosen becomes a Run Card of the Collection in no Deck, and no Deck's
+## count of that basic land changes.
+func test_a_free_basic_land_chosen_joins_the_collection_in_no_deck() -> void:
+	var deck: WorkingDeck = _fixture.working_deck()
+	deck.add_basic_land("Plains")
+	deck.add_basic_land("Plains")
+	deck.name = "Lands"
+	assert_eq(deck.save(), "")
+	var ancient: Mod = Fixture.word_mod("Ancient")
+	_fixture.held_mods.add(ancient)
+	var plains: DeckbuilderCard = _fixture.held_mods.candidates(ancient, _fixture.collection, Fixture.basic_lands())[0]
+
+	assert_true(_fixture.held_mods.apply(ancient, plains, _fixture.collection))
+
+	assert_true(_fixture.collection.owns(plains))
+	assert_gt(plains.id, 0, "The Collection gave it an identity that lasts the run.")
+	assert_eq(plains.card_name(), "Ancient Plains")
+	var saved: Deck = _fixture.deckbox.decks()[0]
+	assert_false(saved.card_ids.has(plains.id), "It is in no Deck until the Hero puts it in one.")
+	assert_eq(saved.basic_lands["Plains"], 2, "The Deck's free Plains are what they were.")
+	assert_eq(_fixture.working_deck(saved).basic_land_count("Plains"), 2)
+	assert_eq(_fixture.held_mods.count_of(ancient), 0)
+
+
+## A4: a Mod no card can take has no candidates.
+func test_a_mod_no_card_can_take_has_no_candidates() -> void:
+	var red: Mod = Fixture.add_symbol_mod(MmMana.Type.RED)
+	_fixture.own("grizzly_bears", [red, red, red])
+
+	assert_false(_fixture.held_mods.has_candidates(red, _fixture.collection, Fixture.basic_lands()))
+	assert_eq(_fixture.held_mods.candidates(red, _fixture.collection, Fixture.basic_lands()), [] as Array[DeckbuilderCard])
+	_fixture.own("lightning_bolt")
+	assert_true(_fixture.held_mods.has_candidates(red, _fixture.collection, Fixture.basic_lands()))
+
+
+## The card as a Mod would make it, which the Collection Window shows before the Mod is applied,
+## is a copy: the card itself is not changed.
+func test_a_card_with_a_mod_is_a_copy_and_the_card_is_not_changed() -> void:
+	var ember: Mod = DeckbuilderSample.cycling_mod("Ember", MmMana.Type.RED)
+	var bears: DeckbuilderCard = _fixture.own("grizzly_bears")
+
+	var copy: DeckbuilderCard = bears.with_mod(ember)
+
+	assert_eq(copy.mana_value(), 3)
+	assert_eq(copy.mods, [ember] as Array[Mod])
+	assert_eq(bears.mana_value(), 2)
+	assert_eq(bears.mods, [] as Array[Mod])
+	assert_eq(bears.run_card.modifications.size(), 0)

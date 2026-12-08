@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_eoxfc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_lltmr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flying_ability.gd" id="2_tg2js"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_k3rra"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_lpfch"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="4_xai7e"]
+[ext_resource type="Resource" path="res://content/tokens/blood.tres" id="5_1oyp4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="6_j8wo3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="7_mwl5d"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_2qsun"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="9_k8yyp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="10_oi4k2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="11_bl0eh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/source_selection.gd" id="12_s2rv7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/put_counters_effect.gd" id="13_phm3t"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="14_bp777"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/gain_life_effect.gd" id="15_4q4tc"]
+
+[sub_resource type="Resource" id="Resource_h0c8b"]
+script = ExtResource("2_tg2js")
+
+[sub_resource type="Resource" id="Resource_4mff3"]
+script = ExtResource("4_xai7e")
+token = ExtResource("5_1oyp4")
+
+[sub_resource type="Resource" id="Resource_ux2v0"]
+script = ExtResource("9_k8yyp")
+
+[sub_resource type="Resource" id="Resource_3hc83"]
+script = ExtResource("10_oi4k2")
+any_from_zone = false
+to_zone = 2
+filter = SubResource("Resource_ux2v0")
+whose = 2
+
+[sub_resource type="Resource" id="Resource_thujy"]
+script = ExtResource("7_mwl5d")
+trigger = SubResource("Resource_3hc83")
+effects = Array[ExtResource("3_lpfch")]([SubResource("Resource_4mff3")])
+
+[sub_resource type="Resource" id="Resource_hlgbk"]
+script = ExtResource("11_bl0eh")
+value = 1
+
+[sub_resource type="Resource" id="Resource_wadot"]
+script = ExtResource("12_s2rv7")
+
+[sub_resource type="Resource" id="Resource_grvod"]
+script = ExtResource("13_phm3t")
+amount = SubResource("Resource_hlgbk")
+recipients = SubResource("Resource_wadot")
+
+[sub_resource type="Resource" id="Resource_pyaaj"]
+script = ExtResource("11_bl0eh")
+value = 1
+
+[sub_resource type="Resource" id="Resource_jdisb"]
+script = ExtResource("14_bp777")
+
+[sub_resource type="Resource" id="Resource_fxbmx"]
+script = ExtResource("15_4q4tc")
+amount = SubResource("Resource_pyaaj")
+players = SubResource("Resource_jdisb")
+
+[sub_resource type="Resource" id="Resource_3e0tj"]
+script = ExtResource("9_k8yyp")
+card_type = 0
+
+[sub_resource type="Resource" id="Resource_je0a2"]
+script = ExtResource("10_oi4k2")
+any_from_zone = false
+any_to_zone = true
+filter = SubResource("Resource_3e0tj")
+whose = 1
+is_sacrifice_only = true
+
+[sub_resource type="Resource" id="Resource_cp3a1"]
+script = ExtResource("7_mwl5d")
+trigger = SubResource("Resource_je0a2")
+effects = Array[ExtResource("3_lpfch")]([SubResource("Resource_grvod"), SubResource("Resource_fxbmx")])
+
+[sub_resource type="Resource" id="Resource_eueyo"]
+script = ExtResource("2_lltmr")
+generic = 3
+symbols = Array[int]([2, 2])
+
+[resource]
+script = ExtResource("3_k3rra")
+name = "Moonstone Eulogist"
+card_types = Array[int]([1])
+subtypes = Array[String](["Bat", "Warlock"])
+mana_cost = SubResource("Resource_eueyo")
+power = 4
+toughness = 4
+abilities = Array[ExtResource("1_eoxfc")]([SubResource("Resource_h0c8b"), SubResource("Resource_thujy"), SubResource("Resource_cp3a1")])
+rarity = 2

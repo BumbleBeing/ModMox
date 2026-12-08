@@ -767,6 +767,12 @@ func _emit() -> void:
 		made.payment_left = _payment_left.copy()
 	elif not _engine.is_over() and _engine.pending_decision().player_id == HERO and not _is_passing_for_hero:
 		made.decision = _engine.pending_decision()
+	var choosing: ChoosePermanentsDecision = \
+		null if _engine.is_over() else _engine.pending_decision() as ChoosePermanentsDecision
+	if choosing != null:
+		# Game ADR 0127: whoever is choosing, so the Hero sees their own losses while the
+		# Villain thinks. All of it is known to both players.
+		made.bound_to_sacrifice = choosing.bound_ids.duplicate()
 	var entries: Array[MmEvent] = _engine.event_log()
 	# ADR 0015: a rewind only shortens the log, so it hands out nothing and is never
 	# animated; what happens afterwards is counted from the shorter log.

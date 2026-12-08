@@ -23,3 +23,7 @@ The Agent was fixed as well, for the casts that are still offered and then rewin
 A cast can still be offered and then rewind, as when a target doesn't earn a cost reduction some target could (ADR 0050's second addendum), or when a player taps permanents for a cost that its mana then needs. CR 728 covers both, as before.
 
 Left out until a card needs it (ADR 0001): an activated ability whose cost both taps permanents and holds mana is still checked one part at a time (`_may_activate()`).
+
+## Second addendum: overload, an alternative cost that changes the spell
+
+Rise and Shine brought overload (engine ADR 0126), a third alternative cost that comes with its keyword, as flashback's and bestow's do. **Casting for it is a further cast from the hand, `CastSpellAction.is_overloaded`, offered after the cast for an alternative cost**: its cost is reduced, paid with any additional cost and leaves the mana value as this ADR says. Unlike Zahid's, it changes the spell, every "target" made "each", so the spell is marked overloaded on the stack, and a copy of it is too.

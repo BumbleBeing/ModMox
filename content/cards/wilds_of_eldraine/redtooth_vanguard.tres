@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_e3hyp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/trample_ability.gd" id="2_f3cjc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_ythe6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_bpe6h"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_nkb0e"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/return_to_hand_effect.gd" id="4_m4xbg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/source_selection.gd" id="5_mgv3t"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/may_pay_effect.gd" id="7_xsffg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="8_acpuv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="9_huj6q"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_4a0xy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="11_cg50x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="12_u48u4"]
+
+[sub_resource type="Resource" id="Resource_ial07"]
+script = ExtResource("2_f3cjc")
+
+[sub_resource type="Resource" id="Resource_58e7t"]
+script = ExtResource("5_mgv3t")
+
+[sub_resource type="Resource" id="Resource_vor14"]
+script = ExtResource("4_m4xbg")
+selection = SubResource("Resource_58e7t")
+
+[sub_resource type="Resource" id="Resource_67vqj"]
+script = ExtResource("2_ythe6")
+generic = 2
+
+[sub_resource type="Resource" id="Resource_ppa1p"]
+script = ExtResource("7_xsffg")
+mana_cost = SubResource("Resource_67vqj")
+effect = SubResource("Resource_vor14")
+
+[sub_resource type="Resource" id="Resource_7s0oy"]
+script = ExtResource("11_cg50x")
+card_type = 2
+
+[sub_resource type="Resource" id="Resource_m3qdy"]
+script = ExtResource("12_u48u4")
+filter = SubResource("Resource_7s0oy")
+whose = 1
+
+[sub_resource type="Resource" id="Resource_c4dua"]
+script = ExtResource("9_huj6q")
+trigger = SubResource("Resource_m3qdy")
+effects = Array[ExtResource("3_nkb0e")]([SubResource("Resource_ppa1p")])
+is_triggered_from_graveyard = true
+
+[sub_resource type="Resource" id="Resource_vs1f3"]
+script = ExtResource("2_ythe6")
+generic = 1
+symbols = Array[int]([4])
+
+[resource]
+script = ExtResource("3_bpe6h")
+name = "Redtooth Vanguard"
+card_types = Array[int]([1])
+subtypes = Array[String](["Elf", "Warrior"])
+mana_cost = SubResource("Resource_vs1f3")
+power = 3
+toughness = 1
+abilities = Array[ExtResource("1_e3hyp")]([SubResource("Resource_ial07"), SubResource("Resource_c4dua")])
+rarity = 1

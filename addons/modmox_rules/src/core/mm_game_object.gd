@@ -77,6 +77,10 @@ var overloaded_amounts: Array[int] = []
 ## they had on the battlefield, so "the sacrificed creature" finds them as they last existed
 ## (CR 608.2h, engine ADR 0098). Empty for anything else.
 var sacrificed_object_ids: Array[int] = []
+## For a spell or ability on the stack: the excess damage (CR 120.10) its own effects have
+## dealt so far as it resolves, for "if excess damage was dealt this way"
+## (ExcessDamageDealtThisWayCondition, engine ADR 0128). 0 for anything else.
+var excess_damage_dealt: int = 0
 ## For a delayed triggered ability on the stack: what the ability that created it
 ## remembered, so "it" (MovedCardsSelection) finds that token (engine ADR 0103). Empty for
 ## anything else.
@@ -105,6 +109,10 @@ var is_on_adventure: bool = false
 ## an Aura enchantment with enchant creature that is no creature, until it ceases to be
 ## bestowed, which it does once it becomes unattached (CR 702.103f).
 var is_bestowed: bool = false
+## For a spell on the stack: cast for its overload cost, or a copy of one (CR 702.96a,
+## 707.10, engine ADR 0126), so its characteristics have every "target" made "each"
+## (MmGameState.overloaded_of()). Once it leaves the stack it is a new object (ADR 0008).
+var is_overloaded: bool = false
 ## For a spell on the stack: cast from the top of its owner's library with a
 ## CastFromTopOfLibraryAbility's permission (ADR 0054). Both players see it.
 var cast_from_library: bool = false
@@ -165,6 +173,12 @@ var triggered_game_turn: Dictionary[int, int] = {}
 ## place among its abilities: the Game Turn each was last activated in (CR 602.5b, ADR
 ## 0036's addendum). One is Spent while its Game Turn is the current one.
 var activated_game_turn: Dictionary[int, int] = {}
+## The players who have made this object the target of a spell or ability they control, by
+## player ID: the Game Turn each last did, for "becomes the target of a spell or ability you
+## control for the first time each turn" (engine ADR 0062's addendum). Its first time has
+## passed for a player while their Game Turn is the current one, so nothing has to clear it
+## as a turn begins.
+var targeted_game_turn: Dictionary[int, int] = {}
 ## For a card in exile: the object whose ability exiled it, so that object's linked ability
 ## can find "the exiled card" (CR 607.2a); 0 for anything else. The object that exiled it
 ## may have left the battlefield since, and is then known only by this ID.
@@ -248,6 +262,7 @@ func duplicate_object() -> MmGameObject:
 	copy.divided_shares = divided_shares.duplicate()
 	copy.overloaded_amounts = overloaded_amounts.duplicate()
 	copy.sacrificed_object_ids = sacrificed_object_ids.duplicate()
+	copy.excess_damage_dealt = excess_damage_dealt
 	copy.moved_object_ids = moved_object_ids.duplicate()
 	copy.paid_x = paid_x
 	copy.cast_with_flashback = cast_with_flashback
@@ -256,6 +271,7 @@ func duplicate_object() -> MmGameObject:
 	copy.is_adventure_spell = is_adventure_spell
 	copy.is_on_adventure = is_on_adventure
 	copy.is_bestowed = is_bestowed
+	copy.is_overloaded = is_overloaded
 	copy.cast_from_library = cast_from_library
 	copy.cast_from_zone_kind = cast_from_zone_kind
 	copy.is_being_cast_from_library = is_being_cast_from_library
@@ -276,6 +292,7 @@ func duplicate_object() -> MmGameObject:
 	copy.permission_used_spell_name = permission_used_spell_name.duplicate()
 	copy.triggered_game_turn = triggered_game_turn.duplicate()
 	copy.activated_game_turn = activated_game_turn.duplicate()
+	copy.targeted_game_turn = targeted_game_turn.duplicate()
 	copy.exiled_with_object_id = exiled_with_object_id
 	copy.became_object_id = became_object_id
 	copy.returns_when_exiler_leaves = returns_when_exiler_leaves
@@ -330,6 +347,12 @@ func has_activated_in(ability_index: int, game_turn: int) -> bool:
 	return activated_game_turn.get(ability_index, -1) == game_turn
 
 
+## Whether [param player_id] made this object the target of a spell or ability they control
+## in [param game_turn].
+func was_targeted_by_in(player_id: int, game_turn: int) -> bool:
+	return targeted_game_turn.get(player_id, -1) == game_turn
+
+
 ## The zone holding this object, or null while it is between zones.
 func zone() -> MmZone:
 	return null if _zone_ref == null else _zone_ref.get_ref() as MmZone
@@ -361,7 +384,8 @@ func become_copy() -> void:
 
 
 ## Event-only: gives this copy of a spell the choices [param original] was cast with: its
-## mode, its X, its targets and their division, and whether its optional additional cost was paid (CR 707.10).
+## mode, its X, its targets and their division, whether its optional additional cost was paid,
+## and whether it was overloaded (CR 707.10, engine ADR 0126).
 ## Later: whether it is an Adventure (CR 715.3), once a card can copy one (engine ADR 0078).
 func record_copied_choices(original: MmGameObject) -> void:
 	chosen_mode = original.chosen_mode
@@ -370,6 +394,7 @@ func record_copied_choices(original: MmGameObject) -> void:
 	divided_shares = original.divided_shares.duplicate()
 	overloaded_amounts = original.overloaded_amounts.duplicate()
 	paid_optional_additional_cost = original.paid_optional_additional_cost
+	is_overloaded = original.is_overloaded
 	targets = original.targets.duplicate()  # MmReferences never change, so sharing them is safe.
 
 
@@ -497,6 +522,12 @@ func record_bestowed() -> void:
 	is_bestowed = true
 
 
+## Event-only: marks a spell cast for its overload cost (CR 702.96a), as it is put on the
+## stack.
+func record_overloaded() -> void:
+	is_overloaded = true
+
+
 ## Event-only: it ceases to be bestowed (CR 702.103e-f).
 func end_bestowed() -> void:
 	is_bestowed = false
@@ -561,6 +592,12 @@ func record_activated(ability_index: int, game_turn: int) -> void:
 	activated_game_turn[ability_index] = game_turn
 
 
+## Event-only: [param player_id] made this object the target of a spell or ability they
+## control in [param game_turn].
+func record_targeted(player_id: int, game_turn: int) -> void:
+	targeted_game_turn[player_id] = game_turn
+
+
 ## Event-only: records the creature type chosen as this permanent entered (CR 614.12).
 func record_chosen_creature_type(creature_type: String) -> void:
 	chosen_creature_type = creature_type
@@ -596,6 +633,12 @@ func set_divided_shares(first_place: int, shares: Array[int]) -> void:
 ## cost (engine ADR 0098).
 func record_sacrificed(ids: Array[int]) -> void:
 	sacrificed_object_ids.append_array(ids)
+
+
+## Event-only: records [param amount] more excess damage dealt by this spell's or ability's
+## own effects (CR 120.10, engine ADR 0128).
+func record_excess_damage(amount: int) -> void:
+	excess_damage_dealt += amount
 
 
 ## Event-only: records the target chosen for place [param index] of the targets.

@@ -171,6 +171,25 @@ func is_untapping() -> bool:
 	return is_picking_permanents() and (_decision as ChoosePermanentsDecision).purpose == ChoosePermanentsDecision.Purpose.UNTAP
 
 
+## Whether the permanents are picked for an effect that sacrifices them, or keeps one and
+## sacrifices the rest, as Accursed Marauder's or the Mod Cataclysmic's asks (game ADR
+## 0127): the click that makes the last pick answers, so the pass button has nothing to
+## confirm, and pointing at a candidate shows what picking it would sacrifice.
+func is_sacrificing_for_effect() -> bool:
+	var pick: ChoosePermanentsDecision = _decision as ChoosePermanentsDecision
+	return pick != null and pick.is_for_effect and (pick.purpose == ChoosePermanentsDecision.Purpose.SACRIFICE
+		or pick.purpose == ChoosePermanentsDecision.Purpose.KEEP)
+
+
+## What picking [param object_id] would sacrifice, as the decision answers it: that
+## permanent, or for a keep every other candidate (game ADR 0127).
+func sacrificed_by_picking(object_id: int) -> Array[int]:
+	var pick: ChoosePermanentsDecision = _decision as ChoosePermanentsDecision
+	if pick == null:
+		return [] as Array[int]
+	return pick.sacrificed_with([object_id] as Array[int])
+
+
 ## What confirming the permanents picked does, on the pass button: "Untap nothing" with none
 ## picked and "Confirm untap" otherwise, for lands to untap; "Tap 3" for anything else.
 func permanents_confirm_text() -> String:

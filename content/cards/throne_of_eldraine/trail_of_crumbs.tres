@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_m5kx7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_1lxk0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_w47d6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_887r0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="3_htgjp"]
+[ext_resource type="Resource" path="res://content/tokens/food.tres" id="4_survu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_8ufjn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="6_u43os"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="7_5snrf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="8_bx2hu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="9_wmmeo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="10_d6xl3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_permanent_filter.gd" id="11_0qpb1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/look_at_top_cards_effect.gd" id="12_fhb6w"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/may_pay_effect.gd" id="14_qeoxb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_subtype_filter.gd" id="15_lu7d4"]
+
+[sub_resource type="Resource" id="Resource_j7p87"]
+script = ExtResource("3_htgjp")
+token = ExtResource("4_survu")
+
+[sub_resource type="Resource" id="Resource_lkael"]
+script = ExtResource("8_bx2hu")
+
+[sub_resource type="Resource" id="Resource_ky5m3"]
+script = ExtResource("9_wmmeo")
+filter = SubResource("Resource_lkael")
+
+[sub_resource type="Resource" id="Resource_kl1a6"]
+script = ExtResource("6_u43os")
+trigger = SubResource("Resource_ky5m3")
+effects = Array[ExtResource("2_1lxk0")]([SubResource("Resource_j7p87")])
+
+[sub_resource type="Resource" id="Resource_ire82"]
+script = ExtResource("10_d6xl3")
+value = 2
+
+[sub_resource type="Resource" id="Resource_wvu4y"]
+script = ExtResource("11_0qpb1")
+
+[sub_resource type="Resource" id="Resource_rh67t"]
+script = ExtResource("12_fhb6w")
+amount = SubResource("Resource_ire82")
+filter = SubResource("Resource_wvu4y")
+is_rest_in_any_order = true
+
+[sub_resource type="Resource" id="Resource_18xmr"]
+script = ExtResource("2_w47d6")
+generic = 1
+
+[sub_resource type="Resource" id="Resource_x0iy3"]
+script = ExtResource("14_qeoxb")
+mana_cost = SubResource("Resource_18xmr")
+effect = SubResource("Resource_rh67t")
+
+[sub_resource type="Resource" id="Resource_eg4vj"]
+script = ExtResource("15_lu7d4")
+subtype = "Food"
+
+[sub_resource type="Resource" id="Resource_xx5kw"]
+script = ExtResource("9_wmmeo")
+any_from_zone = false
+any_to_zone = true
+filter = SubResource("Resource_eg4vj")
+whose = 1
+is_sacrifice_only = true
+
+[sub_resource type="Resource" id="Resource_wh7nx"]
+script = ExtResource("6_u43os")
+trigger = SubResource("Resource_xx5kw")
+effects = Array[ExtResource("2_1lxk0")]([SubResource("Resource_x0iy3")])
+
+[sub_resource type="Resource" id="Resource_b81pp"]
+script = ExtResource("2_w47d6")
+generic = 1
+symbols = Array[int]([4])
+
+[resource]
+script = ExtResource("3_887r0")
+name = "Trail of Crumbs"
+card_types = Array[int]([2])
+mana_cost = SubResource("Resource_b81pp")
+abilities = Array[ExtResource("1_m5kx7")]([SubResource("Resource_kl1a6"), SubResource("Resource_wh7nx")])
+rarity = 1

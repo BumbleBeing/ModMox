@@ -48,6 +48,27 @@ func test_a_full_agent_chooses_to_fight_when_its_creature_wins() -> void:
 	assert_eq((engine.pending_decision() as ChooseModeDecision).modes[answer], 1, "The fight kills the Bear for nothing.")
 
 
+
+func test_a_full_agent_fights_in_its_main_phase_when_only_the_main_phase_bonus_wins_the_fight() -> void:
+	# Tail Swipe's +1/+1 comes only in its caster's main phase (engine ADR 0083's addendum): the
+	# Bear's 2 can't kill the Wall, but as a 3/3 it does and lives.
+	var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Bear", 2, 2)], [Scenario.creature("Wall", 2, 3)], [_swipe()])
+	assert_not_null(engine, "No seed gave the needed hand.")
+	var agent: AiAgent = AiAgent.new()
+
+	# The Agent plays the Hero's precombat main phase; the Villain passes.
+	for _decision: int in 60:
+		if engine.is_over() or engine.game_state().step != MmTurn.Step.PRECOMBAT_MAIN:
+			break
+		var pending: MmPendingDecision = engine.pending_decision()
+		if pending.player_id == engine.hero().id:
+			assert_eq(AiScenario.let_answer(engine, agent), "")
+		else:
+			assert_eq(engine.submit(Scenario.default_answer(pending)), "")
+
+	assert_ne(Scenario.card_in_graveyard(engine, engine.villain(), "Wall"), -1, "Swipe was cast before combat.")
+	assert_ne(Scenario.permanent_named(engine, engine.hero().id, "Bear"), -1)
+
 ## Bushwhack as a sorcery costing {0}: "Choose one — • Search your library for a basic land
 ## card, reveal it, put it into your hand, then shuffle. • Target creature you control
 ## fights target creature you don't control."
@@ -68,3 +89,13 @@ func _casting_fight(hero_creatures: Array[MmCardDefinition], villain_creatures: 
 	assert_eq(engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision, fight)), "")
 	assert_true(engine.pending_decision() is ChooseTargetDecision)
 	return engine
+
+
+## Tail Swipe as an instant costing {0}: "Choose target creature you control and target
+## creature you don't control. If you cast this spell during your main phase, the creature you
+## control gets +1/+1 until end of turn. Then those creatures fight each other."
+func _swipe() -> MmCardDefinition:
+	return Scenario.instant("Swipe", Scenario.mana_cost(0),
+		[Scenario.target(Scenario.creature_you_control()), Scenario.target(Scenario.creature_you_dont_control())],
+		[Scenario.if_then(Scenario.cast_during_main_phase(), Scenario.until_end_of_turn(Scenario.modify_pt(1, 1, Scenario.targeted(0)))),
+			Scenario.fight(Scenario.targeted(0), Scenario.targeted(1))])

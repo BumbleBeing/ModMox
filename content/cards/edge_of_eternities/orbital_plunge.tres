@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_vk0vc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_ls5wp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_xuc43"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_bfr6s"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_bro0c"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_7ojfa"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/deal_damage_effect.gd" id="5_plt13"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/conditions/excess_damage_dealt_this_way_condition.gd" id="6_o2typ"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="7_wbcx3"]
+[ext_resource type="Resource" path="res://content/tokens/lander.tres" id="8_lnynl"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/if_effect.gd" id="9_rb4l7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="10_llp5n"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="11_6l44q"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="12_xhm33"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="13_ss54c"]
+
+[sub_resource type="Resource" id="Resource_f3cuh"]
+script = ExtResource("3_bro0c")
+value = 6
+
+[sub_resource type="Resource" id="Resource_eahf0"]
+script = ExtResource("4_7ojfa")
+
+[sub_resource type="Resource" id="Resource_lwfm4"]
+script = ExtResource("5_plt13")
+amount = SubResource("Resource_f3cuh")
+recipients = SubResource("Resource_eahf0")
+
+[sub_resource type="Resource" id="Resource_uywfj"]
+script = ExtResource("6_o2typ")
+
+[sub_resource type="Resource" id="Resource_n5slq"]
+script = ExtResource("7_wbcx3")
+token = ExtResource("8_lnynl")
+
+[sub_resource type="Resource" id="Resource_nh10r"]
+script = ExtResource("9_rb4l7")
+condition = SubResource("Resource_uywfj")
+effect = SubResource("Resource_n5slq")
+
+[sub_resource type="Resource" id="Resource_s6yp8"]
+script = ExtResource("13_ss54c")
+
+[sub_resource type="Resource" id="Resource_j1o4t"]
+script = ExtResource("11_6l44q")
+filter = SubResource("Resource_s6yp8")
+
+[sub_resource type="Resource" id="Resource_qo23u"]
+script = ExtResource("12_xhm33")
+targets = Array[ExtResource("11_6l44q")]([SubResource("Resource_j1o4t")])
+effects = Array[ExtResource("2_ls5wp")]([SubResource("Resource_lwfm4"), SubResource("Resource_nh10r")])
+
+[sub_resource type="Resource" id="Resource_x3v64"]
+script = ExtResource("2_xuc43")
+generic = 3
+symbols = Array[int]([3])
+
+[resource]
+script = ExtResource("3_bfr6s")
+name = "Orbital Plunge"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_x3v64")
+abilities = Array[ExtResource("1_vk0vc")]([SubResource("Resource_qo23u")])

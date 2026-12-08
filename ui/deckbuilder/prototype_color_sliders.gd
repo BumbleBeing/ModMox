@@ -17,7 +17,7 @@ extends SceneTree
 const MATCHES: int = 96
 ## The background colors that follow the pane color, kept as much darker or lighter than a
 ## pane as they are now.
-const FAMILY: Array[String] = ["BENCH", "PANE", "PANE_BORDER", "MODIFY_PANEL", "SUBPANEL", "INSPECTOR_PANEL",
+const FAMILY: Array[String] = ["BENCH", "PANE", "PANE_BORDER", "SUBPANEL", "INSPECTOR_PANEL",
 	"SUBPANEL_BORDER"]
 
 const SHADER: String = """

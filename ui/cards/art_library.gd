@@ -94,6 +94,22 @@ func is_ready(key: String) -> bool:
 	return not has_art(key)
 
 
+## Takes every picture asked for and not yet handed over, waiting for those a worker thread
+## is still loading, and keeps it.
+func take_requested() -> void:
+	for key: String in _loading.keys():
+		_loading.erase(key)
+		_keep(key, ResourceLoader.load_threaded_get(_path(key)) as Texture2D)
+
+
+## Has the shared library, if one was made, take everything it asked for. Godot counts a
+## picture asked for and never taken as leaked when it quits (conventions, "The run ends
+## clean"), so a test run ends with this (tests/support/end_clean.gd).
+static func take_shared_requests() -> void:
+	if _shared != null:
+		_shared.take_requested()
+
+
 ## Whether a worker thread is loading [param key]'s art, or has loaded it and no one has
 ## asked for it since.
 func is_loading(key: String) -> bool:

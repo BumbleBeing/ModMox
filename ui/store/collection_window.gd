@@ -35,6 +35,15 @@ extends Control
 ##   Hero pick a card. Any card may be lost, and the foot names the Decks the selected one is
 ##   in; a card the Hex is not applicable to is gray. Lose, or Confirm, hands the selected card
 ##   back and closes the window; Close leaves the Dilemma unanswered.
+##   Apply a Mod (ADR 0029, amended on 2026-12-07): opened over the Satchel from a held Mod's
+##   entry, headed "Apply" and the Mod's name with its Mod Icon turning beside it, and what the
+##   Mod does on a line under that. It shows only the cards the Mod is applicable to, as they
+##   are, and after them one free basic land of each type for a Mod that accepts lands, each
+##   standing for a fresh copy; no card is gray. The Inspector shows the card under the cursor,
+##   or the one selected, as the Mod would make it. Opened from the deckbuilder, a card in the
+##   Working Deck is tagged "In this Deck" in place of its count of Decks. Apply puts the Mod
+##   on the selected card for good, with no question after, and closes the window, even while
+##   another copy of the Mod is held.
 
 ## Cards were sold, and the gold changed.
 signal sold
@@ -46,20 +55,28 @@ signal duplicated
 signal closed
 ## A card was picked for a Dilemma's Choice; the window is closing.
 signal picked(card: DeckbuilderCard)
+## The Mod was applied to a card; the window is closing.
+signal applied(card: DeckbuilderCard)
 
 ## What the window is opened for.
-enum Use { SELL, REMOVE, DUPLICATE, LOSE, HEX }
+enum Use { SELL, REMOVE, DUPLICATE, LOSE, HEX, APPLY }
 
 const TITLES: Dictionary[Use, String] = {
 	Use.SELL: "Sell Cards", Use.REMOVE: "Remove Mods/Hexes", Use.DUPLICATE: "Duplicate a Card",
-	Use.LOSE: "Lose a Card", Use.HEX: "Choose a Card for the Hex",
+	Use.LOSE: "Lose a Card", Use.HEX: "Choose a Card for the Hex", Use.APPLY: "Apply %s",
 }
 const CONFIRMS: Dictionary[Use, String] = {
 	Use.SELL: "Sell", Use.REMOVE: "Remove", Use.DUPLICATE: "Duplicate", Use.LOSE: "Lose", Use.HEX: "Confirm",
+	Use.APPLY: "Apply",
 }
 const CHOOSE_ONE: String = "Choose one to remove."
 const NOTHING_TO_REMOVE: String = "None of your cards has a Mod or a Hex."
 const CLOSE: String = "Close"
+## The tag of a card in the Working Deck, when the window is opened from the deckbuilder.
+const IN_THIS_DECK: String = "In this Deck"
+## The room under the title for what the Mod being applied does.
+const MOD_WORDS_HEIGHT: float = 34.0
+const MOD_WORDS_SIZE: int = 22
 const DIM: Color = Color(0, 0, 0, 0.6)
 const WINDOW: Rect2 = Rect2(12, 12, 1896, 1056)
 const PAD: float = 14.0
@@ -88,6 +105,13 @@ var _run: Run = null
 var _use: Use = Use.SELL
 ## For a pick, whether a card may be picked; any card when it is not set.
 var _accepts: Callable = Callable()
+## For applying a Mod: the Mod, the cards it could go on, a free basic land of each type last,
+## and the Working Deck of the deckbuilder it was opened from, or null.
+var _mod: Mod = null
+var _candidates: Array[DeckbuilderCard] = []
+var _working_deck: WorkingDeck = null
+var _mod_icon: ModIcon = null
+var _mod_words: SymbolLabel = null
 var _ease_seconds: float = 0.0
 var _count_seconds: float = 0.0
 var _window: Panel = null
@@ -149,6 +173,24 @@ static func for_pick(host: Control, run: Run, ease_seconds: float, use: Use, acc
 	return made
 
 
+## A Collection Window over everything on [param host] for applying [param mod], which
+## [param run] holds, to one of the cards it could go on (HeldMods.candidates()), easing over
+## [param ease_seconds]. Opened from the deckbuilder, [param working_deck] is the Deck being
+## built. Its applied signal hands back the card the Mod went on.
+static func for_mod(host: Control, run: Run, ease_seconds: float, mod: Mod, working_deck: WorkingDeck = null) \
+		-> CollectionWindow:
+	var made: CollectionWindow = CollectionWindow.new()
+	made._run = run
+	made._use = Use.APPLY
+	made._mod = mod
+	made._working_deck = working_deck
+	made._candidates = run.held_mods.candidates(mod, run.collection, run.basic_lands)
+	made._ease_seconds = ease_seconds
+	host.add_child(made)
+	made._build()
+	return made
+
+
 ## "Currently in Aggro", "Currently in Aggro and Control" or "Currently in Aggro, Control,
 ## and Midrange": the Decks a card being sold is in, or nothing for none.
 static func currently_in(decks: Array[String]) -> String:
@@ -193,6 +235,21 @@ func _input(event: InputEvent) -> void:
 
 func title_text() -> String:
 	return _title.text
+
+
+## The Mod being applied, or null.
+func mod() -> Mod:
+	return _mod
+
+
+## The Mod Icon beside the title while a Mod is being applied, or null.
+func mod_icon() -> ModIcon:
+	return _mod_icon
+
+
+## What the Mod being applied does, as written under the title, or "".
+func mod_words() -> String:
+	return _mod_words.written() if _mod_words != null else ""
 
 
 ## What the window was opened for.
@@ -319,6 +376,9 @@ func close_button() -> Button:
 
 func close() -> void:
 	closed.emit()
+	# A window that is fading out neither follows the cursor nor makes faces: a free basic land
+	# that took the Mod has a new identity, which no cell here is kept under.
+	set_process(false)
 	Easing.fade_out_and_free(self, _ease_seconds)
 
 
@@ -343,6 +403,9 @@ func _build() -> void:
 	_title.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_window.add_child(_title)
 	var top: float = TITLE_HEIGHT + 8.0
+	if _use == Use.APPLY:
+		_head_with_mod()
+		top += MOD_WORDS_HEIGHT
 	var body_height: float = WINDOW.size.y - top - PAD - FOOT_HEIGHT - GAP
 	_inspector = StoreLook.add_inspector(_window, Rect2(PAD, top, INSPECTOR_WIDTH, body_height))
 	var left: float = PAD + INSPECTOR_WIDTH + GAP
@@ -353,6 +416,57 @@ func _build() -> void:
 	_lay_out_grid(true)
 	_show_foot()
 	Easing.fade_in(self, _ease_seconds)
+
+
+## Heads the window with the Mod being applied: "Apply" and its name, its Mod Icon turning at
+## the left of them, and what it does on a line under them.
+func _head_with_mod() -> void:
+	_title.text = TITLES[Use.APPLY] % _mod.name
+	_mod_icon = ModIcon.turning(_mod.rarity)
+	var wide: float = _title.get_minimum_size().x
+	_mod_icon.position = Vector2(roundf((WINDOW.size.x - wide) / 2.0) - ModIcon.SIZE - 12.0,
+			6.0 + roundf((TITLE_HEIGHT - ModIcon.SIZE) / 2.0))
+	_mod_icon.size = Vector2(ModIcon.SIZE, ModIcon.SIZE)
+	_window.add_child(_mod_icon)
+	_mod_words = SymbolLabel.new()
+	_mod_words.set_font_size(MOD_WORDS_SIZE)
+	_mod_words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_mod_words.position = Vector2(PAD, TITLE_HEIGHT + 2.0)
+	_mod_words.size = Vector2(WINDOW.size.x - 2.0 * PAD, MOD_WORDS_HEIGHT)
+	_mod_words.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_mod_words.write_in(ModText.of(_mod), StoreLook.TEXT)
+	_window.add_child(_mod_words)
+
+
+## The cards the window is opened over: the Collection's, or for applying a Mod the cards it
+## could go on.
+func _cards() -> Array[DeckbuilderCard]:
+	return _candidates.duplicate() if _use == Use.APPLY else _run.collection.cards()
+
+
+## The card of the window's with identity [param id], or null.
+func _card(id: int) -> DeckbuilderCard:
+	if _use != Use.APPLY:
+		return _run.collection.card(id)
+	for candidate: DeckbuilderCard in _candidates:
+		if candidate.id == id:
+			return candidate
+	return null
+
+
+## The cards the filter lets through, in its order. Applying a Mod, the free basic lands it
+## lets through come after the Collection's cards, in their own order.
+func _filtered() -> Array[DeckbuilderCard]:
+	if _use != Use.APPLY:
+		return _filter.apply(_run.collection.cards())
+	var owned: Array[DeckbuilderCard] = []
+	var free: Array[DeckbuilderCard] = []
+	for candidate: DeckbuilderCard in _candidates:
+		if _run.collection.owns(candidate):
+			owned.append(candidate)
+		elif _filter.matches(candidate):
+			free.append(candidate)
+	return _filter.apply(owned) + free
 
 
 ## The deckbuilder's pane, shaded in [param fill].
@@ -369,9 +483,8 @@ func _pane(place: Rect2, fill: Color) -> Panel:
 
 func _add_filter_bar(place: Rect2) -> void:
 	var pane: Panel = _pane(place, DeckbuilderLook.PANE)
-	var owned: Array[DeckbuilderCard] = _run.collection.cards()
 	_filter_bar = FilterBar.new()
-	_filter_bar.setup(_filter, _filter.apply(owned).size(), owned.size())
+	_filter_bar.setup(_filter, _filtered().size(), _cards().size())
 	_filter_bar.changed.connect(func() -> void: _lay_out_grid(true))
 	_filter_bar.position = Vector2(8, 8)
 	_filter_bar.size = place.size - Vector2(16, 16)
@@ -437,7 +550,7 @@ func _add_foot(place: Rect2) -> void:
 func _lay_out_grid(resets_scroll: bool) -> void:
 	if _grid == null:
 		return
-	_shown = _filter.apply(_run.collection.cards())
+	_shown = _filtered()
 	for cell: Control in _cells.values():
 		cell.visible = false
 	for index: int in _shown.size():
@@ -451,7 +564,7 @@ func _lay_out_grid(resets_scroll: bool) -> void:
 	_grid.custom_minimum_size = Vector2(0, 2.0 * GRID_PAD.y + rows * (_card_size.y + CARD_GAP.y) - CARD_GAP.y)
 	if resets_scroll:
 		_scroll.scroll_vertical = 0
-	_filter_bar.show_count(_shown.size(), _run.collection.cards().size())
+	_filter_bar.show_count(_shown.size(), _cards().size())
 
 
 ## A card's cell: where its face goes, the ring it wears when it is selected, its tag if it is
@@ -476,8 +589,11 @@ func _make_cell(card: DeckbuilderCard) -> void:
 	cell.add_child(ring)
 	_rings[card.id] = ring
 	var decks: int = _decks_of(card).size()
-	if decks > 0:
+	if _working_deck != null and _working_deck.contains(card):
+		_tags[card.id] = IN_THIS_DECK
+	elif decks > 0:
 		_tags[card.id] = deck_tag(decks)
+	if _tags.has(card.id):
 		cell.add_child(_tag(_tags[card.id]))
 	var cover: Control = Control.new()
 	cover.name = "Cover"
@@ -511,6 +627,9 @@ func _can_take(card: DeckbuilderCard) -> bool:
 			return _run.can_duplicate(card)
 		Use.LOSE, Use.HEX:
 			return not _accepts.is_valid() or bool(_accepts.call(card))
+		Use.APPLY:
+			# Only the cards the Mod could go on are shown.
+			return true
 	return _run.can_sell(card)
 
 
@@ -592,7 +711,7 @@ func _follow_cursor() -> void:
 	var hovered: Control = get_viewport().gui_get_hovered_control()
 	var card: DeckbuilderCard = null
 	if hovered != null and hovered.has_meta(&"card_id"):
-		card = _run.collection.card(hovered.get_meta(&"card_id") as int)
+		card = _card(hovered.get_meta(&"card_id") as int)
 	if card != _hovered:
 		_hovered = card
 		_show_inspected()
@@ -639,10 +758,13 @@ func _unring() -> void:
 ## are offered there, made clickable as soon as they are listed, so nothing is eased.
 func _show_inspected(is_changed: bool = false) -> void:
 	var card: DeckbuilderCard = _selected if _selected != null else _hovered
-	if card == _inspected and not is_changed:
+	# Applying a Mod, a card reads the same selected or not, and is not read again.
+	if card == _inspected and (not is_changed or _use == Use.APPLY):
 		return
 	_inspected = card
-	_inspector.show_card(card, (INSPECTOR_WIDTH - 20.0) / CardGeometry.ASPECT,
+	# Applying a Mod, the Inspector shows the card as the Mod would make it.
+	var read: DeckbuilderCard = card.with_mod(_mod) if _use == Use.APPLY and card != null else card
+	_inspector.show_card(read, (INSPECTOR_WIDTH - 20.0) / CardGeometry.ASPECT,
 			0.0 if _use == Use.REMOVE else _ease_seconds)
 	if _use == Use.REMOVE and card != null and card == _selected:
 		_offer_mods()
@@ -682,6 +804,8 @@ func _show_foot() -> void:
 			if _use == Use.LOSE and _selected != null:
 				_decks_line.text = currently_in(_decks_of(_selected))
 			StoreLook.set_button_price(_confirm, -1, true, _selected != null)
+		Use.APPLY:
+			StoreLook.set_button_price(_confirm, -1, true, _selected != null)
 
 
 func _on_confirm() -> void:
@@ -697,6 +821,8 @@ func _on_confirm() -> void:
 				var card: DeckbuilderCard = _selected
 				close()
 				picked.emit(card)
+		Use.APPLY:
+			_apply()
 
 
 ## Sells every selected card, in the order they were selected: they leave the Collection and
@@ -734,6 +860,16 @@ func _remove() -> void:
 		_select(still)
 	StoreLook.count_gold(_count, _run.gold, _count_seconds)
 	removed.emit()
+
+
+## Puts the Mod on the selected card for good, using one held copy up, and closes the window. A
+## free basic land becomes the Collection's with it, in no Deck (A558, ADR 0029).
+func _apply() -> void:
+	var card: DeckbuilderCard = _selected
+	if card == null or not _run.held_mods.apply(_mod, card, _run.collection):
+		return
+	close()
+	applied.emit(card)
 
 
 ## Duplicates the selected card, which closes the window: a visit has one Duplication.

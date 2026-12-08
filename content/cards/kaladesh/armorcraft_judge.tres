@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_sry87"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_dd3dy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_mdofx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_gxkoa"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/count_value.gd" id="3_h6t6o"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="4_62qvh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="5_0l67v"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/controlled_by_filter.gd" id="6_8db1o"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_counters_filter.gd" id="7_3arms"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="8_p8umv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/each_selection.gd" id="9_5u0hr"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="10_7jdqm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="11_qfiig"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="12_qlw3i"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="13_e7kd2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="14_i3hac"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="15_ihitd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="16_1tji4"]
+
+[sub_resource type="Resource" id="Resource_er8y0"]
+script = ExtResource("5_0l67v")
+
+[sub_resource type="Resource" id="Resource_a6l6o"]
+script = ExtResource("6_8db1o")
+
+[sub_resource type="Resource" id="Resource_g5u0e"]
+script = ExtResource("7_3arms")
+
+[sub_resource type="Resource" id="Resource_hf03i"]
+script = ExtResource("8_p8umv")
+filters = Array[ExtResource("4_62qvh")]([SubResource("Resource_er8y0"), SubResource("Resource_a6l6o"), SubResource("Resource_g5u0e")])
+
+[sub_resource type="Resource" id="Resource_mkkex"]
+script = ExtResource("9_5u0hr")
+filter = SubResource("Resource_hf03i")
+
+[sub_resource type="Resource" id="Resource_cv1xi"]
+script = ExtResource("3_h6t6o")
+selection = SubResource("Resource_mkkex")
+
+[sub_resource type="Resource" id="Resource_wpr5e"]
+script = ExtResource("10_7jdqm")
+
+[sub_resource type="Resource" id="Resource_sv57e"]
+script = ExtResource("11_qfiig")
+amount = SubResource("Resource_cv1xi")
+players = SubResource("Resource_wpr5e")
+
+[sub_resource type="Resource" id="Resource_fi4q5"]
+script = ExtResource("15_ihitd")
+
+[sub_resource type="Resource" id="Resource_iw602"]
+script = ExtResource("16_1tji4")
+filter = SubResource("Resource_fi4q5")
+
+[sub_resource type="Resource" id="Resource_k8mfv"]
+script = ExtResource("13_e7kd2")
+trigger = SubResource("Resource_iw602")
+effects = Array[ExtResource("2_dd3dy")]([SubResource("Resource_sv57e")])
+
+[sub_resource type="Resource" id="Resource_dbdg6"]
+script = ExtResource("2_mdofx")
+generic = 3
+symbols = Array[int]([4])
+
+[resource]
+script = ExtResource("3_gxkoa")
+name = "Armorcraft Judge"
+card_types = Array[int]([1])
+subtypes = Array[String](["Elf", "Artificer"])
+mana_cost = SubResource("Resource_dbdg6")
+power = 3
+toughness = 3
+abilities = Array[ExtResource("1_sry87")]([SubResource("Resource_k8mfv")])
+rarity = 1

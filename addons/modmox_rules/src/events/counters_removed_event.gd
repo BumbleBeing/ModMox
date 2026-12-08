@@ -1,7 +1,7 @@
 class_name CountersRemovedEvent
 extends MmEvent
 ## Counters of one kind are removed from a permanent, as when +1/+1 and -1/-1 counters
-## cancel each other (CR 704.5q).
+## cancel each other (CR 704.5q), a cost removes them, or they are moved (CR 122.5).
 
 var object_id: int
 var kind: MmCounter.Kind

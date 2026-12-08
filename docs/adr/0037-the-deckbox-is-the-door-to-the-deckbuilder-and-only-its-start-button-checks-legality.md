@@ -14,7 +14,7 @@ Amended again (ADR 0124): the run's first Deck is now made for the Hero from the
 - **Quitting there:** a run quit in that deckbuilder resumes as any run does, not in the deckbuilder.
 - **Everywhere else:** the Deckbox is still the only way into the deckbuilder, and Start is still the only place legality is checked.
 
-Mods are applied only in the deckbuilder (ADR 0029), so the Deckbox is also the only way to a Mod's use. The deckbuilder's inspector shows cards and Mods only; Potions and other Items belong to whichever screen shows what the Hero holds (A546).
+Mods were applied only in the deckbuilder when this was decided, so the Deckbox was also the only way to a Mod's use; since 2026-12-07 a Mod is applied from its entry in the Satchel, wherever the Satchel is open (ADR 0029, amended). The deckbuilder's inspector shows cards and Mods only; Potions and other Items belong to whichever screen shows what the Hero holds (A546).
 
 Amended: the Deckbox no longer opens by itself at an encounter. Arriving at one opens the Encounter Reveal first (GLOSSARY.md): a short animation reveals the Villain and rests on a still of the Hero against the Villain, from which the Hero opens the Satchel or starts the encounter. Starting it opens the Deckbox with its Start button, as described above, so the Deck is still chosen knowing who is faced, and Start is still the one place legality is checked. The Encounter Reveal was put in front so that the Hero can change what Armor is Worn against a known Villain as they can change the Deck: Armor is put on and taken off only in the Satchel, which the Deckbox does not open. The Encounter Reveal is not built yet; until its milestone the Deckbox opens by itself as before.
 

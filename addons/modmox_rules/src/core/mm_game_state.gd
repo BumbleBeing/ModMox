@@ -77,6 +77,9 @@ var _computing_layers: bool = false
 ## a definition never changes during an encounter (conventions, hard rule 7). Not game state
 ## either, but a copy starts with what was worked out so far.
 var _printed: Dictionary[MmCardDefinition, MmCharacteristics] = {}
+## What an overloaded spell of each Card Definition asked about so far has
+## (overloaded_of()), frozen and shared as _printed's are (engine ADR 0126).
+var _overloaded: Dictionary[MmCardDefinition, MmCharacteristics] = {}
 
 
 ## Builds the starting state of an encounter, or an empty state when [param setup] is null
@@ -154,6 +157,7 @@ func duplicate_state() -> MmGameState:
 	copy._next_object_id = _next_object_id
 	copy._next_card_id = _next_card_id
 	copy._printed = _printed.duplicate()  # Kept characteristics never change.
+	copy._overloaded = _overloaded.duplicate()
 	return copy
 
 
@@ -337,6 +341,19 @@ func printed_of(definition: MmCardDefinition) -> MmCharacteristics:
 		kept = MmCharacteristics.printed(definition)
 		kept.freeze()
 		_printed[definition] = kept
+	return kept
+
+
+## What an overloaded spell of [param definition] has (CR 702.96a, engine ADR 0126): its
+## printed characteristics with every "target" of its spell ability changed to "each"
+## (OverloadRules.overloaded_characteristics()), worked out the first time it is asked about
+## and kept, as printed_of()'s are. It is shared and its lists are read-only.
+func overloaded_of(definition: MmCardDefinition) -> MmCharacteristics:
+	var kept: MmCharacteristics = _overloaded.get(definition, null)
+	if kept == null:
+		kept = OverloadRules.overloaded_characteristics(definition)
+		kept.freeze()
+		_overloaded[definition] = kept
 	return kept
 
 
@@ -792,6 +809,8 @@ func fingerprint() -> String:
 				entries.append("%d on an adventure" % game_object.id)
 			if game_object.is_bestowed:
 				entries.append("%d bestowed" % game_object.id)
+			if game_object.is_overloaded:
+				entries.append("%d overloaded" % game_object.id)
 			if game_object.cast_from_zone_kind != MmGameObject.NOT_CAST:
 				entries.append("%d cast from %d" % [game_object.id, game_object.cast_from_zone_kind])
 			if game_object.cast_from_library:
@@ -803,6 +822,8 @@ func fingerprint() -> String:
 				entries.append("%d ability %d triggered turn %d" % [game_object.id, index, game_object.triggered_game_turn[index]])
 			for index: int in game_object.activated_game_turn:
 				entries.append("%d ability %d activated turn %d" % [game_object.id, index, game_object.activated_game_turn[index]])
+			for player_id: int in game_object.targeted_game_turn:
+				entries.append("%d targeted by %d turn %d" % [game_object.id, player_id, game_object.targeted_game_turn[player_id]])
 			if game_object.chosen_creature_type != "":
 				entries.append("%d chose %s" % [game_object.id, game_object.chosen_creature_type])
 			if game_object.chosen_x != 0:
@@ -813,6 +834,8 @@ func fingerprint() -> String:
 				entries.append("%d overloaded amounts %s" % [game_object.id, game_object.overloaded_amounts])
 			if not game_object.sacrificed_object_ids.is_empty():
 				entries.append("%d sacrificed %s" % [game_object.id, game_object.sacrificed_object_ids])
+			if game_object.excess_damage_dealt != 0:
+				entries.append("%d excess damage %d" % [game_object.id, game_object.excess_damage_dealt])
 		lines.append("%s [%s]" % [each_zone.describe(), ", ".join(entries)])
 	return "\n".join(lines).sha256_text()
 

@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_1wa5f"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_g1vug"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_i62si"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/counter_effect.gd" id="3_60n7k"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_vtt5v"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_e34eb"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="5_3vojr"]
+[ext_resource type="Resource" path="res://content/tokens/treasure.tres" id="6_qs827"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="7_t7efv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_dquvs"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="9_skw42"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="10_v272p"]
+
+[sub_resource type="Resource" id="Resource_umbkl"]
+script = ExtResource("4_e34eb")
+
+[sub_resource type="Resource" id="Resource_y46am"]
+script = ExtResource("3_60n7k")
+selection = SubResource("Resource_umbkl")
+
+[sub_resource type="Resource" id="Resource_bus3u"]
+script = ExtResource("5_3vojr")
+token = ExtResource("6_qs827")
+
+[sub_resource type="Resource" id="Resource_a5idh"]
+script = ExtResource("10_v272p")
+
+[sub_resource type="Resource" id="Resource_ksvyg"]
+script = ExtResource("8_dquvs")
+filter = SubResource("Resource_a5idh")
+among = 1
+
+[sub_resource type="Resource" id="Resource_gub2m"]
+script = ExtResource("9_skw42")
+targets = Array[ExtResource("8_dquvs")]([SubResource("Resource_ksvyg")])
+effects = Array[ExtResource("2_g1vug")]([SubResource("Resource_y46am"), SubResource("Resource_bus3u")])
+
+[sub_resource type="Resource" id="Resource_st7a1"]
+script = ExtResource("2_i62si")
+generic = 2
+symbols = Array[int]([1])
+
+[resource]
+script = ExtResource("3_vtt5v")
+name = "Hornswoggle"
+card_types = Array[int]([3])
+mana_cost = SubResource("Resource_st7a1")
+abilities = Array[ExtResource("1_1wa5f")]([SubResource("Resource_gub2m")])
+rarity = 1

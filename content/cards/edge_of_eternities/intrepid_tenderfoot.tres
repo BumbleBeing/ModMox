@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_rtgti"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_k1m3k"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/costs/mm_cost.gd" id="2_sqnud"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="3_ivima"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_uxj2k"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="4_a4del"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/source_selection.gd" id="5_r7m1e"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/put_counters_effect.gd" id="6_3jut8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/activated_ability.gd" id="8_j4xx4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="9_3gn10"]
+
+[sub_resource type="Resource" id="Resource_0x2db"]
+script = ExtResource("4_a4del")
+value = 1
+
+[sub_resource type="Resource" id="Resource_comqq"]
+script = ExtResource("5_r7m1e")
+
+[sub_resource type="Resource" id="Resource_oirnf"]
+script = ExtResource("6_3jut8")
+amount = SubResource("Resource_0x2db")
+recipients = SubResource("Resource_comqq")
+
+[sub_resource type="Resource" id="Resource_faarw"]
+script = ExtResource("2_k1m3k")
+generic = 3
+
+[sub_resource type="Resource" id="Resource_5iyx8"]
+script = ExtResource("8_j4xx4")
+mana_cost = SubResource("Resource_faarw")
+effects = Array[ExtResource("3_ivima")]([SubResource("Resource_oirnf")])
+is_sorcery_speed = true
+
+[sub_resource type="Resource" id="Resource_fj85p"]
+script = ExtResource("2_k1m3k")
+generic = 1
+symbols = Array[int]([4])
+
+[resource]
+script = ExtResource("3_uxj2k")
+name = "Intrepid Tenderfoot"
+card_types = Array[int]([1])
+subtypes = Array[String](["Insect", "Citizen"])
+mana_cost = SubResource("Resource_fj85p")
+power = 2
+toughness = 2
+abilities = Array[ExtResource("1_rtgti")]([SubResource("Resource_5iyx8")])

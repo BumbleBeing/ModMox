@@ -1910,6 +1910,50 @@ func test_guiding_hydra_enters_with_x_counters_and_spreads_one_at_the_beginning_
 	assert_eq(Scenario.counters_on(engine, bird, MmCounter.Kind.PLUS_ONE_PLUS_ONE), 1)
 
 
+func test_wildwood_scourge_grows_once_for_each_other_non_hydra_creature_given_counters() -> void:
+	# {X}{G}, a 0/0 Hydra that enters with X +1/+1 counters. Counters put on another non-Hydra
+	# creature you control, or that one enters with (CR 122.6), grow it by one, however many
+	# are put; its own counter, and a Hydra's, do not.
+	const PLUS: MmCounter.Kind = MmCounter.Kind.PLUS_ONE_PLUS_ONE
+	var scourge: MmCardDefinition = _card("core_set_2021", "wildwood_scourge")
+	var elf: MmCardDefinition = Scenario.creature("Green Bird", 0, 1, [Scenario.tap_for_mana(MmMana.Type.GREEN, 3)])
+	var pump: ActivatedAbility = Scenario.activated(Scenario.mana_cost(0), [],
+		[Scenario.put_counters(PLUS, 2, Scenario.each(Scenario.creature_you_control()))])
+	var bear: MmCardDefinition = Scenario.creature("Bear", 2, 2, [pump])
+	var grower: MmCardDefinition = Scenario.creature("Grower", 0, 0, [Scenario.enters_with_counters(Scenario.constant(2))])
+	var pup: MmCardDefinition = Scenario.creature("Pup", 0, 0, [Scenario.enters_with_counters(Scenario.constant(1))])
+	pup.subtypes = ["Hydra"]
+	var hero: Array[MmCardDefinition] = [elf, bear]
+	var hand: Array[MmCardDefinition] = [scourge, grower, pup]
+	var no_cards: Array[MmCardDefinition] = []
+	var engine: MmEngine = Scenario.permanents_ready_with(Scenario.combat_setup(hero, no_cards, hand), hero, no_cards, hand,
+		no_cards, 3, MmTurn.Step.PRECOMBAT_MAIN)
+	assert_not_null(engine, "No seed gave the needed hand.")
+	assert_eq(Scenario.cast_with_x(engine, Scenario.card_in_hand(engine, engine.hero(), "Wildwood Scourge"), 2), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	var id: int = Scenario.permanent_named(engine, engine.hero().id, "Wildwood Scourge")
+	assert_eq(Scenario.counters_on(engine, id, PLUS), 2)
+
+	assert_eq(Scenario.cast_and_resolve(engine, "Grower"), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	assert_eq(Scenario.counters_on(engine, id, PLUS), 3, "Grower entered with two: one trigger.")
+	assert_eq(Scenario.cast_and_resolve(engine, "Pup"), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	assert_eq(Scenario.counters_on(engine, id, PLUS), 3, "A Hydra does not count.")
+
+	var decision: PriorityDecision = engine.pending_decision() as PriorityDecision
+	var bear_id: int = Scenario.permanent_named(engine, engine.hero().id, "Bear")
+	var activate: int = -1
+	for index: int in decision.actions.size():
+		var action: ActivateAbilityAction = decision.actions[index] as ActivateAbilityAction
+		if action != null and action.object_id == bear_id:
+			activate = index
+	assert_eq(engine.submit(activate), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(Scenario.counters_on(engine, id, PLUS), 8, "Two of its own, and one each for Green Bird, Bear and Grower.")
+
+
 func test_ingenious_prodigy_trades_a_counter_for_a_card_at_upkeep_only_while_it_has_one() -> void:
 	# {X}{U}: a 0/1 with skulk that enters with X +1/+1 counters. Its upkeep trigger has an
 	# intervening "if" (CR 603.4), so with no counter left it does not trigger at all.
@@ -2026,6 +2070,34 @@ func test_the_map_token_is_a_colorless_map_artifact_that_sacrifices_itself_to_ha
 
 	assert_eq(Scenario.counters_on(engine, bird_id, MmCounter.Kind.PLUS_ONE_PLUS_ONE), 0 if top_is_land else 1)
 	assert_eq(Scenario.tokens_on_battlefield(engine), [] as Array[int], "Sacrificed, then gone (CR 111.7).")
+
+
+func test_brackish_blunder_creates_a_map_only_when_the_creature_it_returned_was_tapped() -> void:
+	# CR 608.2h: "if it was tapped" reads the creature as it last was on the battlefield,
+	# not the new object in its owner's hand.
+	for was_tapped: bool in [true, false]:
+		var lions: Array[MmCardDefinition] = [Scenario.free_copy(_alpha("savannah_lions"))]
+		var extras: Array[MmCardDefinition] = [Scenario.free_copy(_card("the_lost_caverns_of_ixalan", "brackish_blunder")),
+			Scenario.free_tap("Snare")]
+		var no_cards: Array[MmCardDefinition] = []
+		var engine: MmEngine = Scenario.permanents_ready_with(Scenario.combat_setup(lions, no_cards, extras),
+			lions, no_cards, extras, no_cards, 3, MmTurn.Step.PRECOMBAT_MAIN)
+		assert_not_null(engine, "No seed gave the needed hand.")
+		var hero: MmPlayer = engine.hero()
+		var target: Array[MmReference] = [MmReference.to_object(Scenario.permanent_named(engine, hero.id, "Savannah Lions"))]
+		if was_tapped:
+			assert_eq(Scenario.cast_and_resolve(engine, "Snare", target), "")
+
+		assert_eq(Scenario.cast_and_resolve(engine, "Brackish Blunder", target), "")
+		Scenario.resolve_stack(engine)
+
+		assert_eq(Scenario.permanent_named(engine, hero.id, "Savannah Lions"), -1)
+		assert_ne(Scenario.card_in_hand(engine, hero, "Savannah Lions"), -1, "Returned to its owner's hand.")
+		var tokens: Array[int] = Scenario.tokens_on_battlefield(engine)
+		assert_eq(tokens.size(), 1 if was_tapped else 0, "A Map only for a creature that was tapped.")
+		if was_tapped and tokens.size() == 1:
+			assert_eq(engine.game_state().characteristics_of(engine.game_state().object(tokens[0])).name, "Map Token")
+			assert_eq(engine.game_state().object(tokens[0]).controller_id, hero.id)
 
 
 func test_the_treasure_token_is_a_colorless_treasure_artifact_that_sacrifices_itself_for_one_mana_of_any_color() -> void:
@@ -2299,6 +2371,42 @@ func test_makeshift_mauler_is_cast_only_by_exiling_a_creature_card_from_the_grav
 	assert_ne(Scenario.permanent_named(engine, engine.hero().id, mauler.name), -1)
 
 
+func test_rust_harvester_exiles_only_an_artifact_card_and_deals_its_grown_power_or_its_last_power_once_gone() -> void:
+	# Its own power once the counter is on it, 2; destroyed in response, its power as it last
+	# existed, 1 (CR 608.2h).
+	for is_destroyed: bool in [false, true]:
+		var harvester: MmCardDefinition = Scenario.free_copy(_card("edge_of_eternities", "rust_harvester"))
+		var ritual: MmCardDefinition = Scenario.instant("Ritual", Scenario.mana_cost(0), [], [Scenario.add_mana(MmMana.Type.RED, 2)])
+		var husk: MmCardDefinition = Scenario.creature("Husk", 0, 0)
+		var scrap: MmCardDefinition = Scenario.creature("Scrap", 0, 0)
+		scrap.card_types = [MmCardTypes.CardType.ARTIFACT, MmCardTypes.CardType.CREATURE]
+		var engine: MmEngine = Scenario.hero_main([harvester], [ritual, husk, scrap, Scenario.free_destroy("Doom")])
+		assert_not_null(engine, "No seed gave the needed hand.")
+		var hero: MmPlayer = engine.hero()
+		var rust: int = Scenario.permanent_named(engine, hero.id, "Rust Harvester")
+		assert_eq(Scenario.cast_and_resolve(engine, "Ritual"), "")
+		assert_eq(Scenario.cast_and_resolve(engine, "Husk"), "")
+		assert_eq(Scenario.activate_index(engine.pending_decision() as PriorityDecision, rust), -1,
+			"Husk is no artifact card, so the cost cannot be paid.")
+		assert_eq(Scenario.cast_and_resolve(engine, "Scrap"), "")
+
+		assert_eq(Scenario.activate(engine, rust, [MmReference.to_player(engine.villain().id)]), "")
+		var choice: ChooseObjectDecision = engine.pending_decision() as ChooseObjectDecision
+		assert_not_null(choice, "The cost asks which card to exile.")
+		assert_eq(choice.candidates.size(), 1, "Only Scrap: Husk is no artifact card.")
+		assert_eq(engine.submit(0), "")
+		assert_eq(Scenario.auto_pay(engine), "")
+		if is_destroyed:
+			assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, hero, "Doom"), [MmReference.to_object(rust)]), "")
+		assert_eq(Scenario.resolve_stack(engine), "")
+
+		assert_eq(engine.villain().life, 19 if is_destroyed else 18)
+		assert_ne(Scenario.card_in_exile(engine, hero, "Scrap"), -1)
+		assert_ne(Scenario.card_in_graveyard(engine, hero, "Husk"), -1)
+		if not is_destroyed:
+			assert_eq(Scenario.pt(engine, rust), [2, 2])
+
+
 func test_headless_rider_makes_a_zombie_when_it_or_another_nontoken_zombie_dies() -> void:
 	# "Whenever this creature or another nontoken Zombie you control dies": the Zombie token
 	# it makes is a token, so its death makes nothing.
@@ -2397,6 +2505,59 @@ func test_agent_of_the_fates_makes_the_opponent_sacrifice_when_a_spell_of_yours_
 	assert_eq(Scenario.resolve_stack(engine), "")
 
 	assert_ne(Scenario.card_in_graveyard(engine, engine.villain(), "Bear"), -1, "Its only creature, sacrificed.")
+
+
+func test_accursed_marauder_cast_by_the_villain_has_it_choose_first_and_both_picks_sacrificed_at_once() -> void:
+	# "Each player sacrifices a nontoken creature of their choice": in turn order from the
+	# active player, each knowing the choices before theirs (CR 101.4, engine ADR 0088's
+	# addendum "each player sacrificing"), the Villain's pick carried to the Hero as
+	# bound_ids (game ADR 0127), then everything chosen sacrificed in one batch.
+	var hero_cards: Array[MmCardDefinition] = [Scenario.creature("Mine", 1, 1), Scenario.creature("Pet", 1, 1)]
+	var villain_cards: Array[MmCardDefinition] = [Scenario.creature("Bear", 2, 2)]
+	var villain_hand: Array[MmCardDefinition] = [Scenario.free_copy(_card("modern_horizons_3", "accursed_marauder"))]
+	var no_cards: Array[MmCardDefinition] = []
+	var engine: MmEngine = Scenario.permanents_ready_with(Scenario.combat_setup(hero_cards, villain_cards, no_cards, villain_hand),
+		hero_cards, villain_cards, no_cards, villain_hand, 4, MmTurn.Step.PRECOMBAT_MAIN)
+	assert_not_null(engine, "No seed gave the needed hands.")
+	var hero: MmPlayer = engine.hero()
+	var villain: MmPlayer = engine.villain()
+	var bear: int = Scenario.permanent_named(engine, villain.id, "Bear")
+	var pet: int = Scenario.permanent_named(engine, hero.id, "Pet")
+
+	assert_eq(Scenario.cast_and_resolve(engine, "Accursed Marauder"), "")
+	var marauder: int = Scenario.permanent_named(engine, villain.id, "Accursed Marauder")
+	assert_ne(marauder, -1)
+	assert_eq(Scenario.pass_to_permanents_choice(engine), "")
+
+	var first: ChoosePermanentsDecision = engine.pending_decision() as ChoosePermanentsDecision
+	assert_not_null(first)
+	if first == null:
+		return
+	assert_eq(first.player_id, villain.id, "The Villain, the active player, chooses first.")
+	assert_eq(first.bound_ids, [] as Array[int], "Nothing was chosen before it.")
+	assert_eq(first.candidate_ids.size(), 2)
+	assert_true(first.candidate_ids.has(marauder), "The Marauder is a nontoken creature too.")
+	assert_eq(engine.submit([bear] as Array[int]), "")
+
+	var second: ChoosePermanentsDecision = engine.pending_decision() as ChoosePermanentsDecision
+	assert_not_null(second, "Then the Hero chooses.")
+	if second == null:
+		return
+	assert_eq(second.player_id, hero.id)
+	assert_eq(second.purpose, ChoosePermanentsDecision.Purpose.SACRIFICE)
+	assert_eq(second.bound_ids, [bear] as Array[int], "The Hero chooses knowing the Villain's pick.")
+	assert_eq(Scenario.permanent_named(engine, villain.id, "Bear"), bear, "Nothing is sacrificed until the Hero has chosen.")
+	assert_eq(engine.submit([pet] as Array[int]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_ne(Scenario.card_in_graveyard(engine, villain, "Bear"), -1)
+	assert_ne(Scenario.card_in_graveyard(engine, hero, "Pet"), -1)
+	assert_eq(Scenario.permanent_named(engine, villain.id, "Accursed Marauder"), marauder, "The Villain kept its Marauder.")
+	assert_ne(Scenario.permanent_named(engine, hero.id, "Mine"), -1)
+	var sacrificed: Array[ZoneChangeEvent] = Scenario.moves_with(engine, ZoneChangeEvent.Reason.SACRIFICE)
+	assert_eq(sacrificed.size(), 2, "The Bear and the Pet.")
+	if sacrificed.size() == 2:
+		assert_eq(sacrificed[0].batch, sacrificed[1].batch, "Sacrificed together.")
 
 
 func test_monoist_circuit_feeder_counts_its_artifacts_as_it_resolves_and_lowers_toughness_by_them() -> void:
@@ -2522,6 +2683,108 @@ func test_cultivator_of_blades_attacking_gives_the_other_attackers_its_power() -
 
 	assert_eq(Scenario.pt(engine, bear_id), [5, 5])
 	assert_eq(Scenario.pt(engine, cultivator_id), [3, 3], "Other attacking creatures only.")
+
+
+func test_intrepid_trufflesnout_attacking_alone_creates_a_food() -> void:
+	var engine: MmEngine = _trufflesnout_attacking_with_a_bear()
+	var trufflesnout: int = Scenario.permanent_named(engine, engine.hero().id, "Intrepid Trufflesnout")
+
+	assert_eq(Scenario.declare_attackers(engine, [trufflesnout]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	var tokens: Array[int] = Scenario.tokens_on_battlefield(engine)
+	assert_eq(tokens.size(), 1)
+	assert_true(engine.game_state().characteristics_of(engine.game_state().object(tokens[0])).subtypes.has("Food"))
+	assert_eq(engine.game_state().object(tokens[0]).controller_id, engine.hero().id)
+
+
+func test_intrepid_trufflesnout_attacking_beside_another_creature_creates_nothing() -> void:
+	var engine: MmEngine = _trufflesnout_attacking_with_a_bear()
+	var trufflesnout: int = Scenario.permanent_named(engine, engine.hero().id, "Intrepid Trufflesnout")
+	var bear: int = Scenario.permanent_named(engine, engine.hero().id, "Bear")
+
+	assert_eq(Scenario.declare_attackers(engine, [trufflesnout, bear]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(Scenario.tokens_on_battlefield(engine).size(), 0, "CR 506.5: it attacked, but not alone.")
+
+
+## The Hero's turn, Intrepid Trufflesnout and a Bear on their battlefield, attackers about to
+## be declared.
+func _trufflesnout_attacking_with_a_bear() -> MmEngine:
+	var trufflesnout: MmCardDefinition = Scenario.free_copy(_card("wilds_of_eldraine", "intrepid_trufflesnout"))
+	var engine: MmEngine = Scenario.combat_ready([trufflesnout, Scenario.creature("Bear", 2, 2)], [])
+	assert_not_null(engine, "No seed gave the needed hand.")
+	return engine
+
+
+func test_provisions_merchant_attacking_sacrifices_its_food_to_pump_and_give_trample_to_the_attackers() -> void:
+	# "you may sacrifice a Food. If you do, attacking creatures get +1/+1 and gain trample
+	# until end of turn": the trample behind its own "If you do" (YouDidCondition) comes only
+	# with the Food paid.
+	for is_paid: bool in [true, false]:
+		var merchant: MmCardDefinition = Scenario.free_copy(_card("wilds_of_eldraine", "provisions_merchant"))
+		var engine: MmEngine = Scenario.combat_ready([merchant, Scenario.creature("Bear", 2, 2)], [])
+		assert_not_null(engine, "No seed gave the needed hand.")
+		var hero: MmPlayer = engine.hero()
+		var merchant_id: int = Scenario.permanent_named(engine, hero.id, merchant.name)
+		var bear: int = Scenario.permanent_named(engine, hero.id, "Bear")
+		var tokens: Array[int] = Scenario.tokens_on_battlefield(engine)
+		assert_eq(tokens.size(), 1, "Its enters trigger made a Food.")
+		if tokens.size() == 1:
+			assert_true(engine.game_state().characteristics_of(engine.game_state().object(tokens[0])).subtypes.has("Food"))
+
+		assert_eq(Scenario.declare_attackers(engine, [merchant_id, bear]), "")
+		assert_eq(Scenario.pass_to_yes_or_no(engine), "")
+		var asked: ChooseYesOrNoDecision = engine.pending_decision() as ChooseYesOrNoDecision
+		assert_not_null(asked)
+		if asked == null:
+			return
+		assert_not_null(asked.resolution_cost, "Sacrificing the Food is the cost asked for.")
+		assert_eq(engine.submit(ChooseYesOrNoDecision.Choice.YES if is_paid else ChooseYesOrNoDecision.Choice.NO), "")
+		assert_eq(Scenario.resolve_stack(engine), "")
+
+		assert_eq(Scenario.tokens_on_battlefield(engine).size(), 0 if is_paid else 1)
+		assert_eq(Scenario.pt(engine, merchant_id), [4, 4] if is_paid else [3, 3])
+		assert_eq(Scenario.pt(engine, bear), [3, 3] if is_paid else [2, 2])
+		assert_eq(Scenario.now(engine, merchant_id).has_ability(TrampleAbility), is_paid)
+		assert_eq(Scenario.now(engine, bear).has_ability(TrampleAbility), is_paid)
+
+
+func test_wicked_wolf_fights_as_it_enters_and_a_food_sacrificed_in_response_keeps_it_alive() -> void:
+	# "When this creature enters, it fights up to one target creature you don't control": the
+	# Wolf itself (SourceSelection) fights. A Food sacrificed with the fight on the stack makes
+	# it a 4/4 that is indestructible, so it kills the 4/4 Ogre and survives its 4, tapped.
+	var snack: MmCardDefinition = Scenario.artifact("Snack", [])
+	snack.subtypes = ["Food"]
+	var wolf: MmCardDefinition = Scenario.free_copy(_card("throne_of_eldraine", "wicked_wolf"))
+	var engine: MmEngine = Scenario.hero_main([snack], [wolf], [Scenario.creature("Ogre", 4, 4)])
+	assert_not_null(engine, "No seed gave the needed hand.")
+	var hero: MmPlayer = engine.hero()
+	var snack_id: int = Scenario.permanent_named(engine, hero.id, "Snack")
+	var ogre: int = Scenario.permanent_named(engine, engine.villain().id, "Ogre")
+
+	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, hero, wolf.name)), "")
+	assert_eq(Scenario.autoplay(engine, func(running: MmEngine) -> bool:
+		return running.pending_decision() is ChooseTargetsDecision), "")
+	var asked: ChooseTargetsDecision = engine.pending_decision() as ChooseTargetsDecision
+	assert_not_null(asked, "The enters trigger asks for up to one target.")
+	if asked == null:
+		return
+	assert_eq(asked.candidates.size(), 1, "The Ogre: not the Wolf, nor the Snack.")
+	assert_eq(Scenario.choose_targets(engine, [MmReference.to_object(ogre)]), "")
+	var wolf_id: int = Scenario.permanent_named(engine, hero.id, wolf.name)
+	assert_eq(Scenario.activate_ability(engine, wolf_id, 1), "")
+	if engine.pending_decision() is ChoosePermanentsDecision:
+		assert_eq(engine.submit([snack_id] as Array[int]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(Scenario.permanent_named(engine, hero.id, "Snack"), -1, "The Food was sacrificed.")
+	assert_ne(Scenario.card_in_graveyard(engine, engine.villain(), "Ogre"), -1, "The Wolf dealt it 4.")
+	assert_eq(Scenario.permanent_named(engine, hero.id, wolf.name), wolf_id, "Indestructible, it survives 4 damage.")
+	assert_eq(Scenario.pt(engine, wolf_id), [4, 4])
+	assert_true(Scenario.now(engine, wolf_id).has_ability(IndestructibleAbility))
+	assert_true(engine.game_state().object(wolf_id).is_tapped, "Tap it.")
 
 
 func test_guard_change_puts_a_monster_role_on_a_creature_that_gives_it_one_one_and_trample() -> void:
@@ -3100,6 +3363,73 @@ func test_mightstones_animation_makes_the_artifact_it_enchants_a_four_four_that_
 	assert_eq(hero.hand.size(), hand_before, "One card cast, one drawn.")
 
 
+func test_rise_and_shine_for_its_mana_cost_makes_only_its_target_a_four_four_artifact_creature() -> void:
+	var engine: MmEngine = _rise_and_shine_ready()
+	var hero: MmPlayer = engine.hero()
+	var mox: int = Scenario.permanent_named(engine, hero.id, "Mox Sapphire")
+	var stone: int = Scenario.permanent_named(engine, hero.id, "Mind Stone")
+	var villains_stone: int = Scenario.permanent_named(engine, engine.villain().id, "Mind Stone")
+	var rise: int = Scenario.card_in_hand(engine, hero, "Rise and Shine")
+
+	assert_eq(engine.submit(Scenario.cast_index_overloaded(engine.pending_decision() as PriorityDecision, rise, false)), "")
+	assert_eq(Scenario.choose_target(engine, MmReference.to_object(stone)), "")
+	var payment: PayManaDecision = engine.pending_decision() as PayManaDecision
+	assert_not_null(payment)
+	if payment != null:
+		assert_eq([payment.remaining_generic, payment.remaining_symbols], [1, [MmMana.Type.BLUE]], "Its mana cost, {1}{U}.")
+	assert_eq(Scenario.auto_pay(engine), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	var animated: MmCharacteristics = Scenario.now(engine, stone)
+	assert_true(animated.has_card_type(MmCardTypes.CardType.CREATURE))
+	assert_true(animated.has_card_type(MmCardTypes.CardType.ARTIFACT))
+	assert_eq(Scenario.pt(engine, stone), [4, 4], "Base 0/0 with four +1/+1 counters.")
+	assert_false(Scenario.now(engine, mox).has_card_type(MmCardTypes.CardType.CREATURE), "Not its target.")
+	assert_false(Scenario.now(engine, villains_stone).has_card_type(MmCardTypes.CardType.CREATURE))
+
+
+func test_rise_and_shine_overloaded_makes_each_noncreature_artifact_you_control_a_four_four_artifact_creature() -> void:
+	# Engine ADR 0126: cast for its overload cost, "target" becomes "each" (CR 702.96b).
+	var engine: MmEngine = _rise_and_shine_ready()
+	var hero: MmPlayer = engine.hero()
+	var mox: int = Scenario.permanent_named(engine, hero.id, "Mox Sapphire")
+	var stone: int = Scenario.permanent_named(engine, hero.id, "Mind Stone")
+	var pool: int = Scenario.permanent_named(engine, hero.id, "Tide Pool")
+	var villains_stone: int = Scenario.permanent_named(engine, engine.villain().id, "Mind Stone")
+	var rise: int = Scenario.card_in_hand(engine, hero, "Rise and Shine")
+
+	assert_eq(engine.submit(Scenario.cast_index_overloaded(engine.pending_decision() as PriorityDecision, rise)), "")
+	assert_false(engine.pending_decision() is ChooseTargetDecision, "Overloaded, it chooses no targets.")
+	var payment: PayManaDecision = engine.pending_decision() as PayManaDecision
+	assert_not_null(payment)
+	if payment != null:
+		assert_eq([payment.remaining_generic, payment.remaining_symbols], [4, [MmMana.Type.BLUE, MmMana.Type.BLUE]],
+			"Its overload cost, {4}{U}{U}, instead of its mana cost.")
+	assert_eq(Scenario.auto_pay(engine), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	for animated: int in [mox, stone]:
+		assert_true(Scenario.now(engine, animated).has_card_type(MmCardTypes.CardType.CREATURE))
+		assert_true(Scenario.now(engine, animated).has_card_type(MmCardTypes.CardType.ARTIFACT))
+		assert_eq(Scenario.pt(engine, animated), [4, 4], "Base 0/0 with four +1/+1 counters.")
+	assert_eq(Scenario.counters_on(engine, pool, MmCounter.Kind.PLUS_ONE_PLUS_ONE), 0, "A creature already, not an artifact.")
+	assert_false(Scenario.now(engine, villains_stone).has_card_type(MmCardTypes.CardType.CREATURE), "Not an artifact you control.")
+
+
+## The Hero in their main phase on Game Turn 3 holding Rise and Shine, with a Mox Sapphire, a
+## Mind Stone and a Tide Pool, a creature that taps for {U}{U}{U}{U}{U}{U}, and the Villain
+## with a Mind Stone of its own.
+func _rise_and_shine_ready() -> MmEngine:
+	var pool: MmCardDefinition = Scenario.creature("Tide Pool", 0, 1, [Scenario.tap_for_mana(MmMana.Type.BLUE, 6)])
+	var hero_permanents: Array[MmCardDefinition] = [Scenario.free_copy(_alpha("mox_sapphire")),
+		Scenario.free_copy(_card("weatherlight", "mind_stone")), pool]
+	var villain_permanents: Array[MmCardDefinition] = [Scenario.free_copy(_card("weatherlight", "mind_stone"))]
+	var hand: Array[MmCardDefinition] = [_card("modern_horizons_2", "rise_and_shine")]
+	var engine: MmEngine = Scenario.hero_main(hero_permanents, hand, villain_permanents)
+	assert_not_null(engine, "No seed gave the needed hand.")
+	return engine
+
+
 func test_otterball_antics_puts_a_counter_on_its_otter_only_when_cast_from_the_graveyard() -> void:
 	# A Pearl Bird ({T}: Add {U}{U}{U}{U}) pays its flashback.
 	var bird: Array[MmCardDefinition] = [Scenario.creature("Pearl Bird", 0, 1, [Scenario.tap_for_mana(MmMana.Type.BLUE, 4)])]
@@ -3516,6 +3846,31 @@ func test_pitiless_fists_has_the_creature_it_enchants_fight_with_its_plus_two_pl
 	assert_eq(engine.game_state().object(bear).damage_marked, 3, "The Ogre dealt it 3.")
 
 
+func test_curse_of_the_werefox_has_the_creature_its_monster_role_went_on_fight_with_the_role() -> void:
+	# "When you do, that creature fights ...": the reflexive ability is about the spell's
+	# target and chooses its own once the Role is on it, so the Bears fight as a 3/3: they
+	# kill the 2/3 Wall and survive the 2 damage it deals.
+	var engine: MmEngine = Scenario.hero_main([Scenario.free_copy(_alpha("grizzly_bears"))],
+		[Scenario.free_copy(_card("wilds_of_eldraine", "curse_of_the_werefox"))], [Scenario.creature("Wall", 2, 3)])
+	assert_not_null(engine, "No seed gave the needed hands.")
+	var hero_id: int = engine.hero().id
+	var bear: int = Scenario.permanent_named(engine, hero_id, "Grizzly Bears")
+	var wall: int = Scenario.permanent_named(engine, engine.villain().id, "Wall")
+
+	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, engine.hero(), "Curse of the Werefox"),
+		[MmReference.to_object(bear)]), "")
+	assert_eq(Scenario.autoplay(engine, func(running: MmEngine) -> bool:
+		return running.pending_decision() is ChooseTargetsDecision), "")
+	assert_eq(Scenario.attached_to(engine, Scenario.permanent_named(engine, hero_id, "Monster Role")), bear,
+		"The Role is on the Bears before the fight's target is chosen.")
+	assert_eq(Scenario.choose_targets(engine, [MmReference.to_object(wall)]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_ne(Scenario.card_in_graveyard(engine, engine.villain(), "Wall"), -1, "The Bears dealt it 3.")
+	assert_eq(Scenario.pt(engine, bear), [3, 3])
+	assert_eq(engine.game_state().object(bear).damage_marked, 2, "The Wall dealt it 2.")
+
+
 func test_network_terminal_loots_by_tapping_another_artifact_never_itself() -> void:
 	# "{1}, {T}, Tap another untapped artifact you control": with no other artifact its draw is
 	# not offered, though the Terminal is an untapped artifact itself until its {T} is paid.
@@ -3629,3 +3984,106 @@ func test_reverberating_summons_becomes_a_monk_after_two_spells_and_trades_the_h
 ## An instant costing {0}: "You gain 1 life."
 func _gift(card_name: String) -> MmCardDefinition:
 	return Scenario.instant(card_name, Scenario.mana_cost(0), [], [Scenario.gain_life(1, Scenario.you())])
+
+
+func test_refurbished_familiar_makes_an_opponent_discard_their_last_card_and_draws_nothing() -> void:
+	# The condition is read before the discard (CR 608.2c), so the hand it empties is not
+	# an opponent who couldn't.
+	var engine: MmEngine = _familiar_entering_against_a_hand_of(1)
+	var held: int = engine.hero().hand.size()
+
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(engine.villain().hand.size(), 0)
+	assert_eq(engine.villain().graveyard.size(), 1, "They discarded the one card they held.")
+	assert_eq(engine.hero().hand.size(), held, "They could discard, so no card is drawn.")
+
+
+func test_refurbished_familiar_draws_a_card_for_an_opponent_with_none_to_discard() -> void:
+	var engine: MmEngine = _familiar_entering_against_a_hand_of(0)
+	var held: int = engine.hero().hand.size()
+
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(engine.villain().graveyard.size(), 0)
+	assert_eq(engine.hero().hand.size(), held + 1, "For each opponent who can't, you draw a card.")
+
+
+## The Hero's first main phase, Refurbished Familiar just cast and its enters trigger not yet
+## resolved, the Villain holding [param villain_hand] cards.
+func _familiar_entering_against_a_hand_of(villain_hand: int) -> MmEngine:
+	var familiar: MmCardDefinition = Scenario.free_copy(_card("modern_horizons_3", "refurbished_familiar"))
+	var setup: MmEncounterSetup = Scenario.setup_with(Scenario.cycled([familiar]), Scenario.cycled([]))
+	setup.villain.opening_hand_size = villain_hand
+	var engine: MmEngine = Scenario.find_engine(setup, func(running: MmEngine) -> bool:
+		return Scenario.play_until_step(running, 1, MmTurn.Step.PRECOMBAT_MAIN) == "" \
+			and Scenario.cast_and_resolve(running, "Refurbished Familiar") == "")
+	assert_not_null(engine, "No seed cast the Familiar in the Hero's first main phase.")
+	assert_ne(Scenario.permanent_named(engine, engine.hero().id, "Refurbished Familiar"), -1)
+	assert_eq(engine.villain().hand.size(), villain_hand)
+	assert_eq(engine.villain().graveyard.size(), 0)
+	return engine
+
+
+func test_redtooth_vanguard_returns_from_the_graveyard_to_hand_for_two_when_an_enchantment_you_control_enters() -> void:
+	# A ZoneChangeTrigger that works only from the graveyard: with the Vanguard on the
+	# battlefield the Glyph entering asks nothing; once it has died, the Sigil entering
+	# asks for {2}, and paying returns it to its owner's hand.
+	var engine: MmEngine = Scenario.hero_main([Scenario.free_copy(_card("wilds_of_eldraine", "redtooth_vanguard")),
+		Scenario.mana_bird()], [Scenario.enchantment("Glyph", []), Scenario.free_shock("Zap", 1),
+		Scenario.enchantment("Sigil", [])])
+	assert_not_null(engine, "No seed gave the needed hands.")
+	var hero: MmPlayer = engine.hero()
+	var vanguard: int = Scenario.permanent_named(engine, hero.id, "Redtooth Vanguard")
+
+	assert_eq(Scenario.cast_and_resolve(engine, "Glyph"), "")
+	assert_true(engine.pending_decision() is PriorityDecision, "On the battlefield it triggers nothing.")
+	assert_eq(engine.game_state().stack.size(), 0)
+	assert_eq(Scenario.cast_and_resolve(engine, "Zap", [MmReference.to_object(vanguard)]), "")
+	assert_ne(Scenario.card_in_graveyard(engine, hero, "Redtooth Vanguard"), -1, "The 3/1 died.")
+
+	assert_eq(Scenario.cast_and_resolve(engine, "Sigil"), "")
+	assert_eq(Scenario.pass_to_pay_or_not(engine), "")
+	assert_eq(engine.submit(ChooseYesOrNoDecision.Choice.YES), "")
+	assert_eq(Scenario.auto_pay(engine), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_ne(Scenario.card_in_hand(engine, hero, "Redtooth Vanguard"), -1, "It returned to its owner's hand.")
+	assert_eq(Scenario.card_in_graveyard(engine, hero, "Redtooth Vanguard"), -1)
+
+
+func test_explorers_cache_moves_its_counter_and_gets_one_for_each_creature_you_control_that_dies_with_one() -> void:
+	# The dies trigger's filter reads the creature as it last existed on the battlefield
+	# (CR 603.10a), counters and all: the Hero's Elf with none and the Villain's Orc with one
+	# add nothing; the Bear, given the Cache's counter, adds it back.
+	var plus: MmCounter.Kind = MmCounter.Kind.PLUS_ONE_PLUS_ONE
+	var hero_permanents: Array[MmCardDefinition] = [
+		Scenario.free_copy(_card("the_lost_caverns_of_ixalan", "explorers_cache")),
+		Scenario.creature("Bear", 2, 2), Scenario.creature("Elf", 2, 2)]
+	var engine: MmEngine = Scenario.hero_main(hero_permanents,
+		[Scenario.free_counters("Growth", plus, 1), Scenario.free_destroy("Doom"), Scenario.free_destroy("Doom"),
+			Scenario.free_destroy("Doom")], [Scenario.creature("Orc", 2, 2)])
+	assert_not_null(engine, "No seed gave the needed hands.")
+	var hero: MmPlayer = engine.hero()
+	var cache: int = Scenario.permanent_named(engine, hero.id, "Explorer's Cache")
+	var bear: int = Scenario.permanent_named(engine, hero.id, "Bear")
+	var elf: int = Scenario.permanent_named(engine, hero.id, "Elf")
+	var orc: int = Scenario.permanent_named(engine, engine.villain().id, "Orc")
+	assert_eq(Scenario.counters_on(engine, cache, plus), 2, "It enters with two.")
+
+	assert_eq(Scenario.activate(engine, cache, [MmReference.to_object(bear)]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	assert_eq(Scenario.counters_on(engine, cache, plus), 1)
+	assert_eq(Scenario.pt(engine, bear), [3, 3])
+	assert_eq(Scenario.cast_and_resolve(engine, "Growth", [MmReference.to_object(orc)]), "")
+
+	assert_eq(Scenario.cast_and_resolve(engine, "Doom", [MmReference.to_object(elf)]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	assert_eq(Scenario.counters_on(engine, cache, plus), 1, "The Elf had no counter.")
+	assert_eq(Scenario.cast_and_resolve(engine, "Doom", [MmReference.to_object(orc)]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	assert_eq(Scenario.counters_on(engine, cache, plus), 1, "The Orc was not the Hero's.")
+	assert_eq(Scenario.cast_and_resolve(engine, "Doom", [MmReference.to_object(bear)]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(Scenario.counters_on(engine, cache, plus), 2, "The Bear died with a counter on it.")

@@ -180,7 +180,112 @@ func test_a_mana_cost_is_saved_with_its_card() -> void:
 	DirAccess.remove_absolute(path)
 
 
+# --- The decision of the effect it holds (Trail of Crumbs) -------------------------------
+
+
+func test_once_yes_is_paid_the_look_it_holds_is_asked_and_happens() -> void:
+	var engine: MmEngine = _hero_main([Scenario.mana_bird("Mana Bird", 1)], [_crumbs()])
+	var bird: int = Scenario.permanent_named(engine, engine.hero().id, "Mana Bird")
+	assert_eq(Scenario.cast_and_resolve(engine, "Crumbs"), "")
+	assert_eq(Scenario.pass_to_pay_or_not(engine), "")
+	var top: Array[int] = engine.hero().library.object_ids().slice(0, 2)
+	var hand_size: int = engine.hero().hand.size()
+
+	assert_eq(engine.submit(ChooseYesOrNoDecision.Choice.YES), "")
+	assert_eq(Scenario.auto_pay(engine), "")
+
+	assert_true(engine.game_state().object(bird).is_tapped, "Paid first.")
+	var look: ChooseLookedAtCardsDecision = engine.pending_decision() as ChooseLookedAtCardsDecision
+	assert_not_null(look, "Then the look it holds asks its own decision (engine ADR 0076's addendum).")
+	assert_eq(look.card_ids, top)
+	var taken: int = look.candidate_ids[0]
+	var rest: Array[int] = top.duplicate()
+	rest.erase(taken)
+	assert_eq(engine.submit([[taken], rest]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(engine.hero().hand.size(), hand_size + 1, "The card taken.")
+	var library: Array[int] = engine.hero().library.object_ids()
+	assert_eq(library.slice(library.size() - 1), rest, "The other on the bottom.")
+
+
+func test_no_asks_nothing_more_and_the_library_is_as_it_was() -> void:
+	var engine: MmEngine = _hero_main([Scenario.mana_bird("Mana Bird", 1)], [_crumbs()])
+	var bird: int = Scenario.permanent_named(engine, engine.hero().id, "Mana Bird")
+	assert_eq(Scenario.cast_and_resolve(engine, "Crumbs"), "")
+	assert_eq(Scenario.pass_to_pay_or_not(engine), "")
+	var library: Array[int] = engine.hero().library.object_ids()
+
+	assert_eq(engine.submit(ChooseYesOrNoDecision.Choice.NO), "")
+
+	assert_false(engine.pending_decision() is ChooseLookedAtCardsDecision)
+	assert_eq(Scenario.resolve_stack(engine), "")
+	assert_false(engine.game_state().object(bird).is_tapped)
+	assert_eq(engine.hero().library.object_ids(), library)
+
+
+func test_a_paid_yes_with_nothing_to_look_at_asks_nothing_more_and_the_mana_is_spent() -> void:
+	# Eight cards: seven in the opening hand and one drawn on Game Turn 3 leave none.
+	var bird: MmCardDefinition = Scenario.mana_bird("Mana Bird", 1)
+	var deck: Array[MmCardDefinition] = [bird, _crumbs()]
+	deck.append_array(Scenario.copies(Scenario.creature("Pup", 1, 1), 6))
+	var hero: Array[MmCardDefinition] = [bird]
+	var hand: Array[MmCardDefinition] = [_crumbs()]
+	var no_cards: Array[MmCardDefinition] = []
+	var engine: MmEngine = Scenario.permanents_ready_with(Scenario.setup_with(deck, Scenario.cycled(no_cards)), hero,
+		no_cards, hand, no_cards, 3, Step.PRECOMBAT_MAIN)
+	assert_not_null(engine, "No seed gave the needed hands.")
+	assert_eq(engine.hero().library.size(), 0)
+	var paid_by: int = Scenario.permanent_named(engine, engine.hero().id, "Mana Bird")
+	assert_eq(Scenario.cast_and_resolve(engine, "Crumbs"), "")
+	assert_eq(Scenario.pass_to_pay_or_not(engine), "")
+	var hand_size: int = engine.hero().hand.size()
+
+	assert_eq(engine.submit(ChooseYesOrNoDecision.Choice.YES), "")
+	assert_eq(Scenario.auto_pay(engine), "")
+
+	assert_false(engine.pending_decision() is ChooseLookedAtCardsDecision)
+	assert_eq(Scenario.resolve_stack(engine), "")
+	assert_true(engine.game_state().object(paid_by).is_tapped)
+	assert_eq(engine.hero().hand.size(), hand_size)
+
+
+func test_once_a_cost_other_than_mana_is_paid_the_look_it_holds_is_asked() -> void:
+	var look: LookAtTopCardsEffect = Scenario.look_at_top(2, Scenario.permanent_card())
+	var seeker: TriggeredAbility = Scenario.triggered(Scenario.at_step(Step.BEGINNING_OF_COMBAT, MmTrigger.Whose.YOU),
+		[Scenario.may_pay(Scenario.remove_counters(), look)])
+	var engine: MmEngine = _combat_begins([Scenario.creature("Seeker", 0, 1,
+		[Scenario.enters_with_counters(Scenario.constant(1)), seeker])])
+	var id: int = Scenario.permanent_named(engine, engine.hero().id, "Seeker")
+	assert_eq(Scenario.pass_to_yes_or_no(engine), "")
+	var top: Array[int] = engine.hero().library.object_ids().slice(0, 2)
+
+	assert_eq(engine.submit(ChooseYesOrNoDecision.Choice.YES), "")
+
+	assert_eq(Scenario.counters_on(engine, id, PLUS), 0, "Paid first.")
+	var asked: ChooseLookedAtCardsDecision = engine.pending_decision() as ChooseLookedAtCardsDecision
+	assert_not_null(asked)
+	assert_eq(asked.card_ids, top)
+	assert_eq(engine.submit([]), "")
+	var library: Array[int] = engine.hero().library.object_ids()
+	var bottom: Array[int] = library.slice(library.size() - 2)
+	bottom.sort()
+	top.sort()
+	assert_eq(bottom, top, "Nothing taken: both on the bottom.")
+
+
 # --- Helpers ---------------------------------------------------------------------------
+
+
+## A 2/1 creature costing {0} after Trail of Crumbs: "When this creature enters, you may pay
+## {1}. If you do, look at the top two cards of your library. You may reveal a permanent card
+## from among them and put it into your hand. Put the rest on the bottom of your library in
+## any order."
+func _crumbs() -> MmCardDefinition:
+	var look: LookAtTopCardsEffect = Scenario.look_at_top(2, Scenario.permanent_card())
+	look.is_rest_in_any_order = true
+	var paying: MayPayEffect = Scenario.may_pay_mana(Scenario.mana_cost(1), look)
+	return Scenario.creature("Crumbs", 2, 1, [Scenario.triggered(Scenario.enters(IsSourceFilter.new()), [paying])])
 
 
 ## A 2/1 creature costing {0}: "When this creature enters, you may pay {1}. If you do, you

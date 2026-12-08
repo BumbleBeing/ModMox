@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Pack" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="1_em4gc"]
+[ext_resource type="Resource" path="res://content/cards/scars_of_mirrodin/arc_trail.tres" id="2_xuny4"]
+[ext_resource type="Resource" path="res://content/cards/duskmourn_house_of_horror/clockwork_percussionist.tres" id="3_t2egp"]
+[ext_resource type="Resource" path="res://content/cards/kamigawa_neon_dynasty/experimental_synthesizer.tres" id="4_0xh3l"]
+[ext_resource type="Resource" path="res://content/cards/edge_of_eternities/melded_moxite.tres" id="5_3tlc5"]
+[ext_resource type="Resource" path="res://content/cards/modern_horizons_3/molten_gatekeeper.tres" id="6_nr70h"]
+[ext_resource type="Resource" path="res://content/cards/alpha/mountain.tres" id="7_2cy2q"]
+[ext_resource type="Resource" path="res://content/cards/edge_of_eternities/orbital_plunge.tres" id="8_26eal"]
+[ext_resource type="Resource" path="res://content/cards/edge_of_eternities/oreplate_pangolin.tres" id="9_oukl6"]
+[ext_resource type="Resource" path="res://content/cards/edge_of_eternities/rust_harvester.tres" id="10_ieha0"]
+[ext_resource type="Resource" path="res://content/cards/edge_of_eternities/slagdrill_scrapper.tres" id="11_nc0qy"]
+[ext_resource type="Resource" path="res://content/cards/salvat_2005/terramorphic_expanse.tres" id="12_4mhms"]
+[ext_resource type="Resource" path="res://content/cards/kamigawa_neon_dynasty/towashi_songshaper.tres" id="13_jd30q"]
+[ext_resource type="Resource" path="res://content/cards/kamigawa_neon_dynasty/twinshot_sniper.tres" id="14_y0lx3"]
+[ext_resource type="Resource" path="res://content/cards/kamigawa_neon_dynasty/voltage_surge.tres" id="15_dhe7f"]
+[ext_resource type="Script" path="res://run/pack.gd" id="16_poifr"]
+
+[resource]
+script = ExtResource("16_poifr")
+name = "Factory"
+face = ExtResource("11_nc0qy")
+cards = Array[ExtResource("1_em4gc")]([ExtResource("2_xuny4"), ExtResource("3_t2egp"), ExtResource("4_0xh3l"), ExtResource("5_3tlc5"), ExtResource("6_nr70h"), ExtResource("7_2cy2q"), ExtResource("7_2cy2q"), ExtResource("7_2cy2q"), ExtResource("7_2cy2q"), ExtResource("7_2cy2q"), ExtResource("7_2cy2q"), ExtResource("7_2cy2q"), ExtResource("8_26eal"), ExtResource("9_oukl6"), ExtResource("10_ieha0"), ExtResource("11_nc0qy"), ExtResource("12_4mhms"), ExtResource("13_jd30q"), ExtResource("14_y0lx3"), ExtResource("15_dhe7f")])

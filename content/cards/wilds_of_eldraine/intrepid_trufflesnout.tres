@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_ypf6d"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_lpn6n"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_o51xo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="3_34phl"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_hldhx"]
+[ext_resource type="Resource" path="res://content/tokens/food.tres" id="4_72lwd"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="5_5t1dh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="6_eqv77"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="7_ow44m"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="8_5vra6"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/attackers_declared_trigger.gd" id="9_onau8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="10_kukla"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="11_invhk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="12_pqdvk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="13_mud1u"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="14_wivnc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="15_guikx"]
+
+[sub_resource type="Resource" id="Resource_rsbns"]
+script = ExtResource("3_34phl")
+token = ExtResource("4_72lwd")
+
+[sub_resource type="Resource" id="Resource_80qwb"]
+script = ExtResource("8_5vra6")
+
+[sub_resource type="Resource" id="Resource_xp43v"]
+script = ExtResource("9_onau8")
+filter = SubResource("Resource_80qwb")
+alone = true
+
+[sub_resource type="Resource" id="Resource_sbgr0"]
+script = ExtResource("6_eqv77")
+trigger = SubResource("Resource_xp43v")
+effects = Array[ExtResource("2_o51xo")]([SubResource("Resource_rsbns")])
+
+[sub_resource type="Resource" id="Resource_difch"]
+script = ExtResource("10_kukla")
+
+[sub_resource type="Resource" id="Resource_hhyb6"]
+script = ExtResource("11_invhk")
+value = 2
+
+[sub_resource type="Resource" id="Resource_401x8"]
+script = ExtResource("11_invhk")
+value = 2
+
+[sub_resource type="Resource" id="Resource_bfaod"]
+script = ExtResource("12_pqdvk")
+power = SubResource("Resource_hhyb6")
+toughness = SubResource("Resource_401x8")
+affected = SubResource("Resource_difch")
+
+[sub_resource type="Resource" id="Resource_2g2gm"]
+script = ExtResource("13_mud1u")
+continuous = SubResource("Resource_bfaod")
+
+[sub_resource type="Resource" id="Resource_e7lpq"]
+script = ExtResource("15_guikx")
+
+[sub_resource type="Resource" id="Resource_l2qdc"]
+script = ExtResource("7_ow44m")
+filter = SubResource("Resource_e7lpq")
+
+[sub_resource type="Resource" id="Resource_1erge"]
+script = ExtResource("14_wivnc")
+targets = Array[ExtResource("7_ow44m")]([SubResource("Resource_l2qdc")])
+effects = Array[ExtResource("2_o51xo")]([SubResource("Resource_2g2gm")])
+
+[sub_resource type="Resource" id="Resource_bay5x"]
+script = ExtResource("2_lpn6n")
+generic = 1
+symbols = Array[int]([4])
+
+[sub_resource type="Resource" id="Resource_3bku0"]
+script = ExtResource("3_hldhx")
+name = "Go Hog Wild"
+card_types = Array[int]([3])
+subtypes = Array[String](["Adventure"])
+mana_cost = SubResource("Resource_bay5x")
+abilities = Array[ExtResource("1_ypf6d")]([SubResource("Resource_1erge")])
+
+[sub_resource type="Resource" id="Resource_186wt"]
+script = ExtResource("2_lpn6n")
+generic = 1
+symbols = Array[int]([4])
+
+[resource]
+script = ExtResource("3_hldhx")
+name = "Intrepid Trufflesnout"
+card_types = Array[int]([1])
+subtypes = Array[String](["Boar"])
+mana_cost = SubResource("Resource_186wt")
+power = 3
+toughness = 1
+abilities = Array[ExtResource("1_ypf6d")]([SubResource("Resource_sbgr0")])
+rarity = 1
+adventure = SubResource("Resource_3bku0")

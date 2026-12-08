@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_5trha"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_isdgq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/chosen_x_value.gd" id="2_um1cn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/enters_with_counters_ability.gd" id="3_b7c3b"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_kxllk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="4_l8f8b"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="5_mvt83"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/source_selection.gd" id="6_btl3x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/put_counters_effect.gd" id="7_rw2gt"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="8_sdhnp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="9_ocbjy"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_0p8rm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="11_toe5e"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="12_d0v65"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="13_a0shc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/not_filter.gd" id="14_51j88"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_subtype_filter.gd" id="15_blvs0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="16_2jlq4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/counters_put_trigger.gd" id="17_w6eob"]
+
+[sub_resource type="Resource" id="Resource_3vppe"]
+script = ExtResource("2_um1cn")
+
+[sub_resource type="Resource" id="Resource_56olp"]
+script = ExtResource("3_b7c3b")
+amount = SubResource("Resource_3vppe")
+
+[sub_resource type="Resource" id="Resource_0rshp"]
+script = ExtResource("5_mvt83")
+value = 1
+
+[sub_resource type="Resource" id="Resource_njt83"]
+script = ExtResource("6_btl3x")
+
+[sub_resource type="Resource" id="Resource_88y54"]
+script = ExtResource("7_rw2gt")
+amount = SubResource("Resource_0rshp")
+recipients = SubResource("Resource_njt83")
+
+[sub_resource type="Resource" id="Resource_4gmm0"]
+script = ExtResource("12_d0v65")
+
+[sub_resource type="Resource" id="Resource_tgd1w"]
+script = ExtResource("13_a0shc")
+
+[sub_resource type="Resource" id="Resource_60cbp"]
+script = ExtResource("14_51j88")
+filter = SubResource("Resource_tgd1w")
+
+[sub_resource type="Resource" id="Resource_uwgyv"]
+script = ExtResource("15_blvs0")
+subtype = "Hydra"
+
+[sub_resource type="Resource" id="Resource_23387"]
+script = ExtResource("14_51j88")
+filter = SubResource("Resource_uwgyv")
+
+[sub_resource type="Resource" id="Resource_432wa"]
+script = ExtResource("16_2jlq4")
+filters = Array[ExtResource("11_toe5e")]([SubResource("Resource_4gmm0"), SubResource("Resource_60cbp"), SubResource("Resource_23387")])
+
+[sub_resource type="Resource" id="Resource_kmcol"]
+script = ExtResource("17_w6eob")
+filter = SubResource("Resource_432wa")
+whose = 1
+
+[sub_resource type="Resource" id="Resource_26kwq"]
+script = ExtResource("9_ocbjy")
+trigger = SubResource("Resource_kmcol")
+effects = Array[ExtResource("4_l8f8b")]([SubResource("Resource_88y54")])
+
+[sub_resource type="Resource" id="Resource_mt4ja"]
+script = ExtResource("2_isdgq")
+symbols = Array[int]([4])
+x_count = 1
+
+[resource]
+script = ExtResource("3_kxllk")
+name = "Wildwood Scourge"
+card_types = Array[int]([1])
+subtypes = Array[String](["Hydra"])
+mana_cost = SubResource("Resource_mt4ja")
+abilities = Array[ExtResource("1_5trha")]([SubResource("Resource_56olp"), SubResource("Resource_26kwq")])
+rarity = 1

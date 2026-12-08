@@ -293,6 +293,22 @@ func test_the_hero_cannot_move_on_and_the_deckbox_is_shut_until_a_choice() -> vo
 	assert_eq(fought.stage_visit.choices(), [] as Array[int])
 
 
+## DR7, kept when Mods came to be applied from the Satchel (ADR 0029 amended on 2026-12-07, ADR
+## 0110): the Satchel stays open at a Chaos Node, but no Mod is applied from it while the Deckbox
+## is shut, since a Mod could fill the Mod Slot that a Hex fixed on arrival is waiting for.
+func test_no_mod_is_applied_while_the_deckbox_is_shut() -> void:
+	var run: Run = Walk.at_chaos([_one("Locked")])
+
+	assert_false(run.can_apply_mods())
+	assert_eq(run.choose(0), "")
+	assert_true(run.can_apply_mods())
+
+	var villain: Villain = Villain.new()
+	villain.copies_hero = true
+	var fight: Dilemma = Sample.dilemma("Mirror", [Sample.choice("Fight", [Sample.fight(villain)]), Sample.choice("Walk")])
+	assert_true(Walk.at_chaos([fight]).can_apply_mods(), "its Deckbox is open, so Mods are applied as anywhere")
+
+
 ## DR8: the drawn Dilemma, its falls and whether it was answered are saved while the Hero
 ## stands on it.
 func test_the_dilemma_is_saved_while_the_hero_stands_on_it() -> void:

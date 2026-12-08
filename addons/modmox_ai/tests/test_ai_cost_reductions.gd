@@ -172,3 +172,65 @@ func test_a_duel_made_cheaper_by_a_sorcery_cast_this_turn_is_cast_at_the_creatur
 	assert_eq(Scenario.resolve_stack(engine), "")
 	assert_eq(Scenario.permanents_named(engine, engine.villain().id, "Wolf").size(), 0)
 	assert_not_null(engine.game_state().object(fighter.id), "It lives.")
+
+
+func test_a_fight_cheaper_for_its_own_target_sends_in_the_creature_that_earns_it() -> void:
+	# Engine ADR 0050's third addendum, after Titanic Brawl: the one Elf pays the Brawl's
+	# {1}{W} as {W} only if the Hero's creature it targets has a +1/+1 counter, so the Brute,
+	# stronger but with none, would leave it unpaid. The Bear, a 4/4 with its counter, then
+	# fights the Ogre it kills, not the Giant it can't, though the Ogre earns nothing itself.
+	for agent: AiAgent in [AiAgent.new(null, AiAgent.Mode.CHEAP), AiAgent.new(null, AiAgent.Mode.FULL, AiDifficulty.easy()),
+			AiAgent.new()]:
+		var engine: MmEngine = _ready_to_brawl()
+		var brawl: int = Scenario.card_in_hand(engine, engine.hero(), "Brawl")
+		assert_eq(engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision, brawl)), "")
+
+		var fighter: MmReference = AiScenario.chosen_target(engine, AiScenario.ask(engine, agent))
+		assert_eq(fighter.id, Scenario.permanent_named(engine, engine.hero().id, "Bear"), "Only the Bear makes it {W}.")
+		assert_eq(engine.submit(AiScenario.ask(engine, agent)), "")
+		var fought: MmReference = AiScenario.chosen_target(engine, AiScenario.ask(engine, agent))
+
+		assert_eq(fought.id, Scenario.permanent_named(engine, engine.villain().id, "Ogre"), "The Bear's 4 kills the Ogre.")
+
+
+func test_a_fight_cheaper_for_its_own_target_is_cast_when_only_the_reduced_cost_can_be_paid() -> void:
+	# Its simulations choose the Brawl's targets as a CHEAP Agent does, so a fighter that
+	# left it unpaid would rewind the cast there and it would pass instead.
+	var engine: MmEngine = _ready_to_brawl()
+	var agent: AiAgent = AiAgent.new(null, AiAgent.Mode.FULL, AiDifficulty.easy())
+	var plays: Array[String] = []
+
+	for _play: int in 6:  # Free cards from its hand first, as it likes.
+		var play: int = AiScenario.ask(engine, agent)
+		plays.append(AiScenario.cast_name(engine, play))
+		if plays.back() == "Brawl" or plays.back() == "":
+			break
+		assert_eq(engine.submit(play), "")
+		for _answer: int in 4:
+			if engine.pending_decision() is PriorityDecision:
+				break
+			assert_eq(AiScenario.let_answer(engine, agent), "")
+		assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(plays.back(), "Brawl", "Its plays: %s." % [plays])
+
+
+## The Hero's precombat main phase with one Elf, a 5/5 Brute and a 3/3 Bear with a +1/+1
+## counter, against a 3/3 Ogre and an 8/8 Giant, holding a Brawl: an instant costing {1}{W}
+## with Titanic Brawl's "This spell costs {1} less to cast if it targets a creature you
+## control with a +1/+1 counter on it. Target creature you control fights target creature
+## you don't control."
+func _ready_to_brawl() -> MmEngine:
+	var earns: TargetsCondition = TargetsCondition.new()
+	earns.filter = Scenario.all_of([Scenario.creature_you_control(), Scenario.has_counters(MmCounter.Kind.PLUS_ONE_PLUS_ONE, 1)])
+	var brawl: MmCardDefinition = Scenario.instant("Brawl", Scenario.mana_cost(1, [W]),
+		[Scenario.target(Scenario.creature_you_control()), Scenario.target(Scenario.creature_you_dont_control())],
+		[Scenario.fight(Scenario.targeted(0), Scenario.targeted(1))])
+	brawl.abilities.push_front(Scenario.cost_reduction_if(1, earns))
+	var engine: MmEngine = AiScenario.ready_with([Scenario.elf(), Scenario.creature("Brute", 5, 5), Scenario.creature("Bear", 3, 3)],
+		[Scenario.creature("Ogre", 3, 3), Scenario.creature("Giant", 8, 8)],
+		[brawl, Scenario.free_counters("Grow", MmCounter.Kind.PLUS_ONE_PLUS_ONE, 1)])
+	assert_not_null(engine, "No seed gave the needed hand.")
+	assert_eq(Scenario.cast_and_resolve(engine, "Grow",
+		[MmReference.to_object(Scenario.permanent_named(engine, engine.hero().id, "Bear"))]), "")
+	return engine

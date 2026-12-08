@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_xhdv2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_0h245"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_rosby"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_a52q3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_m55r4"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/each_opponent_selection.gd" id="4_2skr7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/lose_life_effect.gd" id="5_udu2o"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="6_jwp2t"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="7_xxjqu"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_d7px8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="9_7dinj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="10_khthx"]
+
+[sub_resource type="Resource" id="Resource_x2wvw"]
+script = ExtResource("3_a52q3")
+value = 1
+
+[sub_resource type="Resource" id="Resource_bp5nb"]
+script = ExtResource("4_2skr7")
+
+[sub_resource type="Resource" id="Resource_nkw6m"]
+script = ExtResource("5_udu2o")
+amount = SubResource("Resource_x2wvw")
+players = SubResource("Resource_bp5nb")
+
+[sub_resource type="Resource" id="Resource_po6sx"]
+script = ExtResource("9_7dinj")
+card_type = 2
+
+[sub_resource type="Resource" id="Resource_cfkuo"]
+script = ExtResource("10_khthx")
+any_from_zone = false
+to_zone = 2
+filter = SubResource("Resource_po6sx")
+whose = 1
+
+[sub_resource type="Resource" id="Resource_qr7xf"]
+script = ExtResource("7_xxjqu")
+trigger = SubResource("Resource_cfkuo")
+effects = Array[ExtResource("2_0h245")]([SubResource("Resource_nkw6m")])
+
+[sub_resource type="Resource" id="Resource_06g4g"]
+script = ExtResource("2_rosby")
+generic = 1
+symbols = Array[int]([2])
+
+[resource]
+script = ExtResource("3_m55r4")
+name = "Wicked Visitor"
+card_types = Array[int]([1])
+subtypes = Array[String](["Nightmare"])
+mana_cost = SubResource("Resource_06g4g")
+power = 2
+toughness = 2
+abilities = Array[ExtResource("1_xhdv2")]([SubResource("Resource_qr7xf")])

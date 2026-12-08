@@ -6,7 +6,8 @@ extends RefCounted
 ## at a time, then make any choice an additional cost asks (engine ADR 0086) and pay the
 ## rest of its cost. A card cast from its graveyard is cast for its flashback cost
 ## (CR 702.34a), and one cast from the top of its library uses up a permission to
-## (ADR 0054). An Adventurer card may be cast as its Adventure (CR 715.3).
+## (ADR 0054). An Adventurer card may be cast as its Adventure (CR 715.3), and a card with
+## overload overloaded (CR 702.96a, engine ADR 0126).
 ## When the payment can no longer be finished it reports itself stuck, and the engine
 ## rewinds the whole attempt (CR 728, ADR 0015).
 
@@ -60,16 +61,20 @@ var _divided_amount: int = 0
 ## owner's graveyard. [param for_other_additional_cost] pays the other choice of its
 ## AdditionalCostAbility, "or pay {3}" (CR 601.2b, engine ADR 0086's second addendum).
 ## [param flashback_index] picks which of its flashbacks a card in a graveyard is cast with,
-## its first, second and so on (CR 118.9, engine ADR 0048's addendum).
+## its first, second and so on (CR 118.9, engine ADR 0048's addendum). [param overloaded]
+## casts it for its overload cost with every "target" made "each", so it chooses none
+## (CR 702.96a-b, engine ADR 0126).
 static func cast_spell(state: MmGameState, player_id: int, card: MmGameObject, as_adventure: bool = false,
 		bestowed: bool = false, for_alternative_cost: bool = false, without_paying: bool = false,
 		exiled_instead_of_graveyard: bool = false, for_other_additional_cost: bool = false,
-		flashback_index: int = 0) -> CastProcedure:
+		flashback_index: int = 0, overloaded: bool = false) -> CastProcedure:
 	var characteristics: MmCharacteristics = state.characteristics_of(card)
 	if as_adventure:
 		characteristics = characteristics.adventure
 	elif bestowed:
 		characteristics = BestowRules.as_bestowed(state, card)
+	elif overloaded:
+		characteristics = OverloadRules.as_overloaded(state, card)
 	var procedure: CastProcedure = CastProcedure.new(state, player_id)
 	var spell: SpellAbility = spell_ability_of(characteristics)
 	procedure._ability = spell
@@ -82,7 +87,7 @@ static func cast_spell(state: MmGameState, player_id: int, card: MmGameObject, a
 	# which is taken off once they are chosen (engine ADR 0050's third addendum). Later:
 	# cost increases.
 	var mana: MmManaCost = null if without_paying else mana_to_pay(state, player_id, card, as_adventure, bestowed,
-		for_alternative_cost, for_other_additional_cost, flashback_index)
+		for_alternative_cost, for_other_additional_cost, flashback_index, overloaded)
 	if mana != null and mana.x_count > 0:
 		procedure._x_cost = mana
 		if procedure._stage != Stage.CHOOSE_MODE:
@@ -109,6 +114,7 @@ static func cast_spell(state: MmGameState, player_id: int, card: MmGameObject, a
 	move.exiled_instead_of_graveyard = exiled_instead_of_graveyard
 	move.cast_as_adventure = as_adventure
 	move.is_bestowed = bestowed
+	move.is_overloaded = overloaded
 	state.perform(move)
 	procedure._stack_object_id = move.new_object_id
 	return procedure
@@ -145,10 +151,11 @@ static func activate_ability(state: MmGameState, player_id: int, source: MmGameO
 ## ADR 0093). [param for_other_additional_cost]: with the mana of its additional cost's other
 ## choice added, "or pay {3}" (CR 601.2f, engine ADR 0086's second addendum), before any
 ## reduction is taken off. [param flashback_index]: from a graveyard, which of its flashbacks
-## (engine ADR 0048's addendum).
+## (engine ADR 0048's addendum). [param overloaded]: its overload cost instead, an alternative
+## cost (CR 118.9, 702.96a, engine ADR 0126).
 static func mana_to_pay(state: MmGameState, player_id: int, card: MmGameObject, as_adventure: bool = false,
 		bestowed: bool = false, for_alternative_cost: bool = false, for_other_additional_cost: bool = false,
-		flashback_index: int = 0) -> MmManaCost:
+		flashback_index: int = 0, overloaded: bool = false) -> MmManaCost:
 	var characteristics: MmCharacteristics = state.characteristics_of(card)
 	if as_adventure:
 		characteristics = characteristics.adventure
@@ -159,6 +166,9 @@ static func mana_to_pay(state: MmGameState, player_id: int, card: MmGameObject, 
 	elif for_alternative_cost:
 		var alternative: AlternativeCostAbility = alternative_cost_of(characteristics)
 		mana = null if alternative == null else alternative.mana_cost
+	elif overloaded:
+		var overload: OverloadAbility = OverloadRules.overload_of(characteristics)
+		mana = null if overload == null else overload.mana_cost
 	elif card.zone().kind == MmZone.Kind.GRAVEYARD:
 		var flashback: FlashbackAbility = flashback_of(characteristics, flashback_index)
 		mana = null if flashback == null else flashback.mana_for(characteristics.mana_cost)
@@ -189,9 +199,9 @@ static func mana_to_pay(state: MmGameState, player_id: int, card: MmGameObject, 
 ## offer and plan a spell for its cheapest cast. The flags are mana_to_pay()'s.
 static func least_mana_to_pay(state: MmGameState, player_id: int, card: MmGameObject, as_adventure: bool = false,
 		bestowed: bool = false, for_alternative_cost: bool = false, for_other_additional_cost: bool = false,
-		flashback_index: int = 0) -> MmManaCost:
+		flashback_index: int = 0, overloaded: bool = false) -> MmManaCost:
 	var mana: MmManaCost = mana_to_pay(state, player_id, card, as_adventure, bestowed, for_alternative_cost,
-		for_other_additional_cost, flashback_index)
+		for_other_additional_cost, flashback_index, overloaded)
 	if mana == null:
 		return null
 	var characteristics: MmCharacteristics = state.characteristics_of(card)
@@ -199,6 +209,8 @@ static func least_mana_to_pay(state: MmGameState, player_id: int, card: MmGameOb
 		characteristics = characteristics.adventure
 	elif bestowed:
 		characteristics = BestowRules.as_bestowed(state, card)
+	elif overloaded:
+		characteristics = OverloadRules.as_overloaded(state, card)  # It targets nothing (CR 702.96b).
 	var spell: SpellAbility = spell_ability_of(characteristics)
 	if spell == null:
 		return mana
@@ -409,7 +421,8 @@ func next_decision() -> MmPendingDecision:
 					_payment.convokes))
 			Stage.CHOOSE_TARGETS:
 				if _dividing >= 0:
-					return _division_decision()
+					return TargetChoice.division_decision(_state, _player_id, _stack_object_id, _target_requirements,
+						_dividing, _divided_amount, _effects())
 				if _next_target >= _target_requirements.size():
 					_fix_overloaded_amounts()
 					_take_off_reductions_for_targets()
@@ -476,13 +489,14 @@ func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
 		return
 	if decision is ChooseTargetsDecision:
 		TargetChoice.perform_answer(_state, decision, answer, _target_requirements)
-		_begin_division(_next_target)
+		var to_divide: int = TargetChoice.begin_division(_state, _stack_object_id, _target_requirements, _next_target, _context())
+		if to_divide >= 0:
+			_dividing = _next_target
+			_divided_amount = to_divide
 		_next_target += 1
 		return
 	if decision is DivideAmongTargetsDecision:
-		var shares: Array[int] = []
-		shares.assign(answer)
-		_state.perform(DivisionChosenEvent.new(_stack_object_id, TargetRequirement.first_place(_target_requirements, _dividing), shares))
+		TargetChoice.perform_division(_state, decision as DivideAmongTargetsDecision, answer, _target_requirements)
 		_dividing = -1
 		return
 	if decision is ChooseModeDecision:
@@ -533,21 +547,6 @@ func _choose_modes(mode_indexes: Array[int]) -> void:
 	_stage = Stage.CHOOSE_X if _x_cost != null else Stage.CHOOSE_TARGETS
 
 
-## CR 601.2d, engine ADR 0115: once requirement [param index]'s targets are chosen, what it
-## divides is read. One target is given it all; two or more are asked how to divide it.
-func _begin_division(index: int) -> void:
-	var requirement: TargetRequirement = _target_requirements[index]
-	if requirement.divided == null:
-		return
-	var amount: int = maxi(requirement.divided.evaluate(_state, _context()), 0)
-	var chosen: Array[MmReference] = _chosen_targets(index)
-	if chosen.size() == 1:
-		_state.perform(DivisionChosenEvent.new(_stack_object_id, TargetRequirement.first_place(_target_requirements, index), [amount]))
-	elif chosen.size() > 1:
-		_dividing = index
-		_divided_amount = amount
-
-
 ## Engine ADR 0115's addendum: an overloaded spell divides among nothing, so what each of its
 ## overloaded requirements would have divided is read now, as it is cast, and each object it
 ## finds gets all of it.
@@ -562,33 +561,6 @@ func _fix_overloaded_amounts() -> void:
 		amounts.append(maxi(requirement.divided.evaluate(_state, _context()), 0) if requirement.divided != null else 0)
 	if divides:
 		_state.perform(OverloadedAmountsEvent.new(_stack_object_id, amounts))
-
-
-## The targets requirement [param index] chose, in order.
-func _chosen_targets(index: int) -> Array[MmReference]:
-	var first: int = TargetRequirement.first_place(_target_requirements, index)
-	var targets: Array[MmReference] = _state.object(_stack_object_id).targets
-	var chosen: Array[MmReference] = []
-	for place: int in range(first, mini(first + _target_requirements[index].place_count(), targets.size())):
-		if targets[place] != null:
-			chosen.append(targets[place])
-	return chosen
-
-
-func _division_decision() -> DivideAmongTargetsDecision:
-	var chosen: Array[MmReference] = _chosen_targets(_dividing)
-	var is_damage: bool = false
-	var kind: MmCounter.Kind = MmCounter.Kind.PLUS_ONE_PLUS_ONE
-	for effect: MmEffect in _effects():
-		is_damage = is_damage or (effect is DealDamageEffect and (effect as DealDamageEffect).is_divided)
-		if effect is PutCountersEffect and (effect as PutCountersEffect).is_divided:
-			kind = (effect as PutCountersEffect).kind
-	var lethal: Array[int] = []
-	if is_damage:
-		for target: MmReference in chosen:
-			var creature: MmGameObject = _state.object(target.id)
-			lethal.append(maxi(_state.characteristics_of(creature).toughness - creature.damage_marked, 1))
-	return DivideAmongTargetsDecision.new(_player_id, _stack_object_id, _dividing, _divided_amount, chosen, is_damage, lethal, kind)
 
 
 ## The effects of the spell or ability being cast: its chosen mode's, for a modal spell.

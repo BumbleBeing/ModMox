@@ -88,11 +88,62 @@ func test_while_it_is_open_the_deckbuilder_takes_no_clicks() -> void:
 	var card: DeckbuilderCard = screen.working_deck().cards()[0]
 	var at: Vector2 = screen.column_face(card).global_position + Vector2(40, 8)
 
+	await _click(at, MOUSE_BUTTON_LEFT)
 	await _click(at, MOUSE_BUTTON_LEFT, false)
 	await _click(at, MOUSE_BUTTON_RIGHT)
 
 	assert_null(screen.held_face())
-	assert_null(screen.selected())
+	assert_null(screen.pinned())
+	assert_eq(screen.selected_cards(), [] as Array[DeckbuilderCard])
+
+
+## MS8 (Selecting several cards in the deckbuilder): one Escape lets go of the deckbuilder's
+## Selected cards and its Pinned card together, and only the next opens the Pause Menu.
+func test_escape_lets_the_deckbuilders_selected_and_pinned_cards_go_before_it_opens() -> void:
+	var screen: DeckbuilderScreen = await _deckbuilder_alone()
+	var cards: Array[DeckbuilderCard] = screen.working_deck().cards()
+	var first: Vector2 = screen.column_face(cards[0]).global_position + Vector2(40, 8)
+	var second: Vector2 = screen.column_face(cards[1]).global_position + Vector2(40, 8)
+	await _click(first, MOUSE_BUTTON_LEFT)
+	await _click(second, MOUSE_BUTTON_RIGHT)
+	assert_eq(screen.selected_cards(), [cards[0]] as Array[DeckbuilderCard])
+	assert_eq(screen.pinned(), cards[1])
+
+	await _press(screen, KEY_ESCAPE)
+	assert_eq(screen.selected_cards(), [] as Array[DeckbuilderCard], "The Selected cards are let go.")
+	assert_null(screen.pinned(), "And the Pinned card with them.")
+	assert_false(_pause_of(screen).is_open())
+
+	await _click(first, MOUSE_BUTTON_LEFT)
+	await _press(screen, KEY_ESCAPE)
+	assert_eq(screen.selected_cards(), [] as Array[DeckbuilderCard], "With no card pinned too.")
+	assert_false(_pause_of(screen).is_open())
+
+	await _press(screen, KEY_ESCAPE)
+	assert_true(_pause_of(screen).is_open(), "With neither, Escape opens the Pause Menu.")
+
+
+## A press that is down when the Pause Menu opens is forgotten, since its release goes to
+## the Pause Menu: once that has closed, a move of the mouse picks up no card.
+func test_a_press_down_when_it_opens_on_the_deckbuilder_picks_up_no_card_after() -> void:
+	var screen: DeckbuilderScreen = await _deckbuilder_alone()
+	var card: DeckbuilderCard = screen.working_deck().cards()[0]
+	var at: Vector2 = screen.column_face(card).global_position + Vector2(40, 8)
+	await _click(at, MOUSE_BUTTON_LEFT, false)
+	await _press(screen, KEY_ESCAPE)
+	assert_true(_pause_of(screen).is_open())
+	await _click(at, MOUSE_BUTTON_LEFT)
+	await _press(screen, KEY_ESCAPE)
+	assert_false(_pause_of(screen).is_open())
+
+	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
+	motion.position = at + Vector2(200, 0)
+	motion.global_position = motion.position
+	_viewport.push_input(motion)
+	await wait_process_frames(1)
+
+	assert_null(screen.held_face(), "No card is picked up with no button down.")
+	assert_eq(screen.selected_cards(), [] as Array[DeckbuilderCard])
 
 
 ## P5: outside a run Quit goes at once: from Choose your Hero to the main menu, a saved run

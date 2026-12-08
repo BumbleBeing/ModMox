@@ -5,7 +5,7 @@ extends VBoxContainer
 ## that are always drawn, built from the same InspectorParts as the encounter's Inspector.
 ## Card Text has the card's rules text as its face prints it, without reminder text. Mods
 ## has the three Mod Slots as bubbles in a shaded gray tray twice as tall as a bubble and a
-## subpanel for each Mod or Hex on the card. Apply a Mod is under both, at the bottom.
+## subpanel for each Mod or Hex on the card.
 ##
 ## While Reminders is pressed, one Reminders panel stands in place of both, with an entry
 ## for each keyword. View Original changes only the face: Card Text, Reminders and Mods are
@@ -13,17 +13,14 @@ extends VBoxContainer
 ## panels to their tops (A583). A panel with nothing to say says None, centered and in
 ## italics (A577).
 ##
-## The panels showing are equally tall: together they fill the height between the two
-## buttons at the top and Apply a Mod at the bottom, half each for Card Text and Mods. What
-## does not fit in one scrolls inside it.
+## The panels showing are equally tall: together they fill the height under the two buttons at
+## the top, half each for Card Text and Mods. What does not fit in one scrolls inside it.
 ##
-## It draws what it is handed and changes nothing: it reports [signal apply_pressed]. At the
+## It draws what it is handed and changes nothing: a Mod is applied from its entry in the
+## Satchel (ADR 0029, amended on 2026-12-07), not here. At the
 ## Workshop it also lists the shown card's Mods and Hexes to choose one from for a Removal
 ## (offer_mod_choice(), milestone 25), the Mods panel then taking the Card Text panel's room,
 ## but which one is chosen is the caller's to say.
-
-signal apply_pressed
-
 
 ## One Mod Slot in the tray, drawn as the bubbles on a card's face are, from their sprite
 ## at twice its size.
@@ -37,7 +34,7 @@ class Bubble:
 	func _draw() -> void:
 		ModSlotRow.draw_bubble(self, size / 2.0, minf(size.x, size.y), slot)
 
-const HINT: String = "Hover over any card to view it here.\nRight-click any card to select it."
+const HINT: String = "Hover over any card to view it here.\nRight-click any card to pin it."
 const NONE: String = InspectorParts.NONE
 const TITLE_SIZE: int = 18
 const BODY_SIZE: int = 17
@@ -84,7 +81,6 @@ var _mod_plates: Array[PanelContainer] = []
 var _choice_heading: String = ""
 var _choice_label: Label = null
 var _chosen: int = -1
-var _apply_button: Button = null
 ## While one card is easing out for another: what to show once it has gone, and the fade.
 var _is_easing_out: bool = false
 var _waiting_card: DeckbuilderCard = null
@@ -156,18 +152,9 @@ func _init() -> void:
 	_mod_scroll = _scroll_in(_mod_panel)
 	_mod_list = InspectorParts.list(_mod_scroll)
 	_mod_none = _none_in(_mod_panel)
-	_apply_button = Button.new()
-	_apply_button.text = "Apply a Mod"
-	_apply_button.focus_mode = Control.FOCUS_NONE
-	_apply_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_apply_button.add_theme_font_size_override("font_size", HINT_SIZE)
-	InspectorParts.shade_button(_apply_button, DeckbuilderLook.inspector_palette())
-	_apply_button.pressed.connect(func() -> void: apply_pressed.emit())
-
 	_reminder_panel = _panel("Reminders")
 	_reminder_list = InspectorParts.list(_scroll_in(_reminder_panel))
 	_reminder_none = _none_in(_reminder_panel)
-	_body.add_child(_apply_button)
 	_show_panels()
 
 
@@ -236,12 +223,6 @@ func set_hint(words: String) -> void:
 	_hint.text = words
 
 
-## Whether Apply a Mod can be pressed, and if not, [param why_not] as its tooltip.
-func set_apply(why_not: String) -> void:
-	_apply_button.disabled = why_not != ""
-	_apply_button.tooltip_text = why_not
-
-
 func shown_card() -> DeckbuilderCard:
 	return _card
 
@@ -269,10 +250,6 @@ func original_button() -> Button:
 ## The button that swaps the two panels for the Reminders panel.
 func reminders_button() -> Button:
 	return _reminders_button
-
-
-func apply_button() -> Button:
-	return _apply_button
 
 
 ## The Card Text as written, symbols in braces, or NONE.
@@ -360,16 +337,16 @@ func panel_titles() -> Array[String]:
 
 
 func _process(_delta: float) -> void:
-	# The panels showing share what is between the top buttons and Apply a Mod, in equal parts.
+	# The panels showing share what is under the top buttons, in equal parts.
 	var showing: Array[PanelContainer] = panels()
-	var room: float = _body.size.y - _face_holder.custom_minimum_size.y - _button_row.size.y - _apply_button.size.y \
-			- GAP * (showing.size() + 2)
+	var room: float = _body.size.y - _face_holder.custom_minimum_size.y - _button_row.size.y \
+			- GAP * (showing.size() + 1)
 	var each: float = floorf(maxf(room, 0.0) / showing.size())
 	for panel: PanelContainer in showing:
 		panel.custom_minimum_size.y = each
 	# Every title stands as far above its body as it does when Card Text and Mods share the room (A585).
-	var two_up: float = (_body.size.y - _face_holder.custom_minimum_size.y - _button_row.size.y - _apply_button.size.y \
-			- GAP * 4) / 2.0
+	var two_up: float = (_body.size.y - _face_holder.custom_minimum_size.y - _button_row.size.y \
+			- GAP * 3) / 2.0
 	for panel: PanelContainer in _panels:
 		InspectorParts.set_title_gap(panel, InspectorParts.title_gap(floorf(two_up)))
 

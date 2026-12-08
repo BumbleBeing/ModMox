@@ -92,6 +92,64 @@ func test_a_column_outside_the_eight_is_refused() -> void:
 	assert_false(deck.contains(bolt))
 
 
+## Selecting several cards in the deckbuilder (MS2): cards put in a column together go in at
+## one place, in the order given, the Deck's moved and the Collection's added.
+func test_cards_put_together_go_in_at_one_place_in_the_order_given() -> void:
+	var deck: WorkingDeck = _fixture.working_deck()
+	var there: Array[DeckbuilderCard] = [_fixture.own("grizzly_bears"), _fixture.own("grizzly_bears")]
+	for card: DeckbuilderCard in there:
+		deck.add(card, 2)
+	var moved: DeckbuilderCard = _fixture.own("lightning_bolt")
+	deck.add(moved, 1)
+	var land: DeckbuilderCard = deck.add_basic_land("Forest")
+	var added: DeckbuilderCard = _fixture.own("serra_angel")
+
+	assert_true(deck.put_together([moved, added, land] as Array[DeckbuilderCard], 2, 1))
+
+	assert_eq(deck.cards_in(2), [there[0], moved, added, land, there[1]] as Array[DeckbuilderCard])
+	assert_eq(deck.cards_in(1), [] as Array[DeckbuilderCard])
+	assert_eq(deck.cards_in(WorkingDeck.LANDS_COLUMN), [] as Array[DeckbuilderCard])
+	assert_eq(deck.size(), 5)
+
+
+func test_cards_put_together_in_their_own_column_land_at_the_place_counted_without_them() -> void:
+	var deck: WorkingDeck = _fixture.working_deck()
+	var cards: Array[DeckbuilderCard] = []
+	for index: int in 5:
+		cards.append(_fixture.own("lightning_bolt"))
+		deck.add(cards[index], 1)
+
+	deck.put_together([cards[3], cards[0]] as Array[DeckbuilderCard], 1, 2)
+
+	assert_eq(deck.cards_in(1), [cards[1], cards[2], cards[3], cards[0], cards[4]] as Array[DeckbuilderCard])
+
+
+func test_cards_put_together_go_to_the_bottom_when_no_place_is_given() -> void:
+	var deck: WorkingDeck = _fixture.working_deck()
+	var there: DeckbuilderCard = _fixture.own("grizzly_bears")
+	deck.add(there, 2)
+	var first: DeckbuilderCard = _fixture.own("lightning_bolt")
+	var second: DeckbuilderCard = _fixture.own("serra_angel")
+
+	deck.put_together([first, second] as Array[DeckbuilderCard], 2)
+
+	assert_eq(deck.cards_in(2), [there, first, second] as Array[DeckbuilderCard])
+
+
+func test_cards_put_together_leave_out_a_card_that_is_no_ones_and_refuse_a_column_outside_the_eight() -> void:
+	var deck: WorkingDeck = _fixture.working_deck()
+	var bolt: DeckbuilderCard = _fixture.own("lightning_bolt")
+	deck.add(bolt, 1)
+	var land: DeckbuilderCard = deck.add_basic_land("Forest")
+	deck.remove(land)
+
+	assert_false(deck.put_together([bolt] as Array[DeckbuilderCard], WorkingDeck.COLUMN_COUNT))
+	assert_eq(deck.column_of(bolt), 1)
+
+	assert_true(deck.put_together([land, bolt, bolt] as Array[DeckbuilderCard], 3))
+	assert_eq(deck.cards_in(3), [bolt] as Array[DeckbuilderCard], "A free basic land that has left the Deck is gone.")
+
+
 func test_removing_a_card_leaves_it_in_the_collection_but_not_the_deck() -> void:
 	var bolt: DeckbuilderCard = _fixture.own("lightning_bolt")
 	var deck: WorkingDeck = _fixture.working_deck()

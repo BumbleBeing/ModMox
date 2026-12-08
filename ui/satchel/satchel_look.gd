@@ -75,6 +75,8 @@ const ENTRY_SEPARATION: int = 16
 ## How wide an entry's sell button is at a shop (milestones 24 and 25), "Sell" with its price
 ## or "Confirm" alike, so that the second click lands on it too.
 const SELL_WIDTH: float = 176.0
+## How wide a Mod's Apply button is (ADR 0029, amended on 2026-12-07).
+const APPLY_WIDTH: float = 124.0
 const CLOSE_RECT: Rect2 = Rect2(1016, 716, 160, 60)
 const CLOSE_FILL: Color = Color("#8a6238")
 ## How an entry that takes a click lightens under the cursor, and how one shown from its
@@ -140,8 +142,10 @@ static func warm() -> void:
 
 ## How wide an entry's words are: the entry's width less its padding and its picture, and its
 ## sell button when [param has_sell_button].
-static func words_width(has_sell_button: bool = false) -> float:
+static func words_width(has_sell_button: bool = false, has_apply_button: bool = false) -> float:
 	var width: float = ENTRY_WIDTH - PAPER_PADDING.x * 2.0 - TILE_SIDE - ENTRY_SEPARATION
+	if has_apply_button:
+		width -= APPLY_WIDTH + ENTRY_SEPARATION
 	return width - SELL_WIDTH - ENTRY_SEPARATION if has_sell_button else width
 
 
@@ -323,13 +327,14 @@ static func paper_style(height: int) -> StyleBoxTexture:
 ## The flat, dark-edged ground of something set into the leather.
 ## [param entry]'s picture, TILE_SIDE square: an Armor Icon bare on the parchment, a Mod Icon in
 ## its Rarity's color, still, or a Potion Icon on its Rarity's plate (ADR 0033). The Satchel's
-## entries and a Trove's (milestone 26) show it alike.
-static func entry_picture(entry: SatchelEntry) -> Control:
+## entries and a Trove's (milestone 26) show it alike, but that with [param turns] a Mod Icon
+## is one that can be set turning, stopped until it is, as the Satchel's is under the cursor.
+static func entry_picture(entry: SatchelEntry, turns: bool = false) -> Control:
 	if entry.potion != null:
 		return PotionArt.new(entry.potion.resource_path.get_file().get_basename(), TILE_SIDE, false, entry.potion.rarity)
 	var picture: TextureRect
 	if entry.mod != null:
-		picture = ModIcon.still(entry.mod.rarity)
+		picture = ModIcon.stopped(entry.mod.rarity) if turns else ModIcon.still(entry.mod.rarity)
 	else:
 		picture = TextureRect.new()
 		picture.texture = entry.armor.icon

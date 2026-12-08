@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_1kq3x"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_3p1qp"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_46xdx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_2ksj5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="3_l0v6m"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/mm_value.gd" id="4_58thk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="5_eft4q"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_original_name_filter.gd" id="6_14r6u"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/cards_in_zone_value.gd" id="7_0jcdv"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/sum_value.gd" id="8_jilpc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/modify_power_toughness_continuous_effect.gd" id="9_l4ojg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_continuous_effect.gd" id="10_hpeti"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/trample_ability.gd" id="11_odx8p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/layers/gain_abilities_continuous_effect.gd" id="12_018i5"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="13_iwyml"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="14_ao2i8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="15_3wtiq"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="16_mq3u7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="17_vlxfm"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="18_ffkak"]
+
+[sub_resource type="Resource" id="Resource_2mcne"]
+script = ExtResource("3_l0v6m")
+
+[sub_resource type="Resource" id="Resource_2sip1"]
+script = ExtResource("5_eft4q")
+value = 1
+
+[sub_resource type="Resource" id="Resource_4th20"]
+script = ExtResource("6_14r6u")
+original_name = "Ancestral Anger"
+
+[sub_resource type="Resource" id="Resource_3kvc1"]
+script = ExtResource("7_0jcdv")
+filter = SubResource("Resource_4th20")
+
+[sub_resource type="Resource" id="Resource_fx3ma"]
+script = ExtResource("8_jilpc")
+addends = Array[ExtResource("4_58thk")]([SubResource("Resource_2sip1"), SubResource("Resource_3kvc1")])
+
+[sub_resource type="Resource" id="Resource_4dmed"]
+script = ExtResource("5_eft4q")
+
+[sub_resource type="Resource" id="Resource_q6wp6"]
+script = ExtResource("9_l4ojg")
+power = SubResource("Resource_fx3ma")
+toughness = SubResource("Resource_4dmed")
+affected = SubResource("Resource_2mcne")
+
+[sub_resource type="Resource" id="Resource_ocnfd"]
+script = ExtResource("10_hpeti")
+continuous = SubResource("Resource_q6wp6")
+
+[sub_resource type="Resource" id="Resource_yj8d5"]
+script = ExtResource("11_odx8p")
+
+[sub_resource type="Resource" id="Resource_w3wgc"]
+script = ExtResource("3_l0v6m")
+
+[sub_resource type="Resource" id="Resource_d43yd"]
+script = ExtResource("12_018i5")
+abilities = Array[ExtResource("1_1kq3x")]([SubResource("Resource_yj8d5")])
+affected = SubResource("Resource_w3wgc")
+
+[sub_resource type="Resource" id="Resource_qiwos"]
+script = ExtResource("10_hpeti")
+continuous = SubResource("Resource_d43yd")
+
+[sub_resource type="Resource" id="Resource_t14pd"]
+script = ExtResource("5_eft4q")
+value = 1
+
+[sub_resource type="Resource" id="Resource_hgtee"]
+script = ExtResource("13_iwyml")
+
+[sub_resource type="Resource" id="Resource_4j4nu"]
+script = ExtResource("14_ao2i8")
+amount = SubResource("Resource_t14pd")
+players = SubResource("Resource_hgtee")
+
+[sub_resource type="Resource" id="Resource_rnln1"]
+script = ExtResource("18_ffkak")
+
+[sub_resource type="Resource" id="Resource_1wb66"]
+script = ExtResource("16_mq3u7")
+filter = SubResource("Resource_rnln1")
+
+[sub_resource type="Resource" id="Resource_aj4o8"]
+script = ExtResource("17_vlxfm")
+targets = Array[ExtResource("16_mq3u7")]([SubResource("Resource_1wb66")])
+effects = Array[ExtResource("2_3p1qp")]([SubResource("Resource_ocnfd"), SubResource("Resource_qiwos"), SubResource("Resource_4j4nu")])
+
+[sub_resource type="Resource" id="Resource_2jtgi"]
+script = ExtResource("2_46xdx")
+symbols = Array[int]([3])
+
+[resource]
+script = ExtResource("3_2ksj5")
+name = "Ancestral Anger"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_2jtgi")
+abilities = Array[ExtResource("1_1kq3x")]([SubResource("Resource_aj4o8")])

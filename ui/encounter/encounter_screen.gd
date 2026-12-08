@@ -227,6 +227,12 @@ var _look_landed: Array[int] = []
 var _taken_at_done: Array[int] = []
 ## What the entry under the cursor has marked on the board.
 var _marked: Array[Control] = []
+## Whether the cursor is on a Stack Window entry, whose marks stand until it leaves.
+var _is_entry_pointed: bool = false
+## The candidate of the sacrifice or keep the Hero is asked that the cursor is on, or
+## Inspection.NOTHING, and what is marked as picking it would sacrifice (game ADR 0127).
+var _pointed_pick: int = Inspection.NOTHING
+var _pointed_marks: Array[int] = []
 ## How long a Glow or mark takes to ease in or out: none until the game's pace is set.
 var _ease_seconds: float = 0.0
 ## Through a redraw, the color each object glowed before it, so a Glow that has not changed
@@ -730,6 +736,7 @@ func _process(delta: float) -> void:
 	_villain_hand.frame(delta)
 	follow_preview(_ease_seconds)
 	follow_tuck_marks(get_local_mouse_position(), _ease_seconds)
+	follow_pointed_pick(get_local_mouse_position())
 
 
 ## A press on a card of the hand is taken here, before anything under the card can have it:
@@ -1693,6 +1700,7 @@ func _show(snapshot: EncounterSnapshot) -> void:
 		_trigger_order = TriggerOrder.new(order)
 	if not _picks.is_for(snapshot.decision if CardPicks.covers(snapshot.decision) else null):
 		_picks = CardPicks.new(snapshot.decision)
+		_pointed_pick = Inspection.NOTHING
 	if not _surveil.is_for(snapshot.decision if SurveilChoice.covers(snapshot.decision) else null):
 		_surveil = SurveilChoice.new(snapshot.decision if SurveilChoice.covers(snapshot.decision) else null)
 		_surveil_landed.clear()
@@ -3316,7 +3324,12 @@ func _show_picks() -> void:
 		return
 	if _picks.is_picking_permanents():
 		_panels[HERO].show_undo(_picks.can_undo() or (_snapshot.can_undo and not _snapshot.is_villain_thinking))
-		_show_confirm(_picks.permanents_confirm_text(), _picks.is_complete(), _picks.can_undo())
+		if _picks.is_sacrificing_for_effect():
+			# Game ADR 0127: the click that makes the last pick answers, so there is nothing
+			# to confirm; gray and blank, as whenever the button cannot be pressed.
+			_pass_button.show_pass(false)
+		else:
+			_show_confirm(_picks.permanents_confirm_text(), _picks.is_complete(), _picks.can_undo())
 		_info.show_prompt("%s (%d of %d)" % [InfoPrompt.of(_snapshot.decision, _snapshot.view).text, _picks.picked().size(),
 			_picks.count()])
 		return
@@ -3590,6 +3603,7 @@ func _on_pile_card_hovered(object_id: int, is_over: bool) -> void:
 func _on_stack_entry_hovered(is_over: bool, object_id: int) -> void:
 	_clear_marks()
 	_info.show_option("")
+	_is_entry_pointed = is_over and _stack_items.has(object_id)
 	if not is_over or not _stack_items.has(object_id):
 		_mark_asked_targets()
 		return
@@ -3612,6 +3626,7 @@ func _on_stack_entry_hovered(is_over: bool, object_id: int) -> void:
 ## (ADR 0062); a "you may pay {1}" counters nothing, so it marks its targets as a "you may"
 ## does (ADR 0076's addendum).
 func _mark_asked_targets() -> void:
+	_mark_bound_sacrifices()
 	if _snapshot != null and _snapshot.decision is ChooseOddOrEvenDecision:
 		_mark_reached()
 		return
@@ -3645,6 +3660,71 @@ func _show_shares(item: StackItem) -> void:
 				item.target_shares[target_id], item.divides_damage))
 			if not _marked.has(face):
 				_marked.append(face)
+
+
+## While each player sacrifices, or keeps one, in turn, what the effect is already bound to
+## sacrifice is marked in the target color, as what odd or even would exile is (game ADR
+## 0120), the Hero's own losses too while the Villain thinks; and while the Hero chooses,
+## what picking the candidate pointed at would sacrifice (game ADR 0127).
+func _mark_bound_sacrifices() -> void:
+	if _snapshot == null:
+		return
+	var color: Color = DecisionClicks.color_of(DecisionClicks.Kind.TARGET)
+	for object_id: int in _snapshot.bound_to_sacrifice:
+		_mark_face(object_id, color, false)
+	_pointed_marks = _sacrificed_by_pointing()
+	for object_id: int in _pointed_marks:
+		_mark_face(object_id, color, false)
+
+
+## Asks the cursor which candidate of the sacrifice or keep the Hero is asked it is on, and
+## if that has changed, marks what picking it would sacrifice in place of what picking the
+## last one would have (game ADR 0127). Called every frame. Nothing is rebuilt, and what the
+## effect is bound to sacrifice stays marked; while a Stack Window entry is pointed at, its
+## marks stand.
+func follow_pointed_pick(cursor: Vector2) -> void:
+	var pointed: int = _pick_under(cursor)
+	if pointed == _pointed_pick:
+		return
+	_pointed_pick = pointed
+	if _is_entry_pointed or _is_redrawing or _snapshot == null:
+		return
+	var wanted: Array[int] = _sacrificed_by_pointing()
+	for object_id: int in _pointed_marks:
+		var face: Control = _faces.get(object_id)
+		if not wanted.has(object_id) and face != null and is_instance_valid(face):
+			BorderEffects.remove_mark(face, _ease_seconds)
+			_marked.erase(face)
+	var color: Color = DecisionClicks.color_of(DecisionClicks.Kind.TARGET)
+	for object_id: int in wanted:
+		if not _pointed_marks.has(object_id):
+			_mark_face(object_id, color, false)
+	_pointed_marks = wanted
+
+
+## What picking the candidate pointed at would sacrifice, while the Hero is asked what to
+## sacrifice or keep for an effect; nothing otherwise.
+func _sacrificed_by_pointing() -> Array[int]:
+	if _pointed_pick == Inspection.NOTHING or not _picks.is_sacrificing_for_effect() \
+			or not _picks.can_pick(_pointed_pick):
+		return [] as Array[int]
+	return _picks.sacrificed_by_picking(_pointed_pick)
+
+
+## The candidate of the sacrifice or keep the Hero is asked whose face is under
+## [param cursor], or Inspection.NOTHING: worked out from where things are drawn, so a face
+## that slides under a resting cursor is found too.
+func _pick_under(cursor: Vector2) -> int:
+	if _snapshot == null or _is_paused or not _picks.is_sacrificing_for_effect() or _is_covered(cursor) \
+			or _hand_strip.card_under(cursor) != DragCard.NONE:
+		return Inspection.NOTHING
+	var at: Vector2 = get_global_transform() * cursor
+	for object_id: int in _faces:
+		var face: Control = _faces[object_id]
+		if _picks.can_pick(object_id) and is_instance_valid(face) and face.is_visible_in_tree() \
+				and _face_shown[object_id].has_point(face.get_global_transform().affine_inverse() * at):
+			return object_id
+	return Inspection.NOTHING
 
 
 func _on_trigger_hovered(is_over: bool, number: int) -> void:
@@ -3688,6 +3768,7 @@ func _clear_marks() -> void:
 				host.remove_child(chip)
 				chip.queue_free()
 	_marked.clear()
+	_pointed_marks.clear()
 
 
 ## The window that asks which replacement effect applies first (A340), or which mode of a

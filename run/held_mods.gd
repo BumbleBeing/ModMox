@@ -48,12 +48,28 @@ func remove(mod: Mod) -> bool:
 	return true
 
 
-## Whether any held Mod is applicable to [param card].
-func has_applicable(card: DeckbuilderCard) -> bool:
-	for mod: Mod in kinds():
-		if mod.is_applicable_to(card):
-			return true
-	return false
+## The cards [param mod] could go on (ADR 0029): every card of [param collection] it is
+## applicable to, in the Collection's order, and after them one free basic land of each of
+## [param basic_lands] it is applicable to, in their order. A free basic land here stands for
+## a fresh copy, which the Collection takes in when the Mod is applied to it; until then it
+## has an identity below zero, to be told apart by.
+func candidates(mod: Mod, collection: Collection, basic_lands: Array[MmCardDefinition]) -> Array[DeckbuilderCard]:
+	var found: Array[DeckbuilderCard] = []
+	for owned: DeckbuilderCard in collection.cards():
+		if mod.is_applicable_to(owned):
+			found.append(owned)
+	for index: int in basic_lands.size():
+		var run_card: MmRunCard = MmRunCard.new()
+		run_card.base = basic_lands[index]
+		var land: DeckbuilderCard = DeckbuilderCard.new(-1 - index, run_card)
+		if mod.is_applicable_to(land):
+			found.append(land)
+	return found
+
+
+## Whether any card could take [param mod], as candidates() has it.
+func has_candidates(mod: Mod, collection: Collection, basic_lands: Array[MmCardDefinition]) -> bool:
+	return not candidates(mod, collection, basic_lands).is_empty()
 
 
 ## Applies one held [param mod] to [param card] and uses it up. This is final: it changes

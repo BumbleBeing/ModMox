@@ -40,8 +40,11 @@ func replace(_state: MmGameState, event: MmEvent, active: ActiveReplacementEffec
 	var events: Array[MmEvent] = [DamagePreventedEvent.new(damage.source_object_id, damage.recipient, prevented,
 		damage.is_combat, active.source_card_id, shield_timestamp)]
 	if prevented < damage.amount:
-		# CR 615.7: a shield prevents only as much as it has left; the rest is still dealt.
-		events.append(DamageEvent.new(damage.source_object_id, damage.recipient, damage.amount - prevented, damage.is_combat))
+		# CR 615.7: a shield prevents only as much as it has left; the rest is still dealt, by the
+		# same spell or ability (engine ADR 0128).
+		var rest: DamageEvent = damage.copy()
+		rest.amount = damage.amount - prevented
+		events.append(rest)
 	return events
 
 

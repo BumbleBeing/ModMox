@@ -40,6 +40,8 @@ Cindercast Cuirass's Emblem says "If a source you control would deal noncombat d
 
 Left out until a card needs them (ADR 0001): "double that damage", sources other than "a source you control" and recipients other than any in `AbilityText`'s words, and an increase that applies to combat damage alone.
 
+Amended: the damage dealt instead, and the part of the damage a shield lets through (CR 615.7), are each a copy of the damage they replace (`DamageEvent.copy()`) with another amount, so they are still dealt by the spell or ability whose effect dealt the damage, and its "if excess damage was dealt this way" sees them (engine ADR 0128).
+
 ## Addendum: prevention of damage dealt to and dealt by what it is locked to
 
 Fogbrew, a Potion, says "Prevent all damage that would be dealt to and dealt by target creature this turn.", as Maze of Ith says it of combat damage. It is one prevention effect, and its one target names both sides of the damage it prevents. `PreventDamageEffect.prevents_damage_they_deal` says so, and the `PreventDamageReplacementEffect` it creates carries it: the effect applies when it covers the damage's recipient, or, with the field set, the damage's source. What it covers is what it was locked to as it resolved, or for an effect locked to nothing what its recipients Filter matches. The lock is the one described above, so a creature that leaves and returns is a new object the effect no longer covers (ADR 0008). The `sources` Filter narrows it as before.

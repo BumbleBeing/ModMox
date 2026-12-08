@@ -43,6 +43,7 @@ Left out until a card needs them (ADR 0001):
 - choosing what an Aura put onto the battlefield other than by resolving is attached to (CR 303.4f). Such an Aura enters attached to nothing and the state-based action puts it into the graveyard;
 - "Enchant player";
 - an Aura that is also a creature (CR 303.4d);
-- "enchanted" as a Filter beside `IsEquippedFilter`;
 - an effect that moves an Aura;
 - the new timestamp an Aura gets as it becomes attached (CR 613.7e).
+
+"Enchanted" as a Filter beside `IsEquippedFilter`, `IsEnchantedFilter`, arrived with Nyx Herald (ADR 0041's addendum on "enchanted").

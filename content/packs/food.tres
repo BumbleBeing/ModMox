@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Pack" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="1_ml8x6"]
+[ext_resource type="Resource" path="res://content/cards/the_brothers_war/alloy_animist.tres" id="2_et4k3"]
+[ext_resource type="Resource" path="res://content/cards/bloomburrow/bumbleflowers_sharepot.tres" id="3_7cd6r"]
+[ext_resource type="Resource" path="res://content/cards/foundations/felling_blow.tres" id="4_x7kjt"]
+[ext_resource type="Resource" path="res://content/cards/alpha/forest.tres" id="5_c0jm8"]
+[ext_resource type="Resource" path="res://content/cards/murders_at_karlov_manor/hard_hitting_question.tres" id="6_t7afh"]
+[ext_resource type="Resource" path="res://content/cards/wilds_of_eldraine/hollow_scavenger.tres" id="7_lkc3r"]
+[ext_resource type="Resource" path="res://content/cards/wilds_of_eldraine/intrepid_trufflesnout.tres" id="8_8m6ap"]
+[ext_resource type="Resource" path="res://content/cards/modern_horizons_2/orchard_strider.tres" id="9_kcc7g"]
+[ext_resource type="Resource" path="res://content/cards/wilds_of_eldraine/provisions_merchant.tres" id="10_84pgs"]
+[ext_resource type="Resource" path="res://content/cards/salvat_2005/terramorphic_expanse.tres" id="11_5b0y8"]
+[ext_resource type="Resource" path="res://content/cards/wilds_of_eldraine/tough_cookie.tres" id="12_nnnkg"]
+[ext_resource type="Resource" path="res://content/cards/throne_of_eldraine/trail_of_crumbs.tres" id="13_jhb2b"]
+[ext_resource type="Resource" path="res://content/cards/magic_2014/voracious_wurm.tres" id="14_6gbmn"]
+[ext_resource type="Resource" path="res://content/cards/throne_of_eldraine/wicked_wolf.tres" id="15_4bb75"]
+[ext_resource type="Script" path="res://run/pack.gd" id="16_m7pe4"]
+
+[resource]
+script = ExtResource("16_m7pe4")
+name = "Food"
+face = ExtResource("12_nnnkg")
+cards = Array[ExtResource("1_ml8x6")]([ExtResource("2_et4k3"), ExtResource("3_7cd6r"), ExtResource("4_x7kjt"), ExtResource("5_c0jm8"), ExtResource("5_c0jm8"), ExtResource("5_c0jm8"), ExtResource("5_c0jm8"), ExtResource("5_c0jm8"), ExtResource("5_c0jm8"), ExtResource("5_c0jm8"), ExtResource("6_t7afh"), ExtResource("7_lkc3r"), ExtResource("8_8m6ap"), ExtResource("9_kcc7g"), ExtResource("10_84pgs"), ExtResource("11_5b0y8"), ExtResource("12_nnnkg"), ExtResource("13_jhb2b"), ExtResource("14_6gbmn"), ExtResource("15_4bb75")])

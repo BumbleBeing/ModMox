@@ -85,7 +85,6 @@ func test_a_modded_card_shows_its_modded_name_and_slots_at_its_price() -> void:
 	var face: CardFace = _screen.face_of(modded)
 	assert_eq(face.title_text().shown_text(), modded.name())
 	assert_ne(modded.name(), modded.card.run_card.base.name)
-	assert_not_null(DeckbuilderFace.mod_slots_on(face))
 	assert_eq(_screen.price_text_of(modded), str(Prices.of_card(modded.card)))
 
 

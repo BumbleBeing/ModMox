@@ -359,6 +359,13 @@ func is_deckbox_shut() -> bool:
 	return visit != null and visit.is_unanswered() and not visit.dilemma.offers_a_fight()
 
 
+## Whether a held Mod may be applied now, from its entry in the Satchel (ADR 0029): not while
+## the Deckbox is shut, from arriving at a Chaos Node until its Dilemma is answered, since a Mod
+## could fill the Mod Slot that a Hex fixed on arrival is waiting for (ADR 0110).
+func can_apply_mods() -> bool:
+	return not is_deckbox_shut()
+
+
 ## Whether [param dilemma] can be drawn now: some Choice of it can be taken (DR3).
 func can_take_any(dilemma: Dilemma) -> bool:
 	for index: int in dilemma.choices.size():

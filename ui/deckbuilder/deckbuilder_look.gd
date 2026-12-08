@@ -17,8 +17,6 @@ const COLUMN: Color = Color("#6c696c")
 ## A deck column's heading and its count, which read against the mauve gray.
 const COLUMN_TEXT: Color = Color("#e9e9e9")
 const COLUMN_MUTED: Color = Color("#d0d0d0")
-## A panel in the Modify Window: lighter than a pane.
-const MODIFY_PANEL: Color = Color("#655656")
 const SUBPANEL: Color = Color("#7a6868")
 ## A panel in the inspector: darker than other subpanels, lighter than its pane.
 const INSPECTOR_PANEL: Color = Color("#5d4e4e")

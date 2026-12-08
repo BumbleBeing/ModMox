@@ -8,6 +8,10 @@ extends GutTest
 ## Onslaught costing {0}: "This spell deals X damage divided as you choose among any number of
 ## target creatures, where X is the greatest power among creatures you control as you cast
 ## this spell."
+## A triggered ability divides the same way as it is put on the stack (CR 603.3d, engine
+## ADR 0115's second addendum). A Caller is a 2/2 after Quirion Beastcaller's dies trigger:
+## "When this creature dies, distribute X +1/+1 counters among any number of target creatures
+## you control, where X is the number of +1/+1 counters on this creature."
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const PLUS_ONE: MmCounter.Kind = MmCounter.Kind.PLUS_ONE_PLUS_ONE
@@ -198,6 +202,128 @@ func test_overloaded_damage_deals_x_to_each_creature_x_fixed_as_it_is_cast() -> 
 	assert_eq(Scenario.permanents_named(engine, engine.villain().id, "Giant").size(), 1, "2 damage to a 3/3.")
 
 
+# --- A triggered ability divides as it is put on the stack (CR 603.3d) ---------------------
+
+
+func test_a_trigger_with_two_targets_is_asked_a_division_as_it_goes_on_the_stack() -> void:
+	var engine: MmEngine = _hero_main([_caller(), _bears(), _elves()], [], [_grow(3), _kill()])
+	var bears: int = _hero_permanent(engine, "Bears")
+	var elves: int = _hero_permanent(engine, "Elves")
+	assert_eq(_kill_caller(engine), "")
+	assert_eq(Scenario.choose_targets(engine, [_ref(elves), _ref(bears)]), "")
+
+	var division: DivideAmongTargetsDecision = engine.pending_decision() as DivideAmongTargetsDecision
+	assert_not_null(division)
+	if division == null:
+		return
+	assert_eq(division.amount, 3)
+	assert_eq(division.player_id, engine.hero().id)
+	assert_false(division.is_damage)
+	assert_eq(division.counter_kind, PLUS_ONE)
+	assert_ne(engine.submit([3, 0]), "", "CR 601.2d: each target gets at least one.")
+	assert_eq(engine.submit([2, 1]), "")
+	assert_eq(engine.game_state().stack.size(), 1, "Divided as it was put on the stack, before it resolves.")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq([Scenario.counters_on(engine, elves, PLUS_ONE), Scenario.counters_on(engine, bears, PLUS_ONE)], [2, 1])
+
+
+func test_x_is_read_from_the_creature_as_it_last_existed() -> void:
+	var engine: MmEngine = _hero_main([_caller(), _bears(), _elves()], [], [_grow(3), _kill()])
+	var bears: int = _hero_permanent(engine, "Bears")
+	assert_eq(_kill_caller(engine), "")
+
+	var card: int = Scenario.card_in_graveyard(engine, engine.hero(), "Caller")
+	assert_eq(engine.game_state().object(card).counters_of(PLUS_ONE), 0, "The card in the graveyard has none.")
+	assert_eq(Scenario.choose_targets(engine, [_ref(bears)]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(Scenario.counters_on(engine, bears, PLUS_ONE), 3, "The three it had as it died.")
+
+
+func test_one_target_of_a_trigger_is_given_it_all_unasked() -> void:
+	var engine: MmEngine = _hero_main([_caller(), _bears(), _elves()], [], [_grow(3), _kill()])
+	var bears: int = _hero_permanent(engine, "Bears")
+	assert_eq(_kill_caller(engine), "")
+
+	assert_eq(Scenario.choose_targets(engine, [_ref(bears)]), "")
+	assert_false(engine.pending_decision() is DivideAmongTargetsDecision)
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(Scenario.counters_on(engine, bears, PLUS_ONE), 3)
+
+
+func test_with_x_0_a_trigger_asks_nothing_and_still_goes_on_the_stack() -> void:
+	var engine: MmEngine = _hero_main([_caller(), _bears()], [], [_kill()])
+	var bears: int = _hero_permanent(engine, "Bears")
+
+	assert_eq(_kill_caller(engine), "")
+
+	assert_true(engine.game_state().stack.is_empty(), "No choice of targets was asked: it resolved.")
+	assert_eq(Scenario.events_of(engine, TriggeredAbilityPutOnStackEvent).size(), 1)
+	assert_eq(Scenario.events_of(engine, TriggerRemovedEvent).size(), 0)
+	assert_eq(Scenario.events_of(engine, DivisionChosenEvent).size(), 0)
+	assert_eq(Scenario.counters_on(engine, bears, PLUS_ONE), 0)
+
+
+func test_with_no_creature_of_yours_a_trigger_asks_nothing_and_is_not_removed() -> void:
+	var engine: MmEngine = _hero_main([_caller()], [_giant()], [_grow(3), _kill()])
+	var giant: int = Scenario.permanent_named(engine, engine.villain().id, "Giant")
+
+	assert_eq(_kill_caller(engine), "")
+
+	assert_true(engine.game_state().stack.is_empty(), "Nothing was asked: it resolved.")
+	assert_eq(Scenario.events_of(engine, TriggeredAbilityPutOnStackEvent).size(), 1)
+	assert_eq(Scenario.events_of(engine, TriggerRemovedEvent).size(), 0, "\"Any number\" may be none (CR 603.3d).")
+	assert_eq(Scenario.counters_on(engine, giant, PLUS_ONE), 0, "Only creatures you control.")
+
+
+func test_a_trigger_can_choose_no_more_targets_than_there_is_to_divide() -> void:
+	var engine: MmEngine = _hero_main([_caller(), _bears(), _elves(), _spider()], [], [_grow(2), _kill()])
+
+	assert_eq(_kill_caller(engine), "")
+
+	var choice: ChooseTargetsDecision = engine.pending_decision() as ChooseTargetsDecision
+	assert_not_null(choice)
+	if choice == null:
+		return
+	assert_eq(choice.candidates.size(), 3)
+	assert_eq(choice.most, 2, "CR 601.2d: two counters can't give three targets one each.")
+
+
+func test_a_target_of_a_trigger_gone_loses_its_share() -> void:
+	var engine: MmEngine = _hero_main([_caller(), _bears(), _elves()], [], [_grow(3), _kill(), Scenario.free_destroy("Slay")])
+	var bears: int = _hero_permanent(engine, "Bears")
+	var elves: int = _hero_permanent(engine, "Elves")
+	assert_eq(_kill_caller(engine), "")
+	assert_eq(Scenario.choose_targets(engine, [_ref(elves), _ref(bears)]), "")
+	assert_eq(Scenario.divide(engine, [2, 1]), "")
+
+	assert_eq(Scenario.cast(engine, _hand(engine, "Slay"), [_ref(elves)]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(Scenario.counters_on(engine, bears, PLUS_ONE), 1, "CR 608.2b: the Elves' two are not given to it.")
+
+
+func test_a_copy_taken_while_a_trigger_divides_still_asks_it_and_divides_the_same() -> void:
+	var engine: MmEngine = _hero_main([_caller(), _bears(), _elves()], [], [_grow(3), _kill()])
+	var bears: int = _hero_permanent(engine, "Bears")
+	var elves: int = _hero_permanent(engine, "Elves")
+	assert_eq(_kill_caller(engine), "")
+	assert_eq(Scenario.choose_targets(engine, [_ref(elves), _ref(bears)]), "")
+
+	var copy: MmEngine = engine.simulation_copy(engine.hero().id, MmRng.new(5))
+
+	var division: DivideAmongTargetsDecision = copy.pending_decision() as DivideAmongTargetsDecision
+	assert_not_null(division)
+	if division == null:
+		return
+	assert_eq(division.amount, 3)
+	assert_eq(Scenario.divide(copy, [1, 2]), "")
+	assert_eq(Scenario.resolve_stack(copy), "")
+	assert_eq([Scenario.counters_on(copy, elves, PLUS_ONE), Scenario.counters_on(copy, bears, PLUS_ONE)], [1, 2])
+	assert_true(engine.pending_decision() is DivideAmongTargetsDecision, "The original is still asked.")
+
 func _ref(object_id: int) -> MmReference:
 	return MmReference.to_object(object_id)
 
@@ -235,3 +361,42 @@ func _hand(engine: MmEngine, card_name: String) -> int:
 
 func _hero_permanent(engine: MmEngine, card_name: String) -> int:
 	return Scenario.permanent_named(engine, engine.hero().id, card_name)
+
+
+## A 2/2 after Quirion Beastcaller's dies trigger: "When this creature dies, distribute X
+## +1/+1 counters among any number of target creatures you control, where X is the number of
+## +1/+1 counters on this creature."
+func _caller() -> MmCardDefinition:
+	var itself: SourceSelection = SourceSelection.new()
+	itself.is_as_it_last_existed = true
+	return Scenario.creature("Caller", 2, 2, [Scenario.triggered(Scenario.dies(IsSourceFilter.new()),
+		[Scenario.divided_counters(PLUS_ONE, Scenario.targeted(0))],
+		[Scenario.divided(Scenario.any_number_of_targets(Scenario.creature_you_control()), Scenario.counters_of(PLUS_ONE, itself))])])
+
+
+## An instant costing {0}: "Put [param amount] +1/+1 counters on target creature."
+func _grow(amount: int) -> MmCardDefinition:
+	return Scenario.free_counters("Grow", PLUS_ONE, amount)
+
+
+func _kill() -> MmCardDefinition:
+	return Scenario.free_destroy("Kill")
+
+
+## Grows the Hero's Caller when Grow is in hand, then kills it and passes until its dies
+## trigger asks the Hero something, or the stack is empty again.
+func _kill_caller(engine: MmEngine) -> String:
+	var caller: int = _hero_permanent(engine, "Caller")
+	if Scenario.card_in_hand(engine, engine.hero(), "Grow") != -1:
+		var error: String = Scenario.cast(engine, _hand(engine, "Grow"), [_ref(caller)])
+		if error == "":
+			error = Scenario.resolve_stack(engine)
+		if error != "":
+			return error
+	var killed: String = Scenario.cast(engine, _hand(engine, "Kill"), [_ref(caller)])
+	if killed != "":
+		return killed
+	return Scenario.autoplay(engine, func(running: MmEngine) -> bool:
+		var asked: MmPendingDecision = running.pending_decision()
+		return asked is ChooseTargetsDecision or asked is DivideAmongTargetsDecision \
+			or (running.game_state().stack.is_empty() and asked is PriorityDecision and running.game_state().pending_triggers.is_empty()))

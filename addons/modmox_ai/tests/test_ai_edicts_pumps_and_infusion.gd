@@ -1,7 +1,7 @@
 extends GutTest
 ## How the AI plays a sacrifice effect (Agent of the Fates's "each opponent sacrifices a
-## creature", and Single Combat's "each player chooses a creature they control, then
-## sacrifices the rest"), an ability it may activate only once each turn (Cutthroat
+## creature", Accursed Marauder's "each player sacrifices a nontoken creature", and Single
+## Combat's "each player chooses a creature they control, then sacrifices the rest"), an ability it may activate only once each turn (Cutthroat
 ## Centurion's), and an "if you gained life this turn" (Poisoner's Apprentice's), and a Role
 ## token created attached to a creature (Price of Beauty's). None of them needs anything of
 ## its own: the Agent picks what to sacrifice as it picks a cost's, and what to keep the
@@ -60,6 +60,30 @@ func test_both_agents_keep_their_most_valuable_creature_when_each_player_sacrifi
 
 	assert_eq(cheap, giant_id, "CHEAP: not the Squirrel.")
 	assert_eq(full, giant_id, "FULL: not the Squirrel.")
+
+
+func test_a_full_agent_casts_a_creature_that_makes_each_player_sacrifice_to_take_a_bigger_one() -> void:
+	# Accursed Marauder's "When this creature enters, each player sacrifices a nontoken creature
+	# of their choice." on a 2/1 costing {0}: its own creature goes, and the Villain's Giant.
+	var nontoken_creature: AllOfFilter = Scenario.all_of([Scenario.of_type(MmCardTypes.CardType.CREATURE),
+		Scenario.is_not(IsTokenFilter.new())])
+	var marauder: MmCardDefinition = Scenario.creature("Marauder", 2, 1, [Scenario.triggered(
+		Scenario.enters(IsSourceFilter.new()), [Scenario.sacrifice(Scenario.each(IsPlayerFilter.new()), nontoken_creature)])])
+	var engine: MmEngine = AiScenario.ready_with(NO_CARDS, [Scenario.creature("Giant", 4, 4)], [marauder])
+	assert_not_null(engine, "No seed gave the needed hands.")
+	var agent: AiAgent = AiAgent.new()
+
+	# The Agent plays the Hero's turn; the Villain passes.
+	for _decision: int in 60:
+		if engine.is_over() or engine.game_state().game_turn != 3:
+			break
+		var pending: MmPendingDecision = engine.pending_decision()
+		if pending.player_id == engine.hero().id:
+			assert_eq(AiScenario.let_answer(engine, agent), "")
+		else:
+			assert_eq(engine.submit(Scenario.default_answer(pending)), "")
+
+	assert_ne(Scenario.card_in_graveyard(engine, engine.villain(), "Giant"), -1, "The Marauder for the Giant.")
 
 
 func test_a_full_agent_sacrifices_a_spare_creature_so_its_blocked_centurion_wins_the_fight() -> void:

@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_fqk5a"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_k7xrk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/flying_ability.gd" id="2_ltxhx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_cgf1a"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/vigilance_ability.gd" id="3_gjbo7"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="4_y1ylo"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="5_nfccl"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/you_selection.gd" id="6_tiowj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/draw_cards_effect.gd" id="7_nth7u"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="8_xytwg"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="9_aohfj"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="10_vn875"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="11_7vf08"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="12_s0xpc"]
+
+[sub_resource type="Resource" id="Resource_fpyqo"]
+script = ExtResource("2_ltxhx")
+
+[sub_resource type="Resource" id="Resource_qflgd"]
+script = ExtResource("3_gjbo7")
+
+[sub_resource type="Resource" id="Resource_3rkm0"]
+script = ExtResource("5_nfccl")
+value = 1
+
+[sub_resource type="Resource" id="Resource_8qawo"]
+script = ExtResource("6_tiowj")
+
+[sub_resource type="Resource" id="Resource_204fp"]
+script = ExtResource("7_nth7u")
+amount = SubResource("Resource_3rkm0")
+players = SubResource("Resource_8qawo")
+
+[sub_resource type="Resource" id="Resource_dk8jf"]
+script = ExtResource("11_7vf08")
+
+[sub_resource type="Resource" id="Resource_yxmch"]
+script = ExtResource("12_s0xpc")
+any_from_zone = false
+to_zone = 2
+filter = SubResource("Resource_dk8jf")
+
+[sub_resource type="Resource" id="Resource_dnk3x"]
+script = ExtResource("9_aohfj")
+trigger = SubResource("Resource_yxmch")
+effects = Array[ExtResource("4_y1ylo")]([SubResource("Resource_204fp")])
+
+[sub_resource type="Resource" id="Resource_j4fif"]
+script = ExtResource("2_k7xrk")
+generic = 1
+symbols = Array[int]([1])
+
+[resource]
+script = ExtResource("3_cgf1a")
+name = "Malcator's Watcher"
+card_types = Array[int]([0, 1])
+subtypes = Array[String](["Phyrexian", "Drone"])
+mana_cost = SubResource("Resource_j4fif")
+power = 1
+toughness = 1
+abilities = Array[ExtResource("1_fqk5a")]([SubResource("Resource_fpyqo"), SubResource("Resource_qflgd"), SubResource("Resource_dnk3x")])

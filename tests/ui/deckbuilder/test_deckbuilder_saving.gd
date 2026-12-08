@@ -194,7 +194,7 @@ func test_nothing_behind_the_prompt_takes_clicks_and_escape_keeps_building() -> 
 	click.pressed = true
 	click.position = _strip_of(_deck.cards_in(1)[0])
 	_screen._input(click)
-	assert_null(_screen.selected())
+	assert_null(_screen.pinned())
 
 	var escape: InputEventKey = InputEventKey.new()
 	escape.keycode = KEY_ESCAPE
@@ -202,21 +202,6 @@ func test_nothing_behind_the_prompt_takes_clicks_and_escape_keeps_building() -> 
 	_screen._input(escape)
 	assert_null(_screen.exit_prompt())
 	assert_eq(_went_to, [] as Array[String])
-
-
-func test_applying_a_mod_is_not_an_unsaved_change() -> void:
-	var bears: DeckbuilderCard = _deck.cards_in(2)[2]
-	_screen.right_click_at(_strip_of(bears))
-	_screen.drag_to(OUTSIDE)
-	_screen.apply_mod_button().pressed.emit()
-	_screen.modify_window().choose(_sample.held_mods.kinds()[0])
-	_screen.modify_window().button("apply").pressed.emit()
-	_screen.modify_window().button("yes").pressed.emit()
-
-	_screen.exit_button().pressed.emit()
-
-	assert_null(_screen.exit_prompt(), "The Mod is already on the card for good; there is nothing to ask about.")
-	assert_eq(_went_to, [DeckbuilderScreen.MENU] as Array[String])
 
 
 func _type_name(text: String) -> void:

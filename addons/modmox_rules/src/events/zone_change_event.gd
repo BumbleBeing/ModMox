@@ -52,6 +52,8 @@ var exiled_on_adventure: bool = false
 ## For a card cast bestowed, or a bestowed Aura spell resolving (CR 702.103b, engine ADR
 ## 0089): marks the spell on the stack, or the Aura on the battlefield.
 var is_bestowed: bool = false
+## For a card cast for its overload cost (CR 702.96a, engine ADR 0126): marks the spell.
+var is_overloaded: bool = false
 ## For a card entering the battlefield: the counters it enters with (CR 122.6), on it as it
 ## arrives so that its "enters" abilities see them.
 var counters_on_arrival: Dictionary[MmCounter.Kind, int] = {}
@@ -112,6 +114,7 @@ func copy(state: MmGameState) -> ZoneChangeEvent:
 	same.cast_as_adventure = cast_as_adventure
 	same.exiled_on_adventure = exiled_on_adventure
 	same.is_bestowed = is_bestowed
+	same.is_overloaded = is_overloaded
 	same.counters_on_arrival = counters_on_arrival.duplicate()
 	same.tapped_on_arrival = tapped_on_arrival
 	same.attacking_on_arrival = attacking_on_arrival
@@ -192,6 +195,8 @@ func apply(state: MmGameState) -> void:
 		arriving.record_on_adventure()
 	if is_bestowed and (to_zone_kind == MmZone.Kind.STACK or to_zone_kind == MmZone.Kind.BATTLEFIELD):
 		arriving.record_bestowed()
+	if is_overloaded and to_zone_kind == MmZone.Kind.STACK:
+		arriving.record_overloaded()
 	if reason == Reason.CAST:
 		arriving.record_cast_from(from_zone_kind)  # CR 601.2a
 	if reason == Reason.CAST and from_zone_kind == MmZone.Kind.LIBRARY:

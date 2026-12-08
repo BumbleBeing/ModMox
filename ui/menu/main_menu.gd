@@ -130,10 +130,15 @@ func _ready() -> void:
 		_is_skipping = true
 		navigate.call_deferred(DECKBUILDER)
 		return
-	var wants_satchel: bool = arguments.has(SatchelWindow.FLAG)
+	# With the deckbuilder's flag, the Satchel's is the deckbuilder's own.
+	var wants_satchel: bool = arguments.has(SatchelWindow.FLAG) and not arguments.has(DECKBUILDER_FLAG)
 	if (arguments.has(StageMapScreen.FLAG) or wants_satchel) and not StageMapScreen.has_left:
 		_is_skipping = true
 		StageMapScreen.opens_satchel = wants_satchel
+		for argument: String in arguments:
+			if argument.begins_with(SatchelWindow.APPLY_FLAG):
+				StageMapScreen.opens_mods_page = true
+				StageMapScreen.applies_mod = argument.trim_prefix(SatchelWindow.APPLY_FLAG)
 		RunFlow.start(StageMapScreen.debug_run_from(arguments))
 		navigate.call_deferred(Screens.scene(RunFlow.finish_intro()))
 		return

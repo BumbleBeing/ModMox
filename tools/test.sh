@@ -67,10 +67,15 @@ mkdir -p "$RUNS_DIR"
 WORK="$(mktemp -d "$RUNS_DIR/$(date +%Y-%m-%dT%H.%M.%S)-XXXX")"
 ls -1dt "$RUNS_DIR"/*/ | tail -n +6 | xargs -r rm -rf
 
+# GUT runs this once a process's tests are done: it takes what Godot would otherwise count
+# as leaked when it quits (conventions, "The run ends clean").
+END_CLEAN=res://tests/support/end_clean.gd
+
 if [ "$mode" = serial ]; then
 	# A run that leaks fails, even when every test passed (conventions, "The run ends clean").
 	status=0
-	"$GODOT" --headless --path "$PROJECT_DIR" -s res://addons/gut/gut_cmdln.gd "${gut_args[@]}" 2>&1 | tee "$WORK/out" || status=$?
+	"$GODOT" --headless --path "$PROJECT_DIR" -s res://addons/gut/gut_cmdln.gd \
+		-gpost_run_script="$END_CLEAN" "${gut_args[@]}" 2>&1 | tee "$WORK/out" || status=$?
 	"$PROJECT_DIR/tools/leak_check.sh" "$WORK/out" || status=1
 	exit "$status"
 fi
@@ -216,6 +221,7 @@ run_batch() {
 	mkdir -p "$SHARD_HOME/$slot"
 	XDG_DATA_HOME="$SHARD_HOME/$slot" measured "$WORK/batch_$id.mem" "$GODOT" --headless --path "$PROJECT_DIR" \
 		-s res://addons/gut/gut_cmdln.gd -gconfig= -gexit -glog=1 \
+		-gpost_run_script="$END_CLEAN" \
 		-gtest="$(paste -sd, "$WORK/batch_$id.list")" \
 		-gjunit_xml_file="$WORK/batch_$id.xml" >"$WORK/batch_$id.log" 2>&1 || code=$?
 	echo "$code" >"$WORK/batch_$id.status"

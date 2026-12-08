@@ -32,6 +32,12 @@ var rarities: Dictionary[int, MmCardDefinition.Rarity] = {}
 var state_information: Dictionary[int, Array] = {}
 ## What each player is called.
 var names: PlayerNames = PlayerNames.new()
+## While a player chooses what to sacrifice, or what to keep, for an effect that has each
+## player choose in turn: what the effect is already bound to sacrifice, in ID order. It is
+## the choice's own, the Hero's or the Villain's, so the Hero's losses are here while the
+## Villain thinks (game ADR 0127). Both players know all of it: what was chosen before
+## (CR 101.4b), and what a player with no choice loses.
+var bound_to_sacrifice: Array[int] = []
 ## While Auto-tap is paying for the Hero, a tap at a time: the payment decision it is
 ## answering, which the Hero is not asked, and what is still to be tapped and spent.
 var paying: PayManaDecision = null

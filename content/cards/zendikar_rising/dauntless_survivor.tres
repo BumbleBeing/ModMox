@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_ko3pn"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_8xg4e"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_uul2r"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/values/constant_value.gd" id="3_fe21q"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_llsn3"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_xqfe2"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/put_counters_effect.gd" id="5_ejwk1"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="6_1tv55"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/triggered_ability.gd" id="7_5s641"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_7efjc"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="9_yrx7p"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/is_source_filter.gd" id="10_w8lnx"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/triggers/zone_change_trigger.gd" id="11_fb66x"]
+
+[sub_resource type="Resource" id="Resource_r7n7g"]
+script = ExtResource("3_fe21q")
+value = 1
+
+[sub_resource type="Resource" id="Resource_66hcp"]
+script = ExtResource("4_xqfe2")
+
+[sub_resource type="Resource" id="Resource_qfkt5"]
+script = ExtResource("5_ejwk1")
+amount = SubResource("Resource_r7n7g")
+recipients = SubResource("Resource_66hcp")
+
+[sub_resource type="Resource" id="Resource_rf8d5"]
+script = ExtResource("9_yrx7p")
+
+[sub_resource type="Resource" id="Resource_w0smo"]
+script = ExtResource("8_7efjc")
+filter = SubResource("Resource_rf8d5")
+
+[sub_resource type="Resource" id="Resource_f82wo"]
+script = ExtResource("10_w8lnx")
+
+[sub_resource type="Resource" id="Resource_pra7a"]
+script = ExtResource("11_fb66x")
+filter = SubResource("Resource_f82wo")
+
+[sub_resource type="Resource" id="Resource_347da"]
+script = ExtResource("7_5s641")
+trigger = SubResource("Resource_pra7a")
+targets = Array[ExtResource("8_7efjc")]([SubResource("Resource_w0smo")])
+effects = Array[ExtResource("2_8xg4e")]([SubResource("Resource_qfkt5")])
+
+[sub_resource type="Resource" id="Resource_j4ghs"]
+script = ExtResource("2_uul2r")
+generic = 1
+symbols = Array[int]([4])
+
+[resource]
+script = ExtResource("3_llsn3")
+name = "Dauntless Survivor"
+card_types = Array[int]([1])
+subtypes = Array[String](["Human", "Warrior"])
+mana_cost = SubResource("Resource_j4ghs")
+power = 1
+toughness = 1
+abilities = Array[ExtResource("1_ko3pn")]([SubResource("Resource_347da")])

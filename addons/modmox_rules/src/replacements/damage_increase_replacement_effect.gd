@@ -29,8 +29,9 @@ func applies_to(state: MmGameState, event: MmEvent, active: ActiveReplacementEff
 
 func replace(_state: MmGameState, event: MmEvent, _active: ActiveReplacementEffect) -> Array[MmEvent]:
 	var damage: DamageEvent = event as DamageEvent
-	var events: Array[MmEvent] = [DamageEvent.new(damage.source_object_id, damage.recipient, damage.amount + amount,
-		damage.is_combat)]
+	var increased: DamageEvent = damage.copy()  # Engine ADR 0128: still dealt by the same spell or ability.
+	increased.amount = damage.amount + amount
+	var events: Array[MmEvent] = [increased]
 	return events
 
 

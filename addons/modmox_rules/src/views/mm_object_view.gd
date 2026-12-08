@@ -80,6 +80,11 @@ var permissions_used_this_turn: Dictionary[int, String] = {}
 ## next turn (ADR 0054's addendum), by their place among its abilities, lowest first.
 ## Public, like the permanent.
 var triggered_this_turn: Array[int] = []
+## Its triggered abilities that trigger only the first time each turn it becomes the target
+## of a spell or ability, as valiant does, whose first time has passed this turn, whether or
+## not they triggered then (engine ADR 0062's addendum), by their place among its abilities,
+## lowest first. Public, like the permanent.
+var first_times_passed_this_turn: Array[int] = []
 var is_creature: bool = false
 ## Current power and toughness; meaningful only for a creature (CR 208.3).
 var power: int = 0
@@ -210,6 +215,8 @@ static func of(state: MmGameState, game_object: MmGameObject) -> MmObjectView:
 		var granting: MmGameObject = _granting_permanent(state, game_object, view.abilities[index])
 		if granting != null:
 			view.granting_names[index] = state.characteristics_of(granting).name
+		if _is_first_time_passed(state, game_object, view.abilities[index]):
+			view.first_times_passed_this_turn.append(index)
 	for active: ActiveContinuousEffect in state.continuous_effects:
 		if active.affected_ids.has(game_object.id):
 			view.continuous_effects.append(active)
@@ -267,3 +274,16 @@ static func _granting_permanent(state: MmGameState, game_object: MmGameObject, a
 		if sacrificing != null:
 			return sacrificing.granting_permanent(state, game_object)
 	return null
+
+
+## Whether [param ability] of [param game_object] triggers only the first time each turn this
+## object becomes the target of a spell or ability, as valiant does, and that first time has
+## passed this turn (engine ADR 0062's addendum).
+static func _is_first_time_passed(state: MmGameState, game_object: MmGameObject, ability: MmAbility) -> bool:
+	var triggered: TriggeredAbility = ability as TriggeredAbility
+	if triggered == null:
+		return false
+	var aimed_at: BecomesTargetTrigger = triggered.trigger as BecomesTargetTrigger
+	if aimed_at == null or not aimed_at.filter is IsSourceFilter:
+		return false
+	return aimed_at.is_first_time_passed(state, game_object, game_object.controller_id)

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Pack" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="1_0jhhb"]
+[ext_resource type="Resource" path="res://content/cards/throne_of_eldraine/animating_faerie.tres" id="2_yxws0"]
+[ext_resource type="Resource" path="res://content/cards/the_lost_caverns_of_ixalan/brackish_blunder.tres" id="3_3h7id"]
+[ext_resource type="Resource" path="res://content/cards/scars_of_mirrodin/darksteel_axe.tres" id="4_44yul"]
+[ext_resource type="Resource" path="res://content/cards/kamigawa_neon_dynasty/ecologists_terrarium.tres" id="5_6vmnd"]
+[ext_resource type="Resource" path="res://content/cards/core_set_2019/gearsmith_prodigy.tres" id="6_ieoi1"]
+[ext_resource type="Resource" path="res://content/cards/rivals_of_ixalan/hornswoggle.tres" id="7_2t12q"]
+[ext_resource type="Resource" path="res://content/cards/alpha/island.tres" id="8_0v7xs"]
+[ext_resource type="Resource" path="res://content/cards/phyrexia_all_will_be_one/malcators_watcher.tres" id="9_havfv"]
+[ext_resource type="Resource" path="res://content/cards/the_brothers_war/mightstones_animation.tres" id="10_08pro"]
+[ext_resource type="Resource" path="res://content/cards/modern_horizons_2/rise_and_shine.tres" id="11_c48fx"]
+[ext_resource type="Resource" path="res://content/cards/aetherdrift/scrap_compactor.tres" id="12_3ppri"]
+[ext_resource type="Resource" path="res://content/cards/innistrad_midnight_hunt/secrets_of_the_key.tres" id="13_ufn34"]
+[ext_resource type="Resource" path="res://content/cards/salvat_2005/terramorphic_expanse.tres" id="14_s7551"]
+[ext_resource type="Resource" path="res://content/cards/the_lost_caverns_of_ixalan/waterwind_scout.tres" id="15_x5veq"]
+[ext_resource type="Script" path="res://run/pack.gd" id="16_xqm4b"]
+
+[resource]
+script = ExtResource("16_xqm4b")
+name = "Animation"
+face = ExtResource("2_yxws0")
+cards = Array[ExtResource("1_0jhhb")]([ExtResource("2_yxws0"), ExtResource("3_3h7id"), ExtResource("4_44yul"), ExtResource("5_6vmnd"), ExtResource("6_ieoi1"), ExtResource("7_2t12q"), ExtResource("8_0v7xs"), ExtResource("8_0v7xs"), ExtResource("8_0v7xs"), ExtResource("8_0v7xs"), ExtResource("8_0v7xs"), ExtResource("8_0v7xs"), ExtResource("8_0v7xs"), ExtResource("9_havfv"), ExtResource("10_08pro"), ExtResource("11_c48fx"), ExtResource("12_3ppri"), ExtResource("13_ufn34"), ExtResource("14_s7551"), ExtResource("15_x5veq")])

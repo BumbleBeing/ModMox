@@ -104,6 +104,10 @@ static var has_left: bool = false
 ## Whether the next Stage Map to begin opens with the Satchel open, as the main menu's
 ## --satchel asks (S15, milestone 24). Only once: beginning clears it.
 static var opens_satchel: bool = false
+## With opens_satchel, whether the Satchel opens on its Mods page, and the name of the held Mod
+## the Collection Window is opened for there, or "" for none (--apply=Violent), for a picture.
+static var opens_mods_page: bool = false
+static var applies_mod: String = ""
 
 var _run: Run = null
 var _icons: Dictionary[StageMap.Kind, Texture2D] = {}
@@ -164,7 +168,7 @@ func _ready() -> void:
 	var picture: String = EncounterScreen.screenshot_path(OS.get_cmdline_user_args())
 	if picture != "":
 		set_process(false)
-	EncounterScreen.save_picture_and_quit(self, picture)
+	EncounterScreen.save_picture_and_quit(self, picture, SatchelWindow.picture_frames(OS.get_cmdline_user_args(), 3))
 
 
 ## The debug run the command line asks for: --run-seed=N (1 if not given) and, with
@@ -247,6 +251,12 @@ func begin(run: Run) -> void:
 		var seconds: float = _satchel.ease_seconds
 		_satchel.ease_seconds = 0.0
 		_satchel.open()
+		if opens_mods_page:
+			opens_mods_page = false
+			_satchel.show_page(SatchelEntries.Page.MODS)
+			for mod: Mod in run.held_mods.kinds():
+				if mod.name == applies_mod:
+					_satchel.open_apply(mod)
 		_satchel.ease_seconds = seconds
 
 

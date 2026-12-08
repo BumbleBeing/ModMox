@@ -557,6 +557,10 @@ func _ability(ability: MmAbility) -> String:
 		# CR 702.103a: as ward does, it prints its cost alone, without its reminder text.
 		var bestow: MmManaCost = (ability as BestowAbility).mana_cost
 		return "Bestow " + (bestow.describe() if bestow != null else "{0}")
+	if ability is OverloadAbility:
+		# CR 702.96a, engine ADR 0126: as bestow does, it prints its cost alone.
+		var overload: MmManaCost = (ability as OverloadAbility).mana_cost
+		return "Overload " + (overload.describe() if overload != null else "{0}")
 	if ability is AffinityAbility:
 		# CR 702.41a: what it counts, in the plural, with "you control" left to the keyword.
 		return "Affinity for " + _noun_phrase((ability as AffinityAbility).filter, true)
@@ -714,7 +718,7 @@ static func is_keyword(ability: MmAbility) -> bool:
 	return _keyword(ability) != "" or ability is ProtectionAbility or ability is EquipAbility or ability is FlashbackAbility \
 		or ability is AffinityAbility or ability is CyclingAbility or ability is ReconfigureAbility or ability is WardAbility \
 		or ability is ReinforceAbility or ability is EnchantAbility or ability is BestowAbility or ability is FabricateAbility or ability is KickerAbility \
-		or ability is UnearthAbility or ability is ModularAbility
+		or ability is UnearthAbility or ability is ModularAbility or ability is OverloadAbility
 
 
 ## Whether a second instance of [param ability] on an object does nothing more, as a
@@ -1153,6 +1157,9 @@ func _trigger_text(trigger: MmTrigger, is_one_or_more: bool = false) -> String:
 	var attack: AttackersDeclaredTrigger = trigger as AttackersDeclaredTrigger
 	if attack != null:
 		if attack.alone:
+			if attack.filter is IsSourceFilter:
+				# Intrepid Trufflesnout's "Whenever this creature attacks alone" (CR 506.5).
+				return "whenever %s attacks alone" % _noun
 			# CR 506.5, as exalted's reminder words it (CR 702.83a).
 			var attacker: String = "a creature" if attack.filter == null else _with_article(_noun_phrase(attack.filter, false))
 			var whose_alone: String = " a player controls"
@@ -1232,7 +1239,9 @@ func _trigger_text(trigger: MmTrigger, is_one_or_more: bool = false) -> String:
 		var is_this: bool = aimed_at.filter is IsSourceFilter
 		var subject: String = _noun if is_this else _with_article(_noun_phrase(aimed_at.filter, false))
 		var of_what: String = "a spell" if aimed_at.is_spells_only else "a spell or ability"
-		return "whenever %s becomes the target of %s%s" % [subject, of_what, whose]
+		# Engine ADR 0062's addendum: valiant, its ability word left off.
+		var first_time: String = " for the first time each turn" if aimed_at.is_first_time_each_turn else ""
+		return "whenever %s becomes the target of %s%s%s" % [subject, of_what, whose, first_time]
 	var tapped: BecomesTappedTrigger = trigger as BecomesTappedTrigger
 	if tapped != null:
 		var is_this: bool = tapped.filter is IsSourceFilter
@@ -1436,12 +1445,16 @@ func _condition(condition: MmCondition) -> String:
 		return "you do"
 	if condition is TheyDidCondition:
 		return "they do"  # Divert Disaster's, after "unless its controller pays".
+	if condition is ExcessDamageDealtThisWayCondition:
+		return "excess damage was dealt this way"  # Orbital Plunge's (CR 120.10, engine ADR 0128).
 	var cast_from: CastFromZoneCondition = condition as CastFromZoneCondition
 	if cast_from != null:
 		# Secrets of the Key's "this spell was cast from a graveyard", and Otterball Antics's
 		# "anywhere other than your hand": only its owner's own hand is ever cast from.
 		var place: String = "your hand" if cast_from.zone == MmZone.Kind.HAND else ZONE_NAMES[cast_from.zone]
 		return "this spell was cast from %s%s" % ["anywhere other than " if cast_from.is_anywhere_but else "", place]
+	if condition is CastDuringMainPhaseCondition:
+		return "you cast this spell during your main phase"  # Tail Swipe's (CR 505.1).
 	if condition is AdditionalCostPaidCondition:
 		# CR 702.33d: Cinderclasm's "it was kicked", and Voltage Surge's words otherwise.
 		return "it was kicked" if _kicks else "this spell's additional cost was paid"
@@ -1735,6 +1748,8 @@ func _sentences(effects: Array[MmEffect], starts_sentence: bool) -> String:
 			index += adding - 1  # The rest of the run is said in the same clause.
 		elif index < effects.size():
 			clause = _gets_and_gains(effect, effects[index])
+			if clause == "":
+				clause = _if_you_do_gets_and_gains(effect, effects[index])
 			if clause != "":
 				index += 1  # The second effect is said in the same clause.
 		if clause == "":
@@ -1983,6 +1998,12 @@ func _effect(effect: MmEffect) -> String:
 		var whose: String = "its" if putting.selection is TriggeringObjectSelection \
 			else _possessive(_selection(putting.selection))
 		return "put %s counters on %s" % [whose, _selection(putting.recipients)]
+	if effect is MoveCountersEffect:
+		# Explorer's Cache's "move a +1/+1 counter from this artifact onto target creature"
+		# (CR 122.5, engine ADR 0096's third addendum).
+		var moving: MoveCountersEffect = effect as MoveCountersEffect
+		return "move %s from %s onto %s" % [_counters(moving.amount, moving.kind), _selection(moving.selection),
+			_selection(moving.recipients)]
 	if effect is FightEffect:
 		# CR 701.14a, without its reminder text.
 		var fight: FightEffect = effect as FightEffect
@@ -2613,7 +2634,9 @@ func _gets_and_gains(first: MmEffect, second: MmEffect) -> String:
 		return ""
 	var modify: ModifyPowerToughnessContinuousEffect = pump.continuous as ModifyPowerToughnessContinuousEffect
 	var gaining: GainAbilitiesContinuousEffect = gain.continuous as GainAbilitiesContinuousEffect
-	if modify == null or gaining == null or not _same_selection(modify.affected, gaining.affected):
+	if modify == null or gaining == null:
+		return ""
+	if not _same_selection(modify.affected, gaining.affected) and not _same_each(modify.affected, gaining.affected):
 		return ""
 	var gets: String = _continuous(modify, false)
 	# The object is named once, in the first half; the second says only what it gains.
@@ -2623,11 +2646,38 @@ func _gets_and_gains(first: MmEffect, second: MmEffect) -> String:
 	return gets + " and " + gains + _duration_words(pump.duration)
 
 
-## Whether [param first] and [param second] find the same object: the same target, both
-## "this", or both what this is attached to.
+## Provisions Merchant's "you may sacrifice a Food. If you do, attacking creatures get +1/+1
+## and gain trample until end of turn": a "you may" ([param first], a MayPayEffect) whose
+## effect gets, and the "If you do" after it ([param second], an IfEffect of YouDidCondition)
+## whose effect gains, as one clause (_gets_and_gains()); "" for any other pair.
+func _if_you_do_gets_and_gains(first: MmEffect, second: MmEffect) -> String:
+	var paying: MayPayEffect = first as MayPayEffect
+	var done: IfEffect = second as IfEffect
+	if paying == null or done == null or done.is_unless or not done.condition is YouDidCondition \
+			or paying.is_once_each_turn:
+		return ""
+	var both: String = _gets_and_gains(paying.effect, done.effect)
+	if both == "":
+		return ""
+	var cost: String = "pay " + paying.mana_cost.describe() if paying.mana_cost != null \
+		else ", ".join(_cost_parts(null, [paying.cost] as Array[MmCost]))
+	return "you may %s. If you do, %s" % [cost.left(1).to_lower() + cost.substr(1), both]
+
+
+## Whether [param first] and [param second] are each "each [things]" of the same words, as
+## Provisions Merchant's "attacking creatures" twice: asked at once, they find the same objects.
+func _same_each(first: MmSelection, second: MmSelection) -> bool:
+	return first is EachSelection and second is EachSelection and _selection(first) == _selection(second)
+
+
+## Whether [param first] and [param second] find the same object: the same target, what the
+## same overloaded target found (engine ADR 0126), both "this", or both what this is
+## attached to.
 static func _same_selection(first: MmSelection, second: MmSelection) -> bool:
 	if first is TargetSelection and second is TargetSelection:
 		return (first as TargetSelection).target_index == (second as TargetSelection).target_index
+	if first is OverloadedSelection and second is OverloadedSelection:
+		return (first as OverloadedSelection).overloaded_index == (second as OverloadedSelection).overloaded_index
 	return (first is SourceSelection and second is SourceSelection) \
 		or (first is AttachedToSelection and second is AttachedToSelection)
 
@@ -3139,6 +3189,8 @@ func _collect(filter: MmFilter, is_negated: bool, adjectives: Array[String], nou
 		adjectives.append("nonblocking" if is_negated else "blocking")
 	elif filter is IsEquippedFilter:
 		adjectives.append("unequipped" if is_negated else "equipped")
+	elif filter is IsEnchantedFilter:
+		adjectives.append("unenchanted" if is_negated else "enchanted")
 	elif filter is ModifiedFilter:
 		adjectives.append(UNMODIFIED if is_negated else MODIFIED)  # CR 700.9, engine ADR 0102.
 	elif filter is IsAttachedToFilter:
@@ -3253,15 +3305,16 @@ func _either_adjective(either: AnyOfFilter) -> String:
 
 
 ## "Artifact or creature": [param either] as one noun, when each of its filters is worded by
-## a noun alone, as Adaptive Gemguard's "untapped artifacts and/or creatures you control" is.
-## Otherwise "".
+## a noun, as Adaptive Gemguard's "untapped artifacts and/or creatures you control" is. A part
+## with adjectives keeps them, as Nyx Herald's "enchanted creature or enchantment creature"
+## does. Otherwise "".
 func _either_noun(either: AnyOfFilter) -> String:
 	var choices: PackedStringArray = []
 	for part: MmFilter in either.filters:
 		var words: FilterWords = _filter_words(part)
-		if words.noun == "" or not words.after.is_empty() or not words.adjectives.is_empty():
+		if words.noun == "" or not words.after.is_empty():
 			return ""
-		choices.append(words.noun)
+		choices.append(words.noun if words.adjectives.is_empty() else _noun_phrase(part, false))
 	return EITHER.join(choices)
 
 

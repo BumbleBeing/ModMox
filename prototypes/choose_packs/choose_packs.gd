@@ -41,6 +41,8 @@ extends Control
 ## For a picture: --shot=/absolute/path.png [--after=1.0] [--frame=rim] [--broad]
 ##   [--take=button] [--plain] [--no-hint] [--hover=0|1|2] [--picked=1] or [--picked=1,0] (the Packs taken,
 ##   by their place in each offer); add --resolution 1920x1080 before -- for full size.
+## --content offers the Packs in content/packs/ in place of the made-up ones: the first three
+##   by name, then the next three, each cropped round its own focus point if it has one.
 
 ## The made-up Packs: a name, its colors in WUBRG order, and its Face Card's art key.
 const PACKS: Array[Dictionary] = [
@@ -53,6 +55,8 @@ const PACKS: Array[Dictionary] = [
 ]
 ## Koth's two offers, by place in PACKS.
 const OFFERS: Array[Array] = [[0, 1, 2], [3, 4, 5]]
+## The pips' letters, by MmCardTypes.CardColor.
+const COLOR_LETTERS: Array[String] = ["w", "u", "b", "r", "g"]
 
 ## The screen's words, as agreed with the user before this prototype was built.
 const TITLE: String = "Choose your Packs"
@@ -90,7 +94,10 @@ var _is_tinted: bool = true
 var _has_motion: bool = true
 var _has_hint: bool = true
 var _is_broad: bool = false
-## The Packs taken so far, by place in PACKS.
+## The Packs offered and the two offers: the made-up ones, or with --content those in Content.
+var _packs: Array[Dictionary] = PACKS
+var _offers: Array[Array] = OFFERS
+## The Packs taken so far, by place in _packs.
 var _picks: Array[int] = []
 var _is_busy: bool = false
 var _window: PanelContainer = null
@@ -167,7 +174,7 @@ func _ready() -> void:
 	_legend.offset_top = -16
 	_legend.offset_bottom = -16
 	for place: int in _picked_pose:
-		_picks.append(OFFERS[_picks.size()][place])
+		_picks.append(_offers[_picks.size()][place])
 	_rebuild()
 	if _hover_pose >= 0 and _hover_pose < _cells.size():
 		_cells[_hover_pose].lift = 1.0
@@ -222,6 +229,8 @@ func _read_arguments() -> void:
 			_is_click = false
 		elif argument == "--broad":
 			_is_broad = true
+		elif argument == "--content":
+			_read_content_packs()
 		elif argument == "--plain":
 			_is_tinted = false
 		elif argument == "--no-hint":
@@ -234,9 +243,24 @@ func _read_arguments() -> void:
 					_picked_pose.append(clampi(int(place), 0, 2))
 
 
-## The three Packs on offer now, by place in PACKS, or none once both are taken.
+## The Packs in Content as the made-up ones are written, offered three and three by name.
+func _read_content_packs() -> void:
+	var found: Array[Dictionary] = []
+	for pack: Pack in ContentPacks.all():
+		var letters: Array[String] = []
+		for color: MmCardTypes.CardColor in pack.colors():
+			letters.append(COLOR_LETTERS[color])
+		var entry: Dictionary = {"name": pack.name, "colors": letters, "face": ArtLibrary.card_key(pack.face.name)}
+		if pack.has_face_focus():
+			entry["focus"] = pack.face_focus
+		found.append(entry)
+	_packs = found
+	_offers = [range(0, mini(3, found.size())), range(3, mini(6, found.size()))]
+
+
+## The three Packs on offer now, by place in _packs, or none once both are taken.
 func _offer() -> Array:
-	return OFFERS[_picks.size()] if _picks.size() < 2 else []
+	return _offers[_picks.size()] if _picks.size() < 2 else []
 
 
 ## Builds the row and the slots again for the picks so far and what is on.
@@ -299,7 +323,7 @@ func _pack_size() -> Vector2:
 ## A Pack's face as the frame on draws it.
 func _face(pack: int) -> PackFace:
 	var face: PackFace = PackFace.new()
-	face.pack = PACKS[pack]
+	face.pack = _packs[pack]
 	face.is_wrapper = _is_wrapper
 	face.is_tinted = _is_tinted
 	face.wide = BROAD_WIDE if _is_broad else TALL_WIDE
@@ -358,7 +382,7 @@ func _take(place: int) -> void:
 ## slot is empty; faded in when [param fades], as the next offer is.
 func _show_slot_name(index: int, fades: bool) -> void:
 	var label: Label = _slot_names[index]
-	label.text = str(PACKS[_picks[index]]["name"]) if index < _picks.size() else ""
+	label.text = str(_packs[_picks[index]]["name"]) if index < _picks.size() else ""
 	label.modulate.a = 0.0 if fades else 1.0
 	if fades:
 		create_tween().tween_property(label, "modulate:a", 1.0, FADE_TIME)
@@ -372,7 +396,7 @@ func _after_picks() -> void:
 
 ## The first Deck's name, as agreed: the first Pack's name, " & ", then the second's.
 func _deck_name() -> String:
-	return "%s & %s" % [PACKS[_picks[0]]["name"], PACKS[_picks[1]]["name"]]
+	return "%s & %s" % [_packs[_picks[0]]["name"], _packs[_picks[1]]["name"]]
 
 
 func _write_legend() -> void:
@@ -523,6 +547,11 @@ class PackFace extends Control:
 	func load_art() -> void:
 		var box: Vector2 = _art_rect().size
 		_art = ArtLibrary.shared().cropped(str(pack["face"]), box)
+		if pack.has("focus") and _art != null:
+			# The Pack's own focus point, in place of the card's.
+			var whole: Texture2D = (_art as AtlasTexture).atlas
+			var region: Rect2 = ArtLibrary.crop(whole.get_size(), box, pack["focus"])
+			(_art as AtlasTexture).region = Rect2(region.position * whole.get_size(), region.size * whole.get_size())
 
 	func _draw() -> void:
 		if is_wrapper:

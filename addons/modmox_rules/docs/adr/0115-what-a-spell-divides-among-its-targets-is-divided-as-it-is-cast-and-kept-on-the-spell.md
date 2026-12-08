@@ -18,7 +18,7 @@ Storm the Seedcore says "Distribute four +1/+1 counters among up to four target 
 
 A Value or Selection that read a share was rejected: a Value is one number for the whole effect, and the share differs from one recipient to the next. Keeping the shares on the requirement's decision alone was rejected too, since the spell resolves long after the decision is gone, and a copy of it must divide the same.
 
-Left out until a card needs them (ADR 0001): a triggered ability that divides among its targets (CR 603.3d), dividing among players, and dividing among an exact number of targets.
+Left out until a card needs them (ADR 0001): dividing among players, and dividing among an exact number of targets. A triggered ability that divides among its targets came with Quirion Beastcaller (second addendum).
 
 ## Addendum: overloaded, each one found gets all of it
 
@@ -29,3 +29,17 @@ The whole is still read as the spell is cast. Once its targets would have been c
 `AbilityText` words them as the whole amount: "Put four +1/+1 counters on each creature you control" and "Monstrous Onslaught deals X damage to each creature, where X is the greatest power among creatures you control as you cast this spell".
 
 Refusing such spells in the Overloaded Mod was rejected by the user, and so was dividing among everything found.
+
+## Second addendum: a triggered ability divides as it is put on the stack
+
+Quirion Beastcaller says "When this creature dies, distribute X +1/+1 counters among any number of target creatures you control, where X is the number of +1/+1 counters on this creature." Putting a triggered ability on the stack chooses its targets as a cast does, and divides among them as a cast does (CR 603.3d, 601.2d).
+
+**`TriggerProcedure` divides as `CastProcedure` does**, right after that requirement's targets are chosen: the amount is read then, one target is given it all unasked, no target divides nothing, and two or more ask its controller the same `DivideAmongTargetsDecision`. The steps are shared in `TargetChoice` (`begin_division()`, `division_decision()`, `perform_division()`), so a spell and a trigger cannot drift apart. The shares are kept on the triggered ability as on a spell, and it resolves as a divided spell does. Nothing in it can be canceled, as nothing in putting a trigger on the stack can.
+
+**What is divided is read from the ability as it goes on the stack**, so X is fixed then. Beastcaller's X counts the counters on the creature as it last existed (`SourceSelection.is_as_it_last_existed`), since it is in the graveyard by then.
+
+**Nothing to divide chooses no targets, unasked.** With X = 0 no target can be given one, so a trigger's "up to" asks nothing and chooses none, as one with no legal target does (ADR 0014); the ability still goes on the stack and does nothing. A spell is still asked, so its caster may cancel.
+
+The Encounter Screen and the Agent answer the decision as they do for a spell: the Info Panel offers no Cancel for a trigger, and the Agent gives one to each target and the rest of the counters to its most valuable.
+
+`AbilityText` words it "When this creature dies, distribute X +1/+1 counters among any number of target creatures you control, where X is the number of +1/+1 counters on this creature." A trigger dividing damage would still be worded "as you cast this spell"; that waits for a card (ADR 0001).

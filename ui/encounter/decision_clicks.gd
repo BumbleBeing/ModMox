@@ -438,6 +438,11 @@ func _add_play(answer: int, action: MmAction, view: MmPlayerView) -> void:
 		# alternative cost", after "Cast Zahid, Djinn of the Lamp".
 		_append(_hand_options, object_id, ClickOption.new(answer, "Cast %s for its alternative cost" % card_name))
 		return
+	if cast != null and cast.is_overloaded:
+		# Engine ADR 0126, the user's words: "Cast Rise and Shine with overload", after "Cast
+		# Rise and Shine", as "Cast Nimbus Naiad with bestow" reads.
+		_append(_hand_options, object_id, ClickOption.new(answer, "Cast %s with overload" % card_name))
+		return
 	var choice: AdditionalCostAbility = null if cast == null or in_hand == null else _additional_cost_choice(in_hand)
 	if choice is KickerAbility and cast.is_for_other_additional_cost:
 		# Engine ADR 0086's third addendum, the user's words: "Cast Cinderclasm with kicker",

@@ -18,7 +18,7 @@ Reconfigure (CR 702.151) arrived with Lion Sash, an Equipment that is also a cre
 
 Auras arrived with Nylea's Presence (ADR 0064). An Aura spell enters attached to its target, carried on its zone change, which is the one exception to a new object being attached to nothing. `AttachmentRules.can_be_attached()` also asks the Aura's enchant ability. An Aura attached illegally, or to nothing, goes to its owner's graveyard (CR 704.5m) instead of becoming unattached. `AttachedToSelection` is "enchanted land" on an Aura.
 
-Left out until a card needs it (ADR 0001): "enchanted" as a Filter beside "equipped". The new timestamp an Aura or Equipment gets each time it becomes attached (CR 613.7e) arrived with Ramosian Greatsword and Unable to Scream, in ADR 0018's addendum on attaching.
+"Enchanted" as a Filter beside "equipped" arrived with Nyx Herald (see the addendum on "enchanted"). The new timestamp an Aura or Equipment gets each time it becomes attached (CR 613.7e) arrived with Ramosian Greatsword and Unable to Scream, in ADR 0018's addendum on attaching.
 
 ## Addendum: what an Aura enchanted, as it last existed
 
@@ -34,3 +34,18 @@ The trigger is a `ZoneChangeTrigger` from the battlefield to a graveyard. Its Fi
 `AbilityText` says "when enchanted artifact is put into a graveyard". What is enchanted is on the battlefield, so "from the battlefield" goes unsaid, and it says "dies" only of an enchanted creature (CR 700.4). Its `TriggeringCardSelection` is "that card" here, and "it" for undying's "return it".
 
 The default keeps every static ability's "enchanted" and "equipped" to what is on the battlefield now.
+
+## Addendum: "enchanted" is a Filter beside "equipped"
+
+Nyx Herald says "At the beginning of combat on your turn, target enchanted creature or enchantment creature you control gets +1/+1 and gains trample until end of turn." It is the first card to say "enchanted" of any permanent rather than of what this Aura is attached to.
+
+**"Enchanted" is `IsEnchantedFilter`**, with no fields: a permanent on the battlefield with at least one Aura attached to it (CR 303.4), whoever controls the Aura. It is `IsEquippedFilter` with the Aura subtype in place of the Equipment subtype. It looks for an Aura on the battlefield that points at the permanent, since the permanent keeps no list. A creature with two Auras is enchanted once. A card in any other zone is never enchanted, and a `NotFilter` of it is "unenchanted".
+
+It is not `ModifiedFilter` (ADR 0102), which also counts counters and Equipment, counts only an Aura the permanent's controller controls (CR 700.9), and sees a creature that has left as it last existed. An opponent's Aura makes a creature enchanted, though not modified.
+
+**The general Filter stays rejected.** This ADR left "has an attachment matching [filter]" until a card needed "enchanted" as well as "equipped". Now one does, and two Filters were kept:
+- "enchanted" and "equipped" are each a word the rules define, and a Filter for each reads as plainly as the card;
+- no card asks for an attachment of some other kind;
+- one Filter holding another would have meant changing every card that says "equipped", and `AbilityText` would have had to look inside it to find its word.
+
+Nyx Herald's target is an `AllOfFilter` of "you control" and an `AnyOfFilter` of two parts, "enchanted creature" and "enchantment creature". `AbilityText` says `IsEnchantedFilter` as "enchanted", or "unenchanted" when negated. It now words an either-or whose parts are each a noun with adjectives as those phrases joined by "or", so the card reads "target enchanted creature or enchantment creature you control", as Oracle does. The Agent needs nothing: the Filter is asked through the engine, and the trigger has the shape Weldfast Engineer's already has.

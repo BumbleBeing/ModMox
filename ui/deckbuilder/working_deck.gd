@@ -95,6 +95,28 @@ func move(card: DeckbuilderCard, column: int, place: int = AT_BOTTOM) -> bool:
 	return true
 
 
+## Puts [param cards] in [param column] together, in the order given, above the card at
+## [param place] or at the bottom if that is left out: those already in the Deck are moved
+## there, and the Collection's that are not are added. The place is counted with the cards
+## taken out, as move() counts it. False, and nothing changes, if the column does not exist.
+func put_together(cards: Array[DeckbuilderCard], column: int, place: int = AT_BOTTOM) -> bool:
+	if not _is_column(column):
+		return false
+	var landing: Array[DeckbuilderCard] = []
+	for card: DeckbuilderCard in cards:
+		if contains(card):
+			# Taken out first, so that the place counts only the cards that are staying.
+			_piles[column_of(card)].erase(card)
+			landing.append(card)
+		elif _collection.owns(card) and not landing.has(card):
+			landing.append(card)
+	var pile: Array = _piles[column]
+	var first: int = pile.size() if place < 0 or place > pile.size() else place
+	for index: int in landing.size():
+		pile.insert(first + index, landing[index])
+	return true
+
+
 ## Takes a card out. A Collection card stays owned; a free basic land is gone.
 func remove(card: DeckbuilderCard) -> bool:
 	if not contains(card):

@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="MmCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/mm_ability.gd" id="1_herqk"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/mana/mm_mana_cost.gd" id="2_r3g1s"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/mm_effect.gd" id="2_slths"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="3_e5q11"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/return_to_hand_effect.gd" id="3_v51xf"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/selections/target_selection.gd" id="4_sj6h0"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/effects/create_token_effect.gd" id="5_j4em4"]
+[ext_resource type="Resource" path="res://content/tokens/soldier_1_1_colorless_artifact.tres" id="6_7mxos"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/ability_mode.gd" id="7_sc0oh"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/targets/target_requirement.gd" id="8_7d00o"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/abilities/spell_ability.gd" id="9_vun1h"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/mm_filter.gd" id="10_keect"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/has_card_type_filter.gd" id="11_qa437"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/any_of_filter.gd" id="12_qkl2t"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/owned_by_filter.gd" id="13_navv8"]
+[ext_resource type="Script" path="res://addons/modmox_rules/src/filters/all_of_filter.gd" id="14_o0bg4"]
+
+[sub_resource type="Resource" id="Resource_xkl2p"]
+script = ExtResource("4_sj6h0")
+
+[sub_resource type="Resource" id="Resource_w0uhw"]
+script = ExtResource("3_v51xf")
+selection = SubResource("Resource_xkl2p")
+
+[sub_resource type="Resource" id="Resource_r4swn"]
+script = ExtResource("5_j4em4")
+token = ExtResource("6_7mxos")
+
+[sub_resource type="Resource" id="Resource_q48aa"]
+script = ExtResource("11_qa437")
+card_type = 0
+
+[sub_resource type="Resource" id="Resource_uqrts"]
+script = ExtResource("11_qa437")
+
+[sub_resource type="Resource" id="Resource_y2exj"]
+script = ExtResource("12_qkl2t")
+filters = Array[ExtResource("10_keect")]([SubResource("Resource_q48aa"), SubResource("Resource_uqrts")])
+
+[sub_resource type="Resource" id="Resource_fa5s7"]
+script = ExtResource("13_navv8")
+
+[sub_resource type="Resource" id="Resource_t3gxg"]
+script = ExtResource("14_o0bg4")
+filters = Array[ExtResource("10_keect")]([SubResource("Resource_y2exj"), SubResource("Resource_fa5s7")])
+
+[sub_resource type="Resource" id="Resource_pl1lv"]
+script = ExtResource("8_7d00o")
+filter = SubResource("Resource_t3gxg")
+among = 2
+
+[sub_resource type="Resource" id="Resource_vftrv"]
+script = ExtResource("9_vun1h")
+targets = Array[ExtResource("8_7d00o")]([SubResource("Resource_pl1lv")])
+effects = Array[ExtResource("2_slths")]([SubResource("Resource_w0uhw"), SubResource("Resource_r4swn")])
+
+[sub_resource type="Resource" id="Resource_8fnmo"]
+script = ExtResource("2_r3g1s")
+generic = 1
+symbols = Array[int]([2])
+
+[resource]
+script = ExtResource("3_e5q11")
+name = "Emergency Weld"
+card_types = Array[int]([5])
+mana_cost = SubResource("Resource_8fnmo")
+abilities = Array[ExtResource("1_herqk")]([SubResource("Resource_vftrv")])

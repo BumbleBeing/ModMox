@@ -8,6 +8,9 @@ extends MmPendingDecision
 ## to" choice of an effect finds, as Cloud of Faeries' "untap up to two lands" (engine ADR
 ## 0014's sixth addendum). Answer: an Array of distinct object IDs from
 ## [member candidate_ids], from [member least] to [member count] of them (ADR 0016).
+## When each player sacrifices or keeps one in turn, it carries what the effect is already
+## bound to sacrifice, and answers what a pick would sacrifice, so that the player sees both
+## (CR 101.4b, game ADR 0127).
 
 ## What paying does to the permanents picked, so that what is asked can be put in words.
 ## KEEP is the one exception: the permanent picked stays, and the others go.
@@ -40,6 +43,11 @@ var is_for_effect: bool = false
 ## 0105), as Jaspera Sentinel's "Tap an untapped creature you control": nothing is on the
 ## stack, and [member stack_object_id] is the ability's source.
 var is_for_mana_ability: bool = false
+## For an effect's SACRIFICE or KEEP, what the effect will sacrifice whatever this player
+## picks, in ID order: what a player before them chose to sacrifice, the rest of what one
+## before them kept beside, and every match of a player with no choice (CR 101.4b, game ADR
+## 0127). Never this player's own candidates. Empty for anything else.
+var bound_ids: Array[int] = []
 
 
 func _init(deciding_player_id: int, object_id: int, pick_count: int, candidates: Array[int], picked_from: MmFilter) -> void:
@@ -49,6 +57,21 @@ func _init(deciding_player_id: int, object_id: int, pick_count: int, candidates:
 	least = pick_count
 	candidate_ids = candidates.duplicate()
 	filter = picked_from
+
+
+## What this player would sacrifice of their own were [param picked] their answer, in ID
+## order: the permanents picked for SACRIFICE, every candidate not picked for KEEP, and
+## nothing for any other purpose (game ADR 0127).
+func sacrificed_with(picked: Array[int]) -> Array[int]:
+	var sacrificed: Array[int] = []
+	if purpose == Purpose.SACRIFICE:
+		sacrificed = picked.duplicate()
+	elif purpose == Purpose.KEEP:
+		for id: int in candidate_ids:
+			if not picked.has(id):
+				sacrificed.append(id)
+	sacrificed.sort()
+	return sacrificed
 
 
 func validate(answer: Variant) -> String:

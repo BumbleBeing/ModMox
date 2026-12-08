@@ -35,3 +35,15 @@ Three other ways were rejected. Three `PutCountersEffect`s, one for each kind, e
 **The Agent needed nothing.** Whether the counters help or harm what they reach depends on what the creature died with, so the effect gives no Timing Tag. A Full Agent simulates each creature the target may be, and the Board Evaluator sees +1/+1 counters as power and toughness and -1/-1 counters as a creature shrinking or dying, so it puts them where they help most or cost least. A Cheap Agent reads the effect as helpful and aims it at its own most valuable creature, which is right for +1/+1 counters and the least bad for -1/-1 counters, since the largest creature survives them.
 
 Left out until they are needed (ADR 0001): the Agent seeing stun counters put this way, which neither mode sees when a target is scored, as ADR 0107 scores putting stun counters only once the turn is over; "put its +1/+1 counters on", only the kinds named (CR 122.8); and the block planner counting the counters a dying creature passes on.
+
+## Third addendum: moving counters removes them from one permanent and puts them on another
+
+Explorer's Cache says "{T}: Move a +1/+1 counter from this artifact onto target creature. Activate only as a sorcery." CR 122.5: a move removes the counters from the first object and puts them on the second.
+
+**"Move [amount] [kind] counters from [selection] onto [recipients]" is `MoveCountersEffect`.** As it begins, it works out how many move: its amount, but no more than the one permanent its Selection finds on the battlefield has, and none when it finds nothing there (ADR 0019). It then makes one batch: a `CountersRemovedEvent` on that permanent and a `CountersPutEvent` on the one permanent the recipients find, by the ability's controller (CR 122.6), so "Whenever one or more +1/+1 counters are put" triggers. If either has left the battlefield, or none move, the batch is empty: nothing is removed and nothing is put. Each end finds one permanent at most, which it asserts; moving onto or from several waits for a card that says it.
+
+It is not `PutItsCountersEffect`, which never removes anything, since what it reads from is gone. It is not a `RemoveCountersCost` beside a `PutCountersEffect`: a cost that can't be paid stops the activation, where the Cache's only cost is {T}, and with no counter on it the ability is activated and does nothing. With fewer counters than its amount, it moves those there are; no card yet moves more than one.
+
+`AbilityText` words it "move a +1/+1 counter from this artifact onto target creature", and "move two +1/+1 counters from …" for more.
+
+**The Agent needed nothing.** The effect gives no Timing Tag, so a sorcery-speed move is considered in its controller's main phases. The Board Evaluator counts a noncreature's worth without its counters, so a Full Agent's simulation sees moving one onto its own creature as power and toughness gained for nothing lost, and onto the other player's as a loss; a Cheap Agent reads the effect as helpful and aims it at its own most valuable creature.

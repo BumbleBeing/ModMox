@@ -12,7 +12,9 @@ extends MmEffect
 ## amount divided] damage divided as you choose among [recipients]" (CR 601.2d, engine
 ## ADR 0115): each recipient is dealt the share it was given as the spell was cast, all in one
 ## batch, and [member amount] is not read either. Overloaded, each one found is dealt all of
-## what was to be divided, read as it was cast (engine ADR 0115's addendum).
+## what was to be divided, read as it was cast (engine ADR 0115's addendum). The damage is
+## dealt by the spell or ability resolving, which keeps any excess damage it deals, for a later
+## "if excess damage was dealt this way" (engine ADR 0128).
 
 @export var amount: MmValue
 @export var recipients: MmSelection
@@ -49,7 +51,9 @@ func next_batch(state: MmGameState, context: MmEffectContext, step: int, worked_
 		for recipient: MmReference in recipients.select(state, context):
 			var dealt: int = context.divided_share_of(recipients, recipient) if is_divided else worked_out[pair]
 			if dealt > 0 and (recipient.is_player() or _is_creature_on_battlefield(state, recipient.id)):
-				events.append(DamageEvent.new(worked_out[pair + 1], recipient, dealt))
+				var damage: DamageEvent = DamageEvent.new(worked_out[pair + 1], recipient, dealt)
+				damage.resolving_object_id = context.own_object_id  # Engine ADR 0128: dealt "this way".
+				events.append(damage)
 	return events
 
 

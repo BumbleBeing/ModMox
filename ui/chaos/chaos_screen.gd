@@ -167,6 +167,8 @@ func begin(run: Run) -> void:
 	_bar.deckbox_pressed.connect(_open_deckbox)
 	_satchel = SatchelWindow.over(self, run)
 	_satchel.use_pace(is_paced, game_speed)
+	# A card a Choice touched reads differently once a Mod goes on it.
+	_satchel.mod_applied.connect(func(_card: DeckbuilderCard) -> void: _rebuild())
 	_bar.satchel_pressed.connect(_satchel.open)
 	run_pause = RunPause.over(self, func(scene: String) -> void: navigate.call(scene),
 		GameSettings.PATH if starts_itself else "")
