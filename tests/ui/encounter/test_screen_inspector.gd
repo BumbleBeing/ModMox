@@ -1,7 +1,7 @@
 extends GutTest
 ## The Inspector on the Encounter Screen (13h and milestone 16, ADR 0033): a right-click
 ## pins a card, and the Inspector takes the sidebar's place until the card is let go. While
-## nothing is pinned it shows the card under the cursor. Letting the card go resets the
+## nothing is pinned it shows the card the cursor has stayed on a moment. Letting the card go resets the
 ## Inspector (A575).
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
@@ -35,11 +35,13 @@ func test_the_inspector_is_hidden_until_a_card_is_right_clicked() -> void:
 	assert_eq(inspector.size, _regions["sidebar"].size)
 
 
-func test_hovering_over_a_card_shows_it_until_the_cursor_has_left_it_a_moment() -> void:
+func test_hovering_over_a_card_a_moment_shows_it_until_the_cursor_has_left_it_a_moment() -> void:
 	_open(_forests_and_bears())
 	var bear: int = _seen(_card("Bear")).id
 
-	_screen.hover_at(_on(_card("Bear")), 0.0)
+	_screen.hover_at(_on(_card("Bear")), Inspection.HOVER_DWELL_SECONDS / 2.0)
+	assert_false(_screen.inspector().visible, "Not while the cursor may only be passing over it.")
+	_screen.hover_at(_on(_card("Bear")), Inspection.HOVER_DWELL_SECONDS / 2.0)
 	assert_true(_screen.inspector().visible)
 	assert_eq(_screen.inspector().shown_key(), bear)
 	assert_eq(_screen.inspection().pinned(), Inspection.NOTHING, "Hovering pins nothing.")
@@ -53,7 +55,7 @@ func test_hovering_over_a_card_shows_it_until_the_cursor_has_left_it_a_moment() 
 func test_a_hovered_card_leaves_the_inspector_though_the_cursor_is_on_it() -> void:
 	_open(_forests_and_bears())
 	var bear: int = _seen(_card("Bear")).id
-	_screen.hover_at(_on(_card("Bear")), 0.0)
+	_screen.hover_at(_on(_card("Bear")), Inspection.HOVER_DWELL_SECONDS)
 
 	_screen.hover_at(_regions["sidebar"].get_center(), Inspection.HOVER_HOLD_SECONDS / 2.0)
 	assert_eq(_screen.inspection().shown(), bear, "Held the same moment as anywhere else.")
@@ -76,7 +78,7 @@ func test_the_pinned_card_is_shown_while_another_is_hovered() -> void:
 	_open(_forests_and_bears())
 	_screen.right_click_at(_on(_card("Bear")))
 
-	_screen.hover_at(_on(_card("Forest")), 0.0)
+	_screen.hover_at(_on(_card("Forest")), Inspection.HOVER_DWELL_SECONDS)
 
 	assert_eq(_screen.inspector().shown_key(), _seen(_card("Bear")).id)
 

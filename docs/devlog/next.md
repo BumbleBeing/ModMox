@@ -15,7 +15,7 @@
 - In the deckbuilder, click cards to select them and drag to move them together; Escape lets them go or undoes the drag. A card pinned in the Inspector (right-click) is ringed in white. Opening the Pause Menu mid-drag no longer leaves a card stuck to the cursor.
 - Cards no longer show Mod Slot bubbles along their bottom edge; the Inspector still shows a card's Mod Slots.
 - A Trove's Take button no longer asks you to confirm.
-- In an encounter, hovering a card shows it in the Inspector until you move off it; a right-click pins it there.
+- In an encounter, resting the cursor on a card for a moment shows it in the Inspector until you move off it; a right-click pins it there.
 - Permanents that become or stop being creatures, or change sides, now fly to their new place instead of vanishing.
 - Cards in your hand move 30% less when hovered.
 - The Map token's art no longer shows its type line and rules text.

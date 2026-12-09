@@ -1,6 +1,6 @@
 extends GutTest
 ## Which card the Inspector shows (13h, ADR 0033): the Pinned card, and while none is pinned
-## the card under the cursor, held a moment after the cursor leaves it.
+## the card the cursor has stayed on a moment, held a moment after the cursor leaves it.
 
 const BEARS: int = 7
 const ANGEL: int = 8
@@ -73,34 +73,55 @@ func test_a_card_that_is_gone_is_forgotten() -> void:
 	assert_eq(inspection.shown(), Inspection.NOTHING)
 
 
-func test_a_hovered_card_is_shown_while_nothing_is_pinned() -> void:
+func test_a_card_the_cursor_stays_on_a_moment_is_shown_while_nothing_is_pinned() -> void:
 	var inspection: Inspection = Inspection.new()
 
-	inspection.hover(BEARS, 0.0)
+	inspection.hover(BEARS, Inspection.HOVER_DWELL_SECONDS / 2.0)
+	assert_eq(inspection.shown(), Inspection.NOTHING, "The cursor may only be passing over it.")
+	inspection.hover(BEARS, Inspection.HOVER_DWELL_SECONDS / 2.0)
 
 	assert_eq(inspection.shown(), BEARS)
 	assert_eq(inspection.pinned(), Inspection.NOTHING, "Hovering pins nothing.")
 
 
+func test_passing_over_cards_shows_none_of_them() -> void:
+	var inspection: Inspection = Inspection.new()
+
+	inspection.hover(BEARS, Inspection.HOVER_DWELL_SECONDS / 2.0)
+	inspection.hover(ANGEL, Inspection.HOVER_DWELL_SECONDS / 2.0)
+	inspection.hover(Inspection.NOTHING, Inspection.HOVER_DWELL_SECONDS / 2.0)
+	inspection.hover(BEARS, Inspection.HOVER_DWELL_SECONDS / 2.0)
+
+	assert_eq(inspection.shown(), Inspection.NOTHING, "The time on a card starts again each time the cursor reaches it.")
+
+
 func test_a_hovered_card_is_held_a_moment_after_the_cursor_leaves_it() -> void:
 	var inspection: Inspection = Inspection.new()
-	inspection.hover(BEARS, 0.0)
+	inspection.hover(BEARS, Inspection.HOVER_DWELL_SECONDS)
 
 	inspection.hover(Inspection.NOTHING, Inspection.HOVER_HOLD_SECONDS / 2.0)
-	assert_eq(inspection.shown(), BEARS, "Crossing the gap to the next card does not let it go.")
-	inspection.hover(ANGEL, Inspection.HOVER_HOLD_SECONDS / 2.0)
-	assert_eq(inspection.shown(), ANGEL)
-
-	inspection.hover(Inspection.NOTHING, Inspection.HOVER_HOLD_SECONDS / 2.0)
+	assert_eq(inspection.shown(), BEARS)
 	inspection.hover(Inspection.NOTHING, Inspection.HOVER_HOLD_SECONDS / 2.0)
 	assert_eq(inspection.shown(), Inspection.NOTHING)
+
+
+func test_a_hovered_card_waits_for_the_next_card_the_cursor_stays_on() -> void:
+	var inspection: Inspection = Inspection.new()
+	inspection.hover(BEARS, Inspection.HOVER_DWELL_SECONDS)
+
+	inspection.hover(Inspection.NOTHING, Inspection.HOVER_HOLD_SECONDS / 2.0)
+	inspection.hover(ANGEL, Inspection.HOVER_DWELL_SECONDS / 2.0)
+	assert_eq(inspection.shown(), BEARS, "Crossing to the next card does not flash the sidebar.")
+	inspection.hover(ANGEL, Inspection.HOVER_DWELL_SECONDS / 2.0)
+
+	assert_eq(inspection.shown(), ANGEL)
 
 
 func test_the_pinned_card_is_shown_over_a_hovered_one() -> void:
 	var inspection: Inspection = Inspection.new()
 	inspection.right_click(BEARS)
 
-	inspection.hover(ANGEL, 0.0)
+	inspection.hover(ANGEL, Inspection.HOVER_DWELL_SECONDS)
 	assert_eq(inspection.shown(), BEARS)
 
 	inspection.let_go()
@@ -109,17 +130,17 @@ func test_the_pinned_card_is_shown_over_a_hovered_one() -> void:
 
 func test_nothing_is_hovered_while_something_is_dragged() -> void:
 	var inspection: Inspection = Inspection.new()
-	inspection.hover(BEARS, 0.0)
+	inspection.hover(BEARS, Inspection.HOVER_DWELL_SECONDS)
 
 	inspection.set_dragging(true)
-	inspection.hover(ANGEL, 0.0)
+	inspection.hover(ANGEL, Inspection.HOVER_DWELL_SECONDS)
 
 	assert_eq(inspection.shown(), Inspection.NOTHING)
 
 
 func test_a_hovered_card_that_is_gone_is_forgotten() -> void:
 	var inspection: Inspection = Inspection.new()
-	inspection.hover(BEARS, 0.0)
+	inspection.hover(BEARS, Inspection.HOVER_DWELL_SECONDS)
 
 	inspection.keep_only([ANGEL] as Array[int])
 
