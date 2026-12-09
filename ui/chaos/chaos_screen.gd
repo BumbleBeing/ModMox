@@ -7,7 +7,10 @@ extends Control
 ## point or a breathing Portrait (The Doppelganger's the Hero's own, flipped and darkened,
 ## breathing at half their Breath Rate), and its title and words at the picture's right. Its
 ## Choices are Steel Frame buttons in a column, centered in the room under the picture, each
-## reading its own words alone; one that cannot be taken is off, its words dimmed.
+## with its words at the top over its Odds Bar (game ADR 0129, chosen from a prototype on the
+## branch prototype/chaos-outcomes), set in a dark tray: a part for each way it may fall, as wide as
+## its odds and tinted by what it brings, with its odds when it is left to chance and an icon
+## and a word or two for each Consequence. One that cannot be taken is off, all of it dimmed.
 ##
 ## A click on a Choice that can be taken makes it. One that leaves its Consequences to chance
 ## first holds a beat, the chosen Choice glowing in one pulse while the others dim to a third.
@@ -44,12 +47,39 @@ const TITLE_SIZE: int = 44
 const WORDS_SIZE: int = 28
 const CHOICE_SIZE: int = 24
 const GAP: int = 24
+## The room round the Choices, and between them: less than GAP, so that three Choices with their
+## Odds Bars fit under the picture.
+const CHOICES_GAP: int = 4
+const CHOICE_SPACING: int = 8
 const COLUMN_BUTTON: int = 900
 const ANSWER_BUTTON: int = 360
 const BUTTON_SIDE_PAD: int = 24
 const BUTTON_TOP_PAD: int = 12
 const BUTTON_FOOT_PAD: int = 20
+## A Choice's button keeps less room over its words and under its Odds Bar.
+const CHOICE_TOP_PAD: int = 4
+const CHOICE_FOOT_PAD: int = 14
 const TEXT: Color = StoreLook.TEXT
+## The Odds Bar: its words and icons, its tray (the picture frame's ground and edge), the gap
+## between its parts, and each Tone's words, edge and fill.
+const ODDS_SIZE: int = 20
+const CHIP_SIZE: int = 18
+const CHIP_ICON: int = 32
+## A fight's chip shows the Elite Encounter's Node icon.
+const FIGHT_ICON: String = "res://ui/sprites/map_nodes/elite_encounter.png"
+const TRAY_PAD: int = 3
+const TRAY_PAD_TOP: int = 2
+const TRAY_RADIUS: int = 6
+const TRAY_LIGHT: Color = Color(1, 1, 1, 0.12)
+const PART_GAP: int = 4
+const TONE_WORDS: Dictionary[OddsBar.Tone, Color] = {
+	OddsBar.Tone.GOOD: Color("#8fd47a"), OddsBar.Tone.BAD: Color("#ff6b61"), OddsBar.Tone.MIXED: Color("#e8c15a"),
+	OddsBar.Tone.NEUTRAL: Color8(154, 163, 181), OddsBar.Tone.FIGHT: Color("#c9a2ff"),
+}
+const TONE_FILL: Dictionary[OddsBar.Tone, Color] = {
+	OddsBar.Tone.GOOD: Color("#34502f"), OddsBar.Tone.BAD: Color("#5e2a28"), OddsBar.Tone.MIXED: Color("#5a4a22"),
+	OddsBar.Tone.NEUTRAL: Color("#34373e"), OddsBar.Tone.FIGHT: Color("#43305e"),
+}
 ## The picture's set-in frame: the Satchel's slot ground and edge.
 const FRAME_GROUND: Color = Color("#221c1c")
 const FRAME_EDGE: Color = Color("#14171c")
@@ -328,6 +358,7 @@ func _rebuild() -> void:
 			told.add_child(_touched_faces(visit.touched))
 	column.add_child(_spacer())
 	if fall == null:
+		column.add_theme_constant_override("separation", CHOICES_GAP)
 		column.add_child(_choices(visit))
 	else:
 		_answer_button = _button(fall.button, ANSWER_BUTTON)
@@ -423,15 +454,16 @@ func _framed_picture(visit: ChaosVisit, fall: DilemmaFall) -> Control:
 	return frame
 
 
-## The Choices in a column, in the Dilemma's order, each COLUMN_BUTTON wide; one that cannot
-## be taken is off, its words dimmed.
+## The Choices in a column, in the Dilemma's order, each COLUMN_BUTTON wide with its words over
+## its Odds Bar; one that cannot be taken is off, all of it dimmed.
 func _choices(visit: ChaosVisit) -> Control:
 	var holder: VBoxContainer = VBoxContainer.new()
 	holder.alignment = BoxContainer.ALIGNMENT_CENTER
-	holder.add_theme_constant_override("separation", 12)
+	holder.add_theme_constant_override("separation", CHOICE_SPACING)
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for index: int in visit.dilemma.choices.size():
-		var made: Button = _button(visit.dilemma.choices[index].words, COLUMN_BUTTON)
+		var choice: DilemmaChoice = visit.dilemma.choices[index]
+		var made: Button = _button(choice.words, COLUMN_BUTTON, _odds_bar(OddsBar.parts_of(choice, visit.tier)))
 		made.disabled = not _run.is_choice_on(visit.dilemma, index)
 		made.pressed.connect(choose.bind(index))
 		if made.disabled:
@@ -443,8 +475,9 @@ func _choices(visit: ChaosVisit) -> Control:
 	return holder
 
 
-## A button in the Steel Frame, [param words] on it in bold, as tall as they need.
-func _button(words: String, width: float) -> Button:
+## A button in the Steel Frame, [param words] on it in bold, as tall as they need, over
+## [param under] when there is one (a Choice's Odds Bar).
+func _button(words: String, width: float, under: Control = null) -> Button:
 	var made: Button = Button.new()
 	made.focus_mode = Control.FOCUS_NONE
 	made.custom_minimum_size = Vector2(width, 0)
@@ -453,19 +486,131 @@ func _button(words: String, width: float) -> Button:
 	pad.set_anchors_preset(Control.PRESET_FULL_RECT)
 	pad.add_theme_constant_override("margin_left", BUTTON_SIDE_PAD)
 	pad.add_theme_constant_override("margin_right", BUTTON_SIDE_PAD)
-	pad.add_theme_constant_override("margin_top", BUTTON_TOP_PAD)
-	pad.add_theme_constant_override("margin_bottom", BUTTON_FOOT_PAD)
+	pad.add_theme_constant_override("margin_top", BUTTON_TOP_PAD if under == null else CHOICE_TOP_PAD)
+	pad.add_theme_constant_override("margin_bottom", BUTTON_FOOT_PAD if under == null else CHOICE_FOOT_PAD)
 	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pad.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	made.add_child(pad)
 	var label: Label = _wrapped(words, CHOICE_SIZE, true)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	pad.add_child(label)
+	if under == null:
+		pad.add_child(label)
+	else:
+		var stack: VBoxContainer = VBoxContainer.new()
+		stack.add_theme_constant_override("separation", PART_GAP)
+		stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stack.add_child(label)
+		stack.add_child(under)
+		pad.add_child(stack)
 	var fit: Callable = func() -> void:
 		made.custom_minimum_size = Vector2(width, pad.get_combined_minimum_size().y)
 	pad.minimum_size_changed.connect(fit)
 	fit.call()
 	SteelFrame.frame_as_sized(made, RunBar.BUTTON_FILL)
+	return made
+
+
+## A Choice's Odds Bar (game ADR 0129), from its [param parts], in a dark tray: the picture
+## frame's ground and edge, a faint light along its foot. Nothing in it takes the mouse.
+func _odds_bar(parts: Array[OddsBar.Part]) -> PanelContainer:
+	var tray: PanelContainer = PanelContainer.new()
+	var look: StyleBoxFlat = StyleBoxFlat.new()
+	look.bg_color = FRAME_GROUND
+	look.border_color = FRAME_EDGE
+	look.set_border_width_all(2)
+	look.set_corner_radius_all(TRAY_RADIUS)
+	look.set_content_margin_all(TRAY_PAD)
+	look.content_margin_top = TRAY_PAD_TOP
+	look.content_margin_bottom = TRAY_PAD_TOP
+	look.shadow_color = TRAY_LIGHT
+	look.shadow_size = 1
+	look.shadow_offset = Vector2(0, 1)
+	tray.add_theme_stylebox_override("panel", look)
+	tray.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bar: HBoxContainer = HBoxContainer.new()
+	bar.add_theme_constant_override("separation", PART_GAP)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tray.add_child(bar)
+	for part: OddsBar.Part in parts:
+		bar.add_child(_odds_part(part))
+	return tray
+
+
+## One way a Choice may fall, as wide as its odds and tinted by what it brings: its odds when
+## the Choice is left to chance, then a chip for each Consequence.
+func _odds_part(part: OddsBar.Part) -> PanelContainer:
+	var made: PanelContainer = PanelContainer.new()
+	var look: StyleBoxFlat = StyleBoxFlat.new()
+	look.bg_color = TONE_FILL[part.tone]
+	look.border_color = TONE_WORDS[part.tone].darkened(0.25)
+	look.set_border_width_all(2)
+	look.set_corner_radius_all(4)
+	look.content_margin_left = 8
+	look.content_margin_right = 8
+	made.add_theme_stylebox_override("panel", look)
+	made.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	made.size_flags_stretch_ratio = float(part.odds)
+	made.clip_contents = true
+	made.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var inside: HBoxContainer = HBoxContainer.new()
+	inside.alignment = BoxContainer.ALIGNMENT_CENTER
+	inside.add_theme_constant_override("separation", 8)
+	inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	made.add_child(inside)
+	if part.shows_odds:
+		inside.add_child(_tinted("%d%%" % part.odds, ODDS_SIZE, TONE_WORDS[part.tone]))
+	for chip: OddsBar.Chip in part.chips:
+		var icon: Control = _chip_icon(chip)
+		if icon != null:
+			icon.custom_minimum_size = Vector2(CHIP_ICON, CHIP_ICON)
+			icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			inside.add_child(icon)
+		inside.add_child(_tinted(chip.words, CHIP_SIZE, TONE_WORDS[chip.tone]))
+	return made
+
+
+## [param chip]'s icon, CHIP_ICON square at a whole multiple of its pixels: a Mod's cog in its
+## Rarity's color, an Armor's icon, a Potion on its Rarity's plate, or the Look's own; none for
+## nothing.
+func _chip_icon(chip: OddsBar.Chip) -> Control:
+	if chip.item is Mod:
+		return ModIcon.still((chip.item as Mod).rarity)
+	if chip.item is Armor:
+		return _pixel_icon((chip.item as Armor).icon)
+	if chip.item is MmCardDefinition:
+		var potion: MmCardDefinition = chip.item as MmCardDefinition
+		return PotionArt.new(potion.resource_path.get_file().get_basename(), CHIP_ICON, true, potion.rarity)
+	match chip.look:
+		OddsBar.Look.GOLD:
+			return _pixel_icon(load(RunBar.ICONS % "gold_coin") as Texture2D)
+		OddsBar.Look.HEART:
+			return _pixel_icon(load(RunBar.ICONS % "heart_full") as Texture2D)
+		OddsBar.Look.CARD:
+			return _pixel_icon(load(RunBar.ICONS % "deckbox") as Texture2D)
+		OddsBar.Look.ITEM:
+			return _pixel_icon(load(RunBar.ICONS % "satchel") as Texture2D)
+		OddsBar.Look.NEXT_ENCOUNTER:
+			return _pixel_icon(RunBar.hourglass())
+		OddsBar.Look.FIGHT:
+			return _pixel_icon(load(FIGHT_ICON) as Texture2D)
+	return null
+
+
+func _pixel_icon(texture: Texture2D) -> TextureRect:
+	var made: TextureRect = TextureRect.new()
+	made.texture = texture
+	made.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	made.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	made.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	return made
+
+
+func _tinted(written: String, font_size: int, color: Color) -> Label:
+	var made: Label = StoreLook.text(written, font_size, color, true)
+	made.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	made.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	made.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return made
 
 

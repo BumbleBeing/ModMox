@@ -192,7 +192,7 @@ func _show_markers(run: Run) -> void:
 		var sentence: String = StartingConditionText.for_next_encounter(condition)
 		_marker_sentences.append(sentence)
 		var marker: TextureRect = TextureRect.new()
-		marker.texture = _hourglass()
+		marker.texture = hourglass()
 		marker.custom_minimum_size = Vector2(16, 16) * ICON_SCALE
 		marker.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		marker.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -303,7 +303,7 @@ static func scaled_icon(icon_name: String) -> Texture2D:
 
 
 ## A placeholder hourglass, 16 by 16: a dark frame, pale glass, and sand settled at its foot.
-static func _hourglass() -> Texture2D:
+static func hourglass() -> Texture2D:
 	var image: Image = Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
 	var wood: Color = Color("#8a5a32")
 	var edge: Color = Color("#2a1f1a")

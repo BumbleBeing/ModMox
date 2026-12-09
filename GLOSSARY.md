@@ -147,8 +147,12 @@ One of a Dilemma's answers, a button under its words. Walking away, where a Dile
 _Avoid_: Option (an Option Menu's row), Mode (a rules term), answer (an encounter's), Leave (the shops' button)
 
 **Consequence**:
-One gain or loss that a Choice brings, such as 40 gold, a Heart or a Hex on a card, either fixed or left to chance. No Choice shows its Consequences before it is made.
+One gain or loss that a Choice brings, such as 40 gold, a Heart or a Hex on a card, either fixed or left to chance. Every Choice shows its Consequences on its Odds Bar before it is made (game ADR 0129).
 _Avoid_: Outcome (how an encounter ended), effect (a rules term), reward, penalty
+
+**Odds Bar**:
+What a Choice may bring, shown on its button under its words: a part for each way it may fall, as wide as its odds and tinted by what it brings, each with its odds when the Choice is left to chance, and an icon and a word or two for each Consequence (game ADR 0129). It says what each fall brings and how likely it is, never which fall will come.
+_Avoid_: Forecast, preview, outcome bar
 
 **Unique Villain**:
 A Villain listed in no Stage, met only through a Dilemma's Choice, at whatever Tier the Hero has reached.
