@@ -263,10 +263,11 @@ func test_a_real_double_click_plays_a_card_and_a_real_right_click_cancels_a_drag
 	assert_eq(_row_cards(), cards)
 
 
-func test_a_real_press_on_a_card_that_has_risen_over_a_land_picks_up_the_card() -> void:
-	# A card under the cursor rises a little way over the Hero's lands. A land that can be
-	# tapped takes clicks, and the card's top edge, where it is natural to grab it, lies
-	# over that land: the card must win, as whatever is drawn on top should.
+func test_a_real_press_on_the_top_edge_of_a_card_risen_to_a_land_picks_up_the_card() -> void:
+	# A card under the cursor rises to the Hero's lands: its top edge meets theirs at 1080p,
+	# and any greater rise puts it over them (it rose a little way over them until the rise
+	# was cut on 2026-12-09). A land that can be tapped takes clicks, and the card's top edge
+	# is where it is natural to grab it: the card must win, as whatever is drawn on top should.
 	var window: SubViewport = _open_in_a_viewport()
 	_screen.press_hand(_on(_card("Forest")), true)
 	_presenter.wait_until_idle()
@@ -278,9 +279,8 @@ func test_a_real_press_on_a_card_that_has_risen_over_a_land_picks_up_the_card() 
 	_settle_hand()
 	var card_id: int = _screen.hand_strip().card_under(over)
 	var card: Rect2 = Rect2(_face(card_id).position, _face(card_id).size)
-	var both: Rect2 = card.intersection(land)
-	assert_gt(both.size.y, 8.0, "The risen card overlaps the land.")
-	var at: Vector2 = Vector2(over.x, both.get_center().y)
+	assert_lt(card.position.y, land.end.y + 1.0, "The risen card reaches the land.")
+	var at: Vector2 = Vector2(over.x, card.position.y + 4.0)
 	assert_eq(_screen.hand_strip().card_under(at), card_id)
 	var before: EncounterSnapshot = _presenter.snapshot()
 

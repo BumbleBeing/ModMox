@@ -88,6 +88,11 @@ func rest_of(object_id: int) -> FacePose:
 	return _faces[object_id].to if _faces.has(object_id) else null
 
 
+## What the face of Game Object [param object_id] was last drawn from, or null.
+func look_of(object_id: int) -> CardLook:
+	return _faces[object_id].look if _faces.has(object_id) else null
+
+
 ## The Game Objects that have left and are still fading, in ID order.
 func ghost_ids() -> Array[int]:
 	var ids: Array[int] = _ghosts.keys()

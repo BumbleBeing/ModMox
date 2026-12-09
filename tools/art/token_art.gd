@@ -37,10 +37,29 @@ static func tokens_made_by(definition: MmCardDefinition) -> Array[MmCardDefiniti
 const FLIP_ART_PANEL: Rect2 = Rect2(0.0, 0.116, 0.346, 0.535)
 
 
+## The tokens, by Scryfall ID, whose art crop runs down over the type line and rules text
+## printed on the picture, with how much of the crop's height lies above the type line.
+## The Lost Caverns of Ixalan's Map is printed so, and its art crop reads "Token Artifact —
+## Map" along its bottom (game ADR 0045).
+const ART_ABOVE_TYPE_LINE: Dictionary[String, float] = {
+	"64839118-09d2-4645-9d3c-f80755ac781f": 0.786,  # Map, The Lost Caverns of Ixalan token 17.
+}
+
+
+## Whether the art crop of [param token_card], a Scryfall card object, holds more than its
+## art, and is cut by art_of().
+static func is_cut(token_card: Dictionary) -> bool:
+	return token_card.get("layout", "") == "flip" or ART_ABOVE_TYPE_LINE.has(str(token_card.get("id", "")))
+
+
 ## The art in [param image], the art crop of [param token_card], a Scryfall card object: for
 ## a flip token, its upper face's art panel (FLIP_ART_PANEL), since its art crop is the whole
-## face, rules text and all; for any other token, the art crop itself.
+## face, rules text and all; for one printed with its type line over its picture, the crop
+## above that line (ART_ABOVE_TYPE_LINE); for any other token, the art crop itself.
 static func art_of(token_card: Dictionary, image: Image) -> Image:
+	var id: String = str(token_card.get("id", ""))
+	if ART_ABOVE_TYPE_LINE.has(id):
+		return image.get_region(Rect2i(0, 0, image.get_width(), roundi(image.get_height() * ART_ABOVE_TYPE_LINE[id])))
 	if token_card.get("layout", "") != "flip":
 		return image
 	var size: Vector2 = Vector2(image.get_size())

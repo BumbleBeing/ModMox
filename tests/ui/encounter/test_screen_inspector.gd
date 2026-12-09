@@ -50,14 +50,26 @@ func test_hovering_over_a_card_shows_it_until_the_cursor_has_left_it_a_moment() 
 	assert_eq(_screen.inspection().shown(), Inspection.NOTHING)
 
 
-func test_a_hovered_card_stays_while_the_cursor_is_on_the_inspector() -> void:
+func test_a_hovered_card_leaves_the_inspector_though_the_cursor_is_on_it() -> void:
 	_open(_forests_and_bears())
 	var bear: int = _seen(_card("Bear")).id
 	_screen.hover_at(_on(_card("Bear")), 0.0)
 
+	_screen.hover_at(_regions["sidebar"].get_center(), Inspection.HOVER_HOLD_SECONDS / 2.0)
+	assert_eq(_screen.inspection().shown(), bear, "Held the same moment as anywhere else.")
+	_screen.hover_at(_regions["sidebar"].get_center(), Inspection.HOVER_HOLD_SECONDS / 2.0)
+
+	assert_eq(_screen.inspection().shown(), Inspection.NOTHING, "Only a Pinned card stays to be read.")
+
+
+func test_the_pinned_card_stays_while_the_cursor_is_on_the_inspector() -> void:
+	_open(_forests_and_bears())
+	var bear: int = _seen(_card("Bear")).id
+	_screen.right_click_at(_on(_card("Bear")))
+
 	_screen.hover_at(_regions["sidebar"].get_center(), Inspection.HOVER_HOLD_SECONDS * 2.0)
 
-	assert_eq(_screen.inspection().shown(), bear, "Its Reminders can still be pressed.")
+	assert_eq(_screen.inspection().shown(), bear)
 
 
 func test_the_pinned_card_is_shown_while_another_is_hovered() -> void:

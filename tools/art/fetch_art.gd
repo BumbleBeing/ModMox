@@ -148,7 +148,8 @@ func _first_printing(card_name: String) -> Dictionary:
 ## and records its credits. For [param token], a flip token's is cut to its art panel:
 ## an upper face's picture from the art crop (TokenArt.art_of()), a lower face's from the
 ## whole card (TokenArt.lower_face_art_of()), whichever face's picture is the token's
-## (TokenArt.takes_lower_picture()).
+## (TokenArt.takes_lower_picture()). A token printed with its type line over its picture is
+## cut above that line (TokenArt.ART_ABOVE_TYPE_LINE).
 func _save_art(chosen: Dictionary, key: String, library: ArtLibrary, token: MmCardDefinition = null) -> String:
 	var url: String = str((chosen["image_uris"] as Dictionary)["art_crop"]) if token == null else TokenArt.image_url(chosen, token)
 	var image: PackedByteArray = await _scryfall.bytes_at(url)
@@ -159,7 +160,7 @@ func _save_art(chosen: Dictionary, key: String, library: ArtLibrary, token: MmCa
 		if card.load_png_from_buffer(image) != OK:
 			return "the card's image could not be read"
 		image = TokenArt.lower_face_art_of(card).save_jpg_to_buffer(0.95)
-	elif token != null and chosen.get("layout", "") == "flip":
+	elif token != null and TokenArt.is_cut(chosen):
 		var whole: Image = Image.new()
 		if whole.load_jpg_from_buffer(image) != OK:
 			return "the art could not be read"

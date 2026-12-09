@@ -22,7 +22,14 @@ const HAND_HIDDEN: float = 0.25
 const HAND_SHOWN: float = 0.42
 const VILLAIN_HAND_SHOWN: float = 0.55
 ## A card near the cursor rises by at most this much of its height.
-const HAND_RISE: float = 1.0 / 8.0
+const HAND_RISE: float = 0.0875
+## How far the cards beside the one under the cursor move aside, of how much of a card the
+## next one covers at rest: those to the right, and those to the left. The card under the
+## cursor is drawn in front, so it shows whole without the next one clearing it. They and
+## HAND_RISE were cut to seven tenths of 0.95, 0.35 and 1/8 (2026-12-09), at the user's
+## request, as too much movement under the cursor.
+const HAND_PART_RIGHT: float = 0.665
+const HAND_PART_LEFT: float = 0.245
 ## How far a fanned card turns for each place away from the middle, in radians, and how
 ## far it drops for the square of that.
 const FAN_ANGLE: float = 0.025
@@ -481,8 +488,8 @@ static func hand_cursor_place(rest: Array[Vector2], card_size: Vector2, cursor: 
 
 
 ## Where the cards of a hand resting at [param rest] go while [param cursor] is over it:
-## they part sideways so the card under the cursor shows whole, and those nearest rise a
-## little, never more than HAND_RISE of their height.
+## they part sideways around the card under the cursor, the next one most, and those
+## nearest rise a little, never more than HAND_RISE of their height.
 static func hand_spread(rest: Array[Vector2], card_size: Vector2, cursor: Vector2) -> Array[Vector2]:
 	if not is_cursor_over_hand(rest, card_size, cursor):
 		return rest.duplicate()
@@ -493,16 +500,16 @@ static func hand_spread(rest: Array[Vector2], card_size: Vector2, cursor: Vector
 		var away: float = index - place
 		var side: float = clampf(away, -1.0, 1.0)
 		var moved: Vector2 = rest[index]
-		# A card to the right covers the one under the cursor, so it moves clear; those to
+		# A card to the right covers the one under the cursor, so it moves most; those to
 		# the left only make a little room.
-		moved.x += side * hidden * (0.95 if side > 0.0 else 0.35)
+		moved.x += side * hidden * (HAND_PART_RIGHT if side > 0.0 else HAND_PART_LEFT)
 		moved.y -= card_size.y * HAND_RISE * clampf(1.0 - absf(away) / 1.5, 0.0, 1.0)
 		places.append(moved)
 	return places
 
 
-## As hand_spread(), but no card leaves [param bounds]. The card under the cursor still shows
-## whole: it moves in from the right end if it must, so the card after it can clear it. The
+## As hand_spread(), but no card leaves [param bounds]. The card under the cursor and the one
+## after it keep their spacing: it moves in from the right end if it must. The
 ## cards on each side of those two keep their spacing when there is room, and are squeezed
 ## evenly toward their end of the bounds when there is not, so none is ever hidden behind
 ## another at the edge.

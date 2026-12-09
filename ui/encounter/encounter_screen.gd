@@ -741,7 +741,7 @@ func _process(delta: float) -> void:
 
 
 ## A press on a card of the hand is taken here, before anything under the card can have it:
-## a card that has risen under the cursor lies over the Hero's lands, and a land that can be
+## a card that has risen under the cursor reaches the Hero's lands, and a land that can be
 ## tapped would otherwise take a press on the card's top edge. Only what is drawn over the
 ## hand comes first (_is_covered). While a card is pressed or held, the mouse is followed
 ## wherever it goes, over windows and buttons too.
@@ -1201,13 +1201,14 @@ func right_click_at(cursor: Vector2) -> void:
 
 
 ## The cursor at [param cursor] for [param delta] seconds: while nothing is pinned the
-## Inspector shows the card under it, and a moment after it leaves. On the Inspector itself
-## nothing changes, so a hovered card's Reminders can be pressed. Called every frame.
+## Inspector shows the card under it, and a moment after it leaves. The Inspector itself is
+## nothing to hover, so a hovered card leaves it as from anywhere else: only a Pinned card
+## stays to be read there. Called every frame.
 func hover_at(cursor: Vector2, delta: float) -> void:
-	if _snapshot == null or _is_over_inspector(cursor):
+	if _snapshot == null:
 		return
 	_inspection.set_dragging(_is_dragging())
-	_inspection.hover(inspectable_at(cursor), delta)
+	_inspection.hover(Inspection.NOTHING if _is_over_inspector(cursor) else inspectable_at(cursor), delta)
 	if _inspection.shown() != _inspected:
 		_show_inspected(false)
 
@@ -1881,6 +1882,57 @@ func _tuck_poses() -> Dictionary[int, FacePose]:
 	return poses
 
 
+## Where each permanent's face is drawn right now, on its way if it is moving, as it would
+## fly from there: one scrolled out of sight from under its line's arrow.
+func _field_places() -> Dictionary[int, FacePose]:
+	var places: Dictionary[int, FacePose] = {}
+	for object_id: int in _rest:
+		places[object_id] = _field_flight_place(object_id, false)
+	return places
+
+
+## The line each face drawn in one is in, by Game Object ID. A lands row is not a line.
+func _face_lines() -> Dictionary[int, String]:
+	var found: Dictionary[int, String] = {}
+	for key: String in _line_ids:
+		for object_id: int in _line_ids[key]:
+			found[object_id] = key
+	return found
+
+
+## Puts in the air each face drawn in another line now than before the redraw, from where
+## [param places_before] has it, in the line [param lines_before] gives (none for a lands
+## row). A line cuts off whatever is drawn outside it, so Face Motion would carry the face
+## there unseen: a permanent that stopped being a creature vanished from the creatures and
+## turned up among the others. It changed no zone, so it flies from the same Game Object to
+## itself, its old look turning into its new one on the way, and its face shows once it
+## lands. Called once the board is rebuilt, before its faces are posed.
+func _fly_across_lines(places_before: Dictionary[int, FacePose], lines_before: Dictionary[int, String]) -> void:
+	if _is_snapping or size != _drawn_size:
+		return
+	for key: String in _line_ids:
+		for object_id: int in _line_ids[key]:
+			if lines_before.get(object_id, "") == key or places_before.get(object_id) == null \
+					or _flight_layer.is_flying(object_id):
+				continue
+			var seen: MmObjectView = _seen(object_id)
+			if seen == null:
+				continue
+			# A Tucked Card behind its permanent is in exile (ADR 0043).
+			var zone_kind: MmZone.Kind = MmZone.Kind.EXILE if _tuck_owners.has(object_id) else MmZone.Kind.BATTLEFIELD
+			var route: CardFlights.Route = CardFlights.Route.new()
+			route.first_object_id = object_id
+			route.object_id = object_id
+			route.card_id = seen.card_id
+			route.from_zone_kind = zone_kind
+			route.to_zone_kind = zone_kind
+			route.from_owner_id = seen.owner_id
+			route.to_owner_id = seen.owner_id
+			var look: CardLook = _motion.look_of(object_id)
+			_flight_layer.put_in_air(route, places_before[object_id], FlightCard.Kind.FIELD,
+					look if look != null else _snapshot.look_of(object_id))
+
+
 ## Puts in the air each Tucked Card that is drawn somewhere else now than at
 ## [param before], though it changed no zone: into its window as that opened, back behind
 ## its permanent as it closed, or onto its pile because its permanent has gone and it is
@@ -2234,6 +2286,10 @@ func _redraw() -> void:
 	var tuck_owners_before: Dictionary[int, int] = _tuck_owners.duplicate()
 	_has_tuck_before = false
 	_tuck_before = {}
+	# Where each permanent is drawn, and in which line, before anything moves: one drawn in
+	# another line after the redraw flies there.
+	var places_before: Dictionary[int, FacePose] = _field_places()
+	var lines_before: Dictionary[int, String] = _face_lines()
 	if _is_snapping or size != _drawn_size:
 		# A rewind or a window of another size: every card in the air is where it lands.
 		_flight_layer.land_all()
@@ -2367,6 +2423,7 @@ func _redraw() -> void:
 	_info.show_option(_release_text())
 	if _snapshot.decision is ChooseCreatureTypeDecision:
 		_on_creature_type_pointed(_creature_type_window.pointing())
+	_fly_across_lines(places_before, lines_before)
 	_move_faces(unseen)
 	_flight_layer.aim_put(_snapshot)
 	_tint_arrows()
@@ -3043,7 +3100,9 @@ func _on_took_off(route: CardFlights.Route) -> void:
 	_has_taken_off = true
 	# A Tucked Card that leaves exile was a face behind its permanent too (ADR 0043).
 	var was_tucked: bool = route.from_zone_kind == MmZone.Kind.EXILE and route.first_object_id != route.object_id
-	if route.from_zone_kind == MmZone.Kind.BATTLEFIELD or was_tucked:
+	# One that only flies to another line is still there, moving to its place unseen.
+	var has_left: bool = route.first_object_id != route.object_id or route.to_zone_kind != MmZone.Kind.BATTLEFIELD
+	if (route.from_zone_kind == MmZone.Kind.BATTLEFIELD and has_left) or was_tucked:
 		_motion.forget(route.first_object_id)
 
 
