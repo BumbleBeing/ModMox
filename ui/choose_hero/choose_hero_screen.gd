@@ -5,8 +5,8 @@ extends Control
 ## window, Dither Shaded, centered over the Menu Backdrop and titled "Choose your Hero". In its
 ## middle the Hero's Portrait at 9×, breathing and blinking, in the Measured rim (HeroRim): the
 ## Hero's name in a cut-out in its top, the five pips in its bottom in WUBRG order, the Hero
-## Color's raised and lit and the others gray and sunk (all five lit for Urza, whose deal
-## favors no color), and an arrow's button (HeroRimArrow) set into each side. They step
+## Color's raised and lit and the others gray and sunk (all five lit for Urza, whose first
+## offer of Packs favors no color), and an arrow's button (HeroRimArrow) set into each side. They step
 ## through the Heroes in Content's order (ContentHeroes.all()), wrapping, as the left and right
 ## keys do, and a step is a plain cut; the screen opens on the first, Elspeth. The pips only
 ## show. On the left, on a panel set into the window, the Satchel's three Armor Slots, empty in
@@ -14,8 +14,8 @@ extends Control
 ## underlined and half the rim's height, with room for three entries, a picture and a name,
 ## and reading "None" in muted gray while empty. Along the bottom, Back returns to the main
 ## menu, leaving any saved run as it is, and Begin Run (and Enter) begins a run with the Hero
-## shown, from a Run Seed rolled afresh, and opens the Stage Intro (RunFlow.start()), the old
-## save replaced only then. Esc opens the Pause Menu, whose Quit goes back as Back does
+## shown, from a Run Seed rolled afresh, and opens Choose your Packs (RunFlow.start(), game ADR
+## 0124), the old save replaced only then. Esc opens the Pause Menu, whose Quit goes back as Back does
 ## (milestone 28).
 ##
 ## Opened on its own (the main menu's --choose-hero), --screenshot=/absolute/path.png saves a

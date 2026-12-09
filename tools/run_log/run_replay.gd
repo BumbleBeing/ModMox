@@ -85,6 +85,8 @@ func _replay_line(logged: Dictionary) -> String:
 				return refusal
 			var arrived: RunFlow.Screen = RunFlow.arrive()
 			_screen = RunFlow.Screen.STAGE_MAP if arrived == RunFlow.Screen.NONE else arrived
+		"pack_taken":
+			return _take_pack(playing, logged)
 		"deck_saved":
 			return _save_deck(playing, logged)
 		"deck_duplicated", "deck_deleted", "active_deck":
@@ -163,6 +165,8 @@ func _go_to(wanted: RunFlow.Screen) -> String:
 		match _screen:
 			RunFlow.Screen.SPOILS when not RunFlow.asks_whether_to_go_on():
 				_screen = RunFlow.finish_spoils()
+			RunFlow.Screen.DECKBUILDER:
+				_screen = RunFlow.finish_editing()
 			RunFlow.Screen.STAGE_INTRO:
 				_screen = RunFlow.finish_intro()
 			RunFlow.Screen.DECKBOX when RunFlow.villain == null:
@@ -191,6 +195,28 @@ func _go_to(wanted: RunFlow.Screen) -> String:
 ## card or an Item is sold. Says why not, or "".
 func _go_to_shop(playing: Run) -> String:
 	return _go_to(RunFlow.Screen.WORKSHOP if playing.workshop_stock() != null else RunFlow.Screen.STORE)
+
+
+## Takes the Pack at the place in the offer on Choose your Packs that [param logged] names,
+## which must be offered among the same three, in the same order (game ADR 0124). After the
+## second the deckbuilder is open on the first Deck, as it was.
+func _take_pack(playing: Run, logged: Dictionary) -> String:
+	var moved: String = _go_to(RunFlow.Screen.CHOOSE_PACKS)
+	if moved != "":
+		return moved
+	if not playing.is_choosing_packs():
+		return "There were no Packs to take."
+	var offered: Array[String] = SavedRun.paths_of(playing.pack_offers.offer())
+	var logged_offered: Array[String] = []
+	logged_offered.assign(logged.get("offered", []))
+	if offered != logged_offered:
+		return "The Packs offered were %s, not %s." % [offered, logged_offered]
+	var index: int = int(logged["pack"])
+	if index < 0 or index >= offered.size() or offered[index] != str(logged["path"]):
+		return "The Pack taken was not %s." % logged["path"]
+	var screen: RunFlow.Screen = RunFlow.take_pack(index)
+	_screen = RunFlow.Screen.CHOOSE_PACKS if screen == RunFlow.Screen.NONE else screen
+	return ""
 
 
 func _save_deck(playing: Run, logged: Dictionary) -> String:

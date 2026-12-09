@@ -21,8 +21,8 @@ const STORE_STOCK: String = "store_stock"
 const WORKSHOP_STOCK: String = "workshop_stock"
 ## What a Trove offers (milestone 26).
 const TROVE: String = "trove"
-## A new run's Collection, dealt from the Starting Pool (milestone 22).
-const STARTING_POOL: String = "starting_pool"
+## The Packs a new run's Choose your Packs offers (game ADR 0124).
+const PACKS: String = "packs"
 ## A Chaos Node's Dilemma and everything it leaves to chance (milestone 27, ADR 0110).
 const CHAOS: String = "chaos"
 

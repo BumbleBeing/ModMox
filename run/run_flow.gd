@@ -1,9 +1,11 @@
 class_name RunFlow
 extends RefCounted
 ## Where a run goes between screens (milestones 16 and 17), kept here because a scene is made
-## afresh each time it is opened. A run opens on the Stage Intro, where it is first saved, and
-## goes on to the Stage Map, with no visit to the Deckbox (milestone 22, ADR 0037 amended): the
-## first Deck is built through the Deckbox like every other. Arriving at an encounter there opens
+## afresh each time it is opened. A run Begin Run began opens on Choose your Packs, where it is
+## first saved (game ADR 0124); after the second Pack is taken the deckbuilder opens on the
+## first Deck, the run saved on the first Stage Intro, which the deckbuilder's Exit goes on to
+## (ADR 0037 amended). A debug run opens on the Stage Intro. Either goes on from there to the
+## Stage Map. Arriving at an encounter there opens
 ## the Deckbox against its Villain, with Start; after a won encounter the Spoils screen
 ## (milestone 18) and then the Stage Map open, after a lost one the Stage Map at once, or
 ## the Deckbox against the Boss after losing to it. A beaten Boss's Spoils lead to the next
@@ -31,7 +33,7 @@ extends RefCounted
 ## staying where the Hero is.
 enum Screen {
 	NONE, MENU, DECKBOX, DECKBUILDER, STAGE_INTRO, STAGE_MAP, SPOILS, RUN_WON, RUN_LOST, CREDITS, STORE, WORKSHOP,
-	CHAOS,
+	CHAOS, CHOOSE_PACKS,
 }
 
 ## The Run Log's words for the answers to whether to go on after a Boss (milestone 29).
@@ -47,6 +49,9 @@ static var is_editing: bool = false
 static var deck_to_edit: Deck = null
 ## Where the Deckbox's Close goes.
 static var back_from_deckbox: Screen = Screen.MENU
+## Where the deckbuilder's Exit goes: the Deckbox it was opened from, or the first Stage Intro
+## after Choose your Packs.
+static var _after_editing: Screen = Screen.DECKBOX
 ## Where the run is saved, or "" to keep its snapshot in memory alone, as tests and the
 ## command line's debug runs do. use_storage() sets it.
 static var save_path: String = ""
@@ -79,12 +84,14 @@ static func clear() -> void:
 	is_editing = false
 	deck_to_edit = null
 	back_from_deckbox = Screen.MENU
+	_after_editing = Screen.DECKBOX
 	_screen = Screen.NONE
 	_is_in_encounter = false
 
 
 ## Begins [param new_run], in place of any run saved, with a Run Log of its own, and says
-## which Screen opens: the Stage Intro, where the run is first saved (milestone 22).
+## which Screen opens, where the run is first saved: Choose your Packs for a run that takes
+## Packs (game ADR 0124), and otherwise, a debug run, the Stage Intro.
 static func start(new_run: Run) -> Screen:
 	clear()
 	SavedRun.delete(save_path)
@@ -93,7 +100,25 @@ static func start(new_run: Run) -> Screen:
 	run.use_log(RunLog.begin(log_folder, run.run_seed))
 	run.run_log.record("run_started", run.beginning)
 	back_from_deckbox = Screen.STAGE_MAP
-	return _saved_on(Screen.STAGE_INTRO)
+	return _saved_on(Screen.CHOOSE_PACKS if run.is_choosing_packs() else Screen.STAGE_INTRO)
+
+
+## Takes the Pack at [param index] in the offer on Choose your Packs (Run.take_pack()) and says
+## which Screen opens: NONE after the first, Choose your Packs staying for the second offer,
+## saved there; after the second the deckbuilder on the first Deck, the run saved on the first
+## Stage Intro, which the deckbuilder's Exit goes on to (ADR 0037 amended, CP12). A Pack that
+## cannot be taken changes and saves nothing, and opens NONE.
+static func take_pack(index: int) -> Screen:
+	if run.take_pack(index) != "":
+		return Screen.NONE
+	if run.is_choosing_packs():
+		_saved_on(Screen.CHOOSE_PACKS)
+		return Screen.NONE
+	_saved_on(Screen.STAGE_INTRO)
+	is_editing = true
+	deck_to_edit = run.deckbox.active()
+	_after_editing = Screen.STAGE_INTRO
+	return Screen.DECKBUILDER
 
 
 ## Takes up the run saved as [param data], which is of this build's format
@@ -324,18 +349,23 @@ static func finish_credits() -> Screen:
 	return Screen.MENU
 
 
-## Opens [param deck] in the deckbuilder, or a new Deck if it is null, and says which
-## Screen that is.
+## Opens [param deck] in the deckbuilder from the Deckbox, or a new Deck if it is null, and
+## says which Screen that is.
 static func edit(deck: Deck) -> Screen:
 	is_editing = true
 	deck_to_edit = deck
+	_after_editing = Screen.DECKBOX
 	return Screen.DECKBUILDER
 
 
+## The deckbuilder's Exit; says which Screen opens: the Deckbox it was opened from, or the
+## first Stage Intro after Choose your Packs.
 static func finish_editing() -> Screen:
+	var after: Screen = _after_editing
 	is_editing = false
 	deck_to_edit = null
-	return _saved_on(Screen.DECKBOX)
+	_after_editing = Screen.DECKBOX
+	return _saved_on(after)
 
 
 ## The shop the Hero stands on, STORE or WORKSHOP, or NONE.

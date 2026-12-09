@@ -3,7 +3,8 @@ extends GutTest
 ## list by one formula. A card starts from its Rarity's price, each Hex takes 40% off what is
 ## left, then half of each Mod's Workshop price is added, rounded to the nearest 5 and never
 ## below 5. A Potion is priced by its Rarity, an Armor by its own price, and a Store buys at a
-## third of what it sells for, rounded down. Every number here is the spec's, written out.
+## third of what it sells for, rounded down. Every number here is the spec's, written out, a
+## card's Rarity prices 25, 50, 75 and 100 since Choose your Packs (CP11, game ADR 0124).
 
 const Sample := preload("res://tests/support/store_sample.gd")
 const COMMON: MmCardDefinition.Rarity = MmCardDefinition.Rarity.COMMON
@@ -16,16 +17,17 @@ const SEERS_CUIRASS: String = "res://content/armor/seers_cuirass.tres"
 const BIG_GULP: String = "res://content/potions/big_gulp.tres"
 
 
+## CP11: a card with no Mods or Hexes costs 25, 50, 75 and 100 by Rarity.
 func test_a_plain_card_costs_its_raritys_price() -> void:
 	assert_eq(_price_of(COMMON, []), 25)
 	assert_eq(_price_of(UNCOMMON, []), 50)
-	assert_eq(_price_of(RARE, []), 100)
-	assert_eq(_price_of(MYTHIC, []), 150)
+	assert_eq(_price_of(RARE, []), 75)
+	assert_eq(_price_of(MYTHIC, []), 100)
 
 
 ## Half of a Mod's Workshop price is added: a Common Mod's 40 adds 20, a Mythic's 160 adds 80.
 func test_a_mod_adds_half_its_workshop_price() -> void:
-	assert_eq(_price_of(RARE, [Sample.mod("Common Mod", Mod.Rarity.COMMON)]), 120)
+	assert_eq(_price_of(RARE, [Sample.mod("Common Mod", Mod.Rarity.COMMON)]), 95)
 	assert_eq(_price_of(COMMON, [Sample.mod("Mythic Mod", Mod.Rarity.MYTHIC)]), 105)
 
 
@@ -34,17 +36,17 @@ func test_the_price_is_rounded_to_the_nearest_5() -> void:
 	assert_eq(_price_of(COMMON, [Sample.mod("Uncommon Mod", Mod.Rarity.UNCOMMON)]), 65)
 
 
-## 150, half of a Rare Mod's 125 and half of a Mythic Mod's 160: 292.5, which is 295.
+## 100, half of a Rare Mod's 125 and half of a Mythic Mod's 160: 242.5, which is 245.
 func test_each_mod_adds_its_own_half() -> void:
 	var mods: Array[Mod] = [Sample.mod("Rare Mod", Mod.Rarity.RARE), Sample.mod("Mythic Mod", Mod.Rarity.MYTHIC)]
 
-	assert_eq(_price_of(MYTHIC, mods), 295)
+	assert_eq(_price_of(MYTHIC, mods), 245)
 
 
-## Each Hex takes 40% off what is left: 100, then 60, then 36, which is 35.
+## Each Hex takes 40% off what is left: 75, then 45, then 27, which is 25.
 func test_each_hex_takes_40_percent_off_compounding() -> void:
-	assert_eq(_price_of(RARE, [Sample.hex("Hex")]), 60)
-	assert_eq(_price_of(RARE, [Sample.hex("Hex"), Sample.hex("Other Hex")]), 35)
+	assert_eq(_price_of(RARE, [Sample.hex("Hex")]), 45)
+	assert_eq(_price_of(RARE, [Sample.hex("Hex"), Sample.hex("Other Hex")]), 25)
 
 
 ## Three Hexes on a Common leave 5.4, which is 5; nothing is ever priced below 5.
@@ -52,14 +54,14 @@ func test_a_price_is_never_below_5() -> void:
 	assert_eq(_price_of(COMMON, [Sample.hex("Hex"), Sample.hex("Other Hex"), Sample.hex("Third Hex")]), 5)
 
 
-## The Hexes discount the card before any Mod is added, whichever came first: 100 less 40%
-## is 60, and a Mythic Mod adds 80.
+## The Hexes discount the card before any Mod is added, whichever came first: 75 less 40% is
+## 45, and a Mythic Mod adds 80.
 func test_a_hex_discounts_the_card_and_never_its_mod() -> void:
 	var hex: Mod = Sample.hex("Hex")
 	var mythic: Mod = Sample.mod("Mythic Mod", Mod.Rarity.MYTHIC)
 
-	assert_eq(_price_of(RARE, [hex, mythic]), 140)
-	assert_eq(_price_of(RARE, [mythic, hex]), 140)
+	assert_eq(_price_of(RARE, [hex, mythic]), 125)
+	assert_eq(_price_of(RARE, [mythic, hex]), 125)
 
 
 func test_a_potion_costs_its_raritys_price() -> void:
@@ -83,11 +85,11 @@ func test_a_shop_buys_an_item_at_a_third_rounded_down() -> void:
 
 
 ## A card is sold for a quarter of its Store price as it is, rounded down, its Mods with it:
-## 120 is 30, and a Common's 25 is 6.
+## 95 is 23, and a Common's 25 is 6.
 func test_a_card_sells_for_a_quarter_of_its_price_as_it_is() -> void:
 	var card: DeckbuilderCard = Sample.held(Sample.card("Rare", RARE), [Sample.mod("Common Mod", Mod.Rarity.COMMON)])
 
-	assert_eq(Prices.sale_of_card(card), 30)
+	assert_eq(Prices.sale_of_card(card), 23)
 	assert_eq(Prices.sale_of_card(Sample.held(Sample.card("Common", COMMON))), 6)
 
 

@@ -3,7 +3,8 @@ extends RefCounted
 ## One run's state: its Run Seed, the Named Hero it plays as (milestone 22), the Collection,
 ## the Deckbox and its Active Deck, the Mods,
 ## Armor and Potions held (the Satchel), Hearts and gold (milestone 16), the Stage being walked (milestone 17) and the
-## Stages beaten before it (milestone 19). A run plays five Stages, Tiers 1 to 5 in order,
+## Stages beaten before it (milestone 19), and for a new run the Packs Choose your Packs offers
+## and those taken (game ADR 0124). A run plays five Stages, Tiers 1 to 5 in order,
 ## each rolled on entering it among the Ready Stages of its Tier in colors not yet played
 ## (ADR 0116); everything the Hero holds carries from one to the next, and Hearts never
 ## refill. When the next Tier has no such Stage, the run asks: Next Stage draws one among
@@ -15,6 +16,8 @@ extends RefCounted
 ## encounter, or offer a fight with a Unique Villain (milestone 27, ADR 0110).
 
 const STARTING_HEARTS: int = 3
+## The gold a new run begins with (game ADR 0124); a debug run has none.
+const STARTING_GOLD: int = 200
 const DEBUG_DECK: String = "red_green"
 const DEBUG_DECK_NAME: String = "Red-Green"
 ## How many copies of each nonland card in Content a debug run owns.
@@ -59,6 +62,9 @@ var fell_to: Villain = null
 var run_log: RunLog = null
 ## How the run began, as its Run Log's run_started line says: how, and what with.
 var beginning: Dictionary = {}
+## What Choose your Packs offers and the Packs taken there, for a run Begin Run began; null for
+## a debug run and for a run saved before Choose your Packs (game ADR 0124).
+var pack_offers: PackOffers = null
 
 var _random: RunRandom
 ## The Stages whose Bosses were beaten before the one being walked, in Tier order.
@@ -94,17 +100,16 @@ func _init(seed_of_run: int, ready: Array[StageDefinition] = []) -> void:
 
 
 ## The run Choose your Hero's Begin Run begins (milestone 22), playing as [param chosen]: the
-## Collection the 90 cards the Starting Pool deals for it from the Run Seed, no Deck, nothing
-## else held, and a Tier 1 Stage rolled from the Run Seed, entered. It draws its Stages from
-## [param ready], or from Content's Ready Stages when none are given.
+## two offers of Packs Choose your Packs makes for it from the Run Seed, no card and no Deck
+## until a Pack is taken from each (take_pack()), STARTING_GOLD, nothing else held, and a Tier
+## 1 Stage rolled from the Run Seed, entered. It draws its Stages from [param ready], or from
+## Content's Ready Stages when none are given.
 static func begin(seed_of_run: int, chosen: NamedHero, ready: Array[StageDefinition] = []) -> Run:
 	var run: Run = Run.new(seed_of_run, ready)
 	run.hero = chosen
 	run.beginning = {"how": "new", "hero": SavedRun.path_of(chosen)}
-	for card: MmCardDefinition in StartingPool.of_content().deal(chosen, run._random):
-		var run_card: MmRunCard = MmRunCard.new()
-		run_card.base = card
-		run.collection.add(run_card)
+	run.pack_offers = PackOffers.roll(ContentPacks.all(), chosen, run._random)
+	run.gold = STARTING_GOLD
 	run.enter_stage(run._first_stage(), FIRST_TIER)
 	return run
 
@@ -184,6 +189,32 @@ static func debug(seed_of_run: int, stage: StageDefinition = null, tier: int = F
 		else:
 			run.enter_next_stage()
 	return run
+
+
+## Whether the run waits on Choose your Packs for a Pack to be taken from an offer.
+func is_choosing_packs() -> bool:
+	return pack_offers != null and not pack_offers.is_done()
+
+
+## Takes the Pack at [param index] in the offer on Choose your Packs (game ADR 0124). Once one
+## is taken from each offer, the two are the first Deck: every card of theirs but a basic land
+## a Run Card of the Collection, a card in both being two, their basic lands its free basic
+## lands, named after both ("Goblins & Angels") and Active. Says why not, changing nothing,
+## when no Pack is to be taken or the offer has none at [param index].
+func take_pack(index: int) -> String:
+	if not is_choosing_packs():
+		return "There are no Packs to take."
+	var offered: Array[Pack] = pack_offers.offer()
+	var refusal: String = pack_offers.take(index)
+	if refusal != "":
+		return refusal
+	if run_log != null:
+		run_log.record("pack_taken", {
+			"pack": index, "path": offered[index].resource_path, "offered": SavedRun.paths_of(offered),
+		})
+	if pack_offers.is_done():
+		_make_first_deck(pack_offers.taken())
+	return ""
 
 
 ## Logs every choice made in the run from here on in [param log_to]: the Nodes walked to, the
@@ -840,6 +871,7 @@ func to_data() -> Dictionary:
 		"run_log": run_log.path if run_log != null else "",
 		"dilemmas_seen": SavedRun.paths_of(dilemmas_seen),
 		"next_encounter": _saved_next_encounter(),
+		"pack_offers": pack_offers.to_data() if pack_offers != null else null,
 	}
 
 
@@ -885,6 +917,9 @@ static func from_data(data: Dictionary) -> Run:
 		var where: Array = [dilemma, int(address[1]), int(address[2]), int(address[3])]
 		run.next_encounter.append(dilemma.choices[where[1]].falls[where[2]].consequences[where[3]])
 		run._next_addresses.append(where)
+	# A run saved before Choose your Packs has no offers (game ADR 0124).
+	if data.get("pack_offers") != null:
+		run.pack_offers = PackOffers.from_data(data["pack_offers"])
 	return run
 
 
@@ -900,6 +935,24 @@ func _saved_next_encounter() -> Array:
 	for address: Array in _next_addresses:
 		saved.append([SavedRun.path_of(address[0]), address[1], address[2], address[3]])
 	return saved
+
+
+## The first Deck, made of [param packs] as take_pack() says, and Active.
+func _make_first_deck(packs: Array[Pack]) -> void:
+	var lands: Array[String] = []
+	for land: MmCardDefinition in basic_lands:
+		lands.append(land.name)
+	var deck: Deck = Deck.new()
+	deck.name = "%s & %s" % [packs[0].name, packs[1].name]
+	for pack: Pack in packs:
+		for card: MmCardDefinition in pack.cards:
+			if lands.has(card.name):
+				deck.basic_lands[card.name] = deck.basic_lands.get(card.name, 0) + 1
+			else:
+				var run_card: MmRunCard = MmRunCard.new()
+				run_card.base = card
+				deck.card_ids.append(collection.add(run_card).id)
+	deckbox.save(deck)
 
 
 ## Whether the Hero stands on a shop, a Store or a Workshop, where cards and Items are sold.

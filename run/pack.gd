@@ -8,8 +8,9 @@ extends Resource
 ## its Face Card's art, cropped around face_focus when it has one, and around the card's own
 ## focus point otherwise, which is set for the card's landscape art window and can miss in a
 ## Pack's tall crop.
-## Later (Choose your Packs): the offers, the first Deck made of two Packs, and the card
-## gallery's Pack view that sets face_focus. Later (milestone 36): Packs an Achievement unlocks.
+## PackOffers draws the offers from those in Content, Run.take_pack() makes the first Deck of
+## two, and the card gallery's Packs page sets face_focus. Later (milestone 36): Packs an
+## Achievement unlocks.
 ##
 ## Saved files leave out values equal to these defaults, so never change a default once Packs
 ## exist; add a new property instead.

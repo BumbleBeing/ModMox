@@ -18,7 +18,7 @@ Until now, a new run's Collection was dealt from the Starting Pool (milestone 22
 - **The first offer** is three Packs that hold the Hero Color, whether one-color or two-color. A Hero with no Hero Color is offered three Packs of any colors.
 - **The second offer** is three Packs of any colors, none of them already offered. It follows the first pick at once, and the chosen Pack is not opened.
 - **How they're drawn:** the six Packs are all different. They are drawn evenly from a stream of the Run Seed that only this screen uses, with no other rule, so three Packs of one color can come up by chance.
-- **No way out:** no offer can be rerolled or passed over, and there is no way back to Choose your Hero.
+- **No way out:** no offer can be rerolled or passed over, and there is no way back to Choose your Hero. The Pause Menu is there, as on every run screen, and quitting from it keeps the offers.
 - **Rejected alternatives:**
   - Arena shapes the second offer by the colors of the first pick; that was not chosen.
   - Giving a Hero with no Hero Color three Packs of different colors was not chosen either.
@@ -31,7 +31,7 @@ Until now, a new run's Collection was dealt from the Starting Pool (milestone 22
   - Its name sits on a dark band low on the face, with its pips on the band's top edge.
 - **Cropping the art:** the Face Card's art is cropped around a focus point the Pack may carry for it, falling back to the card's own. The card's point is set for the card's landscape art window, so a Tall crop around it can miss: Llanowar Elves showed an ear. The card gallery tool gets a view of a Pack to set the point.
 - **Taking a Pack:** a click on the Pack takes it, as a Trove's Item is taken, with nothing to confirm. A Pack rises three blocks under the cursor, over its shadow.
-- **What follows a pick:** the taken Pack flies into the next of two slots under the row, shaped for a Pack, in 0.35 seconds. The other two fade out and the next three fade in, 0.2 seconds each.
+- **What follows a pick:** the taken Pack flies into the next of two slots under the row, shaped for a Pack, in 0.35 seconds. The other two fade out and the next three fade in, 0.2 seconds each. After the second pick, the screen holds for 0.6 seconds once the Pack's name has faded in, and the deckbuilder opens (agreed for the port, 2026-12-08).
 - **The names of the Packs taken** stand beside their slots, as large as a Pack's own name: the first Pack's to the left of the first slot and the second's to the right of the second, each fading in as its Pack lands. The user asked for this after the sign-off, so the slots no longer stand without words.
 - **Tried and not chosen:**
   - A Rim of the Steel Rim's steel, as on Choose your Hero, with the name in a plaque and the pips in a tray.
@@ -47,7 +47,9 @@ Until now, a new run's Collection was dealt from the Starting Pool (milestone 22
 **The run is saved from Begin Run, and each pick is written to the Run Log.**
 - Continue reopens Choose your Packs with the same offers and any first pick kept, so quitting can't reroll an offer.
 - A replay of the Run Log makes the same picks.
-- Once both Packs are taken, the run is in its first Stage, and Continue resumes there as it does for any run, without opening the deckbuilder again.
+- Once both Packs are taken, the run is in its first Stage: it is saved on the first Stage Intro as the second Pack is taken. The deckbuilder's Exit goes there, and so does Continue after quitting in the deckbuilder, without opening it again.
+- A run saved before Choose your Packs existed still continues: the save keeps its format and reads the new parts as optional, so the run keeps the Collection it was dealt.
+- A Run Log from before can't be replayed, since its new run began with a deal from the Starting Pool. The Run Log's format goes up, and the replay tool refuses the older logs.
 
 **Gold takes the place of the cards a deal gave.**
 - Every Hero begins a run with 200 gold.

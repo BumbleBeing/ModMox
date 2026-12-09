@@ -1,6 +1,6 @@
 # A color or odd or even chosen as a spell resolves is kept on its Effect Context
 
-Two cards of the Starting Pool make a choice as they resolve that the words after it read:
+Two cards of the Starting Pool make a choice as they resolve that the words after it read (the Starting Pool is since retired for Packs, game ADR 0124; both cards stay in Content):
 
 - Feat of Resistance: "Put a +1/+1 counter on target creature you control. It gains protection from the color of your choice until end of turn."
 - Extinction Event: "Choose odd or even. Exile each creature with mana value of the chosen quality."

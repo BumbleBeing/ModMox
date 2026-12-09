@@ -16,8 +16,9 @@ func after_each() -> void:
 	RunFlow.clear()
 
 
-## T11, amended in milestone 22 (ADR 0037): a run opens on the Stage Intro, with no visit to
-## the Deckbox, then the Stage Map.
+## T11, amended in milestone 22 (ADR 0037): a debug run opens on the Stage Intro, with no
+## visit to the Deckbox, then the Stage Map. A run Begin Run began opens on Choose your Packs
+## first (game ADR 0124, test_new_run.gd).
 func test_a_run_opens_on_the_stage_intro_then_the_stage_map() -> void:
 	var run: Run = Run.debug(4)
 

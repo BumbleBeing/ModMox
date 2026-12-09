@@ -40,17 +40,22 @@ func test_a_run_log_replays_to_the_same_run() -> void:
 	assert_eq(_state_of(replay.run), _state_of(played))
 
 
-## CH8 (milestone 22): a run begun from Choose your Hero replays from its Run Log, dealt the
-## same Collection for the same Hero.
-func test_a_new_run_replays_with_the_same_hero_and_deal() -> void:
+## CP8: a Run Log of a run begun on Choose your Packs, quit and continued between its picks,
+## its first Deck renamed in the deckbuilder that opens after them, replays to the same
+## Collection and Deck.
+func test_a_run_begun_on_choose_your_packs_replays_to_the_same_deck() -> void:
 	var run: Run = Run.begin(33, ContentHeroes.named("liliana"))
 	RunFlow.start(run)
-	RunFlow.finish_intro()
-	var deck: Deck = Deck.new()
+	RunFlow.take_pack(1)
+	RunFlow.quit()
+	RunFlow.continue_run(SavedRun.read(SAVE))
+	run = RunFlow.run
+	RunFlow.take_pack(2)
+	var deck: Deck = run.deckbox.active()
 	deck.name = "Liliana's"
-	for card: DeckbuilderCard in run.collection.cards().slice(0, 40):
-		deck.card_ids.append(card.id)
 	run.deckbox.save(deck)
+	RunFlow.finish_editing()
+	RunFlow.finish_intro()
 	_walk_to_an_encounter(run)
 	_play(run, true)
 
@@ -58,7 +63,35 @@ func test_a_new_run_replays_with_the_same_hero_and_deal() -> void:
 
 	assert_eq(replay.reason, "", "The replay holds at every line.")
 	assert_eq(replay.run.hero, run.hero)
+	assert_eq(replay.run.deckbox.active().name, "Liliana's")
 	assert_eq(_state_of(replay.run), _state_of(run))
+
+
+## CP8: a log whose Packs offered were changed is caught at that line.
+func test_changed_packs_offered_are_caught_at_their_line() -> void:
+	RunFlow.start(Run.begin(33, ContentHeroes.named("koth")))
+	RunFlow.take_pack(0)
+	var lines: Array[Dictionary] = _log()
+	var index: int = _first(lines, "pack_taken")
+	lines[index]["offered"] = (lines[index]["offered"] as Array).slice(1) + [lines[index]["offered"][0]]
+
+	var replay: RunReplay = RunReplay.replay(lines)
+
+	assert_eq(replay.line, index)
+	assert_string_contains(replay.reason, "Packs")
+
+
+## A Run Log of the format before Choose your Packs, whose new runs were dealt from the
+## Starting Pool, is refused.
+func test_a_log_of_an_older_format_is_refused() -> void:
+	RunFlow.start(Run.begin(33, ContentHeroes.named("koth")))
+	var lines: Array[Dictionary] = _log()
+	lines[0]["format"] = 9
+
+	var replay: RunReplay = RunReplay.replay(lines)
+
+	assert_eq(replay.line, 0)
+	assert_string_contains(replay.reason, "format")
 
 
 ## S8: a log whose Encounter Seed was changed is caught at that line.

@@ -22,7 +22,7 @@ class Entry extends RefCounted:
 var name: String = ""
 var portrait: Texture2D = null
 ## The letters of the pips lit, in WUBRG order: the Hero Color's alone, or all five for a
-## Hero with none, whose deal favors no color.
+## Hero with none, whose first offer of Packs favors no color.
 var lit_pips: Array[String] = []
 var emblems: Array[Entry] = []
 var starting_items: Array[Entry] = []

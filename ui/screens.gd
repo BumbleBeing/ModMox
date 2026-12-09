@@ -19,6 +19,8 @@ const STORE: String = "res://ui/store/store_screen.tscn"
 const WORKSHOP: String = "res://ui/workshop/workshop_screen.tscn"
 ## A Chaos Node's scene (milestone 27).
 const CHAOS: String = "res://ui/chaos/chaos_screen.tscn"
+## Choose your Packs (game ADR 0124): where a run Begin Run began takes its two Packs.
+const CHOOSE_PACKS: String = "res://ui/choose_packs/choose_packs_screen.tscn"
 
 const _SCENES: Dictionary[RunFlow.Screen, String] = {
 	RunFlow.Screen.MENU: MENU,
@@ -33,6 +35,7 @@ const _SCENES: Dictionary[RunFlow.Screen, String] = {
 	RunFlow.Screen.STORE: STORE,
 	RunFlow.Screen.WORKSHOP: WORKSHOP,
 	RunFlow.Screen.CHAOS: CHAOS,
+	RunFlow.Screen.CHOOSE_PACKS: CHOOSE_PACKS,
 }
 
 

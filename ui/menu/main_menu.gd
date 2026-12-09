@@ -11,7 +11,8 @@ extends Control
 ## walked to through its Elite Encounter, with the Trove's window open (milestone 26), and
 ## --spoils the Spoils screen of a win in one (--rank=lesser, elite or boss). --run-won and --run-lost open the
 ## end of a debug run, and --credits the Credits (milestone 19). --choose-hero opens Choose your
-## Hero (milestone 22). Start Run (debug) begins a debug run on the Stage Intro, in Kitty Keep,
+## Hero (milestone 22), and --choose-packs Choose your Packs of a new run (--run-seed=N,
+## --named-hero=koth, --picked=N; game ADR 0124). Start Run (debug) begins a debug run on the Stage Intro, in Kitty Keep,
 ## the Stage being built first (milestones 16 and 17), playing as Urza.
 ## A playtest build (the playtest feature its export sets, milestone 20) hides those
 ## developer entries, though every flag above still works in it; every build shows its
@@ -195,6 +196,12 @@ func _ready() -> void:
 	if arguments.has(ChooseHeroScreen.FLAG) and not ChooseHeroScreen.has_left:
 		_is_skipping = true
 		navigate.call_deferred(Screens.CHOOSE_HERO)
+		return
+	if arguments.has(ChoosePacksScreen.FLAG) and not ChoosePacksScreen.has_left:
+		_is_skipping = true
+		RunFlow.start(ChoosePacksScreen.debug_run_from(arguments))
+		ChoosePacksScreen.take_as_named(arguments)
+		navigate.call_deferred(Screens.CHOOSE_PACKS)
 		return
 	var asked_for: EncounterRequest = EncounterRequest.from_arguments(arguments)
 	if asked_for != null:

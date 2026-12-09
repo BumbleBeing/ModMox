@@ -90,9 +90,10 @@ func test_back_returns_to_the_main_menu_and_keeps_the_saved_run() -> void:
 	assert_true(ChooseHeroScreen.has_left)
 
 
-## CH8: Begin Run deletes the old save and begins a run with the Hero shown: its name, its
-## Portrait and its Hero Color, 90 cards dealt for it from the rolled Run Seed. The Stage
-## Intro opens, where the new run is saved, and its Run Log's run_started line names the Hero.
+## Begin Run deletes the old save and begins a run with the Hero shown, its name, its Portrait
+## and its Hero Color, from the rolled Run Seed. Choose your Packs opens, offering Packs that
+## hold the Hero Color, where the new run is saved, and its Run Log's run_started line names
+## the Hero (game ADR 0124).
 func test_begin_run_begins_a_run_with_the_hero_shown() -> void:
 	_save_a_run()
 	await _open()
@@ -101,26 +102,28 @@ func test_begin_run_begins_a_run_with_the_hero_shown() -> void:
 
 	_screen.begin_button().pressed.emit()
 
-	assert_eq(_went_to, [Screens.STAGE_INTRO] as Array[String])
+	assert_eq(_went_to, [Screens.CHOOSE_PACKS] as Array[String])
 	var run: Run = RunFlow.run
 	assert_eq(run.hero, ContentHeroes.named("koth"))
 	assert_eq(run.hero_name(), "Koth")
 	assert_eq(run.run_seed, 77)
-	assert_eq(run.collection.cards().size(), 90)
+	assert_true(run.is_choosing_packs())
+	for pack: Pack in run.pack_offers.offer():
+		assert_true(pack.colors().has(MmCardTypes.CardColor.RED), pack.name)
 	var saved: SavedRun = SavedRun.from_data(SavedRun.read(SAVE))
 	assert_eq(saved.run.run_seed, 77, "The old run's save is gone, and the new run's is there.")
-	assert_eq(saved.screen, RunFlow.Screen.STAGE_INTRO)
+	assert_eq(saved.screen, RunFlow.Screen.CHOOSE_PACKS)
 	assert_eq(run.run_log.lines()[1]["hero"], ContentHeroes.named("koth").resource_path)
 
 
-## CH8: Enter begins the run as Begin Run does.
+## Enter begins the run as Begin Run does.
 func test_enter_begins_the_run() -> void:
 	await _open()
 	_screen.step(-1)
 
 	await _press(KEY_ENTER)
 
-	assert_eq(_went_to, [Screens.STAGE_INTRO] as Array[String])
+	assert_eq(_went_to, [Screens.CHOOSE_PACKS] as Array[String])
 	assert_eq(RunFlow.run.hero, ContentHeroes.urza())
 
 

@@ -9,8 +9,9 @@ extends RefCounted
 ## price, and a Duplication costs the card's Store price as it is. The numbers are
 ## placeholders (roadmap, milestones 24 and 25) and do not change with the Tier.
 
-## From Common to Mythic.
-const CARD: Array[int] = [25, 50, 100, 150]
+## From Common to Mythic: lowered from 25, 50, 100 and 150 when a run's first Deck became two
+## Packs and 200 gold (game ADR 0124).
+const CARD: Array[int] = [25, 50, 75, 100]
 const POTION: Array[int] = [20, 35, 60, 100]
 ## What the Workshop sells a Mod for (milestone 25); a Mod on a card adds half of it.
 const MOD: Array[int] = [40, 75, 125, 160]

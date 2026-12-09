@@ -11,6 +11,8 @@ extends RefCounted
 ## - run_started: how the run began ("new" from Choose your Hero, or "debug"), and what it
 ##   began with: hero, the path of the Named Hero it plays as (milestone 22), and for a debug
 ##   run, stage and tier.
+## - pack_taken: pack, the place of the Pack taken in the offer on Choose your Packs; path, its
+##   path; and offered, the paths of the three offered, in order (game ADR 0124).
 ## - node_chosen: node, the Node walked to, and options, those it could have been.
 ## - deck_saved: deck, its place in the Deckbox, and its name, card_ids and basic_lands.
 ## - deck_duplicated and deck_deleted: deck, its place. active_deck: deck, its place.
@@ -58,8 +60,9 @@ extends RefCounted
 ## Hero cannot move on from a Trove until an Item is taken (milestone 26). 8: card_sold at a
 ## Workshop too, for a quarter of the card's Store price, and item_sold a Mod at a Store too
 ## (changed after milestone 29). 9: dilemma_chosen, and the Hero cannot move on from a Chaos
-## Node until its Dilemma is answered (milestone 27).
-const FORMAT: int = 9
+## Node until its Dilemma is answered (milestone 27). 10: pack_taken, and a new run begins on
+## Choose your Packs with 200 gold in place of a deal from the Starting Pool (game ADR 0124).
+const FORMAT: int = 10
 ## Where the game keeps its Run Logs. Tests use another.
 const FOLDER: String = "user://run_logs/"
 const EXTENSION: String = ".jsonl"

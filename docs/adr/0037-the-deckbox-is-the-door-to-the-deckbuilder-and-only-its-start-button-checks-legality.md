@@ -11,7 +11,7 @@ Amended: the run's first Deck has no exception. An earlier amendment had the dec
 Amended again (ADR 0124): the run's first Deck is now made for the Hero from the two Packs taken on Choose your Packs.
 - **The deckbuilder opens once by itself:** right after the second pick, on that Deck. Its usual Exit goes on to the first Stage Intro and, when the Deck has unsaved edits, asks as always whether to save and exit, exit without saving or keep building. No new button or words are needed.
 - **Why the old reason no longer applies:** the first opening was dropped because a Deck should first be built once the Hero has a reason to. Now the Deck exists and is legal before the run begins, and this opening only shows it.
-- **Quitting there:** a run quit in that deckbuilder resumes as any run does, not in the deckbuilder.
+- **Quitting there:** a run quit in that deckbuilder resumes as any run does, not in the deckbuilder: on the first Stage Intro, where it was saved as the second Pack was taken.
 - **Everywhere else:** the Deckbox is still the only way into the deckbuilder, and Start is still the only place legality is checked.
 
 Mods were applied only in the deckbuilder when this was decided, so the Deckbox was also the only way to a Mod's use; since 2026-12-07 a Mod is applied from its entry in the Satchel, wherever the Satchel is open (ADR 0029, amended). The deckbuilder's inspector shows cards and Mods only; Potions and other Items belong to whichever screen shows what the Hero holds (A546).
