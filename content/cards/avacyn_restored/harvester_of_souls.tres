@@ -62,8 +62,8 @@ filters = Array[ExtResource("11_aq6mh")]([SubResource("Resource_sy4ha"), SubReso
 
 [sub_resource type="Resource" id="Resource_685b6"]
 script = ExtResource("17_2l0oi")
-any_from_zone = false
-to_zone = 2
+origin = 3
+destination = 2
 filter = SubResource("Resource_4txrv")
 
 [sub_resource type="Resource" id="Resource_t1ksa"]

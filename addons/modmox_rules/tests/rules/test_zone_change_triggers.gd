@@ -3,10 +3,16 @@ extends GutTest
 ## permanents entering together see each other. Leaves-the-battlefield triggers look back in
 ## time (603.10a): what left at the same moment still triggers, using last-known
 ## information (CR 608.2h).
+## A trigger's origin and destination are each one zone or any zone. Left as made it is
+## "enters", from any zone to the battlefield, which most triggers in Content are saved as,
+## with neither written down. A token created on the battlefield comes from no zone
+## (CR 111.2, 603.6a), so only a trigger from any zone sees it arrive. From the battlefield
+## to any zone is "leaves the battlefield" (CR 603.6c).
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const Step := MmTurn.Step
 const CardType := MmCardTypes.CardType
+const Zone := ZoneChangeTrigger.Zone
 
 
 func test_a_land_entering_triggers_damage_to_its_controller() -> void:
@@ -114,6 +120,69 @@ func test_going_to_the_graveyard_from_the_stack_is_not_dying() -> void:
 	assert_eq(Scenario.events_of(engine, AbilityTriggeredEvent).size(), 0)
 
 
+func test_left_as_made_it_waits_for_a_creature_entering_from_any_zone() -> void:
+	var engine: MmEngine = _hero_main([_witness(ZoneChangeTrigger.new())], [Scenario.creature("Bear", 2, 2)])
+
+	assert_eq(Scenario.cast_and_resolve(engine, "Bear"), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(Scenario.triggers_of(engine, "Witness"), 1)
+
+
+func test_left_as_made_it_sees_a_token_created_on_the_battlefield() -> void:
+	var engine: MmEngine = _hero_main([_witness(ZoneChangeTrigger.new())], [Scenario.free_tokens("Litter", Scenario.cat())])
+
+	assert_eq(Scenario.cast_and_resolve(engine, "Litter"), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(Scenario.triggers_of(engine, "Witness"), 1, "CR 111.2, 603.6a: it came from no zone, which any zone takes in.")
+
+
+func test_from_the_stack_it_sees_a_creature_spell_resolve_but_misses_a_token() -> void:
+	var trigger: ZoneChangeTrigger = ZoneChangeTrigger.new()
+	trigger.origin = Zone.STACK
+	var engine: MmEngine = _hero_main([_witness(trigger)], [Scenario.creature("Bear", 2, 2), Scenario.free_tokens("Litter", Scenario.cat())])
+
+	assert_eq(Scenario.cast_and_resolve(engine, "Bear"), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	assert_eq(Scenario.cast_and_resolve(engine, "Litter"), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(Scenario.triggers_of(engine, "Witness"), 1, "CR 608.3a: the Bear came from the stack; CR 603.6a: the Cat from no zone.")
+
+
+func test_from_the_battlefield_to_any_zone_it_sees_a_creature_exiled() -> void:
+	var trigger: ZoneChangeTrigger = ZoneChangeTrigger.new()
+	trigger.origin = Zone.BATTLEFIELD
+	trigger.destination = Zone.ANY
+	var engine: MmEngine = _hero_main([_witness(trigger)], [Scenario.exile_spell("Banish")], [Scenario.creature("Ogre", 3, 3)])
+	var ogre: int = Scenario.permanent_named(engine, engine.villain().id, "Ogre")
+
+	assert_eq(Scenario.cast_and_resolve(engine, "Banish", [MmReference.to_object(ogre)]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(Scenario.triggers_of(engine, "Witness"), 1, "CR 603.6c: leaving the battlefield for any zone.")
+
+
+func test_any_zone_is_saved_and_a_trigger_left_as_made_loads_back_as_enters() -> void:
+	var path: String = "user://test_zone_change_triggers.tres"
+	var leaves: ZoneChangeTrigger = ZoneChangeTrigger.new()
+	leaves.origin = Zone.BATTLEFIELD
+	leaves.destination = Zone.ANY
+	var card: MmCardDefinition = Scenario.enchantment("Witness", [
+		Scenario.triggered(leaves, [Scenario.gain_life(1, Scenario.you())]),
+		Scenario.triggered(ZoneChangeTrigger.new(), [Scenario.gain_life(1, Scenario.you())])])
+	assert_eq(ResourceSaver.save(card, path), OK)
+
+	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
+
+	var saved_leaves: ZoneChangeTrigger = (loaded.abilities[0] as TriggeredAbility).trigger as ZoneChangeTrigger
+	assert_eq([saved_leaves.origin, saved_leaves.destination], [Zone.BATTLEFIELD, Zone.ANY])
+	var saved_enters: ZoneChangeTrigger = (loaded.abilities[1] as TriggeredAbility).trigger as ZoneChangeTrigger
+	assert_eq([saved_enters.origin, saved_enters.destination], [Zone.ANY, Zone.BATTLEFIELD])
+	DirAccess.remove_absolute(path)
+
+
 ## The Villain's first main phase, with the Hero's Ankh on the battlefield ("Whenever a
 ## land enters the battlefield, this deals 2 damage to that land's controller") and the
 ## Villain holding a Forest and a Bear.
@@ -170,3 +239,16 @@ func _shock() -> MmCardDefinition:
 ## "Quake deals 1 damage to each creature."
 func _quake() -> MmCardDefinition:
 	return Scenario.instant("Quake", Scenario.mana_cost(0), [], [Scenario.deal_damage(1, Scenario.each(Scenario.of_type(CardType.CREATURE)))])
+
+
+## An enchantment costing {0}: "Whenever a creature [param trigger]s, you gain 1 life."
+func _witness(trigger: ZoneChangeTrigger) -> MmCardDefinition:
+	trigger.filter = Scenario.of_type(CardType.CREATURE)
+	return Scenario.enchantment("Witness", [Scenario.triggered(trigger, [Scenario.gain_life(1, Scenario.you())])])
+
+
+func _hero_main(hero_permanents: Array[MmCardDefinition], hand: Array[MmCardDefinition],
+		villain_permanents: Array[MmCardDefinition] = []) -> MmEngine:
+	var engine: MmEngine = Scenario.hero_main(hero_permanents, hand, villain_permanents)
+	assert_not_null(engine, "No seed gave the needed hands.")
+	return engine

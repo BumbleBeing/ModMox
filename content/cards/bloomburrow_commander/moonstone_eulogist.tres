@@ -30,8 +30,8 @@ script = ExtResource("9_k8yyp")
 
 [sub_resource type="Resource" id="Resource_3hc83"]
 script = ExtResource("10_oi4k2")
-any_from_zone = false
-to_zone = 2
+origin = 3
+destination = 2
 filter = SubResource("Resource_ux2v0")
 whose = 2
 
@@ -70,8 +70,8 @@ card_type = 0
 
 [sub_resource type="Resource" id="Resource_je0a2"]
 script = ExtResource("10_oi4k2")
-any_from_zone = false
-any_to_zone = true
+origin = 3
+destination = 7
 filter = SubResource("Resource_3e0tj")
 whose = 1
 is_sacrifice_only = true

@@ -53,8 +53,8 @@ players = SubResource("Resource_5yn5r")
 
 [sub_resource type="Resource" id="Resource_3ht67"]
 script = ExtResource("12_ccd1i")
-any_from_zone = false
-to_zone = 2
+origin = 3
+destination = 2
 whose = 1
 
 [sub_resource type="Resource" id="Resource_22n36"]

@@ -31,8 +31,8 @@ card_type = 2
 
 [sub_resource type="Resource" id="Resource_o1fjc"]
 script = ExtResource("10_g2xnm")
-any_from_zone = false
-to_zone = 2
+origin = 3
+destination = 2
 filter = SubResource("Resource_1ubxp")
 whose = 1
 

@@ -43,8 +43,8 @@ script = ExtResource("12_k7ssc")
 
 [sub_resource type="Resource" id="Resource_551fc"]
 script = ExtResource("13_dx2mo")
-any_from_zone = false
-to_zone = 2
+origin = 3
+destination = 2
 filter = SubResource("Resource_57e8n")
 
 [sub_resource type="Resource" id="Resource_h6aa0"]

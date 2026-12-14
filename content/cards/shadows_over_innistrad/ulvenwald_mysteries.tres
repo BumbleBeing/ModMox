@@ -38,8 +38,8 @@ filters = Array[ExtResource("8_67480")]([SubResource("Resource_5l3x6"), SubResou
 
 [sub_resource type="Resource" id="Resource_rhxx6"]
 script = ExtResource("13_fi7f0")
-any_from_zone = false
-to_zone = 2
+origin = 3
+destination = 2
 filter = SubResource("Resource_o8ylf")
 whose = 1
 
@@ -58,8 +58,8 @@ subtype = "Clue"
 
 [sub_resource type="Resource" id="Resource_f7rfp"]
 script = ExtResource("13_fi7f0")
-any_from_zone = false
-any_to_zone = true
+origin = 3
+destination = 7
 filter = SubResource("Resource_vyh5v")
 whose = 1
 is_sacrifice_only = true

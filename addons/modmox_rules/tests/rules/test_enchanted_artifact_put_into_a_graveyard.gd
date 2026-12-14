@@ -115,9 +115,8 @@ func _touch() -> MmCardDefinition:
 	var enchanted: IsInSelectionFilter = IsInSelectionFilter.new()
 	enchanted.selection = attached
 	var put: ZoneChangeTrigger = ZoneChangeTrigger.new()
-	put.any_from_zone = false
-	put.from_zone = MmZone.Kind.BATTLEFIELD
-	put.to_zone = MmZone.Kind.GRAVEYARD
+	put.origin = ZoneChangeTrigger.Zone.BATTLEFIELD
+	put.destination = ZoneChangeTrigger.Zone.GRAVEYARD
 	put.filter = enchanted
 	var returning: ReturnToHandEffect = ReturnToHandEffect.new()
 	returning.selection = TriggeringCardSelection.new()

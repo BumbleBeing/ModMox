@@ -155,8 +155,8 @@ static func comes_back_when_it_dies(state: MmGameState, creature: MmGameObject) 
 
 static func _is_own_dying(trigger: MmTrigger) -> bool:
 	var dies: ZoneChangeTrigger = trigger as ZoneChangeTrigger
-	return dies != null and not dies.any_from_zone and dies.from_zone == MmZone.Kind.BATTLEFIELD \
-		and not dies.any_to_zone and dies.to_zone == MmZone.Kind.GRAVEYARD and dies.filter is IsSourceFilter
+	return dies != null and dies.origin == ZoneChangeTrigger.Zone.BATTLEFIELD \
+		and dies.destination == ZoneChangeTrigger.Zone.GRAVEYARD and dies.filter is IsSourceFilter
 
 
 static func _returns_its_card(effects: Array[MmEffect]) -> bool:

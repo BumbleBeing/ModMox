@@ -857,7 +857,7 @@ static func at_step(step: MmTurn.Step, whose: MmTrigger.Whose) -> StepBeganTrigg
 ## "Whenever a [filter] [whose] enters the battlefield".
 static func enters(filter: MmFilter, whose: MmTrigger.Whose = MmTrigger.Whose.ANY) -> ZoneChangeTrigger:
 	var trigger: ZoneChangeTrigger = ZoneChangeTrigger.new()
-	trigger.to_zone = MmZone.Kind.BATTLEFIELD
+	trigger.destination = ZoneChangeTrigger.Zone.BATTLEFIELD
 	trigger.filter = filter
 	trigger.whose = whose
 	return trigger
@@ -866,9 +866,8 @@ static func enters(filter: MmFilter, whose: MmTrigger.Whose = MmTrigger.Whose.AN
 ## "Whenever a [filter] dies": from the battlefield to a graveyard (CR 700.4).
 static func dies(filter: MmFilter) -> ZoneChangeTrigger:
 	var trigger: ZoneChangeTrigger = ZoneChangeTrigger.new()
-	trigger.any_from_zone = false
-	trigger.from_zone = MmZone.Kind.BATTLEFIELD
-	trigger.to_zone = MmZone.Kind.GRAVEYARD
+	trigger.origin = ZoneChangeTrigger.Zone.BATTLEFIELD
+	trigger.destination = ZoneChangeTrigger.Zone.GRAVEYARD
 	trigger.filter = filter
 	return trigger
 
@@ -1605,9 +1604,8 @@ static func return_to_battlefield(selection: MmSelection) -> ReturnToBattlefield
 ## "Whenever a [filter] leaves the battlefield": from the battlefield to anywhere.
 static func leaves(filter: MmFilter) -> ZoneChangeTrigger:
 	var trigger: ZoneChangeTrigger = ZoneChangeTrigger.new()
-	trigger.any_from_zone = false
-	trigger.from_zone = MmZone.Kind.BATTLEFIELD
-	trigger.any_to_zone = true
+	trigger.origin = ZoneChangeTrigger.Zone.BATTLEFIELD
+	trigger.destination = ZoneChangeTrigger.Zone.ANY
 	trigger.filter = filter
 	return trigger
 
@@ -3889,9 +3887,8 @@ static func mauler(card_name: String = "Mauler") -> MmCardDefinition:
 ## from the battlefield to any zone but the graveyard, once for each batch.
 static func leave_without_dying(filter: MmFilter) -> ZoneChangeTrigger:
 	var trigger: ZoneChangeTrigger = ZoneChangeTrigger.new()
-	trigger.any_from_zone = false
-	trigger.from_zone = MmZone.Kind.BATTLEFIELD
-	trigger.to_zone = MmZone.Kind.GRAVEYARD
+	trigger.origin = ZoneChangeTrigger.Zone.BATTLEFIELD
+	trigger.destination = ZoneChangeTrigger.Zone.GRAVEYARD
 	trigger.is_except_to_zone = true
 	trigger.is_one_or_more = true
 	trigger.filter = filter

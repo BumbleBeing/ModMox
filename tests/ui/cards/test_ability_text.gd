@@ -1190,7 +1190,7 @@ func test_a_trigger_limited_to_once_each_turn_says_so_and_its_zone_changes_read_
 	var gain: Array[MmEffect] = [Scenario.gain_life(1, Scenario.you())]
 	var creature: MmFilter = Scenario.of_type(CardType.CREATURE)
 	var graveyard: ZoneChangeTrigger = ZoneChangeTrigger.new()
-	graveyard.to_zone = MmZone.Kind.GRAVEYARD
+	graveyard.destination = ZoneChangeTrigger.Zone.GRAVEYARD
 	graveyard.filter = creature
 	var once: String = " This ability triggers only once each turn."
 	var expected: Dictionary[String, MmTrigger] = {

@@ -325,9 +325,8 @@ func _marauder() -> MmCardDefinition:
 ## An enchantment costing {0}: "Whenever you sacrifice a creature, you gain 1 life."
 func _altar(card_name: String) -> MmCardDefinition:
 	var sacrificed: ZoneChangeTrigger = ZoneChangeTrigger.new()
-	sacrificed.any_from_zone = false
-	sacrificed.from_zone = MmZone.Kind.BATTLEFIELD
-	sacrificed.any_to_zone = true
+	sacrificed.origin = ZoneChangeTrigger.Zone.BATTLEFIELD
+	sacrificed.destination = ZoneChangeTrigger.Zone.ANY
 	sacrificed.is_sacrifice_only = true
 	sacrificed.filter = Scenario.of_type(MmCardTypes.CardType.CREATURE)
 	sacrificed.whose = MmTrigger.Whose.YOU

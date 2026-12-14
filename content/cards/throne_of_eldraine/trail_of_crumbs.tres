@@ -61,8 +61,8 @@ subtype = "Food"
 
 [sub_resource type="Resource" id="Resource_xx5kw"]
 script = ExtResource("9_wmmeo")
-any_from_zone = false
-any_to_zone = true
+origin = 3
+destination = 7
 filter = SubResource("Resource_eg4vj")
 whose = 1
 is_sacrifice_only = true

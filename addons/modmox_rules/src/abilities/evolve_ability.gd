@@ -13,7 +13,7 @@ extends TriggeredAbility
 
 func _init() -> void:
 	var enters: ZoneChangeTrigger = ZoneChangeTrigger.new()
-	enters.to_zone = MmZone.Kind.BATTLEFIELD
+	enters.destination = ZoneChangeTrigger.Zone.BATTLEFIELD
 	enters.filter = HasCardTypeFilter.new()
 	enters.whose = MmTrigger.Whose.YOU
 	trigger = enters

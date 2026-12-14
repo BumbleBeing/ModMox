@@ -235,7 +235,7 @@ static func _waits_for_an_attack(condition: MmCondition) -> bool:
 ## battlefield.
 static func _is_own_enters(trigger: MmTrigger) -> bool:
 	var zone_change: ZoneChangeTrigger = trigger as ZoneChangeTrigger
-	return zone_change != null and not zone_change.any_to_zone and zone_change.to_zone == MmZone.Kind.BATTLEFIELD \
+	return zone_change != null and zone_change.destination == ZoneChangeTrigger.Zone.BATTLEFIELD \
 		and zone_change.filter is IsSourceFilter
 
 

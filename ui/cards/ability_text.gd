@@ -988,8 +988,8 @@ func _delayed_words(delayed: CreateDelayedTriggerEffect) -> String:
 		var one: Array[MmEffect] = [effect]
 		clauses.append(_sentences(one, false).trim_suffix("."))
 	var dies: ZoneChangeTrigger = delayed.ability.trigger as ZoneChangeTrigger
-	if delayed.watched != null and dies != null and not dies.any_from_zone and dies.from_zone == MmZone.Kind.BATTLEFIELD \
-			and dies.to_zone == MmZone.Kind.GRAVEYARD:
+	if delayed.watched != null and dies != null and dies.origin == ZoneChangeTrigger.Zone.BATTLEFIELD \
+			and dies.destination == ZoneChangeTrigger.Zone.GRAVEYARD:
 		# Engine ADR 0103's addendum, as Otherworldly Outburst words it: "When that creature dies
 		# this turn, create a 3/2 colorless Eldrazi Horror creature token."
 		var naming_again: bool = _names_again_with_that
@@ -1338,23 +1338,23 @@ static func _names_only_noncreature_types(filter: MmFilter) -> bool:
 
 ## The verb of [param moved]: "enters", or with [param is_plural] "enter".
 func _move_verb(moved: ZoneChangeTrigger, is_plural: bool = false) -> String:
-	var from_battlefield: bool = not moved.any_from_zone and moved.from_zone == MmZone.Kind.BATTLEFIELD
-	if moved.is_except_to_zone and not moved.any_to_zone:
-		if from_battlefield and moved.to_zone == MmZone.Kind.GRAVEYARD:
+	var from_anywhere: bool = moved.origin == ZoneChangeTrigger.Zone.ANY
+	var from: String = "anywhere" if from_anywhere else (ZONE_NAMES[moved.origin as int as MmZone.Kind] as String)
+	if moved.is_except_to_zone and moved.destination != ZoneChangeTrigger.Zone.ANY:
+		var but: String = ZONE_NAMES[moved.destination as int as MmZone.Kind]
+		if moved.origin == ZoneChangeTrigger.Zone.BATTLEFIELD and moved.destination == ZoneChangeTrigger.Zone.GRAVEYARD:
 			# CR 700.4, as Dour Port-Mage words it.
-			return ("leave " if is_plural else "leaves ") + (ZONE_NAMES[moved.from_zone] as String) + " without dying"
-		var from_zone: String = "anywhere" if moved.any_from_zone else (ZONE_NAMES[moved.from_zone] as String)
-		return "%s put into anywhere but %s from %s" % ["are" if is_plural else "is", ZONE_NAMES[moved.to_zone], from_zone]
-	if moved.any_to_zone:
-		if moved.any_from_zone:
+			return ("leave " if is_plural else "leaves ") + from + " without dying"
+		return "%s put into anywhere but %s from %s" % ["are" if is_plural else "is", but, from]
+	if moved.destination == ZoneChangeTrigger.Zone.ANY:
+		if from_anywhere:
 			return "change zones" if is_plural else "changes zones"
-		return ("leave " if is_plural else "leaves ") + (ZONE_NAMES[moved.from_zone] as String)
-	if moved.to_zone == MmZone.Kind.BATTLEFIELD and moved.any_from_zone:
+		return ("leave " if is_plural else "leaves ") + from
+	if moved.destination == ZoneChangeTrigger.Zone.BATTLEFIELD and from_anywhere:
 		return "enter" if is_plural else "enters"
-	if not moved.any_from_zone and moved.from_zone == MmZone.Kind.BATTLEFIELD and moved.to_zone == MmZone.Kind.GRAVEYARD:
+	if moved.origin == ZoneChangeTrigger.Zone.BATTLEFIELD and moved.destination == ZoneChangeTrigger.Zone.GRAVEYARD:
 		return "die" if is_plural else "dies"
-	var from: String = "anywhere" if moved.any_from_zone else (ZONE_NAMES[moved.from_zone] as String)
-	return "%s put into %s from %s" % ["are" if is_plural else "is", ZONE_NAMES[moved.to_zone], from]
+	return "%s put into %s from %s" % ["are" if is_plural else "is", ZONE_NAMES[moved.destination as int as MmZone.Kind], from]
 
 
 ## "your end step": the step [param condition] is true in, and whose turn.

@@ -82,9 +82,8 @@ func test_a_quiet_cleanup_step_still_gives_no_priority() -> void:
 ## "Whenever a card is put into your graveyard from your hand".
 func _discarded_trigger() -> ZoneChangeTrigger:
 	var trigger: ZoneChangeTrigger = ZoneChangeTrigger.new()
-	trigger.any_from_zone = false
-	trigger.from_zone = MmZone.Kind.HAND
-	trigger.to_zone = MmZone.Kind.GRAVEYARD
+	trigger.origin = ZoneChangeTrigger.Zone.HAND
+	trigger.destination = ZoneChangeTrigger.Zone.GRAVEYARD
 	trigger.whose = Whose.YOU
 	return trigger
 

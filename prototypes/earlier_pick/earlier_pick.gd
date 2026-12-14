@@ -878,7 +878,7 @@ func _marauder_ability() -> TriggeredAbility:
 	sacrifice.filter = nontoken_creature
 	sacrifice.count = 1
 	var enters: ZoneChangeTrigger = ZoneChangeTrigger.new()
-	enters.to_zone = MmZone.Kind.BATTLEFIELD
+	enters.destination = ZoneChangeTrigger.Zone.BATTLEFIELD
 	enters.filter = IsSourceFilter.new()
 	var ability: TriggeredAbility = TriggeredAbility.new()
 	ability.trigger = enters

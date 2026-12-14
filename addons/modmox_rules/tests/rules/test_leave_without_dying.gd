@@ -90,7 +90,7 @@ func test_it_is_saved_with_its_card() -> void:
 	var trigger: ZoneChangeTrigger = (loaded.abilities[0] as TriggeredAbility).trigger as ZoneChangeTrigger
 	assert_true(trigger.is_one_or_more)
 	assert_true(trigger.is_except_to_zone)
-	assert_eq(trigger.to_zone, MmZone.Kind.GRAVEYARD)
+	assert_eq(trigger.destination, ZoneChangeTrigger.Zone.GRAVEYARD)
 	DirAccess.remove_absolute(path)
 
 

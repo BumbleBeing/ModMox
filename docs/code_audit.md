@@ -170,9 +170,9 @@ No bug here is reachable from current Content; every one is latent.
 
 **2.C2. Answer and reason enums without explicit values.** LIKELY. `decisions/choose_yes_or_no_decision.gd:13`, `keep_or_mulligan_decision.gd:5`, `choose_play_or_draw_decision.gd:6`, `events/zone_change_event.gd:17-18`. The Choice values are the answers ADR 0010's decision log saves. LIKELY because the rule's last sentence scopes it to `@export` enums.
 
-**2.C3. 19 booleans not named as questions.** Rule (Naming members): "Booleans read as questions".
+**2.C3. 17 booleans not named as questions.** Rule (Naming members): "Booleans read as questions".
 
-- Eleven are exported, so their names are in saved Content: `effects/create_token_effect.gd:23` `attacking`; `effects/search_library_effect.gd:19` `reveal`, `:24` `tapped`; `effects/return_to_battlefield_effect.gd:20` `tapped`; `effects/prevent_damage_effect.gd:28` `combat_only`; `effects/exile_effect.gd:15` `links_to_source`, `:18` `until_source_leaves`; `triggers/zone_change_trigger.gd:11` `any_from_zone`, `:14` `any_to_zone`; `triggers/attackers_declared_trigger.gd:17` `alone`; `abilities/reconfigure_ability.gd:17` `unattaches`.
+- Nine are exported, so their names are in saved Content: `effects/create_token_effect.gd:23` `attacking`; `effects/search_library_effect.gd:19` `reveal`, `:24` `tapped`; `effects/return_to_battlefield_effect.gd:20` `tapped`; `effects/prevent_damage_effect.gd:28` `combat_only`; `effects/exile_effect.gd:15` `links_to_source`, `:18` `until_source_leaves`; `triggers/attackers_declared_trigger.gd:17` `alone`; `abilities/reconfigure_ability.gd:17` `unattaches`.
 - Eight on events: `events/zone_change_event.gd:37`, `39`, `41`, `43`, `49`, `55`, `62`; `events/token_created_event.gd:11`.
 
 **2.C4. 350 public methods with no `##` comment.** Nearly all are overrides: `describe` 117, `apply` 48, `matches` 34, `next_batch` 28, `validate` 23, `selections` 22, `select` 12, `evaluate` 11. Not overrides, so plain breaks: `conditions/mm_condition.gd:9` `is_true` (the base method itself); `cards/mm_characteristics.gd:94` `has_card_type`, `:121` `has_supertype`; `events/suspended_batch.gd:42` `has_next_event`, `:46` `next_event`.

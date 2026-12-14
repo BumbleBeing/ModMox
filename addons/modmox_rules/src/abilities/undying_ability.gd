@@ -13,9 +13,8 @@ extends TriggeredAbility
 
 func _init() -> void:
 	var dies: ZoneChangeTrigger = ZoneChangeTrigger.new()
-	dies.any_from_zone = false
-	dies.from_zone = MmZone.Kind.BATTLEFIELD
-	dies.to_zone = MmZone.Kind.GRAVEYARD
+	dies.origin = ZoneChangeTrigger.Zone.BATTLEFIELD
+	dies.destination = ZoneChangeTrigger.Zone.GRAVEYARD
 	dies.filter = IsSourceFilter.new()
 	trigger = dies
 	var with_counter: HasCountersFilter = HasCountersFilter.new()

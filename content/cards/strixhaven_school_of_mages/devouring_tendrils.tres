@@ -56,8 +56,8 @@ players = SubResource("Resource_m44un")
 
 [sub_resource type="Resource" id="Resource_prfpj"]
 script = ExtResource("12_hl78l")
-any_from_zone = false
-to_zone = 2
+origin = 3
+destination = 2
 
 [sub_resource type="Resource" id="Resource_01sey"]
 script = ExtResource("10_b5731")
