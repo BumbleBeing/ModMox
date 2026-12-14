@@ -1,0 +1,30 @@
+name: War Effort
+mana_cost: {3}{R}
+types: Enchantment
+rarity: uncommon
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 0
+    affected: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: ControlledBy
+          whose: you
+
+ability: Triggered
+  trigger: AttackersDeclared
+    whose: you
+  effect: CreateToken
+    token: res://content/tokens/warrior_1_1_red.card
+    attacking: yes
+    tapped: yes
+  effect: CreateDelayedTrigger
+    ability:
+      trigger: StepBegan
+        step: end
+        whose: any
+      effect: SacrificeSelected
+        selection: MovedCards

@@ -1,0 +1,23 @@
+name: Staggering Insight
+mana_cost: {W}{U}
+types: Enchantment — Aura
+rarity: uncommon
+
+ability: Enchant
+  filter: HasCardType
+    card_type: creature
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 1
+    affected: AttachedTo
+  effect: GainAbilities
+    ability: Lifelink
+    ability: Triggered
+      trigger: DealsCombatDamage
+        filter: IsSource
+      effect: DrawCards
+        amount: 1
+        players: You
+    affected: AttachedTo

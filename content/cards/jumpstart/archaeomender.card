@@ -1,0 +1,22 @@
+name: Archaeomender
+mana_cost: {2}{U}
+types: Creature — Human Wizard
+power: 2
+toughness: 3
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: artifact
+      filter: OwnedBy
+        whose: you
+    among: graveyard_cards
+  effect: ReturnToHand
+    selection: Target

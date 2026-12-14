@@ -5,7 +5,7 @@ extends GutTest
 ## pays now and then, and a Boss always. Every number here is the spec's, written out, never
 ## worked out the way the roll works it out.
 
-const ALPHA: String = "res://content/cards/alpha/%s.tres"
+const ALPHA: String = "res://content/cards/alpha/%s.card"
 const LESSER: StageMap.Kind = StageMap.Kind.LESSER
 const ELITE: StageMap.Kind = StageMap.Kind.ELITE
 const BOSS: StageMap.Kind = StageMap.Kind.BOSS

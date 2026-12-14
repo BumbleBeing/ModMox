@@ -1,0 +1,19 @@
+name: Dusk Legion Zealot
+mana_cost: {1}{B}
+types: Creature — Vampire Soldier
+power: 1
+toughness: 1
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: DrawCards
+    amount: 1
+    players: You
+  effect: LoseLife
+    amount: 1
+    players: You

@@ -76,17 +76,14 @@ func test_three_or_more_counts_only_matching_attackers() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_triggers_from_the_graveyard.tres"
-	assert_eq(ResourceSaver.save(_chick(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(_chick(), "test_triggers_from_the_graveyard")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var rising: TriggeredAbility = loaded.abilities[1] as TriggeredAbility
-	assert_true(loaded.abilities[0] is CantBlockAbility)
-	assert_true(rising.is_triggered_from_graveyard)
-	assert_eq((rising.trigger as AttackersDeclaredTrigger).at_least, 3)
-	assert_true(((rising.effects[0] as MayPayEffect).effect as ReturnToBattlefieldEffect).attacking)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var rising: TriggeredAbility = loaded.abilities[1] as TriggeredAbility
+		assert_true(loaded.abilities[0] is CantBlockAbility)
+		assert_true(rising.is_triggered_from_graveyard)
+		assert_eq((rising.trigger as AttackersDeclaredTrigger).at_least, 3)
+		assert_true(((rising.effects[0] as MayPayEffect).effect as ReturnToBattlefieldEffect).attacking)
 
 
 # --- Helpers ---------------------------------------------------------------------------

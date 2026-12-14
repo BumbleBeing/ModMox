@@ -1,0 +1,26 @@
+name: Forgeborn Oreads
+mana_cost: {2}{R}{R}
+types: Enchantment Creature — Nymph
+power: 4
+toughness: 2
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: AnyOf
+      filter: IsSource
+      filter: HasCardType
+        card_type: enchantment
+    whose: you
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+        whose: any
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 1
+    recipients: Target

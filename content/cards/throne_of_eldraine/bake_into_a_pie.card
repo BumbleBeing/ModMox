@@ -1,0 +1,14 @@
+name: Bake into a Pie
+mana_cost: {2}{B}{B}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: Destroy
+    selection: Target
+  effect: CreateToken
+    token: res://content/tokens/food.card

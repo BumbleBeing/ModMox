@@ -1,0 +1,26 @@
+name: Bolrac-Clan Crusher
+mana_cost: {3}{R}{G}
+types: Creature — Ogre Warrior
+power: 4
+toughness: 4
+rarity: uncommon
+
+ability: Activated
+  cost: Tap
+  cost: RemoveCounters
+    kind: plus_one_plus_one
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+        whose: any
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 2
+    recipients: Target

@@ -1,0 +1,23 @@
+name: Wrecking Gecko
+mana_cost: {4}{G}
+types: Artifact Creature — Lizard Construct
+power: 5
+toughness: 5
+rarity: common
+
+ability: Ward
+  mana_cost: {2}
+
+ability: Activated
+  mana_cost: {6}{G}{G}
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 4
+      toughness: 4
+      affected: Source
+    duration: until_end_of_turn
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: Trample
+      affected: Source
+    duration: until_end_of_turn

@@ -1,0 +1,21 @@
+name: Fiery Fall
+mana_cost: {5}{R}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 5
+    recipients: Target
+
+ability: Cycling
+  search: AllOf
+    filter: HasSupertype
+      supertype: basic
+    filter: HasCardType
+      card_type: land
+  mana_cost: {1}{R}

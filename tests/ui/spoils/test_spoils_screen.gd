@@ -4,7 +4,7 @@ extends GutTest
 ## glowing its Rarity, the reveal, and Continue on to the Stage Map.
 
 const SCREEN: Vector2 = Vector2(1920, 1080)
-const BIG_GULP: String = "res://content/potions/big_gulp.tres"
+const BIG_GULP: String = "res://content/potions/big_gulp.card"
 const STRONG: String = "res://content/mods/strong.tres"
 const LIONSGUARD_HELM: String = "res://content/armor/lionsguard_helm.tres"
 

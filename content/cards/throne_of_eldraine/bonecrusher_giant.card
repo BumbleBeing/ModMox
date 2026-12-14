@@ -1,0 +1,33 @@
+name: Bonecrusher Giant
+mana_cost: {2}{R}
+types: Creature — Giant
+power: 4
+toughness: 3
+rarity: rare
+
+ability: Triggered
+  trigger: BecomesTarget
+    filter: IsSource
+    whose: any
+    spells_only: yes
+  effect: DealDamage
+    amount: 2
+    recipients: TriggeringPlayer
+
+adventure:
+  name: Stomp
+  mana_cost: {1}{R}
+  types: Instant — Adventure
+  rarity: common
+  ability: Spell
+    target:
+      filter: AnyOf
+        filter: IsPlayer
+          whose: any
+        filter: HasCardType
+          card_type: creature
+      among: players_and_permanents
+    effect: DamageCantBePrevented
+    effect: DealDamage
+      amount: 2
+      recipients: Target

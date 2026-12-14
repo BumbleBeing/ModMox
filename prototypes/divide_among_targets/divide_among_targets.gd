@@ -46,14 +46,14 @@ const PICKED: Color = Color.WHITE
 const STACK_COLOR: Color = Color("#7be36a")
 const COUNTER_LIGHT: Color = Color("#9be38a")
 const CARDS: String = "res://content/cards/"
-const FOREST: String = CARDS + "alpha/forest.tres"
-const PLAINS: String = CARDS + "alpha/plains.tres"
-const MOUNTAIN: String = CARDS + "alpha/mountain.tres"
-const HERO_CREATURES: Array[String] = [CARDS + "alpha/llanowar_elves.tres", CARDS + "alpha/grizzly_bears.tres",
-	CARDS + "alpha/ironroot_treefolk.tres", CARDS + "alpha/giant_spider.tres", CARDS + "alpha/craw_wurm.tres"]
-const VILLAIN_CREATURES: Array[String] = [CARDS + "alpha/serra_angel.tres", CARDS + "alpha/hill_giant.tres",
-	CARDS + "alpha/savannah_lions.tres", CARDS + "alpha/white_knight.tres"]
-const HAND: Array[String] = [CARDS + "alpha/giant_growth.tres", CARDS + "alpha/forest.tres"]
+const FOREST: String = CARDS + "alpha/forest.card"
+const PLAINS: String = CARDS + "alpha/plains.card"
+const MOUNTAIN: String = CARDS + "alpha/mountain.card"
+const HERO_CREATURES: Array[String] = [CARDS + "alpha/llanowar_elves.card", CARDS + "alpha/grizzly_bears.card",
+	CARDS + "alpha/ironroot_treefolk.card", CARDS + "alpha/giant_spider.card", CARDS + "alpha/craw_wurm.card"]
+const VILLAIN_CREATURES: Array[String] = [CARDS + "alpha/serra_angel.card", CARDS + "alpha/hill_giant.card",
+	CARDS + "alpha/savannah_lions.card", CARDS + "alpha/white_knight.card"]
+const HAND: Array[String] = [CARDS + "alpha/giant_growth.card", CARDS + "alpha/forest.card"]
 const LIBRARY_COUNT: int = 29
 const STORM: Dictionary = {
 	"name": "Storm the Seedcore", "cost": "{2}{G}{G}", "is_damage": false, "amount": 4, "most": 4,

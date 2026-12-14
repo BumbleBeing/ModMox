@@ -1,0 +1,20 @@
+name: Emergency Weld
+mana_cost: {1}{B}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: AnyOf
+        filter: HasCardType
+          card_type: artifact
+        filter: HasCardType
+          card_type: creature
+      filter: OwnedBy
+        whose: you
+    among: graveyard_cards
+  effect: ReturnToHand
+    selection: Target
+  effect: CreateToken
+    token: res://content/tokens/soldier_1_1_colorless_artifact.card

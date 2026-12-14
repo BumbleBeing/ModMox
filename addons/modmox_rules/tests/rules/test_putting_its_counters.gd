@@ -121,16 +121,13 @@ func test_a_target_gone_before_it_resolves_gets_nothing() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_putting_its_counters.tres"
-	assert_eq(ResourceSaver.save(Scenario.drone(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(Scenario.drone(), "test_putting_its_counters")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var dies: TriggeredAbility = loaded.abilities[1] as TriggeredAbility
-	var put: PutItsCountersEffect = dies.effects[0] as PutItsCountersEffect
-	assert_not_null(put)
-	assert_true(put.selection is TriggeringObjectSelection and put.recipients is TargetSelection, "Saved as made.")
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var dies: TriggeredAbility = loaded.abilities[1] as TriggeredAbility
+		var put: PutItsCountersEffect = dies.effects[0] as PutItsCountersEffect
+		assert_not_null(put)
+		assert_true(put.selection is TriggeringObjectSelection and put.recipients is TargetSelection, "Saved as made.")
 
 
 ## Casts the Hero's [param spell_name] at [param object_id] and lets it resolve, which kills a

@@ -1,0 +1,21 @@
+name: Mind Flayer
+mana_cost: {3}{U}{U}
+types: Creature — Horror
+power: 3
+toughness: 3
+rarity: rare
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ChangeControl
+      affected: Target
+    duration: for_as_long_as_you_control_source

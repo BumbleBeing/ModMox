@@ -1,0 +1,15 @@
+name: Expedition Map
+mana_cost: {1}
+types: Artifact
+rarity: common
+
+ability: Activated
+  mana_cost: {2}
+  cost: Tap
+  cost: SacrificeThis
+  effect: SearchLibrary
+    filter: HasCardType
+      card_type: land
+    amount: 1
+    destination: hand
+    instead_destination: battlefield

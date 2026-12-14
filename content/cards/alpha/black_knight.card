@@ -1,0 +1,12 @@
+name: Black Knight
+mana_cost: {B}{B}
+types: Creature — Human Knight
+power: 2
+toughness: 2
+rarity: uncommon
+
+ability: FirstStrike
+
+ability: Protection
+  from: HasColor
+    color: white

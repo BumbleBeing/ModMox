@@ -1,0 +1,34 @@
+name: Aether Channeler
+mana_cost: {2}{U}
+types: Creature — Human Wizard
+power: 2
+toughness: 1
+rarity: rare
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  mode:
+    effect: CreateToken
+      token: res://content/tokens/bird_1_1_white_flying.card
+  mode:
+    target:
+      filter: AllOf
+        filter: Not
+          filter: IsPlayer
+            whose: any
+        filter: Not
+          filter: IsSource
+        filter: Not
+          filter: HasCardType
+            card_type: land
+      among: players_and_permanents
+    effect: ReturnToHand
+      selection: Target
+  mode:
+    effect: DrawCards
+      amount: 1
+      players: You

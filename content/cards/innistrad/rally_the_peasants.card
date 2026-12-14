@@ -1,0 +1,20 @@
+name: Rally the Peasants
+mana_cost: {2}{W}
+types: Instant
+rarity: uncommon
+
+ability: Spell
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 2
+      toughness: 0
+      affected: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: ControlledBy
+            whose: you
+    duration: until_end_of_turn
+
+ability: Flashback
+  mana_cost: {2}{R}

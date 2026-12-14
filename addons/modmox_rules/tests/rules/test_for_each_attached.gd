@@ -54,17 +54,15 @@ func test_a_product_value_is_its_factor_times_its_value() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_for_each_attached.tres"
-	assert_eq(ResourceSaver.save(_gaveleer(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		_gaveleer(), "test_for_each_attached")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var pump: ModifyPowerToughnessContinuousEffect = (loaded.abilities[0] as ContinuousStaticAbility).effects[0] \
-		as ModifyPowerToughnessContinuousEffect
-	assert_eq((pump.power as ProductValue).factor, 2)
-	var counted: EachSelection = (pump.power as ProductValue).value.get("selection") as EachSelection
-	assert_true((counted.filter as AllOfFilter).filters[1] is IsAttachedToFilter)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var pump: ModifyPowerToughnessContinuousEffect = (loaded.abilities[0] as ContinuousStaticAbility).effects[0] \
+			as ModifyPowerToughnessContinuousEffect
+		assert_eq((pump.power as ProductValue).factor, 2)
+		var counted: EachSelection = (pump.power as ProductValue).value.get("selection") as EachSelection
+		assert_true((counted.filter as AllOfFilter).filters[1] is IsAttachedToFilter)
 
 
 # --- Helpers ---------------------------------------------------------------------------

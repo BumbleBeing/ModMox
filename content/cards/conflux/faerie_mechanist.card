@@ -1,0 +1,20 @@
+name: Faerie Mechanist
+mana_cost: {3}{U}
+types: Artifact Creature — Faerie Artificer
+power: 2
+toughness: 2
+rarity: common
+
+ability: Flying
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: LookAtTopCards
+    amount: 3
+    filter: HasCardType
+      card_type: artifact
+    rest_in_any_order: yes

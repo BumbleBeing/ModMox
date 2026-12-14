@@ -1,0 +1,40 @@
+name: Citizen's Crowbar
+mana_cost: {1}{W}
+types: Artifact — Equipment
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/citizen_1_1_green_white.card
+  effect: Attach
+    attachment: Source
+    to: MovedCards
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 1
+    affected: AttachedTo
+  effect: GainAbilities
+    ability: Activated
+      mana_cost: {W}
+      cost: Tap
+      cost: SacrificeGrantingPermanent
+      target:
+        filter: AnyOf
+          filter: HasCardType
+            card_type: artifact
+          filter: HasCardType
+            card_type: enchantment
+        among: players_and_permanents
+      effect: Destroy
+        selection: Target
+    affected: AttachedTo
+
+ability: Equip
+  mana_cost: {2}

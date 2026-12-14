@@ -4,7 +4,7 @@ extends GutTest
 ## that fill the rest, Card Text and State Information, with one Reminders panel in place
 ## of both while Reminders is pressed. An Emblem and a Potion have a layout of their own.
 
-const ALPHA: String = "res://content/cards/alpha/%s.tres"
+const ALPHA: String = "res://content/cards/alpha/%s.card"
 const ANGEL: int = 7
 const BEARS: int = 8
 const ELVES: int = 9
@@ -212,11 +212,11 @@ func _look(card: String) -> CardLook:
 
 
 func _emblem_look(spent: Array[int]) -> CardLook:
-	return _held_look("res://content/emblems/electromancers_boon.tres", "emblems/electromancers_boon", CardLook.Kind.EMBLEM, spent)
+	return _held_look("res://content/emblems/electromancers_boon.card", "emblems/electromancers_boon", CardLook.Kind.EMBLEM, spent)
 
 
 func _potion_look() -> CardLook:
-	return _held_look("res://content/potions/big_gulp.tres", "big_gulp", CardLook.Kind.POTION, [])
+	return _held_look("res://content/potions/big_gulp.card", "big_gulp", CardLook.Kind.POTION, [])
 
 
 ## The look of the Emblem or Potion authored at [param path], as a view would show it.

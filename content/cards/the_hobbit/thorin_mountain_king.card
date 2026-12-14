@@ -1,0 +1,54 @@
+name: Thorin, Mountain-king
+mana_cost: {3}{R}
+types: Legendary Creature — Dwarf Noble
+power: 3
+toughness: 4
+rarity: mythic
+
+ability: Trample
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: HasSubtype
+        subtype: Equipment
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+    up_to: yes
+    any_number: yes
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  effect: Attach
+    attachment: Target
+    to: Target
+      target_index: 1
+  effect: ReflexiveTrigger
+    ability:
+      target:
+        filter: HasCardType
+          card_type: creature
+        among: players_and_permanents
+        up_to: yes
+      effect: DealDamage
+        amount: Power
+          selection: TriggeringObject
+        recipients: Target
+        source: TriggeringObject
+    condition: AttachedThisWay
+      filter: HasSubtype
+        subtype: Equipment
+      to: Target
+        target_index: 1
+    triggering_object: Target
+      target_index: 1

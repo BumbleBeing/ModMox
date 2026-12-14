@@ -1,0 +1,27 @@
+name: Doomwake Giant
+mana_cost: {4}{B}
+types: Enchantment Creature — Giant
+power: 4
+toughness: 6
+rarity: rare
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: AnyOf
+      filter: IsSource
+      filter: HasCardType
+        card_type: enchantment
+    whose: you
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: -1
+      toughness: -1
+      affected: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: ControlledBy
+            whose: opponent
+    duration: until_end_of_turn

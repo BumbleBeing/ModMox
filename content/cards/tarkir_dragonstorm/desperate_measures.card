@@ -1,0 +1,27 @@
+name: Desperate Measures
+mana_cost: {B}
+types: Instant
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: -1
+      affected: Target
+    duration: until_end_of_turn
+  effect: CreateDelayedTrigger
+    ability:
+      trigger: ZoneChange
+        origin: battlefield
+        destination: graveyard
+        whose: you
+      effect: DrawCards
+        amount: 2
+        players: You
+    watched: Target
+    this_turn_only: yes

@@ -1,0 +1,22 @@
+name: Prophetic Prism
+mana_cost: {2}
+types: Artifact
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: DrawCards
+    amount: 1
+    players: You
+
+ability: Activated
+  mana_cost: {1}
+  cost: Tap
+  effect: AddMana
+    mana_type: colorless
+    amount: 1
+    any_color: yes

@@ -1,0 +1,37 @@
+name: Most Decrepit Old Bird
+mana_cost: {U}
+types: Creature — Bird
+power: 1
+toughness: 1
+rarity: rare
+
+ability: Flying
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 1
+    affected: Source
+  condition: ValueAtLeast
+    value: CardsInZone
+      zone: graveyard
+      whose: you
+    amount: 7
+
+adventure:
+  name: Speak Secrets
+  mana_cost: {1}{U}
+  types: Sorcery — Adventure
+  rarity: common
+  ability: Spell
+    effect: Mill
+      amount: 4
+      players: You
+    effect: ReturnToHand
+      selection: Chosen
+        filter: AnyOf
+          filter: HasCardType
+            card_type: instant
+          filter: HasCardType
+            card_type: sorcery
+        from_among: MovedCards

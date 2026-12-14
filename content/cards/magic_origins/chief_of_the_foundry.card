@@ -1,0 +1,21 @@
+name: Chief of the Foundry
+mana_cost: {3}
+types: Artifact Creature — Construct
+power: 2
+toughness: 3
+rarity: uncommon
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 1
+    affected: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: artifact
+        filter: HasCardType
+          card_type: creature
+        filter: ControlledBy
+          whose: you
+        filter: Not
+          filter: IsSource

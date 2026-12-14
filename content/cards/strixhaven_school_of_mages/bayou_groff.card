@@ -1,0 +1,12 @@
+name: Bayou Groff
+mana_cost: {1}{G}
+types: Creature — Plant Dog
+power: 5
+toughness: 4
+rarity: common
+
+ability: AdditionalCost
+  cost: SacrificePermanents
+    filter: HasCardType
+      card_type: creature
+  or_mana_cost: {3}

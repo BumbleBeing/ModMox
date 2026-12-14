@@ -1,0 +1,30 @@
+name: Felidar Savior
+mana_cost: {3}{W}
+types: Creature — Cat Beast
+power: 2
+toughness: 3
+rarity: common
+
+ability: Lifelink
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsSource
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+    most: 2
+    up_to: yes
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Target

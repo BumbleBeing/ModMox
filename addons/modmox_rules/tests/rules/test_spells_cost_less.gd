@@ -99,14 +99,11 @@ func test_with_no_nth_every_spell_you_cast_costs_less() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_spells_cost_less.tres"
-	assert_eq(ResourceSaver.save(Scenario.ringer(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(Scenario.ringer(), "test_spells_cost_less")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var ability: SpellsCostLessAbility = loaded.abilities[0] as SpellsCostLessAbility
-	assert_eq([ability.amount, ability.nth_each_turn], [1, 2])
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var ability: SpellsCostLessAbility = loaded.abilities[0] as SpellsCostLessAbility
+		assert_eq([ability.amount, ability.nth_each_turn], [1, 2])
 
 
 ## An instant costing [param cost], {1} unless another is given: "You gain 1 life."

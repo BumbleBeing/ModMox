@@ -1,0 +1,12 @@
+name: Blood Token
+types: Artifact — Blood
+rarity: common
+
+ability: Activated
+  mana_cost: {1}
+  cost: Tap
+  cost: DiscardCards
+  cost: SacrificeThis
+  effect: DrawCards
+    amount: 1
+    players: You

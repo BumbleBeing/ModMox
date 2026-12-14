@@ -1,0 +1,21 @@
+name: Cinderclasm
+mana_cost: {1}{R}
+types: Instant
+rarity: uncommon
+
+ability: Kicker
+  mana_cost: {R}
+
+ability: Spell
+  effect: Instead
+    condition: AdditionalCostPaid
+    effect: DealDamage
+      amount: 1
+      recipients: Each
+        filter: HasCardType
+          card_type: creature
+    instead: DealDamage
+      amount: 2
+      recipients: Each
+        filter: HasCardType
+          card_type: creature

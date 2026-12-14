@@ -1,0 +1,11 @@
+name: Food Token
+types: Artifact — Food
+rarity: common
+
+ability: Activated
+  mana_cost: {2}
+  cost: Tap
+  cost: SacrificeThis
+  effect: GainLife
+    amount: 3
+    players: You

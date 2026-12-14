@@ -156,6 +156,86 @@ func test_does_not_gang_block_an_attacker_the_pair_cannot_kill() -> void:
 	assert_eq(AiScenario.ask(engine, AiAgent.new()), [], "Two Bears deal 4 to a 3/5 and one of them dies.")
 
 
+func test_gang_blocks_with_three_an_attacker_no_two_could_kill() -> void:
+	var wall: MmCardDefinition = Scenario.creature("Wall", 2, 4)
+	var engine: MmEngine = _villain_to_block([Scenario.creature("Behemoth", 5, 5)], [wall, wall, wall])
+
+	var blocks: Array = AiScenario.ask(engine, AiAgent.new())
+
+	assert_eq(blocks.size(), 3, "Three Walls deal 6 to the 5/5, which can kill only one of them.")
+	assert_eq(engine.submit(blocks), "")
+
+
+func test_gang_blocks_with_only_as_many_as_it_needs() -> void:
+	var wall: MmCardDefinition = Scenario.creature("Wall", 2, 4)
+	var engine: MmEngine = _villain_to_block([Scenario.creature("Behemoth", 5, 5)], [wall, wall, wall, wall])
+
+	var blocks: Array = AiScenario.ask(engine, AiAgent.new())
+
+	assert_eq(blocks.size(), 3, "Three Walls kill the 5/5; the fourth stays out of it.")
+
+
+func test_does_not_gang_block_when_the_blockers_it_would_lose_are_worth_more_than_the_attacker() -> void:
+	var bears: MmCardDefinition = AiScenario.free_alpha("grizzly_bears")
+	var engine: MmEngine = _villain_to_block([AiScenario.free_alpha("craw_wurm")], [bears, bears, bears])
+
+	assert_eq(AiScenario.ask(engine, AiAgent.new()), [], "Any two Bears kill the 6/4, but it kills both, and they are worth more.")
+
+
+func test_gang_blocks_when_every_blocker_dies_but_they_were_worth_less_than_the_attacker() -> void:
+	var drake: MmCardDefinition = Scenario.creature("Drake", 6, 4, [FlyingAbility.new(), LifelinkAbility.new()])
+	var spider: MmCardDefinition = Scenario.creature("Spider", 2, 2, [ReachAbility.new()])
+	var engine: MmEngine = _villain_to_block([drake], [spider, spider])
+
+	var blocks: Array = AiScenario.ask(engine, AiAgent.new())
+
+	assert_eq(blocks.size(), 2, "Two Spiders are worth less than the Drake they kill.")
+
+
+func test_a_difficulty_can_keep_gang_blocks_to_two_creatures() -> void:
+	var wall: MmCardDefinition = Scenario.creature("Wall", 2, 4)
+	var engine: MmEngine = _villain_to_block([Scenario.creature("Behemoth", 5, 5)], [wall, wall, wall])
+	var difficulty: AiDifficulty = AiDifficulty.normal()
+	difficulty.gang_blocks_as_many_as_needed = false
+
+	assert_eq(AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.FULL, difficulty)), [], "No two Walls kill it.")
+
+
+func test_a_difficulty_keeping_gang_blocks_to_two_creatures_keeps_one_of_them_alive() -> void:
+	var drake: MmCardDefinition = Scenario.creature("Drake", 6, 4, [FlyingAbility.new(), LifelinkAbility.new()])
+	var spider: MmCardDefinition = Scenario.creature("Spider", 2, 2, [ReachAbility.new()])
+	var engine: MmEngine = _villain_to_block([drake], [spider, spider])
+	var difficulty: AiDifficulty = AiDifficulty.normal()
+	difficulty.gang_blocks_as_many_as_needed = false
+
+	assert_eq(AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.FULL, difficulty)), [], "The Drake kills both Spiders.")
+
+
+func test_gang_blocks_a_first_striker_that_kills_each_blocker_before_it_strikes() -> void:
+	# Alone, each Bear dies to first-strike damage having dealt none; together, one survives it.
+	var bears: MmCardDefinition = AiScenario.free_alpha("grizzly_bears")
+	var engine: MmEngine = _villain_to_block([AiScenario.free_alpha("white_knight")], [bears, bears])
+
+	assert_eq(AiScenario.ask(engine, AiAgent.new()).size(), 2, "The Knight kills one Bear, and the other kills it.")
+
+
+func test_gang_blocks_with_the_group_that_loses_the_least() -> void:
+	# Two Bears kill the Champion and die to it, losing 260 of its 270; a Bear and the 2/3
+	# Sentry kill it too, and it can kill only one of them.
+	var champion: MmCardDefinition = Scenario.creature("Champion", 4, 4, [LifelinkAbility.new(), VigilanceAbility.new()])
+	var bears: MmCardDefinition = AiScenario.free_alpha("grizzly_bears")
+	var engine: MmEngine = _villain_to_block([champion], [bears, bears, Scenario.creature("Sentry", 2, 3)])
+	var sentry: int = Scenario.permanent_named(engine, engine.villain().id, "Sentry")
+
+	var blocks: Array = AiScenario.ask(engine, AiAgent.new())
+
+	var blockers: Array[int] = []
+	for pair: Variant in blocks:
+		blockers.append((pair as Array)[0] as int)
+	assert_eq(blockers.size(), 2)
+	assert_true(blockers.has(sentry), "Of two that kill it, the pair it can kill only one of.")
+
+
 func test_never_blocks_a_menace_attacker_with_one_creature_it_would_kill() -> void:
 	var brute: MmCardDefinition = Scenario.creature("Brute", 2, 2, [MenaceAbility.new()])
 	var engine: MmEngine = _villain_to_block([brute], [AiScenario.free_alpha("hurloon_minotaur")])

@@ -1,0 +1,35 @@
+name: Clawing Torment
+mana_cost: {B}
+types: Enchantment — Aura
+rarity: common
+
+ability: Enchant
+  filter: AnyOf
+    filter: HasCardType
+      card_type: artifact
+    filter: HasCardType
+      card_type: creature
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: -1
+    toughness: -1
+    affected: AttachedTo
+  effect: GainAbilities
+    ability: CantBlock
+    affected: AttachedTo
+  condition: SelectionMatches
+    selection: AttachedTo
+    filter: HasCardType
+      card_type: creature
+
+ability: ContinuousStatic
+  effect: GainAbilities
+    ability: Triggered
+      trigger: StepBegan
+        step: upkeep
+        whose: you
+      effect: LoseLife
+        amount: 1
+        players: You
+    affected: AttachedTo

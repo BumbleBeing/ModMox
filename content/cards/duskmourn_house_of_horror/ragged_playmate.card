@@ -1,0 +1,23 @@
+name: Ragged Playmate
+mana_cost: {1}{R}
+types: Artifact Creature — Toy
+power: 2
+toughness: 2
+rarity: common
+
+ability: Activated
+  mana_cost: {1}
+  cost: Tap
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Power
+        comparison: or_less
+        amount: 2
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: CantBeBlocked
+      affected: Target
+    duration: until_end_of_turn

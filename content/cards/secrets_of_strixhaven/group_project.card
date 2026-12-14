@@ -1,0 +1,19 @@
+name: Group Project
+mana_cost: {1}{W}
+types: Sorcery
+rarity: uncommon
+
+ability: Spell
+  effect: CreateToken
+    token: res://content/tokens/spirit_2_2_red_white.card
+
+ability: Flashback
+  cost: TapCreatures
+    count: 3
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsTapped
+      filter: ControlledBy
+        whose: you

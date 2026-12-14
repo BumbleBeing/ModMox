@@ -1,8 +1,8 @@
 extends RefCounted
 ## Dilemmas made in code for milestone 27's tests, and the Consequences they bring.
 
-const BIG_GULP: String = "res://content/potions/big_gulp.tres"
-const GRIZZLY_BEARS: String = "res://content/cards/alpha/grizzly_bears.tres"
+const BIG_GULP: String = "res://content/potions/big_gulp.card"
+const GRIZZLY_BEARS: String = "res://content/cards/alpha/grizzly_bears.card"
 const SHARP: String = "res://content/mods/sharp.tres"
 const MUNDANE: String = "res://content/mods/mundane.tres"
 const MIRRORING: String = "res://content/mods/mirroring.tres"

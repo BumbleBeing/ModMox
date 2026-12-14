@@ -1,0 +1,44 @@
+name: Sawblade Skinripper
+mana_cost: {1}{B}{R}
+types: Creature — Human Assassin
+power: 3
+toughness: 2
+rarity: uncommon
+
+ability: Menace
+
+ability: Activated
+  mana_cost: {2}
+  cost: SacrificePermanents
+    filter: AllOf
+      filter: AnyOf
+        filter: HasCardType
+          card_type: creature
+        filter: HasCardType
+          card_type: enchantment
+      filter: Not
+        filter: IsSource
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Source
+
+ability: Triggered
+  trigger: StepBegan
+    step: end
+    whose: you
+  condition: ValueAtLeast
+    value: PermanentsSacrificedThisTurn
+      players: You
+    amount: 1
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+        whose: any
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: PermanentsSacrificedThisTurn
+      players: You
+    recipients: Target

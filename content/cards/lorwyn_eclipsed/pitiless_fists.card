@@ -1,0 +1,35 @@
+name: Pitiless Fists
+mana_cost: {3}{G}
+types: Enchantment — Aura
+rarity: uncommon
+
+ability: Enchant
+  filter: AllOf
+    filter: HasCardType
+      card_type: creature
+    filter: ControlledBy
+      whose: you
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: opponent
+    among: players_and_permanents
+    up_to: yes
+  effect: Fight
+    creature: AttachedTo
+    other: Target
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 2
+    toughness: 2
+    affected: AttachedTo

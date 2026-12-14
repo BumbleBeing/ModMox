@@ -7,8 +7,8 @@ extends GutTest
 ## Collection and every Deck. Changed after milestone 29 too: a click on each of several cards
 ## selects them all, Sell sells them together, and a right-click lets them all go.
 
-const CARDS: String = "res://content/cards/alpha/%s.tres"
-const ANCESTRAL_RECALL: String = "res://content/cards/alpha/ancestral_recall.tres"
+const CARDS: String = "res://content/cards/alpha/%s.card"
+const ANCESTRAL_RECALL: String = "res://content/cards/alpha/ancestral_recall.card"
 ## The sample Collection, in the order taken in.
 const FILES: Array[String] = [
 	"grizzly_bears", "llanowar_elves", "serra_angel", "shivan_dragon", "counterspell", "lightning_bolt",

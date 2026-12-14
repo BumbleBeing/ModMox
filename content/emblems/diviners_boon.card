@@ -1,0 +1,10 @@
+name: Diviner's Boon
+rarity: common
+
+ability: Activated
+  mana_cost: {2}{U}
+  effect: DrawCards
+    amount: 2
+    players: You
+  once_each_game: yes
+  sorcery_speed: yes

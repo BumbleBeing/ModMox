@@ -1,0 +1,16 @@
+name: Etherium Spinner
+mana_cost: {2}{U}
+types: Artifact Creature — Human Wizard
+power: 2
+toughness: 1
+rarity: common
+
+ability: Triggered
+  trigger: SpellCast
+    filter: ManaValue
+      comparison: or_greater
+      amount: 4
+    whose: you
+    during_whose_turn: any
+  effect: CreateToken
+    token: res://content/tokens/thopter_1_1_colorless_flying.card

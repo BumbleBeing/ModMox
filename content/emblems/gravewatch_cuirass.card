@@ -1,0 +1,17 @@
+name: Gravewatch Cuirass
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: HasCardType
+      card_type: creature
+    whose: you
+  effect: LoseLife
+    amount: 1
+    players: EachOpponent
+  effect: GainLife
+    amount: 1
+    players: You
+  once_each_turn: yes

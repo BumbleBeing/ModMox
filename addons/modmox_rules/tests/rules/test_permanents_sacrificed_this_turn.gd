@@ -134,15 +134,13 @@ func test_its_end_step_ability_deals_damage_equal_to_the_permanents_sacrificed()
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_permanents_sacrificed_this_turn.tres"
-	assert_eq(ResourceSaver.save(Scenario.ripper(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+			Scenario.ripper(), "test_permanents_sacrificed_this_turn")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var condition: ValueAtLeastCondition = (loaded.abilities[0] as TriggeredAbility).condition as ValueAtLeastCondition
-	assert_eq(condition.amount, 1)
-	assert_true((condition.value as PermanentsSacrificedThisTurnValue).players is YouSelection)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var condition: ValueAtLeastCondition = (loaded.abilities[0] as TriggeredAbility).condition as ValueAtLeastCondition
+		assert_eq(condition.amount, 1)
+		assert_true((condition.value as PermanentsSacrificedThisTurnValue).players is YouSelection)
 
 
 # --- Helpers ---------------------------------------------------------------------------

@@ -1,0 +1,6 @@
+name: Ironroot Treefolk
+mana_cost: {4}{G}
+types: Creature — Treefolk
+power: 3
+toughness: 5
+rarity: common

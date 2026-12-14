@@ -42,15 +42,13 @@ func test_whose_turn_is_relative_to_the_abilitys_controller() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_spell_cast_during_whose_turn.tres"
-	assert_eq(ResourceSaver.save(Scenario.cutthroat(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+			Scenario.cutthroat(), "test_spell_cast_during_whose_turn")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var trigger: SpellCastTrigger = (loaded.abilities[0] as TriggeredAbility).trigger as SpellCastTrigger
-	assert_eq(trigger.during_whose_turn, Whose.OPPONENT)
-	assert_eq(trigger.whose, Whose.YOU)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var trigger: SpellCastTrigger = (loaded.abilities[0] as TriggeredAbility).trigger as SpellCastTrigger
+		assert_eq(trigger.during_whose_turn, Whose.OPPONENT)
+		assert_eq(trigger.whose, Whose.YOU)
 
 
 # --- Helpers ---------------------------------------------------------------------------

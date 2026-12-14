@@ -334,6 +334,18 @@ _Avoid_: Ticket, issue, feedback, bug log
 A Bug Report about something the AI played badly, sent from the Pause Menu's Report Dumb AI to a Discord channel of its own, with the AI Log of the encounter being played, or of the last one played, as well. It can be sent once the run has played an encounter.
 _Avoid_: Dumb AI report, AI bug, AI feedback
 
+**Release**:
+A version of the game whose last number is 0, such as 0.3.0: a full build, downloaded whole from itch.io. Every Patch up to the next Release is built against it, and a change a Patch can't carry waits for the next Release.
+_Avoid_: Build (any exported version), major version, full update
+
+**Patch**:
+A version whose last number is above 0, such as 0.3.1, shipped as a pack of only the files changed since its Release, which an exported playtest build loads over its own as it starts. It holds every change since its Release, so a player keeps only the newest. It can't change what Godot loads before the first autoload runs: project settings, the engine, the theme's font, the resource loaders and savers a class registers and what they name, or what loads it.
+_Avoid_: Update (the fetching of one), hotfix, DLC, Mod (a card upgrade)
+
+**Base Version**:
+The version a player's executable was built as, always a Release, which a Patch never changes. The game plays its Patch's version, and looks for the Patches of its Base Version.
+_Avoid_: Installed version (the version played may be a Patch's), engine version
+
 **Gallery**:
 The main menu's record of everything seen across runs, in four pages: Achievements, the Card Encyclopedia (every card collected or seen, with its Modded versions), the Stage Encyclopedia (every Stage and its Villains seen) and the Hall of Fame.
 _Avoid_: Hall of Fame (one of its pages), collection (the Collection is a run's cards), Card Gallery (a developer tool)

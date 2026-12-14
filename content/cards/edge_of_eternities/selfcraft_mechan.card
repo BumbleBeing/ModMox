@@ -1,0 +1,30 @@
+name: Selfcraft Mechan
+mana_cost: {3}{U}
+types: Artifact Creature — Robot Artificer
+power: 3
+toughness: 4
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: MayPay
+    cost: SacrificePermanents
+      filter: HasCardType
+        card_type: artifact
+    effect: ReflexiveTrigger
+      ability:
+        target:
+          filter: HasCardType
+            card_type: creature
+          among: players_and_permanents
+        effect: PutCounters
+          kind: plus_one_plus_one
+          amount: 1
+          recipients: Target
+        effect: DrawCards
+          amount: 1
+          players: You

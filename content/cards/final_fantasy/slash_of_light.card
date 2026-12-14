@@ -1,0 +1,27 @@
+name: Slash of Light
+mana_cost: {1}{W}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: Sum
+      addend: Count
+        selection: Each
+          filter: AllOf
+            filter: HasCardType
+              card_type: creature
+            filter: ControlledBy
+              whose: you
+      addend: Count
+        selection: Each
+          filter: AllOf
+            filter: HasSubtype
+              subtype: Equipment
+            filter: ControlledBy
+              whose: you
+    recipients: Target

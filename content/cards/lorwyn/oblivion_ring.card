@@ -1,0 +1,34 @@
+name: Oblivion Ring
+mana_cost: {2}{W}
+types: Enchantment
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: Not
+        filter: IsPlayer
+          whose: any
+      filter: Not
+        filter: IsSource
+      filter: Not
+        filter: HasCardType
+          card_type: land
+    among: players_and_permanents
+  effect: Exile
+    selection: Target
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: any
+    filter: IsSource
+    whose: any
+  effect: ReturnToBattlefield
+    selection: ExiledWithSource
+    counter_kind: plus_one_plus_one

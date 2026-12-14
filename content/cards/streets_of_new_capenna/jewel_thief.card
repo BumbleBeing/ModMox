@@ -1,0 +1,19 @@
+name: Jewel Thief
+mana_cost: {2}{G}
+types: Creature — Cat Rogue
+power: 3
+toughness: 3
+rarity: common
+
+ability: Vigilance
+
+ability: Trample
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/treasure.card

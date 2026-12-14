@@ -1,0 +1,21 @@
+name: Plated Onslaught
+mana_cost: {3}{W}{W}
+types: Instant
+rarity: uncommon
+
+ability: Affinity
+  filter: HasCardType
+    card_type: artifact
+
+ability: Spell
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 2
+      toughness: 1
+      affected: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: ControlledBy
+            whose: you
+    duration: until_end_of_turn

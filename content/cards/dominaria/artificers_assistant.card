@@ -1,0 +1,22 @@
+name: Artificer's Assistant
+mana_cost: {U}
+types: Creature — Bird
+power: 1
+toughness: 1
+rarity: common
+
+ability: Flying
+
+ability: Triggered
+  trigger: SpellCast
+    filter: AnyOf
+      filter: HasCardType
+        card_type: artifact
+      filter: HasSupertype
+        supertype: legendary
+      filter: HasSubtype
+        subtype: Saga
+    whose: you
+    during_whose_turn: any
+  effect: Scry
+    amount: 1

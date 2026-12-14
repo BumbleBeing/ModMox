@@ -1,0 +1,19 @@
+name: Emeria Angel
+mana_cost: {2}{W}{W}
+types: Creature — Angel
+power: 3
+toughness: 3
+rarity: rare
+
+ability: Flying
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: HasCardType
+      card_type: land
+    whose: you
+  effect: May
+    effect: CreateToken
+      token: res://content/tokens/bird_1_1_white_flying.card

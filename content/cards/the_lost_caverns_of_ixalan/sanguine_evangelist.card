@@ -1,0 +1,26 @@
+name: Sanguine Evangelist
+mana_cost: {2}{W}
+types: Creature — Vampire Cleric
+power: 2
+toughness: 1
+rarity: rare
+
+ability: BattleCry
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/bat_1_1_black_flying.card
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/bat_1_1_black_flying.card

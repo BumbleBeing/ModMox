@@ -1,0 +1,13 @@
+name: Hunting Triad
+mana_cost: {3}{G}
+types: Kindred Sorcery — Elf
+rarity: uncommon
+
+ability: Spell
+  effect: CreateToken
+    token: res://content/tokens/elf_warrior_1_1_green.card
+    amount: 3
+
+ability: Reinforce
+  count: 3
+  mana_cost: {3}{G}

@@ -1,0 +1,16 @@
+name: Spectral Sailor
+mana_cost: {U}
+types: Creature — Spirit Pirate
+power: 1
+toughness: 1
+rarity: uncommon
+
+ability: Flash
+
+ability: Flying
+
+ability: Activated
+  mana_cost: {3}{U}
+  effect: DrawCards
+    amount: 1
+    players: You

@@ -1,0 +1,37 @@
+name: Tragic Banshee
+mana_cost: {4}{B}
+types: Creature — Spirit
+power: 5
+toughness: 3
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: opponent
+    among: players_and_permanents
+  effect: Instead
+    condition: DiedThisTurn
+      filter: HasCardType
+        card_type: creature
+      whose: any
+    effect: CreateContinuous
+      continuous: ModifyPowerToughness
+        power: -1
+        toughness: -1
+        affected: Target
+      duration: until_end_of_turn
+    instead: CreateContinuous
+      continuous: ModifyPowerToughness
+        power: -13
+        toughness: -13
+        affected: Target
+      duration: until_end_of_turn

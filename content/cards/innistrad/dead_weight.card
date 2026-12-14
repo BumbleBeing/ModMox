@@ -1,0 +1,14 @@
+name: Dead Weight
+mana_cost: {B}
+types: Enchantment — Aura
+rarity: common
+
+ability: Enchant
+  filter: HasCardType
+    card_type: creature
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: -2
+    toughness: -2
+    affected: AttachedTo

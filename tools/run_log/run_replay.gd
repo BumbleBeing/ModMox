@@ -45,16 +45,16 @@ func _play(lines: Array[Dictionary]) -> void:
 		return
 	var begun: Dictionary = lines[1]
 	var hero_path: String = str(begun.get("hero", ""))
-	if not ResourceLoader.exists(hero_path) or not load(hero_path) is NamedHero:
+	if not ResourceLoader.exists(SavedRun.current_path(hero_path)) or not SavedRun.content_at(hero_path) is NamedHero:
 		_stop(1, "There is no Named Hero at \"%s\"." % hero_path)
 		return
 	var begun_run: Run = null
 	match str(begun.get("how")):
 		"new":
-			begun_run = Run.begin(int(lines[0]["run_seed"]), load(hero_path) as NamedHero)
+			begun_run = Run.begin(int(lines[0]["run_seed"]), SavedRun.content_at(hero_path) as NamedHero)
 		"debug":
 			var stage_path: String = str(begun.get("stage", ""))
-			var stage: StageDefinition = load(stage_path) as StageDefinition if stage_path != "" else null
+			var stage: StageDefinition = SavedRun.content_at(stage_path) as StageDefinition if stage_path != "" else null
 			begun_run = Run.debug(int(lines[0]["run_seed"]), stage, int(begun.get("tier", Run.FIRST_TIER)))
 		_:
 			_stop(1, "A run begun as \"%s\" cannot be replayed." % begun.get("how"))
@@ -103,7 +103,7 @@ func _replay_line(logged: Dictionary) -> String:
 		"mod_applied":
 			return _apply_mod(playing, logged)
 		"armor_put_on":
-			if not playing.held_armor.put_on(load(str(logged["armor"])) as Armor):
+			if not playing.held_armor.put_on(SavedRun.content_at(str(logged["armor"])) as Armor):
 				return "%s is not held, so it cannot be put on." % logged["armor"]
 		"armor_taken_off":
 			var worn: Armor = playing.held_armor.worn_in(Armor.Slot.get(str(logged["slot"]), -1) as Armor.Slot)
@@ -247,9 +247,9 @@ func _apply_mod(playing: Run, logged: Dictionary) -> String:
 	if card == null:
 		# A basic land takes its identity with its first Mod (A558).
 		var land: MmRunCard = MmRunCard.new()
-		land.base = load(str(logged["base"])) as MmCardDefinition
+		land.base = SavedRun.content_at(str(logged["base"])) as MmCardDefinition
 		card = DeckbuilderCard.new(0, land)
-	if not playing.held_mods.apply(load(str(logged["mod"])) as Mod, card, playing.collection):
+	if not playing.held_mods.apply(SavedRun.content_at(str(logged["mod"])) as Mod, card, playing.collection):
 		return "The Mod could not be applied."
 	if card.id != id:
 		return "The card the Mod went on became %d, not %d." % [card.id, id]
@@ -335,7 +335,7 @@ func _sell_item(playing: Run, logged: Dictionary) -> String:
 	var moved: String = _go_to_shop(playing)
 	if moved != "":
 		return moved
-	var item: Resource = load(str(logged["item"]))
+	var item: Resource = SavedRun.content_at(str(logged["item"]))
 	if item == null:
 		return "There is no Item %s." % logged["item"]
 	if Prices.sale_of_item(item) != int(logged["price"]):
@@ -355,11 +355,11 @@ func _take_from_trove(playing: Run, logged: Dictionary) -> String:
 	var offered: Array[String] = SavedRun.paths_of(items)
 	var said: Array[String] = []
 	for path: Variant in logged.get("offered", []):
-		said.append(str(path))
+		said.append(SavedRun.current_path(str(path)))
 	if offered != said:
 		return "The Trove offered %s, not %s." % [offered, said]
 	var index: int = int(logged["item"])
-	if index < 0 or index >= items.size() or offered[index] != str(logged["path"]):
+	if index < 0 or index >= items.size() or offered[index] != SavedRun.current_path(str(logged["path"])):
 		return "The Trove's Item %d is not %s." % [index, logged["path"]]
 	var item: Resource = items[index]
 	var puts_on: bool = item is Armor and playing.held_armor.worn_in((item as Armor).slot) == null

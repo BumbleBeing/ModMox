@@ -76,16 +76,13 @@ func test_two_battle_cries_each_give_the_other_and_a_third_attacker_both() -> vo
 
 
 func test_battle_cry_is_saved_with_its_card() -> void:
-	var path: String = "user://test_battle_cry.tres"
-	assert_eq(ResourceSaver.save(_crier(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(_crier(), "test_battle_cry")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var battle_cry: BattleCryAbility = loaded.abilities[0] as BattleCryAbility
-	assert_not_null(battle_cry)
-	assert_true(battle_cry.trigger is AttackersDeclaredTrigger)
-	assert_eq(battle_cry.effects.size(), 1)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var battle_cry: BattleCryAbility = loaded.abilities[0] as BattleCryAbility
+		assert_not_null(battle_cry)
+		assert_true(battle_cry.trigger is AttackersDeclaredTrigger)
+		assert_eq(battle_cry.effects.size(), 1)
 
 
 # --- Helpers ---------------------------------------------------------------------------

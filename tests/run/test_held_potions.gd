@@ -4,7 +4,7 @@ extends GutTest
 ## gone afterwards, won or lost, and one not used stays. An encounter quit starts over, so
 ## its Potions come back.
 
-const BIG_GULP: String = "res://content/potions/big_gulp.tres"
+const BIG_GULP: String = "res://content/potions/big_gulp.card"
 const KITTY_KEEP: String = "res://content/stages/kitty_keep.tres"
 
 var _big_gulp: MmCardDefinition

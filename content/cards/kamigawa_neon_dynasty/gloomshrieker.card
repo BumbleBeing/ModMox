@@ -1,0 +1,25 @@
+name: Gloomshrieker
+mana_cost: {1}{B}{G}
+types: Enchantment Creature — Cat Beast
+power: 2
+toughness: 1
+rarity: uncommon
+
+ability: Menace
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: IsPermanent
+      filter: OwnedBy
+        whose: you
+    among: graveyard_cards
+  effect: ReturnToHand
+    selection: Target
+
+ability: ExileInsteadOfDying

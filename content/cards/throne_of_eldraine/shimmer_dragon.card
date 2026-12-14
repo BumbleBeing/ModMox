@@ -1,0 +1,36 @@
+name: Shimmer Dragon
+mana_cost: {4}{U}{U}
+types: Creature — Dragon
+power: 5
+toughness: 6
+rarity: rare
+
+ability: Flying
+
+ability: ContinuousStatic
+  effect: GainAbilities
+    ability: Hexproof
+    affected: Source
+  condition: ValueAtLeast
+    value: Count
+      selection: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: artifact
+          filter: ControlledBy
+            whose: you
+    amount: 4
+
+ability: Activated
+  cost: TapCreatures
+    count: 2
+    filter: AllOf
+      filter: HasCardType
+        card_type: artifact
+      filter: Not
+        filter: IsTapped
+      filter: ControlledBy
+        whose: you
+  effect: DrawCards
+    amount: 1
+    players: You

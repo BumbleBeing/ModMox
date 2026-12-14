@@ -1,0 +1,8 @@
+name: Otter Token
+types: Creature — Otter
+power: 1
+toughness: 1
+color_indicator: blue, red
+rarity: common
+
+ability: Prowess

@@ -1,0 +1,15 @@
+name: Garrison Cat
+mana_cost: {W}
+types: Creature — Cat
+power: 1
+toughness: 1
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/human_soldier_1_1_white.card

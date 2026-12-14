@@ -1,0 +1,21 @@
+name: King of the Pride
+mana_cost: {2}{W}
+types: Creature — Cat
+power: 2
+toughness: 1
+rarity: uncommon
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 2
+    toughness: 1
+    affected: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: HasSubtype
+          subtype: Cat
+        filter: ControlledBy
+          whose: you
+        filter: Not
+          filter: IsSource

@@ -155,11 +155,11 @@ func to_data() -> Dictionary:
 ## The walk [param data] holds, as to_data() made it.
 static func from_data(data: Dictionary) -> StageVisit:
 	var visit: StageVisit = StageVisit.new(
-		load(str(data["stage"])) as StageDefinition, StageMap.from_data(data["map"]), load(str(data["boss"])) as Villain)
+		SavedRun.content_at(str(data["stage"])) as StageDefinition, StageMap.from_data(data["map"]), SavedRun.content_at(str(data["boss"])) as Villain)
 	# A walk saved before milestone 29 played its Stage at the Stage's own Tier.
 	visit.tier = int(data.get("tier", visit.stage.tier))
 	visit.current = int(data["current"])
-	visit.meeting = null if str(data["meeting"]) == "" else load(str(data["meeting"])) as Villain
+	visit.meeting = null if str(data["meeting"]) == "" else SavedRun.content_at(str(data["meeting"])) as Villain
 	visit.is_won = bool(data["is_won"])
 	visit.scenery_seed = int(data["scenery_seed"])
 	var saved_offsets: Dictionary = data["offsets"]

@@ -1,0 +1,15 @@
+name: Goblin Instigator
+mana_cost: {1}{R}
+types: Creature — Goblin Rogue
+power: 1
+toughness: 1
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/goblin_1_1_red.card

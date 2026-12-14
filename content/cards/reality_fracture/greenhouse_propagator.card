@@ -1,0 +1,26 @@
+name: Greenhouse Propagator
+mana_cost: {2}{G}
+types: Creature — Cat Druid
+power: 2
+toughness: 3
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsSource
+    whose: you
+  effect: GainLife
+    amount: 1
+    players: You
+
+ability: Activated
+  cost: Tap
+  effect: AddMana
+    mana_type: green
+    amount: 1

@@ -217,7 +217,7 @@ func villain_agent(log_folder: String = "") -> MmAgent:
 
 ## An Emblem with the abilities of a card in Content, and nothing else (ADR 0011).
 static func _sample_emblem(emblem_name: String, card: String) -> MmCardDefinition:
-	var source: MmCardDefinition = load("res://content/cards/alpha/%s.tres" % card) as MmCardDefinition
+	var source: MmCardDefinition = load("res://content/cards/alpha/%s.card" % card) as MmCardDefinition
 	var emblem: MmCardDefinition = MmCardDefinition.new()
 	emblem.name = emblem_name
 	emblem.abilities = source.abilities.duplicate()
@@ -244,7 +244,7 @@ func _wearing() -> HeldArmor:
 func _holding() -> Array[MmCardDefinition]:
 	var potions: Array[MmCardDefinition] = []
 	if has_sample_potions:
-		potions.append(load(POTIONS + "big_gulp.tres") as MmCardDefinition)
+		potions.append(load(POTIONS + "big_gulp.card") as MmCardDefinition)
 	for file_name: String in held_potions:
 		var potion: MmCardDefinition = ContentPotions.named(file_name)
 		if potion != null:  # validate() names one that is not.
@@ -253,4 +253,4 @@ func _holding() -> Array[MmCardDefinition]:
 
 
 static func _emblem(file_name: String) -> MmCardDefinition:
-	return load(EMBLEMS + file_name + ".tres") as MmCardDefinition
+	return load(EMBLEMS + file_name + ".card") as MmCardDefinition

@@ -1,0 +1,22 @@
+name: Witch's Mark
+mana_cost: {1}{R}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+    up_to: yes
+  effect: MayPay
+    cost: DiscardCards
+    effect: DrawCards
+      amount: 2
+      players: You
+  effect: CreateToken
+    token: res://content/tokens/wicked_role.card
+    attached_to: Target

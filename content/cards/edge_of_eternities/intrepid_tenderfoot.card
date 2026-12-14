@@ -1,0 +1,14 @@
+name: Intrepid Tenderfoot
+mana_cost: {1}{G}
+types: Creature — Insect Citizen
+power: 2
+toughness: 2
+rarity: common
+
+ability: Activated
+  mana_cost: {3}
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Source
+  sorcery_speed: yes

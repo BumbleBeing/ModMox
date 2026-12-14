@@ -1,0 +1,32 @@
+name: Gingerbread Hunter
+mana_cost: {4}{G}
+types: Creature — Giant
+power: 5
+toughness: 5
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/food.card
+
+adventure:
+  name: Puny Snack
+  mana_cost: {2}{B}
+  types: Instant — Adventure
+  rarity: common
+  ability: Spell
+    target:
+      filter: HasCardType
+        card_type: creature
+      among: players_and_permanents
+    effect: CreateContinuous
+      continuous: ModifyPowerToughness
+        power: -2
+        toughness: -2
+        affected: Target
+      duration: until_end_of_turn

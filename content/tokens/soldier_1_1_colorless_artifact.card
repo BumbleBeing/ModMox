@@ -1,0 +1,5 @@
+name: Soldier Token
+types: Artifact Creature — Soldier
+power: 1
+toughness: 1
+rarity: common

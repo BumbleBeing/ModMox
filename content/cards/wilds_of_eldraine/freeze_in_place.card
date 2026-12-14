@@ -1,0 +1,21 @@
+name: Freeze in Place
+mana_cost: {1}{U}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: opponent
+    among: players_and_permanents
+  effect: Tap
+    selection: Target
+  effect: PutCounters
+    kind: stun
+    amount: 3
+    recipients: Target
+  effect: Scry
+    amount: 2

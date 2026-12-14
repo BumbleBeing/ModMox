@@ -1,0 +1,31 @@
+name: Starport Security
+mana_cost: {W}
+types: Artifact Creature — Robot Soldier
+power: 1
+toughness: 1
+rarity: common
+
+ability: Activated
+  mana_cost: {3}{W}
+  generic_reduction: 2
+  reduction_condition: ValueAtLeast
+    value: Count
+      selection: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: HasCounters
+            kind: plus_one_plus_one
+          filter: ControlledBy
+            whose: you
+    amount: 1
+  cost: Tap
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsSource
+    among: players_and_permanents
+  effect: Tap
+    selection: Target

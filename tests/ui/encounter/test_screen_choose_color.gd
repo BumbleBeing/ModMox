@@ -97,8 +97,8 @@ func _open_paying() -> void:
 ## Opens the screen in a viewport of its own and plays to the Hero's main phase on Game Turn
 ## 1 with a Treasure their Hoard made and Savannah Lions in hand.
 func _open_with_a_treasure() -> void:
-	var treasure: MmCardDefinition = load("res://content/tokens/treasure.tres") as MmCardDefinition
-	var lions: MmCardDefinition = load("res://content/cards/alpha/savannah_lions.tres") as MmCardDefinition
+	var treasure: MmCardDefinition = load("res://content/tokens/treasure.card") as MmCardDefinition
+	var lions: MmCardDefinition = load("res://content/cards/alpha/savannah_lions.card") as MmCardDefinition
 	var hero_deck: Array[MmCardDefinition] = Scenario.cycled([Scenario.free_tokens("Hoard", treasure), lions,
 		Scenario.basic_land("Forest")])
 	var villain_deck: Array[MmCardDefinition] = Scenario.copies(Scenario.basic_land("Forest"), 40)

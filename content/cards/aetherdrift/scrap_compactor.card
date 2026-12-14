@@ -1,0 +1,27 @@
+name: Scrap Compactor
+mana_cost: {1}
+types: Artifact
+rarity: common
+
+ability: Activated
+  mana_cost: {3}
+  cost: Tap
+  cost: SacrificeThis
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 3
+    recipients: Target
+
+ability: Activated
+  mana_cost: {6}
+  cost: Tap
+  cost: SacrificeThis
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: Destroy
+    selection: Target

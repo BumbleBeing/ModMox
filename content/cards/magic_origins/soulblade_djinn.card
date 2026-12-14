@@ -1,0 +1,27 @@
+name: Soulblade Djinn
+mana_cost: {3}{U}{U}
+types: Creature — Djinn
+power: 4
+toughness: 3
+rarity: rare
+
+ability: Flying
+
+ability: Triggered
+  trigger: SpellCast
+    filter: Not
+      filter: HasCardType
+        card_type: creature
+    whose: you
+    during_whose_turn: any
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: 1
+      affected: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: ControlledBy
+            whose: you
+    duration: until_end_of_turn

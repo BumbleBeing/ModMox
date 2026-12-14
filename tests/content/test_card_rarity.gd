@@ -26,12 +26,14 @@ func test_authored_cards_have_the_rarity_they_were_given() -> void:
 		"alpha/ancestral_recall": MmCardDefinition.Rarity.POWER_NINE,
 	}
 	for card: String in expected:
-		var definition: MmCardDefinition = load(CARDS + card + ".tres") as MmCardDefinition
-		assert_eq(definition.rarity, expected[card], card)
+		var definition: MmCardDefinition = load(CARDS + card + ".card") as MmCardDefinition
+		assert_not_null(definition, card)
+		if definition != null:
+			assert_eq(definition.rarity, expected[card], card)
 
 
 func test_a_run_card_keeps_its_rarity_when_it_is_flattened() -> void:
 	var run_card: MmRunCard = MmRunCard.new()
-	run_card.base = load(CARDS + "alpha/shivan_dragon.tres") as MmCardDefinition
+	run_card.base = load(CARDS + "alpha/shivan_dragon.card") as MmCardDefinition
 
 	assert_eq(run_card.flatten().rarity, MmCardDefinition.Rarity.RARE)

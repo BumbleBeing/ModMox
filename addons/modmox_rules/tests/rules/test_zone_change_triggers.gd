@@ -165,22 +165,20 @@ func test_from_the_battlefield_to_any_zone_it_sees_a_creature_exiled() -> void:
 
 
 func test_any_zone_is_saved_and_a_trigger_left_as_made_loads_back_as_enters() -> void:
-	var path: String = "user://test_zone_change_triggers.tres"
 	var leaves: ZoneChangeTrigger = ZoneChangeTrigger.new()
 	leaves.origin = Zone.BATTLEFIELD
 	leaves.destination = Zone.ANY
 	var card: MmCardDefinition = Scenario.enchantment("Witness", [
 		Scenario.triggered(leaves, [Scenario.gain_life(1, Scenario.you())]),
 		Scenario.triggered(ZoneChangeTrigger.new(), [Scenario.gain_life(1, Scenario.you())])])
-	assert_eq(ResourceSaver.save(card, path), OK)
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(card, "test_zone_change_triggers")
 
-	var saved_leaves: ZoneChangeTrigger = (loaded.abilities[0] as TriggeredAbility).trigger as ZoneChangeTrigger
-	assert_eq([saved_leaves.origin, saved_leaves.destination], [Zone.BATTLEFIELD, Zone.ANY])
-	var saved_enters: ZoneChangeTrigger = (loaded.abilities[1] as TriggeredAbility).trigger as ZoneChangeTrigger
-	assert_eq([saved_enters.origin, saved_enters.destination], [Zone.ANY, Zone.BATTLEFIELD])
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var saved_leaves: ZoneChangeTrigger = (loaded.abilities[0] as TriggeredAbility).trigger as ZoneChangeTrigger
+		assert_eq([saved_leaves.origin, saved_leaves.destination], [Zone.BATTLEFIELD, Zone.ANY])
+		var saved_enters: ZoneChangeTrigger = (loaded.abilities[1] as TriggeredAbility).trigger as ZoneChangeTrigger
+		assert_eq([saved_enters.origin, saved_enters.destination], [Zone.ANY, Zone.BATTLEFIELD])
 
 
 ## The Villain's first main phase, with the Hero's Ankh on the battlefield ("Whenever a

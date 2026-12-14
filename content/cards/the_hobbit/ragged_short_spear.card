@@ -1,0 +1,25 @@
+name: Ragged Short Spear
+mana_cost: {1}{R}
+types: Artifact — Equipment
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: MayPay
+    cost: DiscardCards
+    effect: DrawCards
+      amount: 2
+      players: You
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 2
+    toughness: 0
+    affected: AttachedTo
+
+ability: Equip
+  mana_cost: {3}

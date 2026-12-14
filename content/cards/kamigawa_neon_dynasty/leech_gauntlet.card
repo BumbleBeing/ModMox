@@ -1,0 +1,20 @@
+name: Leech Gauntlet
+mana_cost: {1}{B}
+types: Artifact Creature — Equipment Leech
+power: 2
+toughness: 2
+rarity: uncommon
+
+ability: Lifelink
+
+ability: ContinuousStatic
+  effect: GainAbilities
+    ability: Lifelink
+    affected: AttachedTo
+
+ability: Reconfigure
+  mana_cost: {4}
+
+ability: Reconfigure
+  unattaches: yes
+  mana_cost: {4}

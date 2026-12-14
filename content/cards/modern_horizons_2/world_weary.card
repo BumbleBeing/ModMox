@@ -1,0 +1,22 @@
+name: World-Weary
+mana_cost: {3}{B}{B}
+types: Enchantment — Aura
+rarity: common
+
+ability: Enchant
+  filter: HasCardType
+    card_type: creature
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: -4
+    toughness: -4
+    affected: AttachedTo
+
+ability: Cycling
+  search: AllOf
+    filter: HasSupertype
+      supertype: basic
+    filter: HasCardType
+      card_type: land
+  mana_cost: {1}{B}

@@ -27,3 +27,7 @@ Left out until a card needs it (ADR 0001): an activated ability whose cost both 
 ## Second addendum: overload, an alternative cost that changes the spell
 
 Rise and Shine brought overload (engine ADR 0126), a third alternative cost that comes with its keyword, as flashback's and bestow's do. **Casting for it is a further cast from the hand, `CastSpellAction.is_overloaded`, offered after the cast for an alternative cost**: its cost is reduced, paid with any additional cost and leaves the mana value as this ADR says. Unlike Zahid's, it changes the spell, every "target" made "each", so the spell is marked overloaded on the stack, and a copy of it is too.
+
+## Third addendum: escape, an alternative cost from the graveyard
+
+Satyr's Cunning brought escape (engine ADR 0131), an alternative cost that comes with its keyword and is paid from the graveyard, as flashback's is. Casting for it is a cast of its own, `CastSpellAction.is_escaped`, offered after the card's flashback casts: its cost is reduced, paid with any additional cost and leaves the mana value as this ADR says, and its costs that ask a choice are asked before the mana. Its tap costs, if a card has any, are checked together with its mana as the addendum above checks a flashback cost's. Unlike overload's, it changes nothing about the spell, so nothing is stored on it, as nothing is for Zahid's. An alternative cost printed as a sentence, as Zahid's is, is still offered only from the hand.

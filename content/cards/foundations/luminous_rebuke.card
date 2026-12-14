@@ -1,0 +1,20 @@
+name: Luminous Rebuke
+mana_cost: {4}{W}
+types: Instant
+rarity: common
+
+ability: CostReduction
+  amount: 3
+  condition: Targets
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: IsTapped
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: Destroy
+    selection: Target

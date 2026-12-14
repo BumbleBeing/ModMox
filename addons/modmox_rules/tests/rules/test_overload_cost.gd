@@ -133,23 +133,23 @@ func test_a_copy_and_a_replay_keep_it_overloaded() -> void:
 
 
 func test_it_is_saved_with_its_card_and_cast_overloaded_from_the_file() -> void:
-	# A card loaded from its file holds its effects as parts of that file, each with a path of
-	# its own, so the overloaded copy must still reach the continuous effects' targets.
-	var path: String = "user://test_overload_cost.tres"
-	assert_eq(ResourceSaver.save(Scenario.free_rise("Rise", null, Scenario.mana_cost(4, [MmMana.Type.BLUE, MmMana.Type.BLUE])), path), OK)
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-	DirAccess.remove_absolute(path)
+	# A card loaded from a .tres holds its effects as parts of that file, each with a path of
+	# its own, so the overloaded copy must still reach the continuous effects' targets; so
+	# must one loaded from its Card Spec.
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+			Scenario.free_rise("Rise", null, Scenario.mana_cost(4, [MmMana.Type.BLUE, MmMana.Type.BLUE])), "test_overload_cost")
 
-	var overload: OverloadAbility = loaded.abilities[1] as OverloadAbility
-	assert_eq([overload.mana_cost.generic, overload.mana_cost.symbols], [4, [MmMana.Type.BLUE, MmMana.Type.BLUE]])
+	for loaded: MmCardDefinition in saved:
+		var overload: OverloadAbility = loaded.abilities[1] as OverloadAbility
+		assert_eq([overload.mana_cost.generic, overload.mana_cost.symbols], [4, [MmMana.Type.BLUE, MmMana.Type.BLUE]])
 
-	overload.mana_cost = Scenario.mana_cost(0)  # So that a hand of nothing but artifacts pays it.
-	var engine: MmEngine = _hero_main([_lamp(), _relic()], [loaded])
-	assert_eq(Scenario.cast_overloaded(engine, _rise(engine)), "")
-	assert_eq(Scenario.resolve_stack(engine), "")
+		overload.mana_cost = Scenario.mana_cost(0)  # So that a hand of nothing but artifacts pays it.
+		var engine: MmEngine = _hero_main([_lamp(), _relic()], [loaded])
+		assert_eq(Scenario.cast_overloaded(engine, _rise(engine)), "")
+		assert_eq(Scenario.resolve_stack(engine), "")
 
-	for animated: String in ["Lamp", "Relic"]:
-		assert_eq(Scenario.pt(engine, Scenario.permanent_named(engine, engine.hero().id, animated)), [4, 4], animated)
+		for animated: String in ["Lamp", "Relic"]:
+			assert_eq(Scenario.pt(engine, Scenario.permanent_named(engine, engine.hero().id, animated)), [4, 4], animated)
 
 
 func _rise(engine: MmEngine) -> int:

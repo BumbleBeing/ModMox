@@ -1,0 +1,24 @@
+name: Nephalia Smuggler
+mana_cost: {U}
+types: Creature — Human Rogue
+power: 1
+toughness: 1
+rarity: uncommon
+
+ability: Activated
+  mana_cost: {3}{U}
+  cost: Tap
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+      filter: Not
+        filter: IsSource
+    among: players_and_permanents
+  effect: Exile
+    selection: Target
+  effect: ReturnToBattlefield
+    selection: ExiledWithSource
+    counter_kind: plus_one_plus_one

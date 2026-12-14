@@ -1,0 +1,24 @@
+name: Snarling Gorehound
+mana_cost: {B}
+types: Creature — Dog
+power: 1
+toughness: 1
+rarity: common
+
+ability: Menace
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsSource
+      filter: Power
+        comparison: or_less
+        amount: 2
+    whose: you
+  effect: Surveil
+    amount: 1

@@ -215,20 +215,18 @@ func test_its_view_names_what_it_copies_for_the_gui() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_becoming_a_copy.tres"
-	assert_eq(ResourceSaver.save(Scenario.mirror(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		Scenario.mirror(), "test_becoming_a_copy")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var ability: ActivatedAbility = loaded.abilities[0] as ActivatedAbility
-	assert_true(ability.is_sorcery_speed)
-	var becomes: CreateContinuousEffect = ability.effects[0] as CreateContinuousEffect
-	assert_eq(becomes.duration, CreateContinuousEffect.Duration.INDEFINITELY)
-	var copy: BecomeCopyContinuousEffect = becomes.continuous as BecomeCopyContinuousEffect
-	assert_true(copy.keeps_this_ability)
-	assert_true(copy.copied is TargetSelection)
-	assert_true(copy.affected is SourceSelection)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var ability: ActivatedAbility = loaded.abilities[0] as ActivatedAbility
+		assert_true(ability.is_sorcery_speed)
+		var becomes: CreateContinuousEffect = ability.effects[0] as CreateContinuousEffect
+		assert_eq(becomes.duration, CreateContinuousEffect.Duration.INDEFINITELY)
+		var copy: BecomeCopyContinuousEffect = becomes.continuous as BecomeCopyContinuousEffect
+		assert_true(copy.keeps_this_ability)
+		assert_true(copy.copied is TargetSelection)
+		assert_true(copy.affected is SourceSelection)
 
 
 ## Activates the copying ability of [param copying] at [param copied] and lets it resolve.

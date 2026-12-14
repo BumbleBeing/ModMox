@@ -1,0 +1,10 @@
+name: Arcbound Mouser
+mana_cost: {W}
+types: Artifact Creature — Cat
+power: 0
+toughness: 0
+rarity: common
+
+ability: Lifelink
+
+ability: Modular

@@ -1,0 +1,12 @@
+name: Explore
+mana_cost: {1}{G}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  effect: AdditionalLandPlays
+    count: 1
+    players: You
+  effect: DrawCards
+    amount: 1
+    players: You

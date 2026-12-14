@@ -1,0 +1,9 @@
+name: Krenko's Command
+mana_cost: {1}{R}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  effect: CreateToken
+    token: res://content/tokens/goblin_1_1_red.card
+    amount: 2

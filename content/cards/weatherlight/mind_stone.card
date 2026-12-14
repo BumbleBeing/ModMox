@@ -1,0 +1,18 @@
+name: Mind Stone
+mana_cost: {2}
+types: Artifact
+rarity: common
+
+ability: Activated
+  cost: Tap
+  effect: AddMana
+    mana_type: colorless
+    amount: 1
+
+ability: Activated
+  mana_cost: {1}
+  cost: Tap
+  cost: SacrificeThis
+  effect: DrawCards
+    amount: 1
+    players: You

@@ -1,0 +1,13 @@
+name: Ancestral Recall
+mana_cost: {U}
+types: Instant
+rarity: power_nine
+
+ability: Spell
+  target:
+    filter: IsPlayer
+      whose: any
+    among: players_and_permanents
+  effect: DrawCards
+    amount: 3
+    players: Target

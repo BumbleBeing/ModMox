@@ -1,0 +1,20 @@
+name: Weaponize the Monsters
+mana_cost: {R}
+types: Enchantment
+rarity: uncommon
+
+ability: Activated
+  mana_cost: {2}
+  cost: SacrificePermanents
+    filter: HasCardType
+      card_type: creature
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+        whose: any
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 2
+    recipients: Target

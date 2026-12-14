@@ -1,0 +1,10 @@
+name: Mox Pearl
+mana_cost: {0}
+types: Artifact
+rarity: power_nine
+
+ability: Activated
+  cost: Tap
+  effect: AddMana
+    mana_type: white
+    amount: 1

@@ -1,0 +1,32 @@
+name: All That Glitters
+mana_cost: {1}{W}
+types: Enchantment — Aura
+rarity: uncommon
+
+ability: Enchant
+  filter: HasCardType
+    card_type: creature
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: Count
+      selection: Each
+        filter: AllOf
+          filter: AnyOf
+            filter: HasCardType
+              card_type: artifact
+            filter: HasCardType
+              card_type: enchantment
+          filter: ControlledBy
+            whose: you
+    toughness: Count
+      selection: Each
+        filter: AllOf
+          filter: AnyOf
+            filter: HasCardType
+              card_type: artifact
+            filter: HasCardType
+              card_type: enchantment
+          filter: ControlledBy
+            whose: you
+    affected: AttachedTo

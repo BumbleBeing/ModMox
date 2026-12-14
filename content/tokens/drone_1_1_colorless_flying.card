@@ -1,0 +1,14 @@
+name: Drone Token
+types: Artifact Creature — Drone
+power: 1
+toughness: 1
+rarity: common
+
+ability: Flying
+
+ability: CanBlockOnly
+  attackers: AllOf
+    filter: HasCardType
+      card_type: creature
+    filter: HasAbility
+      ability_kind: FlyingAbility

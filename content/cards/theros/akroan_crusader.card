@@ -1,0 +1,15 @@
+name: Akroan Crusader
+mana_cost: {R}
+types: Creature — Human Soldier
+power: 1
+toughness: 1
+rarity: common
+
+ability: Triggered
+  trigger: SpellCast
+    filter: Targets
+      filter: IsSource
+    whose: you
+    during_whose_turn: any
+  effect: CreateToken
+    token: res://content/tokens/soldier_1_1_red_haste.card

@@ -1,0 +1,10 @@
+name: Banehound
+mana_cost: {B}
+types: Creature — Nightmare Dog
+power: 1
+toughness: 1
+rarity: common
+
+ability: Lifelink
+
+ability: Haste

@@ -1,0 +1,28 @@
+name: Poisoner's Apprentice
+mana_cost: {2}{B}
+types: Creature — Orc Warlock
+power: 2
+toughness: 2
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: opponent
+    among: players_and_permanents
+  effect: If
+    condition: GainedLifeThisTurn
+    effect: CreateContinuous
+      continuous: ModifyPowerToughness
+        power: -4
+        toughness: -4
+        affected: Target
+      duration: until_end_of_turn

@@ -1,0 +1,17 @@
+name: Witch's Cauldron
+mana_cost: {B}
+types: Artifact
+rarity: uncommon
+
+ability: Activated
+  mana_cost: {1}{B}
+  cost: Tap
+  cost: SacrificePermanents
+    filter: HasCardType
+      card_type: creature
+  effect: GainLife
+    amount: 1
+    players: You
+  effect: DrawCards
+    amount: 1
+    players: You

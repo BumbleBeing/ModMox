@@ -1,0 +1,15 @@
+name: Impact Tremors
+mana_cost: {1}{R}
+types: Enchantment
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: HasCardType
+      card_type: creature
+    whose: you
+  effect: DealDamage
+    amount: 1
+    recipients: EachOpponent

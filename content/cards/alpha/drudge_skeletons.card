@@ -1,0 +1,11 @@
+name: Drudge Skeletons
+mana_cost: {1}{B}
+types: Creature — Skeleton
+power: 1
+toughness: 1
+rarity: common
+
+ability: Activated
+  mana_cost: {B}
+  effect: Regenerate
+    selection: Source

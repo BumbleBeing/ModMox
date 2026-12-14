@@ -113,17 +113,15 @@ func test_two_instances_each_trigger_and_each_compares_on_its_own() -> void:
 
 
 func test_evolve_is_saved_with_its_card() -> void:
-	var path: String = "user://test_evolve.tres"
-	assert_eq(ResourceSaver.save(Scenario.evolver(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		Scenario.evolver(), "test_evolve")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var evolve: EvolveAbility = loaded.abilities[0] as EvolveAbility
-	assert_not_null(evolve)
-	assert_true(evolve.trigger is ZoneChangeTrigger)
-	assert_not_null(evolve.condition)
-	assert_eq(evolve.effects.size(), 1)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var evolve: EvolveAbility = loaded.abilities[0] as EvolveAbility
+		assert_not_null(evolve)
+		assert_true(evolve.trigger is ZoneChangeTrigger)
+		assert_not_null(evolve.condition)
+		assert_eq(evolve.effects.size(), 1)
 
 
 # --- Helpers ---------------------------------------------------------------------------

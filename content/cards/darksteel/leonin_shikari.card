@@ -1,0 +1,8 @@
+name: Leonin Shikari
+mana_cost: {1}{W}
+types: Creature — Cat Soldier
+power: 2
+toughness: 2
+rarity: rare
+
+ability: InstantSpeedEquip

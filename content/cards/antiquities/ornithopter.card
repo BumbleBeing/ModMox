@@ -1,0 +1,8 @@
+name: Ornithopter
+mana_cost: {0}
+types: Artifact Creature — Thopter
+power: 0
+toughness: 2
+rarity: common
+
+ability: Flying

@@ -19,7 +19,7 @@ const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const Soak := preload("res://addons/modmox_ai/tests/test_soak.gd")
 ## The slowest a Normal priority decision may be, in milliseconds.
 const WORST_DECISION_MSEC: int = 2000
-const CARDS: String = "res://content/cards/alpha/%s.tres"
+const CARDS: String = "res://content/cards/alpha/%s.card"
 const ALL_SEEDS: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8]
 const DECISION_CAP: int = 5000
 ## duplicate_state() calls timed at the start of each turn, averaged.

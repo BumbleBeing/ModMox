@@ -1,0 +1,23 @@
+name: Werebear
+mana_cost: {1}{G}
+types: Creature — Human Bear Druid
+power: 1
+toughness: 1
+rarity: common
+
+ability: Activated
+  cost: Tap
+  effect: AddMana
+    mana_type: green
+    amount: 1
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 3
+    toughness: 3
+    affected: Source
+  condition: ValueAtLeast
+    value: CardsInZone
+      zone: graveyard
+      whose: you
+    amount: 7

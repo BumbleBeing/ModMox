@@ -1,0 +1,21 @@
+name: Furnace Hellkite
+mana_cost: {5}{R}{R}
+types: Artifact Creature — Dragon
+power: 5
+toughness: 5
+rarity: uncommon
+
+ability: Affinity
+  filter: HasCardType
+    card_type: artifact
+
+ability: Flying
+
+ability: Activated
+  mana_cost: {R}
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: 0
+      affected: Source
+    duration: until_end_of_turn

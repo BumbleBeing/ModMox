@@ -1,0 +1,16 @@
+name: Laid to Rest
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsToken
+    whose: you
+  effect: GainLife
+    amount: 2
+    players: You

@@ -1,0 +1,30 @@
+name: Might of the Masses
+mana_cost: {G}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: Product
+        value: Count
+          selection: Each
+            filter: AllOf
+              filter: HasCardType
+                card_type: creature
+              filter: ControlledBy
+                whose: you
+      toughness: Product
+        value: Count
+          selection: Each
+            filter: AllOf
+              filter: HasCardType
+                card_type: creature
+              filter: ControlledBy
+                whose: you
+      affected: Target
+    duration: until_end_of_turn

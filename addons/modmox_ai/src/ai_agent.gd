@@ -18,8 +18,12 @@ const MOST_PICKS_SIMULATED: int = 10
 const MOST_TYPES_SIMULATED: int = 3
 ## What a CHEAP Agent adds to an untapped permanent's worth as the target of its own Aura.
 const UNTAPPED_AURA_TARGET_BONUS: int = 1000
+## What a CHEAP Agent adds to the worth of a target in favored_target_ids, more than any
+## creature is worth.
+const FAVORED_TARGET_BONUS: int = 1 << 20
 ## How much each step of use counts, against mana value, in ranking a card in another
-## player's graveyard to take from them (_card_they_could_use()): more than any mana value.
+## player's graveyard to take from them (_card_they_could_use()), or one in its own to exile
+## for a cost (_least_needed_in_graveyard()): more than any mana value.
 const GRAVEYARD_USE_WEIGHT: int = 1000
 ## The least life the AI keeps when it pays life for a land to enter untapped, as Temple
 ## Garden's "you may pay 2 life" (engine ADR 0052).
@@ -87,6 +91,11 @@ var difficulty: AiDifficulty
 ## A CHEAP Agent plays no land on this Game Turn or any before it: set in the rollout of a
 ## land held back, so holding it there means not playing it this turn (_is_land_worth_playing()).
 var holds_lands_through_turn: int = 0
+## The creatures a CHEAP Agent aims a target at before any other on the side the effect is
+## for: set by the Combat Oracle to the creatures in its fight, so the other player's answer
+## lands where it matters there (ADR 0020's addendum of 2026-12-14). Damage that one of them
+## would survive is not wasted on it, since combat damage adds to it.
+var favored_target_ids: Array[int] = []
 ## The priority decision a CHEAP Agent last answered with _cheap_priority(), its answer, and
 ## the plays it has given there that the engine rewound. A cast that could not be paid for
 ## is rewound as if it never began (CR 728, ADR 0015), which hands back the very decision it
@@ -298,7 +307,7 @@ func _choose_play(decision: PriorityDecision, world: MmGameState, source: MmSimu
 			held_removal = held_removal or tag == AiTiming.Tag.REMOVAL
 			continue
 		var effects: Array[MmEffect] = AiTiming.effects_of_action(world, action)
-		if _only_adds_mana(effects) and not _mana_unlocks_a_play(decision, index, source, rng):
+		if AiTiming.only_adds_mana(effects) and not _mana_unlocks_a_play(decision, index, source, rng):
 			continue
 		lasts_the_turn = lasts_the_turn or AiTiming.is_trick(tag) \
 			or (difficulty.judges_until_end_of_turn_effects_after_the_turn and AiTiming.lasts_the_turn(effects))
@@ -508,7 +517,7 @@ func _mana_unlocks_a_play(decision: PriorityDecision, index: int, source: MmSimu
 		var ability: ActivatedAbility = AiTiming.activated_ability_of(state, action)
 		if ability != null and ability.is_mana_ability():
 			continue
-		if _only_adds_mana(AiTiming.effects_of_action(state, action)):
+		if AiTiming.only_adds_mana(AiTiming.effects_of_action(state, action)):
 			continue
 		if AiTiming.is_in_window(state, me, AiTiming.tag_of_action(state, action)):
 			return true
@@ -520,11 +529,11 @@ func _mana_unlocks_a_play(decision: PriorityDecision, index: int, source: MmSimu
 func _play_key(action: MmAction) -> String:
 	if action is CastSpellAction:
 		var cast: CastSpellAction = action as CastSpellAction
-		return "cast %d%s%s%s%s%s%s" % [cast.object_id, " adventure" if cast.as_adventure else "",
+		return "cast %d%s%s%s%s%s%s%s" % [cast.object_id, " adventure" if cast.as_adventure else "",
 			" bestowed" if cast.is_bestowed else "", " alternative" if cast.is_for_alternative_cost else "",
 			" other additional" if cast.is_for_other_additional_cost else "",
 			" flashback %d" % cast.flashback_index if cast.flashback_index > 0 else "",
-			" overloaded" if cast.is_overloaded else ""]
+			" overloaded" if cast.is_overloaded else "", " escaped" if cast.is_escaped else ""]
 	if action is ActivateAbilityAction:
 		var activate: ActivateAbilityAction = action as ActivateAbilityAction
 		return "activate %d %d %d" % [activate.object_id, activate.ability_index, activate.mana_type]
@@ -585,15 +594,17 @@ func _cheap_play(decision: PriorityDecision, world: MmGameState, passing: int) -
 	return best
 
 
-## How much life casting [param cast] would cost: the "Pay N life" of the flashback cost it is
-## cast with, for a card in a graveyard (CR 702.34a), and nothing from the hand.
+## How much life casting [param cast] would cost: the "Pay N life" of the flashback or escape
+## cost it is cast with, for a card in a graveyard (CR 702.34a, 702.138a), and nothing from
+## the hand.
 static func _life_it_would_pay(world: MmGameState, cast: CastSpellAction) -> int:
 	var card: MmGameObject = world.object(cast.object_id)
 	if card.zone().kind != MmZone.Kind.GRAVEYARD:
 		return 0
-	var flashback: FlashbackAbility = CastProcedure.flashback_of(world.characteristics_of(card), cast.flashback_index)
 	var life: int = 0
-	for cost: MmCost in flashback.costs:
+	var costs: Array[MmCost] = CastProcedure.graveyard_costs_of(world.characteristics_of(card), cast.flashback_index,
+		cast.is_escaped)
+	for cost: MmCost in costs:
 		if cost is PayLifeCost:
 			life += (cost as PayLifeCost).amount
 	return life
@@ -855,9 +866,13 @@ func _cheap_target(decision: ChooseTargetDecision, world: MmGameState) -> int:
 		var value: int = AiBoardEvaluator.creature_value(world, target, profile)
 		if tag == AiTiming.Tag.COUNTER:
 			value = world.characteristics_of(target).mana_value()
+		var is_favored: bool = favored_target_ids.has(candidate.id)
+		if is_favored:
+			value += FAVORED_TARGET_BONUS
 		var is_wasted: bool = not _can_pay_ward_of(world, me, target, decision.stack_object_id) \
 			or _leaves_it_unpaid(world, me, decision.stack_object_id, candidate) \
-			or (harmful and damage > 0 and world.characteristics_of(target).toughness - target.damage_marked > damage) \
+			or (harmful and damage > 0 and not is_favored \
+				and world.characteristics_of(target).toughness - target.damage_marked > damage) \
 			or (stopped_by_indestructible and world.characteristics_of(target).has_ability(IndestructibleAbility)) \
 			or (taps and target.is_tapped) \
 			or (untaps and not target.is_tapped) \
@@ -892,7 +907,8 @@ static func _puts_target_on_bottom(effects: Array[MmEffect], target_index: int) 
 
 
 ## Among the candidates, the card in another player's graveyard they could most use, or -1
-## when none is theirs: one they could cast again with flashback (CR 702.34a), then the
+## when none is theirs: one they could cast again with flashback or escape (CR 702.34a,
+## 702.138a), then the
 ## creature card that costs the most, which a card returning it would bring back, then the
 ## card that costs the most. The first of equals.
 static func _card_they_could_use(decision: ChooseTargetDecision, world: MmGameState) -> int:
@@ -906,7 +922,7 @@ static func _card_they_could_use(decision: ChooseTargetDecision, world: MmGameSt
 			continue
 		var characteristics: MmCharacteristics = world.characteristics_of(card)
 		var use: int = 0
-		if CastProcedure.flashback_of(characteristics) != null:
+		if CastProcedure.may_be_cast_from_graveyard(characteristics):
 			use = 2
 		elif characteristics.has_card_type(MmCardTypes.CardType.CREATURE):
 			use = 1
@@ -1226,16 +1242,21 @@ func _order_triggers(decision: OrderTriggersDecision, source: MmSimulationSource
 ## its hand, so CHEAP takes the one with the greatest mana value, as it does for a card of
 ## its hand put onto the battlefield (engine ADR 0057's sixth addendum). A card of its graveyard
 ## exiled to pay a cost (engine ADR 0088) is the one with the least mana value, in both
-## modes, since no simulation sees a graveyard. What a permanent enters as a copy of (engine
+## modes, since no simulation sees a graveyard, leaving for last a card it could cast from
+## there with flashback or escape (engine ADR 0131). What a permanent enters as a copy of (engine
 ## ADR 0052's second addendum) is worth what it copies, so CHEAP takes the most valuable,
-## whoever controls it.
+## whoever controls it. A card of its hand put on the bottom of its library to pay a cost
+## (engine ADR 0088's tenth addendum) is chosen as a discard is, in both modes
+## (_put_on_bottom()).
 func _choose_object(decision: ChooseObjectDecision, world: MmGameState, source: MmSimulationSource, rng: MmRng) -> int:
 	if decision.candidates.size() == 1:
 		_reason = Reason.ONLY_CHOICE
 		return 0
 	_reason = Reason.BEST_SCORE
 	if decision.purpose == ChooseObjectDecision.Purpose.EXILE_FROM_GRAVEYARD:
-		return _least_mana_value(decision.candidates, world)
+		return _least_needed_in_graveyard(decision.candidates, world)
+	if decision.purpose == ChooseObjectDecision.Purpose.PUT_ON_BOTTOM:
+		return _put_on_bottom(decision, world)
 	if mode == Mode.FULL:
 		var options: Array[int] = []
 		for index: int in decision.candidates.size():
@@ -1259,6 +1280,21 @@ func _choose_object(decision: ChooseObjectDecision, world: MmGameState, source: 
 	return least
 
 
+## The index of the card of its hand that a cost said yes to puts on the bottom of its
+## library (engine ADR 0088's tenth addendum): the one it would discard, as cleanup's discard
+## is chosen (_least_useful()), since a card under its library is as lost to it as one in its
+## graveyard. Simulating each card was turned down: it would weigh a card only by what it is
+## worth in hand, where a land is worth least, and so give up a land even while it is short
+## of lands.
+func _put_on_bottom(decision: ChooseObjectDecision, world: MmGameState) -> int:
+	var ids: Array[int] = []
+	for candidate: MmReference in decision.candidates:
+		ids.append(candidate.id)
+	var lands: int = _lands_controlled(world, decision.player_id)
+	var least: int = _least_useful(ids, 1, world, decision.player_id, maxi(6 - lands, 0))[0]
+	return ids.find(least)
+
+
 ## The index of the permanent in [param candidates] the Board Evaluator values most, the
 ## first of those tied.
 func _most_valuable(candidates: Array[MmReference], world: MmGameState) -> int:
@@ -1273,17 +1309,23 @@ func _most_valuable(candidates: Array[MmReference], world: MmGameState) -> int:
 	return best
 
 
-## The index of the card in [param candidates] with the least mana value, the first of
-## those tied.
-static func _least_mana_value(candidates: Array[MmReference], world: MmGameState) -> int:
+## The index of the card of its graveyard in [param candidates] it needs least there: the one
+## with the least mana value among those it could not cast from there, or with none such, among
+## those it could (flashback or escape, engine ADR 0131); the first of those tied.
+static func _least_needed_in_graveyard(candidates: Array[MmReference], world: MmGameState) -> int:
 	var least: int = 0
-	var least_value: int = -1
+	var least_rank: int = -1
 	for index: int in candidates.size():
 		var card: MmGameObject = world.object(candidates[index].id)
-		var value: int = world.characteristics_of(card).mana_value() if card != null else 0
-		if least_value == -1 or value < least_value:
+		var rank: int = 0
+		if card != null:
+			var characteristics: MmCharacteristics = world.characteristics_of(card)
+			rank = characteristics.mana_value()
+			if CastProcedure.may_be_cast_from_graveyard(characteristics):
+				rank += GRAVEYARD_USE_WEIGHT
+		if least_rank == -1 or rank < least_rank:
 			least = index
-			least_value = value
+			least_rank = rank
 	return least
 
 
@@ -1822,7 +1864,7 @@ func _attackers(decision: DeclareAttackersDecision, world: MmGameState, source: 
 	# Held here for the whole plan: a Callable to a method does not keep its object alive.
 	var oracle: AiCombatOracle = null
 	if mode == Mode.FULL:
-		oracle = AiCombatOracle.new(source, rng.next_seed(), profile)
+		oracle = AiCombatOracle.new(source, rng.next_seed(), profile, difficulty)
 		blockable = oracle.blockable(decision.candidate_ids)
 		duel = oracle.duel_among
 	else:
@@ -1840,20 +1882,23 @@ func _attackers(decision: DeclareAttackersDecision, world: MmGameState, source: 
 func _blockers(decision: DeclareBlockersDecision, world: MmGameState, source: MmSimulationSource, rng: MmRng) -> Array:
 	var duel: Callable
 	var gang: Callable = Callable()
+	var duel_damage: Callable = Callable()
 	var oracle: AiCombatOracle = null
 	if mode == Mode.FULL:
-		oracle = AiCombatOracle.new(source, rng.next_seed(), profile)
+		oracle = AiCombatOracle.new(source, rng.next_seed(), profile, difficulty)
 		duel = oracle.duel
-		gang = func(attacker_id: int, blocker_ids: Array[int]) -> Array[int]:
+		duel_damage = oracle.duel_damage
+		gang = func(attacker_id: int, blocker_ids: Array[int]) -> AiFightResult:
 			var blocks: Array = []
 			for blocker_id: int in blocker_ids:
 				blocks.append([blocker_id, attacker_id])
 			var no_attackers: Array[int] = []
-			return oracle.fight(no_attackers, blocks).dead_ids
+			return oracle.fight(no_attackers, blocks)
 	else:
 		duel = func(attacker_id: int, blocker_id: int) -> Array[bool]:
 			return AiQuickCombat.duel(world, attacker_id, blocker_id)
-	var planner: AiBlockPlanner = AiBlockPlanner.new(world, decision.player_id, profile, decision, duel, gang)
+	var planner: AiBlockPlanner = AiBlockPlanner.new(world, decision.player_id, profile, decision, duel, gang, duel_damage,
+		difficulty.gang_blocks_as_many_as_needed)
 	var blocks: Array = planner.plan()
 	_reason = Reason.LIFE_IN_DANGER if planner.was_in_danger or planner.was_lethal else Reason.SAFE_BLOCKS
 	return blocks
@@ -2163,13 +2208,6 @@ func _adds_mana(effects: Array[MmEffect]) -> bool:
 		if effect is AddManaEffect:
 			return true
 	return false
-
-
-func _only_adds_mana(effects: Array[MmEffect]) -> bool:
-	for effect: MmEffect in effects:
-		if not effect is AddManaEffect:
-			return false
-	return not effects.is_empty()
 
 
 func _creatures_of(world: MmGameState, player_id: int) -> Array[MmGameObject]:

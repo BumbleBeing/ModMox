@@ -1,0 +1,33 @@
+name: Phalanx Tactics
+mana_cost: {1}{W}
+types: Instant
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 2
+      toughness: 1
+      affected: Target
+    duration: until_end_of_turn
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: 1
+      affected: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: ControlledBy
+            whose: you
+          filter: Not
+            filter: IsInSelection
+              selection: Target
+    duration: until_end_of_turn

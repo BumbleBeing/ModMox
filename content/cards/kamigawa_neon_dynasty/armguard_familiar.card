@@ -1,0 +1,26 @@
+name: Armguard Familiar
+mana_cost: {1}{U}
+types: Artifact Creature — Equipment Beast
+power: 2
+toughness: 1
+rarity: common
+
+ability: Ward
+  mana_cost: {2}
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 2
+    toughness: 1
+    affected: AttachedTo
+  effect: GainAbilities
+    ability: Ward
+      mana_cost: {2}
+    affected: AttachedTo
+
+ability: Reconfigure
+  mana_cost: {4}
+
+ability: Reconfigure
+  unattaches: yes
+  mana_cost: {4}

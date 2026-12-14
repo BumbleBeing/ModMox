@@ -1,0 +1,16 @@
+name: Trail of Evidence
+mana_cost: {2}{U}
+types: Enchantment
+rarity: uncommon
+
+ability: Triggered
+  trigger: SpellCast
+    filter: AnyOf
+      filter: HasCardType
+        card_type: instant
+      filter: HasCardType
+        card_type: sorcery
+    whose: you
+    during_whose_turn: any
+  effect: CreateToken
+    token: res://content/tokens/clue.card

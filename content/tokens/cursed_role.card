@@ -1,0 +1,13 @@
+name: Cursed Role
+types: Enchantment — Aura Role
+rarity: common
+
+ability: Enchant
+  filter: HasCardType
+    card_type: creature
+
+ability: ContinuousStatic
+  effect: SetPowerToughness
+    power: 1
+    toughness: 1
+    affected: AttachedTo

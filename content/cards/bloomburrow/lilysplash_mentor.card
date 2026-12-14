@@ -1,0 +1,27 @@
+name: Lilysplash Mentor
+mana_cost: {2}{G}{U}
+types: Creature — Frog Druid
+power: 4
+toughness: 4
+rarity: uncommon
+
+ability: Reach
+
+ability: Activated
+  mana_cost: {1}{G}{U}
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+      filter: Not
+        filter: IsSource
+    among: players_and_permanents
+  effect: Exile
+    selection: Target
+  effect: ReturnToBattlefield
+    selection: ExiledWithSource
+    counters: 1
+    counter_kind: plus_one_plus_one
+  sorcery_speed: yes

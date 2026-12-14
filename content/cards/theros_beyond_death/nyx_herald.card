@@ -1,0 +1,37 @@
+name: Nyx Herald
+mana_cost: {2}{G}
+types: Enchantment Creature — Centaur Shaman
+power: 2
+toughness: 3
+rarity: uncommon
+
+ability: Triggered
+  trigger: StepBegan
+    step: beginning_of_combat
+    whose: you
+  target:
+    filter: AllOf
+      filter: ControlledBy
+        whose: you
+      filter: AnyOf
+        filter: AllOf
+          filter: IsEnchanted
+          filter: HasCardType
+            card_type: creature
+        filter: AllOf
+          filter: HasCardType
+            card_type: enchantment
+          filter: HasCardType
+            card_type: creature
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: 1
+      affected: Target
+    duration: until_end_of_turn
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: Trample
+      affected: Target
+    duration: until_end_of_turn

@@ -112,17 +112,15 @@ func test_the_doll_itself_is_not_another_creature() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_discarding.tres"
-	assert_eq(ResourceSaver.save(Scenario.doll(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		Scenario.doll(), "test_discarding")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var unless: IfEffect = (loaded.abilities[0] as TriggeredAbility).effects[1] as IfEffect
-	assert_true(unless.is_unless)
-	assert_true(unless.effect is DiscardEffect)
-	assert_eq(((unless.effect as DiscardEffect).amount as ConstantValue).value, 1)
-	assert_true((unless.effect as DiscardEffect).players is YouSelection)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var unless: IfEffect = (loaded.abilities[0] as TriggeredAbility).effects[1] as IfEffect
+		assert_true(unless.is_unless)
+		assert_true(unless.effect is DiscardEffect)
+		assert_eq(((unless.effect as DiscardEffect).amount as ConstantValue).value, 1)
+		assert_true((unless.effect as DiscardEffect).players is YouSelection)
 
 
 # --- Helpers ---------------------------------------------------------------------------

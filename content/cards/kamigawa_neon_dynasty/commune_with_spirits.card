@@ -1,0 +1,13 @@
+name: Commune with Spirits
+mana_cost: {G}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  effect: LookAtTopCards
+    amount: 4
+    filter: AnyOf
+      filter: HasCardType
+        card_type: enchantment
+      filter: HasCardType
+        card_type: land

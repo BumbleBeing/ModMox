@@ -1,0 +1,17 @@
+name: Nishoba Brawler
+mana_cost: {1}{G}
+types: Creature — Cat Warrior
+power: 0
+toughness: 3
+rarity: uncommon
+
+ability: Trample
+
+ability: CharacteristicDefining
+  power: BasicLandTypeCount
+    selection: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: land
+        filter: ControlledBy
+          whose: you

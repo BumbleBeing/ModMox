@@ -1,0 +1,21 @@
+name: Headless Rider
+mana_cost: {2}{B}
+types: Creature — Zombie
+power: 3
+toughness: 1
+rarity: rare
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: AnyOf
+      filter: IsSource
+      filter: AllOf
+        filter: Not
+          filter: IsToken
+        filter: HasSubtype
+          subtype: Zombie
+    whose: you
+  effect: CreateToken
+    token: res://content/tokens/zombie_2_2_black.card

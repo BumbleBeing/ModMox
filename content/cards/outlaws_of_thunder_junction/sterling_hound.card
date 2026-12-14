@@ -1,0 +1,15 @@
+name: Sterling Hound
+mana_cost: {3}
+types: Artifact Creature — Dog
+power: 3
+toughness: 2
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: Surveil
+    amount: 2

@@ -1,0 +1,20 @@
+name: Powerstone Fracture
+mana_cost: {1}{B}
+types: Sorcery
+rarity: common
+
+ability: AdditionalCost
+  cost: SacrificePermanents
+    filter: AnyOf
+      filter: HasCardType
+        card_type: artifact
+      filter: HasCardType
+        card_type: creature
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: Destroy
+    selection: Target

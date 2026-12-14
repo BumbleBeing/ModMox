@@ -99,16 +99,13 @@ func test_an_activated_ability_can_cost_a_counter() -> void:
 
 
 func test_may_pay_is_saved_with_its_card() -> void:
-	var path: String = "user://test_may_pay.tres"
-	assert_eq(ResourceSaver.save(_guide(1), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(_guide(1), "test_may_pay")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var paying: MayPayEffect = (loaded.abilities[1] as TriggeredAbility).effects[0] as MayPayEffect
-	assert_not_null(paying)
-	assert_eq((paying.cost as RemoveCountersCost).amount, 1)
-	assert_true(paying.effect is PutCountersEffect)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var paying: MayPayEffect = (loaded.abilities[1] as TriggeredAbility).effects[0] as MayPayEffect
+		assert_not_null(paying)
+		assert_eq((paying.cost as RemoveCountersCost).amount, 1)
+		assert_true(paying.effect is PutCountersEffect)
 
 
 func test_it_reaches_what_it_affects_through_the_effect_it_wraps() -> void:
@@ -168,16 +165,13 @@ func test_a_mana_cost_that_cannot_be_paid_is_not_asked() -> void:
 
 
 func test_a_mana_cost_is_saved_with_its_card() -> void:
-	var path: String = "user://test_may_pay_mana.tres"
-	assert_eq(ResourceSaver.save(_smith(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(_smith(), "test_may_pay_mana")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var paying: MayPayEffect = (loaded.abilities[0] as TriggeredAbility).effects[0] as MayPayEffect
-	assert_null(paying.cost)
-	assert_eq(paying.mana_cost.generic, 1)
-	assert_true(paying.effect is GainLifeEffect)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var paying: MayPayEffect = (loaded.abilities[0] as TriggeredAbility).effects[0] as MayPayEffect
+		assert_null(paying.cost)
+		assert_eq(paying.mana_cost.generic, 1)
+		assert_true(paying.effect is GainLifeEffect)
 
 
 # --- The decision of the effect it holds (Trail of Crumbs) -------------------------------

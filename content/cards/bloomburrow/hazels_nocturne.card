@@ -1,0 +1,23 @@
+name: Hazel's Nocturne
+mana_cost: {3}{B}
+types: Instant
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: OwnedBy
+        whose: you
+    among: graveyard_cards
+    most: 2
+    up_to: yes
+  effect: ReturnToHand
+    selection: Target
+  effect: LoseLife
+    amount: 2
+    players: EachOpponent
+  effect: GainLife
+    amount: 2
+    players: You

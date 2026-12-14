@@ -6,8 +6,8 @@ extends GutTest
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const DefaultAnswerAgent := preload("res://addons/modmox_rules/tests/support/default_answer_agent.gd")
-const FOREST: String = "res://content/cards/alpha/forest.tres"
-const BIG_GULP: String = "res://content/potions/big_gulp.tres"
+const FOREST: String = "res://content/cards/alpha/forest.card"
+const BIG_GULP: String = "res://content/potions/big_gulp.card"
 const HERO: int = MmEncounterSetup.HERO_PLAYER_ID
 const VILLAIN: int = MmEncounterSetup.VILLAIN_PLAYER_ID
 

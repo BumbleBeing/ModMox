@@ -1,0 +1,11 @@
+name: Lionsguard Helm
+rarity: common
+
+ability: Activated
+  mana_cost: {1}{W}
+  effect: LookAtTopCards
+    amount: 5
+    filter: HasCardType
+      card_type: creature
+  once_each_game: yes
+  sorcery_speed: yes

@@ -1,0 +1,14 @@
+name: Lorescale Coatl
+mana_cost: {1}{G}{U}
+types: Creature — Snake
+power: 2
+toughness: 2
+rarity: uncommon
+
+ability: Triggered
+  trigger: CardDrawn
+    whose: you
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Source

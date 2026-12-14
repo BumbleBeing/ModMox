@@ -12,14 +12,14 @@ extends Control
 
 const SCREEN: Vector2 = Vector2(1920, 1080)
 const CARDS: String = "res://content/cards/"
-const PLAINS: String = CARDS + "alpha/plains.tres"
-const HERO_CREATURES: Array[String] = [CARDS + "alpha/savannah_lions.tres", CARDS + "mirrodin/taj_nar_swordsmith.tres"]
+const PLAINS: String = CARDS + "alpha/plains.card"
+const HERO_CREATURES: Array[String] = [CARDS + "alpha/savannah_lions.card", CARDS + "mirrodin/taj_nar_swordsmith.card"]
 const VILLAIN_CREATURES: Array[String] = [
-	CARDS + "darksteel/leonin_shikari.tres", CARDS + "phyrexia_all_will_be_one/leonin_lightbringer.tres",
+	CARDS + "darksteel/leonin_shikari.card", CARDS + "phyrexia_all_will_be_one/leonin_lightbringer.card",
 ]
 const HAND: Array[String] = [
-	CARDS + "alpha/serra_angel.tres", CARDS + "alpha/white_knight.tres", CARDS + "theros/leonin_snarecaster.tres",
-	CARDS + "alpha/savannah_lions.tres", PLAINS,
+	CARDS + "alpha/serra_angel.card", CARDS + "alpha/white_knight.card", CARDS + "theros/leonin_snarecaster.card",
+	CARDS + "alpha/savannah_lions.card", PLAINS,
 ]
 
 # The new places, in place of EncounterLayout's "info", "pass", "hold" and "hero_hand".

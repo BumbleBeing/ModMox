@@ -1,0 +1,15 @@
+name: Sunspear Shikari
+mana_cost: {1}{W}
+types: Creature — Cat Soldier
+power: 2
+toughness: 2
+rarity: common
+
+ability: ContinuousStatic
+  effect: GainAbilities
+    ability: FirstStrike
+    ability: Lifelink
+    affected: Source
+  condition: SelectionMatches
+    selection: Source
+    filter: IsEquipped

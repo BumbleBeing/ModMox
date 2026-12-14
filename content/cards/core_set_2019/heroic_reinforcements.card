@@ -1,0 +1,30 @@
+name: Heroic Reinforcements
+mana_cost: {2}{R}{W}
+types: Sorcery
+rarity: uncommon
+
+ability: Spell
+  effect: CreateToken
+    token: res://content/tokens/soldier_1_1_white.card
+    amount: 2
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: 1
+      affected: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: ControlledBy
+            whose: you
+    duration: until_end_of_turn
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: Haste
+      affected: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: ControlledBy
+            whose: you
+    duration: until_end_of_turn

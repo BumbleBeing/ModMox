@@ -1,0 +1,27 @@
+name: Mightstone's Animation
+mana_cost: {3}{U}
+types: Enchantment — Aura
+rarity: common
+
+ability: Enchant
+  filter: HasCardType
+    card_type: artifact
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: DrawCards
+    amount: 1
+    players: You
+
+ability: ContinuousStatic
+  effect: AddCardTypes
+    card_types: creature
+    affected: AttachedTo
+  effect: SetPowerToughness
+    power: 4
+    toughness: 4
+    affected: AttachedTo

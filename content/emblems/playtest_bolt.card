@@ -1,0 +1,15 @@
+name: Playtest Bolt
+rarity: common
+
+ability: Activated
+  mana_cost: {0}
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+        whose: any
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 20
+    recipients: Target

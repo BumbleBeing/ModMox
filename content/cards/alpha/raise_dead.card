@@ -1,0 +1,15 @@
+name: Raise Dead
+mana_cost: {B}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: OwnedBy
+        whose: you
+    among: graveyard_cards
+  effect: ReturnToHand
+    selection: Target

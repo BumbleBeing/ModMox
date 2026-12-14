@@ -1,0 +1,14 @@
+name: Censor
+mana_cost: {1}{U}
+types: Instant
+rarity: uncommon
+
+ability: Spell
+  target:
+    among: spells
+  effect: Counter
+    selection: Target
+    unless_paid: {1}
+
+ability: Cycling
+  mana_cost: {U}

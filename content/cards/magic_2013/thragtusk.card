@@ -1,0 +1,25 @@
+name: Thragtusk
+mana_cost: {4}{G}
+types: Creature — Beast
+power: 5
+toughness: 3
+rarity: rare
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: GainLife
+    amount: 5
+    players: You
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: any
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/beast_3_3_green.card

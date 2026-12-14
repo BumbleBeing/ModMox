@@ -41,6 +41,17 @@ extends Resource
 ## A setting so that a Tournament can measure the AI without it (ADR 0020's addendum of
 ## 2026-12-06, ADR 0123).
 @export var scores_plays_after_the_step: bool = true
+## Whether a gang block may hold as many blockers as it takes to kill the attacker, and is
+## worth making whenever what it loses is worth less than the attacker, even if every blocker
+## dies. Without it a gang block is a pair, one of which must survive. A setting so that a
+## Tournament can measure the AI without it (ADR 0020's addendum of 2026-12-14, ADR 0123).
+@export var gang_blocks_as_many_as_needed: bool = true
+## Whether the Combat Oracle expects the other player to answer blocks with an activated
+## ability of a permanent they control, as a creature's pump of itself, and judges each
+## fight by the answer worst for the AI. Without it the fight is played with no activation at all,
+## as CHEAP Agents play it. A setting so that a Tournament can measure the AI without it
+## (ADR 0020's addendum of 2026-12-14, ADR 0123).
+@export var expects_activations_in_combat: bool = true
 
 
 ## Normal's judgment without Rollouts: one-step simulation alone (ADR 0020's addendum of

@@ -1,0 +1,14 @@
+name: Gravewatch Greaves
+rarity: common
+
+ability: Activated
+  mana_cost: {1}{B}
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: CreateToken
+    token: res://content/tokens/cursed_role.card
+    attached_to: Target
+  once_each_game: yes
+  sorcery_speed: yes

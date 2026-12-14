@@ -1,0 +1,6 @@
+name: Water Elemental
+mana_cost: {3}{U}{U}
+types: Creature — Elemental
+power: 5
+toughness: 4
+rarity: uncommon

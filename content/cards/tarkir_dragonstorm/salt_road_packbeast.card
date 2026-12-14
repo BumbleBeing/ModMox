@@ -1,0 +1,20 @@
+name: Salt Road Packbeast
+mana_cost: {5}{W}
+types: Creature — Beast
+power: 4
+toughness: 3
+rarity: common
+
+ability: Affinity
+  filter: HasCardType
+    card_type: creature
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: DrawCards
+    amount: 1
+    players: You

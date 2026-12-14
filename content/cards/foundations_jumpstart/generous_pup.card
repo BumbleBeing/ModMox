@@ -1,0 +1,27 @@
+name: Generous Pup
+mana_cost: {1}{W}
+types: Creature — Dog
+power: 2
+toughness: 2
+rarity: rare
+
+ability: Vigilance
+
+ability: Triggered
+  trigger: CountersPut
+    kind: plus_one_plus_one
+    filter: IsSource
+    whose: any
+    by_whose: any
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: ControlledBy
+          whose: you
+        filter: Not
+          filter: IsSource
+  once_each_turn: yes

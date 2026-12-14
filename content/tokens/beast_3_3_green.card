@@ -1,0 +1,6 @@
+name: Beast Token
+types: Creature — Beast
+power: 3
+toughness: 3
+color_indicator: green
+rarity: common

@@ -1,0 +1,26 @@
+name: Lofty Denial
+mana_cost: {1}{U}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    among: spells
+  effect: Instead
+    condition: ValueAtLeast
+      value: Count
+        selection: Each
+          filter: AllOf
+            filter: HasCardType
+              card_type: creature
+            filter: HasAbility
+              ability_kind: FlyingAbility
+            filter: ControlledBy
+              whose: you
+      amount: 1
+    effect: Counter
+      selection: Target
+      unless_paid: {1}
+    instead: Counter
+      selection: Target
+      unless_paid: {4}

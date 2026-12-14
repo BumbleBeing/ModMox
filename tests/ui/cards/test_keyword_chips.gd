@@ -4,7 +4,7 @@ extends GutTest
 ## becomes "+N" when they run out of room.
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
-const ALPHA: String = "res://content/cards/alpha/%s.tres"
+const ALPHA: String = "res://content/cards/alpha/%s.card"
 
 
 func test_serra_angels_chips_are_flying_then_vigilance() -> void:

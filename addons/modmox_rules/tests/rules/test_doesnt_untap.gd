@@ -89,15 +89,13 @@ func test_a_copy_and_a_replay_keep_it() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_doesnt_untap.tres"
-	assert_eq(ResourceSaver.save(Scenario.free_frost(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		Scenario.free_frost(), "test_doesnt_untap")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var frozen: DoesntUntapEffect = (loaded.abilities[0] as SpellAbility).effects[1] as DoesntUntapEffect
-	assert_not_null(frozen)
-	assert_true(frozen.selection is TargetSelection)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var frozen: DoesntUntapEffect = (loaded.abilities[0] as SpellAbility).effects[1] as DoesntUntapEffect
+		assert_not_null(frozen)
+		assert_true(frozen.selection is TargetSelection)
 
 
 # --- Helpers ---------------------------------------------------------------------------

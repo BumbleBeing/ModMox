@@ -1,0 +1,24 @@
+name: Capture Sphere
+mana_cost: {3}{U}
+types: Enchantment — Aura
+rarity: common
+
+ability: Flash
+
+ability: Enchant
+  filter: HasCardType
+    card_type: creature
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: Tap
+    selection: AttachedTo
+
+ability: ContinuousStatic
+  effect: GainAbilities
+    ability: DoesntUntap
+    affected: AttachedTo

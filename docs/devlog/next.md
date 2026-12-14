@@ -4,4 +4,8 @@
 
 ## Major
 
+- New cards, introducing Escape: Fire Prophecy, Firebolt, Fulminous Forte, Magmatic Insight, Reinforced Ronin and Satyr's Cunning.
+
 ## Minor
+
+- The Villain gang-blocks with as many creatures as it takes to kill an attacker, and no longer blocks or attacks into a pump it can see you have the mana for.

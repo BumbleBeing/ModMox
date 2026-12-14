@@ -1,0 +1,27 @@
+name: Renegade Rallier
+mana_cost: {1}{G}{W}
+types: Creature — Human Warrior
+power: 3
+toughness: 2
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  condition: LeftBattlefieldThisTurn
+    whose: you
+  target:
+    filter: AllOf
+      filter: IsPermanent
+      filter: ManaValue
+        comparison: or_less
+        amount: 2
+      filter: OwnedBy
+        whose: you
+    among: graveyard_cards
+  effect: ReturnToBattlefield
+    selection: Target
+    counter_kind: plus_one_plus_one

@@ -1,0 +1,10 @@
+name: Cloudfin Raptor
+mana_cost: {U}
+types: Creature — Bird Mutant
+power: 0
+toughness: 1
+rarity: common
+
+ability: Flying
+
+ability: Evolve

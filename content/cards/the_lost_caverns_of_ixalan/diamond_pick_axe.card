@@ -1,0 +1,23 @@
+name: Diamond Pick-Axe
+mana_cost: {R}
+types: Artifact — Equipment
+rarity: uncommon
+
+ability: Indestructible
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 1
+    affected: AttachedTo
+  effect: GainAbilities
+    ability: Triggered
+      trigger: AttackersDeclared
+        filter: IsSource
+        whose: you
+      effect: CreateToken
+        token: res://content/tokens/treasure.card
+    affected: AttachedTo
+
+ability: Equip
+  mana_cost: {2}

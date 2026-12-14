@@ -1,0 +1,21 @@
+name: Foulmire Knight
+mana_cost: {B}
+types: Creature — Zombie Knight
+power: 1
+toughness: 1
+rarity: uncommon
+
+ability: Deathtouch
+
+adventure:
+  name: Profane Insight
+  mana_cost: {2}{B}
+  types: Instant — Adventure
+  rarity: common
+  ability: Spell
+    effect: DrawCards
+      amount: 1
+      players: You
+    effect: LoseLife
+      amount: 1
+      players: You

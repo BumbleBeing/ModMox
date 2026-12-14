@@ -1,0 +1,17 @@
+name: Gideon's Reproach
+mana_cost: {1}{W}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: AnyOf
+        filter: IsAttacking
+        filter: IsBlocking
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 4
+    recipients: Target

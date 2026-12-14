@@ -766,7 +766,7 @@ func _after_layout(call: Callable) -> void:
 
 
 func _look(file: String) -> CardLook:
-	return CardLook.of_definition(load(CARDS + file + ".tres") as MmCardDefinition)
+	return CardLook.of_definition(load(CARDS + file + ".card") as MmCardDefinition)
 
 
 func _looks(files: Array[String]) -> Array[CardLook]:

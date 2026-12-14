@@ -1,0 +1,6 @@
+name: Rabbit Token
+types: Creature — Rabbit
+power: 1
+toughness: 1
+color_indicator: white
+rarity: common

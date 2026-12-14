@@ -1,0 +1,14 @@
+name: Cardinale
+rarity: common
+
+ability: Activated
+  cost: UseUp
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: Flying
+      affected: Target
+    duration: until_end_of_turn

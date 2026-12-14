@@ -1,0 +1,25 @@
+name: Crossroads Watcher
+mana_cost: {2}{G}
+types: Creature — Kithkin Ranger
+power: 3
+toughness: 3
+rarity: common
+
+ability: Trample
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsSource
+    whose: you
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: 0
+      affected: Source
+    duration: until_end_of_turn

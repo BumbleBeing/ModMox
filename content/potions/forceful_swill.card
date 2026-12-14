@@ -1,0 +1,9 @@
+name: Forceful Swill
+rarity: rare
+
+ability: Activated
+  cost: UseUp
+  target:
+    among: spells
+  effect: Counter
+    selection: Target

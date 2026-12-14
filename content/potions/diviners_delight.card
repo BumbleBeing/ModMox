@@ -1,0 +1,8 @@
+name: Diviner's Delight
+rarity: uncommon
+
+ability: Activated
+  cost: UseUp
+  effect: DrawCards
+    amount: 1
+    players: You

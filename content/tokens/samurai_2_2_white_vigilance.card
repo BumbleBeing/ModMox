@@ -1,0 +1,8 @@
+name: Samurai Token
+types: Creature — Samurai
+power: 2
+toughness: 2
+color_indicator: white
+rarity: common
+
+ability: Vigilance

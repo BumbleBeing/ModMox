@@ -1,0 +1,22 @@
+name: Accursed Marauder
+mana_cost: {1}{B}
+types: Creature — Zombie Warrior
+power: 2
+toughness: 1
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: Sacrifice
+    players: Each
+      filter: IsPlayer
+        whose: any
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsToken

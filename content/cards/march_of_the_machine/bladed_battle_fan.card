@@ -1,0 +1,37 @@
+name: Bladed Battle-Fan
+mana_cost: {1}{B}
+types: Artifact — Equipment
+rarity: common
+
+ability: Flash
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  effect: Attach
+    attachment: Source
+    to: Target
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: Indestructible
+      affected: Target
+    duration: until_end_of_turn
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 0
+    affected: AttachedTo
+
+ability: Equip
+  mana_cost: {1}

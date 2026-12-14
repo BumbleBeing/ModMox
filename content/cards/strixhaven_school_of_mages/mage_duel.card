@@ -1,0 +1,40 @@
+name: Mage Duel
+mana_cost: {2}{G}
+types: Sorcery
+rarity: common
+
+ability: CostReduction
+  amount: 2
+  condition: CastAnotherSpellThisTurn
+    filter: AnyOf
+      filter: HasCardType
+        card_type: instant
+      filter: HasCardType
+        card_type: sorcery
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: ControlledBy
+          whose: you
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: 2
+      affected: Target
+    duration: until_end_of_turn
+  effect: Fight
+    creature: Target
+    other: Target
+      target_index: 1

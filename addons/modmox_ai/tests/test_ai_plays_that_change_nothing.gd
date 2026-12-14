@@ -7,11 +7,11 @@ const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const AiScenario := preload("res://addons/modmox_ai/tests/support/ai_scenario.gd")
 const Step := MmTurn.Step
 
-const LION: String = "res://content/cards/salvat_2005/whitemane_lion.tres"
-const STRAY: String = "res://content/cards/war_of_the_spark/charmed_stray.tres"
-const PLAINS: String = "res://content/cards/alpha/plains.tres"
-const PARRY: String = "res://content/cards/aetherdrift/lightshield_parry.tres"
-const STRIKE: String = "res://content/cards/khans_of_tarkir/defiant_strike.tres"
+const LION: String = "res://content/cards/salvat_2005/whitemane_lion.card"
+const STRAY: String = "res://content/cards/war_of_the_spark/charmed_stray.card"
+const PLAINS: String = "res://content/cards/alpha/plains.card"
+const PARRY: String = "res://content/cards/aetherdrift/lightshield_parry.card"
+const STRIKE: String = "res://content/cards/khans_of_tarkir/defiant_strike.card"
 
 
 # --- Pumps ---------------------------------------------------------------------------

@@ -1,0 +1,31 @@
+name: Intrepid Trufflesnout
+mana_cost: {1}{G}
+types: Creature — Boar
+power: 3
+toughness: 1
+rarity: uncommon
+
+ability: Triggered
+  trigger: AttackersDeclared
+    filter: IsSource
+    whose: you
+    alone: yes
+  effect: CreateToken
+    token: res://content/tokens/food.card
+
+adventure:
+  name: Go Hog Wild
+  mana_cost: {1}{G}
+  types: Instant — Adventure
+  rarity: common
+  ability: Spell
+    target:
+      filter: HasCardType
+        card_type: creature
+      among: players_and_permanents
+    effect: CreateContinuous
+      continuous: ModifyPowerToughness
+        power: 2
+        toughness: 2
+        affected: Target
+      duration: until_end_of_turn

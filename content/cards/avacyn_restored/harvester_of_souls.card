@@ -1,0 +1,25 @@
+name: Harvester of Souls
+mana_cost: {4}{B}{B}
+types: Creature — Demon
+power: 5
+toughness: 5
+rarity: rare
+
+ability: Deathtouch
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: AllOf
+      filter: Not
+        filter: IsSource
+      filter: Not
+        filter: IsToken
+      filter: HasCardType
+        card_type: creature
+    whose: any
+  effect: May
+    effect: DrawCards
+      amount: 1
+      players: You

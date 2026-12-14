@@ -1,0 +1,30 @@
+name: Equilibrium Adept
+mana_cost: {3}{R}
+types: Creature — Dog Monk
+power: 2
+toughness: 4
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: ExileTopOfLibrary
+    amount: 1
+    players: You
+  effect: MayPlayExiled
+    selection: MovedCards
+    duration: your_next_turn
+
+ability: Triggered
+  trigger: SpellCast
+    whose: you
+    nth_each_turn: 2
+    during_whose_turn: any
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: DoubleStrike
+      affected: Source
+    duration: until_end_of_turn

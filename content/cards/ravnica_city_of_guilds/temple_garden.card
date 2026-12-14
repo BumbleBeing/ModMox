@@ -1,0 +1,7 @@
+name: Temple Garden
+types: Land — Forest Plains
+rarity: rare
+
+ability: AsEntersPayOrEntersTapped
+  cost: PayLife
+    amount: 2

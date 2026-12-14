@@ -11,10 +11,10 @@ const COMMON: MmCardDefinition.Rarity = MmCardDefinition.Rarity.COMMON
 const UNCOMMON: MmCardDefinition.Rarity = MmCardDefinition.Rarity.UNCOMMON
 const RARE: MmCardDefinition.Rarity = MmCardDefinition.Rarity.RARE
 const MYTHIC: MmCardDefinition.Rarity = MmCardDefinition.Rarity.MYTHIC
-const ANCESTRAL_RECALL: String = "res://content/cards/alpha/ancestral_recall.tres"
-const FOREST: String = "res://content/cards/alpha/forest.tres"
+const ANCESTRAL_RECALL: String = "res://content/cards/alpha/ancestral_recall.card"
+const FOREST: String = "res://content/cards/alpha/forest.card"
 const SEERS_CUIRASS: String = "res://content/armor/seers_cuirass.tres"
-const BIG_GULP: String = "res://content/potions/big_gulp.tres"
+const BIG_GULP: String = "res://content/potions/big_gulp.card"
 
 
 ## CP11: a card with no Mods or Hexes costs 25, 50, 75 and 100 by Rarity.

@@ -1,0 +1,44 @@
+name: Shrouded Shepherd
+mana_cost: {1}{W}
+types: Creature — Spirit Warrior
+power: 2
+toughness: 2
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 2
+      toughness: 2
+      affected: Target
+    duration: until_end_of_turn
+
+adventure:
+  name: Cleave Shadows
+  mana_cost: {1}{B}
+  types: Sorcery — Adventure
+  rarity: common
+  ability: Spell
+    effect: CreateContinuous
+      continuous: ModifyPowerToughness
+        power: -1
+        toughness: -1
+        affected: Each
+          filter: AllOf
+            filter: HasCardType
+              card_type: creature
+            filter: ControlledBy
+              whose: opponent
+      duration: until_end_of_turn

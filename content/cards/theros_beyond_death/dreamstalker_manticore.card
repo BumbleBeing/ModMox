@@ -1,0 +1,22 @@
+name: Dreamstalker Manticore
+mana_cost: {2}{R}
+types: Enchantment Creature — Manticore
+power: 4
+toughness: 2
+rarity: uncommon
+
+ability: Triggered
+  trigger: SpellCast
+    whose: you
+    nth_each_turn: 1
+    during_whose_turn: opponent
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+        whose: any
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 1
+    recipients: Target

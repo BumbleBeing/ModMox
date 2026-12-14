@@ -1,0 +1,20 @@
+name: Perimeter Patrol
+mana_cost: {2}{G}
+types: Creature — Human Soldier
+power: 3
+toughness: 3
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: HasCardType
+      card_type: artifact
+    whose: you
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: 0
+      affected: Source
+    duration: until_end_of_turn

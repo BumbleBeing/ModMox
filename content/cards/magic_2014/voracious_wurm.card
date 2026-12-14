@@ -1,0 +1,11 @@
+name: Voracious Wurm
+mana_cost: {1}{G}
+types: Creature — Wurm
+power: 2
+toughness: 2
+rarity: uncommon
+
+ability: EntersWithCounters
+  kind: plus_one_plus_one
+  amount: LifeGainedThisTurn
+    players: You

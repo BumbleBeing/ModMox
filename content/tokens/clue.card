@@ -1,0 +1,10 @@
+name: Clue Token
+types: Artifact — Clue
+rarity: common
+
+ability: Activated
+  mana_cost: {2}
+  cost: SacrificeThis
+  effect: DrawCards
+    amount: 1
+    players: You

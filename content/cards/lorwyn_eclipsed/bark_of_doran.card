@@ -1,0 +1,23 @@
+name: Bark of Doran
+mana_cost: {1}{W}
+types: Artifact — Equipment
+rarity: uncommon
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 0
+    toughness: 1
+    affected: AttachedTo
+
+ability: AssignsCombatDamageByToughness
+  affected: AttachedTo
+  condition: SelectionMatches
+    selection: AttachedTo
+    filter: Not
+      filter: Toughness
+        comparison: or_less
+        amount_value: Power
+          selection: AttachedTo
+
+ability: Equip
+  mana_cost: {1}

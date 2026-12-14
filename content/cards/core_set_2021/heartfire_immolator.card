@@ -1,0 +1,20 @@
+name: Heartfire Immolator
+mana_cost: {1}{R}
+types: Creature — Human Wizard
+power: 2
+toughness: 2
+rarity: uncommon
+
+ability: Prowess
+
+ability: Activated
+  mana_cost: {R}
+  cost: SacrificeThis
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: Power
+      selection: Sacrificed
+    recipients: Target

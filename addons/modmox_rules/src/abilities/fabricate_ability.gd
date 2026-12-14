@@ -16,7 +16,7 @@ extends TriggeredAbility
 		if _is_as_made():
 			_made_counters.amount.value = value
 			_made_servos.amount = value
-## The Servo's Token Definition, the game's content/tokens/servo_1_1_colorless.tres: the
+## The Servo's Token Definition, the game's content/tokens/servo_1_1_colorless.card: the
 ## engine never loads game Content, so the card names it.
 @export var servo: MmCardDefinition = null:
 	set(value):

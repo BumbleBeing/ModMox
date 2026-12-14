@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://run/consequence.gd" id="3_lxos2"]
 [ext_resource type="Resource" path="res://content/mods/feeble.tres" id="4_vthpn"]
 [ext_resource type="Script" path="res://run/starting_conditions/life_starting_condition.gd" id="5_up1cc"]
-[ext_resource type="Resource" path="res://content/emblems/laid_to_rest.tres" id="6_26itg"]
+[ext_resource type="Resource" path="res://content/emblems/laid_to_rest.card" id="6_26itg"]
 [ext_resource type="Script" path="res://run/starting_conditions/emblem_starting_condition.gd" id="7_cwuco"]
 [ext_resource type="Script" path="res://run/dilemma.gd" id="8_tcsl1"]
 

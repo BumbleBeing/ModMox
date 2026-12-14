@@ -1,0 +1,14 @@
+name: Hardened Tactician
+mana_cost: {1}{W}{B}
+types: Creature — Human Warrior
+power: 2
+toughness: 4
+rarity: uncommon
+
+ability: Activated
+  mana_cost: {1}
+  cost: SacrificePermanents
+    filter: IsToken
+  effect: DrawCards
+    amount: 1
+    players: You

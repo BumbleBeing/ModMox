@@ -1,0 +1,27 @@
+name: Terror of Mount Velus
+mana_cost: {5}{R}{R}
+types: Creature — Dragon
+power: 5
+toughness: 5
+rarity: rare
+
+ability: Flying
+
+ability: DoubleStrike
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: DoubleStrike
+      affected: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: ControlledBy
+            whose: you
+    duration: until_end_of_turn

@@ -1,0 +1,27 @@
+name: Pattern Matcher
+mana_cost: {4}
+types: Artifact Creature — Golem
+power: 3
+toughness: 3
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: May
+    effect: SearchLibrary
+      filter: SameName
+        selection: Each
+          filter: AllOf
+            filter: HasCardType
+              card_type: creature
+            filter: ControlledBy
+              whose: you
+            filter: Not
+              filter: IsSource
+      amount: 1
+      destination: hand
+      instead_destination: battlefield

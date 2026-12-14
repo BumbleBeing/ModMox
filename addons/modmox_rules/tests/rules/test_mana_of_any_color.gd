@@ -210,7 +210,7 @@ func _ready_to_pay(treasures: int, held: MmCardDefinition,
 
 ## Savannah Lions as it is authored: {W}.
 func _lions() -> MmCardDefinition:
-	return load("res://content/cards/alpha/savannah_lions.tres") as MmCardDefinition
+	return load("res://content/cards/alpha/savannah_lions.card") as MmCardDefinition
 
 
 ## A 1/2 creature costing {1}{W}.

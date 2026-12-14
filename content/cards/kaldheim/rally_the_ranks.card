@@ -1,0 +1,18 @@
+name: Rally the Ranks
+mana_cost: {1}{W}
+types: Enchantment
+rarity: rare
+
+ability: AsEntersChooseCreatureType
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 1
+    affected: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: ControlledBy
+          whose: you
+        filter: IsOfChosenType

@@ -1,0 +1,16 @@
+name: Kessig Wolfrider
+mana_cost: {R}
+types: Creature — Human Knight
+power: 1
+toughness: 2
+rarity: rare
+
+ability: Menace
+
+ability: Activated
+  mana_cost: {2}{R}
+  cost: Tap
+  cost: ExileFromGraveyard
+    count: 3
+  effect: CreateToken
+    token: res://content/tokens/wolf_3_2_red.card

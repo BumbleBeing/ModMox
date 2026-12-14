@@ -1,0 +1,23 @@
+name: Reinforced Ronin
+mana_cost: {R}
+types: Artifact Creature — Human Samurai
+power: 2
+toughness: 2
+rarity: uncommon
+
+ability: Haste
+
+ability: Triggered
+  trigger: StepBegan
+    step: end
+    whose: you
+  effect: ReturnToHand
+    selection: Source
+
+ability: Activated
+  mana_cost: {1}{R}
+  cost: DiscardThisCard
+  effect: DrawCards
+    amount: 1
+    players: You
+  activated_from_hand: yes

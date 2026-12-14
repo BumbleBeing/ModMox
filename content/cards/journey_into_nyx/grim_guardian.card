@@ -1,0 +1,19 @@
+name: Grim Guardian
+mana_cost: {2}{B}
+types: Enchantment Creature — Zombie
+power: 1
+toughness: 4
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: AnyOf
+      filter: IsSource
+      filter: HasCardType
+        card_type: enchantment
+    whose: you
+  effect: LoseLife
+    amount: 1
+    players: EachOpponent

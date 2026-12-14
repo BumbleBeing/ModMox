@@ -1,0 +1,8 @@
+name: Hullcarver
+mana_cost: {B}
+types: Artifact Creature — Robot Assassin
+power: 1
+toughness: 1
+rarity: common
+
+ability: Deathtouch

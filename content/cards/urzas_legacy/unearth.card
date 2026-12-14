@@ -1,0 +1,22 @@
+name: Unearth
+mana_cost: {B}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: OwnedBy
+        whose: you
+      filter: ManaValue
+        comparison: or_less
+        amount: 3
+    among: graveyard_cards
+  effect: ReturnToBattlefield
+    selection: Target
+    counter_kind: plus_one_plus_one
+
+ability: Cycling
+  mana_cost: {2}

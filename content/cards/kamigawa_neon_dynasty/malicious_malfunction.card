@@ -1,0 +1,18 @@
+name: Malicious Malfunction
+mana_cost: {1}{B}{B}
+types: Sorcery
+rarity: uncommon
+
+ability: Spell
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: -2
+      toughness: -2
+      affected: Each
+        filter: HasCardType
+          card_type: creature
+    duration: until_end_of_turn
+  effect: ExileInsteadOfDying
+    affected: Each
+      filter: HasCardType
+        card_type: creature

@@ -1,0 +1,25 @@
+name: Obyra's Attendants
+mana_cost: {4}{U}
+types: Creature — Faerie Wizard
+power: 3
+toughness: 4
+rarity: common
+
+ability: Flying
+
+adventure:
+  name: Desperate Parry
+  mana_cost: {1}{U}
+  types: Instant — Adventure
+  rarity: common
+  ability: Spell
+    target:
+      filter: HasCardType
+        card_type: creature
+      among: players_and_permanents
+    effect: CreateContinuous
+      continuous: ModifyPowerToughness
+        power: -4
+        toughness: 0
+        affected: Target
+      duration: until_end_of_turn

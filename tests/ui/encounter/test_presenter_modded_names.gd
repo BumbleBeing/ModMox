@@ -5,9 +5,9 @@ extends GutTest
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const DefaultAnswerAgent := preload("res://addons/modmox_rules/tests/support/default_answer_agent.gd")
-const DAYDREAM: String = "res://content/cards/secrets_of_strixhaven/daydream.tres"
-const PLAINS: String = "res://content/cards/alpha/plains.tres"
-const GRIZZLY_BEARS: String = "res://content/cards/alpha/grizzly_bears.tres"
+const DAYDREAM: String = "res://content/cards/secrets_of_strixhaven/daydream.card"
+const PLAINS: String = "res://content/cards/alpha/plains.card"
+const GRIZZLY_BEARS: String = "res://content/cards/alpha/grizzly_bears.card"
 const VIOLENT: String = "res://content/mods/violent.tres"
 
 

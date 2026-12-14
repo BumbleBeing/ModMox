@@ -1,0 +1,39 @@
+name: Two-Handed Axe
+mana_cost: {2}{R}
+types: Artifact — Equipment
+rarity: uncommon
+
+ability: Triggered
+  trigger: AttackersDeclared
+    filter: IsInSelection
+      selection: AttachedTo
+    whose: any
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: Power
+        selection: AttachedTo
+      toughness: 0
+      affected: AttachedTo
+    duration: until_end_of_turn
+
+ability: Equip
+  mana_cost: {1}{R}
+
+adventure:
+  name: Sweeping Cleave
+  mana_cost: {1}{R}
+  types: Instant — Adventure
+  rarity: common
+  ability: Spell
+    target:
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: ControlledBy
+          whose: you
+      among: players_and_permanents
+    effect: CreateContinuous
+      continuous: GainAbilities
+        ability: DoubleStrike
+        affected: Target
+      duration: until_end_of_turn

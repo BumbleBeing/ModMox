@@ -1,0 +1,22 @@
+name: Mild-Mannered Librarian
+mana_cost: {G}
+types: Creature — Human
+power: 1
+toughness: 1
+rarity: uncommon
+
+ability: Activated
+  mana_cost: {3}{G}
+  effect: CreateContinuous
+    continuous: SetCreatureTypes
+      creature_types: Werewolf
+      affected: Source
+    duration: indefinitely
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 2
+    recipients: Source
+  effect: DrawCards
+    amount: 1
+    players: You
+  once_each_game: yes

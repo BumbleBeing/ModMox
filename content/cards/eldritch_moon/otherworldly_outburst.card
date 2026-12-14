@@ -1,0 +1,26 @@
+name: Otherworldly Outburst
+mana_cost: {R}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: 0
+      affected: Target
+    duration: until_end_of_turn
+  effect: CreateDelayedTrigger
+    ability:
+      trigger: ZoneChange
+        origin: battlefield
+        destination: graveyard
+        whose: any
+      effect: CreateToken
+        token: res://content/tokens/eldrazi_horror_3_2_colorless.card
+    watched: Target
+    this_turn_only: yes

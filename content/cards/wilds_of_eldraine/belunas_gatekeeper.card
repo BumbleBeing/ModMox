@@ -1,0 +1,26 @@
+name: Beluna's Gatekeeper
+mana_cost: {5}{U}
+types: Creature — Giant Soldier
+power: 6
+toughness: 5
+rarity: common
+
+adventure:
+  name: Entry Denied
+  mana_cost: {1}{U}
+  types: Sorcery — Adventure
+  rarity: common
+  ability: Spell
+    target:
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: Not
+          filter: ControlledBy
+            whose: you
+        filter: ManaValue
+          comparison: or_less
+          amount: 3
+      among: players_and_permanents
+    effect: ReturnToHand
+      selection: Target

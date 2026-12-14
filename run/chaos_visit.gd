@@ -141,7 +141,7 @@ func to_data() -> Dictionary:
 ## The visit [param data] holds, as to_data() made it.
 static func from_data(data: Dictionary) -> ChaosVisit:
 	var visit: ChaosVisit = ChaosVisit.new()
-	visit.dilemma = load(str(data["dilemma"])) as Dilemma
+	visit.dilemma = SavedRun.content_at(str(data["dilemma"])) as Dilemma
 	visit.tier = int(data["tier"])
 	for fall: Variant in data["falls"]:
 		visit.falls.append(int(fall))
@@ -153,18 +153,18 @@ static func from_data(data: Dictionary) -> ChaosVisit:
 			elif (each as Dictionary).has("card"):
 				for_fall.append(int(each["card"]))
 			else:
-				for_fall.append(load(str(each["path"])))
+				for_fall.append(SavedRun.content_at(str(each["path"])))
 		visit.drawn.append(for_fall)
 	visit.chosen = int(data["chosen"])
 	for each: Dictionary in data["touched"]:
 		var run_card: MmRunCard = MmRunCard.new()
-		run_card.base = load(str(each["base"])) as MmCardDefinition
+		run_card.base = SavedRun.content_at(str(each["base"])) as MmCardDefinition
 		var card: DeckbuilderCard = DeckbuilderCard.new(int(each["id"]), run_card)
 		for path: Variant in each["mods"]:
-			card.attach(load(str(path)) as Mod)
+			card.attach(SavedRun.content_at(str(path)) as Mod)
 		visit.touched.append({"card": card, "what": str(each["what"])})
 	for path: Variant in data["items_gained"]:
-		visit.items_gained.append(load(str(path)))
+		visit.items_gained.append(SavedRun.content_at(str(path)))
 	return visit
 
 

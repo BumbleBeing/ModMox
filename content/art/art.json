@@ -2519,6 +2519,26 @@
 		"scryfall_id": "e0cb828c-a19b-4e6d-853f-85e5ea7cadf8",
 		"set": "mh2"
 	},
+	"fire_prophecy": {
+		"artist": "Kieran Yanner",
+		"collector_number": "116",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "4c2029e5-cf7d-461f-b7b9-bf96399d8f49",
+		"set": "iko"
+	},
+	"firebolt": {
+		"artist": "Ron Spencer",
+		"collector_number": "193",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "d5e45005-dd81-4d80-b043-02f719aca929",
+		"set": "ody"
+	},
 	"fissure_wizard": {
 		"artist": "Lius Lasahido",
 		"collector_number": "140",
@@ -2658,6 +2678,16 @@
 		],
 		"scryfall_id": "d0bd76c8-4cff-4c15-9686-7a299b589814",
 		"set": "lea"
+	},
+	"fulminous_forte": {
+		"artist": "Andre Garcia",
+		"collector_number": "84",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "19acb2b5-3b3e-43f0-bd81-8426ed3d9c55",
+		"set": "fra"
 	},
 	"fungal_colossus": {
 		"artist": "Sergey Glushakov",
@@ -4058,6 +4088,16 @@
 		],
 		"scryfall_id": "1ceb704a-97a8-49f9-b799-30f001404144",
 		"set": "sos"
+	},
+	"magmatic_insight": {
+		"artist": "Ryan Barger",
+		"collector_number": "155",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "f00192e0-439d-43b2-882c-90a2d52103f8",
+		"set": "ori"
 	},
 	"makeshift_mauler": {
 		"artist": "James Ryman",
@@ -5559,6 +5599,16 @@
 		"scryfall_id": "03c7d409-90e7-44d7-a8c6-4eda35fbcc83",
 		"set": "woe"
 	},
+	"reinforced_ronin": {
+		"artist": "Kekai Kotaki",
+		"collector_number": "158",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "89a18961-8f0b-4e98-9de4-aba97e91ad9a",
+		"set": "neo"
+	},
 	"relief_captain": {
 		"artist": "Anastasia Ovchinnikova",
 		"collector_number": "32",
@@ -5858,6 +5908,16 @@
 		],
 		"scryfall_id": "b8754d66-facb-432e-a6c2-91430a6dec94",
 		"set": "jou"
+	},
+	"satyrs_cunning": {
+		"artist": "Deruchenko Alexander",
+		"collector_number": "152",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "646d8201-be68-42fa-bcfd-42d81a2ad195",
+		"set": "thb"
 	},
 	"savage_lands": {
 		"artist": "Vance Kovacs",
@@ -7338,6 +7398,16 @@
 		],
 		"scryfall_id": "248ade83-ac57-42d6-985c-1e4cc3639f36",
 		"set": "tsoc"
+	},
+	"tokens/satyr_1_1_red_cant_block": {
+		"artist": "Eric Deschamps",
+		"collector_number": "9",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "903e30f3-580e-4a14-989b-ae0632363407",
+		"set": "tthb"
 	},
 	"tokens/servo_1_1_colorless": {
 		"artist": "Victor Adame Minguez",

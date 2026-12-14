@@ -1,0 +1,13 @@
+name: Disdainful Stroke
+mana_cost: {1}{U}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: ManaValue
+      comparison: or_greater
+      amount: 4
+    among: spells
+  effect: Counter
+    selection: Target

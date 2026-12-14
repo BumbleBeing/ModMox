@@ -1,0 +1,28 @@
+name: Cogwork Wrestler
+mana_cost: {U}
+types: Artifact Creature — Gnome
+power: 1
+toughness: 2
+rarity: common
+
+ability: Flash
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: opponent
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: -2
+      toughness: 0
+      affected: Target
+    duration: until_end_of_turn

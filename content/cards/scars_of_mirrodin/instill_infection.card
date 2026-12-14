@@ -1,0 +1,17 @@
+name: Instill Infection
+mana_cost: {3}{B}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: PutCounters
+    kind: minus_one_minus_one
+    amount: 1
+    recipients: Target
+  effect: DrawCards
+    amount: 1
+    players: You

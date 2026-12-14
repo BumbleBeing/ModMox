@@ -207,20 +207,17 @@ func test_doubling_the_counters_on_it_puts_counters_on_it() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_counter_triggers.tres"
 	var minus: CountersPutTrigger = Scenario.counters_put(null, Whose.OPPONENT, MINUS, Whose.YOU)
 	var card: MmCardDefinition = Scenario.creature("Watcher", 2, 2, [Scenario.triggered(minus, [Scenario.gain_life(1, Scenario.you())])])
-	assert_eq(ResourceSaver.save(card, path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(card, "test_counter_triggers")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var trigger: CountersPutTrigger = (loaded.abilities[0] as TriggeredAbility).trigger as CountersPutTrigger
-	assert_not_null(trigger)
-	assert_eq(trigger.kind, MINUS)
-	assert_eq(trigger.whose, Whose.OPPONENT)
-	assert_eq(trigger.by_whose, Whose.YOU)
-	assert_true(trigger.filter is IsSourceFilter)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var trigger: CountersPutTrigger = (loaded.abilities[0] as TriggeredAbility).trigger as CountersPutTrigger
+		assert_not_null(trigger)
+		assert_eq(trigger.kind, MINUS)
+		assert_eq(trigger.whose, Whose.OPPONENT)
+		assert_eq(trigger.by_whose, Whose.YOU)
+		assert_true(trigger.filter is IsSourceFilter)
 
 
 # --- Helpers ---------------------------------------------------------------------------

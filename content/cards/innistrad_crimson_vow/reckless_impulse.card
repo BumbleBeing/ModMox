@@ -1,0 +1,12 @@
+name: Reckless Impulse
+mana_cost: {1}{R}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  effect: ExileTopOfLibrary
+    amount: 2
+    players: You
+  effect: MayPlayExiled
+    selection: MovedCards
+    duration: your_next_turn

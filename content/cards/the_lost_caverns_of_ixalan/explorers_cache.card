@@ -1,0 +1,36 @@
+name: Explorer's Cache
+mana_cost: {1}{G}
+types: Artifact
+rarity: uncommon
+
+ability: EntersWithCounters
+  kind: plus_one_plus_one
+  amount: 2
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: HasCounters
+        kind: plus_one_plus_one
+    whose: you
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Source
+
+ability: Activated
+  cost: Tap
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: MoveCounters
+    kind: plus_one_plus_one
+    amount: 1
+    selection: Source
+    recipients: Target
+  sorcery_speed: yes

@@ -1,0 +1,23 @@
+name: Militia Bugler
+mana_cost: {2}{W}
+types: Creature — Human Soldier
+power: 2
+toughness: 3
+rarity: uncommon
+
+ability: Vigilance
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: LookAtTopCards
+    amount: 4
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Power
+        comparison: or_less
+        amount: 2

@@ -1,0 +1,16 @@
+name: Bramblewrought Helm
+rarity: common
+
+ability: Activated
+  mana_cost: {1}{G}
+  effect: SearchLibrary
+    filter: AllOf
+      filter: HasSupertype
+        supertype: basic
+      filter: HasCardType
+        card_type: land
+    amount: 1
+    destination: hand
+    instead_destination: battlefield
+  once_each_game: yes
+  sorcery_speed: yes

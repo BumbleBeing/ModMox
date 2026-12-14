@@ -1,0 +1,7 @@
+name: Thopter Token
+types: Artifact Creature — Thopter
+power: 1
+toughness: 1
+rarity: common
+
+ability: Flying

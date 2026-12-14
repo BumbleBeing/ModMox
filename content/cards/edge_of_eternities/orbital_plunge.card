@@ -1,0 +1,17 @@
+name: Orbital Plunge
+mana_cost: {3}{R}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 6
+    recipients: Target
+  effect: If
+    condition: ExcessDamageDealtThisWay
+    effect: CreateToken
+      token: res://content/tokens/lander.card

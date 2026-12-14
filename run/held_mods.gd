@@ -23,7 +23,7 @@ func to_data() -> Dictionary:
 static func from_data(data: Dictionary) -> HeldMods:
 	var held: HeldMods = HeldMods.new()
 	for path: Variant in data["mods"]:
-		held._mods.append(load(str(path)) as Mod)
+		held._mods.append(SavedRun.content_at(str(path)) as Mod)
 	return held
 
 

@@ -1,0 +1,11 @@
+name: Highspire Bell-Ringer
+mana_cost: {2}{U}
+types: Creature — Djinn Monk
+power: 1
+toughness: 4
+rarity: common
+
+ability: Flying
+
+ability: SpellsCostLess
+  nth_each_turn: 2

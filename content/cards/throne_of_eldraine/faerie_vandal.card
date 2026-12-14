@@ -1,0 +1,19 @@
+name: Faerie Vandal
+mana_cost: {1}{U}
+types: Creature — Faerie Rogue
+power: 1
+toughness: 2
+rarity: uncommon
+
+ability: Flash
+
+ability: Flying
+
+ability: Triggered
+  trigger: CardDrawn
+    whose: you
+    nth_each_turn: 2
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Source

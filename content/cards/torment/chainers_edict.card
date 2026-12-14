@@ -1,0 +1,17 @@
+name: Chainer's Edict
+mana_cost: {1}{B}
+types: Sorcery
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: IsPlayer
+      whose: any
+    among: players_and_permanents
+  effect: Sacrifice
+    players: Target
+    filter: HasCardType
+      card_type: creature
+
+ability: Flashback
+  mana_cost: {5}{B}{B}

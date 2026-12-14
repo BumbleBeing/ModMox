@@ -1,0 +1,23 @@
+name: Mardu Skullhunter
+mana_cost: {1}{B}
+types: Creature — Human Warrior
+power: 2
+toughness: 1
+rarity: common
+
+ability: EntersTapped
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  condition: AttackedThisTurn
+  target:
+    filter: IsPlayer
+      whose: opponent
+    among: players_and_permanents
+  effect: Discard
+    amount: 1
+    players: Target

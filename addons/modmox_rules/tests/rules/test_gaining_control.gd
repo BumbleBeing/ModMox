@@ -122,15 +122,13 @@ func test_both_players_see_who_controls_it_and_a_copy_and_a_replay_keep_it() -> 
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_gaining_control.tres"
-	assert_eq(ResourceSaver.save(Scenario.flayer(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		Scenario.flayer(), "test_gaining_control")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var created: CreateContinuousEffect = (loaded.abilities[0] as TriggeredAbility).effects[0] as CreateContinuousEffect
-	assert_true(created.continuous is ChangeControlContinuousEffect)
-	assert_eq(created.duration, CreateContinuousEffect.Duration.FOR_AS_LONG_AS_YOU_CONTROL_SOURCE)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var created: CreateContinuousEffect = (loaded.abilities[0] as TriggeredAbility).effects[0] as CreateContinuousEffect
+		assert_true(created.continuous is ChangeControlContinuousEffect)
+		assert_eq(created.duration, CreateContinuousEffect.Duration.FOR_AS_LONG_AS_YOU_CONTROL_SOURCE)
 
 
 # --- Helpers ---------------------------------------------------------------------------

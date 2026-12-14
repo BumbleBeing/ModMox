@@ -1,0 +1,25 @@
+name: Essence Capture
+mana_cost: {U}{U}
+types: Instant
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: spells
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+    up_to: yes
+  effect: Counter
+    selection: Target
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Target
+      target_index: 1

@@ -1,0 +1,6 @@
+name: Saproling Token
+types: Creature — Saproling
+power: 1
+toughness: 1
+color_indicator: green
+rarity: common

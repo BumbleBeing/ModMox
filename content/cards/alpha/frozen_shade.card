@@ -1,0 +1,15 @@
+name: Frozen Shade
+mana_cost: {2}{B}
+types: Creature — Shade
+power: 0
+toughness: 1
+rarity: common
+
+ability: Activated
+  mana_cost: {B}
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: 1
+      affected: Source
+    duration: until_end_of_turn

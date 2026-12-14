@@ -15,7 +15,7 @@ extends RefCounted
 ## A creature attacking or blocking glows gold until combat ends, though no decision offers
 ## it (glow_in_combat(), which the screen calls): alone, or as the second color of a split.
 ##
-## A card in the Hero's graveyard that can be cast with flashback is clicked in the
+## A card in the Hero's graveyard that can be cast with flashback or escape is clicked in the
 ## Graveyard window, and its pile glows green (game ADR 0049); so is the top card of the
 ## Hero's library, cast with a permission, in the Library window (game ADR 0055). A card
 ## whose ability works in the graveyard is clicked there too, and its pile glows purple
@@ -403,8 +403,8 @@ func _add_convoke(answer: int, action: ConvokeAction, actions: Array[MmAction]) 
 
 
 ## Casting a card or playing it as a land, which [param answer] does. A card in the
-## graveyard is cast with flashback, and the top card of the library cast or played as a
-## land with a permission, each clicked in its pile's window (game ADR 0049, 0055).
+## graveyard is cast with flashback or escape, and the top card of the library cast or played
+## as a land with a permission, each clicked in its pile's window (game ADR 0049, 0055).
 func _add_play(answer: int, action: MmAction, view: MmPlayerView) -> void:
 	var object_id: int = object_of(action)
 	var verb: String = "Play" if action is PlayLandAction else "Cast"
@@ -412,7 +412,7 @@ func _add_play(answer: int, action: MmAction, view: MmPlayerView) -> void:
 	var card_name: String = EncounterSnapshot.name_in(view, object_id)
 	var dead: MmObjectView = _find(view.graveyards.get(view.viewer_id, []), object_id)
 	if dead != null:
-		_add_pile_play(answer, object_id, _flashback_row(dead, card_name, action as CastSpellAction), MmZone.Kind.GRAVEYARD)
+		_add_pile_play(answer, object_id, _graveyard_row(dead, card_name, action as CastSpellAction), MmZone.Kind.GRAVEYARD)
 		return
 	if _find(view.libraries.get(view.viewer_id, []), object_id) != null:
 		_add_pile_play(answer, object_id, "%s %s from the top of your library" % [verb, card_name], MmZone.Kind.LIBRARY)
@@ -456,6 +456,15 @@ func _add_play(answer: int, action: MmAction, view: MmPlayerView) -> void:
 			AbilityText.additional_cost_choice_words(choice, cast.is_for_other_additional_cost)]))
 		return
 	_append(_hand_options, object_id, ClickOption.new(answer, "%s %s" % [verb, card_name]))
+
+
+## The row casting [param card], named [param card_name], from the graveyard: for its escape
+## cost "Cast Satyr's Cunning with escape", in the user's words (engine ADR 0131, game ADR
+## 0049's addendum), and otherwise with flashback (_flashback_row()).
+static func _graveyard_row(card: MmObjectView, card_name: String, cast: CastSpellAction) -> String:
+	if cast != null and cast.is_escaped:
+		return "Cast %s with escape" % card_name
+	return _flashback_row(card, card_name, cast)
 
 
 ## The row casting [param card], named [param card_name], with flashback reads: "Cast Echo

@@ -1,0 +1,6 @@
+name: Zombie Token
+types: Creature — Zombie
+power: 2
+toughness: 2
+color_indicator: black
+rarity: common

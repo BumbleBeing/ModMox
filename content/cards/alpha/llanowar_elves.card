@@ -1,0 +1,12 @@
+name: Llanowar Elves
+mana_cost: {G}
+types: Creature — Elf Druid
+power: 1
+toughness: 1
+rarity: common
+
+ability: Activated
+  cost: Tap
+  effect: AddMana
+    mana_type: green
+    amount: 1

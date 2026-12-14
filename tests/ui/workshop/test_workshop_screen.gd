@@ -198,7 +198,7 @@ func test_a_removal_counts_the_workshops_gold_down() -> void:
 	_run.collection = Collection.new()
 	for file: String in ["grizzly_bears", "llanowar_elves"]:
 		var run_card: MmRunCard = MmRunCard.new()
-		run_card.base = load("res://content/cards/alpha/%s.tres" % file) as MmCardDefinition
+		run_card.base = load("res://content/cards/alpha/%s.card" % file) as MmCardDefinition
 		_run.collection.add(run_card)
 	var card: DeckbuilderCard = _run.collection.cards()[0]
 	card.attach(load(MODS % "vexing") as Mod)

@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://run/dilemma_choice.gd" id="1_h2k43"]
 [ext_resource type="Script" path="res://run/dilemma_fall.gd" id="2_73fcj"]
 [ext_resource type="Script" path="res://run/consequence.gd" id="3_ryxws"]
-[ext_resource type="Resource" path="res://content/cards/war_of_the_spark/charmed_stray.tres" id="4_ws4nq"]
+[ext_resource type="Resource" path="res://content/cards/war_of_the_spark/charmed_stray.card" id="4_ws4nq"]
 [ext_resource type="Script" path="res://run/starting_conditions/life_starting_condition.gd" id="5_mvyyn"]
 [ext_resource type="Script" path="res://run/dilemma.gd" id="6_8euna"]
 

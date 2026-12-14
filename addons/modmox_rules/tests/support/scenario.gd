@@ -32,6 +32,23 @@ static func setup(
 	return result
 
 
+## [param definition] saved and loaded again in each file a Card Definition's parts are saved
+## in: a .tres, as a Mod's are, and a Card Spec (.card, ADR 0130), as Content's cards are.
+## The files, user://[param file_name].tres and .card, are removed once loaded. A test checks
+## each with a loop:
+## [code]for loaded: MmCardDefinition in Scenario.saved_and_loaded(card, "test_x"):[/code].
+static func saved_and_loaded(definition: MmCardDefinition, file_name: String) -> Array[MmCardDefinition]:
+	var loaded: Array[MmCardDefinition] = []
+	for extension: String in ["tres", CardSpecLoader.EXTENSION]:
+		var path: String = "user://%s.%s" % [file_name, extension]
+		var saved: Error = ResourceSaver.save(definition, path)
+		if saved != OK:
+			push_error("%s was not saved: %s" % [path, error_string(saved)])
+		loaded.append(ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition)
+		DirAccess.remove_absolute(path)
+	return loaded
+
+
 static func player_setup(cards: Array[MmRunCard]) -> MmPlayerSetup:
 	var result: MmPlayerSetup = MmPlayerSetup.new()
 	result.deck = cards
@@ -1940,7 +1957,8 @@ static func flashback_for_mana_cost(added: MmManaCost) -> FlashbackAbility:
 static func cast_index_with_flashback(decision: PriorityDecision, object_id: int, flashback_index: int) -> int:
 	return action_index(decision, func(action: MmAction) -> bool:
 		var cast: CastSpellAction = action as CastSpellAction
-		return cast != null and cast.object_id == object_id and cast.flashback_index == flashback_index)
+		return cast != null and cast.object_id == object_id and cast.flashback_index == flashback_index \
+			and not cast.is_escaped)
 
 
 ## A sorcery costing {0}: "[effects]" and [param keyword].
@@ -3283,7 +3301,7 @@ static func choice_land(card_name: String, colors: Array[MmMana.Type]) -> MmCard
 
 ## A Treasure Token Definition made in code (CR 111.10a): a colorless Treasure artifact token
 ## with "{T}, Sacrifice this token: Add one mana of any color." Load
-## content/tokens/treasure.tres when its art matters.
+## content/tokens/treasure.card when its art matters.
 static func treasure() -> MmCardDefinition:
 	var definition: MmCardDefinition = MmCardDefinition.new()
 	definition.name = "Treasure Token"
@@ -4141,6 +4159,35 @@ static func cast_overloaded(engine: MmEngine, object_id: int) -> String:
 		return "Object %d cannot be cast overloaded." % object_id
 	var error: String = engine.submit(index)
 	return error if error != "" else auto_pay(engine)
+
+
+# --- Card track: escape ---------------------------------------------------------------
+
+
+## "Escape—[param mana], [param costs]" (CR 702.138a, engine ADR 0131). Null mana means its
+## cost has no mana in it.
+static func escape(mana: MmManaCost, costs: Array[MmCost] = []) -> EscapeAbility:
+	var ability: EscapeAbility = EscapeAbility.new()
+	ability.mana_cost = mana
+	ability.costs = costs
+	return ability
+
+
+## "Exile [param count] other cards from your graveyard", as Satyr's Cunning's escape cost
+## says: its source is never one of them.
+static func exile_other_cards(count: int) -> ExileFromGraveyardCost:
+	var cost: ExileFromGraveyardCost = ExileFromGraveyardCost.new()
+	cost.count = count
+	cost.is_other = true
+	return cost
+
+
+## The index of the priority action that casts [param object_id] for its escape cost, or one
+## that casts it some other way when [param escaped] is false, or -1.
+static func cast_index_escaped(decision: PriorityDecision, object_id: int, escaped: bool = true) -> int:
+	return action_index(decision, func(action: MmAction) -> bool:
+		var cast: CastSpellAction = action as CastSpellAction
+		return cast != null and cast.object_id == object_id and cast.is_escaped == escaped)
 
 
 # --- Card track: explore --------------------------------------------------------------
@@ -5106,3 +5153,21 @@ static func excess_damage() -> ExcessDamageDealtThisWayCondition:
 static func free_plunge(card_name: String = "Plunge", amount: int = 6, made: MmCardDefinition = null) -> MmCardDefinition:
 	return sorcery(card_name, mana_cost(0), [target(of_type(MmCardTypes.CardType.CREATURE))],
 		[deal_damage(amount, targeted(0)), if_then(excess_damage(), create_tokens(cat() if made == null else made))])
+
+
+# --- Card track: putting a card from the hand on the bottom as a cost --------------------------
+
+
+## "Put a card from your hand on the bottom of your library" as a cost (CR 118, engine ADR
+## 0088's tenth addendum), as Fire Prophecy's "you may put a card from your hand on the bottom
+## of your library".
+static func put_from_hand_on_bottom() -> PutFromHandOnBottomCost:
+	return PutFromHandOnBottomCost.new()
+
+
+## An instant costing {0} after Fire Prophecy: "[card name] deals [param amount] damage to
+## target creature. You may put a card from your hand on the bottom of your library. If you
+## do, draw a card."
+static func free_prophecy(card_name: String = "Prophecy", amount: int = 3) -> MmCardDefinition:
+	return instant(card_name, mana_cost(0), [target(of_type(MmCardTypes.CardType.CREATURE))],
+		[deal_damage(amount, targeted(0)), may_pay(put_from_hand_on_bottom(), draw_cards(1, you()))])

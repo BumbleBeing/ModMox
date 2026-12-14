@@ -1,0 +1,8 @@
+name: Rat Token
+types: Creature — Rat
+power: 1
+toughness: 1
+color_indicator: black
+rarity: common
+
+ability: CantBlock

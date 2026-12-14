@@ -88,15 +88,13 @@ func test_it_is_offered_only_from_the_graveyard_and_only_as_a_sorcery() -> void:
 
 
 func test_it_keeps_what_it_does_through_saving() -> void:
-	var path: String = "user://test_unearth.tres"
-	assert_eq(ResourceSaver.save(_mutt(), path), OK)
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-	DirAccess.remove_absolute(path)
-	var unearth: UnearthAbility = loaded.abilities[0] as UnearthAbility
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(_mutt(), "test_unearth")
 
-	assert_true(unearth.is_activated_from_graveyard)
-	assert_true(unearth.is_sorcery_speed)
-	assert_eq(unearth.effects.size(), 4, "Return, haste, the end step's exile, and exile instead of leaving.")
+	for loaded: MmCardDefinition in saved:
+		var unearth: UnearthAbility = loaded.abilities[0] as UnearthAbility
+		assert_true(unearth.is_activated_from_graveyard)
+		assert_true(unearth.is_sorcery_speed)
+		assert_eq(unearth.effects.size(), 4, "Return, haste, the end step's exile, and exile instead of leaving.")
 
 
 # --- Helpers ---------------------------------------------------------------------------

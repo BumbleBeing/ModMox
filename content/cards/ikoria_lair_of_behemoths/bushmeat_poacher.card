@@ -1,0 +1,23 @@
+name: Bushmeat Poacher
+mana_cost: {3}{B}
+types: Creature — Human Soldier
+power: 2
+toughness: 4
+rarity: common
+
+ability: Activated
+  mana_cost: {1}
+  cost: Tap
+  cost: SacrificePermanents
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsSource
+  effect: GainLife
+    amount: Toughness
+      selection: Sacrificed
+    players: You
+  effect: DrawCards
+    amount: 1
+    players: You

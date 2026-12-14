@@ -1,0 +1,39 @@
+name: Lion Sash
+mana_cost: {1}{W}
+types: Artifact Creature — Equipment Cat
+power: 1
+toughness: 1
+rarity: rare
+
+ability: Activated
+  mana_cost: {W}
+  target:
+    among: graveyard_cards
+  effect: Exile
+    selection: Target
+    links_to_source: no
+  effect: If
+    condition: SelectionMatches
+      selection: Target
+      filter: IsPermanent
+    effect: PutCounters
+      kind: plus_one_plus_one
+      amount: 1
+      recipients: Source
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: CounterCount
+      kind: plus_one_plus_one
+      selection: Source
+    toughness: CounterCount
+      kind: plus_one_plus_one
+      selection: Source
+    affected: AttachedTo
+
+ability: Reconfigure
+  mana_cost: {2}
+
+ability: Reconfigure
+  unattaches: yes
+  mana_cost: {2}

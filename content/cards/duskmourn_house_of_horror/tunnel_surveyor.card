@@ -1,0 +1,15 @@
+name: Tunnel Surveyor
+mana_cost: {2}{U}
+types: Creature — Human Detective
+power: 2
+toughness: 2
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/glimmer_1_1_white.card

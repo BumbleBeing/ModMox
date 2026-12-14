@@ -49,7 +49,7 @@ func test_a_redraw_that_is_not_easing_puts_every_back_at_its_place_at_once() -> 
 
 func test_a_known_card_is_drawn_face_up_with_an_eye_on_the_back_at_the_right_end() -> void:
 	_hand.show_hand(4, _rect, false)
-	var plains: CardLook = CardLook.of_definition(load("res://content/cards/alpha/plains.tres") as MmCardDefinition)
+	var plains: CardLook = CardLook.of_definition(load("res://content/cards/alpha/plains.card") as MmCardDefinition)
 
 	_hand.show_known([7], [plains])
 
@@ -70,7 +70,7 @@ func test_a_known_card_is_drawn_face_up_with_an_eye_on_the_back_at_the_right_end
 
 func test_the_same_known_card_is_not_rebuilt_and_one_that_leaves_is_taken_off() -> void:
 	_hand.show_hand(4, _rect, false)
-	var plains: CardLook = CardLook.of_definition(load("res://content/cards/alpha/plains.tres") as MmCardDefinition)
+	var plains: CardLook = CardLook.of_definition(load("res://content/cards/alpha/plains.card") as MmCardDefinition)
 	_hand.show_known([7], [plains])
 	var face: Node = _hand.known_face(0)
 

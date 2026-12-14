@@ -1,0 +1,31 @@
+name: Haunt the Network
+mana_cost: {3}{U}{B}
+types: Sorcery
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: IsPlayer
+      whose: opponent
+    among: players_and_permanents
+  effect: CreateToken
+    token: res://content/tokens/thopter_1_1_colorless_flying.card
+    amount: 2
+  effect: LoseLife
+    amount: Count
+      selection: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: artifact
+          filter: ControlledBy
+            whose: you
+    players: Target
+  effect: GainLife
+    amount: Count
+      selection: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: artifact
+          filter: ControlledBy
+            whose: you
+    players: You

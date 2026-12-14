@@ -1,0 +1,36 @@
+name: Pride Sovereign
+mana_cost: {2}{G}
+types: Creature — Cat
+power: 2
+toughness: 2
+rarity: rare
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: Count
+      selection: Each
+        filter: AllOf
+          filter: HasSubtype
+            subtype: Cat
+          filter: ControlledBy
+            whose: you
+          filter: Not
+            filter: IsSource
+    toughness: Count
+      selection: Each
+        filter: AllOf
+          filter: HasSubtype
+            subtype: Cat
+          filter: ControlledBy
+            whose: you
+          filter: Not
+            filter: IsSource
+    affected: Source
+
+ability: Activated
+  mana_cost: {W}
+  cost: Tap
+  cost: Exert
+  effect: CreateToken
+    token: res://content/tokens/cat_1_1_white_lifelink.card
+    amount: 2

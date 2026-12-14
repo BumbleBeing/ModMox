@@ -1,0 +1,29 @@
+name: Spellscorn Coven
+mana_cost: {3}{B}
+types: Creature — Faerie Warlock
+power: 2
+toughness: 3
+rarity: uncommon
+
+ability: Flying
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: Discard
+    amount: 1
+    players: EachOpponent
+
+adventure:
+  name: Take It Back
+  mana_cost: {2}{U}
+  types: Instant — Adventure
+  rarity: common
+  ability: Spell
+    target:
+      among: spells
+    effect: ReturnToHand
+      selection: Target

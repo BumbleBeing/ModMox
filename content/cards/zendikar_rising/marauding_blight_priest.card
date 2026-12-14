@@ -1,0 +1,13 @@
+name: Marauding Blight-Priest
+mana_cost: {2}{B}
+types: Creature — Vampire Cleric
+power: 3
+toughness: 2
+rarity: common
+
+ability: Triggered
+  trigger: LifeGained
+    whose: you
+  effect: LoseLife
+    amount: 1
+    players: EachOpponent

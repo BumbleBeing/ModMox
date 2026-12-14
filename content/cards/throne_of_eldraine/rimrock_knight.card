@@ -1,0 +1,25 @@
+name: Rimrock Knight
+mana_cost: {1}{R}
+types: Creature — Dwarf Knight
+power: 3
+toughness: 1
+rarity: common
+
+ability: CantBlock
+
+adventure:
+  name: Boulder Rush
+  mana_cost: {R}
+  types: Instant — Adventure
+  rarity: common
+  ability: Spell
+    target:
+      filter: HasCardType
+        card_type: creature
+      among: players_and_permanents
+    effect: CreateContinuous
+      continuous: ModifyPowerToughness
+        power: 2
+        toughness: 0
+        affected: Target
+      duration: until_end_of_turn

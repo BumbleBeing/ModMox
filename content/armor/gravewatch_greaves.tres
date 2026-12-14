@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" path="res://ui/sprites/armor/gravewatch_greaves.png" id="1_vxis1"]
 [ext_resource type="Script" path="res://run/armor.gd" id="2_3wj6s"]
 [ext_resource type="Script" path="res://run/starting_conditions/starting_condition.gd" id="3_kvmx6"]
-[ext_resource type="Resource" path="res://content/emblems/gravewatch_greaves.tres" id="4_s2i5h"]
+[ext_resource type="Resource" path="res://content/emblems/gravewatch_greaves.card" id="4_s2i5h"]
 [ext_resource type="Script" path="res://run/starting_conditions/emblem_starting_condition.gd" id="5_162u0"]
 
 [sub_resource type="Resource" id="Resource_lrnxk"]

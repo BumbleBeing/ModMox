@@ -1,0 +1,11 @@
+name: Shadowbeast Sighting
+mana_cost: {3}{G}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  effect: CreateToken
+    token: res://content/tokens/beast_4_4_green.card
+
+ability: Flashback
+  mana_cost: {6}{G}

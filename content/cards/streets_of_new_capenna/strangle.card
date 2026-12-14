@@ -1,0 +1,13 @@
+name: Strangle
+mana_cost: {R}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 3
+    recipients: Target

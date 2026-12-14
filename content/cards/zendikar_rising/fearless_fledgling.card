@@ -1,0 +1,23 @@
+name: Fearless Fledgling
+mana_cost: {1}{W}
+types: Creature — Griffin
+power: 1
+toughness: 1
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: HasCardType
+      card_type: land
+    whose: you
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Source
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: Flying
+      affected: Source
+    duration: until_end_of_turn

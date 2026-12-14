@@ -1,0 +1,23 @@
+name: Artillery Blast
+mana_cost: {1}{W}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: IsTapped
+    among: players_and_permanents
+  effect: DealDamage
+    amount: Sum
+      addend: 1
+      addend: BasicLandTypeCount
+        selection: Each
+          filter: AllOf
+            filter: HasCardType
+              card_type: land
+            filter: ControlledBy
+              whose: you
+    recipients: Target

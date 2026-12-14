@@ -1,0 +1,30 @@
+name: Regal Bunnicorn
+mana_cost: {1}{W}
+types: Creature — Rabbit Unicorn
+power: 0
+toughness: 0
+rarity: rare
+
+ability: CharacteristicDefining
+  power: Count
+    selection: Each
+      filter: AllOf
+        filter: Not
+          filter: IsPlayer
+            whose: any
+        filter: Not
+          filter: HasCardType
+            card_type: land
+        filter: ControlledBy
+          whose: you
+  toughness: Count
+    selection: Each
+      filter: AllOf
+        filter: Not
+          filter: IsPlayer
+            whose: any
+        filter: Not
+          filter: HasCardType
+            card_type: land
+        filter: ControlledBy
+          whose: you

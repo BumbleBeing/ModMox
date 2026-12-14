@@ -1,0 +1,21 @@
+name: Sneering Shadewriter
+mana_cost: {4}{B}
+types: Creature — Vampire Warlock
+power: 3
+toughness: 3
+rarity: common
+
+ability: Flying
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: LoseLife
+    amount: 2
+    players: EachOpponent
+  effect: GainLife
+    amount: 2
+    players: You

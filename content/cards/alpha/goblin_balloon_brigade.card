@@ -1,0 +1,14 @@
+name: Goblin Balloon Brigade
+mana_cost: {R}
+types: Creature — Goblin Warrior
+power: 1
+toughness: 1
+rarity: uncommon
+
+ability: Activated
+  mana_cost: {R}
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: Flying
+      affected: Source
+    duration: until_end_of_turn

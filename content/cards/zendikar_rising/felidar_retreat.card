@@ -1,0 +1,35 @@
+name: Felidar Retreat
+mana_cost: {3}{W}
+types: Enchantment
+rarity: rare
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: HasCardType
+      card_type: land
+    whose: you
+  mode:
+    effect: CreateToken
+      token: res://content/tokens/cat_beast_2_2_white.card
+  mode:
+    effect: PutCounters
+      kind: plus_one_plus_one
+      amount: 1
+      recipients: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: ControlledBy
+            whose: you
+    effect: CreateContinuous
+      continuous: GainAbilities
+        ability: Vigilance
+        affected: Each
+          filter: AllOf
+            filter: HasCardType
+              card_type: creature
+            filter: ControlledBy
+              whose: you
+      duration: until_end_of_turn

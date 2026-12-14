@@ -76,13 +76,11 @@ func test_copies_and_replays_keep_the_mark() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_damage_cant_be_prevented.tres"
-	assert_eq(ResourceSaver.save(Scenario.free_stomp("Stomp", 2), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		Scenario.free_stomp("Stomp", 2), "test_damage_cant_be_prevented")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	assert_true((loaded.abilities[0] as SpellAbility).effects[0] is DamageCantBePreventedEffect)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		assert_true((loaded.abilities[0] as SpellAbility).effects[0] is DamageCantBePreventedEffect)
 
 
 # --- Helpers ---------------------------------------------------------------------------

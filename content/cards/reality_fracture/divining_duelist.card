@@ -1,0 +1,36 @@
+name: Divining Duelist
+mana_cost: {2}{U}
+types: Creature — Merfolk Wizard
+power: 3
+toughness: 2
+rarity: common
+
+ability: Flash
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  mode:
+    target:
+      filter: HasCardType
+        card_type: creature
+      among: players_and_permanents
+    effect: Tap
+      selection: Target
+  mode:
+    target:
+      filter: HasCardType
+        card_type: creature
+      among: players_and_permanents
+    effect: Untap
+      selection: Target
+  mode:
+    effect: DrawCards
+      amount: 1
+      players: You
+    effect: Discard
+      amount: 1
+      players: You

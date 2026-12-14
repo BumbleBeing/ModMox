@@ -1,0 +1,10 @@
+name: Seer's Helm
+rarity: common
+
+ability: Activated
+  mana_cost: {1}{U}
+  effect: DrawCards
+    amount: 1
+    players: You
+  once_each_game: yes
+  sorcery_speed: yes

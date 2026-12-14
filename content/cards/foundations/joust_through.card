@@ -1,0 +1,20 @@
+name: Joust Through
+mana_cost: {W}
+types: Instant
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: AnyOf
+        filter: IsAttacking
+        filter: IsBlocking
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 3
+    recipients: Target
+  effect: GainLife
+    amount: 1
+    players: You

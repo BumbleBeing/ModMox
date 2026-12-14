@@ -1,0 +1,25 @@
+name: Conceited Witch
+mana_cost: {2}{B}
+types: Creature — Human Warlock
+power: 2
+toughness: 3
+rarity: common
+
+ability: Menace
+
+adventure:
+  name: Price of Beauty
+  mana_cost: {B}
+  types: Sorcery — Adventure
+  rarity: common
+  ability: Spell
+    target:
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: ControlledBy
+          whose: you
+      among: players_and_permanents
+    effect: CreateToken
+      token: res://content/tokens/wicked_role.card
+      attached_to: Target

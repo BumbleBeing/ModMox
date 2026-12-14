@@ -242,18 +242,16 @@ func test_with_no_target_chosen_it_resolves_and_deals_no_damage() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_reflexive_triggers_after_attaching.tres"
-	assert_eq(ResourceSaver.save(Scenario.thorin(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+			Scenario.thorin(), "test_reflexive_triggers_after_attaching")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var deals: ReflexiveTriggerEffect = (loaded.abilities[1] as TriggeredAbility).effects[1] as ReflexiveTriggerEffect
-	var attached: AttachedThisWayCondition = deals.condition as AttachedThisWayCondition
-	assert_not_null(attached)
-	assert_eq((attached.filter as HasSubtypeFilter).subtype, "Equipment")
-	assert_eq((attached.to as TargetSelection).target_index, 1)
-	assert_eq((deals.triggering_object as TargetSelection).target_index, 1)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var deals: ReflexiveTriggerEffect = (loaded.abilities[1] as TriggeredAbility).effects[1] as ReflexiveTriggerEffect
+		var attached: AttachedThisWayCondition = deals.condition as AttachedThisWayCondition
+		assert_not_null(attached)
+		assert_eq((attached.filter as HasSubtypeFilter).subtype, "Equipment")
+		assert_eq((attached.to as TargetSelection).target_index, 1)
+		assert_eq((deals.triggering_object as TargetSelection).target_index, 1)
 
 
 func test_a_reflexive_trigger_effect_reaches_only_its_triggering_object() -> void:

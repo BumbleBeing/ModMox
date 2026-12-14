@@ -1,0 +1,15 @@
+name: Divert Disaster
+mana_cost: {1}{U}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    among: spells
+  effect: Counter
+    selection: Target
+    unless_paid: {2}
+  effect: If
+    condition: TheyDid
+    effect: CreateToken
+      token: res://content/tokens/lander.card

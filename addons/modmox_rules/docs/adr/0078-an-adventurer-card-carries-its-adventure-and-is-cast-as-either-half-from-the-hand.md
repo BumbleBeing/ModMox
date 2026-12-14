@@ -14,7 +14,7 @@ Faerie Guidemother // Gift of the Fae is the first card with two sets of charact
 
 **The AI times each half by what it does.** `AiTiming.characteristics_of_cast()` gives the Adventure's characteristics for a cast as an Adventure, so Gift of the Fae is a combat trick and Faerie Guidemother a creature; the simulation weighs the two casts as any two actions. A card on an adventure is cast from exile as any card is.
 
-**The card tool reads Scryfall's `adventure` layout.** The first face is the card, named and filed for the creature ("Faerie Guidemother", `faerie_guidemother.tres`); the second becomes its `adventure`. The Oracle Data check holds both halves to their Oracle text. Other two-faced layouts are still Set Aside.
+**The card tool reads Scryfall's `adventure` layout.** The first face is the card, named and filed for the creature ("Faerie Guidemother", `faerie_guidemother.card`); the second becomes its `adventure`. The Oracle Data check holds both halves to their Oracle text. Other two-faced layouts are still Set Aside.
 
 Left out until a card needs them (ADR 0001): an Adventure that is an instant cast at another time than its creature could be (the timing is the half's own already), copying an Adventure spell, effects that care whether a spell "has an Adventure" or a card is "on an adventure" beyond casting it, and casting an Adventure from anywhere but the hand.
 

@@ -1,0 +1,29 @@
+name: Thornfist Striker
+mana_cost: {2}{G}
+types: Creature — Elf Druid
+power: 3
+toughness: 3
+rarity: uncommon
+
+ability: Ward
+  mana_cost: {1}
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 0
+    affected: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: ControlledBy
+          whose: you
+  effect: GainAbilities
+    ability: Trample
+    affected: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: ControlledBy
+          whose: you
+  condition: GainedLifeThisTurn

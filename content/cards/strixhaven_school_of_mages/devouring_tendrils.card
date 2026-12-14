@@ -1,0 +1,39 @@
+name: Devouring Tendrils
+mana_cost: {1}{G}
+types: Sorcery
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: ControlledBy
+          whose: you
+    among: players_and_permanents
+  effect: DealDamage
+    amount: Power
+      selection: Target
+    recipients: Target
+      target_index: 1
+    source: Target
+  effect: CreateDelayedTrigger
+    ability:
+      trigger: ZoneChange
+        origin: battlefield
+        destination: graveyard
+        whose: any
+      effect: GainLife
+        amount: 2
+        players: You
+    watched: Target
+      target_index: 1
+    this_turn_only: yes

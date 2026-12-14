@@ -1,0 +1,6 @@
+name: Cat Beast Token
+types: Creature — Cat Beast
+power: 2
+toughness: 2
+color_indicator: white
+rarity: common

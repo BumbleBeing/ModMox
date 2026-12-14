@@ -2,7 +2,7 @@ extends RefCounted
 ## Shared setup for the deckbuilder tests: a Collection of real Content cards, an empty
 ## Deckbox and a Working Deck over them. Preloaded, never class_name'd.
 
-const ALPHA: String = "res://content/cards/alpha/%s.tres"
+const ALPHA: String = "res://content/cards/alpha/%s.card"
 const NoChange: GDScript = preload("res://tests/ui/deckbuilder/support/no_change_modification.gd")
 const BASIC_LANDS: Array[String] = ["plains", "island", "swamp", "mountain", "forest"]
 

@@ -121,15 +121,13 @@ func test_a_zone_change_leaves_them_behind() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_stun_counters.tres"
-	assert_eq(ResourceSaver.save(Scenario.free_impede("Impede", 3), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+			Scenario.free_impede("Impede", 3), "test_stun_counters")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var stuns: PutCountersEffect = (loaded.abilities[0] as SpellAbility).effects[1] as PutCountersEffect
-	assert_not_null(stuns)
-	assert_eq(stuns.kind, STUN)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var stuns: PutCountersEffect = (loaded.abilities[0] as SpellAbility).effects[1] as PutCountersEffect
+		assert_not_null(stuns)
+		assert_eq(stuns.kind, STUN)
 
 
 # --- Helpers ---------------------------------------------------------------------------

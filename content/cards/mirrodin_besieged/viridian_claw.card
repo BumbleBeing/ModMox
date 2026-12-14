@@ -1,0 +1,16 @@
+name: Viridian Claw
+mana_cost: {2}
+types: Artifact — Equipment
+rarity: uncommon
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 0
+    affected: AttachedTo
+  effect: GainAbilities
+    ability: FirstStrike
+    affected: AttachedTo
+
+ability: Equip
+  mana_cost: {1}

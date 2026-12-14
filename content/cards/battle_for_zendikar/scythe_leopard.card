@@ -1,0 +1,20 @@
+name: Scythe Leopard
+mana_cost: {G}
+types: Creature — Cat
+power: 1
+toughness: 1
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: HasCardType
+      card_type: land
+    whose: you
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: 1
+      affected: Source
+    duration: until_end_of_turn

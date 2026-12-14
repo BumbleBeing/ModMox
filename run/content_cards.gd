@@ -1,7 +1,7 @@
 class_name ContentCards
 extends RefCounted
-## The Card Definitions authored in Content, one file each under a set's folder in
-## content/cards/.
+## The Card Definitions authored in Content, one Card Spec file (.card, engine ADR 0130) each
+## under a set's folder in content/cards/.
 
 const FOLDER: String = "res://content/cards/"
 
@@ -15,15 +15,14 @@ static func all() -> Array[MmCardDefinition]:
 		var files: PackedStringArray = DirAccess.get_files_at(FOLDER + card_set)
 		files.sort()
 		for file: String in files:
-			# An exported game lists a resource as "name.tres.remap".
-			var card: String = file.trim_suffix(".remap")
-			if card.ends_with(".tres"):
-				found.append(load(FOLDER + card_set + "/" + card) as MmCardDefinition)
+			# A .card file is exported as it is, never remapped as a .tres is.
+			if file.get_extension() == CardSpecLoader.EXTENSION:
+				found.append(load(FOLDER + card_set + "/" + file) as MmCardDefinition)
 	return found
 
 
-## The path of every .tres file under [param folder], for the tools: each folder inside it
-## first, then its own files in name order.
+## The path of every Card Spec file (.card) under [param folder], for the tools: each
+## folder inside it first, then its own files in name order.
 static func files_under(folder: String) -> PackedStringArray:
 	var found: PackedStringArray = []
 	for sub: String in DirAccess.get_directories_at(folder):
@@ -31,6 +30,6 @@ static func files_under(folder: String) -> PackedStringArray:
 	var files: PackedStringArray = DirAccess.get_files_at(folder)
 	files.sort()
 	for file: String in files:
-		if file.ends_with(".tres"):
+		if file.get_extension() == CardSpecLoader.EXTENSION:
 			found.append(folder + file)
 	return found

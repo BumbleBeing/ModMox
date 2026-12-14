@@ -43,15 +43,15 @@ addons/modmox_ai/  the AI Agent (ADR 0020): depends on the engine, never the oth
   tests/         AI tests, the benchmark and the soak test
     support/     shared AI test helpers (preloaded, never class_name'd)
 
-content/cards/   game Content: authored Card Definitions (.tres), outside the engine
+content/cards/   game Content: authored Card Definitions, each a Card Spec (.card), outside the engine
 content/decks/   authored decks, saved as Player Setups (.tres)
 content/art/     card art (one image per Card Definition) and its manifest, art.json;
                  content/art/emblems/ holds Emblem art and a manifest of its own
-content/emblems/ authored Emblems (.tres): Card Definitions with abilities and nothing else
-content/tokens/  Token Definitions (.tres): what a token is made from, named for it ("cat_1_1_white"),
+content/emblems/ authored Emblems (.card): Card Definitions with abilities and nothing else
+content/tokens/  Token Definitions (.card): what a token is made from, named for it ("cat_1_1_white"),
                  its name its subtypes plus "Token" (CR 111.4), or a predefined token's own name
                  ("Wicked Role"), and its color a color indicator
-content/potions/ authored Potions (.tres): a name, a rarity and one activated ability
+content/potions/ authored Potions (.card): a name, a rarity and one activated ability
 content/mods/    authored Mods and Hexes (.tres), added with /add-mod (game ADR 0029)
 assets/          third-party art and fonts, each folder with its credits or license
 run/             a run's state (game-side, no Nodes): the Run, its Collection, Deckbox and Decks,
@@ -70,7 +70,9 @@ tests/           game-side tests, mirroring run/, ui/ and tools/ (tests/run/, te
 
 - One class per file. The file name is the class name in `snake_case`: `MmGameState` → `mm_game_state.gd`, `ZoneChangeEvent` → `zone_change_event.gd`.
 - Put a new class in the folder for its domain. Create a new folder only when a new domain appears, such as `filters/` when the first Filter is needed.
-- Author Content `.tres` files in the Godot editor, or generate them with `ResourceSaver`, never by hand-writing the file format. A card is added with `/add-card` (game ADR 0040), which writes its printed characteristics from its Oracle Data; its abilities are composed in a throwaway script that saves it again.
+- A Card Definition in Content (a card, Potion, Emblem or Token Definition) is a Card Spec, a `.card` file written by hand or by a tool (ADR 0130). A card is added with `/add-card` (game ADR 0040), which writes its printed characteristics from its Oracle Data; its abilities are then written into the file, and `card_tool check` reads it back and prints its rules text or each mistake with its line. Other Content `.tres` files (decks, Packs, Villains, Stages, Heroes, Armor, Mods, Dilemmas) are authored in the Godot editor or generated with `ResourceSaver`, never by hand-writing the file format.
+- A Card Spec names the engine's classes, fields and enum constants as they are written in code, so renaming one means rewriting every Card Spec that names it (`card_tool check` on every file finds them all).
+- A tool run with `-s` loads no Card Spec in its `_init()`: Godot registers `CardSpecLoader` only after it, before `_initialize()` (ADR 0130).
 
 ## Naming classes
 
@@ -92,8 +94,8 @@ tests/           game-side tests, mirroring run/, ui/ and tools/ (tests/run/, te
 - Every variable, parameter, return value, loop variable and constant has an explicit type: `var count: int = 0`, not `var count := 0`. Untyped declarations fail to compile (ADR 0005). The one exception is `const Name := preload("...")`, where the inferred script type is more useful than `GDScript`.
 - Use typed collections: `Array[MmGameObject]`, `Dictionary[int, MmGameObject]`.
 - `Variant` is allowed only where data is genuinely open-ended, such as a Pending Decision's answer. Say why in a comment.
-- **Enums that end up in saved files get explicit values and are append-only.** `.tres` files store enum values as plain numbers, so reordering `CardType` would silently turn every saved Land into something else. Write `LAND = 4`, never change or reuse a value, and add new values at the end. This applies to every enum used by an `@export` property.
-- **`@export` defaults are part of the save format too.** Godot leaves a property out of a `.tres` file when it equals the default, so Lightning Bolt's "creature" filter is saved with no card type at all. Changing a default would silently change every card relying on it. Never change the default of an `@export` property once Content exists; add a new property instead. Content tests check what cards *do*, not just their fields, to catch this.
+- **Enums that end up in saved files get explicit values and are append-only.** `.tres` files store enum values as plain numbers, so reordering `CardType` would silently turn every saved Land in a `.tres` into something else. Card Specs write a choice by name, so a renamed constant is refused there rather than misread, but Mods and other `.tres` Content still hold numbers. Write `LAND = 4`, never change or reuse a value, and add new values at the end. This applies to every enum used by an `@export` property.
+- **`@export` defaults are part of the save format too.** Godot leaves a property out of a `.tres` file when it equals the default, and a Card Spec leaves out every field but a choice when it equals what a fresh part would have (ADR 0130), so a card relying on a default is saved without it. Changing a default would silently change every card relying on it. Never change the default of an `@export` property once Content exists; add a new property instead. Content tests check what cards *do*, not just their fields, to catch this.
 
 ## Class layout
 
@@ -128,6 +130,7 @@ These are what keep the engine predictable. A violation is a bug even if the tes
 8. **Effects never hold targets (ADR 0014).** Every effect names who or what it affects through a Selection.
 9. **Identity by ID.** References to Game Objects and players are by their integer IDs in anything that is stored, logged or answered. A changed ID means a different object (ADR 0008).
 10. **No strong reference cycles.** Engine classes are `RefCounted`, and two objects holding each other are never freed. When a child needs to reach its owner (a Game Object finding its zone), the child holds a `WeakRef` behind a typed accessor, as in `MmGameObject.zone()`. The test run must end without "ObjectDB instances were leaked" (see "The run ends clean").
+11. **A resource loader or saver names no other class, and loads nothing as it is registered.** Godot registers a `ResourceFormatLoader` or `ResourceFormatSaver` with a `class_name` as it starts, before anything else of the game is loaded, and whatever it names or loads then stays as loaded for the whole session, so a game's Patch could never change it (game ADR 0132). It may name another resource loader or saver, which is loaded as early. It loads what it needs by its path inside a method, when it is first used: no preload, no `extends` of a path, no member variable given a value where it is declared, no inner class, and no `_init()` or `_static_init()`. A test fails any that does otherwise.
 
 ## Errors
 
@@ -151,6 +154,7 @@ Ask these rather than writing the loop again:
 - Test-first: write the failing scenario, then the code (roadmap).
 - Mirror `src/`: `src/core/mm_zone.gd` is tested in `tests/core/test_mm_zone.gd`. Rules behaviors that span classes go in a file named for the behavior, such as `tests/rules/test_mulligans.gd`.
 - Test names describe the behavior in words: `test_london_mulligan_with_one_free_mulligan_keeps_six`.
+- A new primitive's "is saved with its card" test checks it in both files a Card Definition's parts are saved in, with `Scenario.saved_and_loaded()`: a `.tres`, as a Mod holds them, and a Card Spec, as Content does (ADR 0130).
 - Tests go through the public API (the `MmEngine` facade where possible) and check the outcome: the state, the views and the event log.
 - Arrange, act, assert, separated by a blank line. Build scenarios with `tests/support/` helpers rather than repeating setup code.
 - Name the rule being tested in the test's comment when there is one.
@@ -284,6 +288,7 @@ Ask these rather than writing the loop again:
 - "The number of permanents you sacrificed this turn" is `Scenario.permanents_sacrificed_this_turn()` (another Selection of players may be given), and `Scenario.ripper()` a 1/1 costing {0} with "At the beginning of your end step, if you sacrificed one or more permanents this turn, this creature deals X damage to each opponent, where X is the number of permanents you sacrificed this turn." (engine ADR 0095's second addendum). Sacrifice with the Poacher's cost, `free_edict()` (the Villain sacrifices) or an instant with `Scenario.sacrifice()` of `you()`; reach its trigger with `play_until_step()` to the end step, then `resolve_stack()`. What a player sacrificed is `MmPlayer.permanents_sacrificed_this_turn`, which a new turn clears.
 - "The number of spells you've cast this turn" is `Scenario.spells_cast_this_turn()` (another Selection of players may be given), and `Scenario.summons()` an enchantment costing {0} with Reverberating Summons's "At the beginning of each combat, if you've cast two or more spells this turn, this enchantment becomes a 3/3 Monk creature with haste in addition to its other types until end of turn." (engine ADR 0095's third addendum). Cast instants costing {0}, then `play_until_step()` to the beginning of combat and `resolve_stack()`; read what it became with `Scenario.now()`. A copy of a spell (`free_twin()`) was never cast, so it is never counted. `Scenario.storm_shock()` is an instant costing {0} that deals damage to any target, with storm (engine ADR 0083's addendum): after its trigger resolves, each copy's `ChooseNewTargetDecision` is answered with its `kept` index to keep the target, as `autoplay()` does, or another candidate's to change it.
 - "Discard your hand" as a cost is `Scenario.discard_hand_cost()`, and `Scenario.rummage()` an enchantment costing {0} with Reverberating Summons's "{1}, Discard your hand, Sacrifice this enchantment: Draw two cards." at {1} (engine ADR 0088's sixth addendum). It asks nothing, so `Scenario.activate()` pays it whole; it is paid once the mana is, with the other costs that ask nothing, and it is offered with an empty hand too.
+- "Put a card from your hand on the bottom of your library" as a cost is `Scenario.put_from_hand_on_bottom()`, and `Scenario.free_prophecy()` an instant costing {0} after Fire Prophecy, "deals 3 damage to target creature. You may put a card from your hand on the bottom of your library. If you do, draw a card." (engine ADR 0088's tenth addendum). Autoplay declines the cost, so reach its question with `pass_to_yes_or_no()` and answer yes yourself; the card is a `ChooseObjectDecision` whose `purpose` is `PUT_ON_BOTTOM`, answered by its index and asked only when the hand holds more than one card. The card is a new object, the last of `library.objects()`, so find it there by name.
 
 ## The run ends clean
 
@@ -416,7 +421,7 @@ When a run leaks, find the cause in this order:
 - **Scenes that lead elsewhere take a `navigate` Callable** (and `quit`, for the menu), which a test replaces, so a test never changes the running scene.
 - **A scene that honors `--screenshot=` ends its `_ready()` with `EncounterScreen.save_picture_and_quit(self, picture)`**, after turning off whatever would move in the picture.
 - **The Surveil and Look windows share `CardRowWindow`**, a row of cards with a button in the window's bottom edge, **and the Store's and the Workshop's screens share `GoodsScreen`**, the top bar, the goods in their `StoreSpot`s and the one selected. Each adds only what is its own, and a change to what they share is made in the base. A class that extends one never names its own class as a value ("The run ends clean").
-- **A tool lists Content's `.tres` files with `ContentCards.files_under()`**, never a walk of its own.
+- **A tool lists Content's Card Spec files with `ContentCards.files_under()`**, never a walk of its own. A `.card` is exported as it is, never as a `.remap`, so a listing of Card Specs looks for `.card` alone.
 - **A pile's window is a `PileWindow`, filled when it opens** (ADR 0032). A redraw fills only the ones that are open, and `show_cards()` rebuilds nothing unless what it shows has changed, so a closed window costs a redraw nothing. A new kind of zone to look into gets an arrangement there, never a list of faces built by the screen.
 - **Which pile windows the game opened is kept in `PileWindows`**, outside the redrawn nodes. `DecisionClicks.piles()` says which piles hold an answer and `is_only_in_piles()` whether nothing on the board answers; a new zone a decision can reach is found there (`_find_piles()`), and its window then opens, glows and closes by the same rules.
 - **Ask the user before adding any text a player reads to a window or the Info Panel**, State Information and the Pass Button included, and prototypes too: show them the exact words, so they can check how they are formatted. Text the user has already approved, and rules text `AbilityText` generates, needs no new ask.

@@ -1,0 +1,18 @@
+name: Deeproot Champion
+mana_cost: {1}{G}
+types: Creature — Merfolk Shaman
+power: 1
+toughness: 1
+rarity: rare
+
+ability: Triggered
+  trigger: SpellCast
+    filter: Not
+      filter: HasCardType
+        card_type: creature
+    whose: you
+    during_whose_turn: any
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Source

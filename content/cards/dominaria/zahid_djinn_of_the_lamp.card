@@ -1,0 +1,19 @@
+name: Zahid, Djinn of the Lamp
+mana_cost: {4}{U}{U}
+types: Legendary Creature — Djinn
+power: 5
+toughness: 6
+rarity: rare
+
+ability: AlternativeCost
+  mana_cost: {3}{U}
+  cost: TapCreatures
+    filter: AllOf
+      filter: HasCardType
+        card_type: artifact
+      filter: Not
+        filter: IsTapped
+      filter: ControlledBy
+        whose: you
+
+ability: Flying

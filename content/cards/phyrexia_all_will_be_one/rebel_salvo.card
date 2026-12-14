@@ -1,0 +1,22 @@
+name: Rebel Salvo
+mana_cost: {2}{R}
+types: Instant
+rarity: uncommon
+
+ability: Affinity
+  filter: HasSubtype
+    subtype: Equipment
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 5
+    recipients: Target
+  effect: CreateContinuous
+    continuous: LoseAbilities
+      ability: Indestructible
+      affected: Target
+    duration: until_end_of_turn

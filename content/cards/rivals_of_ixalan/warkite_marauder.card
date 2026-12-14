@@ -1,0 +1,30 @@
+name: Warkite Marauder
+mana_cost: {1}{U}
+types: Creature — Human Pirate
+power: 2
+toughness: 1
+rarity: rare
+
+ability: Flying
+
+ability: Triggered
+  trigger: AttackersDeclared
+    filter: IsSource
+    whose: you
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: opponent
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: LoseAllAbilities
+      affected: Target
+    duration: until_end_of_turn
+  effect: CreateContinuous
+    continuous: SetPowerToughness
+      power: 0
+      toughness: 1
+      affected: Target
+    duration: until_end_of_turn

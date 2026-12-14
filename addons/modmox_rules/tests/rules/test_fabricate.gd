@@ -92,19 +92,16 @@ func test_copies_and_replays_answer_it_the_same_way() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_fabricate.tres"
-	assert_eq(ResourceSaver.save(Scenario.fabricator("Fabricator", 3), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(Scenario.fabricator("Fabricator", 3), "test_fabricate")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var fabricate: FabricateAbility = loaded.abilities[0] as FabricateAbility
-	assert_not_null(fabricate)
-	assert_eq(fabricate.count, 3)
-	assert_eq(fabricate.servo.name, "Servo Token")
-	assert_eq(fabricate.effects.size(), 2)
-	var servos: CreateTokenEffect = (fabricate.effects[1] as IfEffect).effect as CreateTokenEffect
-	assert_eq([servos.amount, servos.token.name], [3, "Servo Token"], "Its effects were saved as made.")
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var fabricate: FabricateAbility = loaded.abilities[0] as FabricateAbility
+		assert_not_null(fabricate)
+		assert_eq(fabricate.count, 3)
+		assert_eq(fabricate.servo.name, "Servo Token")
+		assert_eq(fabricate.effects.size(), 2)
+		var servos: CreateTokenEffect = (fabricate.effects[1] as IfEffect).effect as CreateTokenEffect
+		assert_eq([servos.amount, servos.token.name], [3, "Servo Token"], "Its effects were saved as made.")
 
 
 ## Plays on until the Fabricator has resolved and its trigger waits alone on the stack, with

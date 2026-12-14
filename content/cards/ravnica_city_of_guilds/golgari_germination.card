@@ -1,0 +1,17 @@
+name: Golgari Germination
+mana_cost: {1}{B}{G}
+types: Enchantment
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsToken
+    whose: you
+  effect: CreateToken
+    token: res://content/tokens/saproling_1_1_green.card

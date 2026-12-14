@@ -1,0 +1,6 @@
+name: Hurloon Minotaur
+mana_cost: {1}{R}{R}
+types: Creature — Minotaur
+power: 2
+toughness: 3
+rarity: common

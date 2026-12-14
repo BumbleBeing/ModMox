@@ -826,7 +826,7 @@ func _look_of(key: String) -> CardLook:
 
 
 func _look(file: String) -> CardLook:
-	return CardLook.of_definition(load(CARDS + file + ".tres") as MmCardDefinition)
+	return CardLook.of_definition(load(CARDS + file + ".card") as MmCardDefinition)
 
 
 func _looks_of(files: Array[String]) -> Array[CardLook]:
@@ -837,7 +837,7 @@ func _looks_of(files: Array[String]) -> Array[CardLook]:
 
 
 func _token_look(file: String) -> CardLook:
-	var look: CardLook = CardLook.of_definition(load(TOKENS + file + ".tres") as MmCardDefinition)
+	var look: CardLook = CardLook.of_definition(load(TOKENS + file + ".card") as MmCardDefinition)
 	look.is_token = true
 	look.art_key = ArtLibrary.token_key(file)
 	return look

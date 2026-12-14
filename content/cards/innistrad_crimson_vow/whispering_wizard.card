@@ -1,0 +1,17 @@
+name: Whispering Wizard
+mana_cost: {3}{U}
+types: Creature — Human Wizard
+power: 3
+toughness: 2
+rarity: uncommon
+
+ability: Triggered
+  trigger: SpellCast
+    filter: Not
+      filter: HasCardType
+        card_type: creature
+    whose: you
+    during_whose_turn: any
+  effect: CreateToken
+    token: res://content/tokens/spirit_1_1_white_flying.card
+  once_each_turn: yes

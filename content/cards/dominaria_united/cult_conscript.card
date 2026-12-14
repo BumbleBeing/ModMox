@@ -1,0 +1,23 @@
+name: Cult Conscript
+mana_cost: {B}
+types: Creature — Skeleton Warrior
+power: 2
+toughness: 1
+rarity: uncommon
+
+ability: EntersTapped
+
+ability: Activated
+  mana_cost: {1}{B}
+  effect: ReturnToBattlefield
+    selection: Source
+    counter_kind: plus_one_plus_one
+  activated_from_graveyard: yes
+  condition: DiedThisTurn
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: HasSubtype
+          subtype: Skeleton
+    whose: you

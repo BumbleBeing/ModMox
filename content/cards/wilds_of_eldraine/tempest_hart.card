@@ -1,0 +1,33 @@
+name: Tempest Hart
+mana_cost: {3}{G}
+types: Creature — Elemental Elk
+power: 3
+toughness: 4
+rarity: uncommon
+
+ability: Trample
+
+ability: Triggered
+  trigger: SpellCast
+    filter: ManaValue
+      comparison: or_greater
+      amount: 5
+    whose: you
+    during_whose_turn: any
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Source
+
+adventure:
+  name: Scan the Clouds
+  mana_cost: {1}{U}
+  types: Instant — Adventure
+  rarity: common
+  ability: Spell
+    effect: DrawCards
+      amount: 2
+      players: You
+    effect: Discard
+      amount: 2
+      players: You

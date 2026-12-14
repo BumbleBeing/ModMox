@@ -1,0 +1,27 @@
+name: Landscaper Colos
+mana_cost: {5}{W}
+types: Creature — Goat Beast
+power: 4
+toughness: 6
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: OwnedBy
+      whose: opponent
+    among: graveyard_cards
+  effect: PutOnBottomOfLibrary
+    selection: Target
+
+ability: Cycling
+  search: AllOf
+    filter: HasSupertype
+      supertype: basic
+    filter: HasCardType
+      card_type: land
+  mana_cost: {1}{W}

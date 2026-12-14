@@ -1,0 +1,28 @@
+name: Disciple of Bolas
+mana_cost: {3}{B}
+types: Creature — Human Wizard
+power: 2
+toughness: 1
+rarity: rare
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: Sacrifice
+    players: You
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsSource
+  effect: GainLife
+    amount: Power
+      selection: Sacrificed
+    players: You
+  effect: DrawCards
+    amount: Power
+      selection: Sacrificed
+    players: You

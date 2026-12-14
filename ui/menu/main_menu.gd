@@ -110,6 +110,8 @@ var _sparks: MenuSparks
 var _refusal: String = ""
 ## Whether the menu is going straight to a scene the command line asked for.
 var _is_skipping: bool = false
+## Whether the menu has opened all the way.
+var _has_opened: bool = false
 ## The saved run of this build's format, as plain data, or empty.
 var _saved: Dictionary = {}
 ## The dialog showing, and those waiting their turn.
@@ -118,6 +120,25 @@ var _waiting: Array[MenuDialog] = []
 
 
 func _ready() -> void:
+	_open()
+	# Game ADR 0132: a launch with a Patch that has opened the menu, or gone on where the
+	# command line asked, did not break the game's start. A start that never gets this far,
+	# a crash, a hang or a script that won't compile, leaves the note, and the Patch is
+	# skipped at the next launch.
+	if _has_opened or _is_skipping:
+		_reach_after_first_frame(get_tree())
+
+
+## Tells PatchLoader the main menu was reached once the first frame has been drawn. Static,
+## so that it goes on when the menu is left for a scene the command line asked for.
+static func _reach_after_first_frame(tree: SceneTree) -> void:
+	await tree.process_frame
+	await tree.process_frame
+	PatchLoader.reached_main_menu()
+
+
+## Opens the menu, or goes on to the scene the command line asks for.
+func _open() -> void:
 	# Here because the game always opens on this scene, whatever it goes on to.
 	get_window().min_size = MIN_WINDOW
 	# The window is made what the player chose here too (game ADR 0111). A picture is taken
@@ -291,6 +312,7 @@ func _ready() -> void:
 	_add(column, "Quit Game", func() -> void: quit.call())
 	_ask_to_share()
 	_show_next_dialog()
+	_has_opened = true
 
 
 ## Why the request on the command line could not be played, or "" if there was none or it

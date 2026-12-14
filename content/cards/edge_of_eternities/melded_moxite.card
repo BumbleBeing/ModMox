@@ -1,0 +1,23 @@
+name: Melded Moxite
+mana_cost: {1}{R}
+types: Artifact
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: MayPay
+    cost: DiscardCards
+    effect: DrawCards
+      amount: 2
+      players: You
+
+ability: Activated
+  mana_cost: {3}
+  cost: SacrificeThis
+  effect: CreateToken
+    token: res://content/tokens/robot_2_2_colorless.card
+    tapped: yes

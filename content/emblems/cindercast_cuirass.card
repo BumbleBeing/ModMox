@@ -1,0 +1,7 @@
+name: Cindercast Cuirass
+rarity: common
+
+ability: DamageIncrease
+  sources: ControlledBy
+    whose: you
+  noncombat_only: yes

@@ -1,0 +1,31 @@
+name: Grim Bauble
+mana_cost: {B}
+types: Artifact
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: opponent
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: -2
+      toughness: -2
+      affected: Target
+    duration: until_end_of_turn
+
+ability: Activated
+  mana_cost: {2}{B}
+  cost: Tap
+  cost: SacrificeThis
+  effect: Surveil
+    amount: 2

@@ -30,7 +30,7 @@ Contents: [Rules engine: machinery](#1-rules-engine-machinery) · [Rules engine:
 - `mana/mana_payment.gd:35-61`: `can_afford` counts that source too.
 - `rules/turn_procedure.gd:445-451`: `_may_activate` offers the action on that basis.
 - `costs/tap_cost.gd:11-12`: `pay` performs a `TapEvent` without checking `is_tapped`.
-- Situation: `content/cards/weatherlight/mind_stone.tres` ("{T}: Add {C}." and "{1}, {T}, Sacrifice this artifact: Draw a card."). With Mind Stone as the only untapped mana source, the draw ability is offered. During PAY_MANA the only option is Mind Stone's own mana ability; it taps for {C}, which pays the {1}. `_finish` then taps it again and sacrifices it, so the card is drawn for no outside mana. The same holds for any permanent with a {T} mana ability and a second ability costing mana plus {T}.
+- Situation: `content/cards/weatherlight/mind_stone.card` ("{T}: Add {C}." and "{1}, {T}, Sacrifice this artifact: Draw a card."). With Mind Stone as the only untapped mana source, the draw ability is offered. During PAY_MANA the only option is Mind Stone's own mana ability; it taps for {C}, which pays the {1}. `_finish` then taps it again and sacrifices it, so the card is drawn for no outside mana. The same holds for any permanent with a {T} mana ability and a second ability costing mana plus {T}.
 
 **1.B2. State-based actions can put two `ZoneChangeEvent`s for the same permanent into one batch.** CONFIRMED in code; LIKELY as to reachability with today's cards.
 
@@ -166,13 +166,13 @@ No bug here is reachable from current Content; every one is latent.
 
 ### Convention breaks
 
-**2.C1. `MmCardDefinition.Rarity` has no explicit values and is saved in every card file.** `cards/mm_card_definition.gd:12` `enum Rarity { COMMON, UNCOMMON, RARE, MYTHIC, POWER_NINE }`, exported at `:32` (`rarity = 2` in `lion_sash.tres`). Rule (Static typing): "Enums that end up in saved files get explicit values and are append-only." Every other exported enum in the portion has explicit values.
+**2.C1. `MmCardDefinition.Rarity` has no explicit values and is saved in every card file.** `cards/mm_card_definition.gd:12` `enum Rarity { COMMON, UNCOMMON, RARE, MYTHIC, POWER_NINE }`, exported at `:32` (`rarity = 2` in `lion_sash.tres`). Rule (Static typing): "Enums that end up in saved files get explicit values and are append-only." Every other exported enum in the portion has explicit values. Since engine ADR 0130 a card is a Card Spec that writes its Rarity by name (`rarity: rare` in `lion_sash.card`), so for cards a reordering would be refused rather than misread; the rule still holds wherever a `.tres` saves the number.
 
 **2.C2. Answer and reason enums without explicit values.** LIKELY. `decisions/choose_yes_or_no_decision.gd:13`, `keep_or_mulligan_decision.gd:5`, `choose_play_or_draw_decision.gd:6`, `events/zone_change_event.gd:17-18`. The Choice values are the answers ADR 0010's decision log saves. LIKELY because the rule's last sentence scopes it to `@export` enums.
 
 **2.C3. 17 booleans not named as questions.** Rule (Naming members): "Booleans read as questions".
 
-- Nine are exported, so their names are in saved Content: `effects/create_token_effect.gd:23` `attacking`; `effects/search_library_effect.gd:19` `reveal`, `:24` `tapped`; `effects/return_to_battlefield_effect.gd:20` `tapped`; `effects/prevent_damage_effect.gd:28` `combat_only`; `effects/exile_effect.gd:15` `links_to_source`, `:18` `until_source_leaves`; `triggers/attackers_declared_trigger.gd:17` `alone`; `abilities/reconfigure_ability.gd:17` `unattaches`.
+- Nine are exported, so their names are in saved Content, and since engine ADR 0130 a Card Spec spells them by hand (less any `is_`), so renaming one rewrites every Card Spec that names it: `effects/create_token_effect.gd:23` `attacking`; `effects/search_library_effect.gd:19` `reveal`, `:24` `tapped`; `effects/return_to_battlefield_effect.gd:20` `tapped`; `effects/prevent_damage_effect.gd:28` `combat_only`; `effects/exile_effect.gd:15` `links_to_source`, `:18` `until_source_leaves`; `triggers/attackers_declared_trigger.gd:17` `alone`; `abilities/reconfigure_ability.gd:17` `unattaches`.
 - Eight on events: `events/zone_change_event.gd:37`, `39`, `41`, `43`, `49`, `55`, `62`; `events/token_created_event.gd:11`.
 
 **2.C4. 350 public methods with no `##` comment.** Nearly all are overrides: `describe` 117, `apply` 48, `matches` 34, `next_batch` 28, `validate` 23, `selections` 22, `select` 12, `evaluate` 11. Not overrides, so plain breaks: `conditions/mm_condition.gd:9` `is_true` (the base method itself); `cards/mm_characteristics.gd:94` `has_card_type`, `:121` `has_supertype`; `events/suspended_batch.gd:42` `has_next_event`, `:46` `next_event`.
@@ -500,7 +500,7 @@ Other: `BossDisc.fit_scale` (`ui/stage_map/boss_disc.gd:84`, `:110-122`) calls `
 
 ### Duplicated code
 
-- **8.D1. Listing `.tres` files with the `.remap` suffix trimmed, five times.** `run/content_cards.gd:15-21`; `content_decks.gd:13-19`; `content_mods.gd:13-19`; `content_stages.gd:29-37` (the only one made a helper); `ui/deckbuilder/deckbuilder_sample.gd:132-142`.
+- **8.D1. Listing `.tres` files with the `.remap` suffix trimmed, five times.** `run/content_cards.gd:15-21`; `content_decks.gd:13-19`; `content_mods.gd:13-19`; `content_stages.gd:29-37` (the only one made a helper); `ui/deckbuilder/deckbuilder_sample.gd:132-142`. Since engine ADR 0130, `content_cards.gd` lists Card Specs (`.card`, exported as they are, never remapped) and `deckbuilder_sample.gd` asks `ContentCards.all()`, which leaves three of these five; `content_heroes.gd`, `content_dilemmas.gd`, `content_armor.gd` and `content_packs.gd` have repeated it since.
 - **8.D2. Recursive "every card file under content/cards/".** Identical at `tools/art/fetch_art.gd:128-137`, `tools/cards/card_tool.gd:345-354`, `tools/card_gallery/card_gallery.gd:162-171`; a variant at `write_deck.gd:87-97`. `ContentCards.all()` already exists.
 - **8.D3. Card name to file map.** `tools/cards/card_tool.gd:336-342` and `write_deck.gd:87-97`; one lower-cases the name, the other does not.
 - **8.D4. Scryfall "card, then printings, then `FirstPrinting.choose`".** `tools/art/fetch_art.gd:93-105`; `fetch_reference.gd:35-45`; `tools/cards/card_tool.gd:225-245`. The art-crop download is also twice.

@@ -10,7 +10,7 @@ extends RefCounted
 const FOLDER: String = "res://content/store_pools/"
 const FILE: String = FOLDER + "tier_%d.txt"
 ## Where a line's card is.
-const CARDS: String = "res://content/cards/%s.tres"
+const CARDS: String = "res://content/cards/%s.card"
 const COMMENT: String = "#"
 
 

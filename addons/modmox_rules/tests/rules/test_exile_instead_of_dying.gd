@@ -136,15 +136,13 @@ func test_copies_and_replays_keep_it() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_exile_instead_of_dying.tres"
-	assert_eq(ResourceSaver.save(Scenario.free_malfunction(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		Scenario.free_malfunction(), "test_exile_instead_of_dying")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var effect: ExileInsteadOfDyingEffect = (loaded.abilities[0] as SpellAbility).effects[1] as ExileInsteadOfDyingEffect
-	assert_not_null(effect)
-	assert_true(effect.affected is EachSelection)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var effect: ExileInsteadOfDyingEffect = (loaded.abilities[0] as SpellAbility).effects[1] as ExileInsteadOfDyingEffect
+		assert_not_null(effect)
+		assert_true(effect.affected is EachSelection)
 
 
 # --- Helpers ---------------------------------------------------------------------------

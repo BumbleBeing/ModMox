@@ -1,0 +1,31 @@
+name: Fell Horseman
+mana_cost: {3}{B}
+types: Creature — Zombie Knight
+power: 3
+toughness: 3
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: IsSource
+    whose: any
+  effect: PutOnBottomOfLibrary
+    selection: TriggeringCard
+
+adventure:
+  name: Deathly Ride
+  mana_cost: {1}{B}
+  types: Sorcery — Adventure
+  rarity: common
+  ability: Spell
+    target:
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: OwnedBy
+          whose: you
+      among: graveyard_cards
+    effect: ReturnToHand
+      selection: Target

@@ -1,0 +1,46 @@
+name: Haazda Vigilante
+mana_cost: {4}{W}
+types: Creature — Giant Soldier
+power: 4
+toughness: 4
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+      filter: Power
+        comparison: or_less
+        amount: 2
+    among: players_and_permanents
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Target
+
+ability: Triggered
+  trigger: AttackersDeclared
+    filter: IsSource
+    whose: you
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+      filter: Power
+        comparison: or_less
+        amount: 2
+    among: players_and_permanents
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Target

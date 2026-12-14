@@ -1,0 +1,19 @@
+name: Cooped Up
+mana_cost: {1}{W}
+types: Enchantment — Aura
+rarity: common
+
+ability: Enchant
+  filter: HasCardType
+    card_type: creature
+
+ability: ContinuousStatic
+  effect: GainAbilities
+    ability: CantAttack
+    ability: CantBlock
+    affected: AttachedTo
+
+ability: Activated
+  mana_cost: {2}{W}
+  effect: Exile
+    selection: AttachedTo

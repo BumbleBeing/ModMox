@@ -1,0 +1,16 @@
+name: Stand Up for Yourself
+mana_cost: {2}{W}
+types: Instant
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Power
+        comparison: or_greater
+        amount: 3
+    among: players_and_permanents
+  effect: Destroy
+    selection: Target

@@ -1,0 +1,28 @@
+name: Path of Bravery
+mana_cost: {2}{W}
+types: Enchantment
+rarity: rare
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 1
+    affected: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: ControlledBy
+          whose: you
+  condition: LifeAtLeastStarting
+
+ability: Triggered
+  trigger: AttackersDeclared
+    whose: you
+  effect: GainLife
+    amount: Count
+      selection: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: IsAttacking
+    players: You

@@ -1,0 +1,11 @@
+name: Mirrormade
+mana_cost: {1}{U}{U}
+types: Enchantment
+rarity: rare
+
+ability: EntersAsCopy
+  filter: AnyOf
+    filter: HasCardType
+      card_type: artifact
+    filter: HasCardType
+      card_type: enchantment

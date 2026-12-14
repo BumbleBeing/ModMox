@@ -1,0 +1,8 @@
+name: Universal Automaton
+mana_cost: {1}
+types: Artifact Creature — Shapeshifter
+power: 1
+toughness: 1
+rarity: common
+
+ability: Changeling

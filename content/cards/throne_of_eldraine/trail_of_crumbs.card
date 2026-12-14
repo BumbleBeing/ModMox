@@ -1,0 +1,28 @@
+name: Trail of Crumbs
+mana_cost: {1}{G}
+types: Enchantment
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/food.card
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: any
+    filter: HasSubtype
+      subtype: Food
+    whose: you
+    sacrifice_only: yes
+  effect: MayPay
+    mana_cost: {1}
+    effect: LookAtTopCards
+      amount: 2
+      filter: IsPermanent
+      rest_in_any_order: yes

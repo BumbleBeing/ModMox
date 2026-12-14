@@ -1,0 +1,17 @@
+name: Vanguard of Brimaz
+mana_cost: {W}{W}
+types: Creature — Cat Soldier
+power: 2
+toughness: 2
+rarity: uncommon
+
+ability: Vigilance
+
+ability: Triggered
+  trigger: SpellCast
+    filter: Targets
+      filter: IsSource
+    whose: you
+    during_whose_turn: any
+  effect: CreateToken
+    token: res://content/tokens/cat_soldier_1_1_white_vigilance.card

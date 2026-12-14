@@ -1,0 +1,40 @@
+name: Twinshot Sniper
+mana_cost: {3}{R}
+types: Artifact Creature — Goblin Archer
+power: 2
+toughness: 3
+rarity: uncommon
+
+ability: Reach
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+        whose: any
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 2
+    recipients: Target
+
+ability: Activated
+  mana_cost: {1}{R}
+  cost: DiscardThisCard
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+        whose: any
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 2
+    recipients: Target
+  activated_from_hand: yes

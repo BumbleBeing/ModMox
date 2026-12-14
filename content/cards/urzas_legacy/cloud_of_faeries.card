@@ -1,0 +1,23 @@
+name: Cloud of Faeries
+mana_cost: {1}{U}
+types: Creature — Faerie
+power: 1
+toughness: 1
+rarity: common
+
+ability: Flying
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: Untap
+    selection: Chosen
+      filter: HasCardType
+        card_type: land
+      most: 2
+
+ability: Cycling
+  mana_cost: {2}

@@ -1,0 +1,30 @@
+name: Karfell Kennel-Master
+mana_cost: {4}{B}
+types: Creature — Zombie Berserker
+power: 4
+toughness: 4
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+    most: 2
+    up_to: yes
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: 0
+      affected: Target
+    duration: until_end_of_turn
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: Indestructible
+      affected: Target
+    duration: until_end_of_turn

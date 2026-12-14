@@ -1,0 +1,17 @@
+name: Honor
+mana_cost: {W}
+types: Sorcery
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Target
+  effect: DrawCards
+    amount: 1
+    players: You

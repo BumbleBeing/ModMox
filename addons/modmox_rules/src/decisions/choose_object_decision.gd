@@ -16,9 +16,13 @@ extends MmPendingDecision
 ## PutOntoBattlefieldEffect puts onto the battlefield, "a basic land card from your hand",
 ## among the cards of the hand that match in ID order, and it has no choice index (engine ADR
 ## 0057's sixth addendum).
+## With the purpose PUT_ON_BOTTOM it is the card a cost said yes to puts from the payer's hand
+## on the bottom of their library instead, "a card from your hand" (PutFromHandOnBottomCost),
+## among the cards of the hand in ID order, and it has no choice index (engine ADR 0088's
+## tenth addendum).
 
 ## What the card is chosen for: a choice of a ChosenSelection, or a cost being paid.
-enum Purpose { CHOOSE = 0, EXILE_FROM_GRAVEYARD = 1, COPY = 2, PUT_ONTO_BATTLEFIELD = 3 }
+enum Purpose { CHOOSE = 0, EXILE_FROM_GRAVEYARD = 1, COPY = 2, PUT_ONTO_BATTLEFIELD = 3, PUT_ON_BOTTOM = 4 }
 
 ## The choice index of a decision that is not for a ChosenSelection.
 const NO_CHOICE_INDEX: int = -1

@@ -1,0 +1,9 @@
+name: Fog
+mana_cost: {G}
+types: Instant
+rarity: common
+
+ability: Spell
+  effect: PreventDamage
+    uses: all_this_turn
+    combat_only: yes

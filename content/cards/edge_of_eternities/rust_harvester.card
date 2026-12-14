@@ -1,0 +1,31 @@
+name: Rust Harvester
+mana_cost: {R}
+types: Artifact Creature — Robot
+power: 1
+toughness: 1
+rarity: rare
+
+ability: Menace
+
+ability: Activated
+  mana_cost: {2}
+  cost: Tap
+  cost: ExileFromGraveyard
+    filter: HasCardType
+      card_type: artifact
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+        whose: any
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Source
+  effect: DealDamage
+    amount: Power
+      selection: Source
+        as_it_last_existed: yes
+    recipients: Target

@@ -210,18 +210,16 @@ func test_copies_and_replays_answer_it_the_same_way() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_modular.tres"
-	assert_eq(ResourceSaver.save(Scenario.arcbound("Arcbound", 3), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		Scenario.arcbound("Arcbound", 3), "test_modular")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var modular: ModularAbility = loaded.abilities[0] as ModularAbility
-	assert_not_null(modular)
-	assert_eq(modular.count, 3)
-	assert_eq(modular.targets.size(), 1)
-	var put: PutCountersEffect = (modular.effects[0] as MayEffect).effect as PutCountersEffect
-	assert_true(put.amount is CounterCountValue and put.recipients is TargetSelection, "Its effect was saved as made.")
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var modular: ModularAbility = loaded.abilities[0] as ModularAbility
+		assert_not_null(modular)
+		assert_eq(modular.count, 3)
+		assert_eq(modular.targets.size(), 1)
+		var put: PutCountersEffect = (modular.effects[0] as MayEffect).effect as PutCountersEffect
+		assert_true(put.amount is CounterCountValue and put.recipients is TargetSelection, "Its effect was saved as made.")
 
 
 ## Casts the Hero's [param shock_name] at [param object_id] and lets it resolve, which kills

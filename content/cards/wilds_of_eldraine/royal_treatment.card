@@ -1,0 +1,21 @@
+name: Royal Treatment
+mana_cost: {G}
+types: Instant
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: Hexproof
+      affected: Target
+    duration: until_end_of_turn
+  effect: CreateToken
+    token: res://content/tokens/royal_role.card
+    attached_to: Target

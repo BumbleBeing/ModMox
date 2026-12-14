@@ -1,0 +1,39 @@
+name: Gixian Puppeteer
+mana_cost: {3}{B}
+types: Creature — Phyrexian Warlock
+power: 4
+toughness: 3
+rarity: rare
+
+ability: Triggered
+  trigger: CardDrawn
+    whose: you
+    nth_each_turn: 2
+  effect: LoseLife
+    amount: 2
+    players: EachOpponent
+  effect: GainLife
+    amount: 2
+    players: You
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsSource
+      filter: ManaValue
+        comparison: or_less
+        amount: 3
+      filter: OwnedBy
+        whose: you
+    among: graveyard_cards
+  effect: ReturnToBattlefield
+    selection: Target
+    counter_kind: plus_one_plus_one

@@ -1,0 +1,21 @@
+name: Setessan Champion
+mana_cost: {2}{G}
+types: Creature — Human Warrior
+power: 1
+toughness: 3
+rarity: rare
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: HasCardType
+      card_type: enchantment
+    whose: you
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Source
+  effect: DrawCards
+    amount: 1
+    players: You

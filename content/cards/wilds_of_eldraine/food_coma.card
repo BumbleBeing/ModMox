@@ -1,0 +1,23 @@
+name: Food Coma
+mana_cost: {3}{W}
+types: Enchantment
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: opponent
+    among: players_and_permanents
+  effect: Exile
+    selection: Target
+    until_source_leaves: yes
+  effect: CreateToken
+    token: res://content/tokens/food.card

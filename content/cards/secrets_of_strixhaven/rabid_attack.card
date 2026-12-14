@@ -1,0 +1,34 @@
+name: Rabid Attack
+mana_cost: {1}{B}
+types: Instant
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+    up_to: yes
+    any_number: yes
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: 0
+      affected: Target
+    duration: until_end_of_turn
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: Triggered
+        trigger: ZoneChange
+          origin: battlefield
+          destination: graveyard
+          filter: IsSource
+          whose: any
+        effect: DrawCards
+          amount: 1
+          players: You
+      affected: Target
+    duration: until_end_of_turn

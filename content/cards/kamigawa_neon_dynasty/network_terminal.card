@@ -1,0 +1,31 @@
+name: Network Terminal
+mana_cost: {3}
+types: Artifact
+rarity: common
+
+ability: Activated
+  cost: Tap
+  effect: AddMana
+    mana_type: colorless
+    amount: 1
+    any_color: yes
+
+ability: Activated
+  mana_cost: {1}
+  cost: Tap
+  cost: TapCreatures
+    filter: AllOf
+      filter: HasCardType
+        card_type: artifact
+      filter: Not
+        filter: IsSource
+      filter: Not
+        filter: IsTapped
+      filter: ControlledBy
+        whose: you
+  effect: DrawCards
+    amount: 1
+    players: You
+  effect: Discard
+    amount: 1
+    players: You

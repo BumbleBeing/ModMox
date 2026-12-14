@@ -1,0 +1,23 @@
+name: Brimaz, King of Oreskos
+mana_cost: {1}{W}{W}
+types: Legendary Creature — Cat Soldier
+power: 3
+toughness: 4
+rarity: mythic
+
+ability: Vigilance
+
+ability: Triggered
+  trigger: AttackersDeclared
+    filter: IsSource
+    whose: you
+  effect: CreateToken
+    token: res://content/tokens/cat_soldier_1_1_white_vigilance.card
+    attacking: yes
+
+ability: Triggered
+  trigger: BlockersDeclared
+    filter: IsSource
+  effect: CreateToken
+    token: res://content/tokens/cat_soldier_1_1_white_vigilance.card
+    blocking: TriggeringObject

@@ -1,0 +1,9 @@
+name: Hop to It
+mana_cost: {2}{W}
+types: Sorcery
+rarity: uncommon
+
+ability: Spell
+  effect: CreateToken
+    token: res://content/tokens/rabbit_1_1_white.card
+    amount: 3

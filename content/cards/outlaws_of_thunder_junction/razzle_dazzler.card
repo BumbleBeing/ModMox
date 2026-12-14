@@ -1,0 +1,21 @@
+name: Razzle-Dazzler
+mana_cost: {1}{U}
+types: Creature — Human Wizard
+power: 1
+toughness: 2
+rarity: common
+
+ability: Triggered
+  trigger: SpellCast
+    whose: you
+    nth_each_turn: 2
+    during_whose_turn: any
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Source
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: CantBeBlocked
+      affected: Source
+    duration: until_end_of_turn

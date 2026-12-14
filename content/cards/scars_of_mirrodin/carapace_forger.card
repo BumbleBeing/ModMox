@@ -1,0 +1,21 @@
+name: Carapace Forger
+mana_cost: {1}{G}
+types: Creature — Elf Artificer
+power: 2
+toughness: 2
+rarity: common
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 2
+    toughness: 2
+    affected: Source
+  condition: ValueAtLeast
+    value: Count
+      selection: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: artifact
+          filter: ControlledBy
+            whose: you
+    amount: 3

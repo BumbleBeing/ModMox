@@ -1,0 +1,16 @@
+name: Topiary Panther
+mana_cost: {4}{G}{G}
+types: Creature — Plant Cat
+power: 6
+toughness: 5
+rarity: common
+
+ability: Trample
+
+ability: Cycling
+  search: AllOf
+    filter: HasSupertype
+      supertype: basic
+    filter: HasCardType
+      card_type: land
+  mana_cost: {1}{G}

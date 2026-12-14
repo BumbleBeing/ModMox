@@ -1,0 +1,25 @@
+name: Skymarch Bloodletter
+mana_cost: {2}{B}
+types: Creature — Vampire Soldier
+power: 2
+toughness: 2
+rarity: common
+
+ability: Flying
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: IsPlayer
+      whose: opponent
+    among: players_and_permanents
+  effect: LoseLife
+    amount: 1
+    players: Target
+  effect: GainLife
+    amount: 1
+    players: You

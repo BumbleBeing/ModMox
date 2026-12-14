@@ -4,7 +4,8 @@ extends RefCounted
 ## on and where the Deckbox's Close led from there, in a JSON file that names its format and
 ## the build that wrote it. A build loads only its own format: there is no migration while
 ## the format still changes from one playtest build to the next. Content is named by its
-## path, so a change to Content applies to a loaded run.
+## path, so a change to Content applies to a loaded run, and every path it names is loaded
+## with content_at(), which reads a Card Definition's old .tres path as its .card.
 
 ## Where the game keeps its saved run. Tests use another.
 const PATH: String = "user://saves/run.json"
@@ -13,6 +14,10 @@ const PATH: String = "user://saves/run.json"
 ## Hero stands on (milestone 24). 5: the Workshop's, and whether its Duplication is used
 ## (milestone 25).
 const FORMAT: int = 5
+## The folders whose Card Definitions were .tres files until they became Card Specs (engine
+## ADR 0130), which an older snapshot or Run Log may name.
+const CARD_SPEC_FOLDERS: Array[String] = ["res://content/cards/", "res://content/potions/", "res://content/emblems/",
+	"res://content/tokens/"]
 ## The project setting that names the build's version (milestone 20).
 const VERSION_SETTING: String = "application/config/version"
 
@@ -92,6 +97,22 @@ static func exists(path: String) -> bool:
 static func delete(path: String) -> void:
 	if exists(path):
 		DirAccess.remove_absolute(path)
+
+
+## The Content a saved run or a Run Log names by [param path], loaded. A path saved while
+## Card Definitions were .tres files names the Card Spec (.card) that replaced it (engine ADR
+## 0130), so a run saved before loads as it was.
+static func content_at(path: String) -> Resource:
+	return load(current_path(path))
+
+
+## [param path], a path a saved run or a Run Log names, as Content names it now: a Card
+## Definition's .tres in content/cards/, potions/, emblems/ or tokens/ is now its .card
+## (engine ADR 0130). Any other path is as it was.
+static func current_path(path: String) -> String:
+	if path.get_extension() == "tres" and CARD_SPEC_FOLDERS.any(func(folder: String) -> bool: return path.begins_with(folder)):
+		return path.get_basename() + "." + CardSpecLoader.EXTENSION
+	return path
 
 
 ## The path Content [param resource] is saved by. A resource made in code has none and

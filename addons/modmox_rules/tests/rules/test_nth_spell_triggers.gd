@@ -85,15 +85,12 @@ func test_copies_and_replays_keep_the_count() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_nth_spell_triggers.tres"
-	assert_eq(ResourceSaver.save(Scenario.clarion(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(Scenario.clarion(), "test_nth_spell_triggers")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var trigger: SpellCastTrigger = (loaded.abilities[0] as TriggeredAbility).trigger as SpellCastTrigger
-	assert_eq(trigger.nth_each_turn, 2)
-	assert_eq(trigger.whose, Whose.YOU)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var trigger: SpellCastTrigger = (loaded.abilities[0] as TriggeredAbility).trigger as SpellCastTrigger
+		assert_eq(trigger.nth_each_turn, 2)
+		assert_eq(trigger.whose, Whose.YOU)
 
 
 # --- Helpers ---------------------------------------------------------------------------

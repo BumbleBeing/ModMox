@@ -94,16 +94,13 @@ func test_one_lifelink_source_dealing_damage_to_two_recipients_at_once_triggers_
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_life_gain_triggers.tres"
 	var card: MmCardDefinition = Scenario.enchantment("Envy", [Scenario.triggered(Scenario.life_gained(Whose.ANY), [Scenario.draw_cards(1, Scenario.you())])])
-	assert_eq(ResourceSaver.save(card, path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(card, "test_life_gain_triggers")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var trigger: LifeGainedTrigger = (loaded.abilities[0] as TriggeredAbility).trigger as LifeGainedTrigger
-	assert_not_null(trigger)
-	assert_eq(trigger.whose, Whose.ANY)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var trigger: LifeGainedTrigger = (loaded.abilities[0] as TriggeredAbility).trigger as LifeGainedTrigger
+		assert_not_null(trigger)
+		assert_eq(trigger.whose, Whose.ANY)
 
 
 # --- Helpers ---------------------------------------------------------------------------

@@ -1,0 +1,8 @@
+name: Youthful Knight
+mana_cost: {1}{W}
+types: Creature — Human Knight
+power: 2
+toughness: 1
+rarity: common
+
+ability: FirstStrike

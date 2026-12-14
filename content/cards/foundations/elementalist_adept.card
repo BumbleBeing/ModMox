@@ -1,0 +1,10 @@
+name: Elementalist Adept
+mana_cost: {1}{U}
+types: Creature — Human Wizard
+power: 2
+toughness: 1
+rarity: common
+
+ability: Flash
+
+ability: Prowess

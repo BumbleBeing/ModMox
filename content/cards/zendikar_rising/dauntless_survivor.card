@@ -1,0 +1,21 @@
+name: Dauntless Survivor
+mana_cost: {1}{G}
+types: Creature — Human Warrior
+power: 1
+toughness: 1
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Target

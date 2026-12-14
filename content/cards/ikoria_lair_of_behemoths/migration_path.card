@@ -1,0 +1,20 @@
+name: Migration Path
+mana_cost: {3}{G}
+types: Sorcery
+rarity: uncommon
+
+ability: Spell
+  effect: SearchLibrary
+    filter: AllOf
+      filter: HasSupertype
+        supertype: basic
+      filter: HasCardType
+        card_type: land
+    amount: 2
+    reveal: no
+    destination: battlefield
+    tapped: yes
+    instead_destination: battlefield
+
+ability: Cycling
+  mana_cost: {2}

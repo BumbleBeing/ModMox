@@ -1,0 +1,23 @@
+name: Towashi Songshaper
+mana_cost: {1}{R}
+types: Artifact Creature — Human Artificer
+power: 2
+toughness: 2
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: AllOf
+      filter: HasCardType
+        card_type: artifact
+      filter: Not
+        filter: IsSource
+    whose: you
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: 0
+      affected: Source
+    duration: until_end_of_turn

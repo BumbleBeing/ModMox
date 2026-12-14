@@ -94,14 +94,12 @@ func test_a_card_off_the_battlefield_is_not_modified() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_modified_filter.tres"
-	assert_eq(ResourceSaver.save(_keeper(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		_keeper(), "test_modified_filter")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var trigger: ZoneChangeTrigger = (loaded.abilities[0] as TriggeredAbility).trigger as ZoneChangeTrigger
-	assert_true((trigger.filter as AllOfFilter).filters[2] is ModifiedFilter)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var trigger: ZoneChangeTrigger = (loaded.abilities[0] as TriggeredAbility).trigger as ZoneChangeTrigger
+		assert_true((trigger.filter as AllOfFilter).filters[2] is ModifiedFilter)
 
 
 # --- Helpers ---------------------------------------------------------------------------

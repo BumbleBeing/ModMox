@@ -1,0 +1,16 @@
+name: Gird for Battle
+mana_cost: {W}
+types: Sorcery
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+    most: 2
+    up_to: yes
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Target

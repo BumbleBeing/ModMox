@@ -1,0 +1,10 @@
+name: Day of Judgment
+mana_cost: {2}{W}{W}
+types: Sorcery
+rarity: rare
+
+ability: Spell
+  effect: Destroy
+    selection: Each
+      filter: HasCardType
+        card_type: creature

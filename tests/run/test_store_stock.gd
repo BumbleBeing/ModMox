@@ -20,7 +20,7 @@ const UNCOMMON: MmCardDefinition.Rarity = MmCardDefinition.Rarity.UNCOMMON
 const RARE: MmCardDefinition.Rarity = MmCardDefinition.Rarity.RARE
 const MYTHIC: MmCardDefinition.Rarity = MmCardDefinition.Rarity.MYTHIC
 const SEERS_CUIRASS: String = "res://content/armor/seers_cuirass.tres"
-const ANCESTRAL_RECALL: String = "res://content/cards/alpha/ancestral_recall.tres"
+const ANCESTRAL_RECALL: String = "res://content/cards/alpha/ancestral_recall.card"
 ## Enough Stores that a share is within a couple of points of its odds.
 const MANY: int = 800
 const TOLERANCE: float = 0.02

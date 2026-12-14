@@ -1,0 +1,12 @@
+name: Nomad Outpost
+types: Land
+rarity: uncommon
+
+ability: EntersTapped
+
+ability: Activated
+  cost: Tap
+  effect: AddMana
+    mana_type: colorless
+    amount: 1
+    color_choices: red, white, black

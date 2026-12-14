@@ -1,0 +1,37 @@
+name: Gust of Wind
+mana_cost: {3}{U}
+types: Sorcery
+rarity: common
+
+ability: CostReduction
+  amount: 2
+  condition: ValueAtLeast
+    value: Count
+      selection: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: HasAbility
+            ability_kind: FlyingAbility
+          filter: ControlledBy
+            whose: you
+    amount: 1
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: Not
+        filter: IsPlayer
+          whose: any
+      filter: Not
+        filter: HasCardType
+          card_type: land
+      filter: Not
+        filter: ControlledBy
+          whose: you
+    among: players_and_permanents
+  effect: ReturnToHand
+    selection: Target
+  effect: DrawCards
+    amount: 1
+    players: You

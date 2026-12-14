@@ -1,0 +1,39 @@
+name: Tromp the Domains
+mana_cost: {5}{G}
+types: Sorcery
+rarity: uncommon
+
+ability: Spell
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: Trample
+      affected: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: ControlledBy
+            whose: you
+    duration: until_end_of_turn
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: BasicLandTypeCount
+        selection: Each
+          filter: AllOf
+            filter: HasCardType
+              card_type: land
+            filter: ControlledBy
+              whose: you
+      toughness: BasicLandTypeCount
+        selection: Each
+          filter: AllOf
+            filter: HasCardType
+              card_type: land
+            filter: ControlledBy
+              whose: you
+      affected: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: ControlledBy
+            whose: you
+    duration: until_end_of_turn

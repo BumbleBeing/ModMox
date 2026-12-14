@@ -1,0 +1,22 @@
+name: Feat of Resistance
+mana_cost: {1}{W}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Target
+  effect: ChooseColor
+  effect: CreateContinuous
+    continuous: ProtectionFromChosenColor
+      affected: Target
+    duration: until_end_of_turn

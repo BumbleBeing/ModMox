@@ -1,0 +1,35 @@
+name: Dusk Rose Reliquary
+mana_cost: {W}
+types: Artifact
+rarity: uncommon
+
+ability: AdditionalCost
+  cost: SacrificePermanents
+    filter: AnyOf
+      filter: HasCardType
+        card_type: artifact
+      filter: HasCardType
+        card_type: creature
+
+ability: Ward
+  mana_cost: {2}
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: AnyOf
+        filter: HasCardType
+          card_type: artifact
+        filter: HasCardType
+          card_type: creature
+      filter: ControlledBy
+        whose: opponent
+    among: players_and_permanents
+  effect: Exile
+    selection: Target
+    until_source_leaves: yes

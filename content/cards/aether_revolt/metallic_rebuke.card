@@ -1,0 +1,13 @@
+name: Metallic Rebuke
+mana_cost: {2}{U}
+types: Instant
+rarity: common
+
+ability: Improvise
+
+ability: Spell
+  target:
+    among: spells
+  effect: Counter
+    selection: Target
+    unless_paid: {3}

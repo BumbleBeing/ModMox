@@ -1,0 +1,24 @@
+name: Omen of the Sea
+mana_cost: {1}{U}
+types: Enchantment
+rarity: common
+
+ability: Flash
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: Scry
+    amount: 2
+  effect: DrawCards
+    amount: 1
+    players: You
+
+ability: Activated
+  mana_cost: {2}{U}
+  cost: SacrificeThis
+  effect: Scry
+    amount: 2

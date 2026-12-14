@@ -1,0 +1,21 @@
+name: Homicide Investigator
+mana_cost: {1}{B}
+types: Creature — Human Detective
+power: 2
+toughness: 2
+rarity: rare
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    one_or_more: yes
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsToken
+    whose: you
+  effect: CreateToken
+    token: res://content/tokens/clue.card
+  once_each_turn: yes

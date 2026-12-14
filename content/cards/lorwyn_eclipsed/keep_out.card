@@ -1,0 +1,23 @@
+name: Keep Out
+mana_cost: {1}{W}
+types: Instant
+rarity: common
+
+ability: Spell
+  mode:
+    target:
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: IsTapped
+      among: players_and_permanents
+    effect: DealDamage
+      amount: 4
+      recipients: Target
+  mode:
+    target:
+      filter: HasCardType
+        card_type: enchantment
+      among: players_and_permanents
+    effect: Destroy
+      selection: Target

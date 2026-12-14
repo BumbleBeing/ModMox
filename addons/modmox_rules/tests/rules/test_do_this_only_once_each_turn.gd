@@ -121,15 +121,13 @@ func test_a_copy_and_a_replay_keep_it_done() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_do_this_only_once_each_turn.tres"
-	assert_eq(ResourceSaver.save(Scenario.gremlin(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		Scenario.gremlin(), "test_do_this_only_once_each_turn")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var looting: MayPayEffect = (loaded.abilities[0] as TriggeredAbility).effects[0] as MayPayEffect
-	assert_true(looting.is_once_each_turn)
-	assert_eq((looting.cost as DiscardCardsCost).count, 1)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var looting: MayPayEffect = (loaded.abilities[0] as TriggeredAbility).effects[0] as MayPayEffect
+		assert_true(looting.is_once_each_turn)
+		assert_eq((looting.cost as DiscardCardsCost).count, 1)
 
 
 # --- Helpers ---------------------------------------------------------------------------

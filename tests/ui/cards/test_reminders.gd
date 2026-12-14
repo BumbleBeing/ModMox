@@ -2,7 +2,7 @@ extends GutTest
 ## A Reminder says what one keyword means (13h). The Inspector lists one for each keyword
 ## a card has, in the order of its Keyword Chips.
 
-const ALPHA: String = "res://content/cards/alpha/%s.tres"
+const ALPHA: String = "res://content/cards/alpha/%s.card"
 
 
 func test_serra_angel_is_reminded_of_flying_then_vigilance() -> void:
@@ -105,7 +105,7 @@ func test_hexproof_is_reminded_of_what_it_does() -> void:
 
 func test_flashback_is_reminded_of_wherever_the_card_is() -> void:
 	# Its chip is drawn only in a graveyard, but the Inspector lists its Reminder anywhere.
-	var daydream: MmCardDefinition = load("res://content/cards/secrets_of_strixhaven/daydream.tres") as MmCardDefinition
+	var daydream: MmCardDefinition = load("res://content/cards/secrets_of_strixhaven/daydream.card") as MmCardDefinition
 
 	var reminders: Array[Reminder] = Reminders.of(daydream.abilities)
 

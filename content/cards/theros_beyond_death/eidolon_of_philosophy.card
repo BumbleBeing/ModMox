@@ -1,0 +1,13 @@
+name: Eidolon of Philosophy
+mana_cost: {U}
+types: Enchantment Creature — Spirit
+power: 1
+toughness: 2
+rarity: common
+
+ability: Activated
+  mana_cost: {6}{U}
+  cost: SacrificeThis
+  effect: DrawCards
+    amount: 3
+    players: You

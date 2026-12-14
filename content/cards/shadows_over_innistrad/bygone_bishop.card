@@ -1,0 +1,21 @@
+name: Bygone Bishop
+mana_cost: {2}{W}
+types: Creature — Spirit Cleric
+power: 2
+toughness: 3
+rarity: rare
+
+ability: Flying
+
+ability: Triggered
+  trigger: SpellCast
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ManaValue
+        comparison: or_less
+        amount: 3
+    whose: you
+    during_whose_turn: any
+  effect: CreateToken
+    token: res://content/tokens/clue.card

@@ -82,8 +82,8 @@ static func _give_held(setup: MmEncounterSetup) -> void:
 	setup.hero = setup.hero.duplicate() as MmPlayerSetup
 	setup.villain = setup.villain.duplicate() as MmPlayerSetup
 	for player: MmPlayerSetup in [setup.hero, setup.villain]:
-		player.emblems = [load("res://content/emblems/diviners_boon.tres"), load("res://content/emblems/electromancers_boon.tres")] as Array[MmCardDefinition]
-	setup.hero.potions = [load("res://content/potions/big_gulp.tres")] as Array[MmCardDefinition]
+		player.emblems = [load("res://content/emblems/diviners_boon.card"), load("res://content/emblems/electromancers_boon.card")] as Array[MmCardDefinition]
+	setup.hero.potions = [load("res://content/potions/big_gulp.card")] as Array[MmCardDefinition]
 
 
 ## How many events of [param kind] the encounter logged.

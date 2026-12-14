@@ -1,0 +1,14 @@
+name: Launch Mishap
+mana_cost: {2}{U}
+types: Instant
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: spells
+  effect: Counter
+    selection: Target
+  effect: CreateToken
+    token: res://content/tokens/thopter_1_1_colorless_flying.card

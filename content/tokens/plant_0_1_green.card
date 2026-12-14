@@ -1,0 +1,6 @@
+name: Plant Token
+types: Creature — Plant
+power: 0
+toughness: 1
+color_indicator: green
+rarity: common

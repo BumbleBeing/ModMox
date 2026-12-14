@@ -1,7 +1,8 @@
 class_name ContentPotions
 extends RefCounted
-## The Potions authored in Content, one file each in content/potions/ (engine ADR 0036), added
-## with /add-potion, which a Store stocks from (milestone 24).
+## The Potions authored in Content, one Card Spec file (.card) each in content/potions/
+## (engine ADR 0036, ADR 0130), added with /add-potion, which a Store stocks from
+## (milestone 24).
 
 const FOLDER: String = "res://content/potions/"
 
@@ -14,16 +15,15 @@ static func all() -> Array[MmCardDefinition]:
 	var files: PackedStringArray = DirAccess.get_files_at(FOLDER)
 	files.sort()
 	for file: String in files:
-		# An exported game lists a resource as "name.tres.remap".
-		var potion: String = file.trim_suffix(".remap")
-		if potion.ends_with(".tres"):
-			found.append(load(FOLDER + potion) as MmCardDefinition)
+		# A .card file is exported as it is, never remapped as a .tres is.
+		if file.get_extension() == CardSpecLoader.EXTENSION:
+			found.append(load(FOLDER + file) as MmCardDefinition)
 	return found
 
 
 ## The Potion in Content whose file is named [param file_name], without its extension, or null.
 static func named(file_name: String) -> MmCardDefinition:
-	var path: String = FOLDER + file_name + ".tres"
+	var path: String = FOLDER + file_name + "." + CardSpecLoader.EXTENSION
 	if not ResourceLoader.exists(path):
 		return null
 	return load(path) as MmCardDefinition

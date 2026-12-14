@@ -1,0 +1,32 @@
+name: Goblin Dark-Dwellers
+mana_cost: {3}{R}{R}
+types: Creature — Goblin
+power: 4
+toughness: 4
+rarity: rare
+
+ability: Menace
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: AnyOf
+        filter: HasCardType
+          card_type: instant
+        filter: HasCardType
+          card_type: sorcery
+      filter: OwnedBy
+        whose: you
+      filter: ManaValue
+        comparison: or_less
+        amount: 3
+    among: graveyard_cards
+  effect: May
+    effect: CastWithoutPaying
+      selection: Target
+      exiled_instead_of_graveyard: yes

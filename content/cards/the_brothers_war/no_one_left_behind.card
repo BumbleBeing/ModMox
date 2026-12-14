@@ -1,0 +1,26 @@
+name: No One Left Behind
+mana_cost: {4}{B}
+types: Sorcery
+rarity: uncommon
+
+ability: CostReduction
+  amount: 3
+  condition: Targets
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ManaValue
+        comparison: or_less
+        amount: 3
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: OwnedBy
+        whose: you
+    among: graveyard_cards
+  effect: ReturnToBattlefield
+    selection: Target
+    counter_kind: plus_one_plus_one

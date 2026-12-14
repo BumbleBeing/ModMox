@@ -1,0 +1,28 @@
+name: Angelic Quartermaster
+mana_cost: {3}{W}{W}
+types: Creature — Angel Soldier
+power: 3
+toughness: 3
+rarity: uncommon
+
+ability: Flying
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsSource
+    among: players_and_permanents
+    most: 2
+    up_to: yes
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Target

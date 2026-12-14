@@ -3,7 +3,7 @@ extends GutTest
 ## layers from the card frame guide.
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
-const ALPHA: String = "res://content/cards/alpha/%s.tres"
+const ALPHA: String = "res://content/cards/alpha/%s.card"
 
 
 # --- Hybrid cards (engine ADR 0077) -------------------------------------------------

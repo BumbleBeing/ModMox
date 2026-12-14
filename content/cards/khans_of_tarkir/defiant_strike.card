@@ -1,0 +1,19 @@
+name: Defiant Strike
+mana_cost: {W}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: 0
+      affected: Target
+    duration: until_end_of_turn
+  effect: DrawCards
+    amount: 1
+    players: You

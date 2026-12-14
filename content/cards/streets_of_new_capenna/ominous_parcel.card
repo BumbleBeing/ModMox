@@ -1,0 +1,30 @@
+name: Ominous Parcel
+mana_cost: {1}
+types: Artifact
+rarity: common
+
+ability: Activated
+  mana_cost: {2}
+  cost: Tap
+  cost: SacrificeThis
+  effect: SearchLibrary
+    filter: AllOf
+      filter: HasSupertype
+        supertype: basic
+      filter: HasCardType
+        card_type: land
+    amount: 1
+    destination: hand
+    instead_destination: battlefield
+
+ability: Activated
+  mana_cost: {5}
+  cost: Tap
+  cost: SacrificeThis
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 4
+    recipients: Target

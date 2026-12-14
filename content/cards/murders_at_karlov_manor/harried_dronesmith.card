@@ -1,0 +1,25 @@
+name: Harried Dronesmith
+mana_cost: {3}{R}
+types: Creature — Human Artificer
+power: 2
+toughness: 3
+rarity: uncommon
+
+ability: Triggered
+  trigger: StepBegan
+    step: beginning_of_combat
+    whose: you
+  effect: CreateToken
+    token: res://content/tokens/thopter_1_1_colorless_flying.card
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: Haste
+      affected: MovedCards
+    duration: until_end_of_turn
+  effect: CreateDelayedTrigger
+    ability:
+      trigger: StepBegan
+        step: end
+        whose: you
+      effect: SacrificeSelected
+        selection: MovedCards

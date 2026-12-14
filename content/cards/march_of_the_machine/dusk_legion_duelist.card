@@ -1,0 +1,19 @@
+name: Dusk Legion Duelist
+mana_cost: {1}{W}
+types: Creature — Vampire Soldier
+power: 2
+toughness: 2
+rarity: rare
+
+ability: Vigilance
+
+ability: Triggered
+  trigger: CountersPut
+    kind: plus_one_plus_one
+    filter: IsSource
+    whose: any
+    by_whose: any
+  effect: DrawCards
+    amount: 1
+    players: You
+  once_each_turn: yes

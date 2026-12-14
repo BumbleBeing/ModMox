@@ -1,0 +1,31 @@
+name: Kishla Trawlers
+mana_cost: {2}{U}
+types: Creature — Human Citizen
+power: 3
+toughness: 2
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: MayPay
+    cost: ExileFromGraveyard
+      filter: HasCardType
+        card_type: creature
+    effect: ReflexiveTrigger
+      ability:
+        target:
+          filter: AllOf
+            filter: AnyOf
+              filter: HasCardType
+                card_type: instant
+              filter: HasCardType
+                card_type: sorcery
+            filter: OwnedBy
+              whose: you
+          among: graveyard_cards
+        effect: ReturnToHand
+          selection: Target

@@ -1,0 +1,20 @@
+name: Sage of the Skies
+mana_cost: {2}{W}
+types: Creature — Human Monk
+power: 2
+toughness: 3
+rarity: rare
+
+ability: Triggered
+  trigger: SpellCast
+    filter: IsSource
+    whose: you
+    during_whose_turn: any
+  condition: CastAnotherSpellThisTurn
+  effect: CopySpell
+    selection: Source
+      as_it_last_existed: yes
+
+ability: Flying
+
+ability: Lifelink

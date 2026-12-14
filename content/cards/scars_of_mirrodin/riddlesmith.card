@@ -1,0 +1,22 @@
+name: Riddlesmith
+mana_cost: {1}{U}
+types: Creature — Human Artificer
+power: 2
+toughness: 1
+rarity: uncommon
+
+ability: Triggered
+  trigger: SpellCast
+    filter: HasCardType
+      card_type: artifact
+    whose: you
+    during_whose_turn: any
+  effect: May
+    effect: DrawCards
+      amount: 1
+      players: You
+  effect: If
+    condition: YouDid
+    effect: Discard
+      amount: 1
+      players: You

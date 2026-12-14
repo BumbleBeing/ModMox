@@ -1,0 +1,35 @@
+name: Fertilid's Favor
+mana_cost: {3}{G}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: IsPlayer
+      whose: any
+    among: players_and_permanents
+  target:
+    filter: AnyOf
+      filter: HasCardType
+        card_type: artifact
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+    up_to: yes
+  effect: SearchLibrary
+    filter: AllOf
+      filter: HasSupertype
+        supertype: basic
+      filter: HasCardType
+        card_type: land
+    amount: 1
+    reveal: no
+    destination: battlefield
+    tapped: yes
+    players: Target
+    instead_destination: battlefield
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 2
+    recipients: Target
+      target_index: 1

@@ -1,0 +1,14 @@
+name: Station Monitor
+mana_cost: {W}{U}
+types: Creature — Lizard Artificer
+power: 2
+toughness: 2
+rarity: uncommon
+
+ability: Triggered
+  trigger: SpellCast
+    whose: you
+    nth_each_turn: 2
+    during_whose_turn: any
+  effect: CreateToken
+    token: res://content/tokens/drone_1_1_colorless_flying.card

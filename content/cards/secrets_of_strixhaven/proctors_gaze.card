@@ -1,0 +1,29 @@
+name: Proctor's Gaze
+mana_cost: {2}{G}{U}
+types: Instant
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: Not
+        filter: IsPlayer
+          whose: any
+      filter: Not
+        filter: HasCardType
+          card_type: land
+    among: players_and_permanents
+    up_to: yes
+  effect: ReturnToHand
+    selection: Target
+  effect: SearchLibrary
+    filter: AllOf
+      filter: HasSupertype
+        supertype: basic
+      filter: HasCardType
+        card_type: land
+    amount: 1
+    reveal: no
+    destination: battlefield
+    tapped: yes
+    instead_destination: battlefield

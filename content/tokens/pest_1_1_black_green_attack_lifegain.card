@@ -1,0 +1,14 @@
+name: Pest Token
+types: Creature — Pest
+power: 1
+toughness: 1
+color_indicator: black, green
+rarity: common
+
+ability: Triggered
+  trigger: AttackersDeclared
+    filter: IsSource
+    whose: you
+  effect: GainLife
+    amount: 1
+    players: You

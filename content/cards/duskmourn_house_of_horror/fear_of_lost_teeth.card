@@ -1,0 +1,26 @@
+name: Fear of Lost Teeth
+mana_cost: {B}
+types: Enchantment Creature — Nightmare
+power: 1
+toughness: 1
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: IsSource
+    whose: any
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+        whose: any
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 1
+    recipients: Target
+  effect: GainLife
+    amount: 1
+    players: You

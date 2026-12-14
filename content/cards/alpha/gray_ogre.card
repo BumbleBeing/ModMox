@@ -1,0 +1,6 @@
+name: Gray Ogre
+mana_cost: {2}{R}
+types: Creature — Ogre
+power: 2
+toughness: 2
+rarity: common

@@ -1,0 +1,11 @@
+name: Treasure Token
+types: Artifact — Treasure
+rarity: common
+
+ability: Activated
+  cost: Tap
+  cost: SacrificeThis
+  effect: AddMana
+    mana_type: colorless
+    amount: 1
+    any_color: yes

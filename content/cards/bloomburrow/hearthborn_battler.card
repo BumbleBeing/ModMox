@@ -1,0 +1,21 @@
+name: Hearthborn Battler
+mana_cost: {2}{R}
+types: Creature — Lizard Warlock
+power: 2
+toughness: 3
+rarity: rare
+
+ability: Haste
+
+ability: Triggered
+  trigger: SpellCast
+    whose: any
+    nth_each_turn: 2
+    during_whose_turn: any
+  target:
+    filter: IsPlayer
+      whose: opponent
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 2
+    recipients: Target

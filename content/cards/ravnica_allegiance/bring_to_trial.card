@@ -1,0 +1,16 @@
+name: Bring to Trial
+mana_cost: {2}{W}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Power
+        comparison: or_greater
+        amount: 4
+    among: players_and_permanents
+  effect: Exile
+    selection: Target

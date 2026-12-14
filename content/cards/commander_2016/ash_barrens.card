@@ -1,0 +1,17 @@
+name: Ash Barrens
+types: Land
+rarity: common
+
+ability: Activated
+  cost: Tap
+  effect: AddMana
+    mana_type: colorless
+    amount: 1
+
+ability: Cycling
+  search: AllOf
+    filter: HasSupertype
+      supertype: basic
+    filter: HasCardType
+      card_type: land
+  mana_cost: {1}

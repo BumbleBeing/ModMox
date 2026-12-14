@@ -1,0 +1,17 @@
+name: Bat Whisperer
+mana_cost: {3}{B}
+types: Creature — Vampire
+power: 4
+toughness: 2
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  condition: LostLifeThisTurn
+    whose: opponent
+  effect: CreateToken
+    token: res://content/tokens/bat_1_1_black_flying.card

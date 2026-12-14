@@ -1,0 +1,30 @@
+name: Ancestral Anger
+mana_cost: {R}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: Sum
+        addend: 1
+        addend: CardsInZone
+          zone: graveyard
+          whose: you
+          filter: HasOriginalName
+            original_name: Ancestral Anger
+      toughness: 0
+      affected: Target
+    duration: until_end_of_turn
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: Trample
+      affected: Target
+    duration: until_end_of_turn
+  effect: DrawCards
+    amount: 1
+    players: You

@@ -1,0 +1,27 @@
+name: Lay Down Arms
+mana_cost: {W}
+types: Sorcery
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ManaValue
+        comparison: or_less
+        amount_value: Count
+          selection: Each
+            filter: AllOf
+              filter: HasSubtype
+                subtype: Plains
+              filter: ControlledBy
+                whose: you
+    among: players_and_permanents
+  effect: Exile
+    selection: Target
+    links_to_source: no
+  effect: GainLife
+    amount: 3
+    players: ControllerOf
+      selection: Target

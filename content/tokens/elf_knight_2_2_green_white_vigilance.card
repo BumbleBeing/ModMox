@@ -1,0 +1,8 @@
+name: Elf Knight Token
+types: Creature — Elf Knight
+power: 2
+toughness: 2
+color_indicator: green, white
+rarity: common
+
+ability: Vigilance

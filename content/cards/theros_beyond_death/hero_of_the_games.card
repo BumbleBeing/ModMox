@@ -1,0 +1,24 @@
+name: Hero of the Games
+mana_cost: {2}{R}
+types: Creature — Human Soldier
+power: 3
+toughness: 2
+rarity: common
+
+ability: Triggered
+  trigger: SpellCast
+    filter: Targets
+      filter: IsSource
+    whose: you
+    during_whose_turn: any
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: 0
+      affected: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: ControlledBy
+            whose: you
+    duration: until_end_of_turn

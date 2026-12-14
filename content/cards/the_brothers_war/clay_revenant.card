@@ -1,0 +1,14 @@
+name: Clay Revenant
+mana_cost: {1}
+types: Artifact Creature — Golem
+power: 1
+toughness: 2
+rarity: common
+
+ability: EntersTapped
+
+ability: Activated
+  mana_cost: {2}{B}
+  effect: ReturnToHand
+    selection: Source
+  activated_from_graveyard: yes

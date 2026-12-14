@@ -1,0 +1,18 @@
+name: Deep Analysis
+mana_cost: {3}{U}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  target:
+    filter: IsPlayer
+      whose: any
+    among: players_and_permanents
+  effect: DrawCards
+    amount: 2
+    players: Target
+
+ability: Flashback
+  mana_cost: {1}{U}
+  cost: PayLife
+    amount: 3

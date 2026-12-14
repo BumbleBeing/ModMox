@@ -65,10 +65,10 @@ static func from_data(data: Dictionary) -> Collection:
 	var collection: Collection = Collection.new()
 	for entry: Dictionary in data["cards"]:
 		var run_card: MmRunCard = MmRunCard.new()
-		run_card.base = load(str(entry["base"])) as MmCardDefinition
+		run_card.base = SavedRun.content_at(str(entry["base"])) as MmCardDefinition
 		var owned: DeckbuilderCard = DeckbuilderCard.new(int(entry["id"]), run_card)
 		for path: Variant in entry["mods"]:
-			owned.attach(load(str(path)) as Mod)
+			owned.attach(SavedRun.content_at(str(path)) as Mod)
 		collection._cards.append(owned)
 	collection._next_id = int(data["next_id"])
 	return collection

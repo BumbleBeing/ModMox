@@ -1,0 +1,8 @@
+name: Halo Hopper
+mana_cost: {3}
+types: Artifact Creature — Frog
+power: 3
+toughness: 2
+rarity: common
+
+ability: Convoke

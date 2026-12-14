@@ -1,0 +1,16 @@
+name: Monster Role
+types: Enchantment — Aura Role
+rarity: common
+
+ability: Enchant
+  filter: HasCardType
+    card_type: creature
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 1
+    affected: AttachedTo
+  effect: GainAbilities
+    ability: Trample
+    affected: AttachedTo

@@ -1,0 +1,19 @@
+name: Aggressive Urge
+mana_cost: {1}{G}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: 1
+      affected: Target
+    duration: until_end_of_turn
+  effect: DrawCards
+    amount: 1
+    players: You

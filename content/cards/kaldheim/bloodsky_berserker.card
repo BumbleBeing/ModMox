@@ -1,0 +1,21 @@
+name: Bloodsky Berserker
+mana_cost: {1}{B}
+types: Creature — Human Berserker
+power: 1
+toughness: 1
+rarity: uncommon
+
+ability: Triggered
+  trigger: SpellCast
+    whose: you
+    nth_each_turn: 2
+    during_whose_turn: any
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 2
+    recipients: Source
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: Menace
+      affected: Source
+    duration: until_end_of_turn

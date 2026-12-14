@@ -96,17 +96,15 @@ func test_a_replay_returns_the_same_permanent() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_additional_costs.tres"
-	assert_eq(ResourceSaver.save(Scenario.isolation(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		Scenario.isolation(), "test_additional_costs")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var additional: AdditionalCostAbility = loaded.abilities[0] as AdditionalCostAbility
-	assert_not_null(additional)
-	var returning: ReturnPermanentsCost = additional.costs[0] as ReturnPermanentsCost
-	assert_eq(returning.count, 1)
-	assert_true(returning.filter is ControlledByFilter)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var additional: AdditionalCostAbility = loaded.abilities[0] as AdditionalCostAbility
+		assert_not_null(additional)
+		var returning: ReturnPermanentsCost = additional.costs[0] as ReturnPermanentsCost
+		assert_eq(returning.count, 1)
+		assert_true(returning.filter is ControlledByFilter)
 
 
 # --- Tapping creatures (Fear of Exposure) ------------------------------------------------

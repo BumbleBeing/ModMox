@@ -150,21 +150,19 @@ func test_an_equipment_on_it_falls_off_once_it_is_attached_and_no_longer_a_creat
 
 func test_reconfigure_is_saved_with_its_card() -> void:
 	var definition: MmCardDefinition = Scenario.sash()
-	var path: String = "user://test_reconfigure_sash.tres"
 
-	assert_eq(ResourceSaver.save(definition, path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(definition, "test_reconfigure_sash")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-	var attach: ReconfigureAbility = loaded.abilities[ATTACH] as ReconfigureAbility
-	var unattach: ReconfigureAbility = loaded.abilities[UNATTACH] as ReconfigureAbility
-	assert_false(attach.unattaches)
-	assert_true(attach.effects[0] is AttachEffect)
-	assert_eq(attach.targets.size(), 1)
-	assert_true(unattach.unattaches)
-	assert_true(unattach.effects[0] is UnattachEffect)
-	assert_true(unattach.is_only_while_attached)
-	assert_true(unattach.targets.is_empty())
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var attach: ReconfigureAbility = loaded.abilities[ATTACH] as ReconfigureAbility
+		var unattach: ReconfigureAbility = loaded.abilities[UNATTACH] as ReconfigureAbility
+		assert_false(attach.unattaches)
+		assert_true(attach.effects[0] is AttachEffect)
+		assert_eq(attach.targets.size(), 1)
+		assert_true(unattach.unattaches)
+		assert_true(unattach.effects[0] is UnattachEffect)
+		assert_true(unattach.is_only_while_attached)
+		assert_true(unattach.targets.is_empty())
 
 
 func _object(id: int) -> MmReference:

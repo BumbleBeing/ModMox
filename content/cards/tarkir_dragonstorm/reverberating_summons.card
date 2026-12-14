@@ -1,0 +1,42 @@
+name: Reverberating Summons
+mana_cost: {1}{R}
+types: Enchantment
+rarity: uncommon
+
+ability: Triggered
+  trigger: StepBegan
+    step: beginning_of_combat
+    whose: any
+  condition: ValueAtLeast
+    value: SpellsCastThisTurn
+      players: You
+    amount: 2
+  effect: CreateContinuous
+    continuous: AddCardTypes
+      card_types: creature
+      affected: Source
+    duration: until_end_of_turn
+  effect: CreateContinuous
+    continuous: AddSubtypes
+      subtypes: Monk
+      affected: Source
+    duration: until_end_of_turn
+  effect: CreateContinuous
+    continuous: SetPowerToughness
+      power: 3
+      toughness: 3
+      affected: Source
+    duration: until_end_of_turn
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: Haste
+      affected: Source
+    duration: until_end_of_turn
+
+ability: Activated
+  mana_cost: {1}{R}
+  cost: DiscardHand
+  cost: SacrificeThis
+  effect: DrawCards
+    amount: 2
+    players: You

@@ -3,7 +3,7 @@ extends GutTest
 ## driven here from a hand-built HandShow with no engine. What a card's click would do is
 ## handed to it; it says what the Hero did and plays nothing itself.
 
-const ALPHA: String = "res://content/cards/alpha/%s.tres"
+const ALPHA: String = "res://content/cards/alpha/%s.card"
 const SCREEN: Vector2 = Vector2(1920, 1080)
 const FIELD: Vector2 = Vector2(1000, 500)
 ## Card Identities for the seven cards of the hand.

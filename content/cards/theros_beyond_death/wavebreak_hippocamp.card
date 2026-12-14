@@ -1,0 +1,15 @@
+name: Wavebreak Hippocamp
+mana_cost: {2}{U}
+types: Enchantment Creature — Horse Fish
+power: 2
+toughness: 2
+rarity: rare
+
+ability: Triggered
+  trigger: SpellCast
+    whose: you
+    nth_each_turn: 1
+    during_whose_turn: opponent
+  effect: DrawCards
+    amount: 1
+    players: You

@@ -1,0 +1,11 @@
+name: Lionsguard Cuirass
+rarity: common
+
+ability: Activated
+  mana_cost: {0}
+  effect: EntersWithCounters
+    kind: plus_one_plus_one
+    amount: 1
+    card_type: creature
+  once_each_game: yes
+  sorcery_speed: yes

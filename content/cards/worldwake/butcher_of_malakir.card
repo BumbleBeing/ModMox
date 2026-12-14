@@ -1,0 +1,22 @@
+name: Butcher of Malakir
+mana_cost: {5}{B}{B}
+types: Creature — Vampire Warrior
+power: 5
+toughness: 4
+rarity: rare
+
+ability: Flying
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: AnyOf
+      filter: IsSource
+      filter: HasCardType
+        card_type: creature
+    whose: you
+  effect: Sacrifice
+    players: EachOpponent
+    filter: HasCardType
+      card_type: creature

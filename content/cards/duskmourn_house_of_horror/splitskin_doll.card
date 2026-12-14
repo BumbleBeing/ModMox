@@ -1,0 +1,35 @@
+name: Splitskin Doll
+mana_cost: {1}{W}
+types: Artifact Creature — Toy
+power: 2
+toughness: 1
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: DrawCards
+    amount: 1
+    players: You
+  effect: If
+    condition: ValueAtLeast
+      value: Count
+        selection: Each
+          filter: AllOf
+            filter: HasCardType
+              card_type: creature
+            filter: Not
+              filter: IsSource
+            filter: Power
+              comparison: or_less
+              amount: 2
+            filter: ControlledBy
+              whose: you
+      amount: 1
+    effect: Discard
+      amount: 1
+      players: You
+    unless: yes

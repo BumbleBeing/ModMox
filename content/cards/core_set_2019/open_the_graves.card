@@ -1,0 +1,17 @@
+name: Open the Graves
+mana_cost: {3}{B}{B}
+types: Enchantment
+rarity: rare
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: AllOf
+      filter: Not
+        filter: IsToken
+      filter: HasCardType
+        card_type: creature
+    whose: you
+  effect: CreateToken
+    token: res://content/tokens/zombie_2_2_black.card

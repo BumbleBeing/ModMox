@@ -1,0 +1,12 @@
+name: Seer's Cuirass
+rarity: common
+
+ability: Triggered
+  trigger: DealsCombatDamage
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+  effect: Scry
+    amount: 1

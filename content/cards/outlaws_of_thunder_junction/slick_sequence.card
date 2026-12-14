@@ -1,0 +1,21 @@
+name: Slick Sequence
+mana_cost: {U}{R}
+types: Instant
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+        whose: any
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 2
+    recipients: Target
+  effect: If
+    condition: CastAnotherSpellThisTurn
+    effect: DrawCards
+      amount: 1
+      players: You

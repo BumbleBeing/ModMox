@@ -9,8 +9,8 @@ const SETS_ROOT: String = "res://content/cards"
 const CardType := MmCardTypes.CardType
 const Whose := MmTrigger.Whose
 ## The Treasure Token Definition (CR 111.10a), a predefined token.
-const TREASURE: String = "res://content/tokens/treasure.tres"
-const CLUE: String = "res://content/tokens/clue.tres"
+const TREASURE: String = "res://content/tokens/treasure.card"
+const CLUE: String = "res://content/tokens/clue.card"
 
 ## What each authored card with abilities prints.
 const PRINTED: Dictionary[String, String] = {
@@ -291,6 +291,8 @@ const PRINTED: Dictionary[String, String] = {
 	"fertilids_favor": "Target player searches their library for a basic land card, puts it onto the battlefield tapped, then shuffles. Put two +1/+1 counters on up to one target artifact or creature.",
 	"fiery_fall": "Fiery Fall deals 5 damage to target creature.\nBasic landcycling {1}{R}",
 	"filigree_attendant": "Flying\nThis creature's power is equal to the number of artifacts you control.",
+	"fire_prophecy": "Fire Prophecy deals 3 damage to target creature. You may put a card from your hand on the bottom of your library. If you do, draw a card.",
+	"firebolt": "Firebolt deals 2 damage to any target.\nFlashback {4}{R}",
 	"fissure_wizard": "When this creature enters, you may discard a card. If you do, draw a card.",
 	"fog": "Prevent all combat damage that would be dealt this turn.",
 	"food_coma": "When this enchantment enters, exile target creature an opponent controls until this enchantment leaves the battlefield. Create a Food token.",
@@ -305,6 +307,7 @@ const PRINTED: Dictionary[String, String] = {
 	"frontier_bivouac": "This land enters tapped.\n{T}: Add {G}, {U}, or {R}.",
 	"frontline_rush": "Choose one —\n• Create two 1/1 red Goblin creature tokens.\n• Target creature gets +X/+X until end of turn, where X is the number of creatures you control.",
 	"frozen_shade": "{B}: This creature gets +1/+1 until end of turn.",
+	"fulminous_forte": "Choose one —\n• Fulminous Forte deals 1 damage to each creature an opponent controls.\n• Fulminous Forte deals 5 damage to target creature.",
 	"fungal_colossus": "This spell costs {X} less to cast, where X is the number of differently named lands you control.",
 	"furnace_hellkite": "Affinity for artifacts\nFlying\n{R}: This creature gets +1/+0 until end of turn.",
 	"gaeas_might": "Target creature gets +X/+X until end of turn, where X is the number of basic land types among lands you control.",
@@ -426,6 +429,7 @@ const PRINTED: Dictionary[String, String] = {
 	"refurbished_familiar": "Affinity for artifacts\nFlying\n"
 		+ "When this creature enters, each opponent discards a card. If each opponent has no cards in hand, draw a card instead.",
 	"regal_bunnicorn": "This creature's power and toughness are each equal to the number of nonland permanents you control.",
+	"reinforced_ronin": "Haste\nAt the beginning of your end step, return this creature to its owner's hand.\n{1}{R}, Discard this card: Draw a card.",
 	"remove_soul": "Counter target creature spell.",
 	"renegade_rallier": "When this creature enters, if a permanent left the battlefield under your control this turn, return target permanent card with mana value 2 or less from your graveyard to the battlefield.",
 	"reverberating_summons": "At the beginning of each combat, if you've cast two or more spells this turn, this enchantment becomes a 3/3 Monk creature with haste until end of turn.\n{1}{R}, Discard your hand, Sacrifice this enchantment: Draw two cards.",
@@ -499,6 +503,7 @@ const PRINTED: Dictionary[String, String] = {
 	"lofty_denial": "Counter target spell unless its controller pays {1}. If you control a creature with flying, counter it unless its controller pays {4} instead.",
 	"luminous_rebuke": "This spell costs {3} less to cast if it targets a tapped creature.\nDestroy target creature.",
 	"mage_duel": "This spell costs {2} less to cast if you've cast another instant or sorcery spell this turn.\nTarget creature you control gets +1/+2 until end of turn. It fights target creature you don't control.",
+	"magmatic_insight": "As an additional cost to cast this spell, discard a land card.\nDraw two cards.",
 	"makeshift_mauler": "As an additional cost to cast this spell, exile a creature card from your graveyard.",
 	"malamet_war_scribe": "When this creature enters, each creature you control gets +2/+1 until end of turn.",
 	"malcators_watcher": "Flying, vigilance\nWhen this creature dies, draw a card.",
@@ -643,6 +648,7 @@ const PRINTED: Dictionary[String, String] = {
 		+ "When this creature dies, create a 1/1 black Bat creature token with flying.",
 	"sanitarium_skeleton": "{2}{B}: Return this card from your graveyard to your hand.",
 	"satyr_hoplite": "Whenever you cast a spell that targets this creature, put a +1/+1 counter on this creature.",
+	"satyrs_cunning": "Create a 1/1 red Satyr creature token with \"This token can't block.\"\nEscape—{2}{R}, Exile two other cards from your graveyard",
 	"savage_lands": "This land enters tapped.\n{T}: Add {B}, {R}, or {G}.",
 	"savage_punch": "If you control a creature with power 4 or greater, target creature you control gets +2/+2 until end of turn. It fights target creature you don't control.",
 	"savor": "Target creature gets -2/-2 until end of turn. Create a Food token.",
@@ -901,7 +907,7 @@ func test_each_authored_spell_with_a_target_reads_each_once_overloaded() -> void
 	for file_name: String in OVERLOADED:
 		var definition: MmCardDefinition = null
 		for set_name: String in DirAccess.get_directories_at(SETS_ROOT):
-			var path: String = "%s/%s/%s.tres" % [SETS_ROOT, set_name, file_name]
+			var path: String = "%s/%s/%s.card" % [SETS_ROOT, set_name, file_name]
 			if ResourceLoader.exists(path):
 				definition = load(path) as MmCardDefinition
 		assert_eq(_text(Scenario.overloaded(definition)), OVERLOADED[file_name], file_name)
@@ -961,7 +967,7 @@ func test_something_it_has_no_words_for_is_marked_as_a_fallback() -> void:
 
 
 func test_a_view_of_a_card_in_an_encounter_prints_the_same_text_as_the_printed_card() -> void:
-	var definition: MmCardDefinition = load(CONTENT_ROOT + "/prodigal_sorcerer.tres") as MmCardDefinition
+	var definition: MmCardDefinition = load(CONTENT_ROOT + "/prodigal_sorcerer.card") as MmCardDefinition
 	var engine: MmEngine = MmEngine.start(Scenario.setup_with(Scenario.copies(definition, 40), Scenario.copies(definition, 40)))
 	Scenario.keep_all(engine)
 
@@ -971,20 +977,20 @@ func test_a_view_of_a_card_in_an_encounter_prints_the_same_text_as_the_printed_c
 
 
 func test_what_an_ability_does_leaves_out_its_cost() -> void:
-	var sorcerer: MmAbility = (load(CONTENT_ROOT + "/prodigal_sorcerer.tres") as MmCardDefinition).abilities[0]
+	var sorcerer: MmAbility = (load(CONTENT_ROOT + "/prodigal_sorcerer.card") as MmCardDefinition).abilities[0]
 
 	assert_eq(AbilityText.of_ability(sorcerer, "this creature"), "{T}: This creature deals 1 damage to any target.")
 	assert_eq(AbilityText.effect_of(sorcerer, "this creature"), "This creature deals 1 damage to any target.")
 
 
 func test_what_a_triggered_ability_does_leaves_out_its_trigger_and_condition() -> void:
-	var mine: MmAbility = (load(CONTENT_ROOT + "/howling_mine.tres") as MmCardDefinition).abilities[0]
+	var mine: MmAbility = (load(CONTENT_ROOT + "/howling_mine.card") as MmCardDefinition).abilities[0]
 
 	assert_eq(AbilityText.effect_of(mine, "this artifact"), "That player draws a card.")
 
 
 func test_what_a_spell_does_is_its_whole_text() -> void:
-	var bolt: MmAbility = (load(CONTENT_ROOT + "/lightning_bolt.tres") as MmCardDefinition).abilities[0]
+	var bolt: MmAbility = (load(CONTENT_ROOT + "/lightning_bolt.card") as MmCardDefinition).abilities[0]
 
 	assert_eq(AbilityText.effect_of(bolt, "Lightning Bolt"), "Lightning Bolt deals 3 damage to any target.")
 
@@ -1010,7 +1016,7 @@ func test_a_modal_triggered_ability_on_the_stack_says_only_its_chosen_mode() -> 
 
 
 func test_a_tokens_keyword_is_worded_after_with() -> void:
-	var cat_soldier: MmCardDefinition = load("res://content/tokens/cat_soldier_1_1_white_vigilance.tres") as MmCardDefinition
+	var cat_soldier: MmCardDefinition = load("res://content/tokens/cat_soldier_1_1_white_vigilance.card") as MmCardDefinition
 	var maker: MmCardDefinition = Scenario.free_tokens("Maker", cat_soldier, 2)
 
 	var text: String = AbilityText.of_card(maker.abilities, maker.card_types, maker.supertypes, "Maker")
@@ -1020,7 +1026,7 @@ func test_a_tokens_keyword_is_worded_after_with() -> void:
 
 func test_a_token_put_onto_the_battlefield_blocking_is_worded_after_its_keywords() -> void:
 	# Brimaz, King of Oreskos's second ability, with "this creature" for its name (ADR 0023).
-	var cat_soldier: MmCardDefinition = load("res://content/tokens/cat_soldier_1_1_white_vigilance.tres") as MmCardDefinition
+	var cat_soldier: MmCardDefinition = load("res://content/tokens/cat_soldier_1_1_white_vigilance.card") as MmCardDefinition
 	var king: MmCardDefinition = Scenario.blocking_brimaz(cat_soldier)
 	var litter: Array[MmEffect] = [Scenario.blocking_tokens(Scenario.cat(), 2)]
 	var foliage: MmCardDefinition = Scenario.free_foliage()
@@ -1706,7 +1712,7 @@ func test_a_counter_filter_is_worded_after_its_noun() -> void:
 ## The look of the authored card in [param file_name], whichever set's folder it is in.
 func _look(file_name: String) -> CardLook:
 	for set_name: String in DirAccess.get_directories_at(SETS_ROOT):
-		var path: String = "%s/%s/%s.tres" % [SETS_ROOT, set_name, file_name]
+		var path: String = "%s/%s/%s.card" % [SETS_ROOT, set_name, file_name]
 		if ResourceLoader.exists(path):
 			return CardLook.of_definition(load(path) as MmCardDefinition)
 	return null
@@ -1834,6 +1840,17 @@ func test_a_reflexive_trigger_after_a_you_may_says_when_you_do_and_names_its_own
 	assert_eq(AbilityText.cost_words(Scenario.exile_from_graveyard(), "this creature"), "Exile a creature card from your graveyard")
 
 
+func test_putting_a_card_from_the_hand_on_the_bottom_is_worded_as_oracle_does() -> void:
+	# Fire Prophecy's (engine ADR 0088's tenth addendum).
+	var prophecy: MmCardDefinition = Scenario.free_prophecy()
+
+	assert_eq(AbilityText.of_card(prophecy.abilities, prophecy.card_types, prophecy.supertypes, "Prophecy"),
+		"Prophecy deals 3 damage to target creature. You may put a card from your hand on the bottom of your library. "
+		+ "If you do, draw a card.")
+	assert_eq(AbilityText.cost_words(Scenario.put_from_hand_on_bottom(), "this spell"),
+		"Put a card from your hand on the bottom of your library")
+
+
 func test_equip_prints_as_a_keyword_with_its_cost_and_on_the_stack_as_what_it_does() -> void:
 	var equip: EquipAbility = EquipAbility.new()
 	equip.mana_cost = Scenario.mana_cost(1)
@@ -1844,7 +1861,7 @@ func test_equip_prints_as_a_keyword_with_its_cost_and_on_the_stack_as_what_it_do
 
 
 func test_on_the_stack_an_emblems_ability_reads_without_its_cost_or_restrictions() -> void:
-	var electromancers: MmCardDefinition = load("res://content/emblems/electromancers_boon.tres")
+	var electromancers: MmCardDefinition = load("res://content/emblems/electromancers_boon.card")
 
 	assert_eq(AbilityText.effect_of(electromancers.abilities[0], AbilityText.EMBLEM_NOUN), "This emblem deals 3 damage to any target.")
 
@@ -1876,6 +1893,19 @@ func test_flashback_prints_its_cost_with_a_dash_when_it_is_more_than_mana() -> v
 	assert_true(AbilityText.is_keyword(Scenario.flashback(white)))
 
 
+func test_escape_prints_its_cost_with_a_dash_and_other_cards_as_oracle_does() -> void:
+	# CR 702.138a, engine ADR 0131, as Satyr's Cunning prints it.
+	var two_others: Array[MmCost] = [Scenario.exile_other_cards(2)]
+	var another: Array[MmCost] = [Scenario.exile_other_cards(1)]
+	var red: MmManaCost = Scenario.mana_cost(2, [MmMana.Type.RED])
+
+	assert_eq(AbilityText.of_ability(Scenario.escape(red, two_others), "Satyr's Cunning"),
+		"Escape—{2}{R}, Exile two other cards from your graveyard")
+	assert_eq(AbilityText.of_ability(Scenario.escape(null, another), "Sample"), "Escape—Exile another card from your graveyard")
+	assert_eq(AbilityText.of_ability(Scenario.escape(red), "Sample"), "Escape—{2}{R}")
+	assert_true(AbilityText.is_keyword(Scenario.escape(red, two_others)))
+
+
 func test_reinforce_prints_its_count_and_cost_alone() -> void:
 	# CR 702.77a, engine ADR 0114, as Hunting Triad prints it.
 	var reinforce: ReinforceAbility = Scenario.reinforce(3, Scenario.mana_cost(3, [MmMana.Type.GREEN]))
@@ -1894,7 +1924,7 @@ func test_reinforce_prints_its_count_and_cost_alone() -> void:
 
 func test_a_kindred_card_reads_kindred_before_its_other_card_type() -> void:
 	# CR 308, engine ADR 0114: Hunting Triad's type line.
-	var triad: MmCardDefinition = load("res://content/cards/morningtide/hunting_triad.tres") as MmCardDefinition
+	var triad: MmCardDefinition = load("res://content/cards/morningtide/hunting_triad.card") as MmCardDefinition
 
 	assert_eq(CardLook.of_definition(triad).type_line(), "Kindred Sorcery — Elf")
 
@@ -1964,7 +1994,7 @@ func test_explore_says_who_explores_and_a_map_is_created_by_its_name_alone() -> 
 
 func test_a_food_is_created_by_its_name_alone_and_calls_itself_this_token() -> void:
 	# CR 111.10b, as Tough Cookie creates one.
-	var food: MmCardDefinition = load("res://content/tokens/food.tres")
+	var food: MmCardDefinition = load("res://content/tokens/food.card")
 	var cookie: TriggeredAbility = Scenario.triggered(Scenario.enters(IsSourceFilter.new()), [Scenario.create_tokens(food)])
 
 	assert_eq(AbilityText.of_card(food.abilities, food.card_types, food.supertypes, food.name),
@@ -1974,7 +2004,7 @@ func test_a_food_is_created_by_its_name_alone_and_calls_itself_this_token() -> v
 
 func test_a_lander_is_created_by_its_name_alone_and_calls_itself_this_token() -> void:
 	# CR 111.10, as Galactic Wayfarer creates one.
-	var lander: MmCardDefinition = load("res://content/tokens/lander.tres")
+	var lander: MmCardDefinition = load("res://content/tokens/lander.card")
 	var wayfarer: TriggeredAbility = Scenario.triggered(Scenario.enters(IsSourceFilter.new()), [Scenario.create_tokens(lander)])
 
 	assert_eq(AbilityText.of_card(lander.abilities, lander.card_types, lander.supertypes, lander.name),

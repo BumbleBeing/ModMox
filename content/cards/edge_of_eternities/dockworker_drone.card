@@ -1,0 +1,27 @@
+name: Dockworker Drone
+mana_cost: {1}{W}
+types: Artifact Creature — Robot
+power: 1
+toughness: 1
+rarity: common
+
+ability: EntersWithCounters
+  kind: plus_one_plus_one
+  amount: 1
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  effect: PutItsCounters
+    selection: TriggeringObject
+    recipients: Target

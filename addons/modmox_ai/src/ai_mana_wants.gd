@@ -8,8 +8,8 @@ extends RefCounted
 
 
 ## The cards [param player_id] could cast for mana: the cards in their hand, by any of the
-## ways a card may be cast from there, the cards with flashback in their graveyard, the
-## cards they may play from exile, and the top card of their library with a permission.
+## ways a card may be cast from there, the cards with flashback or escape in their graveyard,
+## the cards they may play from exile, and the top card of their library with a permission.
 ## Copies of one card are one want.
 static func spells(state: MmGameState, player_id: int) -> Array[AiManaWant]:
 	var wants: Array[AiManaWant] = []
@@ -17,7 +17,7 @@ static func spells(state: MmGameState, player_id: int) -> Array[AiManaWant]:
 	for card: MmGameObject in MmGameObject.sort_by_id(player.hand.objects()):
 		_add(wants, _spell(state, player_id, card, true))
 	for card: MmGameObject in MmGameObject.sort_by_id(player.graveyard.objects()):
-		if CastProcedure.flashback_of(state.characteristics_of(card)) != null:
+		if CastProcedure.may_be_cast_from_graveyard(state.characteristics_of(card)):
 			_add(wants, _spell(state, player_id, card, false))
 	for card: MmGameObject in MmGameObject.sort_by_id(state.exile.objects()):
 		# Engine ADR 0100 and 0078: with a permission to play it, or its owner's on an adventure.
@@ -81,7 +81,7 @@ static func lands_to_play(state: MmGameState, player_id: int) -> Array[Vector2i]
 ## that some way of casting pays no mana for. [param from_hand]: by each way a card may be
 ## cast from the hand, its Adventure, its bestow cost, its alternative cost and its overload
 ## cost too (engine ADR 0126); from a graveyard, by each of its flashbacks (engine ADR 0048's
-## addendum).
+## addendum) and its escape (engine ADR 0131).
 static func _spell(state: MmGameState, player_id: int, card: MmGameObject, from_hand: bool) -> AiManaWant:
 	var characteristics: MmCharacteristics = state.characteristics_of(card)
 	if not card.is_card() or characteristics.has_card_type(MmCardTypes.CardType.LAND):
@@ -98,6 +98,8 @@ static func _spell(state: MmGameState, player_id: int, card: MmGameObject, from_
 	if card.zone().kind == MmZone.Kind.GRAVEYARD:
 		for index: int in range(1, CastProcedure.flashbacks_of(characteristics).size()):
 			costs.append(CastProcedure.least_mana_to_pay(state, player_id, card, false, false, false, false, index))
+		if CastProcedure.escape_of(characteristics) != null:
+			costs.append(CastProcedure.least_mana_to_pay(state, player_id, card, false, false, false, false, 0, false, true))
 	var want: AiManaWant = AiManaWant.new()
 	for cost: MmManaCost in costs:
 		if cost == null:

@@ -1,0 +1,31 @@
+name: Servant of the Scale
+mana_cost: {G}
+types: Creature — Human Soldier
+power: 0
+toughness: 0
+rarity: common
+
+ability: EntersWithCounters
+  kind: plus_one_plus_one
+  amount: 1
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: CounterCount
+      kind: plus_one_plus_one
+      selection: Source
+        as_it_last_existed: yes
+    recipients: Target

@@ -1,0 +1,15 @@
+name: Spinehorn Minotaur
+mana_cost: {2}{R}
+types: Creature — Minotaur Berserker
+power: 2
+toughness: 3
+rarity: common
+
+ability: ContinuousStatic
+  effect: GainAbilities
+    ability: DoubleStrike
+    affected: Source
+  condition: ValueAtLeast
+    value: CardsDrawnThisTurn
+      players: You
+    amount: 2

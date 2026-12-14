@@ -1,0 +1,26 @@
+name: Weldfast Engineer
+mana_cost: {1}{B}{R}
+types: Creature — Human Artificer
+power: 3
+toughness: 3
+rarity: uncommon
+
+ability: Triggered
+  trigger: StepBegan
+    step: beginning_of_combat
+    whose: you
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: artifact
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 2
+      toughness: 0
+      affected: Target
+    duration: until_end_of_turn

@@ -1,0 +1,34 @@
+name: Supply Drop
+mana_cost: {3}
+types: Artifact
+rarity: common
+
+ability: Flash
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 2
+      toughness: 2
+      affected: Target
+    duration: until_end_of_turn
+
+ability: Activated
+  mana_cost: {4}
+  cost: Tap
+  cost: SacrificeThis
+  effect: DrawCards
+    amount: 1
+    players: You

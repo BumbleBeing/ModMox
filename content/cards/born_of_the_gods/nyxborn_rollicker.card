@@ -1,0 +1,15 @@
+name: Nyxborn Rollicker
+mana_cost: {R}
+types: Enchantment Creature — Satyr
+power: 1
+toughness: 1
+rarity: common
+
+ability: Bestow
+  mana_cost: {1}{R}
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 1
+    affected: AttachedTo

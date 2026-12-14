@@ -1,0 +1,17 @@
+name: Almighty Brushwagg
+mana_cost: {G}
+types: Creature — Brushwagg
+power: 1
+toughness: 1
+rarity: common
+
+ability: Trample
+
+ability: Activated
+  mana_cost: {3}{G}
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 3
+      toughness: 3
+      affected: Source
+    duration: until_end_of_turn

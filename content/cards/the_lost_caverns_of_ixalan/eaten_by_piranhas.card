@@ -1,0 +1,27 @@
+name: Eaten by Piranhas
+mana_cost: {1}{U}
+types: Enchantment — Aura
+rarity: uncommon
+
+ability: Flash
+
+ability: Enchant
+  filter: HasCardType
+    card_type: creature
+
+ability: ContinuousStatic
+  effect: LoseAllAbilities
+    affected: AttachedTo
+  effect: SetColors
+    colors: black
+    affected: AttachedTo
+  effect: SetCardTypes
+    card_types: creature
+    affected: AttachedTo
+  effect: SetCreatureTypes
+    creature_types: Skeleton
+    affected: AttachedTo
+  effect: SetPowerToughness
+    power: 1
+    toughness: 1
+    affected: AttachedTo

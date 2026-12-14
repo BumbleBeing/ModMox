@@ -1,0 +1,25 @@
+name: Mentor of the Meek
+mana_cost: {2}{W}
+types: Creature — Human Soldier
+power: 2
+toughness: 2
+rarity: rare
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsSource
+      filter: Power
+        comparison: or_less
+        amount: 2
+    whose: you
+  effect: MayPay
+    mana_cost: {1}
+    effect: DrawCards
+      amount: 1
+      players: You

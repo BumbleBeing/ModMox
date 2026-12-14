@@ -43,14 +43,12 @@ func test_an_ability_aimed_at_it_does_not_trigger_it() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_becomes_target_of_a_spell.tres"
-	assert_eq(ResourceSaver.save(Scenario.giant(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		Scenario.giant(), "test_becomes_target_of_a_spell")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var trigger: BecomesTargetTrigger = (loaded.abilities[0] as TriggeredAbility).trigger as BecomesTargetTrigger
-	assert_true(trigger.is_spells_only)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var trigger: BecomesTargetTrigger = (loaded.abilities[0] as TriggeredAbility).trigger as BecomesTargetTrigger
+		assert_true(trigger.is_spells_only)
 
 
 # --- Helpers ---------------------------------------------------------------------------

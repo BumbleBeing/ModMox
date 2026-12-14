@@ -1,0 +1,15 @@
+name: Darksteel Axe
+mana_cost: {1}
+types: Artifact — Equipment
+rarity: uncommon
+
+ability: Indestructible
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 2
+    toughness: 0
+    affected: AttachedTo
+
+ability: Equip
+  mana_cost: {2}

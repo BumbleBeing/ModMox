@@ -1,0 +1,10 @@
+name: Counterspell
+mana_cost: {U}{U}
+types: Instant
+rarity: uncommon
+
+ability: Spell
+  target:
+    among: spells
+  effect: Counter
+    selection: Target

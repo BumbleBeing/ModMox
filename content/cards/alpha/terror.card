@@ -1,0 +1,20 @@
+name: Terror
+mana_cost: {1}{B}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: HasCardType
+          card_type: artifact
+      filter: Not
+        filter: HasColor
+          color: black
+    among: players_and_permanents
+  effect: Destroy
+    selection: Target
+    can_be_regenerated: no

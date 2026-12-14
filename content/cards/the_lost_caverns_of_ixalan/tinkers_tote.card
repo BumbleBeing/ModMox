@@ -1,0 +1,21 @@
+name: Tinker's Tote
+mana_cost: {2}{W}
+types: Artifact
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/gnome_1_1_colorless.card
+    amount: 2
+
+ability: Activated
+  mana_cost: {W}
+  cost: SacrificeThis
+  effect: GainLife
+    amount: 3
+    players: You

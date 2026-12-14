@@ -1,0 +1,21 @@
+name: Sly Requisitioner
+mana_cost: {4}{B}
+types: Creature — Human Artificer
+power: 2
+toughness: 2
+rarity: uncommon
+
+ability: Improvise
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: AllOf
+      filter: Not
+        filter: IsToken
+      filter: HasCardType
+        card_type: artifact
+    whose: you
+  effect: CreateToken
+    token: res://content/tokens/servo_1_1_colorless.card

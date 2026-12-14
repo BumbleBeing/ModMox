@@ -1,0 +1,37 @@
+name: Experimental Synthesizer
+mana_cost: {R}
+types: Artifact
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: ExileTopOfLibrary
+    amount: 1
+    players: You
+  effect: MayPlayExiled
+    selection: MovedCards
+    duration: this_turn
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: any
+    filter: IsSource
+    whose: any
+  effect: ExileTopOfLibrary
+    amount: 1
+    players: You
+  effect: MayPlayExiled
+    selection: MovedCards
+    duration: this_turn
+
+ability: Activated
+  mana_cost: {2}{R}
+  cost: SacrificeThis
+  effect: CreateToken
+    token: res://content/tokens/samurai_2_2_white_vigilance.card
+  sorcery_speed: yes

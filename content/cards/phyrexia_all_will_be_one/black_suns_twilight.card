@@ -1,0 +1,38 @@
+name: Black Sun's Twilight
+mana_cost: {X}{B}
+types: Instant
+rarity: rare
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+    up_to: yes
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: Difference
+        minuend: 0
+        subtrahend: ChosenX
+      toughness: Difference
+        minuend: 0
+        subtrahend: ChosenX
+      affected: Target
+    duration: until_end_of_turn
+  effect: If
+    condition: ValueAtLeast
+      value: ChosenX
+      amount: 5
+    effect: ReturnToBattlefield
+      selection: Chosen
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: ManaValue
+            comparison: or_less
+            amount_value: ChosenX
+        from_among: CardsInZone
+          zone: graveyard
+          whose: you
+      counter_kind: plus_one_plus_one
+      tapped: yes

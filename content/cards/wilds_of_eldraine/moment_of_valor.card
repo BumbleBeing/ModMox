@@ -1,0 +1,35 @@
+name: Moment of Valor
+mana_cost: {2}{W}
+types: Instant
+rarity: common
+
+ability: Spell
+  mode:
+    target:
+      filter: HasCardType
+        card_type: creature
+      among: players_and_permanents
+    effect: Untap
+      selection: Target
+    effect: CreateContinuous
+      continuous: ModifyPowerToughness
+        power: 1
+        toughness: 0
+        affected: Target
+      duration: until_end_of_turn
+    effect: CreateContinuous
+      continuous: GainAbilities
+        ability: Indestructible
+        affected: Target
+      duration: until_end_of_turn
+  mode:
+    target:
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: Power
+          comparison: or_greater
+          amount: 4
+      among: players_and_permanents
+    effect: Destroy
+      selection: Target

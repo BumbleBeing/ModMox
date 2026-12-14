@@ -1,0 +1,14 @@
+name: Blood Divination
+mana_cost: {3}{B}
+types: Sorcery
+rarity: uncommon
+
+ability: AdditionalCost
+  cost: SacrificePermanents
+    filter: HasCardType
+      card_type: creature
+
+ability: Spell
+  effect: DrawCards
+    amount: 3
+    players: You

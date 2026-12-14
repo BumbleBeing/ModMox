@@ -43,7 +43,7 @@ var _usual: Arrangement
 ## The cards being selected in a search shown here, or the "up to" targets being picked
 ## among its cards (game ADR 0032's addendum), or null when it shows neither.
 var _picks: CardPicks = null
-## Whether it is a graveyard's, whose cards show their flashback chips.
+## Whether it is a graveyard's, whose cards show their flashback, unearth and escape chips.
 var _is_graveyard: bool
 
 

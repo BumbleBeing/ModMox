@@ -1,0 +1,24 @@
+name: Betrayer's Bargain
+mana_cost: {1}{R}
+types: Instant
+rarity: uncommon
+
+ability: AdditionalCost
+  cost: SacrificePermanents
+    filter: AnyOf
+      filter: HasCardType
+        card_type: creature
+      filter: HasCardType
+        card_type: enchantment
+  or_mana_cost: {2}
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 5
+    recipients: Target
+  effect: ExileInsteadOfDying
+    affected: Target

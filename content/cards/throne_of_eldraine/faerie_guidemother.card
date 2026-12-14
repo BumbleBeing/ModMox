@@ -1,0 +1,30 @@
+name: Faerie Guidemother
+mana_cost: {W}
+types: Creature — Faerie
+power: 1
+toughness: 1
+rarity: common
+
+ability: Flying
+
+adventure:
+  name: Gift of the Fae
+  mana_cost: {1}{W}
+  types: Sorcery — Adventure
+  rarity: common
+  ability: Spell
+    target:
+      filter: HasCardType
+        card_type: creature
+      among: players_and_permanents
+    effect: CreateContinuous
+      continuous: ModifyPowerToughness
+        power: 2
+        toughness: 1
+        affected: Target
+      duration: until_end_of_turn
+    effect: CreateContinuous
+      continuous: GainAbilities
+        ability: Flying
+        affected: Target
+      duration: until_end_of_turn

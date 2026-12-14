@@ -1,0 +1,22 @@
+name: Arena Athlete
+mana_cost: {1}{R}
+types: Creature — Human
+power: 2
+toughness: 1
+rarity: uncommon
+
+ability: Triggered
+  trigger: SpellCast
+    filter: Targets
+      filter: IsSource
+    whose: you
+    during_whose_turn: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: opponent
+    among: players_and_permanents
+  effect: CantBlockThisTurn
+    selection: Target

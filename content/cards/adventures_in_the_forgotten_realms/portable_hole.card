@@ -1,0 +1,27 @@
+name: Portable Hole
+mana_cost: {W}
+types: Artifact
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: AllOf
+        filter: IsPermanent
+        filter: Not
+          filter: HasCardType
+            card_type: land
+      filter: ControlledBy
+        whose: opponent
+      filter: ManaValue
+        comparison: or_less
+        amount: 2
+    among: players_and_permanents
+  effect: Exile
+    selection: Target
+    until_source_leaves: yes

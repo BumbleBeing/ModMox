@@ -129,14 +129,11 @@ func test_a_scry_and_a_surveil_of_the_same_cards_are_told_apart() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_scry.tres"
-	assert_eq(ResourceSaver.save(Scenario.seer("Seer", 2), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(Scenario.seer("Seer", 2), "test_scry")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var scry: ScryEffect = (loaded.abilities[0] as TriggeredAbility).effects[0] as ScryEffect
-	assert_eq((scry.amount as ConstantValue).value, 2)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var scry: ScryEffect = (loaded.abilities[0] as TriggeredAbility).effects[0] as ScryEffect
+		assert_eq((scry.amount as ConstantValue).value, 2)
 
 
 ## The Hero in their first main phase, having cast a Seer ("When this creature enters, scry

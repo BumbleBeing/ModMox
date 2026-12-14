@@ -1,0 +1,32 @@
+name: Settle Beyond Reality
+mana_cost: {4}{W}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  mode:
+    target:
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: Not
+          filter: ControlledBy
+            whose: you
+      among: players_and_permanents
+    effect: Exile
+      selection: Target
+      links_to_source: no
+  mode:
+    target:
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: ControlledBy
+          whose: you
+      among: players_and_permanents
+    effect: Exile
+      selection: Target
+    effect: ReturnToBattlefield
+      selection: ExiledWithSource
+      counter_kind: plus_one_plus_one
+  most_modes: 2

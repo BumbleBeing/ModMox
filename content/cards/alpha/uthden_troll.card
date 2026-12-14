@@ -1,0 +1,11 @@
+name: Uthden Troll
+mana_cost: {2}{R}
+types: Creature — Troll
+power: 2
+toughness: 2
+rarity: uncommon
+
+ability: Activated
+  mana_cost: {R}
+  effect: Regenerate
+    selection: Source

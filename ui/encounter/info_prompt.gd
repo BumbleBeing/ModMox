@@ -166,6 +166,15 @@ static func of(decision: MmPendingDecision, view: MmPlayerView, paying: PayManaD
 		var put_by: MmObjectView = _stack_item(view, putting.stack_object_id)
 		prompt.text = "Choose %s for %s" % [AbilityText.chosen_card_words(putting.filter),
 			source_name(view, put_by) if put_by != null else "this"]
+	elif decision is ChooseObjectDecision and (decision as ChooseObjectDecision).purpose \
+			== ChooseObjectDecision.Purpose.PUT_ON_BOTTOM:
+		# Engine ADR 0088's tenth addendum, the user's words: "Put a card from your hand on the
+		# bottom of your library for Fire Prophecy", the card clicked in the hand. It is paid as
+		# a spell or ability resolves, so it can't be canceled.
+		var bottoming: ChooseObjectDecision = decision as ChooseObjectDecision
+		var paid_for: MmObjectView = _stack_item(view, bottoming.stack_object_id)
+		prompt.text = "Put a card from your hand on the bottom of your library for %s" % (
+			source_name(view, paid_for) if paid_for != null else "this")
 	elif decision is ChooseObjectDecision:
 		var choice: ChooseObjectDecision = decision as ChooseObjectDecision
 		# Engine ADR 0080: a card among the cards just milled is "an instant or sorcery card".

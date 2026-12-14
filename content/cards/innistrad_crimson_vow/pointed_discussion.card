@@ -1,0 +1,14 @@
+name: Pointed Discussion
+mana_cost: {2}{B}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  effect: DrawCards
+    amount: 2
+    players: You
+  effect: LoseLife
+    amount: 2
+    players: You
+  effect: CreateToken
+    token: res://content/tokens/blood.card

@@ -1,0 +1,30 @@
+name: Guiding Hydra
+mana_cost: {X}{W}
+types: Creature — Hydra Horror
+power: 1
+toughness: 0
+rarity: rare
+
+ability: EntersWithCounters
+  kind: plus_one_plus_one
+  amount: ChosenX
+
+ability: Triggered
+  trigger: StepBegan
+    step: beginning_of_combat
+    whose: you
+  effect: MayPay
+    cost: RemoveCounters
+      kind: plus_one_plus_one
+    effect: PutCounters
+      kind: plus_one_plus_one
+      amount: 1
+      recipients: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: AllOf
+            filter: ControlledBy
+              whose: you
+            filter: Not
+              filter: IsSource

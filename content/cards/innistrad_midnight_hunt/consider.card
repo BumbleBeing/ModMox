@@ -1,0 +1,11 @@
+name: Consider
+mana_cost: {U}
+types: Instant
+rarity: common
+
+ability: Spell
+  effect: Surveil
+    amount: 1
+  effect: DrawCards
+    amount: 1
+    players: You

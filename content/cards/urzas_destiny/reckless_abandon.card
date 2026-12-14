@@ -1,0 +1,21 @@
+name: Reckless Abandon
+mana_cost: {R}
+types: Sorcery
+rarity: common
+
+ability: AdditionalCost
+  cost: SacrificePermanents
+    filter: HasCardType
+      card_type: creature
+
+ability: Spell
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+        whose: any
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 4
+    recipients: Target

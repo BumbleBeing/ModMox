@@ -6,7 +6,7 @@ const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 
 ## An authored Alpha card.
 static func alpha(file_name: String) -> MmCardDefinition:
-	return load("res://content/cards/alpha/%s.tres" % file_name) as MmCardDefinition
+	return load("res://content/cards/alpha/%s.card" % file_name) as MmCardDefinition
 
 
 ## A free copy of an authored Alpha card.

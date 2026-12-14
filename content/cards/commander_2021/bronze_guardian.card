@@ -1,0 +1,33 @@
+name: Bronze Guardian
+mana_cost: {4}{W}
+types: Artifact Creature — Golem
+power: 0
+toughness: 5
+rarity: rare
+
+ability: DoubleStrike
+
+ability: Ward
+  mana_cost: {2}
+
+ability: ContinuousStatic
+  effect: GainAbilities
+    ability: Ward
+      mana_cost: {2}
+    affected: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: artifact
+        filter: ControlledBy
+          whose: you
+        filter: Not
+          filter: IsSource
+
+ability: CharacteristicDefining
+  power: Count
+    selection: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: artifact
+        filter: ControlledBy
+          whose: you

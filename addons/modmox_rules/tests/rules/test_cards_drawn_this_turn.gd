@@ -41,15 +41,13 @@ func test_it_counts_only_the_cards_its_players_drew() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_cards_drawn_this_turn.tres"
-	assert_eq(ResourceSaver.save(Scenario.minotaur(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		Scenario.minotaur(), "test_cards_drawn_this_turn")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var condition: ValueAtLeastCondition = (loaded.abilities[0] as ContinuousStaticAbility).condition as ValueAtLeastCondition
-	assert_eq(condition.amount, 2)
-	assert_true((condition.value as CardsDrawnThisTurnValue).players is YouSelection)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var condition: ValueAtLeastCondition = (loaded.abilities[0] as ContinuousStaticAbility).condition as ValueAtLeastCondition
+		assert_eq(condition.amount, 2)
+		assert_true((condition.value as CardsDrawnThisTurnValue).players is YouSelection)
 
 
 # --- Helpers ---------------------------------------------------------------------------

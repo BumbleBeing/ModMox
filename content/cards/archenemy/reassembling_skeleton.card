@@ -1,0 +1,14 @@
+name: Reassembling Skeleton
+mana_cost: {1}{B}
+types: Creature — Skeleton Warrior
+power: 1
+toughness: 1
+rarity: uncommon
+
+ability: Activated
+  mana_cost: {1}{B}
+  effect: ReturnToBattlefield
+    selection: Source
+    counter_kind: plus_one_plus_one
+    tapped: yes
+  activated_from_graveyard: yes

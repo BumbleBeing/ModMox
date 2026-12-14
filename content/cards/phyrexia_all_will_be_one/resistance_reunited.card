@@ -1,0 +1,27 @@
+name: Resistance Reunited
+mana_cost: {1}{W}
+types: Instant
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 2
+      toughness: 2
+      affected: Target
+    duration: until_end_of_turn
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: Indestructible
+      affected: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: IsEquipped
+          filter: ControlledBy
+            whose: you
+    duration: until_end_of_turn

@@ -1,0 +1,14 @@
+name: Satyr's Cunning
+mana_cost: {R}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  effect: CreateToken
+    token: res://content/tokens/satyr_1_1_red_cant_block.card
+
+ability: Escape
+  mana_cost: {2}{R}
+  cost: ExileFromGraveyard
+    count: 2
+    other: yes

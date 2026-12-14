@@ -1,0 +1,18 @@
+name: Falkenrath Celebrants
+mana_cost: {4}{R}
+types: Creature — Vampire
+power: 4
+toughness: 4
+rarity: common
+
+ability: Menace
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/blood.card
+    amount: 2

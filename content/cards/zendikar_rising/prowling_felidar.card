@@ -1,0 +1,20 @@
+name: Prowling Felidar
+mana_cost: {3}{W}
+types: Creature — Cat Beast
+power: 2
+toughness: 3
+rarity: common
+
+ability: Vigilance
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: HasCardType
+      card_type: land
+    whose: you
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Source

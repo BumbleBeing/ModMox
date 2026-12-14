@@ -1,0 +1,17 @@
+name: Goblin Banneret
+mana_cost: {R}
+types: Creature — Goblin Soldier
+power: 1
+toughness: 1
+rarity: uncommon
+
+ability: Mentor
+
+ability: Activated
+  mana_cost: {1}{R}
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 2
+      toughness: 0
+      affected: Source
+    duration: until_end_of_turn

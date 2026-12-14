@@ -137,17 +137,14 @@ func test_a_replay_sacrifices_the_same_artifact() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_sacrificing_permanents.tres"
-	assert_eq(ResourceSaver.save(Scenario.mechan(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(Scenario.mechan(), "test_sacrificing_permanents")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var paying: MayPayEffect = (loaded.abilities[0] as TriggeredAbility).effects[0] as MayPayEffect
-	var sacrificing: SacrificePermanentsCost = paying.cost as SacrificePermanentsCost
-	assert_not_null(sacrificing)
-	assert_eq(sacrificing.count, 1)
-	assert_true(sacrificing.filter is HasCardTypeFilter)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var paying: MayPayEffect = (loaded.abilities[0] as TriggeredAbility).effects[0] as MayPayEffect
+		var sacrificing: SacrificePermanentsCost = paying.cost as SacrificePermanentsCost
+		assert_not_null(sacrificing)
+		assert_eq(sacrificing.count, 1)
+		assert_true(sacrificing.filter is HasCardTypeFilter)
 
 
 # --- Helpers ---------------------------------------------------------------------------

@@ -1,0 +1,40 @@
+name: Animating Faerie
+mana_cost: {2}{U}
+types: Creature — Faerie
+power: 2
+toughness: 2
+rarity: uncommon
+
+ability: Flying
+
+adventure:
+  name: Bring to Life
+  mana_cost: {2}{U}
+  types: Sorcery — Adventure
+  rarity: common
+  ability: Spell
+    target:
+      filter: AllOf
+        filter: HasCardType
+          card_type: artifact
+        filter: Not
+          filter: HasCardType
+            card_type: creature
+        filter: ControlledBy
+          whose: you
+      among: players_and_permanents
+    effect: CreateContinuous
+      continuous: AddCardTypes
+        card_types: artifact, creature
+        affected: Target
+      duration: indefinitely
+    effect: CreateContinuous
+      continuous: SetPowerToughness
+        power: 0
+        toughness: 0
+        affected: Target
+      duration: indefinitely
+    effect: PutCounters
+      kind: plus_one_plus_one
+      amount: 4
+      recipients: Target

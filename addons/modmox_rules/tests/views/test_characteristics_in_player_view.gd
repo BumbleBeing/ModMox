@@ -65,7 +65,7 @@ func test_changing_a_view_never_changes_the_game() -> void:
 
 func test_a_star_creature_shows_a_star_in_hand_and_its_worked_out_numbers_on_the_battlefield() -> void:
 	# Keldon Warlord: */*, the number of non-Wall creatures you control (CR 604.3).
-	var warlord: MmCardDefinition = Scenario.free_copy(load("res://content/cards/alpha/keldon_warlord.tres") as MmCardDefinition)
+	var warlord: MmCardDefinition = Scenario.free_copy(load("res://content/cards/alpha/keldon_warlord.card") as MmCardDefinition)
 	var in_hand: MmEngine = MmEngine.start(Scenario.setup_with(Scenario.copies(warlord, 40), Scenario.copies(warlord, 40)))
 	var held: MmObjectView = in_hand.view_for(in_hand.hero()).hand[0]
 	assert_true(held.is_power_variable, "A card in hand reads */* as printed.")

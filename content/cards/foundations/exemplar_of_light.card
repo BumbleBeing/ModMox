@@ -1,0 +1,27 @@
+name: Exemplar of Light
+mana_cost: {2}{W}{W}
+types: Creature — Angel
+power: 3
+toughness: 3
+rarity: rare
+
+ability: Flying
+
+ability: Triggered
+  trigger: LifeGained
+    whose: you
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Source
+
+ability: Triggered
+  trigger: CountersPut
+    kind: plus_one_plus_one
+    filter: IsSource
+    whose: any
+    by_whose: you
+  effect: DrawCards
+    amount: 1
+    players: You
+  once_each_turn: yes

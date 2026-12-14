@@ -1,0 +1,24 @@
+name: Blightcaster
+mana_cost: {3}{B}
+types: Creature — Human Wizard
+power: 2
+toughness: 3
+rarity: uncommon
+
+ability: Triggered
+  trigger: SpellCast
+    filter: HasCardType
+      card_type: enchantment
+    whose: you
+    during_whose_turn: any
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: May
+    effect: CreateContinuous
+      continuous: ModifyPowerToughness
+        power: -2
+        toughness: -2
+        affected: Target
+      duration: until_end_of_turn

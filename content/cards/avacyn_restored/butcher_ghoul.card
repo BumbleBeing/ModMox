@@ -1,0 +1,8 @@
+name: Butcher Ghoul
+mana_cost: {1}{B}
+types: Creature — Zombie
+power: 1
+toughness: 1
+rarity: common
+
+ability: Undying

@@ -1,0 +1,13 @@
+name: Thoughtcast
+mana_cost: {4}{U}
+types: Sorcery
+rarity: common
+
+ability: Affinity
+  filter: HasCardType
+    card_type: artifact
+
+ability: Spell
+  effect: DrawCards
+    amount: 2
+    players: You

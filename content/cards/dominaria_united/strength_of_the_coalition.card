@@ -1,0 +1,33 @@
+name: Strength of the Coalition
+mana_cost: {G}
+types: Instant
+rarity: uncommon
+
+ability: Kicker
+  mana_cost: {2}{W}
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 2
+      toughness: 2
+      affected: Target
+    duration: until_end_of_turn
+  effect: If
+    condition: AdditionalCostPaid
+    effect: PutCounters
+      kind: plus_one_plus_one
+      amount: 1
+      recipients: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: ControlledBy
+            whose: you

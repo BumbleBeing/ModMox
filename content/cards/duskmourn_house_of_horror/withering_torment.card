@@ -1,0 +1,18 @@
+name: Withering Torment
+mana_cost: {2}{B}
+types: Instant
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: AnyOf
+      filter: HasCardType
+        card_type: creature
+      filter: HasCardType
+        card_type: enchantment
+    among: players_and_permanents
+  effect: Destroy
+    selection: Target
+  effect: LoseLife
+    amount: 2
+    players: You

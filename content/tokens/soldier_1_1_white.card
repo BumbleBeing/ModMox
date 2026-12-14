@@ -1,0 +1,6 @@
+name: Soldier Token
+types: Creature — Soldier
+power: 1
+toughness: 1
+color_indicator: white
+rarity: common

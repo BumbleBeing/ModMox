@@ -1,0 +1,6 @@
+name: Hill Giant
+mana_cost: {3}{R}
+types: Creature — Giant
+power: 3
+toughness: 3
+rarity: common

@@ -1,0 +1,56 @@
+name: Monoist Circuit-Feeder
+mana_cost: {4}{B}{B}
+types: Artifact Creature — Nautilus
+power: 4
+toughness: 4
+rarity: uncommon
+
+ability: Flying
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: opponent
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: Count
+        selection: Each
+          filter: AllOf
+            filter: HasCardType
+              card_type: artifact
+            filter: ControlledBy
+              whose: you
+      toughness: 0
+      affected: Target
+    duration: until_end_of_turn
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 0
+      toughness: Difference
+        minuend: 0
+        subtrahend: Count
+          selection: Each
+            filter: AllOf
+              filter: HasCardType
+                card_type: artifact
+              filter: ControlledBy
+                whose: you
+      affected: Target
+        target_index: 1
+    duration: until_end_of_turn

@@ -1,0 +1,25 @@
+name: Ferocious Werefox
+mana_cost: {3}{G}
+types: Creature — Elf Fox Warrior
+power: 4
+toughness: 3
+rarity: common
+
+ability: Trample
+
+adventure:
+  name: Guard Change
+  mana_cost: {1}{G}
+  types: Instant — Adventure
+  rarity: common
+  ability: Spell
+    target:
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: ControlledBy
+          whose: you
+      among: players_and_permanents
+    effect: CreateToken
+      token: res://content/tokens/monster_role.card
+      attached_to: Target

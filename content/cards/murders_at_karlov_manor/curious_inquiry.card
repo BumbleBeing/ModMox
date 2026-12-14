@@ -1,0 +1,21 @@
+name: Curious Inquiry
+mana_cost: {U}
+types: Enchantment — Aura
+rarity: uncommon
+
+ability: Enchant
+  filter: HasCardType
+    card_type: creature
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 1
+    affected: AttachedTo
+  effect: GainAbilities
+    ability: Triggered
+      trigger: DealsCombatDamage
+        filter: IsSource
+      effect: CreateToken
+        token: res://content/tokens/clue.card
+    affected: AttachedTo

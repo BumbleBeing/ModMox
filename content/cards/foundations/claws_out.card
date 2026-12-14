@@ -1,0 +1,21 @@
+name: Claws Out
+mana_cost: {3}{W}{W}
+types: Instant
+rarity: uncommon
+
+ability: Affinity
+  filter: HasSubtype
+    subtype: Cat
+
+ability: Spell
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 2
+      toughness: 2
+      affected: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: ControlledBy
+            whose: you
+    duration: until_end_of_turn

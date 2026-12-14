@@ -1,0 +1,16 @@
+name: Soul Read
+mana_cost: {3}{U}
+types: Instant
+rarity: common
+
+ability: Spell
+  mode:
+    target:
+      among: spells
+    effect: Counter
+      selection: Target
+      unless_paid: {4}
+  mode:
+    effect: DrawCards
+      amount: 2
+      players: You

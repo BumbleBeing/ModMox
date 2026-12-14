@@ -1,0 +1,21 @@
+name: Redtooth Vanguard
+mana_cost: {1}{G}
+types: Creature — Elf Warrior
+power: 3
+toughness: 1
+rarity: uncommon
+
+ability: Trample
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: HasCardType
+      card_type: enchantment
+    whose: you
+  effect: MayPay
+    mana_cost: {2}
+    effect: ReturnToHand
+      selection: Source
+  triggered_from_graveyard: yes

@@ -1,0 +1,16 @@
+name: Goblin Oriflamme
+mana_cost: {1}{R}
+types: Enchantment
+rarity: uncommon
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 0
+    affected: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: IsAttacking
+        filter: ControlledBy
+          whose: you

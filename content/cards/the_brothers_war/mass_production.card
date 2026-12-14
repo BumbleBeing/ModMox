@@ -1,0 +1,9 @@
+name: Mass Production
+mana_cost: {5}{W}
+types: Sorcery
+rarity: uncommon
+
+ability: Spell
+  effect: CreateToken
+    token: res://content/tokens/soldier_1_1_colorless_artifact.card
+    amount: 4

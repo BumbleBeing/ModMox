@@ -89,17 +89,14 @@ func test_two_instances_trigger_twice() -> void:
 
 
 func test_mentor_is_saved_with_its_card() -> void:
-	var path: String = "user://test_mentor.tres"
-	assert_eq(ResourceSaver.save(_mentor(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(_mentor(), "test_mentor")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var mentor: MentorAbility = loaded.abilities[0] as MentorAbility
-	assert_not_null(mentor)
-	assert_true(mentor.trigger is AttackersDeclaredTrigger)
-	assert_eq(mentor.targets.size(), 1)
-	assert_eq(mentor.effects.size(), 1)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var mentor: MentorAbility = loaded.abilities[0] as MentorAbility
+		assert_not_null(mentor)
+		assert_true(mentor.trigger is AttackersDeclaredTrigger)
+		assert_eq(mentor.targets.size(), 1)
+		assert_eq(mentor.effects.size(), 1)
 
 
 # --- Helpers ---------------------------------------------------------------------------

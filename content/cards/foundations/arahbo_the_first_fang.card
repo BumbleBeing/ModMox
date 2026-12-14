@@ -1,0 +1,36 @@
+name: Arahbo, the First Fang
+mana_cost: {2}{W}
+types: Legendary Creature — Cat Avatar
+power: 2
+toughness: 2
+rarity: rare
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 1
+    affected: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: HasSubtype
+          subtype: Cat
+        filter: ControlledBy
+          whose: you
+        filter: Not
+          filter: IsSource
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: HasSubtype
+        subtype: Cat
+      filter: Not
+        filter: IsToken
+    whose: you
+  effect: CreateToken
+    token: res://content/tokens/cat_1_1_white.card

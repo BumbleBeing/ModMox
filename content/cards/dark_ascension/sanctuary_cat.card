@@ -1,0 +1,6 @@
+name: Sanctuary Cat
+mana_cost: {W}
+types: Creature — Cat
+power: 1
+toughness: 2
+rarity: common

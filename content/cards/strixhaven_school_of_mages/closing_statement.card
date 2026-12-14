@@ -1,0 +1,35 @@
+name: Closing Statement
+mana_cost: {3}{W}{B}
+types: Instant
+rarity: uncommon
+
+ability: CostReduction
+  amount: 2
+  condition: Step
+    step: end
+    whose: you
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: ControlledBy
+          whose: you
+    among: players_and_permanents
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+    up_to: yes
+  effect: Destroy
+    selection: Target
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Target
+      target_index: 1

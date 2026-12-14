@@ -116,19 +116,17 @@ func test_no_more_counters_move_than_the_first_permanent_has() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_moving_counters.tres"
-	assert_eq(ResourceSaver.save(Scenario.cache(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		Scenario.cache(), "test_moving_counters")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var moving: ActivatedAbility = loaded.abilities[1] as ActivatedAbility
-	var move: MoveCountersEffect = moving.effects[0] as MoveCountersEffect
-	assert_not_null(move)
-	if move != null:
-		assert_true(move.selection is SourceSelection and move.recipients is TargetSelection, "Saved as made.")
-		assert_eq(move.kind, PLUS)
-		assert_eq((move.amount as ConstantValue).value, 1)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var moving: ActivatedAbility = loaded.abilities[1] as ActivatedAbility
+		var move: MoveCountersEffect = moving.effects[0] as MoveCountersEffect
+		assert_not_null(move)
+		if move != null:
+			assert_true(move.selection is SourceSelection and move.recipients is TargetSelection, "Saved as made.")
+			assert_eq(move.kind, PLUS)
+			assert_eq((move.amount as ConstantValue).value, 1)
 
 
 ## The counters put on [param object_id], in the order they were put.

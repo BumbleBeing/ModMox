@@ -1,0 +1,31 @@
+name: Simian Sling
+mana_cost: {R}
+types: Artifact Creature — Equipment Monkey
+power: 1
+toughness: 1
+rarity: common
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 1
+    affected: AttachedTo
+
+ability: Triggered
+  trigger: BlockersDeclared
+    filter: AnyOf
+      filter: IsSource
+      filter: IsInSelection
+        selection: AttachedTo
+    becomes_blocked: yes
+  effect: DealDamage
+    amount: 1
+    recipients: DefendingPlayer
+    source: TriggeringObject
+
+ability: Reconfigure
+  mana_cost: {2}
+
+ability: Reconfigure
+  unattaches: yes
+  mana_cost: {2}

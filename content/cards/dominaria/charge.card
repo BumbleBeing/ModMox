@@ -1,0 +1,17 @@
+name: Charge
+mana_cost: {W}
+types: Instant
+rarity: common
+
+ability: Spell
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: 1
+      affected: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: ControlledBy
+            whose: you
+    duration: until_end_of_turn

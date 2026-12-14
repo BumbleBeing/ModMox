@@ -1,0 +1,9 @@
+name: Dark Ritual
+mana_cost: {B}
+types: Instant
+rarity: common
+
+ability: Spell
+  effect: AddMana
+    mana_type: black
+    amount: 3

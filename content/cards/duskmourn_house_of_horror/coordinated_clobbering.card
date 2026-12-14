@@ -1,0 +1,32 @@
+name: Coordinated Clobbering
+mana_cost: {G}
+types: Sorcery
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsTapped
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+    most: 2
+    up_to: yes
+    least: 1
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: opponent
+    among: players_and_permanents
+  effect: Tap
+    selection: Target
+  effect: DealDamage
+    recipients: Target
+      target_index: 1
+    source: Target
+    each_source: yes

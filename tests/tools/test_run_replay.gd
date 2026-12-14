@@ -4,6 +4,7 @@ extends GutTest
 ## that does not hold.
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
+const TroveWalk := preload("res://tests/support/trove_walk.gd")
 const FOLDER: String = "user://test_run_replay/"
 const SAVE: String = FOLDER + "run.json"
 const LOGS: String = FOLDER + "logs/"
@@ -247,6 +248,39 @@ func test_changed_after_boss_options_are_caught_at_their_line() -> void:
 	assert_string_contains(replay.reason, "choices")
 
 
+## Engine ADR 0130: a Run Log written while Card Definitions and Potions were .tres files, before
+## they became Card Specs, still replays to the same run, each path it names in content/cards/,
+## potions/, emblems/ or tokens/ read as the .card that replaced it: here the cards Mods went
+## on, a basic land among them, and a Potion sold from the Satchel.
+func test_a_log_written_before_card_specs_replays_to_the_same_run() -> void:
+	var played: Run = _work_and_play_on()
+	var lines: Array[Dictionary] = _log_before_card_specs()
+	var old_paths: Array[String] = _kinds_naming_a_tres_card_definition(lines)
+	assert_has(old_paths, "mod_applied", "The cards Mods went on are named by .tres paths.")
+	assert_has(old_paths, "item_sold", "The Potion sold is named by its .tres path.")
+
+	var replay: RunReplay = RunReplay.replay(lines)
+
+	assert_eq(replay.reason, "", "The replay holds at every line.")
+	assert_eq(replay.line, -1)
+	assert_eq(_state_of(replay.run), _state_of(played))
+
+
+## Engine ADR 0130: a Trove's offer and take logged while Potions were .tres files still replay
+## to the same run, the Items offered matched to those the Trove offers now as .card files.
+func test_a_trove_logged_before_card_specs_replays_to_the_same_run() -> void:
+	var played: Run = _take_from_a_trove()
+	var lines: Array[Dictionary] = _log_before_card_specs()
+	assert_has(_kinds_naming_a_tres_card_definition(lines), "trove_taken",
+		"The Trove's Items are named by .tres paths.")
+
+	var replay: RunReplay = RunReplay.replay(lines)
+
+	assert_eq(replay.reason, "", "The replay holds at every line.")
+	assert_eq(replay.line, -1)
+	assert_eq(_state_of(replay.run), _state_of(played))
+
+
 ## Plays Kitty Keep to its Boss, every encounter won, goes on with Next Stage and walks a
 ## Node into the Stage drawn.
 func _go_on_past_the_boss() -> Run:
@@ -268,6 +302,37 @@ func _go_on_past_the_boss() -> Run:
 	run.move_to(run.stage_visit.choices()[0])
 	RunFlow.arrive()
 	return run
+
+
+## A debug run walked onto its first Trove, which offers Potions, every encounter on the way
+## won; it takes the Trove's first Item and walks on a Node.
+func _take_from_a_trove() -> Run:
+	var run: Run = TroveWalk.a_run_with_a_trove()
+	RunFlow.start(run)
+	RunFlow.finish_intro()
+	while run.stage_visit.node().kind != StageMap.Kind.TROVE:
+		if run.stage_visit.must_play():
+			_play(run, true)
+			if run.last_spoils != null:
+				RunFlow.finish_spoils()
+			continue
+		if run.stage_visit.must_answer():
+			assert_eq(run.answer_in_passing(), "")
+			RunFlow.finish_dilemma()
+			continue
+		var next: int = run.stage_visit.choices()[0]
+		for id: int in run.stage_visit.choices():
+			if run.stage_visit.map.leads_to(id, StageMap.Kind.TROVE):
+				next = id
+				break
+		assert_eq(run.move_to(next), "")
+		RunFlow.arrive()
+		if run.store_stock() != null or run.workshop_stock() != null:
+			RunFlow.leave_shop()
+	assert_eq(RunFlow.take_from_trove(0), "")
+	assert_eq(run.move_to(run.stage_visit.choices()[0]), "")
+	RunFlow.arrive()
+	return RunFlow.run
 
 
 func _work_and_play_on() -> Run:
@@ -342,7 +407,7 @@ func _a_card_it_fits(run: Run, mod: Mod) -> DeckbuilderCard:
 
 func _forest() -> MmRunCard:
 	var land: MmRunCard = MmRunCard.new()
-	land.base = load("res://content/cards/alpha/forest.tres") as MmCardDefinition
+	land.base = load("res://content/cards/alpha/forest.card") as MmCardDefinition
 	return land
 
 
@@ -448,6 +513,33 @@ func _log() -> Array[Dictionary]:
 	var files: PackedStringArray = DirAccess.get_files_at(LOGS)
 	assert_eq(files.size(), 1)
 	return RunLog.read(LOGS + files[0])
+
+
+## The run's Run Log as a build before engine ADR 0130 wrote it, written to a file of its own
+## and read back: every path it names of a Card Definition in content/cards/, potions/,
+## emblems/ or tokens/ the .tres file that Card Definition was then.
+func _log_before_card_specs() -> Array[Dictionary]:
+	var files: PackedStringArray = DirAccess.get_files_at(LOGS)
+	assert_eq(files.size(), 1)
+	var card_spec_path: RegEx = RegEx.create_from_string(
+		"(\"res://content/(?:cards|potions|emblems|tokens)/[^\"]*)\\.%s\"" % CardSpecLoader.EXTENSION)
+	var old_log: String = FOLDER + "before_card_specs" + RunLog.EXTENSION
+	var file: FileAccess = FileAccess.open(old_log, FileAccess.WRITE)
+	file.store_string(card_spec_path.sub(FileAccess.get_file_as_string(LOGS + files[0]), "$1.tres\"", true))
+	file.close()
+	return RunLog.read(old_log)
+
+
+## The kinds of [param lines] that name a Card Definition in content/cards/, potions/, emblems/
+## or tokens/ by a .tres path, one for each such line.
+func _kinds_naming_a_tres_card_definition(lines: Array[Dictionary]) -> Array[String]:
+	var tres_path: RegEx = RegEx.create_from_string(
+		"\"res://content/(?:cards|potions|emblems|tokens)/[^\"]*\\.tres\"")
+	var kinds: Array[String] = []
+	for line: Dictionary in lines:
+		if tres_path.search(JSON.stringify(line)) != null:
+			kinds.append(str(line["kind"]))
+	return kinds
 
 
 func _first(lines: Array[Dictionary], kind: String) -> int:

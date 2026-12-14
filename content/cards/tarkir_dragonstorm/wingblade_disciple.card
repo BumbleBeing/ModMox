@@ -1,0 +1,16 @@
+name: Wingblade Disciple
+mana_cost: {2}{U}
+types: Creature — Human Monk
+power: 2
+toughness: 2
+rarity: uncommon
+
+ability: Flying
+
+ability: Triggered
+  trigger: SpellCast
+    whose: you
+    nth_each_turn: 2
+    during_whose_turn: any
+  effect: CreateToken
+    token: res://content/tokens/bird_1_1_white_flying.card

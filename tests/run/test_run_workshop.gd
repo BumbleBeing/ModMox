@@ -10,9 +10,9 @@ extends GutTest
 ## Node, and are forgotten once they move on.
 
 const Sample := preload("res://tests/support/store_sample.gd")
-const CARDS: String = "res://content/cards/alpha/%s.tres"
+const CARDS: String = "res://content/cards/alpha/%s.card"
 const MODS: String = "res://content/mods/%s.tres"
-const BIG_GULP: String = "res://content/potions/big_gulp.tres"
+const BIG_GULP: String = "res://content/potions/big_gulp.card"
 const SEERS_CUIRASS: String = "res://content/armor/seers_cuirass.tres"
 const LOTS: int = 5000
 

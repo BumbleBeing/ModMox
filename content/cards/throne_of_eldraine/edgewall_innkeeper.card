@@ -1,0 +1,18 @@
+name: Edgewall Innkeeper
+mana_cost: {G}
+types: Creature — Human Peasant
+power: 1
+toughness: 1
+rarity: uncommon
+
+ability: Triggered
+  trigger: SpellCast
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: HasAdventure
+    whose: you
+    during_whose_turn: any
+  effect: DrawCards
+    amount: 1
+    players: You

@@ -1,0 +1,20 @@
+name: Wood Elves
+mana_cost: {2}{G}
+types: Creature — Elf Scout
+power: 1
+toughness: 1
+rarity: rare
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: SearchLibrary
+    filter: HasSubtype
+      subtype: Forest
+    amount: 1
+    reveal: no
+    destination: battlefield
+    instead_destination: battlefield

@@ -1,0 +1,21 @@
+name: Undergrowth Leopard
+mana_cost: {1}{G}
+types: Creature — Cat
+power: 2
+toughness: 2
+rarity: common
+
+ability: Vigilance
+
+ability: Activated
+  mana_cost: {1}
+  cost: SacrificeThis
+  target:
+    filter: AnyOf
+      filter: HasCardType
+        card_type: artifact
+      filter: HasCardType
+        card_type: enchantment
+    among: players_and_permanents
+  effect: Destroy
+    selection: Target

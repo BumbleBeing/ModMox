@@ -1,0 +1,28 @@
+name: Old Thrush
+mana_cost: {2}
+types: Creature — Bird
+power: 1
+toughness: 2
+rarity: common
+
+ability: Flying
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: GainLife
+    amount: 2
+    players: You
+  effect: May
+    effect: SearchLibrary
+      filter: AllOf
+        filter: HasSupertype
+          supertype: basic
+        filter: HasCardType
+          card_type: land
+      amount: 1
+      destination: library
+      instead_destination: battlefield

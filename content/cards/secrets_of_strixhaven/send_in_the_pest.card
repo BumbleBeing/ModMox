@@ -1,0 +1,11 @@
+name: Send in the Pest
+mana_cost: {1}{B}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  effect: Discard
+    amount: 1
+    players: EachOpponent
+  effect: CreateToken
+    token: res://content/tokens/pest_1_1_black_green_attack_lifegain.card

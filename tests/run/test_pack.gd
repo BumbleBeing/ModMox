@@ -4,12 +4,12 @@ extends GutTest
 ## only with a name, exactly 20 cards, its Face Card among them and not a basic land, no
 ## Power-9 card, and any focus point of its own on the art.
 
-const GOBLIN_INSTIGATOR: String = "res://content/cards/core_set_2019/goblin_instigator.tres"
-const CELESTIAL_UNICORN: String = "res://content/cards/adventures_in_the_forgotten_realms/celestial_unicorn.tres"
-const RENEGADE_RALLIER: String = "res://content/cards/aether_revolt/renegade_rallier.tres"
-const ORNITHOPTER: String = "res://content/cards/antiquities/ornithopter.tres"
-const MOX_RUBY: String = "res://content/cards/alpha/mox_ruby.tres"
-const MOUNTAIN: String = "res://content/cards/alpha/mountain.tres"
+const GOBLIN_INSTIGATOR: String = "res://content/cards/core_set_2019/goblin_instigator.card"
+const CELESTIAL_UNICORN: String = "res://content/cards/adventures_in_the_forgotten_realms/celestial_unicorn.card"
+const RENEGADE_RALLIER: String = "res://content/cards/aether_revolt/renegade_rallier.card"
+const ORNITHOPTER: String = "res://content/cards/antiquities/ornithopter.card"
+const MOX_RUBY: String = "res://content/cards/alpha/mox_ruby.card"
+const MOUNTAIN: String = "res://content/cards/alpha/mountain.card"
 
 const WHITE: MmCardTypes.CardColor = MmCardTypes.CardColor.WHITE
 const RED: MmCardTypes.CardColor = MmCardTypes.CardColor.RED

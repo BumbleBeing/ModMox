@@ -1,0 +1,24 @@
+name: Thopter Mechanic
+mana_cost: {1}{U}
+types: Creature — Human Artificer
+power: 2
+toughness: 1
+rarity: uncommon
+
+ability: Triggered
+  trigger: CardDrawn
+    whose: you
+    nth_each_turn: 2
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Source
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/thopter_1_1_colorless_flying.card

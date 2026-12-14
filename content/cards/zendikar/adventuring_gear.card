@@ -1,0 +1,21 @@
+name: Adventuring Gear
+mana_cost: {1}
+types: Artifact — Equipment
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: HasCardType
+      card_type: land
+    whose: you
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 2
+      toughness: 2
+      affected: AttachedTo
+    duration: until_end_of_turn
+
+ability: Equip
+  mana_cost: {1}

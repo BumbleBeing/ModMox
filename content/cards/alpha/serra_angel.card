@@ -1,0 +1,10 @@
+name: Serra Angel
+mana_cost: {3}{W}{W}
+types: Creature — Angel
+power: 4
+toughness: 4
+rarity: uncommon
+
+ability: Flying
+
+ability: Vigilance

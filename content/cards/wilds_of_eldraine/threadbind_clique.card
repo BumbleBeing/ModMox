@@ -1,0 +1,23 @@
+name: Threadbind Clique
+mana_cost: {3}{U}
+types: Creature — Faerie
+power: 3
+toughness: 3
+rarity: uncommon
+
+ability: Flying
+
+adventure:
+  name: Rip the Seams
+  mana_cost: {2}{W}
+  types: Instant — Adventure
+  rarity: common
+  ability: Spell
+    target:
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: IsTapped
+      among: players_and_permanents
+    effect: Destroy
+      selection: Target

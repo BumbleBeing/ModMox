@@ -1,0 +1,6 @@
+name: Scathe Zombies
+mana_cost: {2}{B}
+types: Creature — Zombie
+power: 2
+toughness: 2
+rarity: common

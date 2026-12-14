@@ -1,0 +1,28 @@
+name: Charmed Stray
+mana_cost: {W}
+types: Creature — Cat
+power: 1
+toughness: 1
+rarity: common
+
+ability: Lifelink
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: ControlledBy
+          whose: you
+        filter: Not
+          filter: IsSource
+        filter: HasOriginalName
+          original_name: Charmed Stray

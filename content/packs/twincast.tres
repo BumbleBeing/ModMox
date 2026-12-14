@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Pack" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="1_jix1d"]
+[ext_resource type="Resource" path="res://content/cards/tarkir_dragonstorm/devoted_duelist.card" id="2_krbhy"]
+[ext_resource type="Resource" path="res://content/cards/tarkir_dragonstorm/equilibrium_adept.card" id="3_2gvrm"]
+[ext_resource type="Resource" path="res://content/cards/kamigawa_neon_dynasty/experimental_synthesizer.card" id="4_n8kfr"]
+[ext_resource type="Resource" path="res://content/cards/ikoria_lair_of_behemoths/fire_prophecy.card" id="5_4qrs0"]
+[ext_resource type="Resource" path="res://content/cards/odyssey/firebolt.card" id="6_gy8qo"]
+[ext_resource type="Resource" path="res://content/cards/zendikar_rising/fissure_wizard.card" id="7_ecsia"]
+[ext_resource type="Resource" path="res://content/cards/reality_fracture/fulminous_forte.card" id="8_udq61"]
+[ext_resource type="Resource" path="res://content/cards/core_set_2021/heartfire_immolator.card" id="9_743gm"]
+[ext_resource type="Resource" path="res://content/cards/bloomburrow/hearthborn_battler.card" id="10_a2nvk"]
+[ext_resource type="Resource" path="res://content/cards/magic_origins/magmatic_insight.card" id="11_ex6k0"]
+[ext_resource type="Resource" path="res://content/cards/alpha/mountain.card" id="12_dv2dp"]
+[ext_resource type="Resource" path="res://content/cards/kamigawa_neon_dynasty/reinforced_ronin.card" id="13_c3ec4"]
+[ext_resource type="Resource" path="res://content/cards/theros_beyond_death/satyrs_cunning.card" id="14_l6agu"]
+[ext_resource type="Resource" path="res://content/cards/salvat_2005/terramorphic_expanse.card" id="15_yihu1"]
+[ext_resource type="Script" path="res://run/pack.gd" id="16_xwdgv"]
+
+[resource]
+script = ExtResource("16_xwdgv")
+name = "Twincast"
+face = ExtResource("3_2gvrm")
+cards = Array[ExtResource("1_jix1d")]([ExtResource("2_krbhy"), ExtResource("3_2gvrm"), ExtResource("4_n8kfr"), ExtResource("5_4qrs0"), ExtResource("6_gy8qo"), ExtResource("7_ecsia"), ExtResource("8_udq61"), ExtResource("9_743gm"), ExtResource("10_a2nvk"), ExtResource("11_ex6k0"), ExtResource("12_dv2dp"), ExtResource("12_dv2dp"), ExtResource("12_dv2dp"), ExtResource("12_dv2dp"), ExtResource("12_dv2dp"), ExtResource("12_dv2dp"), ExtResource("12_dv2dp"), ExtResource("13_c3ec4"), ExtResource("14_l6agu"), ExtResource("15_yihu1")])

@@ -1,0 +1,17 @@
+name: Mechan Navigator
+mana_cost: {1}{U}
+types: Artifact Creature — Robot Pilot
+power: 2
+toughness: 1
+rarity: uncommon
+
+ability: Triggered
+  trigger: BecomesTapped
+    filter: IsSource
+    whose: any
+  effect: DrawCards
+    amount: 1
+    players: You
+  effect: Discard
+    amount: 1
+    players: You

@@ -1,0 +1,20 @@
+name: Emissary Escort
+mana_cost: {1}{U}
+types: Artifact Creature — Robot Soldier
+power: 0
+toughness: 4
+rarity: rare
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: GreatestManaValue
+      selection: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: artifact
+          filter: ControlledBy
+            whose: you
+          filter: Not
+            filter: IsSource
+    toughness: 0
+    affected: Source

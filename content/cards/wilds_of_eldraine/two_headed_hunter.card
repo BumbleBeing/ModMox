@@ -1,0 +1,24 @@
+name: Two-Headed Hunter
+mana_cost: {4}{R}
+types: Creature — Giant
+power: 5
+toughness: 4
+rarity: uncommon
+
+ability: Menace
+
+adventure:
+  name: Twice the Rage
+  mana_cost: {1}{R}
+  types: Instant — Adventure
+  rarity: common
+  ability: Spell
+    target:
+      filter: HasCardType
+        card_type: creature
+      among: players_and_permanents
+    effect: CreateContinuous
+      continuous: GainAbilities
+        ability: DoubleStrike
+        affected: Target
+      duration: until_end_of_turn

@@ -1,0 +1,15 @@
+name: Conscripted Infantry
+mana_cost: {2}{R}
+types: Creature — Human Soldier
+power: 3
+toughness: 1
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/soldier_1_1_colorless_artifact.card

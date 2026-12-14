@@ -1,0 +1,20 @@
+name: Malcator's Watcher
+mana_cost: {1}{U}
+types: Artifact Creature — Phyrexian Drone
+power: 1
+toughness: 1
+rarity: common
+
+ability: Flying
+
+ability: Vigilance
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: IsSource
+    whose: any
+  effect: DrawCards
+    amount: 1
+    players: You

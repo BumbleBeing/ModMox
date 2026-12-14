@@ -1,0 +1,29 @@
+name: Refurbished Familiar
+mana_cost: {3}{B}
+types: Artifact Creature — Zombie Rat
+power: 2
+toughness: 1
+rarity: common
+
+ability: Affinity
+  filter: HasCardType
+    card_type: artifact
+
+ability: Flying
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: Instead
+    condition: ValueAtMost
+      value: HandSize
+        players: EachOpponent
+    effect: Discard
+      amount: 1
+      players: EachOpponent
+    instead: DrawCards
+      amount: 1
+      players: You

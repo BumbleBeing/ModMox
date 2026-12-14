@@ -1,0 +1,31 @@
+name: Storm the Seedcore
+mana_cost: {2}{G}{G}
+types: Sorcery
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+    most: 4
+    up_to: yes
+    divided: 4
+  effect: PutCounters
+    kind: plus_one_plus_one
+    recipients: Target
+    divided: yes
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: Vigilance
+      ability: Trample
+      affected: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: ControlledBy
+            whose: you
+    duration: until_end_of_turn

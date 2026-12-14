@@ -1,0 +1,24 @@
+name: Cutthroat Centurion
+mana_cost: {2}{B}
+types: Artifact Creature — Phyrexian Warrior
+power: 2
+toughness: 2
+rarity: common
+
+ability: Activated
+  cost: SacrificePermanents
+    filter: AllOf
+      filter: AnyOf
+        filter: HasCardType
+          card_type: artifact
+        filter: HasCardType
+          card_type: creature
+      filter: Not
+        filter: IsSource
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 2
+      toughness: 2
+      affected: Source
+    duration: until_end_of_turn
+  once_each_turn: yes

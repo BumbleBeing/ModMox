@@ -1,0 +1,29 @@
+name: Briar Hydra
+mana_cost: {5}{G}
+types: Creature — Plant Hydra
+power: 6
+toughness: 6
+rarity: rare
+
+ability: Trample
+
+ability: Triggered
+  trigger: DealsCombatDamage
+    filter: IsSource
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: BasicLandTypeCount
+      selection: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: land
+          filter: ControlledBy
+            whose: you
+    recipients: Target

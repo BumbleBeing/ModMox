@@ -1,0 +1,28 @@
+name: Tezzeret's Touch
+mana_cost: {1}{U}{B}
+types: Enchantment — Aura
+rarity: uncommon
+
+ability: Enchant
+  filter: HasCardType
+    card_type: artifact
+
+ability: ContinuousStatic
+  effect: AddCardTypes
+    card_types: creature
+    affected: AttachedTo
+  effect: SetPowerToughness
+    power: 5
+    toughness: 5
+    affected: AttachedTo
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: IsInSelection
+      selection: AttachedTo
+        as_it_last_existed: yes
+    whose: any
+  effect: ReturnToHand
+    selection: TriggeringCard

@@ -1,0 +1,25 @@
+name: Chomping Changeling
+mana_cost: {2}{G}
+types: Creature — Shapeshifter
+power: 1
+toughness: 2
+rarity: uncommon
+
+ability: Changeling
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AnyOf
+      filter: HasCardType
+        card_type: artifact
+      filter: HasCardType
+        card_type: enchantment
+    among: players_and_permanents
+    up_to: yes
+  effect: Destroy
+    selection: Target

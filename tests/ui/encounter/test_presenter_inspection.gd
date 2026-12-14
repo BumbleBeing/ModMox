@@ -77,7 +77,7 @@ func test_an_ability_on_the_stack_has_the_original_and_rarity_of_its_source() ->
 
 
 func test_a_token_has_its_token_definitions_art_a_token_type_line_and_no_original() -> void:
-	var cat: MmCardDefinition = load("res://content/tokens/cat_1_1_white.tres") as MmCardDefinition
+	var cat: MmCardDefinition = load("res://content/tokens/cat_1_1_white.card") as MmCardDefinition
 	var setup: MmEncounterSetup = Scenario.setup_with(Scenario.copies(Scenario.free_tokens("Kitten", cat), 40),
 		Scenario.copies(Scenario.vanilla("Card"), 40))
 	var presenter: EncounterPresenter = _started(setup)
@@ -102,7 +102,7 @@ func test_a_token_has_its_token_definitions_art_a_token_type_line_and_no_origina
 
 func test_a_permanent_that_became_a_copy_is_drawn_with_the_art_of_what_it_copies() -> void:
 	# CR 707.2: it looks like what it copies, a card or a token.
-	var sage: MmCardDefinition = load("res://content/cards/tarkir_dragonstorm/sage_of_the_skies.tres") as MmCardDefinition
+	var sage: MmCardDefinition = load("res://content/cards/tarkir_dragonstorm/sage_of_the_skies.card") as MmCardDefinition
 	var run_card: MmRunCard = MmRunCard.new()
 	run_card.base = sage
 	var copying: MmObjectView = MmObjectView.new()
@@ -110,7 +110,7 @@ func test_a_permanent_that_became_a_copy_is_drawn_with_the_art_of_what_it_copies
 	assert_eq(EncounterPresenter.drawn_art_key(copying, "grizzly_bears"), "grizzly_bears", "No copy: its own.")
 	copying.copied_definition = run_card.flatten()
 	assert_eq(EncounterPresenter.drawn_art_key(copying, "grizzly_bears"), "sage_of_the_skies")
-	copying.copied_definition = load("res://content/tokens/cat_1_1_white.tres") as MmCardDefinition
+	copying.copied_definition = load("res://content/tokens/cat_1_1_white.card") as MmCardDefinition
 	assert_eq(EncounterPresenter.drawn_art_key(copying, "grizzly_bears"), "tokens/cat_1_1_white")
 
 

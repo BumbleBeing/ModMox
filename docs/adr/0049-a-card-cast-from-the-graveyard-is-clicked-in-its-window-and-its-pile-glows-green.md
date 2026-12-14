@@ -9,3 +9,7 @@ The Hero casts a card with flashback (engine ADR 0048) from their Graveyard wind
 **A spell cast with flashback says so on the stack.** Its entry reads "Daydream (flashback)", and its full text ends "Cast with flashback: exiled as it leaves the stack." Both players see it. Flashback has a Keyword Chip and a Reminder like any keyword.
 
 Paying life needs nothing new: the life total changes as it does for any loss of life.
+
+## Addendum: escape
+
+A card with escape (engine ADR 0131), as Satyr's Cunning, is cast from the Graveyard window as one with flashback is: the pile glows green, the card glows in the window, and a click casts it. Its row reads, in the user's words, "Cast Satyr's Cunning with escape". A card with both flashback and escape has a row for each, flashback's first. The cards its escape cost exiles are picked in the same window, as Kessig Wolfrider's are, one click for each, the Info Panel saying "Exile two cards from your graveyard for Satyr's Cunning" and offering Cancel. An escaped spell says nothing more on the stack, since it leaves the stack as any spell does. Escape has a Keyword Chip, a figure climbing out of a crack in the ground, shown on a Card Face in a graveyard as flashback's is, and a Reminder, "You may cast this card from your graveyard for its escape cost."

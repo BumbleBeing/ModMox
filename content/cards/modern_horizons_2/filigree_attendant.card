@@ -1,0 +1,17 @@
+name: Filigree Attendant
+mana_cost: {2}{U}{U}
+types: Artifact Creature — Homunculus
+power: 0
+toughness: 3
+rarity: uncommon
+
+ability: Flying
+
+ability: CharacteristicDefining
+  power: Count
+    selection: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: artifact
+        filter: ControlledBy
+          whose: you

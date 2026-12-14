@@ -1,0 +1,23 @@
+name: Tormentor's Helm
+mana_cost: {R}
+types: Artifact — Equipment
+rarity: common
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 1
+    affected: AttachedTo
+
+ability: Triggered
+  trigger: BlockersDeclared
+    filter: IsInSelection
+      selection: AttachedTo
+    becomes_blocked: yes
+  effect: DealDamage
+    amount: 1
+    recipients: DefendingPlayer
+    source: TriggeringObject
+
+ability: Equip
+  mana_cost: {1}

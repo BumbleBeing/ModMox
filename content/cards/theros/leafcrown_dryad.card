@@ -1,0 +1,20 @@
+name: Leafcrown Dryad
+mana_cost: {1}{G}
+types: Enchantment Creature — Nymph Dryad
+power: 2
+toughness: 2
+rarity: common
+
+ability: Bestow
+  mana_cost: {3}{G}
+
+ability: Reach
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 2
+    toughness: 2
+    affected: AttachedTo
+  effect: GainAbilities
+    ability: Reach
+    affected: AttachedTo

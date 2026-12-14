@@ -1,0 +1,35 @@
+name: Ghost Lantern
+mana_cost: {B}
+types: Artifact — Equipment
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: HasCardType
+      card_type: creature
+    whose: you
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: AttachedTo
+
+ability: Equip
+  mana_cost: {1}
+
+adventure:
+  name: Bind Spirit
+  mana_cost: {1}{B}
+  types: Instant — Adventure
+  rarity: common
+  ability: Spell
+    target:
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: OwnedBy
+          whose: you
+      among: graveyard_cards
+    effect: ReturnToHand
+      selection: Target

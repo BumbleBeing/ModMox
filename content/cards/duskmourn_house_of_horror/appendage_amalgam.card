@@ -1,0 +1,15 @@
+name: Appendage Amalgam
+mana_cost: {2}{B}
+types: Enchantment Creature — Horror
+power: 3
+toughness: 2
+rarity: common
+
+ability: Flash
+
+ability: Triggered
+  trigger: AttackersDeclared
+    filter: IsSource
+    whose: you
+  effect: Surveil
+    amount: 1

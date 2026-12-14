@@ -1,0 +1,15 @@
+name: Martyr of Dusk
+mana_cost: {1}{W}
+types: Creature — Vampire Soldier
+power: 2
+toughness: 1
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/vampire_1_1_white_lifelink.card

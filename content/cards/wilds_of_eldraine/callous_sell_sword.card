@@ -1,0 +1,41 @@
+name: Callous Sell-Sword
+mana_cost: {1}{B}
+types: Creature — Human Soldier
+power: 2
+toughness: 2
+rarity: uncommon
+
+ability: EntersWithCounters
+  kind: plus_one_plus_one
+  amount: DiedThisTurn
+    whose: you
+
+adventure:
+  name: Burn Together
+  mana_cost: {R}
+  types: Sorcery — Adventure
+  rarity: common
+  ability: Spell
+    target:
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: ControlledBy
+          whose: you
+      among: players_and_permanents
+    target:
+      filter: AnyOf
+        filter: IsPlayer
+          whose: any
+        filter: HasCardType
+          card_type: creature
+      among: players_and_permanents
+      other: yes
+    effect: DealDamage
+      amount: Power
+        selection: Target
+      recipients: Target
+        target_index: 1
+      source: Target
+    effect: SacrificeSelected
+      selection: Target

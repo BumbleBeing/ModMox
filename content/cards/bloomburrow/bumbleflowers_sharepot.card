@@ -1,0 +1,26 @@
+name: Bumbleflower's Sharepot
+mana_cost: {2}
+types: Artifact
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/food.card
+
+ability: Activated
+  mana_cost: {5}
+  cost: Tap
+  cost: SacrificeThis
+  target:
+    filter: Not
+      filter: HasCardType
+        card_type: land
+    among: players_and_permanents
+  effect: Destroy
+    selection: Target
+  sorcery_speed: yes

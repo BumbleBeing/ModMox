@@ -1,0 +1,23 @@
+name: Bloody Betrayal
+mana_cost: {2}{R}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ChangeControl
+      affected: Target
+    duration: until_end_of_turn
+  effect: Untap
+    selection: Target
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: Haste
+      affected: Target
+    duration: until_end_of_turn
+  effect: CreateToken
+    token: res://content/tokens/blood.card

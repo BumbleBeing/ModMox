@@ -1,0 +1,30 @@
+name: Duty Beyond Death
+mana_cost: {1}{W}
+types: Instant
+rarity: uncommon
+
+ability: AdditionalCost
+  cost: SacrificePermanents
+    filter: HasCardType
+      card_type: creature
+
+ability: Spell
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: Indestructible
+      affected: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: ControlledBy
+            whose: you
+    duration: until_end_of_turn
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: ControlledBy
+          whose: you

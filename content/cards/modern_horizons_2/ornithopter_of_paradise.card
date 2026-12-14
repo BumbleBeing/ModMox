@@ -1,0 +1,15 @@
+name: Ornithopter of Paradise
+mana_cost: {2}
+types: Artifact Creature — Thopter
+power: 0
+toughness: 2
+rarity: common
+
+ability: Flying
+
+ability: Activated
+  cost: Tap
+  effect: AddMana
+    mana_type: colorless
+    amount: 1
+    any_color: yes

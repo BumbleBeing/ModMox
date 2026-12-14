@@ -1,0 +1,15 @@
+name: Plundering Pirate
+mana_cost: {2}{R}
+types: Creature — Orc Pirate
+power: 3
+toughness: 2
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/treasure.card

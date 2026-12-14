@@ -1,0 +1,17 @@
+name: Aether Tunnel
+mana_cost: {1}{U}
+types: Enchantment — Aura
+rarity: uncommon
+
+ability: Enchant
+  filter: HasCardType
+    card_type: creature
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 0
+    affected: AttachedTo
+  effect: GainAbilities
+    ability: CantBeBlocked
+    affected: AttachedTo

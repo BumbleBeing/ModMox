@@ -1,0 +1,20 @@
+name: Samite Healer
+mana_cost: {1}{W}
+types: Creature — Human Cleric
+power: 1
+toughness: 1
+rarity: common
+
+ability: Activated
+  cost: Tap
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+        whose: any
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  effect: PreventDamage
+    uses: next_amount
+    amount: 1
+    recipients: Target

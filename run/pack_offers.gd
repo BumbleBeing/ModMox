@@ -98,7 +98,7 @@ static func from_data(data: Dictionary) -> PackOffers:
 static func _loaded(paths: Array) -> Array[Pack]:
 	var packs: Array[Pack] = []
 	for path: Variant in paths:
-		packs.append(load(str(path)) as Pack)
+		packs.append(SavedRun.content_at(str(path)) as Pack)
 	return packs
 
 

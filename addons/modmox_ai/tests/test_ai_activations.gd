@@ -403,7 +403,7 @@ func _with_electromancers_boon(villain_life: int) -> MmEngine:
 func test_the_authored_electromancers_boon_is_paid_for_and_aimed_for_lethal() -> void:
 	var setup: MmEncounterSetup = Scenario.setup_with(
 		Scenario.cycled([Scenario.mana_land("Mountain", MmMana.Type.RED, 1)]), Scenario.cycled([]))
-	setup.hero.emblems = [load("res://content/emblems/electromancers_boon.tres")] as Array[MmCardDefinition]
+	setup.hero.emblems = [load("res://content/emblems/electromancers_boon.card")] as Array[MmCardDefinition]
 	setup.villain.starting_life = 3
 	var engine: MmEngine = MmEngine.start(setup)
 	Scenario.play_until_step(engine, 1, Step.PRECOMBAT_MAIN)

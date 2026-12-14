@@ -1,0 +1,13 @@
+name: Planar Cleansing
+mana_cost: {3}{W}{W}{W}
+types: Sorcery
+rarity: rare
+
+ability: Spell
+  effect: Destroy
+    selection: Each
+      filter: AllOf
+        filter: IsPermanent
+        filter: Not
+          filter: HasCardType
+            card_type: land

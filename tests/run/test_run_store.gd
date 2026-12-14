@@ -8,8 +8,8 @@ extends GutTest
 ## and restored exactly, and forgotten once they move on.
 
 const Sample := preload("res://tests/support/store_sample.gd")
-const ANCESTRAL_RECALL: String = "res://content/cards/alpha/ancestral_recall.tres"
-const FOREST: String = "res://content/cards/alpha/forest.tres"
+const ANCESTRAL_RECALL: String = "res://content/cards/alpha/ancestral_recall.card"
+const FOREST: String = "res://content/cards/alpha/forest.card"
 const LOTS: int = 5000
 
 

@@ -1,0 +1,17 @@
+name: Pacification Array
+mana_cost: {1}
+types: Artifact
+rarity: uncommon
+
+ability: Activated
+  mana_cost: {2}
+  cost: Tap
+  target:
+    filter: AnyOf
+      filter: HasCardType
+        card_type: artifact
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  effect: Tap
+    selection: Target

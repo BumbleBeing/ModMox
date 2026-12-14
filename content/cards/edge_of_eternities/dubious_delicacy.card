@@ -1,0 +1,44 @@
+name: Dubious Delicacy
+mana_cost: {2}{B}
+types: Artifact — Food
+rarity: uncommon
+
+ability: Flash
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+    up_to: yes
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: -3
+      toughness: -3
+      affected: Target
+    duration: until_end_of_turn
+
+ability: Activated
+  mana_cost: {2}
+  cost: Tap
+  cost: SacrificeThis
+  effect: GainLife
+    amount: 3
+    players: You
+
+ability: Activated
+  mana_cost: {2}
+  cost: Tap
+  cost: SacrificeThis
+  target:
+    filter: IsPlayer
+      whose: opponent
+    among: players_and_permanents
+  effect: LoseLife
+    amount: 3
+    players: Target

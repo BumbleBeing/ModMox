@@ -10,7 +10,7 @@ const POTIONS: String = "res://content/potions/"
 
 
 func test_electromancers_boon_costs_red_and_deals_three_damage_once_each_game() -> void:
-	var engine: MmEngine = _engine_with(MmMana.Type.RED, [load(EMBLEMS + "electromancers_boon.tres")] as Array[MmCardDefinition], [])
+	var engine: MmEngine = _engine_with(MmMana.Type.RED, [load(EMBLEMS + "electromancers_boon.card")] as Array[MmCardDefinition], [])
 	Scenario.play_until_step(engine, 1, Step.PRECOMBAT_MAIN)
 	var boon: int = engine.view_for(engine.hero()).command[0].id
 	assert_false(_offers(engine, boon), "It costs {R}.")
@@ -26,7 +26,7 @@ func test_electromancers_boon_costs_red_and_deals_three_damage_once_each_game() 
 
 
 func test_diviners_boon_costs_two_and_blue_and_draws_two_as_a_sorcery_once_each_game() -> void:
-	var engine: MmEngine = _engine_with(MmMana.Type.BLUE, [load(EMBLEMS + "diviners_boon.tres")] as Array[MmCardDefinition], [])
+	var engine: MmEngine = _engine_with(MmMana.Type.BLUE, [load(EMBLEMS + "diviners_boon.card")] as Array[MmCardDefinition], [])
 	Scenario.play_until_step(engine, 3, Step.PRECOMBAT_MAIN, true)
 	var boon: int = engine.view_for(engine.hero()).command[0].id
 	Scenario.play_first_land(engine)
@@ -47,7 +47,7 @@ func test_diviners_boon_costs_two_and_blue_and_draws_two_as_a_sorcery_once_each_
 
 
 func test_seers_cuirass_scries_one_each_time_a_creature_you_control_deals_combat_damage_to_a_player() -> void:
-	var engine: MmEngine = _engine_with(MmMana.Type.BLUE, [load(EMBLEMS + "seers_cuirass.tres")] as Array[MmCardDefinition], [])
+	var engine: MmEngine = _engine_with(MmMana.Type.BLUE, [load(EMBLEMS + "seers_cuirass.card")] as Array[MmCardDefinition], [])
 	Scenario.play_until_step(engine, 1, Step.PRECOMBAT_MAIN)
 	var emblem: int = engine.view_for(engine.hero()).command[0].id
 	assert_eq(Scenario.cast_and_resolve(engine, "Bear"), "")
@@ -69,7 +69,7 @@ func test_seers_cuirass_scries_one_each_time_a_creature_you_control_deals_combat
 
 
 func test_seers_helm_costs_one_and_blue_and_draws_one_as_a_sorcery_once_each_game() -> void:
-	var engine: MmEngine = _engine_with(MmMana.Type.BLUE, [load(EMBLEMS + "seers_helm.tres")] as Array[MmCardDefinition], [])
+	var engine: MmEngine = _engine_with(MmMana.Type.BLUE, [load(EMBLEMS + "seers_helm.card")] as Array[MmCardDefinition], [])
 	Scenario.play_until_step(engine, 1, Step.PRECOMBAT_MAIN)
 	var emblem: int = engine.view_for(engine.hero()).command[0].id
 	Scenario.play_first_land(engine)
@@ -91,7 +91,7 @@ func test_seers_helm_costs_one_and_blue_and_draws_one_as_a_sorcery_once_each_gam
 
 
 func test_seers_greaves_costs_blue_and_puts_a_sorcerer_role_on_your_creature_as_a_sorcery_once_each_game() -> void:
-	var engine: MmEngine = _engine_with(MmMana.Type.BLUE, [load(EMBLEMS + "seers_greaves.tres")] as Array[MmCardDefinition], [])
+	var engine: MmEngine = _engine_with(MmMana.Type.BLUE, [load(EMBLEMS + "seers_greaves.card")] as Array[MmCardDefinition], [])
 	Scenario.play_until_step(engine, 1, Step.PRECOMBAT_MAIN)
 	var emblem: int = engine.view_for(engine.hero()).command[0].id
 	assert_eq(Scenario.cast_and_resolve(engine, "Bear"), "")
@@ -111,7 +111,7 @@ func test_seers_greaves_costs_blue_and_puts_a_sorcerer_role_on_your_creature_as_
 	assert_eq(Scenario.now(engine, role).subtypes, ["Aura", "Role"] as Array[String])
 	assert_eq(engine.game_state().object(role).attached_to_object_id, bear)
 	assert_eq(Scenario.pt(engine, bear), [3, 3])
-	var definition: MmCardDefinition = load("res://content/tokens/sorcerer_role.tres") as MmCardDefinition
+	var definition: MmCardDefinition = load("res://content/tokens/sorcerer_role.card") as MmCardDefinition
 	assert_eq(AbilityText.of_card(definition.abilities, definition.card_types, definition.supertypes, definition.name),
 		"Enchant creature\nEnchanted creature gets +1/+1. Enchanted creature has \"Whenever this creature attacks, scry 1.\"")
 	Scenario.pass_until_step(engine, Step.DECLARE_ATTACKERS)
@@ -125,7 +125,7 @@ func test_seers_greaves_costs_blue_and_puts_a_sorcerer_role_on_your_creature_as_
 
 
 func test_lionsguard_helm_costs_one_and_white_and_reveals_a_creature_from_the_top_five_as_a_sorcery_once_each_game() -> void:
-	var engine: MmEngine = _engine_with(MmMana.Type.WHITE, [load(EMBLEMS + "lionsguard_helm.tres")] as Array[MmCardDefinition], [])
+	var engine: MmEngine = _engine_with(MmMana.Type.WHITE, [load(EMBLEMS + "lionsguard_helm.card")] as Array[MmCardDefinition], [])
 	Scenario.play_until_step(engine, 1, Step.PRECOMBAT_MAIN)
 	var emblem: int = engine.view_for(engine.hero()).command[0].id
 	Scenario.play_first_land(engine)
@@ -170,7 +170,7 @@ func test_lionsguard_helm_costs_one_and_white_and_reveals_a_creature_from_the_to
 
 
 func test_lionsguard_cuirass_costs_nothing_and_gives_creatures_entering_this_turn_a_counter_as_a_sorcery_once_each_game() -> void:
-	var engine: MmEngine = _engine_with(MmMana.Type.WHITE, [load(EMBLEMS + "lionsguard_cuirass.tres")] as Array[MmCardDefinition], [])
+	var engine: MmEngine = _engine_with(MmMana.Type.WHITE, [load(EMBLEMS + "lionsguard_cuirass.card")] as Array[MmCardDefinition], [])
 	Scenario.play_until_step(engine, 1, Step.UPKEEP)
 	var emblem: int = engine.view_for(engine.hero()).command[0].id
 	assert_false(_offers(engine, emblem), "Only as a sorcery.")
@@ -191,7 +191,7 @@ func test_lionsguard_cuirass_costs_nothing_and_gives_creatures_entering_this_tur
 
 
 func test_lionsguard_greaves_costs_white_and_puts_a_royal_role_on_your_creature_as_a_sorcery_once_each_game() -> void:
-	var engine: MmEngine = _engine_with(MmMana.Type.WHITE, [load(EMBLEMS + "lionsguard_greaves.tres")] as Array[MmCardDefinition], [])
+	var engine: MmEngine = _engine_with(MmMana.Type.WHITE, [load(EMBLEMS + "lionsguard_greaves.card")] as Array[MmCardDefinition], [])
 	Scenario.play_until_step(engine, 1, Step.PRECOMBAT_MAIN)
 	var emblem: int = engine.view_for(engine.hero()).command[0].id
 	assert_eq(Scenario.cast_and_resolve(engine, "Bear"), "")
@@ -213,7 +213,7 @@ func test_lionsguard_greaves_costs_white_and_puts_a_royal_role_on_your_creature_
 	assert_eq(engine.game_state().object(role).attached_to_object_id, bear)
 	assert_eq(Scenario.pt(engine, bear), [3, 3])
 	assert_true(Scenario.now(engine, bear).has_ability(WardAbility), "Enchanted creature has ward {1}.")
-	var definition: MmCardDefinition = load("res://content/tokens/royal_role.tres") as MmCardDefinition
+	var definition: MmCardDefinition = load("res://content/tokens/royal_role.card") as MmCardDefinition
 	assert_eq(AbilityText.of_card(definition.abilities, definition.card_types, definition.supertypes, definition.name),
 		"Enchant creature\nEnchanted creature gets +1/+1. Enchanted creature has ward {1}.")
 	Scenario.play_until_step(engine, 5, Step.PRECOMBAT_MAIN, true)
@@ -226,7 +226,7 @@ func test_gravewatch_helm_costs_one_and_black_and_returns_a_creature_card_from_y
 	var hero_cards: Array[MmCardDefinition] = Scenario.cycled([Scenario.mana_land("Land", MmMana.Type.BLACK, 1),
 		Scenario.creature("Husk", 0, 0), Scenario.free_mill("Grave Tide", 2, true)])
 	var setup: MmEncounterSetup = Scenario.setup_with(hero_cards, Scenario.copies(Scenario.creature("Wolf", 2, 2), 40))
-	setup.hero.emblems = [load(EMBLEMS + "gravewatch_helm.tres")] as Array[MmCardDefinition]
+	setup.hero.emblems = [load(EMBLEMS + "gravewatch_helm.card")] as Array[MmCardDefinition]
 	setup.hero.maximum_hand_size = MmPlayerSetup.NO_MAXIMUM_HAND_SIZE
 	var engine: MmEngine = Scenario.find_engine(setup, func(running: MmEngine) -> bool:
 		if Scenario.keep_all(running) != "":
@@ -276,7 +276,7 @@ func test_gravewatch_cuirass_drains_one_when_a_creature_you_control_dies_only_on
 	var husk: MmCardDefinition = Scenario.creature("Husk", 0, 0)
 	var setup: MmEncounterSetup = Scenario.setup_with(Scenario.cycled([husk, husk, Scenario.free_mill("Grave Tide", 3)]),
 		Scenario.copies(husk, 40))
-	setup.hero.emblems = [load(EMBLEMS + "gravewatch_cuirass.tres")] as Array[MmCardDefinition]
+	setup.hero.emblems = [load(EMBLEMS + "gravewatch_cuirass.card")] as Array[MmCardDefinition]
 	setup.hero.maximum_hand_size = MmPlayerSetup.NO_MAXIMUM_HAND_SIZE
 	var engine: MmEngine = Scenario.find_engine(setup, func(running: MmEngine) -> bool:
 		if Scenario.keep_all(running) != "":
@@ -318,7 +318,7 @@ func test_gravewatch_greaves_costs_one_and_black_and_puts_a_cursed_role_on_any_c
 	var setup: MmEncounterSetup = Scenario.setup_with(
 		Scenario.cycled([Scenario.mana_land("Land", MmMana.Type.BLACK, 1), Scenario.creature("Bear", 2, 2)]),
 		Scenario.copies(Scenario.creature("Wolf", 3, 3), 40))
-	setup.hero.emblems = [load(EMBLEMS + "gravewatch_greaves.tres")] as Array[MmCardDefinition]
+	setup.hero.emblems = [load(EMBLEMS + "gravewatch_greaves.card")] as Array[MmCardDefinition]
 	setup.hero.maximum_hand_size = MmPlayerSetup.NO_MAXIMUM_HAND_SIZE
 	var engine: MmEngine = Scenario.find_engine(setup, func(running: MmEngine) -> bool:
 		if Scenario.keep_all(running) != "":
@@ -365,7 +365,7 @@ func test_gravewatch_greaves_costs_one_and_black_and_puts_a_cursed_role_on_any_c
 	assert_eq(engine.game_state().object(role).controller_id, hero.id)
 	assert_eq(Scenario.pt(engine, wolf), [1, 1], "The 3/3 Wolf has base power and toughness 1/1.")
 	assert_eq(Scenario.pt(engine, bear), [2, 2])
-	var definition: MmCardDefinition = load("res://content/tokens/cursed_role.tres") as MmCardDefinition
+	var definition: MmCardDefinition = load("res://content/tokens/cursed_role.card") as MmCardDefinition
 	assert_eq(AbilityText.of_card(definition.abilities, definition.card_types, definition.supertypes, definition.name),
 		"Enchant creature\nEnchanted creature has base power and toughness 1/1.")
 	assert_eq(engine.view_for(hero).command[0].name, "Gravewatch Greaves")
@@ -374,7 +374,7 @@ func test_gravewatch_greaves_costs_one_and_black_and_puts_a_cursed_role_on_any_c
 
 
 func test_cindercast_helm_costs_red_and_a_discard_and_draws_one_as_a_sorcery_once_each_game() -> void:
-	var engine: MmEngine = _engine_with(MmMana.Type.RED, [load(EMBLEMS + "cindercast_helm.tres")] as Array[MmCardDefinition], [])
+	var engine: MmEngine = _engine_with(MmMana.Type.RED, [load(EMBLEMS + "cindercast_helm.card")] as Array[MmCardDefinition], [])
 	var hero: MmPlayer = engine.hero()
 	Scenario.play_until_step(engine, 1, Step.PRECOMBAT_MAIN)
 	var emblem: int = engine.view_for(hero).command[0].id
@@ -409,7 +409,7 @@ func test_cindercast_cuirass_adds_one_to_each_noncombat_damage_the_heros_sources
 	var setup: MmEncounterSetup = Scenario.setup_with(
 		Scenario.cycled([Scenario.free_shock("Shock", 2), Scenario.creature("Bear", 2, 2)]),
 		Scenario.cycled([Scenario.free_shock("Spark", 2)]))
-	setup.hero.emblems = [load(EMBLEMS + "cindercast_cuirass.tres")] as Array[MmCardDefinition]
+	setup.hero.emblems = [load(EMBLEMS + "cindercast_cuirass.card")] as Array[MmCardDefinition]
 	setup.hero.maximum_hand_size = MmPlayerSetup.NO_MAXIMUM_HAND_SIZE
 	var engine: MmEngine = Scenario.find_engine(setup, func(running: MmEngine) -> bool:
 		if Scenario.keep_all(running) != "":
@@ -441,7 +441,7 @@ func test_cindercast_cuirass_adds_one_to_each_noncombat_damage_the_heros_sources
 func test_cindercast_greaves_costs_red_and_puts_a_wicked_role_on_your_creature_as_a_sorcery_once_each_game() -> void:
 	var setup: MmEncounterSetup = Scenario.setup_with(Scenario.cycled([Scenario.mana_land("Land", MmMana.Type.RED, 1),
 		Scenario.creature("Bear", 2, 2), Scenario.free_destroy("Doom")]), Scenario.copies(Scenario.creature("Wolf", 2, 2), 40))
-	setup.hero.emblems = [load(EMBLEMS + "cindercast_greaves.tres")] as Array[MmCardDefinition]
+	setup.hero.emblems = [load(EMBLEMS + "cindercast_greaves.card")] as Array[MmCardDefinition]
 	setup.hero.maximum_hand_size = MmPlayerSetup.NO_MAXIMUM_HAND_SIZE
 	var engine: MmEngine = Scenario.find_engine(setup, func(running: MmEngine) -> bool:
 		if Scenario.keep_all(running) != "":
@@ -482,7 +482,7 @@ func test_cindercast_greaves_costs_red_and_puts_a_wicked_role_on_your_creature_a
 	assert_eq(Scenario.now(engine, role).subtypes, ["Aura", "Role"] as Array[String])
 	assert_eq(engine.game_state().object(role).attached_to_object_id, bear)
 	assert_eq(Scenario.pt(engine, bear), [3, 3])
-	var definition: MmCardDefinition = load("res://content/tokens/wicked_role.tres") as MmCardDefinition
+	var definition: MmCardDefinition = load("res://content/tokens/wicked_role.card") as MmCardDefinition
 	assert_eq(AbilityText.of_card(definition.abilities, definition.card_types, definition.supertypes, definition.name),
 		"Enchant creature\nEnchanted creature gets +1/+1.\nWhen this Aura is put into a graveyard from the battlefield, each opponent loses 1 life.")
 	assert_eq(Scenario.cast_and_resolve(engine, "Doom", [MmReference.to_object(bear)]), "")
@@ -498,7 +498,7 @@ func test_cindercast_greaves_costs_red_and_puts_a_wicked_role_on_your_creature_a
 func test_bramblewrought_helm_costs_one_and_green_and_finds_a_basic_land_as_a_sorcery_once_each_game() -> void:
 	var setup: MmEncounterSetup = Scenario.setup_with(Scenario.cycled([Scenario.basic_land("Forest"),
 		Scenario.mana_land("Grove", MmMana.Type.GREEN, 1), Scenario.creature("Bear", 2, 2)]), Scenario.cycled([]))
-	setup.hero.emblems = [load(EMBLEMS + "bramblewrought_helm.tres")] as Array[MmCardDefinition]
+	setup.hero.emblems = [load(EMBLEMS + "bramblewrought_helm.card")] as Array[MmCardDefinition]
 	setup.hero.maximum_hand_size = MmPlayerSetup.NO_MAXIMUM_HAND_SIZE
 	var engine: MmEngine = Scenario.find_engine(setup, func(running: MmEngine) -> bool:
 		if Scenario.keep_all(running) != "":
@@ -550,11 +550,11 @@ func test_bramblewrought_helm_costs_one_and_green_and_finds_a_basic_land_as_a_so
 
 ## The Villain casts a Wolf of its own, and Kitten Call makes the Hero a 1/1 Cat token.
 func test_bramblewrought_cuirass_gives_plus_one_and_trample_whenever_a_nontoken_creature_you_control_enters() -> void:
-	var cat: MmCardDefinition = load("res://content/tokens/cat_1_1_white.tres") as MmCardDefinition
+	var cat: MmCardDefinition = load("res://content/tokens/cat_1_1_white.card") as MmCardDefinition
 	var setup: MmEncounterSetup = Scenario.setup_with(
 		Scenario.cycled([Scenario.creature("Bear", 2, 2), Scenario.free_tokens("Kitten Call", cat)]),
 		Scenario.copies(Scenario.creature("Wolf", 2, 2), 40))
-	setup.hero.emblems = [load(EMBLEMS + "bramblewrought_cuirass.tres")] as Array[MmCardDefinition]
+	setup.hero.emblems = [load(EMBLEMS + "bramblewrought_cuirass.card")] as Array[MmCardDefinition]
 	setup.hero.maximum_hand_size = MmPlayerSetup.NO_MAXIMUM_HAND_SIZE
 	var engine: MmEngine = Scenario.find_engine(setup, func(running: MmEngine) -> bool:
 		if Scenario.keep_all(running) != "":
@@ -610,7 +610,7 @@ func test_bramblewrought_cuirass_gives_plus_one_and_trample_whenever_a_nontoken_
 func test_bramblewrought_greaves_costs_green_and_puts_a_monster_role_on_your_creature_as_a_sorcery_once_each_game() -> void:
 	var setup: MmEncounterSetup = Scenario.setup_with(Scenario.cycled([Scenario.mana_land("Land", MmMana.Type.GREEN, 1),
 		Scenario.creature("Bear", 2, 2)]), Scenario.copies(Scenario.creature("Wolf", 2, 2), 40))
-	setup.hero.emblems = [load(EMBLEMS + "bramblewrought_greaves.tres")] as Array[MmCardDefinition]
+	setup.hero.emblems = [load(EMBLEMS + "bramblewrought_greaves.card")] as Array[MmCardDefinition]
 	setup.hero.maximum_hand_size = MmPlayerSetup.NO_MAXIMUM_HAND_SIZE
 	var engine: MmEngine = Scenario.find_engine(setup, func(running: MmEngine) -> bool:
 		if Scenario.keep_all(running) != "":
@@ -653,7 +653,7 @@ func test_bramblewrought_greaves_costs_green_and_puts_a_monster_role_on_your_cre
 	assert_eq(engine.game_state().object(role).attached_to_object_id, bear)
 	assert_eq(Scenario.pt(engine, bear), [3, 3])
 	assert_true(Scenario.now(engine, bear).has_ability(TrampleAbility), "Enchanted creature has trample.")
-	var definition: MmCardDefinition = load("res://content/tokens/monster_role.tres") as MmCardDefinition
+	var definition: MmCardDefinition = load("res://content/tokens/monster_role.card") as MmCardDefinition
 	assert_eq(AbilityText.of_card(definition.abilities, definition.card_types, definition.supertypes, definition.name),
 		"Enchant creature\nEnchanted creature gets +1/+1. Enchanted creature has trample.")
 	assert_eq(engine.view_for(hero).command[0].name, "Bramblewrought Greaves")
@@ -662,7 +662,7 @@ func test_bramblewrought_greaves_costs_green_and_puts_a_monster_role_on_your_cre
 
 
 func test_big_gulp_is_a_common_potion_that_gives_plus_two_plus_two_and_is_used_up() -> void:
-	var big_gulp: MmCardDefinition = load(POTIONS + "big_gulp.tres")
+	var big_gulp: MmCardDefinition = load(POTIONS + "big_gulp.card")
 	var engine: MmEngine = _engine_with(MmMana.Type.GREEN, [], [big_gulp] as Array[MmCardDefinition])
 	Scenario.play_until_step(engine, 1, Step.PRECOMBAT_MAIN)
 	Scenario.cast_and_resolve(engine, "Bear")
@@ -680,7 +680,7 @@ func test_big_gulp_is_a_common_potion_that_gives_plus_two_plus_two_and_is_used_u
 
 
 func test_cardinale_is_a_common_potion_that_gives_target_creature_flying_until_end_of_turn_and_is_used_up() -> void:
-	var cardinale: MmCardDefinition = load(POTIONS + "cardinale.tres")
+	var cardinale: MmCardDefinition = load(POTIONS + "cardinale.card")
 	var engine: MmEngine = _engine_with(MmMana.Type.GREEN, [], [cardinale] as Array[MmCardDefinition])
 	Scenario.play_until_step(engine, 1, Step.PRECOMBAT_MAIN)
 	Scenario.cast_and_resolve(engine, "Bear")
@@ -702,7 +702,7 @@ func test_cardinale_is_a_common_potion_that_gives_target_creature_flying_until_e
 
 
 func test_demonic_brewtor_is_a_mythic_potion_that_finds_any_card_as_a_sorcery_and_is_used_up() -> void:
-	var brewtor: MmCardDefinition = load(POTIONS + "demonic_brewtor.tres")
+	var brewtor: MmCardDefinition = load(POTIONS + "demonic_brewtor.card")
 	var engine: MmEngine = _engine_with(MmMana.Type.BLACK, [], [brewtor] as Array[MmCardDefinition])
 	var hero: MmPlayer = engine.hero()
 	Scenario.play_until_step(engine, 1, Step.UPKEEP)
@@ -748,7 +748,7 @@ func test_demonic_brewtor_is_a_mythic_potion_that_finds_any_card_as_a_sorcery_an
 
 
 func test_diviners_delight_is_an_uncommon_potion_that_draws_a_card_and_is_used_up() -> void:
-	var delight: MmCardDefinition = load(POTIONS + "diviners_delight.tres")
+	var delight: MmCardDefinition = load(POTIONS + "diviners_delight.card")
 	var engine: MmEngine = _engine_with(MmMana.Type.BLUE, [], [delight] as Array[MmCardDefinition])
 	var hero: MmPlayer = engine.hero()
 	Scenario.play_until_step(engine, 1, Step.UPKEEP)
@@ -772,7 +772,7 @@ func test_diviners_delight_is_an_uncommon_potion_that_draws_a_card_and_is_used_u
 
 
 func test_fireball_fizz_is_an_uncommon_potion_that_deals_three_damage_to_any_target_and_is_used_up() -> void:
-	var fizz: MmCardDefinition = load(POTIONS + "fireball_fizz.tres")
+	var fizz: MmCardDefinition = load(POTIONS + "fireball_fizz.card")
 	var engine: MmEngine = _engine_with(MmMana.Type.RED, [], [fizz] as Array[MmCardDefinition])
 	Scenario.play_until_step(engine, 1, Step.UPKEEP)
 	var potion: MmObjectView = engine.view_for(engine.hero()).potions[0]
@@ -792,8 +792,8 @@ func test_fireball_fizz_is_an_uncommon_potion_that_deals_three_damage_to_any_tar
 ## The Potion is gone once used, but its damage is still dealt by a source the Hero controls
 ## (engine ADRs 0008 and 0036), so Cindercast Cuirass's Emblem adds one to it.
 func test_fireball_fizz_used_up_is_still_the_heros_source_so_cindercast_cuirass_adds_one() -> void:
-	var fizz: MmCardDefinition = load(POTIONS + "fireball_fizz.tres")
-	var engine: MmEngine = _engine_with(MmMana.Type.RED, [load(EMBLEMS + "cindercast_cuirass.tres")] as Array[MmCardDefinition],
+	var fizz: MmCardDefinition = load(POTIONS + "fireball_fizz.card")
+	var engine: MmEngine = _engine_with(MmMana.Type.RED, [load(EMBLEMS + "cindercast_cuirass.card")] as Array[MmCardDefinition],
 		[fizz] as Array[MmCardDefinition])
 	Scenario.play_until_step(engine, 1, Step.PRECOMBAT_MAIN)
 	var potion: MmObjectView = engine.view_for(engine.hero()).potions[0]
@@ -805,7 +805,7 @@ func test_fireball_fizz_used_up_is_still_the_heros_source_so_cindercast_cuirass_
 
 
 func test_forceful_swill_is_a_rare_potion_that_counters_target_spell_and_is_used_up() -> void:
-	var swill: MmCardDefinition = load(POTIONS + "forceful_swill.tres")
+	var swill: MmCardDefinition = load(POTIONS + "forceful_swill.card")
 	var engine: MmEngine = _engine_with_shock([swill] as Array[MmCardDefinition])
 	assert_not_null(engine, "No seed dealt a Bear and a Shock.")
 	if engine == null:
@@ -831,7 +831,7 @@ func test_forceful_swill_is_a_rare_potion_that_counters_target_spell_and_is_used
 
 
 func test_fogbrew_is_a_common_potion_that_prevents_damage_dealt_to_and_dealt_by_target_creature_and_is_used_up() -> void:
-	var fogbrew: MmCardDefinition = load(POTIONS + "fogbrew.tres")
+	var fogbrew: MmCardDefinition = load(POTIONS + "fogbrew.card")
 	var engine: MmEngine = _engine_with_shock([fogbrew] as Array[MmCardDefinition])
 	assert_not_null(engine, "No seed dealt a Bear and a Shock.")
 	if engine == null:
@@ -858,7 +858,7 @@ func test_fogbrew_is_a_common_potion_that_prevents_damage_dealt_to_and_dealt_by_
 
 
 func test_mind_hazy_is_a_common_potion_that_makes_each_opponent_discard_a_card_as_a_sorcery_and_is_used_up() -> void:
-	var mind_hazy: MmCardDefinition = load(POTIONS + "mind_hazy.tres")
+	var mind_hazy: MmCardDefinition = load(POTIONS + "mind_hazy.card")
 	var engine: MmEngine = _engine_with(MmMana.Type.BLACK, [], [mind_hazy] as Array[MmCardDefinition])
 	Scenario.play_until_step(engine, 1, Step.UPKEEP)
 	var potion: MmObjectView = engine.view_for(engine.hero()).potions[0]
@@ -880,7 +880,7 @@ func test_mind_hazy_is_a_common_potion_that_makes_each_opponent_discard_a_card_a
 
 
 func test_twinning_tonic_is_a_rare_potion_that_copies_target_creature_as_a_token_as_a_sorcery_and_is_used_up() -> void:
-	var tonic: MmCardDefinition = load(POTIONS + "twinning_tonic.tres")
+	var tonic: MmCardDefinition = load(POTIONS + "twinning_tonic.card")
 	var engine: MmEngine = _engine_with(MmMana.Type.GREEN, [], [tonic] as Array[MmCardDefinition])
 	var hero: MmPlayer = engine.hero()
 	Scenario.play_until_step(engine, 1, Step.PRECOMBAT_MAIN)
@@ -911,7 +911,7 @@ func test_twinning_tonic_is_a_rare_potion_that_copies_target_creature_as_a_token
 ## The Emblem The Howling Mine's "Sleep on the step" grants: Howling Mine's trigger with no
 ## "if untapped", so the Villain draws the extra card too.
 func test_howling_dreams_has_each_player_draw_one_more_card_in_their_draw_step() -> void:
-	var engine: MmEngine = _engine_with(MmMana.Type.BLUE, [load(EMBLEMS + "howling_dreams.tres")] as Array[MmCardDefinition], [])
+	var engine: MmEngine = _engine_with(MmMana.Type.BLUE, [load(EMBLEMS + "howling_dreams.card")] as Array[MmCardDefinition], [])
 	assert_eq(engine.view_for(engine.hero()).command[0].name, "Howling Dreams")
 	Scenario.play_until_step(engine, 2, Step.UPKEEP)
 	var villain_hand: int = engine.villain().hand.size()
@@ -928,17 +928,20 @@ func test_howling_dreams_has_each_player_draw_one_more_card_in_their_draw_step()
 ## checked without being listed here.
 func test_an_authored_emblem_has_abilities_and_nothing_else() -> void:
 	var files: PackedStringArray = DirAccess.get_files_at(EMBLEMS)
-	assert_true(files.has("diviners_boon.tres"), "The scan found the Emblems.")
+	assert_true(files.has("diviners_boon.card"), "The scan found the Emblems.")
+	var checked: int = 0
 	for file: String in files:
-		# An exported game lists a resource as "name.tres.remap".
-		if not file.trim_suffix(".remap").ends_with(".tres"):
+		# A Card Spec file is exported as it is, never remapped as a .tres is (engine ADR 0130).
+		if not file.ends_with(".card"):
 			continue
-		var emblem: MmCardDefinition = load(EMBLEMS + file.trim_suffix(".remap"))
+		var emblem: MmCardDefinition = load(EMBLEMS + file)
+		checked += 1
 
 		assert_ne(emblem.name, "", file)
 		assert_eq(emblem.card_types.size(), 0, "ADR 0011: \"Emblem\" is not a card type.")
 		assert_null(emblem.mana_cost, file)
 		assert_false(emblem.abilities.is_empty(), file)
+	assert_gt(checked, 0, "The scan read the Emblems.")
 
 
 ## A game whose Hero has a deck of lands for [param type] and free 2/2 Bears, in turn.

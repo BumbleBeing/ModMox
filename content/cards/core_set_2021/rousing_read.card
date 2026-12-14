@@ -1,0 +1,30 @@
+name: Rousing Read
+mana_cost: {2}{U}
+types: Enchantment — Aura
+rarity: common
+
+ability: Enchant
+  filter: HasCardType
+    card_type: creature
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: DrawCards
+    amount: 2
+    players: You
+  effect: Discard
+    amount: 1
+    players: You
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 1
+    affected: AttachedTo
+  effect: GainAbilities
+    ability: Flying
+    affected: AttachedTo

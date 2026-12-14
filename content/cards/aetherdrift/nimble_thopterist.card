@@ -1,0 +1,15 @@
+name: Nimble Thopterist
+mana_cost: {3}{U}
+types: Creature — Vedalken Artificer
+power: 3
+toughness: 2
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/thopter_1_1_colorless_flying.card

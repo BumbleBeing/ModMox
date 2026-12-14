@@ -1,0 +1,31 @@
+name: Durable Handicraft
+mana_cost: {1}{G}
+types: Enchantment
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: HasCardType
+      card_type: creature
+    whose: you
+  effect: MayPay
+    mana_cost: {1}
+    effect: PutCounters
+      kind: plus_one_plus_one
+      amount: 1
+      recipients: TriggeringObject
+
+ability: Activated
+  mana_cost: {5}{G}
+  cost: SacrificeThis
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: ControlledBy
+          whose: you

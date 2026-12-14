@@ -8,6 +8,10 @@ The rules engine that runs a single game of Magic-style cards between the player
 The base design of a card: its name, costs, types, characteristics, abilities and rarity, as authored by the game designer.
 _Avoid_: Card template, prototype, blueprint
 
+**Card Spec**:
+A Card Definition written as plain text that a person reads and writes: each part named, each field on a line of its own, one file for each card, Potion, Emblem or Token Definition in Content.
+_Avoid_: Card Text (the rules text a card's face prints), card file, card template
+
 **Run Card**:
 A specific copy of a card owned by the player during a run, carrying any modifications earned outside of encounters.
 _Avoid_: Deck card, upgraded card, card instance
@@ -243,6 +247,10 @@ _Avoid_: Ghost, snapshot (in rules talk), LKI (in code)
 **Flashback**:
 A keyword that lets its card be cast from its owner's graveyard by paying its flashback cost instead of its mana cost, with its card type's usual timing; cast that way, it is exiled instead of going anywhere else as it leaves the stack (CR 702.34a). Its cost may have no mana in it, or parts that are not mana, such as "Pay 3 life" or "Tap three untapped creatures you control" (ADR 0048).
 _Avoid_: Recast, graveyard cast, rebuy
+
+**Escape**:
+A keyword, "Escape—[cost]", that lets its card be cast from its owner's graveyard by paying its escape cost instead of its mana cost, with its card type's usual timing (CR 702.138a). Unlike flashback it changes nothing about where the spell goes: an escaped instant or sorcery goes back to its owner's graveyard and may escape again. Its cost is mana and other parts, such as "Exile two other cards from your graveyard", which never counts the card being cast (ADR 0131). A card with flashback too may be cast with either (CR 118.9a).
+_Avoid_: Recast, flashback (which exiles it)
 
 **Cycling**:
 A keyword, "Cycling [cost]": "[Cost], Discard this card: Draw a card", an activated ability that works only while its card is in its owner's hand, whenever they have priority (CR 702.29). Discarding the card is part of the cost, paid once the mana is, so the card is gone even if the ability is countered (ADR 0059). Every other activated ability works anywhere but the hand. Typecycling, such as "Basic landcycling [cost]", is cycling that searches your library for a card of that quality, reveals it and puts it into your hand instead of drawing (CR 702.29e). "When you cycle this card" means "when you discard this card to pay a cycling cost", and triggers from the graveyard the card went to, so the card there is its source (CR 702.29c, ADR 0059's addendum).
@@ -545,7 +553,7 @@ What turns a game state into one number from a player's point of view: their sid
 _Avoid_: Heuristic (unqualified), fitness, score function
 
 **Combat Oracle**:
-What answers "if these attack and these block, what happens?" by running the engine's own combat on a Simulation Copy.
+What answers "if these attack and these block, what happens?" by running the engine's own combat on a Simulation Copy. It expects the other player to answer the blocks with an activated ability of a permanent they control, and answers with the outcome worst for the AI.
 _Avoid_: Combat math, damage predictor
 
 **Timing Tag**:

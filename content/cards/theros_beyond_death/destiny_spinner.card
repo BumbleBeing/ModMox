@@ -1,0 +1,57 @@
+name: Destiny Spinner
+mana_cost: {1}{G}
+types: Enchantment Creature — Human
+power: 2
+toughness: 3
+rarity: uncommon
+
+ability: SpellsCantBeCountered
+  filter: AnyOf
+    filter: HasCardType
+      card_type: creature
+    filter: HasCardType
+      card_type: enchantment
+
+ability: Activated
+  mana_cost: {3}{G}
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: land
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: AddCardTypes
+      card_types: creature
+      affected: Target
+    duration: until_end_of_turn
+  effect: CreateContinuous
+    continuous: AddSubtypes
+      subtypes: Elemental
+      affected: Target
+    duration: until_end_of_turn
+  effect: CreateContinuous
+    continuous: SetPowerToughness
+      power: Count
+        selection: Each
+          filter: AllOf
+            filter: HasCardType
+              card_type: enchantment
+            filter: ControlledBy
+              whose: you
+      toughness: Count
+        selection: Each
+          filter: AllOf
+            filter: HasCardType
+              card_type: enchantment
+            filter: ControlledBy
+              whose: you
+      affected: Target
+    duration: until_end_of_turn
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: Trample
+      ability: Haste
+      affected: Target
+    duration: until_end_of_turn

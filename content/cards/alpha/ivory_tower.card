@@ -1,0 +1,15 @@
+name: Ivory Tower
+mana_cost: {1}
+types: Artifact
+rarity: rare
+
+ability: Triggered
+  trigger: StepBegan
+    step: upkeep
+    whose: you
+  effect: GainLife
+    amount: Difference
+      minuend: HandSize
+        players: You
+      subtrahend: 4
+    players: You

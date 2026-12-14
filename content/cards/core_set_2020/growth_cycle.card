@@ -1,0 +1,34 @@
+name: Growth Cycle
+mana_cost: {1}{G}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 3
+      toughness: 3
+      affected: Target
+    duration: until_end_of_turn
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: Product
+        factor: 2
+        value: CardsInZone
+          zone: graveyard
+          whose: you
+          filter: HasOriginalName
+            original_name: Growth Cycle
+      toughness: Product
+        factor: 2
+        value: CardsInZone
+          zone: graveyard
+          whose: you
+          filter: HasOriginalName
+            original_name: Growth Cycle
+      affected: Target
+    duration: until_end_of_turn

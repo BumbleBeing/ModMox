@@ -1,0 +1,10 @@
+name: Howling Dreams
+rarity: common
+
+ability: Triggered
+  trigger: StepBegan
+    step: draw
+    whose: any
+  effect: DrawCards
+    amount: 1
+    players: TriggeringPlayer

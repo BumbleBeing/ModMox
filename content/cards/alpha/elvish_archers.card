@@ -1,0 +1,8 @@
+name: Elvish Archers
+mana_cost: {1}{G}
+types: Creature — Elf Archer
+power: 2
+toughness: 1
+rarity: rare
+
+ability: FirstStrike

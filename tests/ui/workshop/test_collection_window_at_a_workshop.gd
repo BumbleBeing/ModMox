@@ -9,9 +9,9 @@ extends GutTest
 ## the Workshop's Sell Cards opens it for a sale, as the Store's does.
 
 const Sample := preload("res://tests/support/store_sample.gd")
-const CARDS: String = "res://content/cards/alpha/%s.tres"
+const CARDS: String = "res://content/cards/alpha/%s.card"
 const MODS: String = "res://content/mods/%s.tres"
-const ANCESTRAL_RECALL: String = "res://content/cards/alpha/ancestral_recall.tres"
+const ANCESTRAL_RECALL: String = "res://content/cards/alpha/ancestral_recall.card"
 ## The sample Collection, in the order taken in.
 const FILES: Array[String] = [
 	"grizzly_bears", "llanowar_elves", "serra_angel", "shivan_dragon", "counterspell", "lightning_bolt",

@@ -1,0 +1,10 @@
+name: Skyhunter Prowler
+mana_cost: {2}{W}
+types: Creature — Cat Knight
+power: 1
+toughness: 3
+rarity: common
+
+ability: Flying
+
+ability: Vigilance

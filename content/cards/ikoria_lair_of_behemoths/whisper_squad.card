@@ -1,0 +1,17 @@
+name: Whisper Squad
+mana_cost: {B}
+types: Creature — Human Soldier
+power: 1
+toughness: 1
+rarity: common
+
+ability: Activated
+  mana_cost: {1}{B}
+  effect: SearchLibrary
+    filter: HasOriginalName
+      original_name: Whisper Squad
+    amount: 1
+    reveal: no
+    destination: battlefield
+    tapped: yes
+    instead_destination: battlefield

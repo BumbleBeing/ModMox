@@ -1,0 +1,27 @@
+name: Bishop of Rebirth
+mana_cost: {3}{W}{W}
+types: Creature — Vampire Cleric
+power: 3
+toughness: 4
+rarity: rare
+
+ability: Vigilance
+
+ability: Triggered
+  trigger: AttackersDeclared
+    filter: IsSource
+    whose: you
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: OwnedBy
+        whose: you
+      filter: ManaValue
+        comparison: or_less
+        amount: 3
+    among: graveyard_cards
+  effect: May
+    effect: ReturnToBattlefield
+      selection: Target
+      counter_kind: plus_one_plus_one

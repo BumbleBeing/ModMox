@@ -3,7 +3,7 @@ extends RefCounted
 ## reach, walked toward it on a Path that leads there, each encounter on the way counted as
 ## won, and the Elite Encounter before the Trove won or lost.
 
-const BIG_GULP: String = "res://content/potions/big_gulp.tres"
+const BIG_GULP: String = "res://content/potions/big_gulp.card"
 const VIOLENT: String = "res://content/mods/violent.tres"
 const SEERS_CUIRASS: String = "res://content/armor/seers_cuirass.tres"
 const LIONSGUARD_HELM: String = "res://content/armor/lionsguard_helm.tres"

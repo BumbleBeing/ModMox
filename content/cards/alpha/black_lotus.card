@@ -1,0 +1,12 @@
+name: Black Lotus
+mana_cost: {0}
+types: Artifact
+rarity: power_nine
+
+ability: Activated
+  cost: Tap
+  cost: SacrificeThis
+  effect: AddMana
+    mana_type: colorless
+    amount: 3
+    any_color: yes

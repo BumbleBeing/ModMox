@@ -1,0 +1,12 @@
+name: Sanitarium Skeleton
+mana_cost: {B}
+types: Creature — Skeleton
+power: 1
+toughness: 2
+rarity: common
+
+ability: Activated
+  mana_cost: {2}{B}
+  effect: ReturnToHand
+    selection: Source
+  activated_from_graveyard: yes

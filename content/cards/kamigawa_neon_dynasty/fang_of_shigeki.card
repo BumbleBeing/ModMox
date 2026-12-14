@@ -1,0 +1,8 @@
+name: Fang of Shigeki
+mana_cost: {G}
+types: Enchantment Creature — Snake Ninja
+power: 1
+toughness: 1
+rarity: common
+
+ability: Deathtouch

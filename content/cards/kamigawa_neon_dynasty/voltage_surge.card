@@ -1,0 +1,24 @@
+name: Voltage Surge
+mana_cost: {R}
+types: Instant
+rarity: common
+
+ability: AdditionalCost
+  cost: SacrificePermanents
+    filter: HasCardType
+      card_type: artifact
+  optional: yes
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: Instead
+    condition: AdditionalCostPaid
+    effect: DealDamage
+      amount: 2
+      recipients: Target
+    instead: DealDamage
+      amount: 4
+      recipients: Target

@@ -1,0 +1,6 @@
+name: Cat Token
+types: Creature — Cat
+power: 1
+toughness: 1
+color_indicator: white
+rarity: common

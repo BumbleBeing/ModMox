@@ -1,0 +1,28 @@
+name: Omen of the Dead
+mana_cost: {B}
+types: Enchantment
+rarity: common
+
+ability: Flash
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: OwnedBy
+        whose: you
+    among: graveyard_cards
+  effect: ReturnToHand
+    selection: Target
+
+ability: Activated
+  mana_cost: {2}{B}
+  cost: SacrificeThis
+  effect: Scry
+    amount: 2

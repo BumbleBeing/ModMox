@@ -1,0 +1,28 @@
+name: Hollow Scavenger
+mana_cost: {2}{G}
+types: Creature — Wolf
+power: 3
+toughness: 2
+rarity: common
+
+ability: Activated
+  mana_cost: {1}
+  cost: SacrificePermanents
+    filter: HasSubtype
+      subtype: Food
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 2
+      toughness: 2
+      affected: Source
+    duration: until_end_of_turn
+  once_each_turn: yes
+
+adventure:
+  name: Bakery Raid
+  mana_cost: {G}
+  types: Sorcery — Adventure
+  rarity: common
+  ability: Spell
+    effect: CreateToken
+      token: res://content/tokens/food.card

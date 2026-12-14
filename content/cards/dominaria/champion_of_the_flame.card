@@ -1,0 +1,36 @@
+name: Champion of the Flame
+mana_cost: {1}{R}
+types: Creature — Human Warrior
+power: 1
+toughness: 1
+rarity: uncommon
+
+ability: Trample
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: Product
+      factor: 2
+      value: Count
+        selection: Each
+          filter: AllOf
+            filter: AnyOf
+              filter: HasSubtype
+                subtype: Aura
+              filter: HasSubtype
+                subtype: Equipment
+            filter: IsAttachedTo
+              selection: Source
+    toughness: Product
+      factor: 2
+      value: Count
+        selection: Each
+          filter: AllOf
+            filter: AnyOf
+              filter: HasSubtype
+                subtype: Aura
+              filter: HasSubtype
+                subtype: Equipment
+            filter: IsAttachedTo
+              selection: Source
+    affected: Source

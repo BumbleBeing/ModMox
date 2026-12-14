@@ -1,0 +1,6 @@
+name: Merfolk of the Pearl Trident
+mana_cost: {U}
+types: Creature — Merfolk
+power: 1
+toughness: 1
+rarity: common

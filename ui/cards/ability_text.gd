@@ -410,14 +410,17 @@ static func chosen_card_words(filter: MmFilter) -> String:
 ## The cards a cost exiles from a graveyard (ExileFromGraveyardCost) or discards
 ## (DiscardCardsCost): "a creature card", "three cards", "a land card"; with
 ## [param exiled_before] of them exiled already, those still to exile, "two more cards", "one
-## more card", as its prompt says once a pick is made.
-static func exiled_card_words(count: int, filter: MmFilter, exiled_before: int = 0) -> String:
+## more card", as its prompt says once a pick is made. With [param is_other], cards other than
+## the source, "another card", "two other cards" (engine ADR 0131).
+static func exiled_card_words(count: int, filter: MmFilter, exiled_before: int = 0, is_other: bool = false) -> String:
+	if count == 1 and is_other:
+		return "another " + AbilityText.new("this")._card_phrase(filter, false)
 	if count == 1:
 		return chosen_card_words(filter)
 	var left: int = count - exiled_before
 	var phrase: String = AbilityText.new("this")._card_phrase(filter, left != 1)
 	if exiled_before == 0:
-		return "%s %s" % [_number_word(left), phrase]
+		return "%s %s%s" % [_number_word(left), "other " if is_other else "", phrase]
 	return "%s more %s" % [_number_word(left), phrase]
 
 
@@ -513,6 +516,12 @@ func _ability(ability: MmAbility) -> String:
 		return "Reinforce %d—%s" % [(ability as ReinforceAbility).count, ", ".join(reinforcing) if not reinforcing.is_empty() else "{0}"]
 	if ability is FlashbackAbility:
 		return _flashback(ability as FlashbackAbility)
+	if ability is EscapeAbility:
+		# CR 702.138a, engine ADR 0131: always with a dash, as Satyr's Cunning prints it,
+		# "Escape—{2}{R}, Exile two other cards from your graveyard".
+		var escape: EscapeAbility = ability as EscapeAbility
+		var escaping: PackedStringArray = _cost_parts(escape.mana_cost, escape.costs)
+		return "Escape—" + (", ".join(escaping) if not escaping.is_empty() else "{0}")
 	if ability is KickerAbility:
 		# CR 702.33a: as cycling does, it prints its cost alone.
 		var kicker: PackedStringArray = _cost_parts((ability as KickerAbility).mana_cost, [])
@@ -718,7 +727,7 @@ static func is_keyword(ability: MmAbility) -> bool:
 	return _keyword(ability) != "" or ability is ProtectionAbility or ability is EquipAbility or ability is FlashbackAbility \
 		or ability is AffinityAbility or ability is CyclingAbility or ability is ReconfigureAbility or ability is WardAbility \
 		or ability is ReinforceAbility or ability is EnchantAbility or ability is BestowAbility or ability is FabricateAbility or ability is KickerAbility \
-		or ability is UnearthAbility or ability is ModularAbility or ability is OverloadAbility
+		or ability is UnearthAbility or ability is ModularAbility or ability is OverloadAbility or ability is EscapeAbility
 
 
 ## Whether a second instance of [param ability] on an object does nothing more, as a
@@ -919,11 +928,15 @@ func _cost_parts(mana: MmManaCost, costs: Array[MmCost]) -> PackedStringArray:
 				parts.append("Discard " + exiled_card_words(discarding.count, discarding.filter))
 		elif cost is DiscardHandCost:
 			parts.append("Discard your hand")  # Reverberating Summons, CR 701.9a.
+		elif cost is PutFromHandOnBottomCost:
+			# Fire Prophecy's "you may put a card from your hand on the bottom of your library"
+			# (engine ADR 0088's tenth addendum).
+			parts.append("Put a card from your hand on the bottom of your library")
 		elif cost is ExileFromGraveyardCost:
 			# Kishla Trawlers's "exile a creature card from your graveyard", Kessig
 			# Wolfrider's "exile three cards from your graveyard".
 			var exiling: ExileFromGraveyardCost = cost as ExileFromGraveyardCost
-			parts.append("Exile %s from your graveyard" % exiled_card_words(exiling.count, exiling.filter))
+			parts.append("Exile %s from your graveyard" % exiled_card_words(exiling.count, exiling.filter, 0, exiling.is_other))
 		else:
 			parts.append(_fallback(cost, "_cost"))
 	return parts

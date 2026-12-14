@@ -1,0 +1,16 @@
+name: Howling Mine
+mana_cost: {2}
+types: Artifact
+rarity: rare
+
+ability: Triggered
+  trigger: StepBegan
+    step: draw
+    whose: any
+  condition: SelectionMatches
+    selection: Source
+    filter: Not
+      filter: IsTapped
+  effect: DrawCards
+    amount: 1
+    players: TriggeringPlayer

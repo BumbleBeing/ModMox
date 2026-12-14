@@ -3,7 +3,7 @@ extends GutTest
 ## encounter's setup built from it (ADRs 0025 and 0028), and the Stage the Run Seed rolls,
 ## with its map, its Boss and the Villains met on it (ADRs 0024 and 0026).
 
-const ALPHA: String = "res://content/cards/alpha/%s.tres"
+const ALPHA: String = "res://content/cards/alpha/%s.card"
 
 
 ## T1: the same Run Seed gives the same Stage, map, Boss and Villains in order.

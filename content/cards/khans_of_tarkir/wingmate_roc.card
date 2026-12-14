@@ -1,0 +1,31 @@
+name: Wingmate Roc
+mana_cost: {3}{W}{W}
+types: Creature — Bird
+power: 3
+toughness: 4
+rarity: mythic
+
+ability: Flying
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  condition: AttackedThisTurn
+  effect: CreateToken
+    token: res://content/tokens/bird_3_4_white_flying.card
+
+ability: Triggered
+  trigger: AttackersDeclared
+    filter: IsSource
+    whose: you
+  effect: GainLife
+    amount: Count
+      selection: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: IsAttacking
+    players: You

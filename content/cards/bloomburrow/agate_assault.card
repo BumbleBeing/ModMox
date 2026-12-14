@@ -1,0 +1,23 @@
+name: Agate Assault
+mana_cost: {2}{R}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  mode:
+    target:
+      filter: HasCardType
+        card_type: creature
+      among: players_and_permanents
+    effect: DealDamage
+      amount: 4
+      recipients: Target
+    effect: ExileInsteadOfDying
+      affected: Target
+  mode:
+    target:
+      filter: HasCardType
+        card_type: artifact
+      among: players_and_permanents
+    effect: Exile
+      selection: Target

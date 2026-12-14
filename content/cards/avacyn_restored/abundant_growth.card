@@ -1,0 +1,28 @@
+name: Abundant Growth
+mana_cost: {G}
+types: Enchantment — Aura
+rarity: common
+
+ability: Enchant
+  filter: HasCardType
+    card_type: land
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: DrawCards
+    amount: 1
+    players: You
+
+ability: ContinuousStatic
+  effect: GainAbilities
+    ability: Activated
+      cost: Tap
+      effect: AddMana
+        mana_type: colorless
+        amount: 1
+        any_color: yes
+    affected: AttachedTo

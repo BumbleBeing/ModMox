@@ -1,0 +1,17 @@
+name: Ashiok's Reaper
+mana_cost: {3}{B}
+types: Creature — Nightmare
+power: 3
+toughness: 3
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: HasCardType
+      card_type: enchantment
+    whose: you
+  effect: DrawCards
+    amount: 1
+    players: You

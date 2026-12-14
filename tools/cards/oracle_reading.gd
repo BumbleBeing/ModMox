@@ -95,7 +95,7 @@ static func folder_of(set_name: String) -> String:
 	return SET_NICKNAMES[set_name] if SET_NICKNAMES.has(set_name) else _snake_case(set_name)
 
 
-## The name, without ".tres", of the file the card [param card_name] is written to.
+## The name, without ".card", of the file the card [param card_name] is written to.
 static func file_name_of(card_name: String) -> String:
 	return _snake_case(card_name)
 

@@ -344,5 +344,5 @@ func _potion(id: int) -> MmObjectView:
 	var potion: MmObjectView = _emblem(HERO)
 	potion.id = id
 	potion.potion_index = 0
-	potion.abilities = (load("res://content/potions/big_gulp.tres") as MmCardDefinition).abilities
+	potion.abilities = (load("res://content/potions/big_gulp.card") as MmCardDefinition).abilities
 	return potion

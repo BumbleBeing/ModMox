@@ -1,0 +1,17 @@
+name: Satyr Hoplite
+mana_cost: {R}
+types: Creature — Satyr Soldier
+power: 1
+toughness: 1
+rarity: common
+
+ability: Triggered
+  trigger: SpellCast
+    filter: Targets
+      filter: IsSource
+    whose: you
+    during_whose_turn: any
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Source

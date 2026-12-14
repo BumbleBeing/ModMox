@@ -1,0 +1,18 @@
+name: Jodah's Codex
+mana_cost: {5}
+types: Artifact — Book
+rarity: uncommon
+
+ability: Activated
+  mana_cost: {5}
+  generic_reduction: BasicLandTypeCount
+    selection: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: land
+        filter: ControlledBy
+          whose: you
+  cost: Tap
+  effect: DrawCards
+    amount: 1
+    players: You

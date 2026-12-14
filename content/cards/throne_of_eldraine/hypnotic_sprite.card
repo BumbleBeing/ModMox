@@ -1,0 +1,22 @@
+name: Hypnotic Sprite
+mana_cost: {U}{U}
+types: Creature — Faerie
+power: 2
+toughness: 1
+rarity: uncommon
+
+ability: Flying
+
+adventure:
+  name: Mesmeric Glare
+  mana_cost: {2}{U}
+  types: Instant — Adventure
+  rarity: common
+  ability: Spell
+    target:
+      filter: ManaValue
+        comparison: or_less
+        amount: 3
+      among: spells
+    effect: Counter
+      selection: Target

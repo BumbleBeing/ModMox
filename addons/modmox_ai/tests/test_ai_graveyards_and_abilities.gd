@@ -268,6 +268,65 @@ func test_a_cheap_agent_taps_its_least_valuable_creatures_first() -> void:
 	assert_eq(decision.validate(AiScenario.ask(engine, AiAgent.new())), "", "A full Agent answers legally too.")
 
 
+# --- Escape (card track) ---------------------------------------------------------------
+
+
+func test_an_agent_escapes_a_card_from_its_graveyard() -> void:
+	var engine: MmEngine = _hero_with_cunning_in_graveyard(["Husk A", "Husk B", "Cunning"])
+	var cunning: int = Scenario.card_in_graveyard(engine, engine.hero(), "Cunning")
+	assert_ne(Scenario.cast_index_escaped(engine.pending_decision() as PriorityDecision, cunning), -1, "It may escape.")
+
+	for agent: AiAgent in [AiAgent.new(), AiAgent.new(null, AiAgent.Mode.CHEAP)]:
+		var cast: CastSpellAction = AiScenario.action_at(engine, AiScenario.ask(engine, agent)) as CastSpellAction
+
+		assert_not_null(cast, "It casts something.")
+		if cast != null:
+			assert_eq([cast.object_id, cast.is_escaped], [cunning, true], "Cunning, for its escape cost.")
+
+
+func test_a_card_it_could_cast_from_its_graveyard_is_exiled_for_a_cost_last() -> void:
+	var engine: MmEngine = _hero_with_cunning_in_graveyard(["Echo", "Husk A", "Husk B", "Cunning"])
+	var cunning: int = Scenario.card_in_graveyard(engine, engine.hero(), "Cunning")
+	assert_eq(engine.submit(Scenario.cast_index_escaped(engine.pending_decision() as PriorityDecision, cunning)), "")
+	var asked: ChooseObjectDecision = engine.pending_decision() as ChooseObjectDecision
+	assert_not_null(asked, "Its escape cost asks which cards to exile.")
+	if asked == null:
+		return
+
+	for agent: AiAgent in [AiAgent.new(), AiAgent.new(null, AiAgent.Mode.CHEAP)]:
+		var picked: int = AiScenario.ask(engine, agent)
+
+		var exiled: String = engine.game_state().characteristics_of(engine.game_state().object(asked.candidates[picked].id)).name
+		assert_eq(exiled, "Husk A", "Not Echo, the first of those that cost least, which could be cast again with flashback.")
+
+
+## The Hero in their main phase on Game Turn 3, having put [param discarded] from their hand
+## into their graveyard in that order during the upkeep, as a discard would. Cunning is a
+## sorcery costing {1}{W}, "Create a 3/3 green Beast creature token. Escape—Exile two other
+## cards from your graveyard"; Echo a sorcery costing {1}, "You gain 1 life. Flashback {1}";
+## Husks 0/0 creatures costing {1}. With no mana, escaping Cunning is all they could cast.
+func _hero_with_cunning_in_graveyard(discarded: Array[String]) -> MmEngine:
+	var others: Array[MmCost] = [Scenario.exile_other_cards(2)]
+	var cunning: MmCardDefinition = Scenario.sorcery("Cunning", Scenario.mana_cost(1, [MmMana.Type.WHITE]), [],
+		[Scenario.create_tokens(Scenario.token(3, 3, [MmCardTypes.CardColor.GREEN], ["Beast"]))])
+	cunning.abilities.append(Scenario.escape(null, others))
+	var echo: MmCardDefinition = Scenario.flashback_sorcery("Echo", [], [Scenario.gain_life(1, Scenario.you())],
+		Scenario.flashback(Scenario.mana_cost(1)))
+	echo.mana_cost = Scenario.mana_cost(1)
+	var extras: Array[MmCardDefinition] = [cunning, echo, Scenario.creature("Husk A", 0, 0, [], Scenario.mana_cost(1)),
+		Scenario.creature("Husk B", 0, 0, [], Scenario.mana_cost(1))]
+	var no_cards: Array[MmCardDefinition] = []
+	var setup: MmEncounterSetup = Scenario.combat_setup(no_cards, no_cards, extras)
+	var engine: MmEngine = Scenario.permanents_ready_with(setup, no_cards, no_cards, extras, no_cards, 3, MmTurn.Step.UPKEEP)
+	assert_not_null(engine, "No seed gave the needed hands.")
+	var state: MmGameState = engine.game_state()
+	for card_name: String in discarded:
+		var in_hand: int = Scenario.card_in_hand(engine, engine.hero(), card_name)
+		state.perform(ZoneChangeEvent.new(state.object(in_hand), engine.hero().graveyard, MmZone.BOTTOM, ZoneChangeEvent.Reason.DISCARD))
+	assert_eq(Scenario.pass_until_step(engine, MmTurn.Step.PRECOMBAT_MAIN), "")
+	return engine
+
+
 ## The Hero in their main phase with two Elves, "{T}: Add {W}", having cast Zap, "Zap deals
 ## 2 damage to target creature. Flashback {1}{W}", from the hand at one of the Villain's two
 ## Wolves.

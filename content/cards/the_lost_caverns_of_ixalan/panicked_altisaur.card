@@ -1,0 +1,14 @@
+name: Panicked Altisaur
+mana_cost: {4}{R}
+types: Creature — Dinosaur
+power: 4
+toughness: 5
+rarity: common
+
+ability: Reach
+
+ability: Activated
+  cost: Tap
+  effect: DealDamage
+    amount: 2
+    recipients: EachOpponent

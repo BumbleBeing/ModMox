@@ -1,0 +1,17 @@
+name: Resolute Reinforcements
+mana_cost: {1}{W}
+types: Creature — Human Soldier
+power: 1
+toughness: 1
+rarity: uncommon
+
+ability: Flash
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/soldier_1_1_white.card

@@ -1,0 +1,18 @@
+name: Guarded Heir
+mana_cost: {5}{W}
+types: Creature — Human Noble
+power: 1
+toughness: 1
+rarity: uncommon
+
+ability: Lifelink
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/knight_3_3_white.card
+    amount: 2

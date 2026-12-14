@@ -1,0 +1,20 @@
+name: Mechan Assembler
+mana_cost: {4}{U}
+types: Artifact Creature — Robot Artificer
+power: 4
+toughness: 4
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: AllOf
+      filter: HasCardType
+        card_type: artifact
+      filter: Not
+        filter: IsSource
+    whose: you
+  effect: CreateToken
+    token: res://content/tokens/robot_2_2_colorless.card
+  once_each_turn: yes

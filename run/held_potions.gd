@@ -61,5 +61,5 @@ func to_data() -> Dictionary:
 static func from_data(data: Dictionary) -> HeldPotions:
 	var held: HeldPotions = HeldPotions.new()
 	for path: Variant in data["potions"]:
-		held._potions.append(load(str(path)) as MmCardDefinition)
+		held._potions.append(SavedRun.content_at(str(path)) as MmCardDefinition)
 	return held

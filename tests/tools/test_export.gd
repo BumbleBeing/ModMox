@@ -10,8 +10,8 @@ const EXPORT_PATHS: Dictionary[String, String] = {
 	"Windows Desktop": "build/windows/ModMox.exe",
 }
 ## What every preset carries beside its resources: the files the game reads that are not
-## resources.
-const CARRIED: Array[String] = ["*.txt", "*.json"]
+## resources, and the Card Specs (engine ADR 0130), which only the game's own loader reads.
+const CARRIED: Array[String] = ["*.txt", "*.json", "*.card"]
 ## What every preset leaves out: everything that is not the game.
 const LEFT_OUT: Array[String] = ["tests/*", "prototypes/*", "tools/*", "build/*", "addons/gut/*",
 	"addons/modmox_rules/tests/*", "addons/modmox_ai/tests/*", "*.aseprite"]
@@ -19,16 +19,23 @@ const LEFT_OUT: Array[String] = ["tests/*", "prototypes/*", "tools/*", "build/*"
 const LEFT_OUT_FOLDERS: Array[String] = ["res://tests/", "res://prototypes/", "res://tools/", "res://build/",
 	"res://addons/gut/", "res://addons/modmox_rules/tests/", "res://addons/modmox_ai/tests/"]
 ## Kinds of file Godot does not export as resources: a shipped script that names one needs
-## an include filter to carry it.
-const NOT_RESOURCES: Array[String] = ["txt", "json", "cfg", "csv", "md", "ini", "yaml", "yml", "xml", "html"]
-## The files the game is known to read that are not resources, so the scan is seen to work.
+## an include filter to carry it. A Card Spec (.card) is a resource only through the game's
+## own loader (engine ADR 0130), so the export is not left to know it as one.
+const NOT_RESOURCES: Array[String] = ["txt", "json", "cfg", "csv", "md", "ini", "yaml", "yml", "xml", "html",
+	"card"]
+## The files the game is known to read that the export carries by an include filter, so the
+## scan is seen to work.
 const KNOWN_READS: Array[String] = [
 	"res://content/credits/credits.txt",
 	"res://content/art/art.json",
 	"res://content/art/emblems/art.json",
 	"res://ui/sprites/portraits/art.json",
 	"res://ui/sprites/portraits/breath.json",
+	"res://content/emblems/playtest_bolt.card",
 ]
+## The folders that hold Card Definitions, each a Card Spec file (engine ADR 0130).
+const CARD_SPEC_FOLDERS: Array[String] = ["res://content/cards/", "res://content/potions/",
+	"res://content/emblems/", "res://content/tokens/"]
 ## The paths under a left-out folder that a shipped script may name, each with the one
 ## script that names it: the main menu's developer entries, which a playtest build hides
 ## (T3).
@@ -129,6 +136,27 @@ func test_every_shipped_folder_listing_allows_for_remapped_resources() -> void:
 			listers += 1
 			assert_string_contains(code, "\".remap\"", "%s lists .tres files." % file)
 	assert_gt(listers, 3, "The scan finds the Content loaders.")
+
+
+## T8, for Card Specs (engine ADR 0130): an exported game lists a .card file as it is, never
+## remapped as a .tres is, so a shipped script that lists a folder of Card Definitions looks
+## for .card files, and never for a remapped one: one that lists no .tres files names no
+## ".remap" at all.
+func test_every_shipped_listing_of_card_definitions_finds_card_specs_as_they_are() -> void:
+	var listers: Array[String] = []
+	for file: String in _shipped_scripts():
+		var code: String = _without_comments(FileAccess.get_file_as_string(file))
+		var names_a_card_folder: bool = CARD_SPEC_FOLDERS.any(func(folder: String) -> bool: return code.contains("\"" + folder))
+		var lists_card_specs: bool = code.contains("\".card\"") or code.contains("CardSpecLoader.EXTENSION")
+		if not code.contains("get_files_at(") or not (names_a_card_folder or lists_card_specs):
+			continue
+		listers.append(file)
+		assert_true(lists_card_specs, "%s lists a folder of Card Definitions for .card files." % file)
+		assert_false(code.contains(".card.remap"), "%s looks for a remapped .card file." % file)
+		if not code.contains("\".tres\""):
+			assert_false(code.contains("\".remap\""), "%s lists only .card files, which are never remapped." % file)
+	assert_has(listers, "res://run/content_cards.gd", "The scan finds ContentCards.")
+	assert_has(listers, "res://run/content_potions.gd", "The scan finds ContentPotions.")
 
 
 ## Every res:// path the shipped scripts name, each with a script that names it.

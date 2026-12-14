@@ -3,7 +3,7 @@ extends GutTest
 ## holding its name, first in the chips' row of its Battlefield Face. Its words never shrink
 ## below a floor; on a face too small for the whole name, the name is cut with an ellipsis.
 
-const ALPHA: String = "res://content/cards/alpha/%s.tres"
+const ALPHA: String = "res://content/cards/alpha/%s.card"
 
 
 func test_a_battlefield_face_shows_its_chosen_type_first_in_its_chips_row() -> void:

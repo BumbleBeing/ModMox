@@ -8,7 +8,6 @@ extends RefCounted
 ## these Mods fits a land, so no basic land can be modified here (A560). Nothing is saved
 ## to disk.
 
-const CARDS: String = "res://content/cards/"
 const COPIES: int = 3
 const DECK_NAME: String = "Red-Green Stompy"
 ## The sample Deck: how many copies of each card, and of each basic land.
@@ -36,8 +35,7 @@ static func make() -> Run:
 
 
 func _own_every_card() -> void:
-	for path: String in _card_files(CARDS):
-		var definition: MmCardDefinition = load(path) as MmCardDefinition
+	for definition: MmCardDefinition in ContentCards.all():
 		if definition.supertypes.has(MmCardTypes.Supertype.BASIC):
 			continue
 		for copy: int in COPIES:
@@ -124,20 +122,3 @@ static func _cost(generic: int, symbols: Array[MmMana.Type]) -> MmManaCost:
 	cost.generic = generic
 	cost.symbols = symbols
 	return cost
-
-
-## Every Card Definition under [param folder], a set's folder at a time, each in name order.
-static func _card_files(folder: String) -> PackedStringArray:
-	var found: PackedStringArray = []
-	var sets: PackedStringArray = DirAccess.get_directories_at(folder)
-	sets.sort()
-	for card_set: String in sets:
-		found.append_array(_card_files(folder + card_set + "/"))
-	var files: PackedStringArray = DirAccess.get_files_at(folder)
-	files.sort()
-	for file: String in files:
-		# An exported game lists a resource as "name.tres.remap".
-		var card: String = file.trim_suffix(".remap")
-		if card.ends_with(".tres"):
-			found.append(folder + card)
-	return found

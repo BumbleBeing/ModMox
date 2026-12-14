@@ -1,0 +1,16 @@
+name: Electromancer's Boon
+rarity: common
+
+ability: Activated
+  mana_cost: {R}
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+        whose: any
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 3
+    recipients: Target
+  once_each_game: yes

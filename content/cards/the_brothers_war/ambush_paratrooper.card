@@ -1,0 +1,24 @@
+name: Ambush Paratrooper
+mana_cost: {1}{W}
+types: Creature — Human Soldier
+power: 1
+toughness: 2
+rarity: common
+
+ability: Flash
+
+ability: Flying
+
+ability: Activated
+  mana_cost: {5}
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: 1
+      affected: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: ControlledBy
+            whose: you
+    duration: until_end_of_turn

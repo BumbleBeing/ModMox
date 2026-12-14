@@ -1,0 +1,15 @@
+name: Phyrexian Arena
+mana_cost: {1}{B}{B}
+types: Enchantment
+rarity: rare
+
+ability: Triggered
+  trigger: StepBegan
+    step: upkeep
+    whose: you
+  effect: DrawCards
+    amount: 1
+    players: You
+  effect: LoseLife
+    amount: 1
+    players: You

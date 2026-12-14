@@ -1,0 +1,6 @@
+name: Insect Token
+types: Creature — Insect
+power: 3
+toughness: 3
+color_indicator: green
+rarity: common

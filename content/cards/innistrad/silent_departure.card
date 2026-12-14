@@ -1,0 +1,15 @@
+name: Silent Departure
+mana_cost: {U}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: ReturnToHand
+    selection: Target
+
+ability: Flashback
+  mana_cost: {4}{U}

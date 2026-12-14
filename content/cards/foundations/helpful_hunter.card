@@ -1,0 +1,16 @@
+name: Helpful Hunter
+mana_cost: {1}{W}
+types: Creature — Cat
+power: 1
+toughness: 1
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: DrawCards
+    amount: 1
+    players: You

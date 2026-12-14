@@ -1,0 +1,16 @@
+name: Timetwister
+mana_cost: {2}{U}
+types: Sorcery
+rarity: power_nine
+
+ability: Spell
+  effect: ShuffleZonesIntoLibrary
+    players: Each
+      filter: IsPlayer
+        whose: any
+    zones: hand, graveyard
+  effect: DrawCards
+    amount: 7
+    players: Each
+      filter: IsPlayer
+        whose: any

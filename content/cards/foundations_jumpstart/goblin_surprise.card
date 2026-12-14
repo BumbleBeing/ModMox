@@ -1,0 +1,22 @@
+name: Goblin Surprise
+mana_cost: {2}{R}
+types: Instant
+rarity: uncommon
+
+ability: Spell
+  mode:
+    effect: CreateContinuous
+      continuous: ModifyPowerToughness
+        power: 2
+        toughness: 0
+        affected: Each
+          filter: AllOf
+            filter: HasCardType
+              card_type: creature
+            filter: ControlledBy
+              whose: you
+      duration: until_end_of_turn
+  mode:
+    effect: CreateToken
+      token: res://content/tokens/goblin_1_1_red.card
+      amount: 2

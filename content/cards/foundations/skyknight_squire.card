@@ -1,0 +1,34 @@
+name: Skyknight Squire
+mana_cost: {1}{W}
+types: Creature — Cat Scout
+power: 1
+toughness: 1
+rarity: rare
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsSource
+    whose: you
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Source
+
+ability: ContinuousStatic
+  effect: GainAbilities
+    ability: Flying
+    affected: Source
+  effect: AddSubtypes
+    subtypes: Knight
+    affected: Source
+  condition: SelectionMatches
+    selection: Source
+    filter: HasCounters
+      kind: plus_one_plus_one
+      at_least: 3

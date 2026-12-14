@@ -1,0 +1,21 @@
+name: Sabertooth Mauler
+mana_cost: {3}{G}
+types: Creature — Cat
+power: 3
+toughness: 3
+rarity: common
+
+ability: Triggered
+  trigger: StepBegan
+    step: end
+    whose: you
+  condition: DiedThisTurn
+    filter: HasCardType
+      card_type: creature
+    whose: any
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Source
+  effect: Untap
+    selection: Source

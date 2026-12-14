@@ -1,0 +1,27 @@
+name: Coordinated Maneuver
+mana_cost: {1}{W}
+types: Instant
+rarity: common
+
+ability: Spell
+  mode:
+    target:
+      filter: HasCardType
+        card_type: creature
+      among: players_and_permanents
+    effect: DealDamage
+      amount: Count
+        selection: Each
+          filter: AllOf
+            filter: HasCardType
+              card_type: creature
+            filter: ControlledBy
+              whose: you
+      recipients: Target
+  mode:
+    target:
+      filter: HasCardType
+        card_type: enchantment
+      among: players_and_permanents
+    effect: Destroy
+      selection: Target

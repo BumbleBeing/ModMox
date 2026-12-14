@@ -1,0 +1,37 @@
+name: Teething Wurmlet
+mana_cost: {G}
+types: Creature — Wurm
+power: 1
+toughness: 1
+rarity: rare
+
+ability: ContinuousStatic
+  effect: GainAbilities
+    ability: Deathtouch
+    affected: Source
+  condition: ValueAtLeast
+    value: Count
+      selection: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: artifact
+          filter: ControlledBy
+            whose: you
+    amount: 3
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: HasCardType
+      card_type: artifact
+    whose: you
+  effect: GainLife
+    amount: 1
+    players: You
+  effect: If
+    condition: TimesResolvedThisTurn
+    effect: PutCounters
+      kind: plus_one_plus_one
+      amount: 1
+      recipients: Source

@@ -58,7 +58,7 @@ func to_data() -> Dictionary:
 static func from_data(data: Dictionary) -> TroveOffer:
 	var items: Array[Resource] = []
 	for path: Variant in data["items"]:
-		items.append(load(str(path)))
+		items.append(SavedRun.content_at(str(path)))
 	return holding(items)
 
 

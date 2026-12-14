@@ -1,0 +1,29 @@
+name: Cornered Crook
+mana_cost: {4}{R}
+types: Creature — Lizard Warrior
+power: 5
+toughness: 4
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: MayPay
+    cost: SacrificePermanents
+      filter: HasCardType
+        card_type: artifact
+    effect: ReflexiveTrigger
+      ability:
+        target:
+          filter: AnyOf
+            filter: IsPlayer
+              whose: any
+            filter: HasCardType
+              card_type: creature
+          among: players_and_permanents
+        effect: DealDamage
+          amount: 3
+          recipients: Target

@@ -1,0 +1,27 @@
+name: Dramatic Accusation
+mana_cost: {2}{U}
+types: Enchantment — Aura
+rarity: common
+
+ability: Enchant
+  filter: HasCardType
+    card_type: creature
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: Tap
+    selection: AttachedTo
+
+ability: ContinuousStatic
+  effect: GainAbilities
+    ability: DoesntUntap
+    affected: AttachedTo
+
+ability: Activated
+  mana_cost: {U}{U}
+  effect: ShuffleIntoLibrary
+    selection: AttachedTo

@@ -1,0 +1,12 @@
+name: Shatter
+mana_cost: {1}{R}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: artifact
+    among: players_and_permanents
+  effect: Destroy
+    selection: Target

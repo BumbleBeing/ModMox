@@ -1,0 +1,26 @@
+name: Phoenix Chick
+mana_cost: {R}
+types: Creature — Phoenix
+power: 1
+toughness: 1
+rarity: uncommon
+
+ability: Flying
+
+ability: Haste
+
+ability: CantBlock
+
+ability: Triggered
+  trigger: AttackersDeclared
+    whose: you
+    at_least: 3
+  effect: MayPay
+    mana_cost: {R}{R}
+    effect: ReturnToBattlefield
+      selection: Source
+      counters: 1
+      counter_kind: plus_one_plus_one
+      tapped: yes
+      attacking: yes
+  triggered_from_graveyard: yes

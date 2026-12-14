@@ -1,0 +1,17 @@
+name: Myrsmith
+mana_cost: {1}{W}
+types: Creature — Human Artificer
+power: 2
+toughness: 1
+rarity: uncommon
+
+ability: Triggered
+  trigger: SpellCast
+    filter: HasCardType
+      card_type: artifact
+    whose: you
+    during_whose_turn: any
+  effect: MayPay
+    mana_cost: {1}
+    effect: CreateToken
+      token: res://content/tokens/myr_1_1_colorless.card

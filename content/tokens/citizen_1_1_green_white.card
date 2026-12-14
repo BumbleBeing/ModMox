@@ -1,0 +1,6 @@
+name: Citizen Token
+types: Creature — Citizen
+power: 1
+toughness: 1
+color_indicator: green, white
+rarity: common

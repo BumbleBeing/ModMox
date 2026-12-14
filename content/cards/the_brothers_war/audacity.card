@@ -1,0 +1,27 @@
+name: Audacity
+mana_cost: {G}
+types: Enchantment — Aura
+rarity: uncommon
+
+ability: Enchant
+  filter: HasCardType
+    card_type: creature
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 2
+    toughness: 0
+    affected: AttachedTo
+  effect: GainAbilities
+    ability: Trample
+    affected: AttachedTo
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: IsSource
+    whose: any
+  effect: DrawCards
+    amount: 1
+    players: You

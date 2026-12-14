@@ -1,0 +1,33 @@
+name: Frontline Rush
+mana_cost: {R}{W}
+types: Instant
+rarity: uncommon
+
+ability: Spell
+  mode:
+    effect: CreateToken
+      token: res://content/tokens/goblin_1_1_red.card
+      amount: 2
+  mode:
+    target:
+      filter: HasCardType
+        card_type: creature
+      among: players_and_permanents
+    effect: CreateContinuous
+      continuous: ModifyPowerToughness
+        power: Count
+          selection: Each
+            filter: AllOf
+              filter: HasCardType
+                card_type: creature
+              filter: ControlledBy
+                whose: you
+        toughness: Count
+          selection: Each
+            filter: AllOf
+              filter: HasCardType
+                card_type: creature
+              filter: ControlledBy
+                whose: you
+        affected: Target
+      duration: until_end_of_turn

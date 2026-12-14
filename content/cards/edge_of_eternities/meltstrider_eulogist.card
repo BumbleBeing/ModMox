@@ -1,0 +1,20 @@
+name: Meltstrider Eulogist
+mana_cost: {2}{G}
+types: Creature — Insect Soldier
+power: 3
+toughness: 3
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: HasCounters
+        kind: plus_one_plus_one
+    whose: you
+  effect: DrawCards
+    amount: 1
+    players: You

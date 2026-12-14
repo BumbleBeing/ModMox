@@ -1,0 +1,16 @@
+name: Ankh of Mishra
+mana_cost: {2}
+types: Artifact
+rarity: rare
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: HasCardType
+      card_type: land
+    whose: any
+  effect: DealDamage
+    amount: 2
+    recipients: ControllerOf
+      selection: TriggeringObject

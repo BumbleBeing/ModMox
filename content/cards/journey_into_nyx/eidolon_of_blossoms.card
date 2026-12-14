@@ -1,0 +1,19 @@
+name: Eidolon of Blossoms
+mana_cost: {2}{G}{G}
+types: Enchantment Creature — Spirit
+power: 2
+toughness: 2
+rarity: rare
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: AnyOf
+      filter: IsSource
+      filter: HasCardType
+        card_type: enchantment
+    whose: you
+  effect: DrawCards
+    amount: 1
+    players: You

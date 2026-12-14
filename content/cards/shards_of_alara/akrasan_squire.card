@@ -1,0 +1,8 @@
+name: Akrasan Squire
+mana_cost: {W}
+types: Creature — Human Soldier
+power: 1
+toughness: 1
+rarity: common
+
+ability: Exalted

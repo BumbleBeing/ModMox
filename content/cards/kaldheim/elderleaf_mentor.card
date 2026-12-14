@@ -1,0 +1,15 @@
+name: Elderleaf Mentor
+mana_cost: {3}{G}
+types: Creature — Elf Warrior
+power: 3
+toughness: 2
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/elf_warrior_1_1_green.card

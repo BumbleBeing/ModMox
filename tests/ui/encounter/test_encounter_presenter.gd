@@ -118,7 +118,7 @@ func test_every_card_the_hero_sees_has_a_look_with_its_own_art() -> void:
 	assert_eq(snapshot.looks.size(), snapshot.view.hand.size())
 	for card: MmObjectView in snapshot.view.hand:
 		var look: CardLook = snapshot.look_of(card.id)
-		var definition: MmCardDefinition = load("res://content/cards/alpha/%s.tres" % look.art_key) as MmCardDefinition
+		var definition: MmCardDefinition = load("res://content/cards/alpha/%s.card" % look.art_key) as MmCardDefinition
 		assert_not_null(definition, "The art key names a Card Definition's file.")
 		assert_eq(definition.name, card.name)
 		assert_eq(look.name, card.name)

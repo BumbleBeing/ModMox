@@ -1,0 +1,15 @@
+name: Fungal Colossus
+mana_cost: {6}{G}
+types: Creature — Fungus Beast
+power: 5
+toughness: 5
+rarity: common
+
+ability: CostReduction
+  amount: DifferentlyNamedCount
+    selection: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: land
+        filter: ControlledBy
+          whose: you

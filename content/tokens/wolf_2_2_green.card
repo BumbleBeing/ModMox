@@ -1,0 +1,6 @@
+name: Wolf Token
+types: Creature — Wolf
+power: 2
+toughness: 2
+color_indicator: green
+rarity: common

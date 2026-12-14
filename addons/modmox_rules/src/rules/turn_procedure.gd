@@ -214,7 +214,7 @@ func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
 			var cast: CastSpellAction = action as CastSpellAction
 			_cast = CastProcedure.cast_spell(_state, decision.player_id, _state.object(cast.object_id), cast.as_adventure,
 				cast.is_bestowed, cast.is_for_alternative_cost, false, false, cast.is_for_other_additional_cost,
-				cast.flashback_index, cast.is_overloaded)
+				cast.flashback_index, cast.is_overloaded, cast.is_escaped)
 		elif action is ActivateAbilityAction:
 			_activate(action as ActivateAbilityAction, decision.player_id)
 		else:
@@ -367,7 +367,8 @@ func _current_step() -> MmTurn.Step:
 ## The actions [param player_id] may take while holding priority, in a deterministic order
 ## (ADR 0012): Pass, then land plays, from the hand, then from exile (engine ADR 0100), then
 ## from the top of the library (ADR 0054's addendum), then spells from the hand, then spells
-## from the graveyard with flashback (CR 702.34a), then cards on an adventure in exile
+## from the graveyard with flashback (CR 702.34a) and then with escape (CR 702.138a, engine
+## ADR 0131), each card's in turn, then cards on an adventure in exile
 ## (CR 715.3d) and cards in exile the player may play (engine ADR 0100), then the top card
 ## of the library with a permission (ADR 0054), then abilities of permanents, then abilities
 ## of Emblems and Potions (ADR 0036), then abilities of cards in the hand, such as cycling
@@ -418,6 +419,11 @@ func _legal_actions(player_id: int) -> Array[MmAction]:
 		for index: int in maxi(1, CastProcedure.flashbacks_of(_state.characteristics_of(card)).size()):
 			if _may_cast(player, card, false, false, false, false, index):
 				actions.append(CastSpellAction.new(card.id, false, false, false, false, index))
+		# CR 702.138a, engine ADR 0131: a card with escape is cast for its escape cost too, after
+		# its flashbacks (CR 118.9a: one alternative cost at a time).
+		if CastProcedure.escape_of(_state.characteristics_of(card)) != null \
+				and _may_cast(player, card, false, false, false, false, 0, false, true):
+			actions.append(CastSpellAction.new(card.id, false, false, false, false, 0, false, true))
 	for card: MmGameObject in exiled:
 		var may_play: bool = (card.is_on_adventure and card.owner_id == player.id) \
 			or card.may_be_played_by(player.id, _state.game_turn)
@@ -483,11 +489,11 @@ func _sorcery_timing(player: MmPlayer) -> bool:
 ## could be cast right now from start to finish: its timing, a legal target for every
 ## requirement (CR 601.2c), and a cost that can be paid, any permanents it taps besides
 ## those its mana takes (CR 601.2g-h, engine ADR 0093's addendum). From the hand that cost is its
-## mana cost; from the graveyard only a card with flashback may be cast, for its flashback
-## cost (CR 702.34a); from the top of the library only with a permission not yet Spent
-## this turn (CR 601.3, ADR 0054), for its mana cost; each is less any cost reduction
-## (CR 601.2f). Any card but a land may be cast, so permanent spells need no special case
-## (CR 608.3). [param as_adventure]: cast from the hand as its Adventure, with only the
+## mana cost; from the graveyard only a card with flashback or escape may be cast, for its
+## flashback cost (CR 702.34a) or its escape cost (CR 702.138a); from the top of the library
+## only with a permission not yet Spent this turn (CR 601.3, ADR 0054), for its mana cost;
+## each is less any cost reduction (CR 601.2f). Any card but a land may be cast, so
+## permanent spells need no special case (CR 608.3). [param as_adventure]: cast from the hand as its Adventure, with only the
 ## Adventure's characteristics (CR 715.3a); from exile only a card on an adventure, and only
 ## as the creature (CR 715.3d). [param bestowed]: cast from the hand for its bestow cost, as
 ## an Aura spell (CR 702.103a-b, engine ADR 0089). [param for_alternative_cost]: cast from
@@ -496,12 +502,15 @@ func _sorcery_timing(player: MmPlayer) -> bool:
 ## additional cost (CR 601.2b, engine ADR 0086's second addendum). [param flashback_index]:
 ## from the graveyard, with which of its flashbacks (engine ADR 0048's addendum).
 ## [param overloaded]: cast from the hand for its overload cost, every "target" made "each",
-## so it needs no target (CR 702.96a-b, engine ADR 0126).
+## so it needs no target (CR 702.96a-b, engine ADR 0126). [param escaped]: cast from the
+## graveyard for its escape cost instead of a flashback cost (CR 702.138a, engine ADR 0131).
 func _may_cast(player: MmPlayer, card: MmGameObject, as_adventure: bool = false, bestowed: bool = false,
 		for_alternative_cost: bool = false, for_other_additional_cost: bool = false, flashback_index: int = 0,
-		overloaded: bool = false) -> bool:
+		overloaded: bool = false, escaped: bool = false) -> bool:
 	var characteristics: MmCharacteristics = _state.characteristics_of(card)
 	var alternative: AlternativeCostAbility = null
+	if escaped and (card.zone() != player.graveyard or CastProcedure.escape_of(characteristics) == null):
+		return false
 	if for_other_additional_cost and (card.zone() != player.hand or not CastProcedure.has_additional_cost_choice(characteristics)):
 		return false
 	if for_alternative_cost:
@@ -524,7 +533,9 @@ func _may_cast(player: MmPlayer, card: MmGameObject, as_adventure: bool = false,
 			and not card.may_be_played_by(player.id, _state.game_turn):
 		return false  # Engine ADR 0100: only with a permission to play it.
 	var costs: Array[MmCost] = []
-	if card.zone() == player.graveyard:
+	if escaped:
+		costs.append_array(CastProcedure.escape_of(characteristics).costs)
+	elif card.zone() == player.graveyard:
 		var flashback: FlashbackAbility = CastProcedure.flashback_of(characteristics, flashback_index)
 		if flashback == null or not flashback.can_be_cast_with(characteristics.mana_cost):
 			return false
@@ -555,7 +566,7 @@ func _may_cast(player: MmPlayer, card: MmGameObject, as_adventure: bool = false,
 	# reduction (CR 601.2f), one a target could earn included (engine ADR 0050's second
 	# addendum): a target that does not earn it leaves a cost the cast may then rewind.
 	var to_pay: MmManaCost = CastProcedure.least_mana_to_pay(_state, player.id, card, as_adventure, bestowed,
-		for_alternative_cost, for_other_additional_cost, flashback_index, overloaded)
+		for_alternative_cost, for_other_additional_cost, flashback_index, overloaded, escaped)
 	if to_pay == null:
 		return true
 	var improvises: bool = CastProcedure.improvises(characteristics)

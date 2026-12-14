@@ -1,0 +1,11 @@
+name: Chatter of the Squirrel
+mana_cost: {G}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  effect: CreateToken
+    token: res://content/tokens/squirrel_1_1_green.card
+
+ability: Flashback
+  mana_cost: {1}{G}

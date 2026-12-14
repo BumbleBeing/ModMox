@@ -1,0 +1,28 @@
+name: Ogre Battledriver
+mana_cost: {2}{R}{R}
+types: Creature — Ogre Warrior
+power: 3
+toughness: 3
+rarity: rare
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: AllOf
+      filter: Not
+        filter: IsSource
+      filter: HasCardType
+        card_type: creature
+    whose: you
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 2
+      toughness: 0
+      affected: TriggeringObject
+    duration: until_end_of_turn
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: Haste
+      affected: TriggeringObject
+    duration: until_end_of_turn

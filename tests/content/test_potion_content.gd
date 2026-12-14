@@ -31,8 +31,10 @@ func test_every_potion_in_content_is_well_shaped() -> void:
 
 ## A Potion's file name is its key: PotionArt finds its icon by it, and a saved run holds it.
 func test_every_potion_is_named_for_its_file_and_no_two_share_a_name() -> void:
+	var files: Array[String] = _potion_files()
+	assert_gt(files.size(), 0, "The scan found the Potions.")
 	var seen: Dictionary[String, String] = {}
-	for file_name: String in _potion_files():
+	for file_name: String in files:
 		var potion: MmCardDefinition = _load(file_name)
 		if potion == null:
 			continue
@@ -43,6 +45,7 @@ func test_every_potion_is_named_for_its_file_and_no_two_share_a_name() -> void:
 
 func test_every_potion_reads_as_it_was_accepted() -> void:
 	var files: Array[String] = _potion_files()
+	assert_gt(files.size(), 0, "The scan found the Potions.")
 	for file_name: String in files:
 		assert_true(ACCEPTED.has(file_name), "%s has no accepted words." % file_name)
 		var potion: MmCardDefinition = _load(file_name)
@@ -53,7 +56,7 @@ func test_every_potion_reads_as_it_was_accepted() -> void:
 
 
 func _load(file_name: String) -> MmCardDefinition:
-	return load(CONTENT_ROOT + file_name + ".tres") as MmCardDefinition
+	return load(CONTENT_ROOT + file_name + ".card") as MmCardDefinition
 
 
 ## The file name of every Potion under CONTENT_ROOT, in order.
@@ -62,9 +65,8 @@ func _potion_files() -> Array[String]:
 	if not DirAccess.dir_exists_absolute(CONTENT_ROOT):
 		return found
 	for file: String in DirAccess.get_files_at(CONTENT_ROOT):
-		# An exported game lists a resource as "name.tres.remap".
-		var potion: String = file.trim_suffix(".remap")
-		if potion.ends_with(".tres"):
-			found.append(potion.get_basename())
+		# A Card Spec file is exported as it is, never remapped as a .tres is (engine ADR 0130).
+		if file.ends_with(".card"):
+			found.append(file.get_basename())
 	found.sort()
 	return found

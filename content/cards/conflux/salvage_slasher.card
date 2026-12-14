@@ -1,0 +1,16 @@
+name: Salvage Slasher
+mana_cost: {1}{B}
+types: Artifact Creature — Human Rogue
+power: 1
+toughness: 1
+rarity: common
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: CardsInZone
+      zone: graveyard
+      whose: you
+      filter: HasCardType
+        card_type: artifact
+    toughness: 0
+    affected: Source

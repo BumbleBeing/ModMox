@@ -1,0 +1,8 @@
+name: Cat Soldier Token
+types: Creature — Cat Soldier
+power: 1
+toughness: 1
+color_indicator: white
+rarity: common
+
+ability: Vigilance

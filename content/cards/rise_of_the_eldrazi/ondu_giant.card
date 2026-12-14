@@ -1,0 +1,25 @@
+name: Ondu Giant
+mana_cost: {3}{G}
+types: Creature — Giant Druid
+power: 2
+toughness: 4
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: May
+    effect: SearchLibrary
+      filter: AllOf
+        filter: HasSupertype
+          supertype: basic
+        filter: HasCardType
+          card_type: land
+      amount: 1
+      reveal: no
+      destination: battlefield
+      tapped: yes
+      instead_destination: battlefield

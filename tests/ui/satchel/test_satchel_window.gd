@@ -7,7 +7,7 @@ extends GutTest
 
 const ArmorSample := preload("res://tests/support/armor_sample.gd")
 const Page := SatchelEntries.Page
-const BIG_GULP: String = "res://content/potions/big_gulp.tres"
+const BIG_GULP: String = "res://content/potions/big_gulp.card"
 ## A point on the dimmed ground, clear of the window and the Run Bar.
 const GROUND: Vector2 = Vector2(100, 540)
 

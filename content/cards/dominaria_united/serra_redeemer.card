@@ -1,0 +1,26 @@
+name: Serra Redeemer
+mana_cost: {3}{W}{W}
+types: Creature — Angel Soldier
+power: 2
+toughness: 4
+rarity: rare
+
+ability: Flying
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsSource
+      filter: Power
+        comparison: or_less
+        amount: 2
+    whose: you
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 2
+    recipients: TriggeringObject

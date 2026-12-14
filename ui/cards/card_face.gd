@@ -57,7 +57,8 @@ func setup(look: CardLook, height: float) -> void:
 
 
 ## Shows the Keyword Chips of a card in a graveyard, along the bottom of its art from the
-## left as a Battlefield Face's run: flashback's, the one keyword that matters there.
+## left as a Battlefield Face's run: flashback's, unearth's and escape's, the keywords that
+## matter there.
 func show_graveyard_chips() -> void:
 	var chips: Array[KeywordChip] = KeywordChips.chips_for(_look.abilities, KeywordChips.Place.GRAVEYARD)
 	if chips.is_empty() or not _chips.is_empty():

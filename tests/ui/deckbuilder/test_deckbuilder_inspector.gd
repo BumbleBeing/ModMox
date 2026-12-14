@@ -36,10 +36,12 @@ func test_what_a_mod_does_is_written_from_it_with_its_costs_as_symbols() -> void
 
 func test_no_card_shows_a_brace_as_text_anywhere_in_the_inspector() -> void:
 	var ember: Mod = DeckbuilderSample.cycling_mod("Ember", MmMana.Type.RED)
+	var shown: int = 0
 	for file: String in DirAccess.get_files_at("res://content/cards/alpha/"):
-		if not file.ends_with(".tres"):
+		if not file.ends_with(".card"):
 			continue
 		var card: String = file.get_basename()
+		shown += 1
 		_inspector.show_card(_fixture.own(card, [ember]), 400.0)
 		_inspector.reminders_button().button_pressed = true
 		for label: Label in _inspector.find_children("*", "Label", true, false):
@@ -47,3 +49,5 @@ func test_no_card_shows_a_brace_as_text_anywhere_in_the_inspector() -> void:
 		for label: RichTextLabel in _inspector.find_children("*", "RichTextLabel", true, false):
 			assert_false(label.get_parsed_text().contains("{"), "%s: \"%s\"" % [card, label.get_parsed_text()])
 		_inspector.reminders_button().button_pressed = false
+
+	assert_gt(shown, 20, "The scan found the Alpha cards.")

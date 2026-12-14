@@ -3,7 +3,7 @@ extends GutTest
 ## driven here from made-up zone changes, hand-built snapshots and fixed places, with no
 ## engine. It asks where a zone is drawn and touches nothing else.
 
-const ALPHA: String = "res://content/cards/alpha/%s.tres"
+const ALPHA: String = "res://content/cards/alpha/%s.card"
 const HERO: int = MmEncounterSetup.HERO_PLAYER_ID
 const VILLAIN: int = MmEncounterSetup.VILLAIN_PLAYER_ID
 const SECONDS: float = 0.4

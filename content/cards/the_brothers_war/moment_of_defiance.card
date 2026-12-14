@@ -1,0 +1,24 @@
+name: Moment of Defiance
+mana_cost: {2}{B}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 2
+      toughness: 1
+      affected: Target
+    duration: until_end_of_turn
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: Lifelink
+      affected: Target
+    duration: until_end_of_turn
+  effect: DrawCards
+    amount: 1
+    players: You

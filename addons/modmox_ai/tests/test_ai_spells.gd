@@ -491,7 +491,7 @@ func test_on_the_second_landfall_the_doubling_goes_on_the_creature_with_counters
 	# Scythecat Cub: "put a +1/+1 counter on target creature you control. If this is the
 	# second time this ability has resolved this turn, double the number of +1/+1 counters
 	# on that creature instead." Doubling none is nothing, so the Giant gains nothing.
-	var cub: MmCardDefinition = Scenario.free_copy(load("res://content/cards/foundations_jumpstart/scythecat_cub.tres"))
+	var cub: MmCardDefinition = Scenario.free_copy(load("res://content/cards/foundations_jumpstart/scythecat_cub.card"))
 	var rush: MmCardDefinition = Scenario.instant("Rush", Scenario.mana_cost(0), [], [Scenario.additional_land_plays(1, Scenario.you())])
 	var engine: MmEngine = AiScenario.ready_with([cub, Scenario.creature("Bear", 2, 2), Scenario.creature("Giant", 4, 4)], [],
 		[Scenario.basic_land("Forest"), Scenario.basic_land("Plains"), rush])
@@ -757,7 +757,7 @@ func _waker_target_asked() -> MmEngine:
 func test_of_two_free_two_twos_the_one_that_also_makes_a_token_is_cast_first() -> void:
 	# Prideful Parent: its enters trigger has no choice to make, and the token it makes is a
 	# creature the Board Evaluator counts like any other, so nothing new is needed.
-	var parent: MmCardDefinition = Scenario.free_copy(load("res://content/cards/foundations/prideful_parent.tres") as MmCardDefinition)
+	var parent: MmCardDefinition = Scenario.free_copy(load("res://content/cards/foundations/prideful_parent.card") as MmCardDefinition)
 	var cub: MmCardDefinition = Scenario.creature("Cub", 2, 2, [VigilanceAbility.new()])
 	var no_creatures: Array[MmCardDefinition] = []
 	var engine: MmEngine = AiScenario.ready_with(no_creatures, no_creatures, [cub, parent])

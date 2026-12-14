@@ -1,0 +1,6 @@
+name: Elf Warrior Token
+types: Creature — Elf Warrior
+power: 1
+toughness: 1
+color_indicator: green
+rarity: common

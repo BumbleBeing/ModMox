@@ -1,0 +1,26 @@
+name: Diversion Specialist
+mana_cost: {3}{R}
+types: Creature — Human Warrior
+power: 4
+toughness: 3
+rarity: uncommon
+
+ability: Menace
+
+ability: Activated
+  mana_cost: {1}
+  cost: SacrificePermanents
+    filter: AllOf
+      filter: Not
+        filter: IsSource
+      filter: AnyOf
+        filter: HasCardType
+          card_type: creature
+        filter: HasCardType
+          card_type: enchantment
+  effect: ExileTopOfLibrary
+    amount: 1
+    players: You
+  effect: MayPlayExiled
+    selection: MovedCards
+    duration: this_turn

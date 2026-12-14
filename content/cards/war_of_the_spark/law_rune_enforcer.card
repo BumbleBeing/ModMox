@@ -1,0 +1,20 @@
+name: Law-Rune Enforcer
+mana_cost: {W}
+types: Creature — Human Soldier
+power: 1
+toughness: 2
+rarity: common
+
+ability: Activated
+  mana_cost: {1}
+  cost: Tap
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ManaValue
+        comparison: or_greater
+        amount: 2
+    among: players_and_permanents
+  effect: Tap
+    selection: Target

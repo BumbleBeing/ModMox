@@ -1,0 +1,31 @@
+name: Wildborn Preserver
+mana_cost: {1}{G}
+types: Creature — Elf Archer
+power: 2
+toughness: 2
+rarity: rare
+
+ability: Flash
+
+ability: Reach
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: HasSubtype
+          subtype: Human
+      filter: Not
+        filter: IsSource
+    whose: you
+  effect: MayPayX
+    effect: ReflexiveTrigger
+      ability:
+        effect: PutCounters
+          kind: plus_one_plus_one
+          amount: PaidX
+          recipients: Source

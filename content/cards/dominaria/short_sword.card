@@ -1,0 +1,13 @@
+name: Short Sword
+mana_cost: {1}
+types: Artifact — Equipment
+rarity: common
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 1
+    affected: AttachedTo
+
+ability: Equip
+  mana_cost: {1}

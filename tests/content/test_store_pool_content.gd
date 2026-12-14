@@ -16,6 +16,21 @@ func test_every_line_names_a_card_in_content() -> void:
 		assert_eq(ContentStorePools.pool(tier).size(), ContentStorePools.lines_of(tier).size(), "Tier %d" % tier)
 
 
+## Each line is a Card Spec file's path (engine ADR 0130), so a line naming a file that is
+## there but will not read leaves a hole in the Store's stock: the failure names the line.
+func test_every_line_of_every_store_pool_loads_a_card_definition() -> void:
+	var checked: int = 0
+	for tier: int in range(1, Villain.TIERS + 1):
+		var lines: Array[String] = ContentStorePools.lines_of(tier)
+
+		var pool: Array[MmCardDefinition] = ContentStorePools.pool(tier)
+
+		for index: int in lines.size():
+			assert_not_null(pool[index], "Tier %d: %s" % [tier, lines[index]])
+		checked += lines.size()
+	assert_gt(checked, 0, "The Store Pools name cards.")
+
+
 func test_a_store_pool_holds_no_basic_land_and_no_power_9_card() -> void:
 	for tier: int in range(1, Villain.TIERS + 1):
 		for definition: MmCardDefinition in ContentStorePools.pool(tier):

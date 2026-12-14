@@ -1,0 +1,30 @@
+name: Liliana's Devotee
+mana_cost: {2}{B}
+types: Creature — Human Warlock
+power: 2
+toughness: 3
+rarity: uncommon
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 0
+    affected: Each
+      filter: AllOf
+        filter: HasSubtype
+          subtype: Zombie
+        filter: ControlledBy
+          whose: you
+
+ability: Triggered
+  trigger: StepBegan
+    step: end
+    whose: you
+  condition: DiedThisTurn
+    filter: HasCardType
+      card_type: creature
+    whose: any
+  effect: MayPay
+    mana_cost: {1}{B}
+    effect: CreateToken
+      token: res://content/tokens/zombie_2_2_black.card

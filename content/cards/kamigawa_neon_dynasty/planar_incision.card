@@ -1,0 +1,19 @@
+name: Planar Incision
+mana_cost: {1}{U}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: AnyOf
+      filter: HasCardType
+        card_type: artifact
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  effect: Exile
+    selection: Target
+  effect: ReturnToBattlefield
+    selection: ExiledWithSource
+    counters: 1
+    counter_kind: plus_one_plus_one

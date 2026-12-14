@@ -1,0 +1,27 @@
+name: Go Forth
+mana_cost: {G}
+types: Instant
+rarity: common
+
+ability: Spell
+  mode:
+    effect: SearchLibrary
+      filter: AllOf
+        filter: HasSupertype
+          supertype: basic
+        filter: HasCardType
+          card_type: land
+      amount: 1
+      destination: hand
+      instead_destination: battlefield
+  mode:
+    target:
+      filter: HasCardType
+        card_type: creature
+      among: players_and_permanents
+    effect: CreateContinuous
+      continuous: ModifyPowerToughness
+        power: 2
+        toughness: 2
+        affected: Target
+      duration: until_end_of_turn

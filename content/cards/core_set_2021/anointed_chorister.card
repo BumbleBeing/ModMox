@@ -1,0 +1,17 @@
+name: Anointed Chorister
+mana_cost: {W}
+types: Creature — Human Cleric
+power: 1
+toughness: 1
+rarity: common
+
+ability: Lifelink
+
+ability: Activated
+  mana_cost: {4}{W}
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 3
+      toughness: 3
+      affected: Source
+    duration: until_end_of_turn

@@ -22,12 +22,12 @@ const DEBUG_DECK: String = "red_green"
 const DEBUG_DECK_NAME: String = "Red-Green"
 ## How many copies of each nonland card in Content a debug run owns.
 const DEBUG_COPIES: int = 4
-const BASIC_LANDS: String = "res://content/cards/alpha/%s.tres"
+const BASIC_LANDS: String = "res://content/cards/alpha/%s.card"
 const BASIC_LAND_FILES: Array[String] = ["plains", "island", "swamp", "mountain", "forest"]
 ## The Emblem the Hero holds in every debug run, to end encounters quickly when playtesting.
-const PLAYTEST_EMBLEM: String = "res://content/emblems/playtest_bolt.tres"
+const PLAYTEST_EMBLEM: String = "res://content/emblems/playtest_bolt.card"
 ## The Potion a debug run holds two of, to try the Satchel and Potions out.
-const DEBUG_POTION: String = "res://content/potions/big_gulp.tres"
+const DEBUG_POTION: String = "res://content/potions/big_gulp.card"
 const DEBUG_POTIONS: int = 2
 const FIRST_TIER: int = 1
 ## The Tier whose Boss wins the run.
@@ -881,7 +881,7 @@ static func from_data(data: Dictionary) -> Run:
 	var run: Run = Run.new(int(data["run_seed"]))
 	# A run saved before Heroes names none, and played as Urza, as Run.new() leaves it.
 	if str(data.get("hero", "")) != "":
-		run.hero = load(str(data["hero"])) as NamedHero
+		run.hero = SavedRun.content_at(str(data["hero"])) as NamedHero
 	run._random.restore(data["random"])
 	run.collection = Collection.from_data(data["collection"])
 	run.deckbox = Deckbox.from_data(data["deckbox"])
@@ -891,7 +891,7 @@ static func from_data(data: Dictionary) -> Run:
 	run.hearts = int(data["hearts"])
 	run.gold = int(data["gold"])
 	for path: Variant in data["emblems"]:
-		run.hero_emblems.append(load(str(path)) as MmCardDefinition)
+		run.hero_emblems.append(SavedRun.content_at(str(path)) as MmCardDefinition)
 	if data["stage_visit"] != null:
 		run.stage_visit = StageVisit.from_data(data["stage_visit"])
 	for visit: Dictionary in data["beaten"]:
@@ -906,14 +906,14 @@ static func from_data(data: Dictionary) -> Run:
 		# A run saved before milestone 24 has no Item in its Spoils.
 		var item: Variant = data["last_spoils"].get("item")
 		if item != null:
-			run.last_spoils.item = load(str(item))
+			run.last_spoils.item = SavedRun.content_at(str(item))
 	if str(data["fell_to"]) != "":
-		run.fell_to = load(str(data["fell_to"])) as Villain
+		run.fell_to = SavedRun.content_at(str(data["fell_to"])) as Villain
 	# A run saved before milestone 27 has seen no Dilemma and holds nothing for the next encounter.
 	for path: Variant in data.get("dilemmas_seen", []):
-		run.dilemmas_seen.append(load(str(path)) as Dilemma)
+		run.dilemmas_seen.append(SavedRun.content_at(str(path)) as Dilemma)
 	for address: Array in data.get("next_encounter", []):
-		var dilemma: Dilemma = load(str(address[0])) as Dilemma
+		var dilemma: Dilemma = SavedRun.content_at(str(address[0])) as Dilemma
 		var where: Array = [dilemma, int(address[1]), int(address[2]), int(address[3])]
 		run.next_encounter.append(dilemma.choices[where[1]].falls[where[2]].consequences[where[3]])
 		run._next_addresses.append(where)

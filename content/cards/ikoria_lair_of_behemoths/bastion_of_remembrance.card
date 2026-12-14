@@ -1,0 +1,27 @@
+name: Bastion of Remembrance
+mana_cost: {2}{B}
+types: Enchantment
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/human_soldier_1_1_white.card
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: HasCardType
+      card_type: creature
+    whose: you
+  effect: LoseLife
+    amount: 1
+    players: EachOpponent
+  effect: GainLife
+    amount: 1
+    players: You

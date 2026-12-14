@@ -1,0 +1,24 @@
+name: Glass Casket
+mana_cost: {1}{W}
+types: Artifact
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: opponent
+      filter: ManaValue
+        comparison: or_less
+        amount: 3
+    among: players_and_permanents
+  effect: Exile
+    selection: Target
+    until_source_leaves: yes

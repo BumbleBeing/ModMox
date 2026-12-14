@@ -1,0 +1,29 @@
+name: Grabby Giant
+mana_cost: {3}{R}
+types: Creature — Giant
+power: 4
+toughness: 3
+rarity: common
+
+ability: Reach
+
+ability: Activated
+  mana_cost: {2}{R}
+  cost: SacrificePermanents
+    filter: AnyOf
+      filter: HasCardType
+        card_type: artifact
+      filter: HasCardType
+        card_type: land
+  effect: DrawCards
+    amount: 1
+    players: You
+
+adventure:
+  name: That's Mine
+  mana_cost: {1}{R}
+  types: Instant — Adventure
+  rarity: common
+  ability: Spell
+    effect: CreateToken
+      token: res://content/tokens/treasure.card

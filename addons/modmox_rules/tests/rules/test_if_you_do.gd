@@ -85,15 +85,13 @@ func test_a_context_made_from_it_keeps_the_answer() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_if_you_do.tres"
-	assert_eq(ResourceSaver.save(Scenario.looter(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		Scenario.looter(), "test_if_you_do")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var effects: Array[MmEffect] = (loaded.abilities[0] as TriggeredAbility).effects
-	assert_true(effects[0] is MayEffect)
-	assert_true((effects[1] as IfEffect).condition is YouDidCondition)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var effects: Array[MmEffect] = (loaded.abilities[0] as TriggeredAbility).effects
+		assert_true(effects[0] is MayEffect)
+		assert_true((effects[1] as IfEffect).condition is YouDidCondition)
 
 
 # --- Helpers ---------------------------------------------------------------------------

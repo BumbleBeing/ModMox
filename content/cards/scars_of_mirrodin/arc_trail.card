@@ -1,0 +1,28 @@
+name: Arc Trail
+mana_cost: {1}{R}
+types: Sorcery
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+        whose: any
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+        whose: any
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+    other: yes
+  effect: DealDamage
+    amount: 2
+    recipients: Target
+  effect: DealDamage
+    amount: 1
+    recipients: Target
+      target_index: 1

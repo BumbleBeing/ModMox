@@ -1,0 +1,17 @@
+name: Reckless Fireweaver
+mana_cost: {1}{R}
+types: Creature — Human Artificer
+power: 1
+toughness: 3
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: HasCardType
+      card_type: artifact
+    whose: you
+  effect: DealDamage
+    amount: 1
+    recipients: EachOpponent

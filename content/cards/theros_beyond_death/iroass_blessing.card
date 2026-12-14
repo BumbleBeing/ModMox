@@ -1,0 +1,34 @@
+name: Iroas's Blessing
+mana_cost: {3}{R}
+types: Enchantment — Aura
+rarity: common
+
+ability: Enchant
+  filter: AllOf
+    filter: HasCardType
+      card_type: creature
+    filter: ControlledBy
+      whose: you
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: opponent
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 4
+    recipients: Target
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 1
+    affected: AttachedTo

@@ -1,0 +1,8 @@
+name: Spirit Token
+types: Creature — Spirit
+power: 1
+toughness: 1
+color_indicator: white, black
+rarity: common
+
+ability: Flying

@@ -1,0 +1,18 @@
+name: Ramosian Greatsword
+mana_cost: {4}{R}
+types: Artifact — Equipment
+rarity: uncommon
+
+ability: Convoke
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 3
+    toughness: 1
+    affected: AttachedTo
+  effect: GainAbilities
+    ability: Trample
+    affected: AttachedTo
+
+ability: Equip
+  mana_cost: {2}

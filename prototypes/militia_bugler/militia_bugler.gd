@@ -48,20 +48,20 @@ const PICKED: Color = Color.WHITE
 const PLAIN: Color = Color("#8a93a6")
 const TRIGGER_COLOR: Color = Color("#e0c46a")
 const CARDS: String = "res://content/cards/"
-const PLAINS: String = CARDS + "alpha/plains.tres"
-const HERO_CREATURES: Array[String] = [CARDS + "alpha/samite_healer.tres"]
-const VILLAIN_CREATURES: Array[String] = [CARDS + "darksteel/leonin_shikari.tres", CARDS + "phyrexia_all_will_be_one/kemba_kha_enduring.tres"]
-const HAND: Array[String] = [CARDS + "alpha/pearled_unicorn.tres"]
+const PLAINS: String = CARDS + "alpha/plains.card"
+const HERO_CREATURES: Array[String] = [CARDS + "alpha/samite_healer.card"]
+const VILLAIN_CREATURES: Array[String] = [CARDS + "darksteel/leonin_shikari.card", CARDS + "phyrexia_all_will_be_one/kemba_kha_enduring.card"]
+const HAND: Array[String] = [CARDS + "alpha/pearled_unicorn.card"]
 ## The Hero's graveyard, oldest first.
-const GRAVEYARD: Array[String] = [CARDS + "alpha/savannah_lions.tres"]
+const GRAVEYARD: Array[String] = [CARDS + "alpha/savannah_lions.card"]
 ## Five Plains, three tapped for Militia Bugler.
 const LAND_COUNT: int = 5
 const TAPPED_FOR_CAST: int = 3
 const LIBRARY_COUNT: int = 31
 ## The top four cards of the Hero's library, top first, and whether each may be taken: a
 ## creature card with power 2 or less.
-const LOOKED_AT: Array[String] = [PLAINS, CARDS + "alpha/savannah_lions.tres", CARDS + "alpha/serra_angel.tres",
-	CARDS + "alpha/white_knight.tres"]
+const LOOKED_AT: Array[String] = [PLAINS, CARDS + "alpha/savannah_lions.card", CARDS + "alpha/serra_angel.card",
+	CARDS + "alpha/white_knight.card"]
 const MAY_TAKE: Array[bool] = [false, true, false, true]
 ## A unit of space: four pixels at 1080p.
 const UNIT: float = 4.0

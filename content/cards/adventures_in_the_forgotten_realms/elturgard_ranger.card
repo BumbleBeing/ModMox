@@ -1,0 +1,17 @@
+name: Elturgard Ranger
+mana_cost: {4}{G}
+types: Creature — Human Elf Ranger
+power: 4
+toughness: 1
+rarity: common
+
+ability: Reach
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/wolf_2_2_green.card

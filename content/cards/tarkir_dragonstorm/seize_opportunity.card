@@ -1,0 +1,26 @@
+name: Seize Opportunity
+mana_cost: {2}{R}
+types: Instant
+rarity: common
+
+ability: Spell
+  mode:
+    effect: ExileTopOfLibrary
+      amount: 2
+      players: You
+    effect: MayPlayExiled
+      selection: MovedCards
+      duration: your_next_turn
+  mode:
+    target:
+      filter: HasCardType
+        card_type: creature
+      among: players_and_permanents
+      most: 2
+      up_to: yes
+    effect: CreateContinuous
+      continuous: ModifyPowerToughness
+        power: 2
+        toughness: 1
+        affected: Target
+      duration: until_end_of_turn

@@ -1,0 +1,28 @@
+name: Bloodline Culling
+mana_cost: {1}{B}{B}
+types: Instant
+rarity: rare
+
+ability: Spell
+  mode:
+    target:
+      filter: HasCardType
+        card_type: creature
+      among: players_and_permanents
+    effect: CreateContinuous
+      continuous: ModifyPowerToughness
+        power: -5
+        toughness: -5
+        affected: Target
+      duration: until_end_of_turn
+  mode:
+    effect: CreateContinuous
+      continuous: ModifyPowerToughness
+        power: -2
+        toughness: -2
+        affected: Each
+          filter: AllOf
+            filter: HasCardType
+              card_type: creature
+            filter: IsToken
+      duration: until_end_of_turn

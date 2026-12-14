@@ -1,0 +1,13 @@
+name: Neutralize
+mana_cost: {1}{U}{U}
+types: Instant
+rarity: uncommon
+
+ability: Spell
+  target:
+    among: spells
+  effect: Counter
+    selection: Target
+
+ability: Cycling
+  mana_cost: {2}

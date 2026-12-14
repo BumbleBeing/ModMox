@@ -1,0 +1,10 @@
+name: Stifle
+mana_cost: {U}
+types: Instant
+rarity: rare
+
+ability: Spell
+  target:
+    among: abilities
+  effect: Counter
+    selection: Target

@@ -134,6 +134,20 @@ func test_a_land_is_kept_for_a_card_with_flashback_in_the_graveyard() -> void:
 	assert_eq(_tapped(engine), ["Forest"] as Array[String], "The Mountain still pays for the Echo's flashback.")
 
 
+func test_a_land_is_kept_for_a_card_with_escape_in_the_graveyard() -> void:
+	var no_costs: Array[MmCost] = []
+	var echo: MmCardDefinition = Scenario.sorcery("Echo", Scenario.mana_cost(0), [], [Scenario.gain_life(1, Scenario.you())])
+	echo.abilities.append(Scenario.escape(Scenario.mana_cost(0, [Type.RED]), no_costs))
+	var engine: MmEngine = _ready_to_pay(["Mountain", "Forest"], [_colorless("Scout", 1), echo])
+	_assert_older(engine, "Mountain", "Forest")
+	assert_eq(Scenario.cast_and_resolve(engine, "Echo"), "")
+	assert_ne(Scenario.card_in_graveyard(engine, engine.hero(), "Echo"), -1)
+
+	_cast_and_let_the_agent_pay(engine, "Scout")
+
+	assert_eq(_tapped(engine), ["Forest"] as Array[String], "The Mountain still pays for the Echo's escape.")
+
+
 func test_a_land_is_kept_for_an_emblems_ability() -> void:
 	var ember: MmCardDefinition = Scenario.emblem("Ember",
 		[Scenario.activated(Scenario.mana_cost(0, [Type.RED]), [], [Scenario.gain_life(1, Scenario.you())])])

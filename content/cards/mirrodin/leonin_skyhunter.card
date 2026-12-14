@@ -1,0 +1,8 @@
+name: Leonin Skyhunter
+mana_cost: {W}{W}
+types: Creature — Cat Knight
+power: 2
+toughness: 2
+rarity: uncommon
+
+ability: Flying

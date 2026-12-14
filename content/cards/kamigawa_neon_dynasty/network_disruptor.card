@@ -1,0 +1,22 @@
+name: Network Disruptor
+mana_cost: {U}
+types: Artifact Creature — Moonfolk Rogue
+power: 1
+toughness: 1
+rarity: common
+
+ability: Flying
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: Not
+      filter: IsPlayer
+        whose: any
+    among: players_and_permanents
+  effect: Tap
+    selection: Target

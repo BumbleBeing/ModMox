@@ -1,0 +1,17 @@
+name: Lionsguard Greaves
+rarity: common
+
+ability: Activated
+  mana_cost: {W}
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  effect: CreateToken
+    token: res://content/tokens/royal_role.card
+    attached_to: Target
+  once_each_game: yes
+  sorcery_speed: yes

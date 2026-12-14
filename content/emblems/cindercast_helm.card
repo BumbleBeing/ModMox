@@ -1,0 +1,11 @@
+name: Cindercast Helm
+rarity: common
+
+ability: Activated
+  mana_cost: {R}
+  cost: DiscardCards
+  effect: DrawCards
+    amount: 1
+    players: You
+  once_each_game: yes
+  sorcery_speed: yes

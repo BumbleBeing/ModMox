@@ -1,0 +1,21 @@
+name: Courser of Kruphix
+mana_cost: {1}{G}{G}
+types: Enchantment Creature — Centaur
+power: 2
+toughness: 4
+rarity: rare
+
+ability: RevealTopOfLibrary
+
+ability: PlayLandsFromTopOfLibrary
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: HasCardType
+      card_type: land
+    whose: you
+  effect: GainLife
+    amount: 1
+    players: You

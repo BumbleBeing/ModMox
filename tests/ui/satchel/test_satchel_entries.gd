@@ -5,7 +5,7 @@ extends GutTest
 ## its words, which are never written by hand.
 
 const ArmorSample := preload("res://tests/support/armor_sample.gd")
-const BIG_GULP: String = "res://content/potions/big_gulp.tres"
+const BIG_GULP: String = "res://content/potions/big_gulp.card"
 const Page := SatchelEntries.Page
 
 var _run: Run

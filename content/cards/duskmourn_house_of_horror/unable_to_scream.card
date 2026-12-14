@@ -1,0 +1,22 @@
+name: Unable to Scream
+mana_cost: {U}
+types: Enchantment — Aura
+rarity: common
+
+ability: Enchant
+  filter: HasCardType
+    card_type: creature
+
+ability: ContinuousStatic
+  effect: LoseAllAbilities
+    affected: AttachedTo
+  effect: AddCardTypes
+    card_types: artifact, creature
+    affected: AttachedTo
+  effect: AddSubtypes
+    subtypes: Toy
+    affected: AttachedTo
+  effect: SetPowerToughness
+    power: 0
+    toughness: 2
+    affected: AttachedTo

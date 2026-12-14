@@ -1,0 +1,30 @@
+name: Obsessive Stitcher
+mana_cost: {1}{U}{B}
+types: Creature — Human Wizard
+power: 0
+toughness: 3
+rarity: uncommon
+
+ability: Activated
+  cost: Tap
+  effect: DrawCards
+    amount: 1
+    players: You
+  effect: Discard
+    amount: 1
+    players: You
+
+ability: Activated
+  mana_cost: {2}{U}{B}
+  cost: Tap
+  cost: SacrificeThis
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: OwnedBy
+        whose: you
+    among: graveyard_cards
+  effect: ReturnToBattlefield
+    selection: Target
+    counter_kind: plus_one_plus_one

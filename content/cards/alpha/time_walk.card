@@ -1,0 +1,8 @@
+name: Time Walk
+mana_cost: {1}{U}
+types: Sorcery
+rarity: power_nine
+
+ability: Spell
+  effect: TakeExtraTurn
+    players: You

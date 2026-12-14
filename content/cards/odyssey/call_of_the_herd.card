@@ -1,0 +1,11 @@
+name: Call of the Herd
+mana_cost: {2}{G}
+types: Sorcery
+rarity: rare
+
+ability: Spell
+  effect: CreateToken
+    token: res://content/tokens/elephant_3_3_green.card
+
+ability: Flashback
+  mana_cost: {3}{G}

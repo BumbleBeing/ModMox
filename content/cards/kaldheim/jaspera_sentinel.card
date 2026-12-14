@@ -1,0 +1,23 @@
+name: Jaspera Sentinel
+mana_cost: {G}
+types: Creature — Elf Rogue
+power: 1
+toughness: 2
+rarity: common
+
+ability: Reach
+
+ability: Activated
+  cost: Tap
+  cost: TapCreatures
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsTapped
+      filter: ControlledBy
+        whose: you
+  effect: AddMana
+    mana_type: colorless
+    amount: 1
+    any_color: yes

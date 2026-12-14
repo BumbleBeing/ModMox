@@ -1,0 +1,8 @@
+name: Human Token
+types: Creature — Human
+power: 1
+toughness: 1
+color_indicator: white
+rarity: common
+
+ability: Lifelink

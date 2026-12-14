@@ -1,0 +1,17 @@
+name: Gallant Cavalry
+mana_cost: {3}{W}
+types: Creature — Human Knight
+power: 2
+toughness: 2
+rarity: common
+
+ability: Vigilance
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/knight_2_2_white_vigilance.card

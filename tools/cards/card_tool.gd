@@ -7,14 +7,19 @@ extends SceneTree
 ##   primitives               every primitive in the engine, with its doc comment and fields
 ##   fetch NAME...            each card's Oracle Data and what can be read of it
 ##   search QUERY             the same for every card a Scryfall search finds
-##   write [--anyway] NAME... writes each card's file and its Oracle Data entry, refusing a
-##                            card with anything it cannot read unless told --anyway
+##   write [--anyway] NAME... writes each card's Card Spec file (.card, engine ADR 0130) and its
+##                            Oracle Data entry, refusing a card already in Content, a file
+##                            already there, and a card with anything it cannot read unless
+##                            told --anyway
 ##   record                   fetches the Oracle Data of every card file that has none
 ##   review FILE...           each card file's generated rules text beside its Oracle text
+##   check PATH...            each Card Spec file's generated rules text, or each problem with
+##                            its line, failing if any has one: run it after every edit to a
+##                            card written by hand; PATH is res:// or from the project's folder
 ##   creature-types           rewrites the engine's CreatureTypes from Scryfall's catalog of
 ##                            creature types (CR 205.3m), saying what was added or removed
 
-const USAGE: String = "Usage: card_tool.gd -- primitives | fetch NAME... | search QUERY | write [--anyway] NAME... | record | review FILE... | creature-types"
+const USAGE: String = "Usage: card_tool.gd -- primitives | fetch NAME... | search QUERY | write [--anyway] NAME... | record | review FILE... | check PATH... | creature-types"
 const CONTENT: String = "res://content/cards/"
 const ENGINE_SOURCE: String = "res://addons/modmox_rules/src/"
 ## The engine's folders that cards are composed from.
@@ -52,6 +57,8 @@ func _run() -> void:
 			succeeded = await _record()
 		"review":
 			succeeded = _review(rest)
+		"check":
+			succeeded = _check(rest)
 		"creature-types":
 			succeeded = await _creature_types()
 		_:
@@ -142,7 +149,11 @@ func _write(arguments: PackedStringArray) -> bool:
 			succeeded = false
 			continue
 		var folder: String = CONTENT + reading.folder + "/"
-		var path: String = folder + reading.file_name + ".tres"
+		var path: String = folder + reading.file_name + "." + CardSpecLoader.EXTENSION
+		if FileAccess.file_exists(path):
+			printerr("%s was not written: %s is already there." % [card_name, path])
+			succeeded = false
+			continue
 		DirAccess.make_dir_recursive_absolute(folder)
 		var error: Error = ResourceSaver.save(reading.definition, path)
 		if error != OK:
@@ -166,6 +177,10 @@ func _record() -> bool:
 		if library.entries.has(key):
 			continue
 		var definition: MmCardDefinition = load(path) as MmCardDefinition
+		if definition == null:
+			printerr("%s could not be read: run check on it." % path)
+			succeeded = false
+			continue
 		var entry: Dictionary = await _entry_named(definition.name)
 		if entry.is_empty():
 			succeeded = false
@@ -184,7 +199,7 @@ func _record() -> bool:
 
 ## Prints each card's generated rules text (ADR 0023) under its Oracle text, for the review
 ## that checks its abilities were composed right (ADR 0040). [param file_names] are card file
-## names without ".tres".
+## names without ".card".
 func _review(file_names: PackedStringArray) -> bool:
 	var library: OracleData = OracleData.new()
 	var paths: Dictionary[String, String] = {}
@@ -196,7 +211,12 @@ func _review(file_names: PackedStringArray) -> bool:
 			printerr("%s: no card file with Oracle Data." % file_name)
 			succeeded = false
 			continue
-		var look: CardLook = CardLook.of_definition(load(paths[file_name]) as MmCardDefinition)
+		var definition: MmCardDefinition = load(paths[file_name]) as MmCardDefinition
+		if definition == null:
+			printerr("%s could not be read: run check on it." % paths[file_name])
+			succeeded = false
+			continue
+		var look: CardLook = CardLook.of_definition(definition)
 		var entry: Dictionary = library.entries[file_name]
 		print("== %s ==" % entry.get("name", file_name))
 		# An Adventurer card's text is on its faces, the creature's then its Adventure's
@@ -218,6 +238,28 @@ func _review(file_names: PackedStringArray) -> bool:
 				print("    " + line)
 		print("")
 	return succeeded
+
+
+## Prints what CardSpecCheck makes of each Card Spec file [param arguments] names, res:// or
+## from the project's folder, for a person writing a card by hand (engine ADR 0130). False
+## when any file is refused or has a problem.
+func _check(arguments: PackedStringArray) -> bool:
+	if arguments.is_empty():
+		printerr(USAGE)
+		return false
+	var failed: int = 0
+	for argument: String in arguments:
+		var check: CardSpecCheck = CardSpecCheck.of_file(ProjectSettings.localize_path(argument))
+		for line: String in check.lines:
+			if check.has_failed:
+				printerr(line)
+			else:
+				print(line)
+		if check.has_failed:
+			failed += 1
+	if arguments.size() > 1:
+		print("Checked %d files: %d with problems." % [arguments.size(), failed])
+	return failed == 0
 
 
 ## The Oracle Data entry for the card named exactly [param card_name], or an empty
@@ -271,7 +313,7 @@ func _description(entry: Dictionary, reading: OracleReading, in_content: Diction
 	elif reading.folder == "":
 		lines.append("file: none, since its first set is not known")
 	else:
-		lines.append("file: %s%s/%s.tres (new)" % [CONTENT, reading.folder, reading.file_name])
+		lines.append("file: %s%s/%s.%s (new)" % [CONTENT, reading.folder, reading.file_name, CardSpecLoader.EXTENSION])
 	lines.append("mana cost: %s" % entry.get("mana_cost", ""))
 	lines.append("type line: %s" % entry.get("type_line", ""))
 	if entry.has("power"):

@@ -1,0 +1,24 @@
+name: Armorcraft Judge
+mana_cost: {3}{G}
+types: Creature — Elf Artificer
+power: 3
+toughness: 3
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: DrawCards
+    amount: Count
+      selection: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: ControlledBy
+            whose: you
+          filter: HasCounters
+            kind: plus_one_plus_one
+    players: You

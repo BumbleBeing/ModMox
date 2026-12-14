@@ -1,0 +1,28 @@
+name: Witness Protection
+mana_cost: {U}
+types: Enchantment — Aura
+rarity: common
+
+ability: Enchant
+  filter: HasCardType
+    card_type: creature
+
+ability: ContinuousStatic
+  effect: LoseAllAbilities
+    affected: AttachedTo
+  effect: SetColors
+    colors: white, green
+    affected: AttachedTo
+  effect: SetCardTypes
+    card_types: creature
+    affected: AttachedTo
+  effect: SetCreatureTypes
+    creature_types: Citizen
+    affected: AttachedTo
+  effect: SetPowerToughness
+    power: 1
+    toughness: 1
+    affected: AttachedTo
+  effect: SetName
+    card_name: Legitimate Businessperson
+    affected: AttachedTo

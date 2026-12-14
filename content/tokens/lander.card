@@ -1,0 +1,19 @@
+name: Lander Token
+types: Artifact — Lander
+rarity: common
+
+ability: Activated
+  mana_cost: {2}
+  cost: Tap
+  cost: SacrificeThis
+  effect: SearchLibrary
+    filter: AllOf
+      filter: HasSupertype
+        supertype: basic
+      filter: HasCardType
+        card_type: land
+    amount: 1
+    reveal: no
+    destination: battlefield
+    tapped: yes
+    instead_destination: battlefield

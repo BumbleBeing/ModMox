@@ -1,0 +1,22 @@
+name: Slagdrill Scrapper
+mana_cost: {R}
+types: Artifact Creature — Robot Scout
+power: 1
+toughness: 2
+rarity: common
+
+ability: Activated
+  mana_cost: {2}
+  cost: Tap
+  cost: SacrificePermanents
+    filter: AllOf
+      filter: Not
+        filter: IsSource
+      filter: AnyOf
+        filter: HasCardType
+          card_type: artifact
+        filter: HasCardType
+          card_type: land
+  effect: DrawCards
+    amount: 1
+    players: You

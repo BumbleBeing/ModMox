@@ -1,0 +1,8 @@
+name: Accorder Paladin
+mana_cost: {1}{W}
+types: Creature — Human Knight
+power: 3
+toughness: 1
+rarity: uncommon
+
+ability: BattleCry

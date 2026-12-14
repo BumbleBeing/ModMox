@@ -1,0 +1,47 @@
+name: Tough Cookie
+mana_cost: {1}{G}
+types: Artifact Creature — Food Golem
+power: 2
+toughness: 2
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/food.card
+
+ability: Activated
+  mana_cost: {2}{G}
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: artifact
+      filter: Not
+        filter: HasCardType
+          card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: AddCardTypes
+      card_types: artifact, creature
+      affected: Target
+    duration: until_end_of_turn
+  effect: CreateContinuous
+    continuous: SetPowerToughness
+      power: 4
+      toughness: 4
+      affected: Target
+    duration: until_end_of_turn
+
+ability: Activated
+  mana_cost: {2}
+  cost: Tap
+  cost: SacrificeThis
+  effect: GainLife
+    amount: 3
+    players: You

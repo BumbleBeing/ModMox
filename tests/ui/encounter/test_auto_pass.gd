@@ -127,7 +127,7 @@ func _stack_object(controller_id: int) -> MmObjectView:
 
 func test_an_emblems_ability_is_a_play_so_a_step_with_a_stop_stops_for_it() -> void:
 	var view: MmPlayerView = _view(MmTurn.Step.DECLARE_BLOCKERS)
-	view.command = [_held(30, (load("res://content/emblems/electromancers_boon.tres") as MmCardDefinition).abilities)]
+	view.command = [_held(30, (load("res://content/emblems/electromancers_boon.card") as MmCardDefinition).abilities)]
 	var decision: PriorityDecision = _priority([ActivateAbilityAction.new(30, 0)])
 	var stops: StepStops = StepStops.new()
 	if not stops.has_stop(HERO, MmTurn.Step.DECLARE_BLOCKERS):
@@ -140,7 +140,7 @@ func test_an_emblems_ability_is_a_play_so_a_step_with_a_stop_stops_for_it() -> v
 
 func test_a_potion_is_a_play_too() -> void:
 	var view: MmPlayerView = _view(MmTurn.Step.PRECOMBAT_MAIN)
-	view.potions = [_held(31, (load("res://content/potions/big_gulp.tres") as MmCardDefinition).abilities)]
+	view.potions = [_held(31, (load("res://content/potions/big_gulp.card") as MmCardDefinition).abilities)]
 	var decision: PriorityDecision = _priority([ActivateAbilityAction.new(31, 0)])
 
 	assert_true(AutoPass.has_plays(decision, view))

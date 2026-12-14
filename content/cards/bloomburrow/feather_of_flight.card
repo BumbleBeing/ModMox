@@ -1,0 +1,29 @@
+name: Feather of Flight
+mana_cost: {1}{W}
+types: Enchantment — Aura
+rarity: uncommon
+
+ability: Flash
+
+ability: Enchant
+  filter: HasCardType
+    card_type: creature
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: DrawCards
+    amount: 1
+    players: You
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 0
+    affected: AttachedTo
+  effect: GainAbilities
+    ability: Flying
+    affected: AttachedTo

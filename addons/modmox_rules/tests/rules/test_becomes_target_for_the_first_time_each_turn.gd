@@ -162,15 +162,13 @@ func test_the_views_copies_and_replays_know_its_first_time_has_passed() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_becomes_target_for_the_first_time_each_turn.tres"
-	assert_eq(ResourceSaver.save(Scenario.valiant(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		Scenario.valiant(), "test_becomes_target_for_the_first_time_each_turn")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var trigger: BecomesTargetTrigger = (loaded.abilities[0] as TriggeredAbility).trigger as BecomesTargetTrigger
-	assert_true(trigger.is_first_time_each_turn)
-	assert_eq(trigger.whose, MmTrigger.Whose.YOU)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var trigger: BecomesTargetTrigger = (loaded.abilities[0] as TriggeredAbility).trigger as BecomesTargetTrigger
+		assert_true(trigger.is_first_time_each_turn)
+		assert_eq(trigger.whose, MmTrigger.Whose.YOU)
 
 
 # --- Helpers ---------------------------------------------------------------------------

@@ -1,0 +1,12 @@
+name: Remove Soul
+mana_cost: {1}{U}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: spells
+  effect: Counter
+    selection: Target

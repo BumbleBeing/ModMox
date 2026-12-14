@@ -1,0 +1,33 @@
+name: Scythecat Cub
+mana_cost: {1}{G}
+types: Creature — Cat
+power: 2
+toughness: 2
+rarity: rare
+
+ability: Trample
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: HasCardType
+      card_type: land
+    whose: you
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  effect: Instead
+    condition: TimesResolvedThisTurn
+      times: 2
+    effect: PutCounters
+      kind: plus_one_plus_one
+      amount: 1
+      recipients: Target
+    instead: DoubleCounters
+      kind: plus_one_plus_one
+      recipients: Target

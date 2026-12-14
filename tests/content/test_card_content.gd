@@ -17,54 +17,9 @@ func test_every_card_file_is_a_named_card_definition() -> void:
 			assert_ne(card.name, "", "%s has no name." % path)
 
 
-func test_no_two_cards_share_a_sub_resource() -> void:
-	# Copying a sub-resource in the Inspector can leave two cards pointing at the same
-	# object, so editing one silently changes the other.
-	var cards: Dictionary[String, MmCardDefinition] = {}
-	for path: String in _find_cards(CONTENT_ROOT):
-		cards[path] = load(path) as MmCardDefinition
-
-	assert_eq(_shared_sub_resources(cards), [])
-
-
-func test_the_sharing_check_catches_a_shared_ability() -> void:
-	var shared: ActivatedAbility = ActivatedAbility.new()
-	var first: MmCardDefinition = MmCardDefinition.new()
-	first.abilities = [shared]
-	var second: MmCardDefinition = MmCardDefinition.new()
-	second.abilities = [shared]
-
-	var conflicts: Array[String] = _shared_sub_resources({"first": first, "second": second})
-
-	assert_eq(conflicts, ["second shares a sub-resource with first"])
-
-
-func test_the_sharing_check_lets_cards_share_a_token_definition_file() -> void:
-	var cat: MmCardDefinition = load("res://content/tokens/cat_1_1_white.tres") as MmCardDefinition
-	var first: MmCardDefinition = MmCardDefinition.new()
-	first.abilities = [Scenario.triggered(Scenario.enters(null), [Scenario.create_tokens(cat)])]
-	var second: MmCardDefinition = MmCardDefinition.new()
-	second.abilities = [Scenario.triggered(Scenario.enters(null), [Scenario.create_tokens(cat)])]
-
-	assert_eq(_shared_sub_resources({"first": first, "second": second}), [])
-
-
-## Describes every sub-resource that belongs to more than one of [param cards].
-func _shared_sub_resources(cards: Dictionary[String, MmCardDefinition]) -> Array[String]:
-	var conflicts: Array[String] = []
-	var owner_by_resource: Dictionary[int, String] = {}
-	for path: String in cards:
-		for sub_resource: Resource in _sub_resources(cards[path]):
-			var key: int = sub_resource.get_instance_id()
-			if owner_by_resource.has(key) and owner_by_resource[key] != path:
-				conflicts.append("%s shares a sub-resource with %s" % [path, owner_by_resource[key]])
-			owner_by_resource[key] = path
-	return conflicts
-
-
 func test_the_basic_lands_are_basic_lands_of_their_own_type() -> void:
 	for land_type: String in BASIC_LANDS:
-		var card: MmCardDefinition = load("%s/alpha/%s.tres" % [CONTENT_ROOT, land_type.to_lower()]) as MmCardDefinition
+		var card: MmCardDefinition = load("%s/alpha/%s.card" % [CONTENT_ROOT, land_type.to_lower()]) as MmCardDefinition
 		assert_eq(card.name, land_type)
 		assert_eq(card.card_types, [MmCardTypes.CardType.LAND])
 		assert_eq(card.supertypes, [MmCardTypes.Supertype.BASIC])
@@ -73,7 +28,7 @@ func test_the_basic_lands_are_basic_lands_of_their_own_type() -> void:
 
 
 func test_a_basic_land_from_content_taps_for_its_mana_in_a_game() -> void:
-	var forest: MmCardDefinition = load(CONTENT_ROOT + "/alpha/forest.tres") as MmCardDefinition
+	var forest: MmCardDefinition = load(CONTENT_ROOT + "/alpha/forest.card") as MmCardDefinition
 	var engine: MmEngine = MmEngine.start(_setup_with_deck_of(forest))
 
 	var in_library: MmGameObject = engine.hero().library.objects()[0]
@@ -1695,6 +1650,35 @@ func test_twinshot_sniper_channels_from_the_hand_to_deal_2_damage_as_the_discard
 	assert_eq(Scenario.permanent_named(engine, hero.id, "Twinshot Sniper"), -1, "Never cast.")
 
 
+func test_reinforced_ronin_attacks_at_once_and_returns_to_hand_at_your_end_step_to_channel() -> void:
+	var yours: Array[MmCardDefinition] = [
+		Scenario.creature("Ember Elf", 1, 1, [Scenario.tap_for_mana(MmMana.Type.RED, 1)]),
+		Scenario.creature("Cinder Elf", 1, 1, [Scenario.tap_for_mana(MmMana.Type.RED, 1)])]
+	var hand: Array[MmCardDefinition] = [Scenario.free_copy(_card("kamigawa_neon_dynasty", "reinforced_ronin"))]
+	var engine: MmEngine = Scenario.hero_main(yours, hand)
+	assert_not_null(engine, "No seed gave the needed hand.")
+	var hero: MmPlayer = engine.hero()
+	assert_eq(Scenario.cast_and_resolve(engine, "Reinforced Ronin"), "")
+	var ronin: int = Scenario.permanent_named(engine, hero.id, "Reinforced Ronin")
+	assert_ne(ronin, -1)
+	assert_eq(Scenario.play_until_step(engine, 3, MmTurn.Step.DECLARE_ATTACKERS), "")
+	assert_true((engine.pending_decision() as DeclareAttackersDecision).candidate_ids.has(ronin), "Haste.")
+
+	assert_eq(Scenario.play_until_step(engine, 3, MmTurn.Step.END), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	assert_eq(Scenario.permanent_named(engine, hero.id, "Reinforced Ronin"), -1)
+	var in_hand: int = Scenario.card_in_hand(engine, hero, "Reinforced Ronin")
+	assert_ne(in_hand, -1, "Returned to its owner's hand.")
+
+	var hand_size: int = hero.hand.size()
+	var library: int = hero.library.size()
+	assert_eq(Scenario.activate(engine, in_hand), "", "Channel {1}{R}, paid by the two Elves.")
+	assert_ne(Scenario.card_in_graveyard(engine, hero, "Reinforced Ronin"), -1, "Discarded to channel it.")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	assert_eq(hero.hand.size(), hand_size, "One card out, one drawn.")
+	assert_eq(hero.library.size(), library - 1)
+
+
 func test_combat_courier_sacrificed_after_its_unearth_is_exiled_and_still_draws() -> void:
 	var courier: MmCardDefinition = Scenario.free_copy(_card("the_brothers_war", "combat_courier"))
 	var ritual: MmCardDefinition = Scenario.instant("Ritual", Scenario.mana_cost(0), [], [Scenario.add_mana(MmMana.Type.BLUE, 5)])
@@ -1888,7 +1872,7 @@ func test_exemplar_of_light_grows_as_life_is_gained_and_draws_from_its_own_count
 
 func test_guiding_hydra_enters_with_x_counters_and_spreads_one_at_the_beginning_of_combat() -> void:
 	# Engine ADR 0076: {X}{W}, a 1/0 that enters with X +1/+1 counters.
-	var hydra: MmCardDefinition = load("res://content/cards/reality_fracture/guiding_hydra.tres") as MmCardDefinition
+	var hydra: MmCardDefinition = load("res://content/cards/reality_fracture/guiding_hydra.card") as MmCardDefinition
 	var hero: Array[MmCardDefinition] = [Scenario.mana_bird(), Scenario.mana_bird("Second Bird")]
 	var hand: Array[MmCardDefinition] = [hydra]
 	var no_cards: Array[MmCardDefinition] = []
@@ -1989,7 +1973,7 @@ func test_ingenious_prodigy_trades_a_counter_for_a_card_at_upkeep_only_while_it_
 
 func test_the_clue_token_is_a_colorless_clue_artifact_that_sacrifices_itself_for_a_card() -> void:
 	# CR 111.10f.
-	var clue: MmCardDefinition = load("res://content/tokens/clue.tres") as MmCardDefinition
+	var clue: MmCardDefinition = load("res://content/tokens/clue.card") as MmCardDefinition
 	var printed: MmCharacteristics = MmCharacteristics.printed(clue)
 	assert_eq(printed.name, "Clue Token", "CR 111.4.")
 	assert_eq(printed.card_types, [MmCardTypes.CardType.ARTIFACT] as Array[MmCardTypes.CardType])
@@ -2015,7 +1999,7 @@ func test_the_clue_token_is_a_colorless_clue_artifact_that_sacrifices_itself_for
 
 func test_the_blood_token_is_a_colorless_blood_artifact_that_discards_and_sacrifices_itself_for_a_card() -> void:
 	# CR 111.10g, engine ADR 0072's addendum.
-	var blood: MmCardDefinition = load("res://content/tokens/blood.tres") as MmCardDefinition
+	var blood: MmCardDefinition = load("res://content/tokens/blood.card") as MmCardDefinition
 	var printed: MmCharacteristics = MmCharacteristics.printed(blood)
 	assert_eq(printed.name, "Blood Token", "CR 111.4.")
 	assert_eq(printed.card_types, [MmCardTypes.CardType.ARTIFACT] as Array[MmCardTypes.CardType])
@@ -2047,7 +2031,7 @@ func test_the_blood_token_is_a_colorless_blood_artifact_that_discards_and_sacrif
 
 func test_the_map_token_is_a_colorless_map_artifact_that_sacrifices_itself_to_have_a_creature_explore() -> void:
 	# CR 111.10, 701.44a, engine ADR 0090. Autoplay keeps a nonland card an explore reveals.
-	var map: MmCardDefinition = load("res://content/tokens/map.tres") as MmCardDefinition
+	var map: MmCardDefinition = load("res://content/tokens/map.card") as MmCardDefinition
 	var printed: MmCharacteristics = MmCharacteristics.printed(map)
 	assert_eq(printed.name, "Map Token", "CR 111.4.")
 	assert_eq(printed.card_types, [MmCardTypes.CardType.ARTIFACT] as Array[MmCardTypes.CardType])
@@ -2102,7 +2086,7 @@ func test_brackish_blunder_creates_a_map_only_when_the_creature_it_returned_was_
 
 func test_the_treasure_token_is_a_colorless_treasure_artifact_that_sacrifices_itself_for_one_mana_of_any_color() -> void:
 	# CR 111.10a, engine ADR 0072.
-	var treasure: MmCardDefinition = load("res://content/tokens/treasure.tres") as MmCardDefinition
+	var treasure: MmCardDefinition = load("res://content/tokens/treasure.card") as MmCardDefinition
 	var printed: MmCharacteristics = MmCharacteristics.printed(treasure)
 	assert_eq(printed.name, "Treasure Token", "CR 111.4.")
 	assert_eq(printed.card_types, [MmCardTypes.CardType.ARTIFACT] as Array[MmCardTypes.CardType])
@@ -2201,7 +2185,7 @@ func test_oltec_matterweaver_makes_a_gnome_then_copies_a_treasure() -> void:
 	# Engine ADR 0046: with no artifact token to copy, the copy mode can't be chosen and the
 	# Gnome is made without asking. Then the Gnome and the Treasure may each be copied (CR 707.2).
 	var weavers: Array[MmCardDefinition] = [Scenario.free_copy(_card("the_big_score", "oltec_matterweaver"))]
-	var treasure: MmCardDefinition = load("res://content/tokens/treasure.tres") as MmCardDefinition
+	var treasure: MmCardDefinition = load("res://content/tokens/treasure.card") as MmCardDefinition
 	var held: Array[MmCardDefinition] = [Scenario.creature("Bear", 2, 2), Scenario.creature("Ox", 2, 4),
 		Scenario.free_tokens("Hoard", treasure)]
 	var no_cards: Array[MmCardDefinition] = []
@@ -2369,6 +2353,55 @@ func test_makeshift_mauler_is_cast_only_by_exiling_a_creature_card_from_the_grav
 	assert_ne(Scenario.card_in_graveyard(engine, engine.hero(), "Gift"), -1)
 	assert_eq(Scenario.resolve_stack(engine), "")
 	assert_ne(Scenario.permanent_named(engine, engine.hero().id, mauler.name), -1)
+
+
+func test_magmatic_insight_is_cast_only_by_discarding_a_land_card_and_draws_two() -> void:
+	# CR 601.2f-h, 118.3, engine ADR 0086: its additional cost, a DiscardCardsCost of a land
+	# card, must be payable for it to be offered, and is asked once it is on the stack.
+	var insight: MmCardDefinition = Scenario.free_copy(_card("magic_origins", "magmatic_insight"))
+	var filler: MmCardDefinition = Scenario.vanilla("Card")
+	var landless: MmEngine = _insight_ready(Scenario.cycled([insight, filler]), 0)
+	assert_eq(Scenario.cast_index(landless.pending_decision() as PriorityDecision,
+		Scenario.card_in_hand(landless, landless.hero(), insight.name)), -1, "No land card to discard.")
+
+	var engine: MmEngine = _insight_ready(Scenario.cycled([insight, filler, _alpha("mountain"), _alpha("forest")]), 2)
+	var hero: MmPlayer = engine.hero()
+	var lands: Array[int] = _land_cards_in_hand(engine)
+	var hand: int = hero.hand.size()
+
+	assert_eq(Scenario.cast(engine, Scenario.card_in_hand(engine, hero, insight.name)), "")
+
+	var discard: ChooseCardsToDiscardDecision = engine.pending_decision() as ChooseCardsToDiscardDecision
+	assert_not_null(discard, "The cost asks which land card to discard.")
+	assert_eq(discard.count, 1)
+	assert_eq(discard.candidate_ids, lands, "Only the land cards: no Card, and not the Insight on the stack.")
+	var land: String = engine.game_state().characteristics_of(engine.game_state().object(lands[0])).name
+	assert_eq(engine.submit([lands[0]]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(hero.hand.size(), hand, "The Insight and a land card left the hand, and two cards were drawn.")
+	assert_eq(Scenario.names(engine, hero.graveyard), [land, insight.name])
+
+
+## The Hero in their first main phase holding Magmatic Insight and at least [param lands] land
+## cards, from [param cards], with no land played.
+func _insight_ready(cards: Array[MmCardDefinition], lands: int) -> MmEngine:
+	var engine: MmEngine = Scenario.find_engine(Scenario.setup_with(cards, Scenario.copies(Scenario.vanilla("Card"), 40)),
+		func(running: MmEngine) -> bool:
+			return Scenario.play_until_step(running, 1, MmTurn.Step.PRECOMBAT_MAIN) == "" \
+				and Scenario.card_in_hand(running, running.hero(), "Magmatic Insight") != -1 \
+				and _land_cards_in_hand(running).size() >= lands)
+	assert_not_null(engine, "No seed gave the needed hand.")
+	return engine
+
+
+## The land cards in the Hero's hand, in its order.
+func _land_cards_in_hand(engine: MmEngine) -> Array[int]:
+	var lands: Array[int] = []
+	for card: MmGameObject in engine.hero().hand.objects():
+		if engine.game_state().characteristics_of(card).has_card_type(MmCardTypes.CardType.LAND):
+			lands.append(card.id)
+	return lands
 
 
 func test_rust_harvester_exiles_only_an_artifact_card_and_deals_its_grown_power_or_its_last_power_once_gone() -> void:
@@ -2812,7 +2845,7 @@ func test_guard_change_puts_a_monster_role_on_a_creature_that_gives_it_one_one_a
 	assert_eq(engine.game_state().object(role).attached_to_object_id, bear)
 	assert_eq(Scenario.pt(engine, bear), [3, 3])
 	assert_true(Scenario.now(engine, bear).has_ability(TrampleAbility))
-	var definition: MmCardDefinition = load("res://content/tokens/monster_role.tres") as MmCardDefinition
+	var definition: MmCardDefinition = load("res://content/tokens/monster_role.card") as MmCardDefinition
 	assert_eq(AbilityText.of_card(definition.abilities, definition.card_types, definition.supertypes, definition.name),
 		"Enchant creature\nEnchanted creature gets +1/+1. Enchanted creature has trample.")
 
@@ -3081,7 +3114,7 @@ func _free_spell_of_mana_value(card_name: String, mana_value: int) -> MmCardDefi
 
 
 func _card(set_name: String, file_name: String) -> MmCardDefinition:
-	return load("%s/%s/%s.tres" % [CONTENT_ROOT, set_name, file_name]) as MmCardDefinition
+	return load("%s/%s/%s.card" % [CONTENT_ROOT, set_name, file_name]) as MmCardDefinition
 
 
 ## The Hero in their first main phase with one basic land of [param land_file] in play and
@@ -3114,34 +3147,13 @@ func _setup_with_deck_of(card: MmCardDefinition) -> MmEncounterSetup:
 	return setup
 
 
-## Every Resource reachable from [param root] through its properties, arrays included.
-func _sub_resources(root: Resource) -> Array[Resource]:
-	var found: Array[Resource] = []
-	for property: Dictionary in root.get_property_list():
-		if not (property["usage"] & PROPERTY_USAGE_STORAGE):
-			continue
-		var value: Variant = root.get(property["name"])
-		var candidates: Array = value if value is Array else [value]
-		for candidate: Variant in candidates:
-			if candidate is Resource and not (candidate is Script) and not _is_own_file(candidate as Resource):
-				found.append(candidate as Resource)
-				found.append_array(_sub_resources(candidate as Resource))
-	return found
-
-
-## Whether [param resource] is saved as a file of its own, such as a Token Definition in
-## content/tokens/, which cards share on purpose (engine ADR 0044).
-func _is_own_file(resource: Resource) -> bool:
-	return resource.resource_path != "" and not resource.resource_path.contains("::")
-
-
 func _find_cards(dir_path: String) -> PackedStringArray:
 	var found: PackedStringArray = PackedStringArray()
 	var dir: DirAccess = DirAccess.open(dir_path)
 	if dir == null:
 		return found
 	for file_name: String in dir.get_files():
-		if file_name.ends_with(".tres"):
+		if file_name.ends_with(".card"):
 			found.append(dir_path.path_join(file_name))
 	for sub_dir: String in dir.get_directories():
 		found.append_array(_find_cards(dir_path.path_join(sub_dir)))

@@ -1,0 +1,6 @@
+name: Memnite
+mana_cost: {0}
+types: Artifact Creature — Construct
+power: 1
+toughness: 1
+rarity: uncommon

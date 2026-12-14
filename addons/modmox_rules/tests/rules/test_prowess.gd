@@ -63,16 +63,13 @@ func test_a_copy_of_a_spell_triggers_nothing() -> void:
 
 
 func test_prowess_is_saved_with_its_card() -> void:
-	var path: String = "user://test_prowess.tres"
-	assert_eq(ResourceSaver.save(Scenario.monk(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(Scenario.monk(), "test_prowess")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var prowess: ProwessAbility = loaded.abilities[0] as ProwessAbility
-	assert_not_null(prowess)
-	assert_eq((prowess.trigger as SpellCastTrigger).whose, MmTrigger.Whose.YOU)
-	assert_eq(prowess.effects.size(), 1)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var prowess: ProwessAbility = loaded.abilities[0] as ProwessAbility
+		assert_not_null(prowess)
+		assert_eq((prowess.trigger as SpellCastTrigger).whose, MmTrigger.Whose.YOU)
+		assert_eq(prowess.effects.size(), 1)
 
 
 # --- Helpers ---------------------------------------------------------------------------

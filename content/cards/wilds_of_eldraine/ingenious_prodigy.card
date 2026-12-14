@@ -1,0 +1,27 @@
+name: Ingenious Prodigy
+mana_cost: {X}{U}
+types: Creature — Human Wizard
+power: 0
+toughness: 1
+rarity: rare
+
+ability: Skulk
+
+ability: EntersWithCounters
+  kind: plus_one_plus_one
+  amount: ChosenX
+
+ability: Triggered
+  trigger: StepBegan
+    step: upkeep
+    whose: you
+  condition: SelectionMatches
+    selection: Source
+    filter: HasCounters
+      kind: plus_one_plus_one
+  effect: MayPay
+    cost: RemoveCounters
+      kind: plus_one_plus_one
+    effect: DrawCards
+      amount: 1
+      players: You

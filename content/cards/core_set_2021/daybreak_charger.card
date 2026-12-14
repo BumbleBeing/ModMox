@@ -1,0 +1,23 @@
+name: Daybreak Charger
+mana_cost: {1}{W}
+types: Creature — Unicorn
+power: 3
+toughness: 1
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 2
+      toughness: 0
+      affected: Target
+    duration: until_end_of_turn

@@ -1,0 +1,16 @@
+name: Spirited Companion
+mana_cost: {1}{W}
+types: Enchantment Creature — Dog
+power: 1
+toughness: 1
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: DrawCards
+    amount: 1
+    players: You

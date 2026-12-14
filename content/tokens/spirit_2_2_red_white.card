@@ -1,0 +1,6 @@
+name: Spirit Token
+types: Creature — Spirit
+power: 2
+toughness: 2
+color_indicator: red, white
+rarity: common

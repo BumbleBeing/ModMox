@@ -1,0 +1,31 @@
+name: Omen of the Hunt
+mana_cost: {2}{G}
+types: Enchantment
+rarity: common
+
+ability: Flash
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: May
+    effect: SearchLibrary
+      filter: AllOf
+        filter: HasSupertype
+          supertype: basic
+        filter: HasCardType
+          card_type: land
+      amount: 1
+      reveal: no
+      destination: battlefield
+      tapped: yes
+      instead_destination: battlefield
+
+ability: Activated
+  mana_cost: {2}{G}
+  cost: SacrificeThis
+  effect: Scry
+    amount: 2

@@ -1,0 +1,15 @@
+name: Lava Coil
+mana_cost: {1}{R}
+types: Sorcery
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 4
+    recipients: Target
+  effect: ExileInsteadOfDying
+    affected: Target

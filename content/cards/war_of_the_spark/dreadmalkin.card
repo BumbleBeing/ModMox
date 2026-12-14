@@ -1,0 +1,21 @@
+name: Dreadmalkin
+mana_cost: {B}
+types: Creature — Zombie Cat
+power: 1
+toughness: 1
+rarity: uncommon
+
+ability: Menace
+
+ability: Activated
+  mana_cost: {2}{B}
+  cost: SacrificePermanents
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsSource
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 2
+    recipients: Source

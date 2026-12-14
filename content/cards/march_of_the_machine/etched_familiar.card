@@ -1,0 +1,19 @@
+name: Etched Familiar
+mana_cost: {2}{B}
+types: Artifact Creature — Phyrexian Fox
+power: 3
+toughness: 2
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: IsSource
+    whose: any
+  effect: LoseLife
+    amount: 2
+    players: EachOpponent
+  effect: GainLife
+    amount: 2
+    players: You

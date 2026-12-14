@@ -84,14 +84,12 @@ func test_both_players_see_that_it_is_every_creature_type() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_becoming_every_creature_type.tres"
-	assert_eq(ResourceSaver.save(_vault(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		_vault(), "test_becoming_every_creature_type")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var effects: Array[MmEffect] = (loaded.abilities[0] as ActivatedAbility).effects
-	assert_true((effects[1] as CreateContinuousEffect).continuous is EveryCreatureTypeContinuousEffect)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var effects: Array[MmEffect] = (loaded.abilities[0] as ActivatedAbility).effects
+		assert_true((effects[1] as CreateContinuousEffect).continuous is EveryCreatureTypeContinuousEffect)
 
 
 # --- Helpers ---------------------------------------------------------------------------

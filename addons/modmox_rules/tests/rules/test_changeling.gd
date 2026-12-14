@@ -108,13 +108,11 @@ func test_both_players_see_that_it_is_every_creature_type() -> void:
 
 
 func test_changeling_is_saved_with_its_card() -> void:
-	var path: String = "user://test_changeling.tres"
-	assert_eq(ResourceSaver.save(Scenario.changeling(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		Scenario.changeling(), "test_changeling")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	assert_true(loaded.abilities[0] is ChangelingAbility)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		assert_true(loaded.abilities[0] is ChangelingAbility)
 
 
 # --- Helpers ---------------------------------------------------------------------------

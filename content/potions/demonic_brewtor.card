@@ -1,0 +1,11 @@
+name: Demonic Brewtor
+rarity: mythic
+
+ability: Activated
+  cost: UseUp
+  effect: SearchLibrary
+    amount: 1
+    reveal: no
+    destination: hand
+    instead_destination: battlefield
+  sorcery_speed: yes

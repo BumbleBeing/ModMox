@@ -1,0 +1,12 @@
+name: Frontier Bivouac
+types: Land
+rarity: uncommon
+
+ability: EntersTapped
+
+ability: Activated
+  cost: Tap
+  effect: AddMana
+    mana_type: colorless
+    amount: 1
+    color_choices: green, blue, red

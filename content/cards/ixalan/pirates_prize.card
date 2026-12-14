@@ -1,0 +1,11 @@
+name: Pirate's Prize
+mana_cost: {3}{U}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  effect: DrawCards
+    amount: 2
+    players: You
+  effect: CreateToken
+    token: res://content/tokens/treasure.card

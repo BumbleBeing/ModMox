@@ -117,14 +117,11 @@ func test_a_copy_and_a_replay_ask_the_same_explore() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_explore.tres"
-	assert_eq(ResourceSaver.save(Scenario.map(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(Scenario.map(), "test_explore")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var explores: ExploreEffect = (loaded.abilities[0] as ActivatedAbility).effects[0] as ExploreEffect
-	assert_true(explores.selection is TargetSelection)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var explores: ExploreEffect = (loaded.abilities[0] as ActivatedAbility).effects[0] as ExploreEffect
+		assert_true(explores.selection is TargetSelection)
 
 
 func _bear() -> MmCardDefinition:

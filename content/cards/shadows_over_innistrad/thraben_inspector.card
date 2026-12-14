@@ -1,0 +1,15 @@
+name: Thraben Inspector
+mana_cost: {W}
+types: Creature — Human Soldier
+power: 1
+toughness: 2
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/clue.card

@@ -1,0 +1,36 @@
+name: Bushwhack
+mana_cost: {G}
+types: Sorcery
+rarity: uncommon
+
+ability: Spell
+  mode:
+    effect: SearchLibrary
+      filter: AllOf
+        filter: HasSupertype
+          supertype: basic
+        filter: HasCardType
+          card_type: land
+      amount: 1
+      destination: hand
+      instead_destination: battlefield
+  mode:
+    target:
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: ControlledBy
+          whose: you
+      among: players_and_permanents
+    target:
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: Not
+          filter: ControlledBy
+            whose: you
+      among: players_and_permanents
+    effect: Fight
+      creature: Target
+      other: Target
+        target_index: 1

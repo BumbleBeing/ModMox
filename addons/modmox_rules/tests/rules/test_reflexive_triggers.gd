@@ -116,17 +116,14 @@ func test_it_still_triggers_after_its_source_has_left_the_battlefield() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_reflexive_triggers.tres"
-	assert_eq(ResourceSaver.save(Scenario.trawler(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(Scenario.trawler(), "test_reflexive_triggers")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var paying: MayPayEffect = (loaded.abilities[0] as TriggeredAbility).effects[0] as MayPayEffect
-	assert_true(paying.cost is ExileFromGraveyardCost)
-	var returns: ReflexiveTriggerEffect = paying.effect as ReflexiveTriggerEffect
-	assert_eq([returns.ability.targets.size(), returns.ability.effects.size()], [1, 1])
-	assert_null(returns.ability.trigger)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var paying: MayPayEffect = (loaded.abilities[0] as TriggeredAbility).effects[0] as MayPayEffect
+		assert_true(paying.cost is ExileFromGraveyardCost)
+		var returns: ReflexiveTriggerEffect = paying.effect as ReflexiveTriggerEffect
+		assert_eq([returns.ability.targets.size(), returns.ability.effects.size()], [1, 1])
+		assert_null(returns.ability.trigger)
 
 
 func test_a_reflexive_trigger_effect_reaches_nothing_of_its_own_ability() -> void:

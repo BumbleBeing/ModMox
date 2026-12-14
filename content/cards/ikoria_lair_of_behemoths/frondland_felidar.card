@@ -1,0 +1,28 @@
+name: Frondland Felidar
+mana_cost: {2}{G}{W}
+types: Creature — Cat Beast
+power: 3
+toughness: 5
+rarity: rare
+
+ability: Vigilance
+
+ability: ContinuousStatic
+  effect: GainAbilities
+    ability: Activated
+      mana_cost: {1}
+      cost: Tap
+      target:
+        filter: HasCardType
+          card_type: creature
+        among: players_and_permanents
+      effect: Tap
+        selection: Target
+    affected: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: ControlledBy
+          whose: you
+        filter: HasAbility
+          ability_kind: VigilanceAbility

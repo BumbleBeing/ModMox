@@ -1,0 +1,14 @@
+name: Assemble the Players
+mana_cost: {1}{W}
+types: Enchantment
+rarity: rare
+
+ability: LookAtTopOfLibrary
+
+ability: CastFromTopOfLibrary
+  filter: AllOf
+    filter: HasCardType
+      card_type: creature
+    filter: Power
+      comparison: or_less
+      amount: 2

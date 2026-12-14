@@ -1,0 +1,30 @@
+name: Gingerbrute
+mana_cost: {1}
+types: Artifact Creature — Food Golem
+power: 1
+toughness: 1
+rarity: common
+
+ability: Haste
+
+ability: Activated
+  mana_cost: {1}
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: CantBeBlockedBy
+        blockers: Not
+          filter: AllOf
+            filter: HasCardType
+              card_type: creature
+            filter: HasAbility
+              ability_kind: HasteAbility
+      affected: Source
+    duration: until_end_of_turn
+
+ability: Activated
+  mana_cost: {2}
+  cost: Tap
+  cost: SacrificeThis
+  effect: GainLife
+    amount: 3
+    players: You

@@ -1,0 +1,16 @@
+name: Gravewatch Helm
+rarity: common
+
+ability: Activated
+  mana_cost: {1}{B}
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: OwnedBy
+        whose: you
+    among: graveyard_cards
+  effect: ReturnToHand
+    selection: Target
+  once_each_game: yes
+  sorcery_speed: yes

@@ -3,8 +3,8 @@ extends RefCounted
 ## well shaped unless a test spoils it: an Armor Icon of its slot's, drawn already, and a
 ## price of 200.
 
-const DIVINERS_BOON: String = "res://content/emblems/diviners_boon.tres"
-const ELECTROMANCERS_BOON: String = "res://content/emblems/electromancers_boon.tres"
+const DIVINERS_BOON: String = "res://content/emblems/diviners_boon.card"
+const ELECTROMANCERS_BOON: String = "res://content/emblems/electromancers_boon.card"
 const ICONS: Dictionary[Armor.Slot, String] = {
 	Armor.Slot.HELM: "res://ui/sprites/armor/lionsguard_helm.png",
 	Armor.Slot.CUIRASS: "res://ui/sprites/armor/sunwardens_cuirass.png",

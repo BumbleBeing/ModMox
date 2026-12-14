@@ -1,0 +1,29 @@
+name: Angel of Invention
+mana_cost: {3}{W}{W}
+types: Creature — Angel
+power: 2
+toughness: 1
+rarity: mythic
+
+ability: Flying
+
+ability: Vigilance
+
+ability: Lifelink
+
+ability: Fabricate
+  count: 2
+  servo: res://content/tokens/servo_1_1_colorless.card
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 1
+    affected: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: ControlledBy
+          whose: you
+        filter: Not
+          filter: IsSource

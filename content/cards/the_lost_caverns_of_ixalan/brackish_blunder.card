@@ -1,0 +1,18 @@
+name: Brackish Blunder
+mana_cost: {1}{U}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: ReturnToHand
+    selection: Target
+  effect: If
+    condition: SelectionMatches
+      selection: Target
+      filter: IsTapped
+    effect: CreateToken
+      token: res://content/tokens/map.card

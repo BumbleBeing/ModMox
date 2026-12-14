@@ -75,16 +75,14 @@ func test_an_opponents_creature_attacking_alone_triggers_nothing() -> void:
 
 
 func test_exalted_is_saved_with_its_card() -> void:
-	var path: String = "user://test_exalted.tres"
-	assert_eq(ResourceSaver.save(Scenario.squire(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		Scenario.squire(), "test_exalted")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var exalted: ExaltedAbility = loaded.abilities[0] as ExaltedAbility
-	assert_not_null(exalted)
-	assert_true((exalted.trigger as AttackersDeclaredTrigger).alone)
-	assert_eq(exalted.effects.size(), 1)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var exalted: ExaltedAbility = loaded.abilities[0] as ExaltedAbility
+		assert_not_null(exalted)
+		assert_true((exalted.trigger as AttackersDeclaredTrigger).alone)
+		assert_eq(exalted.effects.size(), 1)
 
 
 # --- Helpers ---------------------------------------------------------------------------

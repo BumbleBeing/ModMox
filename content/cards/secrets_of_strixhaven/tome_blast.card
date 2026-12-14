@@ -1,0 +1,19 @@
+name: Tome Blast
+mana_cost: {1}{R}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+        whose: any
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 2
+    recipients: Target
+
+ability: Flashback
+  mana_cost: {4}{R}

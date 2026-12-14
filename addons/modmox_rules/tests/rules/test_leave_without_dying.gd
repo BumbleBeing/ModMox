@@ -82,16 +82,14 @@ func test_an_opponents_creature_leaving_triggers_nothing() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_leave_without_dying.tres"
-	assert_eq(ResourceSaver.save(Scenario.port_mage(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		Scenario.port_mage(), "test_leave_without_dying")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var trigger: ZoneChangeTrigger = (loaded.abilities[0] as TriggeredAbility).trigger as ZoneChangeTrigger
-	assert_true(trigger.is_one_or_more)
-	assert_true(trigger.is_except_to_zone)
-	assert_eq(trigger.destination, ZoneChangeTrigger.Zone.GRAVEYARD)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var trigger: ZoneChangeTrigger = (loaded.abilities[0] as TriggeredAbility).trigger as ZoneChangeTrigger
+		assert_true(trigger.is_one_or_more)
+		assert_true(trigger.is_except_to_zone)
+		assert_eq(trigger.destination, ZoneChangeTrigger.Zone.GRAVEYARD)
 
 
 # --- Helpers ---------------------------------------------------------------------------

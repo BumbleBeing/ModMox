@@ -1,0 +1,19 @@
+name: Chitin Gravestalker
+mana_cost: {5}{B}
+types: Creature — Insect Warrior
+power: 5
+toughness: 4
+rarity: common
+
+ability: CostReduction
+  amount: CardsInZone
+    zone: graveyard
+    whose: you
+    filter: AnyOf
+      filter: HasCardType
+        card_type: artifact
+      filter: HasCardType
+        card_type: creature
+
+ability: Cycling
+  mana_cost: {2}

@@ -89,15 +89,13 @@ func test_a_copy_and_a_replay_keep_it() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_cant_block_this_turn.tres"
-	assert_eq(ResourceSaver.save(Scenario.free_scare(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		Scenario.free_scare(), "test_cant_block_this_turn")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var scare: CantBlockThisTurnEffect = (loaded.abilities[0] as SpellAbility).effects[0] as CantBlockThisTurnEffect
-	assert_not_null(scare)
-	assert_true(scare.selection is TargetSelection)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var scare: CantBlockThisTurnEffect = (loaded.abilities[0] as SpellAbility).effects[0] as CantBlockThisTurnEffect
+		assert_not_null(scare)
+		assert_true(scare.selection is TargetSelection)
 
 
 # --- Helpers ---------------------------------------------------------------------------

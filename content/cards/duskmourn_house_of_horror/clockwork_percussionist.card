@@ -1,0 +1,21 @@
+name: Clockwork Percussionist
+mana_cost: {R}
+types: Artifact Creature — Monkey Toy
+power: 1
+toughness: 1
+rarity: common
+
+ability: Haste
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: IsSource
+    whose: any
+  effect: ExileTopOfLibrary
+    amount: 1
+    players: You
+  effect: MayPlayExiled
+    selection: MovedCards
+    duration: your_next_turn

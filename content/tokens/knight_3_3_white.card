@@ -1,0 +1,6 @@
+name: Knight Token
+types: Creature — Knight
+power: 3
+toughness: 3
+color_indicator: white
+rarity: common

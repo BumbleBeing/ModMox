@@ -1,0 +1,21 @@
+name: Abrade
+mana_cost: {1}{R}
+types: Instant
+rarity: uncommon
+
+ability: Spell
+  mode:
+    target:
+      filter: HasCardType
+        card_type: creature
+      among: players_and_permanents
+    effect: DealDamage
+      amount: 3
+      recipients: Target
+  mode:
+    target:
+      filter: HasCardType
+        card_type: artifact
+      among: players_and_permanents
+    effect: Destroy
+      selection: Target

@@ -1,0 +1,19 @@
+name: Benalish Marshal
+mana_cost: {W}{W}{W}
+types: Creature — Human Knight
+power: 3
+toughness: 3
+rarity: rare
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 1
+    affected: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: ControlledBy
+          whose: you
+        filter: Not
+          filter: IsSource

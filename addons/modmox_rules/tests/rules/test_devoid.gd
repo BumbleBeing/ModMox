@@ -79,13 +79,11 @@ func test_after_losing_all_abilities_it_is_still_colorless() -> void:
 
 
 func test_devoid_is_saved_with_its_card() -> void:
-	var path: String = "user://test_devoid.tres"
-	assert_eq(ResourceSaver.save(_shade("Shade", [DevoidAbility.new()]), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		_shade("Shade", [DevoidAbility.new()]), "test_devoid")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	assert_true(loaded.abilities[0] is DevoidAbility)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		assert_true(loaded.abilities[0] is DevoidAbility)
 
 
 # --- Helpers ---------------------------------------------------------------------------

@@ -1,0 +1,13 @@
+name: Fogbrew
+rarity: common
+
+ability: Activated
+  cost: UseUp
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: PreventDamage
+    uses: all_this_turn
+    recipients: Target
+    prevents_damage_they_deal: yes

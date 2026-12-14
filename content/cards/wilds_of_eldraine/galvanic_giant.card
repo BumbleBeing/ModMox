@@ -1,0 +1,40 @@
+name: Galvanic Giant
+mana_cost: {3}{U}
+types: Creature — Giant Wizard
+power: 3
+toughness: 3
+rarity: uncommon
+
+ability: Triggered
+  trigger: SpellCast
+    filter: ManaValue
+      comparison: or_greater
+      amount: 5
+    whose: you
+    during_whose_turn: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: opponent
+    among: players_and_permanents
+  effect: Tap
+    selection: Target
+  effect: PutCounters
+    kind: stun
+    amount: 1
+    recipients: Target
+
+adventure:
+  name: Storm Reading
+  mana_cost: {5}{U}{U}
+  types: Instant — Adventure
+  rarity: common
+  ability: Spell
+    effect: DrawCards
+      amount: 4
+      players: You
+    effect: Discard
+      amount: 2
+      players: You

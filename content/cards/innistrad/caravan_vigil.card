@@ -1,0 +1,19 @@
+name: Caravan Vigil
+mana_cost: {G}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  effect: SearchLibrary
+    filter: AllOf
+      filter: HasSupertype
+        supertype: basic
+      filter: HasCardType
+        card_type: land
+    amount: 1
+    destination: hand
+    instead_condition: DiedThisTurn
+      filter: HasCardType
+        card_type: creature
+      whose: any
+    instead_destination: battlefield

@@ -1,0 +1,19 @@
+name: Otterball Antics
+mana_cost: {1}{U}
+types: Sorcery
+rarity: uncommon
+
+ability: Spell
+  effect: CreateToken
+    token: res://content/tokens/otter_1_1_blue_red_prowess.card
+  effect: If
+    condition: CastFromZone
+      zone: hand
+      anywhere_but: yes
+    effect: PutCounters
+      kind: plus_one_plus_one
+      amount: 1
+      recipients: MovedCards
+
+ability: Flashback
+  mana_cost: {3}{U}

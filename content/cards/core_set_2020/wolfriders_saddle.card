@@ -1,0 +1,28 @@
+name: Wolfrider's Saddle
+mana_cost: {3}{G}
+types: Artifact — Equipment
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/wolf_2_2_green.card
+  effect: Attach
+    attachment: Source
+    to: MovedCards
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 1
+    affected: AttachedTo
+  effect: GainAbilities
+    ability: CantBeBlockedByMoreThanOne
+    affected: AttachedTo
+
+ability: Equip
+  mana_cost: {3}

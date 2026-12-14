@@ -1,0 +1,28 @@
+name: Wildwood Scourge
+mana_cost: {X}{G}
+types: Creature — Hydra
+power: 0
+toughness: 0
+rarity: uncommon
+
+ability: EntersWithCounters
+  kind: plus_one_plus_one
+  amount: ChosenX
+
+ability: Triggered
+  trigger: CountersPut
+    kind: plus_one_plus_one
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsSource
+      filter: Not
+        filter: HasSubtype
+          subtype: Hydra
+    whose: you
+    by_whose: any
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Source

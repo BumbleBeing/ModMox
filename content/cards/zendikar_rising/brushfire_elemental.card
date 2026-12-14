@@ -1,0 +1,30 @@
+name: Brushfire Elemental
+mana_cost: {R}{G}
+types: Creature — Elemental
+power: 1
+toughness: 1
+rarity: uncommon
+
+ability: Haste
+
+ability: CantBeBlockedBy
+  blockers: AllOf
+    filter: HasCardType
+      card_type: creature
+    filter: Power
+      comparison: or_less
+      amount: 2
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: HasCardType
+      card_type: land
+    whose: you
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 2
+      toughness: 2
+      affected: Source
+    duration: until_end_of_turn

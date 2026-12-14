@@ -1,0 +1,23 @@
+name: Fulminous Forte
+mana_cost: {2}{R}
+types: Instant
+rarity: uncommon
+
+ability: Spell
+  mode:
+    effect: DealDamage
+      amount: 1
+      recipients: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: ControlledBy
+            whose: opponent
+  mode:
+    target:
+      filter: HasCardType
+        card_type: creature
+      among: players_and_permanents
+    effect: DealDamage
+      amount: 5
+      recipients: Target

@@ -153,7 +153,7 @@ func test_each_half_of_reconfigure_has_its_own_row_and_the_card_calls_itself_thi
 
 func test_a_potion_is_answered_by_a_click_glows_green_and_reads_without_a_cost() -> void:
 	var view: MmPlayerView = _view()
-	var potion: MmObjectView = _held(31, "Big Gulp", (load("res://content/potions/big_gulp.tres") as MmCardDefinition).abilities)
+	var potion: MmObjectView = _held(31, "Big Gulp", (load("res://content/potions/big_gulp.card") as MmCardDefinition).abilities)
 	potion.potion_index = 0
 	view.potions = [potion]
 	var decision: PriorityDecision = PriorityDecision.new(HERO, [
@@ -549,6 +549,27 @@ func test_a_card_cast_from_the_graveyard_is_clicked_in_its_window_and_its_pile_g
 	assert_eq(_kinds(clicks), {30: [DecisionClicks.Kind.PLAY]})
 
 
+func test_a_card_with_flashback_and_escape_has_a_click_in_its_window_for_each_cast() -> void:
+	# Engine ADR 0131, game ADR 0049's addendum: each is its own cast, clicked as flashback is.
+	var view: MmPlayerView = _view()
+	var cunning: MmObjectView = _card(30, "Cunning")
+	var two_others: Array[MmCost] = [Scenario.exile_other_cards(2)]
+	cunning.abilities = [Scenario.flashback(Scenario.mana_cost(1)), Scenario.escape(Scenario.mana_cost(2), two_others)]
+	view.graveyards[HERO] = [cunning]
+	var decision: PriorityDecision = PriorityDecision.new(HERO, [PassAction.new(), CastSpellAction.new(30),
+		CastSpellAction.new(30, false, false, false, false, 0, false, true)] as Array[MmAction])
+
+	var clicks: DecisionClicks = DecisionClicks.of(decision, view)
+
+	assert_eq(clicks.piles(), ["hero_graveyard"] as Array[String])
+	assert_eq(clicks.pile_kind_of("hero_graveyard"), DecisionClicks.Kind.PLAY)
+	var answers: Array[int] = []
+	for option: ClickOption in clicks.options_of(30):
+		answers.append(option.answer)
+	assert_eq(answers, [1, 2] as Array[int], "One click casts it with flashback, the other for its escape cost.")
+	assert_eq(clicks.hand_options_of(30).size(), 0, "It is not in the hand.")
+
+
 func test_an_ability_of_a_card_in_the_graveyard_is_clicked_in_its_window_and_its_pile_glows_purple() -> void:
 	# Engine ADR 0094: Sanitarium Skeleton's, clicked as flashback is (game ADR 0049).
 	var view: MmPlayerView = _view()
@@ -656,9 +677,9 @@ func test_a_treasure_has_a_row_for_each_color_in_wubrg_order_reading_add_and_its
 	assert_eq(_kinds(clicks), {40: [DecisionClicks.Kind.MANA]}, "One source of mana, glowing blue.")
 
 
-## A Treasure on the battlefield, as content/tokens/treasure.tres makes it.
+## A Treasure on the battlefield, as content/tokens/treasure.card makes it.
 func _treasure(id: int) -> MmObjectView:
-	var definition: MmCardDefinition = load("res://content/tokens/treasure.tres") as MmCardDefinition
+	var definition: MmCardDefinition = load("res://content/tokens/treasure.card") as MmCardDefinition
 	var seen: MmObjectView = _card(id, definition.name)
 	seen.card_types = definition.card_types.duplicate()
 	seen.abilities = definition.abilities.duplicate()

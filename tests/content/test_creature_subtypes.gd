@@ -26,12 +26,12 @@ func test_every_printed_creature_subtype_is_a_creature_type() -> void:
 	assert_gt(checked, 20, "The scan found the creatures.")
 
 
-## Every .tres file under [param folder].
+## Every Card Spec file (.card) under [param folder].
 func _files(folder: String) -> Array[String]:
 	var found: Array[String] = []
 	for sub: String in DirAccess.get_directories_at(folder):
 		found.append_array(_files(folder + sub + "/"))
 	for file: String in DirAccess.get_files_at(folder):
-		if file.ends_with(".tres"):
+		if file.ends_with(".card"):
 			found.append(folder + file)
 	return found

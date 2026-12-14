@@ -61,9 +61,9 @@ func test_in_a_run_the_armor_worn_and_the_villain_met_name_their_emblems_picture
 	assert_eq(_names(request.setup().villain.emblems), ["Lion's Roar"] as Array[String])
 	assert_eq(pictures[met.emblems[0]].art_key, "brimaz_king_of_oreskos")
 	assert_null(pictures[met.emblems[0]].sprite)
-	var worn_emblem: MmCardDefinition = load("res://content/emblems/seers_cuirass.tres")
+	var worn_emblem: MmCardDefinition = load("res://content/emblems/seers_cuirass.card")
 	assert_eq(pictures[worn_emblem].sprite, worn.icon)
-	assert_false(pictures.has(load("res://content/emblems/seers_helm.tres") as MmCardDefinition), "Held but not Worn.")
+	assert_false(pictures.has(load("res://content/emblems/seers_helm.card") as MmCardDefinition), "Held but not Worn.")
 	assert_eq(pictures.size(), 2, "Playtest Bolt was granted none.")
 
 

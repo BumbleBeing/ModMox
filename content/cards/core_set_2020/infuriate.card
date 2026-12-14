@@ -1,0 +1,16 @@
+name: Infuriate
+mana_cost: {R}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 3
+      toughness: 2
+      affected: Target
+    duration: until_end_of_turn

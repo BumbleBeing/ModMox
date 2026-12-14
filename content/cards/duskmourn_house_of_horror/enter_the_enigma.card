@@ -1,0 +1,18 @@
+name: Enter the Enigma
+mana_cost: {U}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: CantBeBlocked
+      affected: Target
+    duration: until_end_of_turn
+  effect: DrawCards
+    amount: 1
+    players: You

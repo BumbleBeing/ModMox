@@ -1,0 +1,13 @@
+name: Fear of Isolation
+mana_cost: {1}{U}
+types: Enchantment Creature — Nightmare
+power: 2
+toughness: 3
+rarity: uncommon
+
+ability: AdditionalCost
+  cost: ReturnPermanents
+    filter: ControlledBy
+      whose: you
+
+ability: Flying

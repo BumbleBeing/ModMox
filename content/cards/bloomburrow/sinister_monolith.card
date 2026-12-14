@@ -1,0 +1,25 @@
+name: Sinister Monolith
+mana_cost: {3}{B}
+types: Artifact
+rarity: uncommon
+
+ability: Triggered
+  trigger: StepBegan
+    step: beginning_of_combat
+    whose: you
+  effect: LoseLife
+    amount: 1
+    players: EachOpponent
+  effect: GainLife
+    amount: 1
+    players: You
+
+ability: Activated
+  cost: Tap
+  cost: PayLife
+    amount: 2
+  cost: SacrificeThis
+  effect: DrawCards
+    amount: 2
+    players: You
+  sorcery_speed: yes

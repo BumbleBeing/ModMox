@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" path="res://ui/sprites/armor/cindercast_helm.png" id="1_d4uo6"]
 [ext_resource type="Script" path="res://run/armor.gd" id="2_eghkf"]
 [ext_resource type="Script" path="res://run/starting_conditions/starting_condition.gd" id="3_xsycp"]
-[ext_resource type="Resource" path="res://content/emblems/cindercast_helm.tres" id="4_aymvn"]
+[ext_resource type="Resource" path="res://content/emblems/cindercast_helm.card" id="4_aymvn"]
 [ext_resource type="Script" path="res://run/starting_conditions/emblem_starting_condition.gd" id="5_mevxu"]
 
 [sub_resource type="Resource" id="Resource_76go1"]

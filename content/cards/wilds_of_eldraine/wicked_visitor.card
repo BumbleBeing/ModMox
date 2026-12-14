@@ -1,0 +1,17 @@
+name: Wicked Visitor
+mana_cost: {1}{B}
+types: Creature — Nightmare
+power: 2
+toughness: 2
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: HasCardType
+      card_type: enchantment
+    whose: you
+  effect: LoseLife
+    amount: 1
+    players: EachOpponent

@@ -1,0 +1,12 @@
+name: No More Lies
+mana_cost: {W}{U}
+types: Instant
+rarity: uncommon
+
+ability: Spell
+  target:
+    among: spells
+  effect: Counter
+    selection: Target
+    unless_paid: {3}
+    exiled_instead: yes

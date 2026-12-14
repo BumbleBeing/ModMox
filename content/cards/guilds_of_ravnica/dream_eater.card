@@ -1,0 +1,35 @@
+name: Dream Eater
+mana_cost: {4}{U}{U}
+types: Creature — Nightmare Sphinx
+power: 4
+toughness: 3
+rarity: mythic
+
+ability: Flash
+
+ability: Flying
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: Surveil
+    amount: 4
+  effect: ReflexiveTrigger
+    ability:
+      target:
+        filter: AllOf
+          filter: Not
+            filter: IsPlayer
+              whose: any
+          filter: Not
+            filter: HasCardType
+              card_type: land
+          filter: ControlledBy
+            whose: opponent
+        among: players_and_permanents
+      effect: May
+        effect: ReturnToHand
+          selection: Target

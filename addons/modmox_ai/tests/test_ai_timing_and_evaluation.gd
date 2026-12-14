@@ -103,7 +103,7 @@ func test_a_one_shot_token_is_worth_about_a_cheap_card_in_hand() -> void:
 	# a card of mana value 1 is in hand, not the 50 a noncreature permanent card is.
 	var tokens: Array[MmCardDefinition] = []
 	for file_name: String in ["treasure", "clue", "map"]:
-		tokens.append(load("res://content/tokens/%s.tres" % file_name) as MmCardDefinition)
+		tokens.append(load("res://content/tokens/%s.card" % file_name) as MmCardDefinition)
 	var lasting: MmCardDefinition = Scenario.treasure()
 	lasting.name = "Lasting Token"
 	lasting.abilities = [Scenario.tap_for_mana(MmMana.Type.WHITE, 1)]

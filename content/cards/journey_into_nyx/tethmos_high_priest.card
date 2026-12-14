@@ -1,0 +1,26 @@
+name: Tethmos High Priest
+mana_cost: {2}{W}
+types: Creature — Cat Cleric
+power: 2
+toughness: 3
+rarity: uncommon
+
+ability: Triggered
+  trigger: SpellCast
+    filter: Targets
+      filter: IsSource
+    whose: you
+    during_whose_turn: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: OwnedBy
+        whose: you
+      filter: ManaValue
+        comparison: or_less
+        amount: 2
+    among: graveyard_cards
+  effect: ReturnToBattlefield
+    selection: Target
+    counter_kind: plus_one_plus_one

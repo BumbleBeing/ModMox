@@ -33,7 +33,7 @@ func test_it_says_yes_exiles_the_cheapest_creature_card_and_returns_the_dearest_
 
 func test_it_sacrifices_a_treasure_for_a_counter_on_its_own_creature_and_a_card() -> void:
 	var hoarder: MmCardDefinition = Scenario.creature("Bear", 2, 2,
-		[Scenario.triggered(Scenario.enters(IsSourceFilter.new()), [Scenario.create_tokens(load("res://content/tokens/treasure.tres"))])])
+		[Scenario.triggered(Scenario.enters(IsSourceFilter.new()), [Scenario.create_tokens(load("res://content/tokens/treasure.card"))])])
 	for agent: AiAgent in [AiAgent.new(null, AiAgent.Mode.CHEAP), AiAgent.new(null, AiAgent.Mode.FULL, AiDifficulty.easy()),
 			AiAgent.new()]:
 		var engine: MmEngine = AiScenario.ready_with([hoarder], [Scenario.creature("Ogre", 3, 3)], [Scenario.mechan()])

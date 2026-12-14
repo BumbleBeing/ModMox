@@ -1,0 +1,8 @@
+name: Giant Spider
+mana_cost: {3}{G}
+types: Creature — Spider
+power: 2
+toughness: 4
+rarity: common
+
+ability: Reach

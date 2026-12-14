@@ -1,0 +1,18 @@
+name: Raid Bombardment
+mana_cost: {2}{R}
+types: Enchantment
+rarity: common
+
+ability: Triggered
+  trigger: AttackersDeclared
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Power
+        comparison: or_less
+        amount: 2
+    whose: you
+    each: yes
+  effect: DealDamage
+    amount: 1
+    recipients: DefendingPlayer

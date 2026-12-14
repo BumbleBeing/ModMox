@@ -1,0 +1,8 @@
+name: Mist-Cloaked Herald
+mana_cost: {U}
+types: Creature — Merfolk Warrior
+power: 1
+toughness: 1
+rarity: common
+
+ability: CantBeBlocked

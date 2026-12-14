@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" path="res://ui/sprites/armor/cindercast_greaves.png" id="1_x0idw"]
 [ext_resource type="Script" path="res://run/armor.gd" id="2_hbaht"]
 [ext_resource type="Script" path="res://run/starting_conditions/starting_condition.gd" id="3_p6883"]
-[ext_resource type="Resource" path="res://content/emblems/cindercast_greaves.tres" id="4_s8a62"]
+[ext_resource type="Resource" path="res://content/emblems/cindercast_greaves.card" id="4_s8a62"]
 [ext_resource type="Script" path="res://run/starting_conditions/emblem_starting_condition.gd" id="5_26nod"]
 
 [sub_resource type="Resource" id="Resource_hymwd"]

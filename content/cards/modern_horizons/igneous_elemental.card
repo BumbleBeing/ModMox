@@ -1,0 +1,31 @@
+name: Igneous Elemental
+mana_cost: {4}{R}{R}
+types: Creature — Elemental
+power: 4
+toughness: 3
+rarity: common
+
+ability: CostReduction
+  amount: 2
+  condition: ValueAtLeast
+    value: CardsInZone
+      zone: graveyard
+      whose: you
+      filter: HasCardType
+        card_type: land
+    amount: 1
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: May
+    effect: DealDamage
+      amount: 2
+      recipients: Target

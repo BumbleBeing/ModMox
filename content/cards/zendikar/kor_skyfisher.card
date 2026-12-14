@@ -1,0 +1,19 @@
+name: Kor Skyfisher
+mana_cost: {1}{W}
+types: Creature — Kor Soldier
+power: 2
+toughness: 3
+rarity: common
+
+ability: Flying
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: ReturnToHand
+    selection: Chosen
+      filter: ControlledBy
+        whose: you

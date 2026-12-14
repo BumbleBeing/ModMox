@@ -1,0 +1,23 @@
+name: Minecart Daredevil
+mana_cost: {2}{R}
+types: Creature — Dwarf Knight
+power: 4
+toughness: 2
+rarity: common
+
+adventure:
+  name: Ride the Rails
+  mana_cost: {1}{R}
+  types: Instant — Adventure
+  rarity: common
+  ability: Spell
+    target:
+      filter: HasCardType
+        card_type: creature
+      among: players_and_permanents
+    effect: CreateContinuous
+      continuous: ModifyPowerToughness
+        power: 2
+        toughness: 1
+        affected: Target
+      duration: until_end_of_turn

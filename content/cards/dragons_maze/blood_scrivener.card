@@ -1,0 +1,17 @@
+name: Blood Scrivener
+mana_cost: {1}{B}
+types: Creature — Zombie Wizard
+power: 2
+toughness: 1
+rarity: rare
+
+ability: DrawReplacement
+  condition: ValueAtMost
+    value: HandSize
+      players: You
+  instead: DrawCards
+    amount: 2
+    players: You
+  instead: LoseLife
+    amount: 1
+    players: You

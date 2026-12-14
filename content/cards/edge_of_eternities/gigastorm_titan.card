@@ -1,0 +1,10 @@
+name: Gigastorm Titan
+mana_cost: {4}{U}
+types: Creature — Elemental
+power: 4
+toughness: 4
+rarity: uncommon
+
+ability: CostReduction
+  amount: 3
+  condition: CastAnotherSpellThisTurn

@@ -72,15 +72,13 @@ func test_a_replay_discards_the_same_hand() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_discard_hand_cost.tres"
-	assert_eq(ResourceSaver.save(Scenario.rummage(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		Scenario.rummage(), "test_discard_hand_cost")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var costs: Array[MmCost] = (loaded.abilities[0] as ActivatedAbility).costs
-	assert_true(costs[0] is DiscardHandCost)
-	assert_true(costs[1] is SacrificeThisCost)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var costs: Array[MmCost] = (loaded.abilities[0] as ActivatedAbility).costs
+		assert_true(costs[0] is DiscardHandCost)
+		assert_true(costs[1] is SacrificeThisCost)
 
 
 # --- Helpers ---------------------------------------------------------------------------

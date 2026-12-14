@@ -1,0 +1,28 @@
+name: Deem Worthy
+mana_cost: {4}{R}
+types: Instant
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 7
+    recipients: Target
+
+ability: Cycling
+  mana_cost: {3}{R}
+
+ability: Triggered
+  trigger: Cycled
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: May
+    effect: DealDamage
+      amount: 2
+      recipients: Target
+  triggered_from_graveyard: yes

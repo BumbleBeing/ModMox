@@ -1,0 +1,17 @@
+name: Something Worth Saving
+mana_cost: {1}{G}
+types: Instant
+rarity: common
+
+ability: Spell
+  effect: Mill
+    amount: 4
+    players: You
+  effect: May
+    effect: ReturnToHand
+      selection: Chosen
+        filter: IsPermanent
+        from_among: MovedCards
+  effect: GainLife
+    amount: 1
+    players: You

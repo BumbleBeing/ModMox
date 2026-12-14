@@ -1,0 +1,12 @@
+name: Twinning Tonic
+rarity: rare
+
+ability: Activated
+  cost: UseUp
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: CreateTokenCopy
+    selection: Target
+  sorcery_speed: yes

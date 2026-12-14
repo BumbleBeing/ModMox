@@ -1,0 +1,19 @@
+name: Prodigal Sorcerer
+mana_cost: {2}{U}
+types: Creature — Human Wizard Sorcerer
+power: 1
+toughness: 1
+rarity: common
+
+ability: Activated
+  cost: Tap
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+        whose: any
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 1
+    recipients: Target

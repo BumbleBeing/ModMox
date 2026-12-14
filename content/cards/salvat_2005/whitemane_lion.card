@@ -1,0 +1,22 @@
+name: Whitemane Lion
+mana_cost: {1}{W}
+types: Creature — Cat
+power: 2
+toughness: 2
+rarity: common
+
+ability: Flash
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: ReturnToHand
+    selection: Chosen
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: ControlledBy
+          whose: you

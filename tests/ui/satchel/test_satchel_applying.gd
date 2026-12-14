@@ -10,7 +10,7 @@ const Page := SatchelEntries.Page
 const NoChange: GDScript = preload("res://tests/ui/deckbuilder/support/no_change_modification.gd")
 const Sample := preload("res://tests/support/dilemma_sample.gd")
 const Walk := preload("res://tests/support/chaos_walk.gd")
-const CARDS: String = "res://content/cards/alpha/%s.tres"
+const CARDS: String = "res://content/cards/alpha/%s.card"
 const VIOLENT: String = "res://content/mods/violent.tres"
 const NOMADS: String = "res://content/mods/nomads.tres"
 ## The sample Collection, in the order taken in.

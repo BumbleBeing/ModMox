@@ -1,0 +1,42 @@
+name: Wayspeaker Bodyguard
+mana_cost: {3}{W}
+types: Creature — Orc Monk
+power: 3
+toughness: 4
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: Not
+        filter: HasCardType
+          card_type: land
+      filter: IsPermanent
+      filter: ManaValue
+        comparison: or_less
+        amount: 2
+      filter: OwnedBy
+        whose: you
+    among: graveyard_cards
+  effect: ReturnToHand
+    selection: Target
+
+ability: Triggered
+  trigger: SpellCast
+    whose: you
+    nth_each_turn: 2
+    during_whose_turn: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: opponent
+    among: players_and_permanents
+  effect: Tap
+    selection: Target

@@ -1,0 +1,21 @@
+name: Gearsmith Prodigy
+mana_cost: {U}
+types: Creature — Human Artificer
+power: 1
+toughness: 2
+rarity: common
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 0
+    affected: Source
+  condition: ValueAtLeast
+    value: Count
+      selection: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: artifact
+          filter: ControlledBy
+            whose: you
+    amount: 1

@@ -1,0 +1,23 @@
+name: Traveling Minister
+mana_cost: {W}
+types: Creature — Human Cleric
+power: 1
+toughness: 1
+rarity: common
+
+ability: Activated
+  cost: Tap
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: 0
+      affected: Target
+    duration: until_end_of_turn
+  effect: GainLife
+    amount: 1
+    players: You
+  sorcery_speed: yes

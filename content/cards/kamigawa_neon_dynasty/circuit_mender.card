@@ -1,0 +1,26 @@
+name: Circuit Mender
+mana_cost: {3}
+types: Artifact Creature — Insect
+power: 2
+toughness: 3
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: GainLife
+    amount: 2
+    players: You
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: any
+    filter: IsSource
+    whose: any
+  effect: DrawCards
+    amount: 1
+    players: You

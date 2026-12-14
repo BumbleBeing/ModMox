@@ -1,0 +1,21 @@
+name: Cultbrand Cinder
+mana_cost: {4}{B/R}
+types: Creature — Elemental Shaman
+power: 3
+toughness: 3
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: PutCounters
+    kind: minus_one_minus_one
+    amount: 1
+    recipients: Target

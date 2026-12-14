@@ -1,0 +1,24 @@
+name: Wary Thespian
+mana_cost: {1}{G}
+types: Creature — Cat Druid
+power: 3
+toughness: 1
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: Surveil
+    amount: 1
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: IsSource
+    whose: any
+  effect: Surveil
+    amount: 1

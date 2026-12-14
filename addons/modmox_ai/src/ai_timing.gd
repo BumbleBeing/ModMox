@@ -366,6 +366,14 @@ static func effects_of_action(state: MmGameState, action: MmAction) -> Array[MmE
 	return unwrapped(effects)
 
 
+## Whether [param effects] do nothing but add mana, and there is at least one.
+static func only_adds_mana(effects: Array[MmEffect]) -> bool:
+	for effect: MmEffect in effects:
+		if not effect is AddManaEffect:
+			return false
+	return not effects.is_empty()
+
+
 ## The ability [param action] activates, or null if it activates none.
 static func activated_ability_of(state: MmGameState, action: MmAction) -> ActivatedAbility:
 	var activate: ActivateAbilityAction = action as ActivateAbilityAction

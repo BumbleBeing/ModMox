@@ -3,9 +3,9 @@
 # checks into build/smoke/: an encounter (Portraits, the player panels), the deckbuilder
 # (card faces with their art), the Stage Map (Map Backdrop, Scenery), the Credits and Art
 # Attribution (the art manifests). Each run's output is searched for errors, the build must
-# hold each file the game reads that is not a resource (no picture shows credits.txt: the
-# roll starts below the screen), and the game's own log must be in its ModMox user
-# directory. Needs a display.
+# hold each file the game reads that only an include filter carries, a Card Spec among them
+# (no picture shows credits.txt: the roll starts below the screen), and the game's own log
+# must be in its ModMox user directory. Needs a display.
 #
 #   tools/export/smoke.sh
 set -euo pipefail
@@ -47,8 +47,9 @@ shot stage_map --stage-map --run-seed=7 --stage=white
 shot credits --credits
 shot art_attribution --credits --page=art
 # The files test_export.gd's KNOWN_READS names: the pck's index holds each path it carries.
+# A Card Spec (.card) is carried as it is, never remapped (engine ADR 0130).
 for read in content/credits/credits.txt content/art/art.json content/art/emblems/art.json \
-		ui/sprites/portraits/art.json ui/sprites/portraits/breath.json; do
+		ui/sprites/portraits/art.json ui/sprites/portraits/breath.json content/emblems/playtest_bolt.card; do
 	if ! grep -qaF "$read" "$game"; then
 		echo "The build does not carry $read" >&2
 		failed=1

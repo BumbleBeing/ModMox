@@ -1,0 +1,19 @@
+name: Mischievous Chimera
+mana_cost: {U}{R}
+types: Enchantment Creature — Chimera
+power: 2
+toughness: 2
+rarity: uncommon
+
+ability: Flying
+
+ability: Triggered
+  trigger: SpellCast
+    whose: you
+    nth_each_turn: 1
+    during_whose_turn: opponent
+  effect: DealDamage
+    amount: 1
+    recipients: EachOpponent
+  effect: Scry
+    amount: 1

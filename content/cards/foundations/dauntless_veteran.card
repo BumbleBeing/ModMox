@@ -1,0 +1,22 @@
+name: Dauntless Veteran
+mana_cost: {1}{W}{W}
+types: Creature — Human Soldier
+power: 2
+toughness: 2
+rarity: uncommon
+
+ability: Triggered
+  trigger: AttackersDeclared
+    filter: IsSource
+    whose: you
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: 1
+      affected: Each
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: ControlledBy
+            whose: you
+    duration: until_end_of_turn

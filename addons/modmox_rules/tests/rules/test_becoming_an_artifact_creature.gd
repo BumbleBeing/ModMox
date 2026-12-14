@@ -86,16 +86,14 @@ func test_a_creature_already_is_no_target() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_becoming_an_artifact_creature.tres"
-	assert_eq(ResourceSaver.save(Scenario.free_animate(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		Scenario.free_animate(), "test_becoming_an_artifact_creature")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var becomes: CreateContinuousEffect = (loaded.abilities[0] as SpellAbility).effects[0] as CreateContinuousEffect
-	assert_eq(becomes.duration, CreateContinuousEffect.Duration.INDEFINITELY)
-	assert_eq((becomes.continuous as AddCardTypesContinuousEffect).card_types,
-		[CardType.ARTIFACT, CardType.CREATURE] as Array[CardType])
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var becomes: CreateContinuousEffect = (loaded.abilities[0] as SpellAbility).effects[0] as CreateContinuousEffect
+		assert_eq(becomes.duration, CreateContinuousEffect.Duration.INDEFINITELY)
+		assert_eq((becomes.continuous as AddCardTypesContinuousEffect).card_types,
+			[CardType.ARTIFACT, CardType.CREATURE] as Array[CardType])
 
 
 func _trinket() -> MmCardDefinition:

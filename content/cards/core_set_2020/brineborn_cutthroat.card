@@ -1,0 +1,17 @@
+name: Brineborn Cutthroat
+mana_cost: {1}{U}
+types: Creature — Merfolk Pirate
+power: 2
+toughness: 1
+rarity: uncommon
+
+ability: Flash
+
+ability: Triggered
+  trigger: SpellCast
+    whose: you
+    during_whose_turn: opponent
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Source

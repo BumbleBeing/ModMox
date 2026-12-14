@@ -1,0 +1,18 @@
+name: Dockside Chef
+mana_cost: {B}
+types: Enchantment Creature — Human Citizen
+power: 1
+toughness: 2
+rarity: uncommon
+
+ability: Activated
+  mana_cost: {1}{B}
+  cost: SacrificePermanents
+    filter: AnyOf
+      filter: HasCardType
+        card_type: artifact
+      filter: HasCardType
+        card_type: creature
+  effect: DrawCards
+    amount: 1
+    players: You

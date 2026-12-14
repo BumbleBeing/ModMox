@@ -1,0 +1,20 @@
+name: Witching Well
+mana_cost: {U}
+types: Artifact
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: Scry
+    amount: 2
+
+ability: Activated
+  mana_cost: {3}{U}
+  cost: SacrificeThis
+  effect: DrawCards
+    amount: 2
+    players: You

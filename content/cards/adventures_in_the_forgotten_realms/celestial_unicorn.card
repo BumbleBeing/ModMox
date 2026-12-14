@@ -1,0 +1,14 @@
+name: Celestial Unicorn
+mana_cost: {2}{W}
+types: Creature — Unicorn
+power: 3
+toughness: 2
+rarity: common
+
+ability: Triggered
+  trigger: LifeGained
+    whose: you
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Source

@@ -1,0 +1,20 @@
+name: Leonin Snarecaster
+mana_cost: {1}{W}
+types: Creature — Cat Soldier
+power: 2
+toughness: 1
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: May
+    effect: Tap
+      selection: Target

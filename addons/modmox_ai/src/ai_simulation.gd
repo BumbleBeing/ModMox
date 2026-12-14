@@ -55,14 +55,16 @@ static func score_answer(copy: MmEngine, answer: Variant, player_id: int, profil
 ## Repeat Plan (glossary): the same ability is activated again, each time once the last
 ## activation has resolved and [param player_id] has priority, for as long as the engine
 ## still offers it in the same step. Returns how many times the answer was submitted; 0 if
-## the first was rejected or rewound (_was_rewound()).
-static func submit_plan(copy: MmEngine, answer: Variant, repeats: int, player_id: int, profile: AiProfile) -> int:
+## the first was rejected or rewound (_was_rewound()). [param player_id]'s targets go to
+## [param favored_target_ids] first (AiAgent.favored_target_ids).
+static func submit_plan(copy: MmEngine, answer: Variant, repeats: int, player_id: int, profile: AiProfile,
+		favored_target_ids: Array[int] = []) -> int:
 	var first: PriorityDecision = copy.pending_decision() as PriorityDecision
 	var activate: ActivateAbilityAction = null
 	if repeats > 1 and first != null and answer is int:
 		activate = first.actions[answer as int] as ActivateAbilityAction
 	var answered_before: int = copy.decision_count()
-	if copy.submit(answer) != "" or _was_rewound(copy, answered_before, player_id, profile):
+	if copy.submit(answer) != "" or _was_rewound(copy, answered_before, player_id, profile, favored_target_ids):
 		return 0
 	if activate == null:
 		return 1
@@ -70,7 +72,7 @@ static func submit_plan(copy: MmEngine, answer: Variant, repeats: int, player_id
 	var game_turn: int = copy.game_state().game_turn
 	var made: int = 1
 	while made < repeats:
-		_play_until_resolved(copy, player_id, profile, activate)
+		_play_until_resolved(copy, player_id, profile, activate, favored_target_ids)
 		var state: MmGameState = copy.game_state()
 		var pending: PriorityDecision = copy.pending_decision() as PriorityDecision
 		if copy.has_failed() or copy.is_over() or pending == null or pending.player_id != player_id \
@@ -85,8 +87,9 @@ static func submit_plan(copy: MmEngine, answer: Variant, repeats: int, player_id
 
 ## Plays [param copy] on with CHEAP Agents until none of [param activate]'s activations is
 ## left on the stack and [param player_id] has priority, or the step ends.
-static func _play_until_resolved(copy: MmEngine, player_id: int, profile: AiProfile, activate: ActivateAbilityAction) -> void:
-	var driver: MmEncounterDriver = _cheap_driver(copy, player_id, profile, DECISION_CAP)
+static func _play_until_resolved(copy: MmEngine, player_id: int, profile: AiProfile, activate: ActivateAbilityAction,
+		favored_target_ids: Array[int] = []) -> void:
+	var driver: MmEncounterDriver = _cheap_driver(copy, player_id, profile, DECISION_CAP, 0, favored_target_ids)
 	var start: MmGameState = copy.game_state()
 	var start_turn: int = start.game_turn
 	var start_step: MmTurn.Step = start.step
@@ -108,9 +111,10 @@ static func _play_until_resolved(copy: MmEngine, player_id: int, profile: AiProf
 ## never began (CR 728, ADR 0015), so that the same decision is pending again. CHEAP Agents
 ## pay for it first. Such an answer changes nothing, and given in the real game it would be
 ## rewound there too and asked again, so it is no answer at all.
-static func _was_rewound(copy: MmEngine, answered_before: int, player_id: int, profile: AiProfile) -> bool:
+static func _was_rewound(copy: MmEngine, answered_before: int, player_id: int, profile: AiProfile,
+		favored_target_ids: Array[int] = []) -> bool:
 	if copy.is_casting():
-		_cheap_driver(copy, player_id, profile, DECISION_CAP).run_until(func(running: MmEngine) -> bool:
+		_cheap_driver(copy, player_id, profile, DECISION_CAP, 0, favored_target_ids).run_until(func(running: MmEngine) -> bool:
 			return not running.is_casting())
 	return copy.decision_count() <= answered_before
 
@@ -125,19 +129,29 @@ static func _index_of(decision: PriorityDecision, activate: ActivateAbilityActio
 
 
 ## CHEAP Agents for both players of [param copy]: [param profile] answers for
-## [param player_id], playing no land on [param holds_lands_through_turn] or before; the
-## other player gets the default AI Profile (A180).
+## [param player_id], playing no land on [param holds_lands_through_turn] or before and
+## aiming at [param favored_target_ids] first; the other player gets the default AI Profile
+## (A180).
 static func _cheap_driver(copy: MmEngine, player_id: int, profile: AiProfile, cap: int,
-		holds_lands_through_turn: int = 0) -> MmEncounterDriver:
+		holds_lands_through_turn: int = 0, favored_target_ids: Array[int] = []) -> MmEncounterDriver:
 	var agents: Dictionary[int, MmAgent] = {}
 	var own: AiAgent = AiAgent.new(profile, AiAgent.Mode.CHEAP)
 	own.holds_lands_through_turn = holds_lands_through_turn
+	own.favored_target_ids = favored_target_ids
 	agents[player_id] = own
 	agents[1 - player_id] = AiAgent.new(AiProfile.new(), AiAgent.Mode.CHEAP)
 	var driver: MmEncounterDriver = MmEncounterDriver.new(copy, agents)
 	driver.builds_views = false
 	driver.decision_cap = cap
 	return driver
+
+
+## Plays [param copy] on with CHEAP Agents until [param stop] returns true for it, or the game
+## ends. [param profile] answers for [param player_id], aiming at [param favored_target_ids]
+## first; the other player gets the default AI Profile (A180).
+static func play_until(copy: MmEngine, player_id: int, profile: AiProfile, stop: Callable,
+		favored_target_ids: Array[int] = []) -> void:
+	_cheap_driver(copy, player_id, profile, DECISION_CAP, 0, favored_target_ids).run_until(stop)
 
 
 ## Plays [param copy] on with CHEAP Agents until whatever was just chosen has played out,

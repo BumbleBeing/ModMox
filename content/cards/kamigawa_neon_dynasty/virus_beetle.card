@@ -1,0 +1,16 @@
+name: Virus Beetle
+mana_cost: {1}{B}
+types: Artifact Creature — Insect
+power: 1
+toughness: 1
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: Discard
+    amount: 1
+    players: EachOpponent

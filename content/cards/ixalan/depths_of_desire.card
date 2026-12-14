@@ -1,0 +1,14 @@
+name: Depths of Desire
+mana_cost: {2}{U}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: ReturnToHand
+    selection: Target
+  effect: CreateToken
+    token: res://content/tokens/treasure.card

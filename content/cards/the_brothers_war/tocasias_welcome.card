@@ -1,0 +1,22 @@
+name: Tocasia's Welcome
+mana_cost: {2}{W}
+types: Enchantment
+rarity: rare
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+      filter: ManaValue
+        comparison: or_less
+        amount: 3
+    whose: any
+  effect: DrawCards
+    amount: 1
+    players: You
+  once_each_turn: yes

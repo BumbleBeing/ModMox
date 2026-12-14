@@ -38,7 +38,7 @@ func test_flattened_copy_is_independent_of_later_edits() -> void:
 
 
 func test_flattening_copies_the_cards_own_parts_and_shares_a_token_definition_file() -> void:
-	var cat: MmCardDefinition = load("res://content/tokens/cat_1_1_white.tres") as MmCardDefinition
+	var cat: MmCardDefinition = load("res://content/tokens/cat_1_1_white.card") as MmCardDefinition
 	var create: CreateTokenEffect = CreateTokenEffect.new()
 	create.token = cat
 	var spell: SpellAbility = SpellAbility.new()

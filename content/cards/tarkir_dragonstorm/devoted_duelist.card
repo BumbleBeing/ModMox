@@ -1,0 +1,17 @@
+name: Devoted Duelist
+mana_cost: {1}{R}
+types: Creature — Goblin Monk
+power: 2
+toughness: 1
+rarity: common
+
+ability: Haste
+
+ability: Triggered
+  trigger: SpellCast
+    whose: you
+    nth_each_turn: 2
+    during_whose_turn: any
+  effect: DealDamage
+    amount: 1
+    recipients: EachOpponent

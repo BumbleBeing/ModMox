@@ -1,0 +1,22 @@
+name: Goblin Gaveleer
+mana_cost: {R}
+types: Creature — Goblin Warrior
+power: 1
+toughness: 1
+rarity: common
+
+ability: Trample
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: Product
+      factor: 2
+      value: Count
+        selection: Each
+          filter: AllOf
+            filter: HasSubtype
+              subtype: Equipment
+            filter: IsAttachedTo
+              selection: Source
+    toughness: 0
+    affected: Source

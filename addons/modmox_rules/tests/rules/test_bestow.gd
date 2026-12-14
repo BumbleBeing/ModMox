@@ -148,14 +148,12 @@ func test_a_copy_and_a_replay_keep_it_bestowed() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_bestow.tres"
-	assert_eq(ResourceSaver.save(Scenario.naiad("Naiad", null, Scenario.mana_cost(4, [MmMana.Type.BLUE])), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		Scenario.naiad("Naiad", null, Scenario.mana_cost(4, [MmMana.Type.BLUE])), "test_bestow")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var bestow: BestowAbility = loaded.abilities[0] as BestowAbility
-	assert_eq([bestow.mana_cost.generic, bestow.mana_cost.symbols], [4, [MmMana.Type.BLUE]])
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var bestow: BestowAbility = loaded.abilities[0] as BestowAbility
+		assert_eq([bestow.mana_cost.generic, bestow.mana_cost.symbols], [4, [MmMana.Type.BLUE]])
 
 
 func _bear() -> MmCardDefinition:

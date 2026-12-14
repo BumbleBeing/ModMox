@@ -192,11 +192,11 @@ func _open(hero_emblems: Array[MmCardDefinition] = [],
 		if held.has("Bear") and held.has("Mountain"):
 			break
 	chosen.hero.emblems = [Scenario.emblem("Winds", [FlyingAbility.new()] as Array[MmAbility]),
-		load("res://content/emblems/diviners_boon.tres"), load("res://content/emblems/electromancers_boon.tres")] as Array[MmCardDefinition]
+		load("res://content/emblems/diviners_boon.card"), load("res://content/emblems/electromancers_boon.card")] as Array[MmCardDefinition]
 	if not hero_emblems.is_empty():
 		chosen.hero.emblems = hero_emblems
-	chosen.hero.potions = [load("res://content/potions/big_gulp.tres")] as Array[MmCardDefinition]
-	chosen.villain.emblems = [load("res://content/emblems/electromancers_boon.tres")] as Array[MmCardDefinition]
+	chosen.hero.potions = [load("res://content/potions/big_gulp.card")] as Array[MmCardDefinition]
+	chosen.villain.emblems = [load("res://content/emblems/electromancers_boon.card")] as Array[MmCardDefinition]
 	_screen = EncounterScreen.new()
 	_screen.starts_itself = false
 	add_child_autofree(_screen)

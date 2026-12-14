@@ -1,0 +1,30 @@
+name: Cultivator of Blades
+mana_cost: {3}{G}{G}
+types: Creature — Elf Artificer
+power: 1
+toughness: 1
+rarity: rare
+
+ability: Fabricate
+  count: 2
+  servo: res://content/tokens/servo_1_1_colorless.card
+
+ability: Triggered
+  trigger: AttackersDeclared
+    filter: IsSource
+    whose: you
+  effect: May
+    effect: CreateContinuous
+      continuous: ModifyPowerToughness
+        power: Power
+          selection: Source
+        toughness: Power
+          selection: Source
+        affected: Each
+          filter: AllOf
+            filter: HasCardType
+              card_type: creature
+            filter: IsAttacking
+            filter: Not
+              filter: IsSource
+      duration: until_end_of_turn

@@ -54,7 +54,8 @@ func test_the_shipped_difficulty_files_match_the_built_in_levels() -> void:
 		assert_not_null(shipped, level)
 		for setting: String in ["uses_monte_carlo", "one_step_samples", "rollout_candidates", "rollout_samples",
 				"judges_tricks_after_the_turn", "repeat_plan_length", "weighs_land_plays",
-				"judges_until_end_of_turn_effects_after_the_turn", "scores_plays_after_the_step"]:
+				"judges_until_end_of_turn_effects_after_the_turn", "scores_plays_after_the_step",
+				"gang_blocks_as_many_as_needed", "expects_activations_in_combat"]:
 			assert_eq(shipped.get(setting), built_in.get(setting), "%s %s" % [level, setting])
 
 

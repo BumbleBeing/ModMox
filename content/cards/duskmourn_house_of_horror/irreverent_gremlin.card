@@ -1,0 +1,28 @@
+name: Irreverent Gremlin
+mana_cost: {1}{R}
+types: Creature — Gremlin
+power: 2
+toughness: 2
+rarity: uncommon
+
+ability: Menace
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsSource
+      filter: Power
+        comparison: or_less
+        amount: 2
+    whose: you
+  effect: MayPay
+    cost: DiscardCards
+    effect: DrawCards
+      amount: 1
+      players: You
+    once_each_turn: yes

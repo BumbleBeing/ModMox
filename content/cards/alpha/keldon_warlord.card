@@ -1,0 +1,28 @@
+name: Keldon Warlord
+mana_cost: {2}{R}{R}
+types: Creature — Human Barbarian
+power: 0
+toughness: 0
+rarity: uncommon
+
+ability: CharacteristicDefining
+  power: Count
+    selection: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: ControlledBy
+          whose: you
+        filter: Not
+          filter: HasSubtype
+            subtype: Wall
+  toughness: Count
+    selection: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: ControlledBy
+          whose: you
+        filter: Not
+          filter: HasSubtype
+            subtype: Wall

@@ -1,0 +1,23 @@
+name: Oreplate Pangolin
+mana_cost: {1}{R}
+types: Artifact Creature — Robot Pangolin
+power: 2
+toughness: 2
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: AllOf
+      filter: HasCardType
+        card_type: artifact
+      filter: Not
+        filter: IsSource
+    whose: you
+  effect: MayPay
+    mana_cost: {1}
+    effect: PutCounters
+      kind: plus_one_plus_one
+      amount: 1
+      recipients: Source

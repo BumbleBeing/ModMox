@@ -1,0 +1,24 @@
+name: Celestial Ancient
+mana_cost: {3}{W}{W}
+types: Creature — Elemental
+power: 3
+toughness: 3
+rarity: rare
+
+ability: Flying
+
+ability: Triggered
+  trigger: SpellCast
+    filter: HasCardType
+      card_type: enchantment
+    whose: you
+    during_whose_turn: any
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: ControlledBy
+          whose: you

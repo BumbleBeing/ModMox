@@ -19,6 +19,18 @@ func test_a_card_the_other_player_could_cast_again_with_flashback_is_taken_first
 		assert_eq(agent.explain(), AiAgent.Reason.MOST_USEFUL_TO_THEM)
 
 
+func test_a_card_the_other_player_could_escape_is_taken_first_as_one_with_flashback_is() -> void:
+	var no_costs: Array[MmCost] = []
+	var flee: MmCardDefinition = Scenario.sorcery("Flee", Scenario.mana_cost(1), [], [])
+	flee.abilities.append(Scenario.escape(Scenario.mana_cost(2), no_costs))
+	var engine: MmEngine = _colos_aiming_at([flee, _bear(), _bolt(), Scenario.basic_land("Mountain")])
+
+	for agent: AiAgent in [AiAgent.new(), AiAgent.new(null, AiAgent.Mode.CHEAP)]:
+		var answer: int = AiScenario.ask(engine, agent)
+
+		assert_eq(_name_of(engine, AiScenario.chosen_target(engine, answer)), "Flee", "Though it costs less than the Bear.")
+
+
 func test_without_flashback_the_creature_card_that_costs_the_most_is_taken() -> void:
 	var runt: MmCardDefinition = Scenario.creature("Runt", 1, 1, [], Scenario.mana_cost(1))
 	var engine: MmEngine = _colos_aiming_at([runt, _bear(), _bolt(), Scenario.basic_land("Mountain")])

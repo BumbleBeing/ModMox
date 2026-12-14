@@ -6,8 +6,8 @@ extends GutTest
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const Step := MmTurn.Step
 
-const PLAINS: String = "res://content/cards/alpha/plains.tres"
-const TREASURE: String = "res://content/tokens/treasure.tres"
+const PLAINS: String = "res://content/cards/alpha/plains.card"
+const TREASURE: String = "res://content/tokens/treasure.card"
 
 ## The Board Evaluator's constants before they became AI Profile settings, so this test still
 ## holds once a Calibration changes the defaults.

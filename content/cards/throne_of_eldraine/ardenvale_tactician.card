@@ -1,0 +1,23 @@
+name: Ardenvale Tactician
+mana_cost: {1}{W}{W}
+types: Creature — Human Knight
+power: 2
+toughness: 3
+rarity: common
+
+ability: Flying
+
+adventure:
+  name: Dizzying Swoop
+  mana_cost: {1}{W}
+  types: Instant — Adventure
+  rarity: common
+  ability: Spell
+    target:
+      filter: HasCardType
+        card_type: creature
+      among: players_and_permanents
+      most: 2
+      up_to: yes
+    effect: Tap
+      selection: Target

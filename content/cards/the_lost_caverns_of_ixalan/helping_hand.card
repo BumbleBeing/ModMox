@@ -1,0 +1,20 @@
+name: Helping Hand
+mana_cost: {W}
+types: Sorcery
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: OwnedBy
+        whose: you
+      filter: ManaValue
+        comparison: or_less
+        amount: 3
+    among: graveyard_cards
+  effect: ReturnToBattlefield
+    selection: Target
+    counter_kind: plus_one_plus_one
+    tapped: yes

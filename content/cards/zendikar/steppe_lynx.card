@@ -1,0 +1,20 @@
+name: Steppe Lynx
+mana_cost: {W}
+types: Creature — Cat
+power: 0
+toughness: 1
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: HasCardType
+      card_type: land
+    whose: you
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 2
+      toughness: 2
+      affected: Source
+    duration: until_end_of_turn

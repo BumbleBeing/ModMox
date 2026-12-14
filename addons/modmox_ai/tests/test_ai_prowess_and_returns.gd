@@ -120,4 +120,4 @@ func test_a_full_agent_returns_its_creature_with_dour_port_mage_in_answer_to_rem
 
 
 func _card(set_name: String, file_name: String) -> MmCardDefinition:
-	return load("res://content/cards/%s/%s.tres" % [set_name, file_name]) as MmCardDefinition
+	return load("res://content/cards/%s/%s.card" % [set_name, file_name]) as MmCardDefinition

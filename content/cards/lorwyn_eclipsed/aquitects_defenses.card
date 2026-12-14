@@ -1,0 +1,31 @@
+name: Aquitect's Defenses
+mana_cost: {1}{U}
+types: Enchantment — Aura
+rarity: common
+
+ability: Flash
+
+ability: Enchant
+  filter: AllOf
+    filter: HasCardType
+      card_type: creature
+    filter: ControlledBy
+      whose: you
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: Hexproof
+      affected: AttachedTo
+    duration: until_end_of_turn
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 2
+    affected: AttachedTo

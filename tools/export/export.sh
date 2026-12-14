@@ -27,11 +27,11 @@ for arg in "$@"; do
 done
 
 missing=()
-for card in content/cards/*/*.tres; do
-	[[ -f "content/art/$(basename "$card" .tres).jpg" ]] || missing+=("$card")
+for card in content/cards/*/*.card; do
+	[[ -f "content/art/$(basename "$card" .card).jpg" ]] || missing+=("$card")
 done
-for token in content/tokens/*.tres; do
-	[[ -f "content/art/tokens/$(basename "$token" .tres).jpg" ]] || missing+=("$token")
+for token in content/tokens/*.card; do
+	[[ -f "content/art/tokens/$(basename "$token" .card).jpg" ]] || missing+=("$token")
 done
 if (( ${#missing[@]} > 0 )); then
 	echo "No art for:" >&2

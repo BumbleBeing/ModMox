@@ -1,0 +1,15 @@
+name: Soulreaper of Mogis
+mana_cost: {2}{B}
+types: Enchantment Creature — Minotaur Shaman
+power: 2
+toughness: 3
+rarity: common
+
+ability: Activated
+  mana_cost: {2}{B}
+  cost: SacrificePermanents
+    filter: HasCardType
+      card_type: creature
+  effect: DrawCards
+    amount: 1
+    players: You

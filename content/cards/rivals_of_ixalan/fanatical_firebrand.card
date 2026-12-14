@@ -1,0 +1,22 @@
+name: Fanatical Firebrand
+mana_cost: {R}
+types: Creature — Goblin Pirate
+power: 1
+toughness: 1
+rarity: common
+
+ability: Haste
+
+ability: Activated
+  cost: Tap
+  cost: SacrificeThis
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+        whose: any
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 1
+    recipients: Target

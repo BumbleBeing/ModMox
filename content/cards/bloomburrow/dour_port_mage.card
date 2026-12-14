@@ -1,0 +1,39 @@
+name: Dour Port-Mage
+mana_cost: {1}{U}
+types: Creature — Frog Wizard
+power: 1
+toughness: 3
+rarity: rare
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    except_to_zone: yes
+    one_or_more: yes
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsSource
+      filter: ControlledBy
+        whose: you
+    whose: any
+  effect: DrawCards
+    amount: 1
+    players: You
+
+ability: Activated
+  mana_cost: {1}{U}
+  cost: Tap
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsSource
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  effect: ReturnToHand
+    selection: Target

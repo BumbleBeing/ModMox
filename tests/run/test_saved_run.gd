@@ -77,7 +77,7 @@ func test_the_armor_held_and_worn_loads_as_it_was() -> void:
 func test_the_potions_held_load_as_they_were() -> void:
 	var run: Run = _walked_run()
 	run.held_potions.use_up([0])
-	run.held_potions.add(load("res://content/potions/big_gulp.tres") as MmCardDefinition)
+	run.held_potions.add(load("res://content/potions/big_gulp.card") as MmCardDefinition)
 
 	var loaded: Run = _round_trip(run).run
 
@@ -161,6 +161,28 @@ func test_content_is_saved_by_path_and_loaded_from_it() -> void:
 	assert_same(first.run_card.base, load(first.run_card.base.resource_path), "The card is Content's own.")
 	assert_same(loaded.stages_beaten()[0].stage, load(KITTY_KEEP))
 	assert_same(loaded.stage_visit.stage, load(run.stage_visit.stage.resource_path))
+
+
+## ADR 0130: a snapshot saved while Card Definitions were .tres files names each card, Potion
+## and Emblem by a path that is now a .card, and loads as the same run all the same.
+func test_a_snapshot_that_names_cards_by_their_old_tres_paths_loads_as_the_same_run() -> void:
+	var run: Run = _walked_run()
+	var data: Dictionary = SavedRun.data_of(run, RunFlow.Screen.STAGE_MAP, RunFlow.Screen.STAGE_MAP)
+	var old_text: String = RegEx.create_from_string(
+		"(res://content/(?:cards|potions|emblems|tokens)/[^\"]*)\\.card\"").sub(JSON.stringify(data), "$1.tres\"", true)
+	assert_string_contains(old_text, ".tres\"")
+	assert_false(old_text.contains(".card\""))
+
+	var loaded: Run = SavedRun.from_data(JSON.parse_string(old_text) as Dictionary).run
+
+	assert_eq(SavedRun.data_of(loaded, RunFlow.Screen.STAGE_MAP, RunFlow.Screen.STAGE_MAP), data)
+
+
+func test_a_saved_path_to_a_card_definition_tres_names_its_card_spec_and_no_other_path_changes() -> void:
+	assert_same(SavedRun.content_at("res://content/cards/alpha/lightning_bolt.tres"),
+		load("res://content/cards/alpha/lightning_bolt.card"))
+	assert_same(SavedRun.content_at("res://content/potions/big_gulp.tres"), load("res://content/potions/big_gulp.card"))
+	assert_same(SavedRun.content_at(KITTY_KEEP), load(KITTY_KEEP))
 
 
 ## S4: a snapshot names its format and the build that wrote it, and one of another format

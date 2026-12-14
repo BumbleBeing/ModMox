@@ -28,10 +28,10 @@ func to_data() -> Dictionary:
 static func from_data(data: Dictionary) -> HeldArmor:
 	var held: HeldArmor = HeldArmor.new()
 	for path: Variant in data["armor"]:
-		held._armor.append(load(str(path)) as Armor)
+		held._armor.append(SavedRun.content_at(str(path)) as Armor)
 	var worn_paths: Dictionary = data["worn"]
 	for armor_slot: Variant in worn_paths:
-		held._worn[Armor.Slot[str(armor_slot)]] = load(str(worn_paths[armor_slot])) as Armor
+		held._worn[Armor.Slot[str(armor_slot)]] = SavedRun.content_at(str(worn_paths[armor_slot])) as Armor
 	return held
 
 

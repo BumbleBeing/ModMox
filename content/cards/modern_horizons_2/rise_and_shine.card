@@ -1,0 +1,34 @@
+name: Rise and Shine
+mana_cost: {1}{U}
+types: Sorcery
+rarity: rare
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: artifact
+      filter: Not
+        filter: HasCardType
+          card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: AddCardTypes
+      card_types: artifact, creature
+      affected: Target
+    duration: indefinitely
+  effect: CreateContinuous
+    continuous: SetPowerToughness
+      power: 0
+      toughness: 0
+      affected: Target
+    duration: indefinitely
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 4
+    recipients: Target
+
+ability: Overload
+  mana_cost: {4}{U}{U}

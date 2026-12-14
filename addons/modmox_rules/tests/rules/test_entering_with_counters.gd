@@ -79,17 +79,15 @@ func test_put_onto_the_battlefield_without_being_cast_it_gets_none() -> void:
 
 
 func test_it_is_saved_with_its_card() -> void:
-	var path: String = "user://test_enters_with_counters.tres"
-	assert_eq(ResourceSaver.save(Scenario.hydra(), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		Scenario.hydra(), "test_enters_with_counters")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var entering: EntersWithCountersAbility = loaded.abilities[0] as EntersWithCountersAbility
-	assert_not_null(entering)
-	assert_eq(entering.kind, PLUS)
-	assert_true(entering.amount is ChosenXValue)
-	assert_eq(loaded.mana_cost.x_count, 1)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var entering: EntersWithCountersAbility = loaded.abilities[0] as EntersWithCountersAbility
+		assert_not_null(entering)
+		assert_eq(entering.kind, PLUS)
+		assert_true(entering.amount is ChosenXValue)
+		assert_eq(loaded.mana_cost.x_count, 1)
 
 
 func test_after_a_muster_a_creature_you_cast_enters_with_an_additional_counter() -> void:
@@ -180,16 +178,14 @@ func test_it_lasts_until_the_end_of_the_turn() -> void:
 
 
 func test_the_effect_is_saved_with_its_card() -> void:
-	var path: String = "user://test_enters_with_additional_counters.tres"
-	assert_eq(ResourceSaver.save(Scenario.free_muster("Muster", 2), path), OK)
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
+		Scenario.free_muster("Muster", 2), "test_enters_with_additional_counters")
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-
-	var effect: EntersWithCountersEffect = (loaded.abilities[0] as SpellAbility).effects[0] as EntersWithCountersEffect
-	assert_not_null(effect)
-	assert_eq(effect.kind, PLUS)
-	assert_eq((effect.amount as ConstantValue).value, 2)
-	DirAccess.remove_absolute(path)
+	for loaded: MmCardDefinition in saved:
+		var effect: EntersWithCountersEffect = (loaded.abilities[0] as SpellAbility).effects[0] as EntersWithCountersEffect
+		assert_not_null(effect)
+		assert_eq(effect.kind, PLUS)
+		assert_eq((effect.amount as ConstantValue).value, 2)
 
 
 # --- Helpers ---------------------------------------------------------------------------

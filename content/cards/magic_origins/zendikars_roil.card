@@ -1,0 +1,14 @@
+name: Zendikar's Roil
+mana_cost: {3}{G}{G}
+types: Enchantment
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: HasCardType
+      card_type: land
+    whose: you
+  effect: CreateToken
+    token: res://content/tokens/elemental_2_2_green.card

@@ -1,0 +1,14 @@
+name: Scour All Possibilities
+mana_cost: {1}{U}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  effect: Scry
+    amount: 2
+  effect: DrawCards
+    amount: 1
+    players: You
+
+ability: Flashback
+  mana_cost: {4}{U}

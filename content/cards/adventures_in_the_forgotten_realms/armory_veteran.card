@@ -1,0 +1,14 @@
+name: Armory Veteran
+mana_cost: {1}{R}
+types: Creature — Orc Warrior
+power: 2
+toughness: 2
+rarity: common
+
+ability: ContinuousStatic
+  effect: GainAbilities
+    ability: Menace
+    affected: Source
+  condition: SelectionMatches
+    selection: Source
+    filter: IsEquipped

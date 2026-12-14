@@ -1,0 +1,23 @@
+name: Replication Specialist
+mana_cost: {4}{U}
+types: Creature — Moonfolk Artificer
+power: 3
+toughness: 4
+rarity: uncommon
+
+ability: Flying
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: AllOf
+      filter: HasCardType
+        card_type: artifact
+      filter: Not
+        filter: IsToken
+    whose: you
+  effect: MayPay
+    mana_cost: {1}{U}
+    effect: CreateTokenCopy
+      selection: TriggeringObject

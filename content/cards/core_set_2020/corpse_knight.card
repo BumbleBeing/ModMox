@@ -1,0 +1,20 @@
+name: Corpse Knight
+mana_cost: {W}{B}
+types: Creature — Zombie Knight
+power: 2
+toughness: 2
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsSource
+    whose: you
+  effect: LoseLife
+    amount: 1
+    players: EachOpponent

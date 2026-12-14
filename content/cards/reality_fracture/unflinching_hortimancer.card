@@ -1,0 +1,17 @@
+name: Unflinching Hortimancer
+mana_cost: {1}{W}
+types: Creature — Human Cleric
+power: 2
+toughness: 1
+rarity: common
+
+ability: Ward
+  mana_cost: {1}
+
+ability: Triggered
+  trigger: LifeGained
+    whose: you
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Source

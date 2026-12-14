@@ -1,0 +1,15 @@
+name: Fireball Fizz
+rarity: uncommon
+
+ability: Activated
+  cost: UseUp
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+        whose: any
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 3
+    recipients: Target

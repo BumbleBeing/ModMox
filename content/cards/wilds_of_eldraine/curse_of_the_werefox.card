@@ -1,0 +1,31 @@
+name: Curse of the Werefox
+mana_cost: {2}{G}
+types: Sorcery
+rarity: common
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  effect: CreateToken
+    token: res://content/tokens/monster_role.card
+    attached_to: Target
+  effect: ReflexiveTrigger
+    ability:
+      target:
+        filter: AllOf
+          filter: HasCardType
+            card_type: creature
+          filter: Not
+            filter: ControlledBy
+              whose: you
+        among: players_and_permanents
+        up_to: yes
+      effect: Fight
+        creature: TriggeringObject
+        other: Target
+    triggering_object: Target

@@ -1,0 +1,24 @@
+name: Ornery Kudu
+mana_cost: {2}{G}
+types: Creature — Antelope
+power: 3
+toughness: 4
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  effect: PutCounters
+    kind: minus_one_minus_one
+    amount: 1
+    recipients: Target

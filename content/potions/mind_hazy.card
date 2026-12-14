@@ -1,0 +1,9 @@
+name: Mind Hazy
+rarity: common
+
+ability: Activated
+  cost: UseUp
+  effect: Discard
+    amount: 1
+    players: EachOpponent
+  sorcery_speed: yes

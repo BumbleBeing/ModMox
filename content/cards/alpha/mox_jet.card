@@ -1,0 +1,10 @@
+name: Mox Jet
+mana_cost: {0}
+types: Artifact
+rarity: power_nine
+
+ability: Activated
+  cost: Tap
+  effect: AddMana
+    mana_type: black
+    amount: 1

@@ -1,0 +1,29 @@
+name: Munitions Expert
+mana_cost: {B}{R}
+types: Creature — Goblin
+power: 1
+toughness: 1
+rarity: uncommon
+
+ability: Flash
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: May
+    effect: DealDamage
+      amount: Count
+        selection: Each
+          filter: AllOf
+            filter: HasSubtype
+              subtype: Goblin
+            filter: ControlledBy
+              whose: you
+      recipients: Target

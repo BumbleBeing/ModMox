@@ -1,0 +1,24 @@
+name: Warehouse Tabby
+mana_cost: {B}
+types: Creature — Cat
+power: 1
+toughness: 1
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: HasCardType
+      card_type: enchantment
+    whose: you
+  effect: CreateToken
+    token: res://content/tokens/rat_1_1_black_cant_block.card
+
+ability: Activated
+  mana_cost: {1}{B}
+  effect: CreateContinuous
+    continuous: GainAbilities
+      ability: Deathtouch
+      affected: Source
+    duration: until_end_of_turn

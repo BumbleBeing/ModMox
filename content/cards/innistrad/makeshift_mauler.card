@@ -1,0 +1,11 @@
+name: Makeshift Mauler
+mana_cost: {3}{U}
+types: Creature — Zombie Horror
+power: 4
+toughness: 5
+rarity: common
+
+ability: AdditionalCost
+  cost: ExileFromGraveyard
+    filter: HasCardType
+      card_type: creature

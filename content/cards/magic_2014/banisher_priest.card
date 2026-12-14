@@ -1,0 +1,23 @@
+name: Banisher Priest
+mana_cost: {1}{W}{W}
+types: Creature — Human Cleric
+power: 2
+toughness: 2
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: opponent
+    among: players_and_permanents
+  effect: Exile
+    selection: Target
+    until_source_leaves: yes

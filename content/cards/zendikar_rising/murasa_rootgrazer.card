@@ -1,0 +1,33 @@
+name: Murasa Rootgrazer
+mana_cost: {G}{W}
+types: Creature — Beast
+power: 2
+toughness: 3
+rarity: uncommon
+
+ability: Vigilance
+
+ability: Activated
+  cost: Tap
+  effect: May
+    effect: PutOntoBattlefield
+      filter: AllOf
+        filter: HasSupertype
+          supertype: basic
+        filter: HasCardType
+          card_type: land
+
+ability: Activated
+  cost: Tap
+  target:
+    filter: AllOf
+      filter: AllOf
+        filter: HasSupertype
+          supertype: basic
+        filter: HasCardType
+          card_type: land
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  effect: ReturnToHand
+    selection: Target

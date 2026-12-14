@@ -3,7 +3,7 @@ extends GutTest
 ## name, art, P/T box and keyword chips, turned sideways and darkened when tapped.
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
-const ALPHA: String = "res://content/cards/alpha/%s.tres"
+const ALPHA: String = "res://content/cards/alpha/%s.card"
 
 
 func test_an_untapped_battlefield_face_is_upright_and_not_darkened() -> void:

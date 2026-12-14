@@ -1,0 +1,14 @@
+name: Magmatic Insight
+mana_cost: {R}
+types: Sorcery
+rarity: uncommon
+
+ability: AdditionalCost
+  cost: DiscardCards
+    filter: HasCardType
+      card_type: land
+
+ability: Spell
+  effect: DrawCards
+    amount: 2
+    players: You

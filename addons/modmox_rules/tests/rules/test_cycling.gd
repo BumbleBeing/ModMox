@@ -222,15 +222,13 @@ func test_copies_and_replays_landcycle_the_same() -> void:
 
 
 func test_basic_landcycling_survives_saving_loading_and_duplicating() -> void:
-	var path: String = "user://test_landcycling_save.tres"
 	var definition: MmCardDefinition = Scenario.landcycler("Landcycler", Scenario.mana_cost(1))
-	assert_eq(ResourceSaver.save(definition, path), OK)
 
-	var loaded: MmCardDefinition = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MmCardDefinition
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(definition, "test_landcycling_save")
 
 	var copies: Array[CyclingAbility] = [
-		loaded.abilities[1] as CyclingAbility,
+		saved[0].abilities[1] as CyclingAbility,
+		saved[1].abilities[1] as CyclingAbility,
 		(definition.abilities[1] as CyclingAbility).duplicate() as CyclingAbility,
 		(definition.abilities[1] as CyclingAbility).duplicate_deep() as CyclingAbility,
 	]

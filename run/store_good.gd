@@ -92,14 +92,14 @@ static func from_data(data: Dictionary) -> StoreGood:
 	var made: StoreGood = null
 	match Kind.get(str(data["kind"]), Kind.CARD) as Kind:
 		Kind.CARD:
-			made = of_card(load(str(data["base"])) as MmCardDefinition)
+			made = of_card(SavedRun.content_at(str(data["base"])) as MmCardDefinition)
 			for path: Variant in data["mods"]:
-				made.card.attach(load(str(path)) as Mod)
+				made.card.attach(SavedRun.content_at(str(path)) as Mod)
 		Kind.POTION:
-			made = of_potion(load(str(data["potion"])) as MmCardDefinition)
+			made = of_potion(SavedRun.content_at(str(data["potion"])) as MmCardDefinition)
 		Kind.ARMOR:
-			made = of_armor(load(str(data["armor"])) as Armor)
+			made = of_armor(SavedRun.content_at(str(data["armor"])) as Armor)
 		Kind.MOD:
-			made = of_mod(load(str(data["mod"])) as Mod)
+			made = of_mod(SavedRun.content_at(str(data["mod"])) as Mod)
 	made.is_sold = bool(data["is_sold"])
 	return made

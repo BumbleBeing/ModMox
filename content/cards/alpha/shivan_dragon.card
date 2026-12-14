@@ -1,0 +1,17 @@
+name: Shivan Dragon
+mana_cost: {4}{R}{R}
+types: Creature — Dragon
+power: 5
+toughness: 5
+rarity: rare
+
+ability: Flying
+
+ability: Activated
+  mana_cost: {R}
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: 0
+      affected: Source
+    duration: until_end_of_turn

@@ -1,0 +1,15 @@
+name: Big Gulp
+rarity: common
+
+ability: Activated
+  cost: UseUp
+  target:
+    filter: HasCardType
+      card_type: creature
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 2
+      toughness: 2
+      affected: Target
+    duration: until_end_of_turn

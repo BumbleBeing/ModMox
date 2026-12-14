@@ -1,0 +1,16 @@
+name: Extinction Event
+mana_cost: {3}{B}
+types: Sorcery
+rarity: rare
+
+ability: Spell
+  effect: ChooseOddOrEven
+  effect: Exile
+    selection: Each
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: ManaValue
+          comparison: or_less
+          of_chosen_parity: yes
+    links_to_source: no

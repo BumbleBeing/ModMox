@@ -181,7 +181,7 @@ func test_no_hex_is_unique() -> void:
 
 func test_a_violent_charmed_stray_is_still_originally_named_charmed_stray() -> void:
 	var run_card: MmRunCard = MmRunCard.new()
-	run_card.base = load("res://content/cards/war_of_the_spark/charmed_stray.tres") as MmCardDefinition
+	run_card.base = load("res://content/cards/war_of_the_spark/charmed_stray.card") as MmCardDefinition
 	var stray: DeckbuilderCard = _fixture.collection.add(run_card)
 
 	stray.attach(Fixture.violent())

@@ -1,0 +1,8 @@
+name: Maned Serval
+mana_cost: {1}{W}
+types: Creature — Cat
+power: 1
+toughness: 4
+rarity: common
+
+ability: Vigilance

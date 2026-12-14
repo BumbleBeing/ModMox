@@ -1,0 +1,15 @@
+name: Chart a Course
+mana_cost: {1}{U}
+types: Sorcery
+rarity: uncommon
+
+ability: Spell
+  effect: DrawCards
+    amount: 2
+    players: You
+  effect: If
+    condition: AttackedThisTurn
+    effect: Discard
+      amount: 1
+      players: You
+    unless: yes

@@ -1,0 +1,17 @@
+name: Ravine Raider
+mana_cost: {B}
+types: Creature — Lizard Rogue
+power: 1
+toughness: 1
+rarity: common
+
+ability: Menace
+
+ability: Activated
+  mana_cost: {1}{B}
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: 1
+      affected: Source
+    duration: until_end_of_turn

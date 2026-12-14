@@ -1,0 +1,21 @@
+name: Skull Catapult
+mana_cost: {4}
+types: Artifact
+rarity: uncommon
+
+ability: Activated
+  mana_cost: {1}
+  cost: Tap
+  cost: SacrificePermanents
+    filter: HasCardType
+      card_type: creature
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+        whose: any
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 2
+    recipients: Target

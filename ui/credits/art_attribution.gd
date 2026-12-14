@@ -49,7 +49,7 @@ static func groups_from(card_credits: Dictionary, emblem_credits: Dictionary,
 			_add(cards, "%s — %s" % [named, _source(card_credits[key])])
 	var emblems: Group = Group.new(EMBLEM_ART)
 	for key: String in emblem_credits:
-		var path: String = EMBLEMS + key + ".tres"
+		var path: String = EMBLEMS + key + ".card"
 		var named: String = (load(path) as MmCardDefinition).name if ResourceLoader.exists(path) else key
 		_add(emblems, "%s — %s" % [named, _source(emblem_credits[key])])
 	var portraits: Group = Group.new(PORTRAITS)
@@ -88,7 +88,7 @@ static func _card_names() -> Dictionary[String, String]:
 
 ## A token's name from its key ("tokens/cat_1_1_white"), "token" in lower case: "Cat token".
 static func _token_name(key: String) -> String:
-	var path: String = TOKENS + key.trim_prefix(ArtLibrary.TOKENS) + ".tres"
+	var path: String = TOKENS + key.trim_prefix(ArtLibrary.TOKENS) + ".card"
 	if not ResourceLoader.exists(path):
 		return ""
 	return (load(path) as MmCardDefinition).name.replace(" Token", " token")

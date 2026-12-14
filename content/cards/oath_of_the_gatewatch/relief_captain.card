@@ -1,0 +1,26 @@
+name: Relief Captain
+mana_cost: {2}{W}{W}
+types: Creature — Kor Knight Ally
+power: 3
+toughness: 2
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsSource
+    among: players_and_permanents
+    most: 3
+    up_to: yes
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Target

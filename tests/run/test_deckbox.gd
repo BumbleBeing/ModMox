@@ -2,7 +2,7 @@ extends GutTest
 ## The Deckbox and the Collection behind it (ADR 0028, milestone 16): Run Card identities,
 ## Decks holding only identities, the Active Deck, and New, Duplicate and Delete Deck.
 
-const ALPHA: String = "res://content/cards/alpha/%s.tres"
+const ALPHA: String = "res://content/cards/alpha/%s.card"
 
 var _collection: Collection
 var _deckbox: Deckbox

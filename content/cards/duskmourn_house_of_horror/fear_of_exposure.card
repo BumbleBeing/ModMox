@@ -1,0 +1,22 @@
+name: Fear of Exposure
+mana_cost: {2}{G}
+types: Enchantment Creature — Nightmare
+power: 5
+toughness: 4
+rarity: uncommon
+
+ability: AdditionalCost
+  cost: TapCreatures
+    count: 2
+    filter: AllOf
+      filter: AnyOf
+        filter: HasCardType
+          card_type: creature
+        filter: HasCardType
+          card_type: land
+      filter: Not
+        filter: IsTapped
+      filter: ControlledBy
+        whose: you
+
+ability: Trample

@@ -1,0 +1,19 @@
+name: Hungry Ghoul
+mana_cost: {1}{B}
+types: Creature — Zombie
+power: 2
+toughness: 2
+rarity: common
+
+ability: Activated
+  mana_cost: {1}
+  cost: SacrificePermanents
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsSource
+  effect: PutCounters
+    kind: plus_one_plus_one
+    amount: 1
+    recipients: Source
