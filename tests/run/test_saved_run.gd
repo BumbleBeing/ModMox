@@ -5,6 +5,8 @@ extends GutTest
 
 const FOLDER: String = "user://test_saved_run/"
 const PATH: String = FOLDER + "run.json"
+## The file a snapshot is written to before it is put in its place.
+const WRITING: String = PATH + ".writing"
 const MOD_PATH: String = FOLDER + "ember.tres"
 const HEX_PATH: String = FOLDER + "burden.tres"
 const KITTY_KEEP: String = "res://content/stages/kitty_keep.tres"
@@ -219,6 +221,105 @@ func test_writing_and_deleting_a_snapshot() -> void:
 	assert_true(SavedRun.exists(PATH))
 	SavedRun.delete(PATH)
 	assert_false(SavedRun.exists(PATH))
+
+
+## A full disk can leave a snapshot cut short without an error: it is never put over the last
+## save. The file written here is Linux's own, which keeps nothing of what it is given.
+func test_a_snapshot_cut_short_never_replaces_the_last_save() -> void:
+	SavedRun.write(_snapshot(1), PATH)
+	assert_eq(DirAccess.open(FOLDER).create_link("/proc/self/oom_score_adj", WRITING), OK)
+
+	assert_false(SavedRun.write(_snapshot(2), PATH))
+
+	assert_eq(_seed_saved(), 1)
+	assert_true(SavedRun.write(_snapshot(3), PATH), "The next save is written as ever.")
+	assert_eq(_seed_saved(), 3)
+
+
+## A snapshot never put in its place, as a failed move on Windows leaves it, the old save
+## already gone, is the only copy: it is kept, not written over, and put back when it is read. A
+## folder in the file's place makes the move fail here.
+func test_a_snapshot_left_beside_its_file_is_put_back() -> void:
+	DirAccess.make_dir_absolute(PATH)
+	assert_false(SavedRun.write(_snapshot(1), PATH))
+	assert_eq(_seed_saved(), 1, "It is read where it is while it cannot be moved.")
+	assert_false(SavedRun.write(_snapshot(2), PATH))
+	DirAccess.remove_absolute(PATH)
+
+	assert_true(SavedRun.exists(PATH))
+	assert_eq(_seed_saved(), 1)
+
+	assert_true(FileAccess.file_exists(PATH))
+	assert_false(FileAccess.file_exists(WRITING))
+	assert_true(SavedRun.write(_snapshot(3), PATH))
+	assert_eq(_seed_saved(), 3)
+
+
+## Nor is one written over that cannot be read, as one another program holds.
+func test_a_snapshot_left_beside_its_file_that_cannot_be_read_is_left_alone() -> void:
+	_store(WRITING, JSON.stringify(_snapshot(1)))
+	FileAccess.set_unix_permissions(WRITING, FileAccess.UNIX_WRITE_OWNER)
+
+	assert_false(SavedRun.write(_snapshot(2), PATH))
+
+	FileAccess.set_unix_permissions(WRITING, FileAccess.UNIX_READ_OWNER | FileAccess.UNIX_WRITE_OWNER)
+	assert_eq(_seed_saved(), 1)
+
+
+## A snapshot half written beside no file is no saved run, and does not stop the next save.
+func test_a_snapshot_left_half_written_is_not_a_saved_run() -> void:
+	_store(WRITING, "{\"format\": 5, \"run\": {")
+
+	assert_false(SavedRun.exists(PATH))
+	assert_eq(SavedRun.read(PATH), {})
+
+	assert_true(SavedRun.write(_snapshot(1), PATH))
+	assert_eq(_seed_saved(), 1)
+
+
+## A virus scanner on Windows may hold the new file for a moment, so the move is tried again.
+func test_a_snapshot_held_for_a_moment_is_still_saved() -> void:
+	DirAccess.make_dir_absolute(PATH)
+	var holder: Thread = Thread.new()
+	holder.start(func() -> void:
+		OS.delay_msec(50)
+		DirAccess.remove_absolute(PATH))
+
+	var was_saved: bool = SavedRun.write(_snapshot(1), PATH)
+
+	holder.wait_to_finish()
+	assert_true(was_saved)
+	assert_eq(_seed_saved(), 1)
+
+
+## A run that is over must not come back to life from a snapshot left beside its file.
+func test_deleting_a_run_deletes_the_snapshot_beside_its_file() -> void:
+	for has_file: bool in [false, true]:
+		if has_file:
+			SavedRun.write(_snapshot(1), PATH)
+		_store(WRITING, JSON.stringify(_snapshot(2)))
+
+		SavedRun.delete(PATH)
+
+		assert_eq(DirAccess.get_files_at(FOLDER).size(), 0)
+		assert_false(SavedRun.exists(PATH))
+
+
+## A snapshot of this build's format, as small as one can be, that holds only [param run_seed].
+func _snapshot(run_seed: int) -> Dictionary:
+	return {"format": SavedRun.FORMAT, "run": {"run_seed": run_seed}}
+
+
+## The Run Seed of the _snapshot() saved, or 0 when none is.
+func _seed_saved() -> int:
+	var read: Dictionary = SavedRun.read(PATH)
+	return int(read["run"]["run_seed"]) if SavedRun.is_current(read) else 0
+
+
+func _store(path: String, text: String) -> void:
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
 
 
 ## A run that has beaten Tier 1 and walked into Tier 2, with Mods held and applied, a Hex,

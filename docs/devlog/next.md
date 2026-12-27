@@ -17,3 +17,4 @@
 - A creature you have taken from the Villain stays yours for good when Nephalia Smuggler returns it.
 - Network Terminal is no longer offered when the artifact you would tap is also the only one that can pay for it.
 - A Unique Mod can no longer be sold, and adds nothing to the price of the card it is on.
+- A saved run is no longer lost when the game can't finish saving it, as on a full disk or while a virus scanner holds the file: Continue is still there, at the last save that worked.

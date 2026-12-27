@@ -20,6 +20,12 @@ const CARD_SPEC_FOLDERS: Array[String] = ["res://content/cards/", "res://content
 	"res://content/tokens/"]
 ## The project setting that names the build's version (milestone 20).
 const VERSION_SETTING: String = "application/config/version"
+## The file a snapshot is written to before it is put in its place.
+const WRITING: String = ".writing"
+## Putting the new file in place is tried again a few times, as Profile does, since on Windows a
+## virus scanner may hold it for a moment.
+const RENAME_ATTEMPTS: int = 10
+const RENAME_WAIT_MSEC: int = 20
 
 var run: Run = null
 ## The Screen the run was saved on, which Continue opens.
@@ -65,38 +71,57 @@ static func build() -> String:
 	return str(ProjectSettings.get_setting(VERSION_SETTING, ""))
 
 
-## Writes [param data] to [param path], whole or not at all: it is written beside the file
-## first and then put in its place, so a game that stops while saving keeps the last save.
-## Returns whether it was saved.
+## Writes [param data] to [param path], whole or not at all: beside the file first, read back,
+## since a full disk can leave it cut short without an error, and then put in its place. So a
+## game that stops while saving, or cannot save, keeps the last save. Returns whether it was
+## saved.
 static func write(data: Dictionary, path: String) -> bool:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
-	var writing: String = path + ".writing"
+	if not _put_back(path):
+		return false
+	var writing: String = path + WRITING
+	var text: String = JSON.stringify(data, "\t", false, true)
 	var file: FileAccess = FileAccess.open(writing, FileAccess.WRITE)
 	if file == null:
 		return false
-	file.store_string(JSON.stringify(data, "\t", false, true))
+	file.store_string(text)
 	file.close()
-	return DirAccess.rename_absolute(writing, path) == OK
+	if FileAccess.get_file_as_bytes(writing) != text.to_utf8_buffer():
+		DirAccess.remove_absolute(writing)
+		return false
+	if _put_in_place(path):
+		return true
+	# With the last save gone, the one beside it is the only copy, which _put_back() puts back.
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(writing)
+	return false
 
 
 ## The snapshot at [param path] as plain data, or an empty Dictionary when there is none or
-## it cannot be read. It is not checked here: ask is_current() before loading it.
+## it cannot be read. One left whole beside its file, with none in its place, is put back
+## first, and read where it is if it cannot be. It is not checked here: ask is_current()
+## before loading it.
 static func read(path: String) -> Dictionary:
-	if path == "" or not FileAccess.file_exists(path):
+	if path == "":
 		return {}
-	var json: JSON = JSON.new()
-	if json.parse(FileAccess.get_file_as_string(path)) != OK or typeof(json.data) != TYPE_DICTIONARY:
-		return {}
-	return json.data
+	_put_back(path)
+	var file: FileAccess = FileAccess.open(path if FileAccess.file_exists(path) else path + WRITING, FileAccess.READ)
+	return _data_in(file.get_as_text()) if file != null else {}
 
 
+## Whether there is a saved run for read() to give.
 static func exists(path: String) -> bool:
-	return path != "" and FileAccess.file_exists(path)
+	return not read(path).is_empty()
 
 
+## Deletes the run saved at [param path], and any left beside its file, which would otherwise be
+## put back. That one goes first, in case the game closes in between.
 static func delete(path: String) -> void:
-	if exists(path):
-		DirAccess.remove_absolute(path)
+	if path == "":
+		return
+	for file: String in [path + WRITING, path]:
+		if FileAccess.file_exists(file):
+			DirAccess.remove_absolute(file)
 
 
 ## The Content a saved run or a Run Log names by [param path], loaded. A path saved while
@@ -128,3 +153,36 @@ static func paths_of(resources: Array) -> Array[String]:
 	for resource: Resource in resources:
 		found.append(path_of(resource))
 	return found
+
+
+## Puts back a snapshot that was written whole beside [param path] but never put in its place:
+## on Windows, Godot removes the old file before it moves the new one in, and the move can fail.
+## Returns whether a new one may be written: false while the only copy there is stays beside its
+## file, whether it could not be moved or, held by another program, could not be read.
+static func _put_back(path: String) -> bool:
+	if FileAccess.file_exists(path) or not FileAccess.file_exists(path + WRITING):
+		return true
+	var file: FileAccess = FileAccess.open(path + WRITING, FileAccess.READ)
+	if file == null:
+		return false
+	var is_whole: bool = not _data_in(file.get_as_text()).is_empty()
+	file.close()
+	return not is_whole or _put_in_place(path)
+
+
+## Moves the snapshot written beside [param path] into its place. Returns whether it is there.
+static func _put_in_place(path: String) -> bool:
+	for attempt: int in RENAME_ATTEMPTS:
+		if DirAccess.rename_absolute(path + WRITING, path) == OK:
+			return true
+		OS.delay_msec(RENAME_WAIT_MSEC)
+	return false
+
+
+## What a snapshot's [param text] holds, or an empty Dictionary when it is no JSON object, as one
+## cut short is not.
+static func _data_in(text: String) -> Dictionary:
+	var json: JSON = JSON.new()
+	if json.parse(text) != OK or typeof(json.data) != TYPE_DICTIONARY:
+		return {}
+	return json.data
