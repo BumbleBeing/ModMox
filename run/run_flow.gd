@@ -26,7 +26,8 @@ extends RefCounted
 ## encounter, and Continue opens the Screen it was saved on (milestone 21, ADR 0074). An
 ## encounter quit starts over on Continue, dealt from the same Encounter Seed, since the
 ## snapshot was taken before the seed was drawn. Winning, losing or abandoning the run deletes
-## the save and ends its Run Log, which is then handed to run_ended to be shared.
+## the save and ends its Run Log, which is then handed to run_ended to be shared. A won run
+## first pays the gold it still holds into the Vault (milestone 32, game ADR 0133).
 
 ## The screens a run moves between. RunFlow says which comes next and never which scene it
 ## is: only the GUI knows that, so the run knows nothing of the scene tree. NONE means
@@ -57,6 +58,12 @@ static var _after_editing: Screen = Screen.DECKBOX
 static var save_path: String = ""
 ## Where Run Logs are written, or "" to keep a run's in memory alone.
 static var log_folder: String = ""
+## Where the Profile is kept, which a won run pays its gold into, or "" for none: nothing is
+## then read or paid, as in tests, a replay of a Run Log and the command line's runs.
+static var profile_path: String = ""
+## What the Vault holds now that the run just won has paid in, for Run Won to say, or 0 when it
+## paid nothing: it held no gold, it is a debug run, or the payment could not be written.
+static var vault_after_win: int = 0
 ## Called with the Run Log's path when a run ends, to share it; nothing when it is empty.
 static var run_ended: Callable = Callable()
 ## Whether a run with no file to save to keeps its last snapshot in memory, as a replay of a
@@ -71,10 +78,11 @@ static var _last_save: Dictionary = {}
 
 
 ## Saves runs to [param path] and writes their Run Logs into [param folder]; "" keeps either
-## in memory alone.
-static func use_storage(path: String, folder: String) -> void:
+## in memory alone. Won runs pay into the Profile at [param profile], or with "" nowhere.
+static func use_storage(path: String, folder: String, profile: String = "") -> void:
 	save_path = path
 	log_folder = folder
+	profile_path = profile
 
 
 ## Forgets the run in hand. Where runs are saved, and what is saved there, stay.
@@ -85,6 +93,7 @@ static func clear() -> void:
 	deck_to_edit = null
 	back_from_deckbox = Screen.MENU
 	_after_editing = Screen.DECKBOX
+	vault_after_win = 0
 	_screen = Screen.NONE
 	_is_in_encounter = false
 
@@ -271,7 +280,7 @@ static func finish_encounter(won: bool, record: Dictionary = {}) -> Screen:
 ## Map.
 static func finish_spoils() -> Screen:
 	if run.is_won():
-		_end("won")
+		_win()
 		return Screen.RUN_WON
 	if run.is_stage_beaten():
 		run.enter_next_stage()
@@ -324,9 +333,8 @@ static func choose_next_stage() -> Screen:
 ## End Run, answering the Spoils' question: the run is won with the Stages played so far, and
 ## Run Won opens. The Run Log says so, with the options, then ends "won".
 static func choose_end_run() -> Screen:
-	_log("after_boss", {"choice": END_RUN, "options": AFTER_BOSS_OPTIONS.duplicate()})
 	run.end_run()
-	_end("won")
+	_win({"choice": END_RUN, "options": AFTER_BOSS_OPTIONS.duplicate()})
 	return Screen.RUN_WON
 
 
@@ -387,6 +395,30 @@ static func _saved_on(screen: Screen) -> Screen:
 	if save_path != "":
 		SavedRun.write(_last_save, save_path)
 	return screen
+
+
+## Ends the run as won, once the gold it still holds is in the Vault (game ADR 0133), its Run
+## Log given [param after_boss], the End Run that won it, if one did. When the gold can't be
+## paid in, the run is not ended: its save, on the Spoils, and its Run Log stay as they are, and
+## Continue wins it again.
+static func _win(after_boss: Dictionary = {}) -> void:
+	if not _pay_in():
+		return
+	if not after_boss.is_empty():
+		_log("after_boss", after_boss)
+	_end("won")
+
+
+## Pays the gold the run still holds into the Vault, once however often the run is won. Returns
+## false only when it owes gold that could not be written.
+static func _pay_in() -> bool:
+	if profile_path == "" or run.is_debug or run.gold <= 0:
+		return true
+	var profile: Profile = Profile.load_from(profile_path)
+	if not profile.pay_in(run.gold, run.run_log.path.get_file() if run.run_log != null else ""):
+		return false
+	vault_after_win = profile.vault()
+	return true
 
 
 ## Ends the run [param how] ("won", "lost" or "abandoned"): its save is deleted, its Run Log

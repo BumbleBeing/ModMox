@@ -3,9 +3,9 @@ extends RefCounted
 ## How Run Won and Run Lost come in (milestone 19, signed off as step 2 of
 ## prototypes/run_ends), worked out for a moment of it: the title fades in rising into place
 ## as the Spoils screen's window does; then each part in turn fades in dropping into place
-## as a Spoils card does, a card's gap apart; the gold counts up from 0 as its plates come;
-## the button fades in last. Every time is in seconds at Blazing; the screen scales them by
-## the Game Speed.
+## as a Spoils card does, a card's gap apart; the gold counts up from 0 as its plates come,
+## with the Vault's words after them; the button fades in last. Every time is in seconds at
+## Blazing; the screen scales them by the Game Speed.
 
 const TITLE_IN: float = 0.25
 const RISE: float = 24.0
@@ -42,8 +42,8 @@ static func gold_shown(time: float, index: int, gold: int) -> int:
 	return roundi(gold * (1.0 - (1.0 - done) * (1.0 - done)))
 
 
-## When the button starts to fade in, after [param parts] parts, the last holding the gold
-## when [param counts_gold].
+## When the button starts to fade in, after [param parts] parts, the last holding the gold, or
+## the Vault's words after it, when [param counts_gold].
 static func button_at(parts: int, counts_gold: bool) -> float:
 	return part_at(parts - 1) + (COUNT_SECONDS if counts_gold else PART_IN)
 

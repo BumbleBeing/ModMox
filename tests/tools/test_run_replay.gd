@@ -235,6 +235,31 @@ func test_next_stage_after_a_boss_replays() -> void:
 	assert_eq(_state_of(replay.run), _state_of(played))
 
 
+## VA6 (milestone 32): a new run won with End Run pays into the Vault, and its Run Log replays
+## to the same win and pays nothing in.
+func test_a_replay_of_a_won_run_pays_nothing_into_the_vault() -> void:
+	var profile: String = FOLDER + "profile.json"
+	RunFlow.use_storage(SAVE, LOGS, profile)
+	var run: Run = Run.begin(12, ContentHeroes.urza())
+	RunFlow.start(run)
+	RunFlow.take_pack(0)
+	RunFlow.take_pack(0)
+	RunFlow.finish_editing()
+	RunFlow.finish_intro()
+	_win_the_stage(run)
+	RunFlow.choose_end_run()
+	var held: int = Profile.load_from(profile).vault()
+	assert_eq(held, run.gold)
+	assert_gt(held, 0)
+
+	var replay: RunReplay = RunReplay.replay(_log())
+
+	assert_eq(replay.reason, "", "The replay holds at every line.")
+	assert_true(replay.run.is_won())
+	assert_eq(replay.run.gold, run.gold)
+	assert_eq(Profile.load_from(profile).vault(), held)
+
+
 ## K10: a log whose after_boss options were changed is caught at that line.
 func test_changed_after_boss_options_are_caught_at_their_line() -> void:
 	_go_on_past_the_boss()
@@ -287,12 +312,7 @@ func _go_on_past_the_boss() -> Run:
 	var run: Run = Run.debug(12, load(KITTY_KEEP) as StageDefinition)
 	RunFlow.start(run)
 	RunFlow.finish_intro()
-	while not run.is_stage_beaten():
-		_walk_to_an_encounter(run)
-		_play(run, true)
-		if not run.is_stage_beaten():
-			RunFlow.finish_spoils()
-	assert_true(RunFlow.asks_whether_to_go_on())
+	_win_the_stage(run)
 	RunFlow.choose_next_stage()
 	RunFlow.finish_intro()
 	if run.stage_visit.must_take():
@@ -302,6 +322,17 @@ func _go_on_past_the_boss() -> Run:
 	run.move_to(run.stage_visit.choices()[0])
 	RunFlow.arrive()
 	return run
+
+
+## Walks [param run] to its Boss, every encounter won: on the Boss's Spoils, which ask whether
+## to go on.
+func _win_the_stage(run: Run) -> void:
+	while not run.is_stage_beaten():
+		_walk_to_an_encounter(run)
+		_play(run, true)
+		if not run.is_stage_beaten():
+			RunFlow.finish_spoils()
+	assert_true(RunFlow.asks_whether_to_go_on())
 
 
 ## A debug run walked onto its first Trove, which offers Potions, every encounter on the way

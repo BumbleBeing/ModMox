@@ -7,6 +7,7 @@ extends GutTest
 const FOLDER: String = "user://test_main_menu_saved_run/"
 const SAVE: String = FOLDER + "run.json"
 const SETTINGS: String = FOLDER + "settings.cfg"
+const PROFILE: String = FOLDER + "profile.json"
 const KITTY_KEEP: String = "res://content/stages/kitty_keep.tres"
 const OPT_IN_BODY: String = "When a run ends, ModMox can send its Run Log, a record of every choice made in the run, to the developer's Discord to help improve the game. Nothing else is sent, and a copy is always kept on your computer. You can change this in Settings."
 
@@ -31,12 +32,13 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
-## The game's own menu keeps its runs, logs and settings in the game's own files.
+## The game's own menu keeps its runs, logs, Profile and settings in the game's own files.
 func test_the_games_menu_keeps_its_runs_in_the_games_files() -> void:
 	var menu: MainMenu = (load(Screens.MENU) as PackedScene).instantiate() as MainMenu
 
 	assert_eq(menu.save_path, SavedRun.PATH)
 	assert_eq(menu.log_folder, RunLog.FOLDER)
+	assert_eq(menu.profile_path, Profile.PATH)
 	assert_eq(menu.settings_path, GameSettings.PATH)
 	menu.free()
 
@@ -174,6 +176,16 @@ func test_a_playtest_build_offers_continue() -> void:
 	assert_not_null(menu.button("Quit Game"))
 
 
+## VA9 (milestone 32): the menu shows what the Vault holds, and nothing while it is empty, and
+## tells RunFlow where the Profile is.
+func test_the_menu_shows_what_the_vault_holds() -> void:
+	assert_null(_menu().vault_label())
+	assert_eq(RunFlow.profile_path, PROFILE)
+	Profile.load_from(PROFILE).pay_in(1240, "one.jsonl")
+
+	assert_string_contains(_menu().vault_label().text, "1240")
+
+
 ## A run saved on the Stage Map with Run Seed 12.
 func _save_a_run() -> void:
 	RunFlow.use_storage(SAVE, "")
@@ -192,5 +204,6 @@ func _menu(is_playtest: bool = false) -> MainMenu:
 	menu.save_path = SAVE
 	menu.log_folder = FOLDER + "logs/"
 	menu.settings_path = SETTINGS
+	menu.profile_path = PROFILE
 	add_child_autofree(menu)
 	return menu

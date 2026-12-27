@@ -62,6 +62,8 @@ var fell_to: Villain = null
 var run_log: RunLog = null
 ## How the run began, as its Run Log's run_started line says: how, and what with.
 var beginning: Dictionary = {}
+## Whether this is a debug run, which never pays into the Vault (game ADR 0133).
+var is_debug: bool = false
 ## What Choose your Packs offers and the Packs taken there, for a run Begin Run began; null for
 ## a debug run and for a run saved before Choose your Packs (game ADR 0124).
 var pack_offers: PackOffers = null
@@ -128,6 +130,7 @@ static func begin(seed_of_run: int, chosen: NamedHero, ready: Array[StageDefinit
 static func debug(seed_of_run: int, stage: StageDefinition = null, tier: int = FIRST_TIER,
 		ready: Array[StageDefinition] = []) -> Run:
 	var run: Run = Run.new(seed_of_run, ready)
+	run.is_debug = true
 	run.beginning = {
 		"how": "debug", "stage": stage.resource_path if stage != null else "", "tier": tier,
 		"hero": SavedRun.path_of(run.hero),
@@ -854,6 +857,7 @@ func to_data() -> Dictionary:
 		}
 	return {
 		"run_seed": run_seed,
+		"is_debug": is_debug,
 		"hero": SavedRun.path_of(hero),
 		"random": _random.to_data(),
 		"collection": collection.to_data(),
@@ -892,6 +896,9 @@ static func from_data(data: Dictionary) -> Run:
 	run.gold = int(data["gold"])
 	for path: Variant in data["emblems"]:
 		run.hero_emblems.append(SavedRun.content_at(str(path)) as MmCardDefinition)
+	# A run saved before the Vault does not say whether it is a debug run, but every debug run
+	# holds the Playtest Bolt (game ADR 0133).
+	run.is_debug = bool(data.get("is_debug", run.hero_emblems.has(load(PLAYTEST_EMBLEM))))
 	if data["stage_visit"] != null:
 		run.stage_visit = StageVisit.from_data(data["stage_visit"])
 	for visit: Dictionary in data["beaten"]:

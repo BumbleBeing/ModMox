@@ -51,6 +51,8 @@ const BUTTON_GAP: int = SpoilsScreen.ROW_GAP
 const VERSION_SETTING: String = "application/config/version"
 const VERSION_SIZE: int = 18
 const VERSION_INSET: int = 32
+## The Vault's gold (milestone 32), at the bottom left as the version is at the bottom right.
+const VAULT_LINE: String = "Vault: %d gold"
 ## The custom feature every playtest export sets (milestone 20), and the entries a build
 ## with it does not offer.
 const PLAYTEST_FEATURE: String = "playtest"
@@ -86,14 +88,16 @@ var arguments: PackedStringArray = OS.get_cmdline_user_args()
 var show_window: Callable = func(settings: GameSettings) -> void: GameWindow.apply(get_window(), settings)
 ## Whether this is a playtest build, whose menu leaves out DEVELOPER_ENTRIES. Tests replace it.
 var is_playtest: bool = OS.has_feature(PLAYTEST_FEATURE)
-## Where runs are saved, Run Logs written and settings kept: the game's own files, which
-## main_menu.tscn names. A menu made in a test keeps none unless it is given files.
+## Where runs are saved, Run Logs written, the Profile and the settings kept: the game's own
+## files, which main_menu.tscn names. A menu made in a test keeps none unless it is given files.
 @export var save_path: String = ""
 @export var log_folder: String = ""
+@export var profile_path: String = ""
 @export var settings_path: String = ""
 
 var _buttons: Dictionary[String, Button] = {}
 var _version: Label
+var _vault: Label = null
 var _backdrop: MenuBackdrop
 ## The Menu Soldier over the window, placed so that the window's top lies on the parapet.
 var _stack: VBoxContainer
@@ -241,6 +245,7 @@ func _open() -> void:
 	_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_backdrop)
 	_add_version()
+	_add_vault()
 	# The soldier over the window, centered across the screen, the window's top on the
 	# parapet. His picture's bottom row is empty, so it overlaps the window's top and his soles
 	# rest on it.
@@ -381,6 +386,12 @@ func version_label() -> Label:
 	return _version
 
 
+## The Vault's gold at the screen's bottom left, or null while the Vault is empty, or when the
+## menu went straight to another scene.
+func vault_label() -> Label:
+	return _vault
+
+
 ## Puts the soldier and the window where the window's top lies on the Menu Backdrop's parapet,
 ## on a whole pixel.
 func _place_stack() -> void:
@@ -390,14 +401,29 @@ func _place_stack() -> void:
 
 
 func _add_version() -> void:
-	_version = Label.new()
-	_version.name = "Version"
-	_version.text = "Demo %s" % ProjectSettings.get_setting(VERSION_SETTING, "")
-	_version.add_theme_font_size_override("font_size", VERSION_SIZE)
-	_version.add_theme_color_override("font_color", CreditsScreen.MUTED)
-	_version.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_version)
-	_version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, VERSION_INSET)
+	_version = _add_corner_label("Version", "Demo %s" % ProjectSettings.get_setting(VERSION_SETTING, ""),
+		Control.PRESET_BOTTOM_RIGHT)
+
+
+## Says what the Vault holds, once it holds anything.
+func _add_vault() -> void:
+	var held: int = Profile.load_from(profile_path).vault()
+	if held > 0:
+		_vault = _add_corner_label("Vault", VAULT_LINE % held, Control.PRESET_BOTTOM_LEFT)
+
+
+## A small muted label called [param label_name], reading [param text], in the screen's
+## [param corner].
+func _add_corner_label(label_name: String, text: String, corner: Control.LayoutPreset) -> Label:
+	var made: Label = Label.new()
+	made.name = label_name
+	made.text = text
+	made.add_theme_font_size_override("font_size", VERSION_SIZE)
+	made.add_theme_color_override("font_color", CreditsScreen.MUTED)
+	made.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(made)
+	made.set_anchors_and_offsets_preset(corner, Control.PRESET_MODE_MINSIZE, VERSION_INSET)
+	return made
 
 
 ## One of the menu's buttons reading [param text]: the Spoils screen's, in its Steel Frame.
@@ -453,7 +479,7 @@ func dialog() -> MenuDialog:
 func _read_saved_run() -> void:
 	if save_path == "":
 		return
-	RunFlow.use_storage(save_path, log_folder)
+	RunFlow.use_storage(save_path, log_folder, profile_path)
 	RunFlow.run_ended = RunLogShare.send
 	var data: Dictionary = SavedRun.read(save_path)
 	if data.is_empty():

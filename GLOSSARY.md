@@ -283,7 +283,7 @@ The screen that follows Choose your Hero, where the Hero chooses two Packs, one 
 _Avoid_: Pack selection, pack draft, Jump In
 
 **Vault**:
-The gold kept between runs: whatever gold the Hero still holds when a run is won goes into it, raised or lowered by the run's Statuses. A lost run puts nothing in it. It is kept in the Profile and spent only in the Bazaar.
+The gold kept between runs: whatever gold the Hero still holds when a run is won goes into it, the last Boss's Spoils included, raised or lowered by the run's Statuses. A run lost or abandoned puts nothing in it. It is kept in the Profile and spent only in the Bazaar. Run Won and the main menu say what it holds.
 _Avoid_: Bank, meta-currency, savings
 
 **Bazaar**:
@@ -291,7 +291,7 @@ The store on the main menu where gold from the Vault buys unlocks: new cards and
 _Avoid_: Meta shop, unlock store, Store (a Node in a run)
 
 **Profile**:
-Everything kept between runs: the Vault, the Bazaar's unlocks, the Achievements, the Gallery and the Hints already seen. There is one per installation, kept apart from the saved run, and losing or abandoning a run never touches it.
+Everything kept between runs: the Vault, the Bazaar's unlocks, the Achievements, the Gallery and the Hints already seen. There is one per installation, kept apart from the saved run, and losing or abandoning a run never touches it. No version of the game refuses or deletes it, as an old saved run may be.
 _Avoid_: Save, account, meta-save
 
 **Tutorial**:
@@ -303,7 +303,7 @@ A short note shown once, the first time a screen opens, saying what that screen 
 _Avoid_: Tutorial (the guided, staged run), tooltip, coach mark, popup
 
 **Run Won**:
-The screen a run ends on when its fifth Boss is beaten, or when the Hero ends the run with End Run after a Boss, no new Stage being Ready, titled "Trial won": the Stages played, each with its Boss, the gold still held and the Hearts left. It leads to the main menu.
+The screen a run ends on when its fifth Boss is beaten, or when the Hero ends the run with End Run after a Boss, no new Stage being Ready, titled "Trial won": the Stages played, each with its Boss, the gold still held, which goes into the Vault, and the Hearts left. It leads to the main menu.
 _Avoid_: Victory screen, win screen, Run Won notice (the plain stand-in it replaced)
 
 **Run Lost**:

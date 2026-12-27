@@ -12,4 +12,5 @@ grow_vertical = 2
 script = ExtResource("1_script")
 save_path = "user://saves/run.json"
 log_folder = "user://run_logs/"
+profile_path = "user://profile.json"
 settings_path = "user://settings.cfg"

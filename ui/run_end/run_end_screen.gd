@@ -6,8 +6,9 @@ extends Control
 ##
 ## Run Won: "Trial won", the Stages played in Tier order, five unless End Run ended the run
 ## sooner, each its Boss's disc with the Stage's name under it, then the gold held and the
-## Hearts left, each on a plate drawn as the inverse of the button under it, and Main Menu,
-## which opens the main menu (milestone 29: no run leads to the Credits).
+## Hearts left, each on a plate drawn as the inverse of the button under it, what the Vault
+## holds now that the gold has gone into it (milestone 32; left out when none did), and Main
+## Menu, which opens the main menu (milestone 29: no run leads to the Credits).
 ## Run Lost: "Trial lost", the Villain that took the last Heart (a Boss in its disc at the
 ## Stage Intro's size, any other in the Deckbox's rounded Portrait frame), its name, the
 ## Stage and Tier where the run fell, "Stages beaten" over the beaten Stages' discs (both
@@ -32,6 +33,7 @@ const TRIAL_WON: String = "Trial won"
 const TRIAL_LOST: String = "Trial lost"
 const STAGES_BEATEN: String = "Stages beaten"
 const MAIN_MENU: String = "Main Menu"
+const PAID_IN: String = "Your gold goes into the Vault. It now holds %d."
 ## Each Stage's disc: twice the Stage Map's, in a column STAGE_WIDTH wide.
 const DISC_RADIUS: float = StageMapLayout.BOSS_RADIUS * 2.0
 const DISC_ROOM: Vector2 = Vector2(320, 260)
@@ -319,6 +321,8 @@ func _build_won(column: VBoxContainer) -> void:
 	tally.add_child(_plate(hearts))
 	_gold_part = _part_count
 	column.add_child(_held(tally))
+	if RunFlow.vault_after_win > 0:
+		column.add_child(_held(_text(PAID_IN % RunFlow.vault_after_win, 24, TEXT, false)))
 	column.add_child(_gap(24))
 	_button_frame = _make_button(MAIN_MENU, _leave)
 	column.add_child(_button_frame)

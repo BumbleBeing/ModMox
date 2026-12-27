@@ -212,6 +212,27 @@ func test_the_gold_counts_up_and_the_button_waits_for_the_reveal() -> void:
 	assert_eq(_went_to, [Screens.MENU] as Array[String])
 
 
+## VA9 (milestone 32): Trial won says what the Vault holds now that the run's gold is in it,
+## and says nothing of the Vault for a run that paid nothing in.
+func test_run_won_says_what_the_vault_holds_when_the_run_paid_in() -> void:
+	var folder: String = "user://test_run_end_screen/"
+	var profile: String = folder + "profile.json"
+	Profile.load_from(profile).pay_in(1000, "an_earlier_run.jsonl")
+	for is_debug: bool in [false, true]:
+		RunFlow.use_storage("", "", profile)
+		var run: Run = _ended_run(1)
+		run.is_debug = is_debug
+		RunFlow.finish_spoils()
+		await _open(run, true)
+
+		var held: int = Profile.load_from(profile).vault()
+		assert_eq(held, 1000 + run.gold)
+		assert_eq(_screen.texts().any(func(text: String) -> bool: return text.contains(str(held))), not is_debug)
+	RunFlow.use_storage("", "")
+	DirAccess.remove_absolute(profile)
+	DirAccess.remove_absolute(folder)
+
+
 func test_each_screen_is_its_scene() -> void:
 	for pair: Array in [[Screens.RUN_WON, true], [Screens.RUN_LOST, false]]:
 		var scene: Node = (load(pair[0]) as PackedScene).instantiate()
