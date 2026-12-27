@@ -1,0 +1,15 @@
+name: Ghirapur Gearcrafter
+mana_cost: {2}{R}
+types: Creature — Human Artificer
+power: 2
+toughness: 1
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/thopter_1_1_colorless_flying.card

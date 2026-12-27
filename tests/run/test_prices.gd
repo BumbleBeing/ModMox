@@ -106,14 +106,26 @@ func test_neither_a_power_9_card_nor_a_basic_land_can_be_sold() -> void:
 
 
 ## Milestone 25: the Workshop sells a Mod at its Rarity's price, Common to Mythic 40, 75, 125
-## and 160, and a Unique Mod, which it never sells, is priced as a Mythic until milestone 27.
+## and 160.
 func test_a_mod_costs_its_raritys_price() -> void:
 	var prices: Array[int] = []
-	for rarity: Mod.Rarity in [Mod.Rarity.COMMON, Mod.Rarity.UNCOMMON, Mod.Rarity.RARE, Mod.Rarity.MYTHIC,
-			Mod.Rarity.UNIQUE]:
+	for rarity: Mod.Rarity in [Mod.Rarity.COMMON, Mod.Rarity.UNCOMMON, Mod.Rarity.RARE, Mod.Rarity.MYTHIC]:
 		prices.append(Prices.of_mod(Sample.mod("Mod", rarity)))
 
-	assert_eq(prices, [40, 75, 125, 160, 160] as Array[int])
+	assert_eq(prices, [40, 75, 125, 160] as Array[int])
+
+
+## Milestone 27 (ADR 0070): a Unique Mod has no price, so a card that carries one is priced as
+## if it did not, its other Mods and Hexes counting as they do.
+func test_a_unique_mod_adds_nothing_to_its_cards_price() -> void:
+	var unique: Mod = Sample.mod("Unique Mod", Mod.Rarity.UNIQUE)
+	var mythic: Mod = Sample.mod("Mythic Mod", Mod.Rarity.MYTHIC)
+	var hex: Mod = Sample.hex("Hex")
+
+	assert_eq(_price_of(RARE, [unique]), _price_of(RARE, []))
+	assert_eq(_price_of(RARE, [hex, unique, mythic]), _price_of(RARE, [hex, mythic]))
+	assert_eq(Prices.sale_of_card(Sample.held(Sample.card("Rare", RARE), [unique])),
+		Prices.sale_of_card(Sample.held(Sample.card("Rare", RARE))), "sold with its card, it is thrown away for nothing")
 
 
 ## WR6: an Item from the Satchel sells for a third of what a shop asks for it, rounded down: a

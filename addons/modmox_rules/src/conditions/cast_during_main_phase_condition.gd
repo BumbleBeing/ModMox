@@ -7,7 +7,8 @@ extends MmCondition
 ## turn it was cast in (engine ADR 0083's addendum). A copy of a spell was never cast
 ## (CR 707.10), so it is false for a copy, and false for anything but a spell.
 ## Later: "an opponent's main phase", and a permanent asking how the spell it was had been
-## cast, once a card says so.
+## cast, once a card says so: whether it was cast at all is whether MmGameState.cast_spell_of()
+## finds a spell for its source (engine ADR 0083's fifth addendum).
 
 
 func is_true(state: MmGameState, context: MmEffectContext) -> bool:

@@ -10,7 +10,9 @@ extends RefCounted
 ## stops for the turn to run it, carrying on once it is cast (engine ADR 0104). A copy of a
 ## spell whose controller may choose new targets for it is asked about each of its targets as
 ## it is put on the stack, before the next copy is made (CR 707.10c, engine ADR 0083's
-## addendum). The spell or ability leaves the stack only once every effect is done.
+## addendum). A land a batch would put onto the battlefield that may be paid for to enter
+## untapped is asked about before the batch is performed (CR 614.12, ADR 0052). The spell or
+## ability leaves the stack only once every effect is done.
 
 var _state: MmGameState
 var _object_id: int
@@ -65,6 +67,11 @@ var _handed_off_cast: CastProcedure = null
 ## may choose new targets for them (CR 707.10c), in order: the copy's ID and the place in its
 ## targets.
 var _new_targets: Array[Vector2i] = []
+## The current effect's next batch, held until the lands in it that may be paid for to enter
+## untapped have been asked about (ADR 0052), or empty; and the place in it of the next event
+## to look at.
+var _held_batch: Array[MmEvent] = []
+var _held_index: int = 0
 
 
 ## Begins resolving the top of the stack.
@@ -170,6 +177,8 @@ func copy_for(state: MmGameState) -> ResolutionProcedure:
 	copy._cost_being_chosen = _cost_being_chosen  # Card data, never changed.
 	copy._handed_off_cast = null if _handed_off_cast == null else _handed_off_cast.copy_for(state)
 	copy._new_targets = _new_targets.duplicate()
+	copy._held_batch = _held_batch.duplicate()  # Not performed yet, so shared as a SuspendedBatch's are.
+	copy._held_index = _held_index
 	return copy
 
 
@@ -187,6 +196,12 @@ func next_decision() -> MmPendingDecision:
 	while not _is_done:
 		if _state.is_batch_suspended():
 			return _state.replacement_decision()
+		if not _held_batch.is_empty():
+			var paying_to_enter: ChooseYesOrNoDecision = _entry_choice()
+			if paying_to_enter != null:
+				return paying_to_enter
+			_perform_held_batch()
+			continue
 		if not _resolves or _effect_index >= _effects.size():
 			var copying: MmPendingDecision = _copy_choice()
 			if copying != null:
@@ -197,7 +212,7 @@ func next_decision() -> MmPendingDecision:
 			_leave_stack()
 			_is_done = true
 			return null
-		var effect: MmEffect = _effects[_effect_index] if _effect_in_place == null else _effect_in_place
+		var effect: MmEffect = _current_effect()
 		if _step == 0:
 			if not _first_requirements.is_empty() and _context.first_requirement != _first_requirements[_effect_index]:
 				_context = _context.with_first_requirement(_first_requirements[_effect_index])
@@ -207,7 +222,7 @@ func next_decision() -> MmPendingDecision:
 				var paying: MmPendingDecision = _begin_paid_effect()
 				if paying != null:
 					return paying
-				effect = _effects[_effect_index] if _effect_in_place == null else _effect_in_place
+				effect = _current_effect()
 			# ADR 0061: what "if you do" chooses is chosen only once X is paid.
 			var choice: MmPendingDecision = null if effect is MayPayXEffect else _next_choice(effect)
 			if choice != null:
@@ -260,15 +275,66 @@ func next_decision() -> MmPendingDecision:
 			_effect_in_place = null
 			continue
 		_step += 1
-		_state.perform_resumably(batch)
-		if effect.remembers_moved_cards():
-			_remember_moved(batch)
-		_remember_sacrificed(batch)
-		_remember_attached(batch)
-		var copying: CopySpellEffect = effect as CopySpellEffect
-		if copying != null and copying.may_choose_new_targets:
-			_ask_new_targets_of(batch)
+		_held_batch = batch  # Performed once nothing in it is left to ask about.
+		_held_index = 0
 	return null
+
+
+func _current_effect() -> MmEffect:
+	return _effects[_effect_index] if _effect_in_place == null else _effect_in_place
+
+
+## Performs the batch held, and remembers what the effects after it may ask of it.
+func _perform_held_batch() -> void:
+	var effect: MmEffect = _current_effect()
+	var batch: Array[MmEvent] = _held_batch
+	_held_batch = []
+	_state.perform_resumably(batch)
+	if effect.remembers_moved_cards():
+		_remember_moved(batch)
+	_remember_sacrificed(batch)
+	_remember_attached(batch)
+	var copying: CopySpellEffect = effect as CopySpellEffect
+	if copying != null and copying.may_choose_new_targets:
+		_ask_new_targets_of(batch)
+
+
+## Whether to pay for the next land the batch held puts onto the battlefield that may be paid
+## for to enter untapped, or null when none is left to ask about (CR 614.12, ADR 0052). As
+## for a land played, a player who can't pay isn't asked, and the land enters tapped; nor is
+## anyone asked about a land put there tapped, which paying would not untap.
+func _entry_choice() -> ChooseYesOrNoDecision:
+	while _held_index < _held_batch.size():
+		var move: ZoneChangeEvent = _held_batch[_held_index] as ZoneChangeEvent
+		if move != null and move.to_zone_kind == MmZone.Kind.BATTLEFIELD and not move.tapped_on_arrival:
+			var entering: MmGameObject = _state.object(move.object_id)
+			var asking: AsEntersPayOrEntersTappedAbility = ReplacementRules.entry_payment_of(_state, entering)
+			var payer_id: int = move.arriving_controller_id(_state)
+			if asking != null and not move.entry_cost_paid and asking.cost.can_pay(_state, entering, payer_id):
+				return ChooseYesOrNoDecision.as_entering(payer_id, entering.id, asking.cost, _ids_held())
+		_held_index += 1
+	return null
+
+
+## The IDs of the objects the batch held moves.
+func _ids_held() -> Array[int]:
+	var ids: Array[int] = []
+	for event: MmEvent in _held_batch:
+		var move: ZoneChangeEvent = event as ZoneChangeEvent
+		if move != null:
+			ids.append(move.object_id)
+	return ids
+
+
+## Pays for the land asked about, on a yes, so that its move says so, and goes on to the next.
+func _answer_entry_choice(asked: ChooseYesOrNoDecision, answer: int) -> void:
+	if answer == ChooseYesOrNoDecision.Choice.YES:
+		var nothing_chosen: Array[int] = []
+		asked.entry_cost.pay(_state, _state.object(asked.entering_object_id), asked.player_id, nothing_chosen)
+		var paid: ZoneChangeEvent = (_held_batch[_held_index] as ZoneChangeEvent).copy(_state)
+		paid.entry_cost_paid = true
+		_held_batch[_held_index] = paid
+	_held_index += 1
 
 
 ## Queues each target of each copy [param batch] put on the stack, to be asked about
@@ -412,6 +478,9 @@ func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
 		_chosen_creature_type = creature_type.creature_types[answer as int]
 		return
 	var asked_copy: ChooseYesOrNoDecision = decision as ChooseYesOrNoDecision
+	if asked_copy != null and asked_copy.entering_object_id != 0:
+		_answer_entry_choice(asked_copy, answer as int)
+		return
 	if asked_copy != null and asked_copy.found_object_id != 0:
 		_later_answer = answer as int  # Engine ADR 0057's third addendum: where a found card goes.
 		_has_later_answer = true

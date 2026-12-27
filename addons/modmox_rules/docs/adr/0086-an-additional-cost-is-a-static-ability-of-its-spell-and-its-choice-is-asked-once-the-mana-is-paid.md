@@ -18,7 +18,7 @@ Makeshift Mauler says "As an additional cost to cast this spell, exile a creatur
 
 **Canceling the cast takes the choice back**, as it does Fear of Isolation's pick. The Info Prompt says "Exile a creature card from your graveyard for Makeshift Mauler", the words ADR 0088 gave Kishla Trawlers's cost, with Cancel while the cost is a spell's or an activated ability's, and none while a triggered ability pays it as it resolves.
 
-`SacrificePermanentsCost` (ADR 0088's addendum) can be an additional cost too, "As an additional cost to cast this spell, sacrifice a creature", asked as the others are; no card says so yet.
+`SacrificePermanentsCost` (ADR 0088's addendum) can be an additional cost too, "As an additional cost to cast this spell, sacrifice a creature", asked as the others are; Blood Divination says so.
 
 The AI exiles the creature card with the least mana value, as it does for Kishla Trawlers, since no simulation sees a graveyard.
 

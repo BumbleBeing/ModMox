@@ -1,0 +1,21 @@
+name: Stroke of Midnight
+mana_cost: {2}{W}
+types: Instant
+rarity: uncommon
+
+ability: Spell
+  target:
+    filter: AllOf
+      filter: Not
+        filter: IsPlayer
+          whose: any
+      filter: Not
+        filter: HasCardType
+          card_type: land
+    among: players_and_permanents
+  effect: Destroy
+    selection: Target
+  effect: CreateToken
+    token: res://content/tokens/human_1_1_white.card
+    players: ControllerOf
+      selection: Target

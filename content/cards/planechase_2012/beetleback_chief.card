@@ -1,0 +1,16 @@
+name: Beetleback Chief
+mana_cost: {2}{R}{R}
+types: Creature — Goblin Warrior
+power: 2
+toughness: 2
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/goblin_1_1_red.card
+    amount: 2

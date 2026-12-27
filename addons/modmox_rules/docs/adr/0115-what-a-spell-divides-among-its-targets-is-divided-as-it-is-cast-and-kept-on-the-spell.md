@@ -18,7 +18,7 @@ Storm the Seedcore says "Distribute four +1/+1 counters among up to four target 
 
 A Value or Selection that read a share was rejected: a Value is one number for the whole effect, and the share differs from one recipient to the next. Keeping the shares on the requirement's decision alone was rejected too, since the spell resolves long after the decision is gone, and a copy of it must divide the same.
 
-Left out until a card needs them (ADR 0001): dividing among players, and dividing among an exact number of targets. A triggered ability that divides among its targets came with Quirion Beastcaller (second addendum).
+Left out until a card needs them (ADR 0001): dividing among an exact number of targets. A triggered ability that divides among its targets came with Quirion Beastcaller (second addendum), and dividing among players with Forked Bolt (third addendum).
 
 ## Addendum: overloaded, each one found gets all of it
 
@@ -43,3 +43,19 @@ Quirion Beastcaller says "When this creature dies, distribute X +1/+1 counters a
 The Encounter Screen and the Agent answer the decision as they do for a spell: the Info Panel offers no Cancel for a trigger, and the Agent gives one to each target and the rest of the counters to its most valuable.
 
 `AbilityText` words it "When this creature dies, distribute X +1/+1 counters among any number of target creatures you control, where X is the number of +1/+1 counters on this creature." A trigger dividing damage would still be worded "as you cast this spell"; that waits for a card (ADR 0001).
+
+## Third addendum: players among the targets
+
+Forked Bolt says "Forked Bolt deals 2 damage divided as you choose among one or two targets." Its targets are any target (CR 115.4), so a player may be one of them, or both players may be.
+
+**An "up to" requirement among players and permanents now offers players**, first and in ID order, as `TargetRequirement.legal_targets()` lists them. The `ChooseTargetsDecision` names them as it names permanents, and the same player can't be chosen twice (CR 115.3). "One or two targets" is still an "up to two" with `least` 1 (engine ADR 0014's third addendum).
+
+**What is lethal to a target player is the life they have**, at least one, since a player with 0 life or less loses (CR 704.5a), as a creature's is its toughness less the damage marked on it. The `DivideAmongTargetsDecision` carries it, so the Encounter Screen and the Agent need not work it out.
+
+Nothing else changed. The shares are kept by place, so a player's goes with the spell, its copies, its replays and its fingerprint as a creature's does. Each target still legal is dealt its share as the spell resolves, all of it in one batch, and a creature gone by then loses its share while the player keeps theirs (CR 608.2b). One target is given it all, unasked, and two are asked the division even when each can only be given one, as Storm the Seedcore with four targets is. Overloaded, Forked Bolt deals 2 damage to each creature and each player, as this ADR's first addendum says.
+
+`AbilityText` words it "Forked Bolt deals 2 damage divided as you choose among one or two targets": "any target" names no noun, so neither do "one or two targets".
+
+**The Agent** weighs which targets to choose by simulation, as it did, now with players among them. A CHEAP Agent aims, as it aims a single target, at the other side's most valuable creatures and then at the other player. In a division a player counts after every creature, so what is left once each creature has lethal damage goes onto the player.
+
+A triggered ability would divide among players the same way, through the same `TargetChoice` steps, though no card does yet. Still left out until a card needs it (ADR 0001): dividing among an exact number of targets.

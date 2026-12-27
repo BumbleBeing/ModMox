@@ -18,8 +18,6 @@ extends MmEffect
 ## top", as Old Thrush says (engine ADR 0057's fourth addendum): the cards found never leave
 ## the library, which is shuffled first, and then they are put on top, in the order chosen,
 ## known to both players if revealed.
-# Later: ask an AsEntersPayOrEntersTappedAbility's cost before a found land moves onto the
-# battlefield (ADR 0052), once a card can find one there; unasked, it enters tapped.
 # Later: several players searching in turn, as "each player searches", once a card says so.
 
 ## What may be found, such as a basic land card.

@@ -50,6 +50,17 @@ func test_full_does_not_pay_for_mana_it_cannot_spend() -> void:
 	assert_eq(AiScenario.ask(engine, agent), NO)
 
 
+func test_it_pays_for_one_a_search_found_when_the_mana_casts_a_spell() -> void:
+	var agent: AiAgent = AiAgent.new(null, AiAgent.Mode.CHEAP)
+
+	assert_eq(AiScenario.ask(_asked_as_found(20, [_elf()]), agent), YES, "Its {G} casts the Elf now.")
+
+
+func test_it_does_not_pay_for_one_a_search_found_with_nothing_to_cast() -> void:
+	for agent: AiAgent in [AiAgent.new(null, AiAgent.Mode.CHEAP), AiAgent.new(null, AiAgent.Mode.FULL, AiDifficulty.normal())]:
+		assert_eq(AiScenario.ask(_asked_as_found(20, [_horror()]), agent), NO, "One mana casts nothing in hand.")
+
+
 func test_a_forest_is_played_before_it_when_either_casts_the_spell() -> void:
 	var engine: MmEngine = _main(20, [Scenario.basic_land("Forest"), _elf()])
 	var agent: AiAgent = AiAgent.new(null, AiAgent.Mode.CHEAP)
@@ -79,6 +90,20 @@ func _asked(life: int, extras: Array[MmCardDefinition]) -> MmEngine:
 	var engine: MmEngine = _main(life, extras)
 	var in_hand: int = Scenario.card_in_hand(engine, engine.hero(), SHOCK)
 	assert_eq(engine.submit(Scenario.play_land_index(engine.pending_decision() as PriorityDecision, in_hand)), "")
+	assert_true(engine.pending_decision() is ChooseYesOrNoDecision)
+	return engine
+
+
+## _main(), with a Shock Forest Plains found by a Land Fetch and its question asked.
+func _asked_as_found(life: int, extras: Array[MmCardDefinition]) -> MmEngine:
+	var hand: Array[MmCardDefinition] = [Scenario.free_land_fetch()]
+	hand.append_array(extras)
+	var engine: MmEngine = _main(life, hand)
+	assert_eq(Scenario.cast_to_search(engine, "Land Fetch"), "")
+	for id: int in (engine.pending_decision() as ChooseCardsInLibraryDecision).candidate_ids:
+		if engine.game_state().characteristics_of(engine.game_state().object(id)).name == SHOCK:
+			assert_eq(engine.submit([id]), "")
+			break
 	assert_true(engine.pending_decision() is ChooseYesOrNoDecision)
 	return engine
 

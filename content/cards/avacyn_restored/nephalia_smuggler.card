@@ -22,3 +22,4 @@ ability: Activated
   effect: ReturnToBattlefield
     selection: ExiledWithSource
     counter_kind: plus_one_plus_one
+    under_your_control: yes

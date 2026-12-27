@@ -1,0 +1,26 @@
+name: Shocking Sharpshooter
+mana_cost: {1}{R}
+types: Creature — Human Archer
+power: 1
+toughness: 3
+rarity: uncommon
+
+ability: Reach
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsSource
+    whose: you
+  target:
+    filter: IsPlayer
+      whose: opponent
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 1
+    recipients: Target

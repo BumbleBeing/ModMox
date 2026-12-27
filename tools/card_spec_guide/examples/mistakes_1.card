@@ -1,0 +1,13 @@
+name: Broken Bolt
+mana_cost: R
+types: Instant Wizard
+
+ability: Spell
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+      filter: HasCardType
+        card type: creature
+  effect: DealDamge
+    amount: three
+    recipients: Target

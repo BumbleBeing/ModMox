@@ -18,7 +18,7 @@ Casting from the library arrived on the card track with Assemble the Players: "Y
 
 **The AI needed one rule.** The Agent reads its top card from its view and its World, so a FULL Agent casts from the top by simulation, and casting from there keeps a card in hand, which the Board Evaluator values. A CHEAP Agent picks the most expensive spell; of two that cost the same it now takes the one on top of its library, for the same reason.
 
-Left out until a card needs them (ADR 0001): casting from the top without "once each turn", playing lands from the top (Future Sight), a library played with its top card revealed to everyone, choosing which of two different permissions is used, and casting from other zones (madness, escape).
+Left out until a card needs them (ADR 0001): casting from the top without "once each turn", choosing which of two different permissions is used, and madness. Playing lands from the top and a library played with its top card revealed came with Courser of Kruphix (see the addendum), and escape with Satyr's Cunning (ADR 0131).
 
 ## Addendum: a surveil's cards are shown and kept the same way (ADR 0068)
 
@@ -38,7 +38,7 @@ Tocasia's Welcome, in the Villain deck `brimaz_king_of_oreskos`, says "Whenever 
 
 **The AI needs nothing.** The mark is on the Game Object, so every Simulation Copy carries it, and a FULL Agent's lookahead sees one draw a turn, never two. The GUI dims a permanent whose trigger is Spent (game ADR 0055's addendum).
 
-Left out until a card needs them (ADR 0001): "one or more" in the words of a modal limited trigger, a "one or more" zone-change trigger without the limit, and abilities that trigger a set number of times other than once.
+Left out until a card needs them (ADR 0001): "one or more" in the words of a modal limited trigger, and abilities that trigger a set number of times other than once. A "one or more" zone-change trigger without the limit came with Dour Port-Mage (ADR 0082's addendum).
 
 ## Addendum: "Do this only once each turn" is Spent by a yes
 

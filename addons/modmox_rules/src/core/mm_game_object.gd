@@ -28,9 +28,14 @@ var timestamp: int
 ## object back to its Run Card for presentation and rewards; rules code never uses it.
 var card_id: int
 var owner_id: int
-## Starts as the owner (CR 110.2). Control-changing effects change it in layer 2, and
-## ControlRules keeps it up to date with a ControlChangedEvent (ADR 0109).
+## Starts as the owner (CR 110.2), or as the player it entered the battlefield under.
+## Control-changing effects change it in layer 2, and ControlRules keeps it up to date with a
+## ControlChangedEvent (ADR 0109).
 var controller_id: int
+## The player a permanent entered the battlefield under, who controls it while no control
+## effect says otherwise (CR 110.2): its owner, unless an effect put it there "under your
+## control".
+var default_controller_id: int
 ## Meaningful for permanents (CR 110.5). A new object always starts untapped.
 var is_tapped: bool = false
 ## Damage marked on this permanent (CR 120.3e), until the cleanup step removes it.
@@ -120,6 +125,13 @@ var cast_from_library: bool = false
 ## (CR 601.2a), as "If this spell was cast from a graveyard" asks (CastFromZoneCondition);
 ## NOT_CAST for a copy of a spell (CR 707.10) and anything else.
 var cast_from_zone_kind: int = NOT_CAST
+## For a permanent that a spell its controller cast became as it resolved (CR 608.3): the ID
+## that spell had on the stack, by which the game state keeps it among the spells cast this
+## turn (MmGameState.cast_spell_of()), so "if it was the second spell you cast this turn"
+## reads how it was cast (engine ADR 0083's fifth addendum). 0 for a permanent that was never
+## cast, the token a copy of a spell becomes among them (CR 707.10), and for anything else.
+## Like everything else, the permanent forgets it once it leaves (ADR 0008).
+var cast_spell_object_id: int = 0
 ## For a spell cast from the top of a library: true from the moment it is put on the stack
 ## until it becomes cast (CR 601.2i), while its owner does not yet see the new top card.
 var is_being_cast_from_library: bool = false
@@ -235,6 +247,7 @@ func _init(object_id: int, object_card_id: int, object_owner_id: int, object_def
 	card_id = object_card_id
 	owner_id = object_owner_id
 	controller_id = object_owner_id
+	default_controller_id = object_owner_id
 	definition = object_definition
 
 
@@ -250,6 +263,7 @@ func duplicate_object() -> MmGameObject:
 	var copy: MmGameObject = MmGameObject.new(id, card_id, owner_id, definition)
 	copy.timestamp = timestamp
 	copy.controller_id = controller_id
+	copy.default_controller_id = default_controller_id
 	copy.is_tapped = is_tapped
 	copy.damage_marked = damage_marked
 	copy.counters = counters.duplicate()
@@ -274,6 +288,7 @@ func duplicate_object() -> MmGameObject:
 	copy.is_overloaded = is_overloaded
 	copy.cast_from_library = cast_from_library
 	copy.cast_from_zone_kind = cast_from_zone_kind
+	copy.cast_spell_object_id = cast_spell_object_id
 	copy.is_being_cast_from_library = is_being_cast_from_library
 	copy.ability = ability
 	copy.source_object_id = source_object_id
@@ -493,6 +508,13 @@ func record_control_since(game_turn: int) -> void:
 	controlled_since_game_turn = game_turn
 
 
+## Event-only: this permanent enters the battlefield under [param player_id]'s control
+## (CR 110.2).
+func enter_under(player_id: int) -> void:
+	default_controller_id = player_id
+	controller_id = player_id
+
+
 ## Event-only: [param player_id] begins controlling this permanent in [param game_turn]
 ## (CR 302.6).
 func change_controller(player_id: int, game_turn: int) -> void:
@@ -566,6 +588,12 @@ func record_cast_from_library() -> void:
 ## (CR 601.2a).
 func record_cast_from(zone_kind: MmZone.Kind) -> void:
 	cast_from_zone_kind = zone_kind
+
+
+## Event-only: records that this permanent is what the cast spell [param spell_id] became as
+## it resolved (CR 608.3, engine ADR 0083's fifth addendum).
+func record_cast_spell(spell_id: int) -> void:
+	cast_spell_object_id = spell_id
 
 
 ## Event-only: the spell cast from the top of a library has become cast (CR 601.2i).

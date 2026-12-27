@@ -6,7 +6,7 @@ Every lasting change to characteristics, from a static ability or a resolved spe
 
 Rules classifications are worked out from a card's content, never set by hand. For example, whether an activated ability is a mana ability follows CR 605.1a (it could add mana and has no target), so a Modification that adds a target to "{T}: Add {R}" correctly turns it into an ability that uses the stack. A designer-set flag would silently get this wrong.
 
-Keywords are static abilities, one subclass each (first strike, double strike, trample, flash), with any parameter as data, such as protection's quality as a Filter, so a Modification adds or removes a keyword like any other ability, and an effect that grants one later is just layer 6 granting an ability. Rules ask the characteristics query whether an object has one.
+Keywords are abilities, one subclass each, static (first strike, double strike, trample, flash) unless the rules make them activated, as cycling is (ADR 0059), or triggered, as ward is (ADR 0062), with any parameter as data, such as protection's quality as a Filter, so a Modification adds or removes a keyword like any other ability, and an effect that grants one later is just layer 6 granting an ability. Rules ask the characteristics query whether an object has one.
 
 All five ability kinds (spell, activated, mana, triggered and static) exist in the data model from the start, so early cards do not lock in a shape that later abilities cannot fit. Each kind is only implemented when a milestone or a card being added needs it.
 

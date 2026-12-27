@@ -16,7 +16,7 @@ A copy of the game shares its delayed triggers, which never change once made, an
 
 **The Agent's attack planner knows a creature is doomed.** Simulation plays the sacrifice, but `AiAttackPlanner` judges each attacker by its own bar and holds creatures back for the swing back. A creature its player's own delayed trigger will sacrifice at the beginning of a step still to come this turn can never block in the other player's turn. So it always attacks, and is never kept home or counted as a defender.
 
-Left out until a card needs them (ADR 0001): a delayed trigger with an intervening "if" or targets of its own; one waiting for something other than a step to begin or a creature to die, such as "when that creature leaves the battlefield"; one that exiles or destroys "it" rather than sacrificing it, which the attack planner would also count as doomed; "them" in `AbilityText` for several tokens created; and showing a waiting delayed trigger on screen.
+Left out until a card needs them (ADR 0001): a delayed trigger with an intervening "if" or targets of its own; one waiting for something other than a step to begin or a creature to die, such as "when that creature leaves the battlefield"; one that destroys "it" (unearth's exiles it, engine ADR 0094); the attack planner counting a creature to be exiled as doomed too; "them" in `AbilityText` for several tokens created; and showing a waiting delayed trigger on screen.
 
 ## Addendum: "When that creature dies this turn"
 

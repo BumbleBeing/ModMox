@@ -1,0 +1,31 @@
+name: Stockpiling Celebrant
+mana_cost: {2}{W}
+types: Creature — Dwarf Knight
+power: 3
+toughness: 2
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  target:
+    filter: AllOf
+      filter: IsPermanent
+      filter: Not
+        filter: HasCardType
+          card_type: land
+      filter: Not
+        filter: IsSource
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  effect: May
+    effect: ReturnToHand
+      selection: Target
+  effect: If
+    condition: YouDid
+    effect: Scry
+      amount: 2

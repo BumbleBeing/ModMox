@@ -1,0 +1,9 @@
+name: Lightning Bolt
+mana_cost: {R}
+types: Instant
+rarity: common
+
+ability: Spell
+  effect: DealDamage
+    amount: 3
+    recipients: Target

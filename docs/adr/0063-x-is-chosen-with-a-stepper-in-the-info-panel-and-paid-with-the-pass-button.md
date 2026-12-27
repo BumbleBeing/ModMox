@@ -16,7 +16,7 @@ Taj-Nar Swordsmith, a card of the Villain deck `kemba_kha_enduring` that the Her
 
 **Nothing is marked.** The prototype drew the trigger's source with a dashed Stack Mark; as with a "you may" (ADR 0060), only a target is marked, and "pay {X}" has none.
 
-Left out until a card needs them: an X chosen as a spell is cast (CR 107.3a, 601.2b), an X with a limit or colored mana, and a cost on resolution other than {X}.
+Left out until a card needs it: an X with a limit or colored mana. An X chosen as a spell is cast (CR 107.3a, 601.2b; an addendum below) and a cost on resolution other than {X} came with engine ADR 0076.
 
 ## Addendum: the stepper is the Pay answer (ADR 0066)
 

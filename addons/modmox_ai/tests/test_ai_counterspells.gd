@@ -57,6 +57,23 @@ func test_a_cheap_agent_counters_a_spell_that_costs_at_least_as_much() -> void:
 	assert_eq(AiScenario.cast_name(engine, play), "Counter")
 
 
+func test_a_counter_that_may_ask_for_more_instead_is_a_counter_at_every_level() -> void:
+	# After Lofty Denial: "Counter target spell unless its controller pays {1}. If you control
+	# a creature, counter that spell unless its controller pays {4} instead."
+	var has_creature: ValueAtLeastCondition = Scenario.at_least(
+		Scenario.count_yours(Scenario.of_type(MmCardTypes.CardType.CREATURE)), 1)
+	var plain: CounterEffect = Scenario.counter(Scenario.targeted(0))
+	plain.unless_paid = Scenario.mana_cost(1)
+	var dearer: CounterEffect = Scenario.counter(Scenario.targeted(0))
+	dearer.unless_paid = Scenario.mana_cost(4)
+	var denial: MmCardDefinition = Scenario.instant("Denial", Scenario.mana_cost(0), [Scenario.target_spell()],
+		[Scenario.instead(has_creature, plain, dearer)])
+	for agent: AiAgent in [AiAgent.new(null, AiAgent.Mode.CHEAP), AiAgent.new(null, AiAgent.Mode.FULL, AiDifficulty.easy())]:
+		var engine: MmEngine = _villain_facing(AiScenario.free_alpha("craw_wurm"), denial)
+
+		assert_eq(AiScenario.cast_name(engine, AiScenario.ask(engine, agent)), "Denial")
+
+
 func test_a_spell_that_cant_be_countered_is_let_through() -> void:
 	var engine: MmEngine = _villain_facing(_stubborn_wurm(), Scenario.free_counter("Counter"))
 

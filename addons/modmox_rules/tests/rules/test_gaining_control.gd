@@ -5,7 +5,9 @@ extends GutTest
 ## brought up to date right after each batch: a permanent whose controller changes is
 ## summoning sick again (CR 302.6) and leaves combat (CR 506.4). "For as long as you control
 ## this creature" ends once its controller no longer controls the Flayer, and never comes
-## back; already over as the effect would begin, it does nothing (CR 611.2b). The Villain's
+## back; already over as the effect would begin, it does nothing (CR 611.2b). A card
+## returned "to the battlefield under your control", as Nephalia Smuggler's is, needs no
+## control effect: you control it from then on, whoever owns it (CR 110.2). The Villain's
 ## Ogre is cast in Game Turn 2, so the Hero's turns are the odd ones.
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
@@ -121,6 +123,89 @@ func test_both_players_see_who_controls_it_and_a_copy_and_a_replay_keep_it() -> 
 	assert_eq(MmEngine.replay(_setup, engine.decision_log()).fingerprint(), engine.fingerprint())
 
 
+func test_a_stolen_creature_returned_under_your_control_stays_yours_once_the_flayer_leaves() -> void:
+	var engine: MmEngine = _hero_main([Scenario.flayer(), _blink(true), Scenario.free_bounce("Bounce")])
+	_cast_flayer_at(engine, _ogre(engine))
+	var stolen: int = _ogre(engine)
+
+	assert_eq(Scenario.cast_and_resolve(engine, "Blink", [MmReference.to_object(stolen)]), "")
+
+	var returned: MmGameObject = engine.game_state().object(_ogre(engine))
+	assert_ne(returned.id, stolen, "ADR 0008: a new object, which the Flayer never took.")
+	assert_eq(returned.controller_id, engine.hero().id)
+	assert_eq(returned.owner_id, engine.villain().id, "Control is not ownership.")
+	assert_true(engine.game_state().is_summoning_sick(returned), "CR 302.6")
+	assert_eq(Scenario.cast_and_resolve(engine, "Bounce", [MmReference.to_object(_flayer(engine))]), "")
+	assert_eq(returned.controller_id, engine.hero().id, "CR 110.2: whoever it entered under controls it.")
+
+
+func test_returned_under_its_owners_control_it_goes_back_to_its_owner() -> void:
+	var engine: MmEngine = _hero_main([Scenario.flayer(), _blink(false)])
+	_cast_flayer_at(engine, _ogre(engine))
+
+	assert_eq(Scenario.cast_and_resolve(engine, "Blink", [MmReference.to_object(_ogre(engine))]), "")
+
+	assert_eq(engine.game_state().object(_ogre(engine)).controller_id, engine.villain().id)
+
+
+func test_a_creature_returned_under_your_control_still_dies_to_its_owners_graveyard() -> void:
+	var engine: MmEngine = _hero_main([Scenario.flayer(), _blink(true), Scenario.free_destroy("Doom")])
+	_cast_flayer_at(engine, _ogre(engine))
+	assert_eq(Scenario.cast_and_resolve(engine, "Blink", [MmReference.to_object(_ogre(engine))]), "")
+
+	assert_eq(Scenario.cast_and_resolve(engine, "Doom", [MmReference.to_object(_ogre(engine))]), "")
+
+	assert_ne(Scenario.card_in_graveyard(engine, engine.villain(), "Ogre"), -1)
+	assert_eq(Scenario.card_in_graveyard(engine, engine.hero(), "Ogre"), -1)
+
+
+func test_a_creature_returned_under_your_control_enters_as_a_creature_you_control() -> void:
+	# CR 614.12: "each creature you control enters with an additional +1/+1 counter on it".
+	var engine: MmEngine = _hero_main([Scenario.flayer(), Scenario.free_muster(), _blink(true)])
+	_cast_flayer_at(engine, _ogre(engine))
+	assert_eq(Scenario.cast_and_resolve(engine, "Muster"), "")
+
+	assert_eq(Scenario.cast_and_resolve(engine, "Blink", [MmReference.to_object(_ogre(engine))]), "")
+
+	assert_eq(engine.game_state().object(_ogre(engine)).counters_of(MmCounter.Kind.PLUS_ONE_PLUS_ONE), 1)
+
+
+func test_a_control_effect_on_a_creature_returned_under_your_control_ends_back_with_you() -> void:
+	var engine: MmEngine = _hero_main([Scenario.flayer(), _blink(true)])
+	_cast_flayer_at(engine, _ogre(engine))
+	assert_eq(Scenario.cast_and_resolve(engine, "Blink", [MmReference.to_object(_ogre(engine))]), "")
+	var state: MmGameState = engine.game_state()
+	var ogre: MmGameObject = state.object(_ogre(engine))
+	var taken: ChangeControlContinuousEffect = ChangeControlContinuousEffect.new()
+	taken.affected = Scenario.targeted(0)
+	var created: ContinuousEffectCreatedEvent = ContinuousEffectCreatedEvent.new(taken, engine.villain().id, ogre.id,
+		ogre.card_id, [ogre.id], [], CreateContinuousEffect.Duration.INDEFINITELY)
+	state.perform(created)
+	assert_eq(ogre.controller_id, engine.villain().id)
+
+	state.perform(ContinuousEffectEndedEvent.new(created.active.timestamp))
+
+	assert_eq(ogre.controller_id, engine.hero().id, "The player it entered under, not its owner.")
+
+
+func test_a_copy_and_a_replay_keep_a_creature_returned_under_your_control() -> void:
+	var engine: MmEngine = _hero_main([Scenario.flayer(), _blink(true), Scenario.free_bounce("Bounce")])
+	_cast_flayer_at(engine, _ogre(engine))
+	assert_eq(Scenario.cast_and_resolve(engine, "Blink", [MmReference.to_object(_ogre(engine))]), "")
+
+	var copy: MmEngine = engine.simulation_copy(engine.hero().id, MmRng.new(1))
+	assert_eq(Scenario.cast_and_resolve(copy, "Bounce", [MmReference.to_object(_flayer(copy))]), "")
+
+	assert_eq(copy.game_state().object(_ogre(copy)).controller_id, engine.hero().id)
+	assert_eq(MmEngine.replay(_setup, engine.decision_log()).fingerprint(), engine.fingerprint())
+
+
+func test_under_your_control_is_saved_with_its_card() -> void:
+	for loaded: MmCardDefinition in Scenario.saved_and_loaded(_blink(true), "test_gaining_control"):
+		var back: ReturnToBattlefieldEffect = (loaded.abilities[0] as SpellAbility).effects[1] as ReturnToBattlefieldEffect
+		assert_true(back.under_your_control)
+
+
 func test_it_is_saved_with_its_card() -> void:
 	var saved: Array[MmCardDefinition] = Scenario.saved_and_loaded(
 		Scenario.flayer(), "test_gaining_control")
@@ -132,6 +217,15 @@ func test_it_is_saved_with_its_card() -> void:
 
 
 # --- Helpers ---------------------------------------------------------------------------
+
+
+## An instant costing {0}: "Exile target creature, then return that card to the battlefield
+## under your control.", or "... under its owner's control." unless [param is_yours].
+func _blink(is_yours: bool) -> MmCardDefinition:
+	var back: ReturnToBattlefieldEffect = Scenario.return_to_battlefield(ExiledWithSourceSelection.new())
+	back.under_your_control = is_yours
+	return Scenario.instant("Blink", Scenario.mana_cost(0), [Scenario.target(Scenario.of_type(MmCardTypes.CardType.CREATURE))],
+		[Scenario.exile(Scenario.targeted(0)), back])
 
 
 ## Casts the Flayer from the Hero's hand and aims its trigger at [param target_id].

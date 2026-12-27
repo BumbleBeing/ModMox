@@ -8,7 +8,7 @@ Clockwork Percussionist says "When this creature dies, exile the top card of you
 
 Marking the card was chosen over keeping a list of permissions in the game state. It is how an Adventurer card on an adventure is marked, the card is what the player looks at, and a copy of the state copies it with the object.
 
-**`TurnProcedure` offers a marked card to its player as it would offer one in the hand.** A land is a land play, offered after the hand's and only while they have a land play left (CR 305.2); anything else is a cast, after the cards on an adventure, with its usual timing and for its mana cost, less any reduction. Neither changes the index of an action offered before, so a Decision Log replays as it did (ADR 0010, 0012). The other player is never offered it.
+**`TurnProcedure` offers a marked card to its player as it would offer one in the hand.** A land is a land play, offered after the hand's and only while they have a land play left (CR 305.2); anything else is a cast, offered with the cards on an adventure in the order of their IDs, with its usual timing and for its mana cost, less any reduction. Neither changes the index of an action offered before, so a Decision Log replays as it did (ADR 0010, 0012). The other player is never offered it.
 
 **The views show the mark**, since exile is public: `MmObjectView.playable_by_player_id` and `playable_through_game_turn`. The Encounter Screen clicks the card in the Exile window and says until when (game ADR 0101).
 

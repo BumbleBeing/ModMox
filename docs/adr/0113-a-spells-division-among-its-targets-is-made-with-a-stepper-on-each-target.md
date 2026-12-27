@@ -18,3 +18,7 @@ No stepper goes below one, and none goes up while nothing is left (CR 601.2d).
 **Once the spell is on the stack, each target shows its share beside its Stack Mark.** This is a chip on its face, "+2" for counters or "3" for damage. The chip comes and goes with the dashed mark: while the cursor is on the spell's Stack Window entry, or while a "you may" of it is asked. The Villain's spells show them too.
 
 The selection is the `CombatSelection`, which already divided combat damage with these steppers, so both are answered the same way. The Encounter Screen asks it which side of the division it holds.
+
+## Addendum: a target player's share is set on their portrait (engine ADR 0115's third addendum)
+
+Forked Bolt may divide its damage between a creature and a player. A target player's Damage Stepper is on their portrait, exactly where trample puts the attacked player's, with the white outline each target of a division has, and its number is red once it is lethal, which for a player is the life they have. Nothing previews their life total going down, as nothing does for trample. Once the spell is on the stack, a target player's Share Chip is on their portrait beside its dashed Stack Mark, and comes and goes with it as a face's does. The default division still goes in the order the targets were chosen. Forked Bolt's two targets are each given one, so the Pass Button's "Assign damage" can be pressed as soon as it is asked.

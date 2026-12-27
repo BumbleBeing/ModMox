@@ -10,4 +10,4 @@ Scry came with Artificer's Assistant, "Whenever you cast a historic spell, scry 
 
 `AbilityText` says "scry 1", with its number as digits, as Oracle does and as it says "surveil 1", and calls an artifact, legendary or Saga "historic" (CR 700.6), so Artificer's Assistant reads as printed.
 
-Left out until a card needs them (ADR 0001): "target player scries", "whenever you scry" (CR 701.22c), and a scry of more than three cards on the Hero's screen, whose window is three cards wide.
+Left out until a card needs them (ADR 0001): "target player scries" and "whenever you scry" (CR 701.22c). A scry of more than three cards needs nothing new: the window opens three cards wide, and a longer row scrolls, as Dream Eater's surveil 4 does.

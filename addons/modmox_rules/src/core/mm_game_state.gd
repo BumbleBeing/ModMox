@@ -608,6 +608,21 @@ func spells_cast_this_turn() -> Array[MmGameObject]:
 	return spells
 
 
+## The spell the object [param object_id] is or was, frozen as it became cast this turn
+## (CR 601.2i): the object itself while it is a spell cast this turn, on the stack or since
+## gone, or for a permanent that a cast spell became, that spell (CR 608.3,
+## MmGameObject.cast_spell_object_id), whether the permanent is still on the battlefield or
+## has left it. Null for anything that no player cast this turn, a copy of a spell among them
+## (CR 707.10) (engine ADR 0083's fifth addendum).
+func cast_spell_of(object_id: int) -> MmGameObject:
+	if _spells_cast_this_turn.has(object_id):
+		return _spells_cast_this_turn[object_id]
+	var found: MmGameObject = object_or_last_known(object_id)
+	if found == null or found.cast_spell_object_id == 0:
+		return null
+	return _spells_cast_this_turn.get(found.cast_spell_object_id, null) as MmGameObject
+
+
 ## Event-only: keeps the spell [param spell], frozen with its characteristics now, as it
 ## becomes cast.
 func record_spell_cast(spell: MmGameObject) -> void:
@@ -786,6 +801,8 @@ func fingerprint() -> String:
 				entries.append("%d attached to %d" % [game_object.id, game_object.attached_to_object_id])
 			if game_object.timestamp != game_object.id:
 				entries.append("%d timestamp %d" % [game_object.id, game_object.timestamp])
+			if game_object.default_controller_id != game_object.owner_id:
+				entries.append("%d entered under %d" % [game_object.id, game_object.default_controller_id])
 			if game_object.is_token:
 				entries.append("%d token" % game_object.id)
 			if game_object.is_copy:
@@ -813,6 +830,8 @@ func fingerprint() -> String:
 				entries.append("%d overloaded" % game_object.id)
 			if game_object.cast_from_zone_kind != MmGameObject.NOT_CAST:
 				entries.append("%d cast from %d" % [game_object.id, game_object.cast_from_zone_kind])
+			if game_object.cast_spell_object_id != 0:
+				entries.append("%d was spell %d" % [game_object.id, game_object.cast_spell_object_id])
 			if game_object.cast_from_library:
 				entries.append("%d from library%s" % [game_object.id, " casting" if game_object.is_being_cast_from_library else ""])
 			for index: int in game_object.permission_used_game_turn:

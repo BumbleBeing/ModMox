@@ -184,6 +184,31 @@ func test_lightning_bolt_destroys_grizzly_bears() -> void:
 	assert_eq(Scenario.names(engine, engine.villain().graveyard), ["Grizzly Bears"])
 
 
+func test_forked_bolt_divides_its_two_damage_between_a_creature_and_the_opponent() -> void:
+	# The first card to divide among players as well as creatures (engine ADR 0115's third addendum).
+	var bolt: MmCardDefinition = Scenario.free_copy(_card("rise_of_the_eldrazi", "forked_bolt"))
+	var engine: MmEngine = Scenario.hero_main([], [bolt], [Scenario.free_copy(_alpha("savannah_lions"))])
+	assert_not_null(engine, "No seed gave the needed hand.")
+	var lions: int = Scenario.permanent_named(engine, engine.villain().id, "Savannah Lions")
+	var life: int = engine.villain().life
+	var forked_bolt: int = Scenario.card_in_hand(engine, engine.hero(), "Forked Bolt")
+	assert_eq(engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision, forked_bolt)), "")
+	assert_eq(Scenario.choose_targets(engine, [MmReference.to_object(lions), MmReference.to_player(engine.villain().id)]), "")
+
+	var division: DivideAmongTargetsDecision = engine.pending_decision() as DivideAmongTargetsDecision
+	assert_not_null(division, "Two targets are asked how the 2 damage is divided (CR 601.2d).")
+	if division == null:
+		return
+	assert_eq(division.amount, 2)
+	assert_eq(division.lethal_amounts, [1, life] as Array[int], "The Lions' toughness, then the Villain's life.")
+	assert_eq(engine.submit([1, 1]), "")
+	assert_eq(Scenario.auto_pay(engine), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(Scenario.permanents_named(engine, engine.villain().id, "Savannah Lions").size(), 0, "1 damage to a 2/1.")
+	assert_eq(engine.villain().life, life - 1)
+
+
 func test_elvish_archers_kill_a_one_one_blocker_before_it_strikes_back() -> void:
 	var archers: MmCardDefinition = Scenario.free_copy(_alpha("elvish_archers"))
 	var engine: MmEngine = Scenario.combat_ready([archers], [Scenario.creature("Goblin", 1, 1)])
@@ -635,6 +660,29 @@ func test_whitemane_lion_is_cast_in_combat_and_returns_the_creature_its_controll
 	Scenario.resolve_stack(engine)
 	assert_ne(Scenario.card_in_hand(engine, engine.hero(), "Grizzly Bears"), -1, "Back in hand, out of the attack.")
 	assert_eq(Scenario.permanent_named(engine, engine.hero().id, "Whitemane Lion"), lion)
+
+
+func test_aviary_mechanic_entering_may_return_another_permanent_its_controller_chooses() -> void:
+	var engine: MmEngine = Scenario.hero_main([Scenario.free_copy(_alpha("grizzly_bears"))],
+		[Scenario.free_copy(_card("kaladesh", "aviary_mechanic"))])
+	assert_not_null(engine, "No seed gave the needed hand.")
+	var bears: int = Scenario.permanent_named(engine, engine.hero().id, "Grizzly Bears")
+
+	assert_eq(Scenario.cast_and_resolve(engine, "Aviary Mechanic"), "")
+	assert_eq(Scenario.pass_to_choice(engine), "")
+	var mechanic: int = Scenario.permanent_named(engine, engine.hero().id, "Aviary Mechanic")
+	var decision: ChooseObjectDecision = engine.pending_decision() as ChooseObjectDecision
+	var candidates: Array[int] = []
+	for candidate: MmReference in decision.candidates:
+		candidates.append(candidate.id)
+	assert_has(candidates, bears)
+	assert_does_not_have(candidates, mechanic, "Another permanent: never itself.")
+	assert_eq(engine.submit(candidates.find(bears)), "")
+	assert_eq(engine.submit(ChooseYesOrNoDecision.Choice.YES), "")
+	Scenario.resolve_stack(engine)
+
+	assert_ne(Scenario.card_in_hand(engine, engine.hero(), "Grizzly Bears"), -1)
+	assert_eq(Scenario.permanent_named(engine, engine.hero().id, "Aviary Mechanic"), mechanic)
 
 
 func test_arahbo_entering_makes_one_cat_token_that_makes_no_more() -> void:
@@ -1125,6 +1173,25 @@ func test_lay_down_arms_exiles_a_creature_up_to_your_plains_count_and_its_contro
 	assert_eq(Scenario.exiled_by_owner(engine, engine.villain()).size(), 1)
 	assert_eq(engine.villain().life, 23, "The exiled creature's controller gains the life.")
 	assert_eq(engine.hero().life, 20)
+
+
+func test_stroke_of_midnight_destroys_a_permanent_and_its_controller_creates_the_human() -> void:
+	var stroke: MmCardDefinition = Scenario.free_copy(_card("wilds_of_eldraine", "stroke_of_midnight"))
+	var engine: MmEngine = Scenario.hero_main([], [stroke], [Scenario.free_copy(_alpha("grizzly_bears"))])
+	assert_not_null(engine, "No seed gave the needed hand.")
+	var bears: int = Scenario.permanent_named(engine, engine.villain().id, "Grizzly Bears")
+
+	assert_eq(Scenario.cast_and_resolve(engine, "Stroke of Midnight", [MmReference.to_object(bears)]), "")
+
+	assert_eq(Scenario.names(engine, engine.villain().graveyard), ["Grizzly Bears"])
+	var tokens: Array[int] = Scenario.tokens_on_battlefield(engine)
+	assert_eq(tokens.size(), 1, "The Hero, who cast it, creates none.")
+	var human: MmGameObject = engine.game_state().object(tokens[0])
+	assert_eq(human.controller_id, engine.villain().id, "The destroyed permanent's controller creates it (CR 111.2).")
+	assert_eq(human.owner_id, engine.villain().id)
+	assert_eq(Scenario.pt(engine, tokens[0]), [1, 1])
+	assert_eq(Scenario.now(engine, tokens[0]).subtypes, ["Human"] as Array[String])
+	assert_eq(Scenario.now(engine, tokens[0]).colors, [MmCardTypes.CardColor.WHITE] as Array[MmCardTypes.CardColor])
 
 
 func test_short_sword_is_equipped_for_one_mana_and_gives_its_creature_plus_one_plus_one() -> void:
@@ -1755,6 +1822,64 @@ func test_nephalia_smuggler_exiles_another_creature_you_control_and_returns_it_a
 	assert_true(engine.game_state().object(smuggler_id).is_tapped, "{T} was paid.")
 
 
+func test_wood_elves_may_pay_for_the_temple_garden_they_find() -> void:
+	var elves: MmCardDefinition = Scenario.free_copy(_card("portal", "wood_elves"))
+	var garden: MmCardDefinition = _card("ravnica_city_of_guilds", "temple_garden")
+	var hand: Array[MmCardDefinition] = [elves]
+	var deck: Array[MmCardDefinition] = [elves, garden]
+	var none: Array[MmCardDefinition] = []
+	var setup: MmEncounterSetup = Scenario.combat_setup(none, none, deck)
+	var engine: MmEngine = Scenario.permanents_ready_with(setup, none, none, hand, none, 3, MmTurn.Step.PRECOMBAT_MAIN)
+	assert_not_null(engine, "No seed gave the needed hand.")
+	if engine == null:
+		return
+	var hero: MmPlayer = engine.hero()
+	assert_eq(Scenario.cast_to_search(engine, "Wood Elves"), "")
+	var search: ChooseCardsInLibraryDecision = engine.pending_decision() as ChooseCardsInLibraryDecision
+
+	assert_eq(engine.submit([search.candidate_ids[0]]), "")
+	assert_true(engine.pending_decision() is ChooseYesOrNoDecision, "As this land enters, you may pay 2 life.")
+	assert_eq(engine.submit(ChooseYesOrNoDecision.Choice.YES), "")
+
+	assert_false(engine.game_state().object(Scenario.permanent_named(engine, hero.id, "Temple Garden")).is_tapped)
+	assert_eq(hero.life, 18)
+
+
+func test_nephalia_smuggler_keeps_a_stolen_creature_for_good() -> void:
+	# "... then return that card to the battlefield under your control" (CR 110.2).
+	var smuggler: MmCardDefinition = Scenario.free_copy(_card("avacyn_restored", "nephalia_smuggler"))
+	var heros: Array[MmCardDefinition] = [smuggler]
+	var villains: Array[MmCardDefinition] = [Scenario.creature("Ogre", 3, 3)]
+	var hand: Array[MmCardDefinition] = [Scenario.free_land_fetch(), Scenario.flayer(), Scenario.free_bounce("Bounce")]
+	var no_cards: Array[MmCardDefinition] = []
+	var filler: Array[MmCardDefinition] = hand.duplicate()
+	filler.append(Scenario.basic_land("Island"))
+	var setup: MmEncounterSetup = Scenario.combat_setup(heros, villains, filler)
+	var engine: MmEngine = Scenario.permanents_ready_with(setup, heros, villains, hand, no_cards, 3, MmTurn.Step.PRECOMBAT_MAIN)
+	assert_not_null(engine, "No seed gave the needed board.")
+	if engine == null:
+		return
+	assert_eq(Scenario.fetch_lands(engine, ["Island", "Island", "Island", "Island"]), "")
+	var hero: int = engine.hero().id
+	assert_eq(Scenario.cast_and_resolve(engine, "Flayer"), "")
+	assert_eq(Scenario.choose_target(engine, MmReference.to_object(Scenario.permanent_named(engine, engine.villain().id, "Ogre"))), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	var stolen: int = Scenario.permanent_named(engine, hero, "Ogre")
+	assert_ne(stolen, -1)
+
+	var smuggler_id: int = Scenario.permanent_named(engine, hero, "Nephalia Smuggler")
+	assert_eq(engine.submit(Scenario.activate_index(engine.pending_decision() as PriorityDecision, smuggler_id)), "")
+	assert_eq(Scenario.choose_target(engine, MmReference.to_object(stolen)), "")
+	assert_eq(Scenario.auto_pay(engine), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	var flayer: int = Scenario.permanent_named(engine, hero, "Flayer")
+	assert_eq(Scenario.cast_and_resolve(engine, "Bounce", [MmReference.to_object(flayer)]), "")
+
+	var returned: int = Scenario.permanent_named(engine, hero, "Ogre")
+	assert_ne(returned, -1, "Still the Hero's, with the Flayer gone.")
+	assert_ne(returned, stolen, "ADR 0008: a new object.")
+
+
 func test_destiny_spinner_makes_a_land_an_x_x_elemental_with_x_fixed_as_it_resolves() -> void:
 	# CR 611.2c, 205.1b: X is the number of enchantments the Hero controls as it resolves, and
 	# the land keeps being a land.
@@ -2242,6 +2367,24 @@ func test_sage_of_the_skies_cast_as_the_second_spell_is_copied_into_a_token_with
 		var now: MmCharacteristics = Scenario.now(engine, sage_id)
 		assert_true(now.has_ability(FlyingAbility) and now.has_ability(LifelinkAbility))
 		assert_eq([now.power, now.toughness], [2, 3])
+
+
+func test_codespell_cleric_cast_as_the_second_spell_puts_a_counter_on_its_target() -> void:
+	# The first card whose permanent asks which spell it was (engine ADR 0083's fifth addendum).
+	var cleric: MmCardDefinition = Scenario.free_copy(_card("kaldheim", "codespell_cleric"))
+	var gift: MmCardDefinition = Scenario.instant("Gift", Scenario.mana_cost(0), [], [Scenario.gain_life(1, Scenario.you())])
+	var engine: MmEngine = Scenario.hero_main([Scenario.free_copy(_alpha("grizzly_bears"))], [gift, cleric])
+	assert_not_null(engine, "No seed gave the needed hand.")
+	var bears: int = Scenario.permanent_named(engine, engine.hero().id, "Grizzly Bears")
+	assert_eq(Scenario.cast_and_resolve(engine, "Gift"), "")
+
+	assert_eq(Scenario.cast_and_resolve(engine, "Codespell Cleric"), "")
+	assert_true(engine.pending_decision() is ChooseTargetDecision, "Its trigger's target.")
+	assert_eq(Scenario.choose_target(engine, MmReference.to_object(bears)), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(Scenario.counters_on(engine, bears, MmCounter.Kind.PLUS_ONE_PLUS_ONE), 1)
+	assert_eq(Scenario.pt(engine, bears), [3, 3])
 
 
 func test_wavebreak_hippocamp_draws_for_the_first_spell_of_the_opponents_turn_only() -> void:

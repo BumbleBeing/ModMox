@@ -35,7 +35,8 @@ func after_each() -> void:
 
 
 ## SL1, changed after milestone 29: opened at a Store, every entry on all three pages has
-## "Sell" with the coin and a third of its price, a Mod's too.
+## "Sell" with the coin and a third of its price, a Mod's too, but a Unique Mod's, which has no
+## price (ADR 0070).
 func test_at_a_store_every_entry_has_a_sell_button() -> void:
 	await _open_at_store()
 
@@ -44,7 +45,7 @@ func test_at_a_store_every_entry_has_a_sell_button() -> void:
 		await wait_process_frames(2)
 		assert_false(_satchel().entries().is_empty())
 		for entry: SatchelEntry in _satchel().entries():
-			_assert_sells_for(entry, Prices.sale_of_item(_item_of(entry)))
+			_assert_sells_as_it_should(entry)
 
 
 ## SL1: at a Workshop every entry on all three pages has one.
@@ -56,7 +57,7 @@ func test_at_a_workshop_every_entry_has_a_sell_button() -> void:
 		await wait_process_frames(2)
 		assert_false(_satchel().entries().is_empty())
 		for entry: SatchelEntry in _satchel().entries():
-			_assert_sells_for(entry, Prices.sale_of_item(_item_of(entry)))
+			_assert_sells_as_it_should(entry)
 
 
 ## SL1: opened from the Run Bar, no entry has one, even standing on a shop's Node.
@@ -193,6 +194,14 @@ func test_a_click_on_a_sell_button_never_takes_an_armor_off() -> void:
 
 	assert_true(_run.held_armor.is_worn(cuirass), "one is still held, and still Worn")
 	assert_eq(_satchel().slot_armor(cuirass.slot), cuirass)
+
+
+## Asserts that [param entry] sells for a third of its price, or, a Unique Mod's, not at all.
+func _assert_sells_as_it_should(entry: SatchelEntry) -> void:
+	if entry.mod != null and entry.mod.rarity == Mod.Rarity.UNIQUE:
+		assert_null(_satchel().sell_button_of(entry.name), entry.name)
+		return
+	_assert_sells_for(entry, Prices.sale_of_item(_item_of(entry)))
 
 
 ## Asserts that [param entry] has a sell button reading "Sell" with the coin and [param price].

@@ -25,6 +25,16 @@ func test_the_villain_plays_with_its_own_ai_profile() -> void:
 	assert_eq((request.villain_agent() as AiAgent).profile.life_danger_threshold, 9)
 
 
+func test_the_ai_log_times_the_villains_answers() -> void:
+	var folder: String = "user://test_encounter_request_ai_logs/"
+
+	var agent: AiLoggingAgent = EncounterRequest.new().villain_agent(folder) as AiLoggingAgent
+
+	assert_true(agent.clock.is_valid(), "The log says how long each answer took.")
+	DirAccess.remove_absolute(agent.path)
+	DirAccess.remove_absolute(folder)
+
+
 func test_the_encounter_is_against_the_villain_met_in_front_of_the_stages_backdrop() -> void:
 	var run: Run = Run.debug(3)
 	_move_to_an_encounter(run)

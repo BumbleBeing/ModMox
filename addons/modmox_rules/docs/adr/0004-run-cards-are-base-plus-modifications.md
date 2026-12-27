@@ -10,7 +10,7 @@ Modifications apply strictly in the order they were earned. The flattened result
 
 A reference to the whole base was chosen over a copy of its name so that a later rule about any original characteristic needs nothing new. Matching the current name by what it contains or ends with was rejected: it catches unrelated cards whose names overlap, and it breaks on a rename.
 
-Tokens are not in the game yet (ADR 0001). When they are, a token that is a copy has the Original of what it copied, and any other token has none, so it goes by its current name.
+A token (ADR 0044) that is a copy has the Original of what it copied, and any other token has none, so it goes by its current name.
 
 The Villain's deck uses the same format, so the engine has a single input shape for both players.
 

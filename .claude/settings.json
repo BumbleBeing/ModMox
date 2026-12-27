@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PROJECT_DIR:-.}/tools/card_spec_guide/build.py\" --hook",
+            "timeout": 300,
+            "asyncRewake": true
+          }
+        ]
+      }
+    ]
+  }
+}

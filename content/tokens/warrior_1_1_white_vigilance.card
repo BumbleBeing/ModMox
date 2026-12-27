@@ -1,0 +1,8 @@
+name: Warrior Token
+types: Creature — Warrior
+power: 1
+toughness: 1
+color_indicator: white
+rarity: common
+
+ability: Vigilance

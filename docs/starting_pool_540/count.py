@@ -1,21 +1,33 @@
-"""Counts the tables in docs/starting_pool_540.pdf from Scryfall.
+"""Counts the creatures, and the noncreature cards by purpose, of docs/starting_pool_540.pdf from
+Scryfall. Run it from the repo root:
 
     python3 -I docs/starting_pool_540/count.py
     python3 -I docs/starting_pool_540/count.py --list Blue
 
-The pool is the booster cards of the last five core sets (Foundations, Core Set 2021, Core Set
-2020, Core Set 2019, Magic Origins), with basic lands, duplicate printings and Foundations'
-Starter Collection (292 and up) left out: 1,302 cards, 260.4 a set. Each color is scaled to 87
-cards, the multicolored and colorless cards by 540 / 1302, and each row rounded by largest
-remainder so it sums to its total. Removal is Scryfall Tagger's creature-removal tag; every
-other noncreature card's purpose is sorted by hand in purpose.py, and one not named there is
-misc. --list prints a group's noncreature cards with the purpose each counts under, for
-checking purpose.py or sorting new cards into it.
+The Starting Pool is retired (game ADR 0124). It was the 540 cards a new run's first 90 were dealt
+from, and the PDF's tables were the targets for giving it the makeup of a real core set. They are
+kept only as a guide for drafting the ten two-color Packs (content/packs/), and this folder is
+deleted once those are in. It holds no card list: the Starting Pool's own, content/starting_pool/,
+are in git history before commit 4b278ac.
+
+It prints the PDF's "Noncreature cards by purpose" table, with each group's creatures beside it
+and a row for the average color. It does not print the PDF's counts of nonbasic lands, creatures
+with removal, card types, mana values or rarities.
+
+The pool counted here is not the Starting Pool. It is the booster cards of the last five core sets
+(Foundations, Core Set 2021, Core Set 2020, Core Set 2019, Magic Origins), with basic lands,
+duplicate printings and Foundations' Starter Collection (292 and up) left out: 1,302 cards, 260.4
+a set. Each color is scaled to 87 cards, the multicolored and colorless cards by 540 / 1302, and
+each row rounded by largest remainder so it sums to its total. Removal is Scryfall Tagger's
+creature-removal tag; every other noncreature card's purpose is sorted by hand in purpose.py, and
+one not named there is misc. --list prints a group's noncreature cards with the purpose each
+counts under, for checking purpose.py or sorting new cards into it.
 
 Scryfall's answers are cached in ~/.cache/starting_pool_540/ (--cache to put them elsewhere);
 delete the cache to count from today's Scryfall.
 
-The PDF is built from starting_pool_540.html beside this script, with LibreOffice:
+The PDF is built from starting_pool_540.html beside this script, with LibreOffice, from the repo
+root:
 
     soffice --headless --infilter="HTML (StarWriter)" --convert-to pdf:writer_pdf_Export \
         --outdir docs docs/starting_pool_540/starting_pool_540.html
@@ -34,6 +46,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from purpose import DRAW_NAMES, PUMP_NAMES  # noqa: E402
 

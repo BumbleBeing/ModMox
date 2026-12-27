@@ -3,6 +3,7 @@ extends GutTest
 ## to discard. The Hero's clicks build the answer, and the order clicked is the order given.
 
 const HERO: int = MmEncounterSetup.HERO_PLAYER_ID
+const VILLAIN: int = MmEncounterSetup.VILLAIN_PLAYER_ID
 const HAND: Array[int] = [11, 12, 13, 14]
 
 
@@ -186,6 +187,30 @@ func test_one_or_two_targets_wait_for_one_before_they_can_be_confirmed() -> void
 	assert_true(picks.is_complete())
 	assert_eq(decision.validate(picks.answer()), "")
 
+
+func test_a_player_is_picked_apart_from_a_permanent_whose_id_is_the_same_number() -> void:
+	# Forked Bolt's "one or two targets" (engine ADR 0115's third addendum): the Villain is
+	# player 1, and a permanent may be object 1.
+	var candidates: Array[MmReference] = [MmReference.to_player(HERO), MmReference.to_player(VILLAIN), MmReference.to_object(1)]
+	var decision: ChooseTargetsDecision = ChooseTargetsDecision.new(HERO, 20, 0, candidates, 2, 1)
+	var picks: CardPicks = CardPicks.new(decision)
+	assert_true(picks.is_player_candidate(VILLAIN))
+	assert_true(picks.is_candidate(1))
+
+	assert_true(picks.toggle_player(VILLAIN))
+
+	assert_true(picks.is_player_picked(VILLAIN))
+	assert_false(picks.is_picked(1), "Object 1 is not the Villain.")
+	assert_eq(picks.picked_count(), 1)
+	assert_true(picks.is_complete())
+	assert_true(picks.toggle(1))
+	assert_true(picks.has_nothing_left_to_pick())
+	assert_false(picks.can_pick_player(HERO), "One or two.")
+	assert_eq(picks.answer(), [1, 2], "Places among the candidates, in the order picked.")
+	assert_eq(decision.validate(picks.answer()), "")
+	assert_true(picks.undo())
+	assert_true(picks.toggle_player(VILLAIN), "Clicked again, the Villain is let go.")
+	assert_eq(picks.picked_count(), 0)
 
 func _bottom(count: int) -> ChooseCardsToBottomDecision:
 	return ChooseCardsToBottomDecision.new(HERO, count, HAND)

@@ -1,0 +1,33 @@
+name: Neighborhood Guardian
+mana_cost: {1}{W}
+types: Creature — Unicorn
+power: 2
+toughness: 2
+rarity: uncommon
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: Not
+        filter: IsSource
+      filter: Power
+        comparison: or_less
+        amount: 2
+    whose: you
+  target:
+    filter: AllOf
+      filter: HasCardType
+        card_type: creature
+      filter: ControlledBy
+        whose: you
+    among: players_and_permanents
+  effect: CreateContinuous
+    continuous: ModifyPowerToughness
+      power: 1
+      toughness: 1
+      affected: Target
+    duration: until_end_of_turn

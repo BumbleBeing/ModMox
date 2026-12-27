@@ -570,6 +570,17 @@
 		"set_name": "Murders at Karlov Manor",
 		"type_line": "Instant"
 	},
+	"aviary_mechanic": {
+		"mana_cost": "{1}{W}",
+		"name": "Aviary Mechanic",
+		"oracle_id": "b47d37ee-2bb2-4ca8-b245-94d2cc4b6684",
+		"oracle_text": "When this creature enters, you may return another permanent you control to its owner's hand.",
+		"power": "2",
+		"rarity": "common",
+		"set_name": "Kaladesh",
+		"toughness": "2",
+		"type_line": "Creature — Dwarf Artificer"
+	},
 	"awaken_the_inferno": {
 		"mana_cost": "{4}{R}",
 		"name": "Awaken the Inferno",
@@ -629,6 +640,15 @@
 		"rarity": "uncommon",
 		"set_name": "Lorwyn Eclipsed",
 		"type_line": "Artifact — Equipment"
+	},
+	"barrage_of_expendables": {
+		"mana_cost": "{R}",
+		"name": "Barrage of Expendables",
+		"oracle_id": "da7600f6-5d4c-46bf-936a-9e0f0d508e19",
+		"oracle_text": "{R}, Sacrifice a creature: This enchantment deals 1 damage to any target.",
+		"rarity": "uncommon",
+		"set_name": "Magic 2014",
+		"type_line": "Enchantment"
 	},
 	"bastion_of_remembrance": {
 		"mana_cost": "{2}{B}",
@@ -713,6 +733,17 @@
 		"rarity": "uncommon",
 		"set_name": "Wilds of Eldraine",
 		"type_line": "Sorcery"
+	},
+	"beetleback_chief": {
+		"mana_cost": "{2}{R}{R}",
+		"name": "Beetleback Chief",
+		"oracle_id": "f5c5f64c-6911-430c-a825-b32b96d39c7d",
+		"oracle_text": "When this creature enters, create two 1/1 red Goblin creature tokens.",
+		"power": "2",
+		"rarity": "uncommon",
+		"set_name": "Planechase 2012",
+		"toughness": "2",
+		"type_line": "Creature — Goblin Warrior"
 	},
 	"belunas_gatekeeper": {
 		"card_faces": [
@@ -973,6 +1004,15 @@
 		"toughness": "4",
 		"type_line": "Legendary Creature — Cat Soldier"
 	},
+	"brimstone_volley": {
+		"mana_cost": "{2}{R}",
+		"name": "Brimstone Volley",
+		"oracle_id": "d12e374d-ed09-4d5e-bb7a-6c7d9ea80a1e",
+		"oracle_text": "Brimstone Volley deals 3 damage to any target.\nMorbid — Brimstone Volley deals 5 damage instead if a creature died this turn.",
+		"rarity": "common",
+		"set_name": "Innistrad",
+		"type_line": "Instant"
+	},
 	"brinebarrow_intruder": {
 		"mana_cost": "{U}",
 		"name": "Brinebarrow Intruder",
@@ -1202,6 +1242,15 @@
 		"set_name": "Innistrad",
 		"type_line": "Sorcery"
 	},
+	"cartouche_of_solidarity": {
+		"mana_cost": "{W}",
+		"name": "Cartouche of Solidarity",
+		"oracle_id": "b9176173-c4a1-45ae-8f34-bd6b31c141fe",
+		"oracle_text": "Enchant creature you control\nWhen this Aura enters, create a 1/1 white Warrior creature token with vigilance.\nEnchanted creature gets +1/+1 and has first strike. (It deals combat damage before creatures without first strike.)",
+		"rarity": "common",
+		"set_name": "Amonkhet",
+		"type_line": "Enchantment — Aura Cartouche"
+	},
 	"cast_out": {
 		"mana_cost": "{3}{W}",
 		"name": "Cast Out",
@@ -1310,6 +1359,41 @@
 		"rarity": "common",
 		"set_name": "Odyssey",
 		"type_line": "Sorcery"
+	},
+	"cheeky_house_mouse": {
+		"card_faces": [
+			{
+				"artist": "Uriah Voth",
+				"artist_id": "14cf4c0c-1a83-4366-ba61-6d0a26ee5a69",
+				"flavor_text": "\"Get back here, vile rodent! I was almost done cursing that ring!\"",
+				"illustration_id": "1d4e9310-661c-425a-a5dd-bfbea0c234da",
+				"mana_cost": "{W}",
+				"name": "Cheeky House-Mouse",
+				"object": "card_face",
+				"oracle_text": "",
+				"power": "2",
+				"toughness": "1",
+				"type_line": "Creature — Mouse"
+			},
+			{
+				"artist": "Uriah Voth",
+				"artist_id": "14cf4c0c-1a83-4366-ba61-6d0a26ee5a69",
+				"mana_cost": "{W}",
+				"name": "Squeak By",
+				"object": "card_face",
+				"oracle_text": "Target creature you control gets +1/+1 until end of turn. It can't be blocked by creatures with power 3 or greater this turn.",
+				"type_line": "Sorcery — Adventure"
+			}
+		],
+		"layout": "adventure",
+		"mana_cost": "{W} // {W}",
+		"name": "Cheeky House-Mouse // Squeak By",
+		"oracle_id": "db70ddae-0ac1-47f2-9158-8448e337a08f",
+		"power": "2",
+		"rarity": "uncommon",
+		"set_name": "Wilds of Eldraine",
+		"toughness": "1",
+		"type_line": "Creature — Mouse // Sorcery — Adventure"
 	},
 	"chief_of_the_foundry": {
 		"mana_cost": "{3}",
@@ -1465,6 +1549,17 @@
 		"set_name": "Gatecrash",
 		"toughness": "1",
 		"type_line": "Creature — Bird Mutant"
+	},
+	"codespell_cleric": {
+		"mana_cost": "{W}",
+		"name": "Codespell Cleric",
+		"oracle_id": "4388af80-118f-4bf4-8fd7-e68c58398ee8",
+		"oracle_text": "Vigilance\nWhen this creature enters, if it was the second spell you cast this turn, put a +1/+1 counter on target creature.",
+		"power": "1",
+		"rarity": "common",
+		"set_name": "Kaldheim",
+		"toughness": "1",
+		"type_line": "Creature — Human Cleric"
 	},
 	"cogwork_wrestler": {
 		"mana_cost": "{U}",
@@ -2855,6 +2950,15 @@
 		"toughness": "2",
 		"type_line": "Enchantment Creature — Nymph"
 	},
+	"forked_bolt": {
+		"mana_cost": "{R}",
+		"name": "Forked Bolt",
+		"oracle_id": "e0548f0d-4aec-4c39-8c34-52bfa2bf7c60",
+		"oracle_text": "Forked Bolt deals 2 damage divided as you choose among one or two targets.",
+		"rarity": "uncommon",
+		"set_name": "Rise of the Eldrazi",
+		"type_line": "Sorcery"
+	},
 	"foul_play": {
 		"mana_cost": "{1}{B}",
 		"name": "Foul Play",
@@ -3149,6 +3253,17 @@
 		"rarity": "common",
 		"set_name": "Dominaria United",
 		"type_line": "Land — Swamp Mountain"
+	},
+	"ghirapur_gearcrafter": {
+		"mana_cost": "{2}{R}",
+		"name": "Ghirapur Gearcrafter",
+		"oracle_id": "710dc9b1-7d32-4330-95a8-3e91a668202a",
+		"oracle_text": "When this creature enters, create a 1/1 colorless Thopter artifact creature token with flying. (A creature with flying can't be blocked except by creatures with flying or reach.)",
+		"power": "2",
+		"rarity": "common",
+		"set_name": "Magic Origins",
+		"toughness": "1",
+		"type_line": "Creature — Human Artificer"
 	},
 	"ghost_lantern": {
 		"card_faces": [
@@ -3637,6 +3752,17 @@
 		"set_name": "Murders at Karlov Manor",
 		"toughness": "3",
 		"type_line": "Creature — Human Artificer"
+	},
+	"harried_spearguard": {
+		"mana_cost": "{R}",
+		"name": "Harried Spearguard",
+		"oracle_id": "e3542d0f-fcee-4df7-aa95-b55138caa2ab",
+		"oracle_text": "Haste\nWhen this creature dies, create a 1/1 black Rat creature token with \"This token can't block.\"",
+		"power": "1",
+		"rarity": "common",
+		"set_name": "Wilds of Eldraine",
+		"toughness": "1",
+		"type_line": "Creature — Human Soldier"
 	},
 	"harvester_of_souls": {
 		"mana_cost": "{4}{B}{B}",
@@ -4325,6 +4451,17 @@
 		"rarity": "common",
 		"set_name": "Magic 2013",
 		"type_line": "Sorcery"
+	},
+	"kruin_striker": {
+		"mana_cost": "{1}{R}",
+		"name": "Kruin Striker",
+		"oracle_id": "3e261fa8-1256-4525-8115-5880758338fe",
+		"oracle_text": "Whenever another creature you control enters, this creature gets +1/+0 and gains trample until end of turn. (It can deal excess combat damage to the player or planeswalker it's attacking.)",
+		"power": "2",
+		"rarity": "common",
+		"set_name": "Avacyn Restored",
+		"toughness": "1",
+		"type_line": "Creature — Human Warrior"
 	},
 	"landscaper_colos": {
 		"mana_cost": "{5}{W}",
@@ -5203,6 +5340,17 @@
 		"set_name": "Duel Decks: Speed vs. Cunning",
 		"type_line": "Land"
 	},
+	"neighborhood_guardian": {
+		"mana_cost": "{1}{W}",
+		"name": "Neighborhood Guardian",
+		"oracle_id": "ef414347-bbe3-47cb-b900-88275561c43e",
+		"oracle_text": "Whenever another creature you control with power 2 or less enters, target creature you control gets +1/+1 until end of turn.",
+		"power": "2",
+		"rarity": "uncommon",
+		"set_name": "Murders at Karlov Manor",
+		"toughness": "2",
+		"type_line": "Creature — Unicorn"
+	},
 	"nephalia_smuggler": {
 		"mana_cost": "{U}",
 		"name": "Nephalia Smuggler",
@@ -5313,6 +5461,17 @@
 		"rarity": "uncommon",
 		"set_name": "Duel Decks: Speed vs. Cunning",
 		"type_line": "Land"
+	},
+	"novice_inspector": {
+		"mana_cost": "{W}",
+		"name": "Novice Inspector",
+		"oracle_id": "c206bdcb-d2c4-4bda-a979-6c0627ef8f73",
+		"oracle_text": "When this creature enters, investigate. (Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")",
+		"power": "1",
+		"rarity": "common",
+		"set_name": "Murders at Karlov Manor",
+		"toughness": "2",
+		"type_line": "Creature — Human Detective"
 	},
 	"nyleas_presence": {
 		"mana_cost": "{1}{G}",
@@ -5835,6 +5994,17 @@
 		"rarity": "common",
 		"set_name": "Innistrad: Crimson Vow",
 		"type_line": "Sorcery"
+	},
+	"poised_practitioner": {
+		"mana_cost": "{2}{W}",
+		"name": "Poised Practitioner",
+		"oracle_id": "e08debdc-2db5-4562-8a02-4158bfc0db88",
+		"oracle_text": "Flurry — Whenever you cast your second spell each turn, put a +1/+1 counter on this creature. Scry 1. (Look at the top card of your library. You may put that card on the bottom.)",
+		"power": "2",
+		"rarity": "common",
+		"set_name": "Tarkir: Dragonstorm",
+		"toughness": "3",
+		"type_line": "Creature — Human Monk"
 	},
 	"poisoners_apprentice": {
 		"mana_cost": "{2}{B}",
@@ -6492,6 +6662,17 @@
 		"set_name": "Khans of Tarkir",
 		"type_line": "Land"
 	},
+	"sandsteppe_outcast": {
+		"mana_cost": "{2}{W}",
+		"name": "Sandsteppe Outcast",
+		"oracle_id": "fccd17b1-ca0f-4649-a002-5cbf9666b510",
+		"oracle_text": "When this creature enters, choose one —\n• Put a +1/+1 counter on this creature.\n• Create a 1/1 white Spirit creature token with flying.",
+		"power": "2",
+		"rarity": "common",
+		"set_name": "Fate Reforged",
+		"toughness": "1",
+		"type_line": "Creature — Human Warrior"
+	},
 	"sanguine_evangelist": {
 		"mana_cost": "{2}{W}",
 		"name": "Sanguine Evangelist",
@@ -6673,6 +6854,15 @@
 		"rarity": "uncommon",
 		"set_name": "Edge of Eternities",
 		"type_line": "Enchantment"
+	},
+	"sear": {
+		"mana_cost": "{1}{R}",
+		"name": "Sear",
+		"oracle_id": "23b11fdc-61b5-4f5e-ad80-f81b729fc91d",
+		"oracle_text": "Sear deals 4 damage to target creature or planeswalker.",
+		"rarity": "uncommon",
+		"set_name": "Lorwyn Eclipsed",
+		"type_line": "Instant"
 	},
 	"seaside_citadel": {
 		"mana_cost": "",
@@ -6860,6 +7050,17 @@
 		"rarity": "common",
 		"set_name": "Stronghold",
 		"type_line": "Instant"
+	},
+	"shocking_sharpshooter": {
+		"mana_cost": "{1}{R}",
+		"name": "Shocking Sharpshooter",
+		"oracle_id": "fbb7735f-ec91-4ed4-b735-d94a76e68a80",
+		"oracle_text": "Reach\nWhenever another creature you control enters, this creature deals 1 damage to target opponent.",
+		"power": "1",
+		"rarity": "uncommon",
+		"set_name": "Tarkir: Dragonstorm",
+		"toughness": "3",
+		"type_line": "Creature — Human Archer"
 	},
 	"shore_up": {
 		"mana_cost": "{U}",
@@ -7295,6 +7496,17 @@
 		"set_name": "Scourge",
 		"type_line": "Instant"
 	},
+	"stockpiling_celebrant": {
+		"mana_cost": "{2}{W}",
+		"name": "Stockpiling Celebrant",
+		"oracle_id": "171150fb-dbe1-4a07-a7ac-5f45762a26b0",
+		"oracle_text": "When this creature enters, you may return another target nonland permanent you control to its owner's hand. If you do, scry 2.",
+		"power": "3",
+		"rarity": "common",
+		"set_name": "Wilds of Eldraine",
+		"toughness": "2",
+		"type_line": "Creature — Dwarf Knight"
+	},
 	"storm_the_seedcore": {
 		"mana_cost": "{2}{G}{G}",
 		"name": "Storm the Seedcore",
@@ -7320,6 +7532,15 @@
 		"oracle_text": "Kicker {2}{W} (You may pay an additional {2}{W} as you cast this spell.)\nTarget creature you control gets +2/+2 until end of turn. If this spell was kicked, put a +1/+1 counter on each creature you control.",
 		"rarity": "uncommon",
 		"set_name": "Dominaria United",
+		"type_line": "Instant"
+	},
+	"stroke_of_midnight": {
+		"mana_cost": "{2}{W}",
+		"name": "Stroke of Midnight",
+		"oracle_id": "9a107e48-3d50-4941-95b1-10f2b29a4245",
+		"oracle_text": "Destroy target nonland permanent. Its controller creates a 1/1 white Human creature token.",
+		"rarity": "uncommon",
+		"set_name": "Wilds of Eldraine",
 		"type_line": "Instant"
 	},
 	"sunlit_marsh": {

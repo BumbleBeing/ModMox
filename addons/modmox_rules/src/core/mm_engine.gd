@@ -228,7 +228,8 @@ func _is_searching(player_id: int) -> bool:
 ## The cards of [param player_id]'s own library they are looking at now: those a pending
 ## surveil of theirs names (ADR 0068), or a pending look at the top cards (CR 701.20e), or
 ## the card a search of theirs found while they are asked where it goes (engine ADR 0057's
-## third addendum). Nothing on the game state says so; the decision does.
+## third addendum), or those it found while they are asked whether to pay for one to enter
+## untapped (ADR 0052). Nothing on the game state says so; the decision does.
 func _looked_at_by(player_id: int) -> Array[int]:
 	var surveil: SurveilDecision = _pending as SurveilDecision
 	if surveil != null and surveil.player_id == player_id:
@@ -236,11 +237,12 @@ func _looked_at_by(player_id: int) -> Array[int]:
 	var look: ChooseLookedAtCardsDecision = _pending as ChooseLookedAtCardsDecision
 	if look != null and look.player_id == player_id:
 		return look.card_ids
-	var put_instead: ChooseYesOrNoDecision = _pending as ChooseYesOrNoDecision
-	if put_instead != null and put_instead.player_id == player_id and put_instead.found_object_id != 0:
-		# Engine ADR 0057's third addendum: the card a search found, asked where it goes.
-		var found: Array[int] = [put_instead.found_object_id]
-		return found
+	var asked: ChooseYesOrNoDecision = _pending as ChooseYesOrNoDecision
+	if asked != null and asked.player_id == player_id:
+		if asked.found_object_id != 0:
+			var found: Array[int] = [asked.found_object_id]
+			return found
+		return asked.moving_object_ids
 	var none: Array[int] = []
 	return none
 

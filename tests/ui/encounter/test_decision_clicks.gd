@@ -652,6 +652,19 @@ func test_up_to_targets_in_a_graveyard_glow_as_targets_and_mark_the_pile_they_ar
 	assert_eq(clicks.clickable_ids().size(), 0, "A click picks it (CardPicks), and answers nothing alone.")
 
 
+func test_up_to_targets_that_may_be_players_glow_on_their_portraits_and_answer_nothing_alone() -> void:
+	# Forked Bolt's "one or two targets" (engine ADR 0115's third addendum): each player is
+	# picked on their portrait, and the Villain, player 1, is never taken for object 1.
+	var candidates: Array[MmReference] = [MmReference.to_player(HERO), MmReference.to_player(VILLAIN), MmReference.to_object(11)]
+	var decision: ChooseTargetsDecision = ChooseTargetsDecision.new(HERO, 20, 0, candidates, 2, 1)
+
+	var clicks: DecisionClicks = DecisionClicks.of(decision, _view())
+
+	assert_eq(clicks.players, {HERO: DecisionClicks.Kind.TARGET, VILLAIN: DecisionClicks.Kind.TARGET})
+	assert_eq(clicks.player_answers.size(), 0, "A click on a portrait picks that player (CardPicks).")
+	assert_eq(_kinds(clicks), {11: [DecisionClicks.Kind.TARGET]}, "Only the permanent glows as an object.")
+
+
 func test_a_treasure_has_a_row_for_each_color_in_wubrg_order_reading_add_and_its_symbol() -> void:
 	# Game ADR 0073: the engine offers an action for each color (engine ADR 0072), and each
 	# is a row of the Option Menu reading "Add {W}", worded in full for the Info Panel.

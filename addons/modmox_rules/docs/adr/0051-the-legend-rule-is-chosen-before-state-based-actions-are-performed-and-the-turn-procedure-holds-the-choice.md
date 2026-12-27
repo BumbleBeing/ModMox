@@ -14,4 +14,4 @@ The legend rule arrived with Arahbo, the First Fang, the first legendary card, f
 
 **The AI Agent is not told to avoid a second copy of a legend.** A FULL Agent simulates keeping each legend, as it does any choice, and its simulations of casting a second copy see the one that is lost. That is sometimes worth it: both copies of Arahbo trigger as the second enters. A CHEAP Agent keeps its most valuable legend, which keeps one that can attack over one with summoning sickness.
 
-Left out until a card needs it (ADR 0001): an owner's graveyard other than the controller's, since nothing changes control yet; and the world rule and planeswalker uniqueness, which are not in the game.
+Left out until a card needs it (ADR 0001): the world rule and planeswalker uniqueness, which are not in the game. Control may change since ADR 0109, and a legend goes to its owner's graveyard whoever controls it.

@@ -509,6 +509,16 @@
 		"scryfall_id": "5180c85c-6add-4066-83c4-27fb1fd4de16",
 		"set": "mkm"
 	},
+	"aviary_mechanic": {
+		"artist": "Mark Zug",
+		"collector_number": "6",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "b97b0767-4308-4e5d-bc12-6cf8d8724797",
+		"set": "kld"
+	},
 	"awaken_the_inferno": {
 		"artist": "Kai Carpenter",
 		"collector_number": "74",
@@ -569,6 +579,16 @@
 		"scryfall_id": "98210276-1b85-4db5-8ab4-ecb08f5d2ee2",
 		"set": "ecl"
 	},
+	"barrage_of_expendables": {
+		"artist": "Trevor Claxton",
+		"collector_number": "127",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "b9e0912d-b4b9-497c-bce7-ed80b79bab32",
+		"set": "m14"
+	},
 	"bastion_of_remembrance": {
 		"artist": "Volkan Baǵa",
 		"collector_number": "73",
@@ -628,6 +648,16 @@
 		],
 		"scryfall_id": "a154dadc-be5b-4ad6-9946-bdc54c251bff",
 		"set": "woe"
+	},
+	"beetleback_chief": {
+		"artist": "Wayne England",
+		"collector_number": "40",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "1e3ccf3d-583c-46b4-b51e-ae1b0628d506",
+		"set": "pc2"
 	},
 	"belunas_gatekeeper": {
 		"artist": "Kai Carpenter",
@@ -839,6 +869,16 @@
 		"scryfall_id": "f54eb705-6326-4bac-bf0e-68d42db7a270",
 		"set": "bng"
 	},
+	"brimstone_volley": {
+		"artist": "Eytan Zana",
+		"collector_number": "132",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "6960f2da-6b84-4680-8ab2-f0567a5d1b0a",
+		"set": "isd"
+	},
 	"brinebarrow_intruder": {
 		"artist": "Scott Murphy",
 		"collector_number": "49",
@@ -1039,6 +1079,16 @@
 		"scryfall_id": "9a8dfb98-a975-41bf-8aac-c0001c9ddaa7",
 		"set": "isd"
 	},
+	"cartouche_of_solidarity": {
+		"artist": "Kieran Yanner",
+		"collector_number": "7",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "90eaf94e-85a7-4958-aa58-8e2fe44db58d",
+		"set": "akh"
+	},
 	"cast_out": {
 		"artist": "Magali Villeneuve",
 		"collector_number": "8",
@@ -1148,6 +1198,16 @@
 		],
 		"scryfall_id": "84273844-7fab-4ff7-afb3-c82153132daf",
 		"set": "ody"
+	},
+	"cheeky_house_mouse": {
+		"artist": "Uriah Voth",
+		"collector_number": "7",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "1f3013bf-9647-4bdb-a638-d299ae00f88e",
+		"set": "woe"
 	},
 	"chief_of_the_foundry": {
 		"artist": "Daniel Ljunggren",
@@ -1298,6 +1358,16 @@
 		],
 		"scryfall_id": "e2931f27-43f9-4e52-aab3-967c26739e43",
 		"set": "gtc"
+	},
+	"codespell_cleric": {
+		"artist": "Manuel Castañón",
+		"collector_number": "7",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "1316a74e-da55-4668-87f2-98389a90a2a4",
+		"set": "khm"
 	},
 	"cogwork_wrestler": {
 		"artist": "Tomek Larek",
@@ -2589,6 +2659,16 @@
 		"scryfall_id": "b80038ed-4206-4e44-943e-f332e4ce2f14",
 		"set": "jou"
 	},
+	"forked_bolt": {
+		"artist": "Tomasz Jedruszek",
+		"collector_number": "146",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "06127297-fdaa-45bf-a82e-4fc61315e0e2",
+		"set": "roe"
+	},
 	"foul_play": {
 		"artist": "Campbell White",
 		"collector_number": "101",
@@ -2808,6 +2888,16 @@
 		],
 		"scryfall_id": "1e62fe57-4fa4-4bfd-8e31-9f6db774d7e2",
 		"set": "dmu"
+	},
+	"ghirapur_gearcrafter": {
+		"artist": "Victor Adame Minguez",
+		"collector_number": "149",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "f05cafb6-8812-42bb-ad14-3dde4bcb7034",
+		"set": "ori"
 	},
 	"ghost_lantern": {
 		"artist": "Julian Kok Joon Wen",
@@ -3228,6 +3318,16 @@
 		],
 		"scryfall_id": "36cb25ee-3c84-40a8-ba45-7e44893deecf",
 		"set": "mkm"
+	},
+	"harried_spearguard": {
+		"artist": "Borja Pindado",
+		"collector_number": "135",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "1db79785-4f55-445f-93f2-14c6e4606fc5",
+		"set": "woe"
 	},
 	"harvester_of_souls": {
 		"artist": "Slawomir Maniak",
@@ -3848,6 +3948,16 @@
 		],
 		"scryfall_id": "84df41e9-e973-4441-b17f-434517134d46",
 		"set": "m13"
+	},
+	"kruin_striker": {
+		"artist": "Christopher Moeller",
+		"collector_number": "143",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "73e72249-84ea-4e9c-9f64-b67b02ffdf3a",
+		"set": "avr"
 	},
 	"landscaper_colos": {
 		"artist": "Josu Hernaiz",
@@ -4639,6 +4749,16 @@
 		"scryfall_id": "58fd5f88-2739-493e-9232-610f3a4645c3",
 		"set": "ddn"
 	},
+	"neighborhood_guardian": {
+		"artist": "Daren Bader",
+		"collector_number": "26",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "0438d482-b74c-4d5e-a2bc-7063c1ae73fa",
+		"set": "mkm"
+	},
 	"nephalia_smuggler": {
 		"artist": "Matt Stewart",
 		"collector_number": "69",
@@ -4748,6 +4868,16 @@
 		],
 		"scryfall_id": "34f492d6-8ca9-4360-8608-9183bdb0eed8",
 		"set": "ddn"
+	},
+	"novice_inspector": {
+		"artist": "Fajareka Setiawan",
+		"collector_number": "29",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "0ad38866-fc5f-4f62-89c1-afc0f50765aa",
+		"set": "mkm"
 	},
 	"nyleas_presence": {
 		"artist": "Ralph Horsley",
@@ -5248,6 +5378,16 @@
 		],
 		"scryfall_id": "076deb63-f7e2-498f-a66a-8a190370a3b3",
 		"set": "vow"
+	},
+	"poised_practitioner": {
+		"artist": "Alessandra Pisano",
+		"collector_number": "18",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "bb25366d-a647-4c5e-bcc7-7e54659aacbd",
+		"set": "tdm"
 	},
 	"poisoners_apprentice": {
 		"artist": "Kieran Yanner",
@@ -5879,6 +6019,16 @@
 		"scryfall_id": "2dd40d90-c939-458a-9a98-27d10da6ff2f",
 		"set": "ktk"
 	},
+	"sandsteppe_outcast": {
+		"artist": "Wesley Burt",
+		"collector_number": "25",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "f29943bb-aa89-443b-96b7-8f6f24672a9d",
+		"set": "frf"
+	},
 	"sanguine_evangelist": {
 		"artist": "Zezhou Chen",
 		"collector_number": "34",
@@ -6058,6 +6208,16 @@
 		],
 		"scryfall_id": "9d298847-2d02-4593-b4d3-c5b722edac1e",
 		"set": "eoe"
+	},
+	"sear": {
+		"artist": "Lars Grant-West",
+		"collector_number": "154",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "aeb4612c-758b-4492-ba03-eb6741b4176e",
+		"set": "ecl"
 	},
 	"seaside_citadel": {
 		"artist": "Volkan Baǵa",
@@ -6248,6 +6408,16 @@
 		],
 		"scryfall_id": "f9b2ff2a-6dfe-4635-8da2-22d525e82b94",
 		"set": "sth"
+	},
+	"shocking_sharpshooter": {
+		"artist": "Warren Mahy",
+		"collector_number": "121",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "4a10342d-ca04-4d1e-bca9-79f531951a16",
+		"set": "tdm"
 	},
 	"shore_up": {
 		"artist": "Mark Behm",
@@ -6629,6 +6799,16 @@
 		"scryfall_id": "2d7643c0-b2db-478f-944e-b27b77bad3eb",
 		"set": "scg"
 	},
+	"stockpiling_celebrant": {
+		"artist": "Raluca Marinescu",
+		"collector_number": "32",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "0214ebc6-c59f-4170-8dd2-ce07caa6e6ad",
+		"set": "woe"
+	},
 	"storm_the_seedcore": {
 		"artist": "Jason Rainville",
 		"collector_number": "206",
@@ -6658,6 +6838,16 @@
 		],
 		"scryfall_id": "8418c504-24fe-470f-8102-dcad68ba1520",
 		"set": "dmu"
+	},
+	"stroke_of_midnight": {
+		"artist": "Julia Metzger",
+		"collector_number": "33",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "289ba7ec-e30e-436f-b8d4-c88b65ecd137",
+		"set": "woe"
 	},
 	"sunlit_marsh": {
 		"artist": "Marc Simonetti",
@@ -7199,6 +7389,16 @@
 		"scryfall_id": "4f736760-60d5-412d-9877-753eb7b5f926",
 		"set": "tm19"
 	},
+	"tokens/human_1_1_white": {
+		"artist": "Julia Griffin",
+		"collector_number": "2",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "50240867-3a3e-4a8d-9569-816ab4a3671a",
+		"set": "twoe"
+	},
 	"tokens/human_1_1_white_lifelink": {
 		"artist": "John Stanko",
 		"collector_number": "1",
@@ -7558,6 +7758,16 @@
 		],
 		"scryfall_id": "7edc0515-a130-45a7-aa09-0e23bba41587",
 		"set": "ttdm"
+	},
+	"tokens/warrior_1_1_white_vigilance": {
+		"artist": "Magali Villeneuve",
+		"collector_number": "17",
+		"focus": [
+			0.5,
+			0.5
+		],
+		"scryfall_id": "2d1446ed-f114-421d-bb60-9aeb655e5adb",
+		"set": "takh"
 	},
 	"tokens/wicked_role": {
 		"artist": "Rovina Cai",

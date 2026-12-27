@@ -17,7 +17,7 @@ Militia Bugler's "look at the top four cards of your library. You may reveal a c
 
 **The Villain's look shows only in its result.** A card it takes is revealed, so it shows face up in its hand with the Seen Eye, as a searched card does (game ADR 0058). The cards it puts on the bottom show nothing.
 
-Left out until a card needs them: more than one card taken (the choice and the window allow it, the words do not), looking at more than four cards (the window is four wide and scrolls), any text under the cursor on a card looked at, and the rest put on the bottom in an order the Hero chooses.
+Left out until a card needs them: more than one card taken (the choice and the window allow it, the words do not) and any text under the cursor on a card looked at. Two others came once a card needed them: looking at more than four cards (the window is four wide and scrolls), as the Lionsguard Helm's Emblem looks at five, and the rest put on the bottom in an order the Hero chooses (the addendum below).
 
 ## Addendum: dragging the rest into order
 

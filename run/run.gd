@@ -765,13 +765,13 @@ func duplicate_card(card: DeckbuilderCard) -> String:
 
 
 ## Whether the Hero stands on a shop, a Store or a Workshop, which buys [param item], a Mod, a
-## Potion or an Armor, from the Satchel, and one is held: either shop buys every one (ADR
-## 0070).
+## Potion or an Armor, from the Satchel, and one is held: either shop buys every one but a
+## Unique Mod, which has no price (ADR 0070).
 func can_sell_item(item: Resource) -> bool:
 	if not _is_at_shop():
 		return false
 	if item is Mod:
-		return held_mods.count_of(item as Mod) > 0
+		return (item as Mod).rarity != Mod.Rarity.UNIQUE and held_mods.count_of(item as Mod) > 0
 	if item is Armor:
 		return held_armor.count_of(item as Armor) > 0
 	return held_potions.count_of(item as MmCardDefinition) > 0

@@ -1,0 +1,29 @@
+name: Cartouche of Solidarity
+mana_cost: {W}
+types: Enchantment — Aura Cartouche
+rarity: common
+
+ability: Enchant
+  filter: AllOf
+    filter: HasCardType
+      card_type: creature
+    filter: ControlledBy
+      whose: you
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/warrior_1_1_white_vigilance.card
+
+ability: ContinuousStatic
+  effect: ModifyPowerToughness
+    power: 1
+    toughness: 1
+    affected: AttachedTo
+  effect: GainAbilities
+    ability: FirstStrike
+    affected: AttachedTo

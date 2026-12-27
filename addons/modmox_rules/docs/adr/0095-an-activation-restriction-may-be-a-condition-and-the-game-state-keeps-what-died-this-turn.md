@@ -2,7 +2,7 @@
 
 Cult Conscript brought the first activated ability offered only while something about the game holds: "{1}{B}: Return this card from your graveyard to the battlefield. Activate only if a non-Skeleton creature died under your control this turn." (CR 602.5b). Its return works from the graveyard (ADR 0094). It is also the first card that asks what died this turn.
 
-**"Activate only if [condition]" is `ActivatedAbility.condition`, an Activation Restriction beside the others** (ADR 0036): once each game, only as a sorcery, only while attached. It is an `MmCondition`, null for none, asked with the ability's activator as the controller and its source as the source, by `ActivatedAbility.is_condition_met()`. `TurnProcedure._may_activate()` asks it at priority, and `ManaPayment.pays_while_paying()` asks it of a mana ability, so a mana ability whose condition does not hold pays for nothing. It is asked as the ability is offered, not again as it resolves: once activated, the ability resolves whatever has happened since (CR 602.5b restricts activating only). The field is saved with the ability, so a Modification could change it, as it could the other restrictions.
+**"Activate only if [condition]" is `ActivatedAbility.condition`, an Activation Restriction beside the others** (ADR 0036): once each game or each turn, only as a sorcery, only while attached. It is an `MmCondition`, null for none, asked with the ability's activator as the controller and its source as the source, by `ActivatedAbility.is_condition_met()`. `TurnProcedure._may_activate()` asks it at priority, and `ManaPayment.pays_while_paying()` asks it of a mana ability, so a mana ability whose condition does not hold pays for nothing. It is asked as the ability is offered, not again as it resolves: once activated, the ability resolves whatever has happened since (CR 602.5b restricts activating only). The field is saved with the ability, so a Modification could change it, as it could the other restrictions.
 
 **"A [filter] died [under whose control] this turn" is a Condition, `DiedThisTurnCondition`**, with a `filter` and a `whose`, as a dies trigger has (`ZoneChangeTrigger`). It is true while a permanent put into a graveyard from the battlefield this turn matches the filter and was controlled by `whose`, relative to the ability's controller, each seen as it last existed on the battlefield (CR 608.2h). So Cult Conscript's own death never counts, since it was a Skeleton, and a creature that was exiled or returned to its owner's hand never died (CR 700.4). A token dies too: it goes to the graveyard before state-based actions take it away (CR 111.7, 704.5d). "Died" is said of creatures, so the filter names one; the condition itself does not check, so the words and the rule stay in the filter.
 
@@ -12,7 +12,7 @@ Cult Conscript brought the first activated ability offered only while something 
 
 The Agent needed nothing. It picks from the engine's legal actions, so it sees the ability only while the condition holds, and its simulation weighs the creature returned as any other activation. Cult Conscript's return has no Timing Tag of its own, so it is considered whenever it is offered.
 
-Left out until a card needs them (ADR 0001): a count of what died ("if two or more creatures died this turn"), morbid as an intervening "if" of a triggered ability (it would use this same condition), a Value for the number that died, and "died this turn" for noncreature permanents.
+Left out until a card needs them (ADR 0001): a count of what died ("if two or more creatures died this turn"), and "died this turn" for noncreature permanents. Morbid as an intervening "if" of a triggered ability came later with this same condition, as Sabertooth Mauler's "if a creature died this turn", and so did a Value for the number that died, in the last addendum below.
 
 ## Addendum: whether a player attacked this turn
 
@@ -26,7 +26,7 @@ Mardu Skullhunter brought raid: "When this creature enters, if you attacked this
 
 The Agent needed a Timing Tag, `AFTER_ATTACKING`: a permanent spell with an "enters" triggered ability of its own whose intervening "if" is this condition is considered only in its controller's postcombat main phase. Cast before combat, its ability would never trigger; the Monte Carlo search alone would not reliably hold it back, since a Rollout from the first main phase need not cast it later. The tag is worked out from the card's abilities, so a Modification that changes the condition changes the tag.
 
-Left out until a card needs them (ADR 0001): "if you attacked with N or more creatures this turn", "if a creature attacked this turn" said of the other player, and raid on an activated ability or a spell (this same condition would serve).
+Left out until a card needs them (ADR 0001): "if you attacked with N or more creatures this turn", "if a creature attacked this turn" said of the other player, and raid on an activated ability (this same condition would serve, as it does for the spell Chart a Course's "unless you attacked this turn").
 
 ## Addendum: how many permanents a player sacrificed this turn
 

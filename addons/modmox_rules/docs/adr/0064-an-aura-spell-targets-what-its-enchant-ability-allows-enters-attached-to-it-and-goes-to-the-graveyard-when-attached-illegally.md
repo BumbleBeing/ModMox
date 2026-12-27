@@ -19,7 +19,7 @@ Auras came for Nylea's Presence, a card of the Villain deck `zar_ojanen_scion_of
 
 **It enters attached.** As an Aura spell resolves, the `ZoneChangeEvent` that puts it onto the battlefield carries `attached_to_on_arrival`, the target's ID, and the new object is attached as it arrives, as ADR 0052's chosen type is.
 - So its static abilities apply at once, and its own "enters" abilities find "enchanted land".
-- ADR 0041's rule that a new object is attached to nothing holds for every other way onto the battlefield.
+- ADR 0041's rule that a new object is attached to nothing holds for every other way a card comes onto the battlefield. A token may be created attached, as a Role is (ADR 0044's addendum).
 
 **What it may stay attached to is asked where an Equipment's is.** `AttachmentRules.can_be_attached()` now also refuses a permanent the Aura's enchant filter does not match, and its protection check already covers "enchanted" (CR 702.16d).
 
@@ -35,7 +35,7 @@ Auras came for Nylea's Presence, a card of the Villain deck `zar_ojanen_scion_of
 **The AI.** An Aura is a permanent spell, so its Timing Tag is NONE and simulation decides when to cast it.
 - The Board Evaluator values an enchanted land as any land, so a land's new types score the same on either side.
 - An Aura that helps what it enchants is aimed only at its controller's own permanents. A FULL Agent simulates only those, and a CHEAP one prefers an untapped one, whose new types or bonus can be used this turn.
-- An Aura that harms what it enchants came with Cooped Up: "Enchanted creature can't attack or block." One that gives what it enchants `CantAttackAbility`, `CantBlockAbility` or defender is harmful (`AiAgent._is_harmful_aura()`), and a CHEAP Agent aims it at the other player's most valuable creature, as it aims any harmful effect. A FULL Agent simulates every candidate, since the Board Evaluator scores a creature that can't attack as one with defender, so the enchanted creature is worth less on either side. Auras that shrink what they enchant or take its abilities wait for a card.
+- An Aura that harms what it enchants came with Cooped Up: "Enchanted creature can't attack or block." One that gives what it enchants `CantAttackAbility`, `CantBlockAbility`, `DoesntUntapAbility` or defender, takes away all its abilities, or only takes power or toughness away, as Dead Weight's -2/-2 does (since 2026-12-27), is harmful (`AiAgent._is_harmful_aura()`), and a CHEAP Agent aims it at the other player's most valuable creature, as it aims any harmful effect. A FULL Agent simulates every candidate, since the Board Evaluator scores a creature that can't attack as one with defender, so the enchanted creature is worth less on either side. A CHEAP Agent casts a harmful Aura only with something of the other player's to enchant, as it casts removal.
 
 **On the screen** (game ADR 0042): an Aura on a land lies sideways behind it in that land's row, whoever controls the land, and the row gives the land the room of its name strip.
 
@@ -43,7 +43,8 @@ Left out until a card needs them (ADR 0001):
 - choosing what an Aura put onto the battlefield other than by resolving is attached to (CR 303.4f). Such an Aura enters attached to nothing and the state-based action puts it into the graveyard;
 - "Enchant player";
 - an Aura that is also a creature (CR 303.4d);
-- an effect that moves an Aura;
-- the new timestamp an Aura gets as it becomes attached (CR 613.7e).
+- an effect that moves an Aura.
+
+The new timestamp an Aura gets as it becomes attached (CR 613.7e) came with ADR 0018's addendum on attaching.
 
 "Enchanted" as a Filter beside `IsEquippedFilter`, `IsEnchantedFilter`, arrived with Nyx Herald (ADR 0041's addendum on "enchanted").

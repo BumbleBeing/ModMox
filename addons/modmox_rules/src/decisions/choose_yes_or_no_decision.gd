@@ -6,8 +6,9 @@ extends MmPendingDecision
 ## countered, as for ward (CR 118.12, 702.21a, ADR 0062), or to have what a "you may pay {1}"
 ## offers, as for Myrsmith (MayPayEffect, ADR 0076's addendum). Its targets were chosen already, as
 ## it was put on the stack (CR 603.3d). Or, with an [member entry_cost], the player playing a
-## land with an AsEntersPayOrEntersTappedAbility, whether to pay it so that the land enters
-## untapped, asked before it moves (CR 614.12, ADR 0052). Or, with [member enters_as_copy],
+## land with an AsEntersPayOrEntersTappedAbility, or whose control an effect puts it onto the
+## battlefield under, whether to pay it so that the land enters untapped, asked before it
+## moves (CR 614.12, ADR 0052). Or, with [member enters_as_copy],
 ## the controller of a resolving permanent spell with an EntersAsCopyAbility, whether it
 ## enters as a copy, asked before it leaves the stack (engine ADR 0052's second addendum).
 ## Or, with a [member found_object_id], the searcher of a resolving search, whether the card
@@ -30,6 +31,10 @@ var effect: MmEffect
 var cost: MmManaCost
 ## The permanent asked about as it enters, still where it is coming from, or 0.
 var entering_object_id: int = 0
+## Every card moving in the same batch as [member entering_object_id], itself among them:
+## those still in the deciding player's library are cards they have found, so they see them
+## while they are asked.
+var moving_object_ids: Array[int] = []
 ## What saying yes pays as that permanent enters, such as 2 life, or null. Card data, never
 ## changed.
 var entry_cost: MmCost = null
@@ -51,10 +56,13 @@ func _init(deciding_player_id: int, object_id: int, offered: MmEffect, to_pay: M
 	cost = to_pay
 
 
-## Whether to pay [param to_pay] so that [param entering_id] enters untapped (ADR 0052).
-static func as_entering(deciding_player_id: int, entering_id: int, to_pay: MmCost) -> ChooseYesOrNoDecision:
+## Whether to pay [param to_pay] so that [param entering_id] enters untapped (ADR 0052), as
+## it and the other cards of [param moving_ids] move together.
+static func as_entering(deciding_player_id: int, entering_id: int, to_pay: MmCost,
+		moving_ids: Array[int]) -> ChooseYesOrNoDecision:
 	var asked: ChooseYesOrNoDecision = new(deciding_player_id, 0, null)
 	asked.entering_object_id = entering_id
+	asked.moving_object_ids = moving_ids
 	asked.entry_cost = to_pay
 	return asked
 

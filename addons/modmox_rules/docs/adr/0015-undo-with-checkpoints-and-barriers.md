@@ -8,7 +8,7 @@ Two alternatives were rejected. Replaying the whole encounter from its setup was
 
 Once the encounter is over, whether by a state-based action or a concession, nothing can be undone.
 
-The checkpoint copy is the same state copying the AI will use to look ahead.
+The checkpoint copy is the same state copying the AI uses to look ahead (ADR 0020).
 
 ## Addendum: a surveil is a barrier as it is asked (ADR 0068)
 

@@ -30,6 +30,9 @@ signal emblems_pressed
 signal potions_pressed
 ## The panel was clicked while its player could be chosen: [param answer] chooses them.
 signal player_clicked(answer: int)
+## The portrait was clicked while its player could be picked as one of several targets:
+## [param player_id] is picked, or let go (game ADR 0022's addendum).
+signal player_picked(player_id: int)
 ## A step button was pressed: toggle the stop there on this panel's row.
 signal stop_toggled(step: MmTurn.Step)
 ## The Hero's controls, under their Potions button.
@@ -44,6 +47,8 @@ const GOLD: Color = Color("#c9a544")
 const STOP_COLOR: Color = Color("#2f8f46")
 const PLAIN_COLOR: Color = Color("#3a414d")
 const NOW_COLOR: Color = Color("#f3e9a0")
+## A player picked as one of several targets glows white, as a picked permanent does.
+const PICKED_GLOW: Color = Color.WHITE
 ## What the Villain's panel says while they think, with the Villain as they are named.
 const THINKING_FORMAT: String = "%s is thinking…"
 ## The height the first line of it is centered on; more lines go on down the panel.
@@ -568,9 +573,10 @@ func _add_portrait(box: Rect2) -> void:
 	add_child(_portrait)
 
 
-## The portrait glows and takes a click while its player can be chosen. Whatever else was
-## drawn on it since the last snapshot is taken off; a Glow that has not changed is kept as
-## it is, and one that has eases.
+## The portrait glows and takes a click while its player can be chosen, or picked as one of
+## several targets, white once picked (game ADR 0022's addendum). Whatever else was drawn on
+## it since the last snapshot is taken off; a Glow that has not changed is kept as it is, and
+## one that has eases.
 func _show_portrait(clicks: DecisionClicks) -> void:
 	for child: Node in _portrait.get_children():
 		if child.name == BorderEffects.GLOW or String(child.name).begins_with(BorderEffects.LEAVING):
@@ -578,13 +584,18 @@ func _show_portrait(clicks: DecisionClicks) -> void:
 		_portrait.remove_child(child)
 		child.queue_free()
 	_portrait.modulate = Color.WHITE
-	if clicks.players.has(_player_id):
+	if clicks.picked_players.has(_player_id):
+		BorderEffects.set_glow(_portrait, _portrait.size, PICKED_GLOW, glow_seconds)
+	elif clicks.players.has(_player_id):
 		BorderEffects.set_glow(_portrait, _portrait.size, DecisionClicks.color_of(clicks.players[_player_id]), glow_seconds)
 	else:
 		BorderEffects.remove_glow(_portrait, glow_seconds)
 	if clicks.player_answers.has(_player_id):
 		var answer: int = clicks.player_answers[_player_id]
 		ClickCatcher.add(_portrait, _portrait.size).clicked.connect(func() -> void: player_clicked.emit(answer))
+	elif clicks.pickable_players.has(_player_id):
+		var picked_id: int = _player_id
+		ClickCatcher.add(_portrait, _portrait.size).clicked.connect(func() -> void: player_picked.emit(picked_id))
 
 
 ## A mana button is dim with none of its color, and glows and can be pressed while that

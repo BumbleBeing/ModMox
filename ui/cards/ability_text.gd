@@ -1460,6 +1460,9 @@ func _condition(condition: MmCondition) -> String:
 		return "they do"  # Divert Disaster's, after "unless its controller pays".
 	if condition is ExcessDamageDealtThisWayCondition:
 		return "excess damage was dealt this way"  # Orbital Plunge's (CR 120.10, engine ADR 0128).
+	if condition is ReturnedThisWayCondition:
+		# Nurturing Pixie's (CR 608.2c, engine ADR 0080's sixth addendum).
+		return "a permanent was returned this way"
 	var cast_from: CastFromZoneCondition = condition as CastFromZoneCondition
 	if cast_from != null:
 		# Secrets of the Key's "this spell was cast from a graveyard", and Otterball Antics's
@@ -1473,6 +1476,11 @@ func _condition(condition: MmCondition) -> String:
 		return "it was kicked" if _kicks else "this spell's additional cost was paid"
 	if condition is TimesResolvedThisTurnCondition:
 		return "this is the %s time this ability has resolved this turn" % _ordinal((condition as TimesResolvedThisTurnCondition).times)
+	if condition is NthSpellCastThisTurnCondition:
+		# Codespell Cleric's "it was the second spell you cast this turn" (engine ADR 0083's
+		# fifth addendum).
+		var nth: int = (condition as NthSpellCastThisTurnCondition).nth
+		return "it was the %s spell you cast this turn" % _ordinal(nth)
 	var matches: SelectionMatchesCondition = condition as SelectionMatchesCondition
 	if matches == null:
 		return _fallback(condition, "_condition")
@@ -1876,8 +1884,12 @@ func _effect(effect: MmEffect) -> String:
 		var is_several: bool = _is_several(back.selection)
 		var arriving: String = " tapped and attacking" if back.tapped and back.attacking \
 			else (" tapped" if back.tapped else (" attacking" if back.attacking else ""))
-		var text: String = "return %s to the battlefield%s%s" % [_returned(back.selection), arriving,
-			"" if _is_yours(back.selection) else (" under their owners' control" if is_several else " under its owner's control")]
+		var under: String = " under their owners' control" if is_several else " under its owner's control"
+		if back.under_your_control:
+			under = " under your control"
+		elif _is_yours(back.selection):
+			under = ""
+		var text: String = "return %s to the battlefield%s%s" % [_returned(back.selection), arriving, under]
 		return text if back.counters == null else text + " with %s on %s" % [_counters(back.counters, back.counter_kind),
 			"each of them" if is_several else "it"]
 	if effect is ExileTopOfLibraryEffect:
@@ -2891,9 +2903,14 @@ func _up_to_targets(spec: TargetRequirement) -> String:
 	if spec.among == TargetRequirement.Among.GRAVEYARD_CARDS:
 		# Blood Fountain's "up to two target creature cards from your graveyard".
 		return "up to %s target %s" % [_number_word(spec.most), _graveyard_phrase(spec.filter, spec.most != 1)]
-	var phrase: String = _noun_phrase(spec.filter, spec.is_any_number or spec.most != 1)
+	var is_plural: bool = spec.is_any_number or spec.most != 1
+	var phrase: String = _noun_phrase(spec.filter, is_plural)
 	var target: String = "target " + phrase
-	if phrase.begins_with(OTHER + " "):
+	if _is_any_target(spec.filter):
+		# Forked Bolt's "one or two targets": "any target" names no noun (CR 115.4, engine
+		# ADR 0115's third addendum).
+		target = "targets" if is_plural else "target"
+	elif phrase.begins_with(OTHER + " "):
 		target = "other target " + phrase.trim_prefix(OTHER + " ")
 	if spec.is_any_number:
 		return "any number of " + target  # Rabid Attack's "any number of target creatures you control".

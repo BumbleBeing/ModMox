@@ -7,6 +7,9 @@ extends MmCondition
 ## optional, which every cast pays. A copy of a spell has the choices it was cast with
 ## (CR 707.10), so it is true for a copy of one that was paid for. False for anything but a
 ## spell.
+## Later: a permanent asking whether the spell it was had been kicked, as "When this creature
+## enters, if it was kicked", once a card says so: it would read the spell
+## MmGameState.cast_spell_of() finds for its source (engine ADR 0083's fifth addendum).
 
 
 func is_true(state: MmGameState, context: MmEffectContext) -> bool:

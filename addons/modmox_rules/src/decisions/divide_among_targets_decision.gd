@@ -18,7 +18,8 @@ var is_damage: bool
 ## For counters: their kind.
 var counter_kind: MmCounter.Kind
 ## For damage: how much each target needs to be destroyed, its toughness less the damage
-## already marked on it, at least one. Empty for counters.
+## already marked on it, at least one; for a target player, the life they have, at least one
+## (CR 704.5a, engine ADR 0115's third addendum). Empty for counters.
 var lethal_amounts: Array[int]
 
 

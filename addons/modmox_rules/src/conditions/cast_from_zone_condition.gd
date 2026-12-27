@@ -6,7 +6,9 @@ extends MmCondition
 ## (CR 601.2a), read from MmGameObject.cast_from_zone_kind. A copy of a spell was never cast
 ## (CR 707.10), so it is false for a copy either way, and false for anything but a spell.
 ## Later: a permanent asking how the spell it was had been cast, as "When this creature
-## enters, if you cast it from your hand", once a card says so.
+## enters, if you cast it from your hand", once a card says so: it would read the
+## cast_from_zone_kind of the spell MmGameState.cast_spell_of() finds for its source (engine
+## ADR 0083's fifth addendum).
 
 ## The zone the spell was cast from, or with [member is_anywhere_but] the one it was not.
 @export var zone: MmZone.Kind = MmZone.Kind.GRAVEYARD

@@ -1,0 +1,11 @@
+name: Bevel in Riches
+mana_cost: {2}{R}
+types: Enchantment
+rarity: uncommon
+
+ability: Triggered
+  trigger: StepBegan
+    step: upkeep
+    whose: you
+  effect: CreateToken
+    token: res://content/tokens/treasure.card

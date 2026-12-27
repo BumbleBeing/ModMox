@@ -9,7 +9,10 @@ extends GutTest
 ## target creatures, where X is the greatest power among creatures you control as you cast
 ## this spell."
 ## A triggered ability divides the same way as it is put on the stack (CR 603.3d, engine
-## ADR 0115's second addendum). A Caller is a 2/2 after Quirion Beastcaller's dies trigger:
+## ADR 0115's second addendum).
+## A Forked Bolt is Forked Bolt costing {0}: "Forked Bolt deals 2 damage divided as you choose
+## among one or two targets." Its targets are any target, so players may be among them
+## (CR 115.4, engine ADR 0115's third addendum). A Caller is a 2/2 after Quirion Beastcaller's dies trigger:
 ## "When this creature dies, distribute X +1/+1 counters among any number of target creatures
 ## you control, where X is the number of +1/+1 counters on this creature."
 
@@ -202,6 +205,110 @@ func test_overloaded_damage_deals_x_to_each_creature_x_fixed_as_it_is_cast() -> 
 	assert_eq(Scenario.permanents_named(engine, engine.villain().id, "Giant").size(), 1, "2 damage to a 3/3.")
 
 
+# --- Players among the targets (CR 115.4, engine ADR 0115's third addendum) ----------------
+
+
+func test_one_or_two_any_targets_offer_both_players_first_then_the_creatures() -> void:
+	var engine: MmEngine = _hero_main([_bears()], [_giant()], [Scenario.free_forked_bolt()])
+	var bears: int = _hero_permanent(engine, "Bears")
+	var giant: int = Scenario.permanent_named(engine, engine.villain().id, "Giant")
+
+	assert_eq(engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision, _hand(engine, "Forked Bolt"))), "")
+
+	var choice: ChooseTargetsDecision = engine.pending_decision() as ChooseTargetsDecision
+	assert_not_null(choice)
+	if choice == null:
+		return
+	assert_eq([choice.least, choice.most], [1, 2])
+	assert_eq(choice.candidates.size(), 4)
+	assert_true(choice.candidates[0].equals(_player(engine.hero().id)), "Players first, in ID order.")
+	assert_true(choice.candidates[1].equals(_player(engine.villain().id)))
+	assert_true(choice.candidates.slice(2).any(func(candidate: MmReference) -> bool: return candidate.equals(_ref(bears))))
+	assert_true(choice.candidates.slice(2).any(func(candidate: MmReference) -> bool: return candidate.equals(_ref(giant))))
+	assert_ne(engine.submit([1, 1]), "", "CR 115.3: the same player can't be chosen twice.")
+
+
+func test_a_creature_and_a_player_are_asked_a_division_and_each_is_dealt_its_share_at_once() -> void:
+	var engine: MmEngine = _hero_main([], [_bears()], [Scenario.free_forked_bolt()])
+	var bears: int = Scenario.permanent_named(engine, engine.villain().id, "Bears")
+	assert_eq(engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision, _hand(engine, "Forked Bolt"))), "")
+	assert_eq(Scenario.choose_targets(engine, [_ref(bears), _player(engine.villain().id)]), "")
+
+	var division: DivideAmongTargetsDecision = engine.pending_decision() as DivideAmongTargetsDecision
+	assert_not_null(division)
+	if division == null:
+		return
+	assert_eq(division.amount, 2)
+	assert_true(division.is_damage)
+	assert_eq(division.lethal_amounts, [2, 20] as Array[int], "A player's is their life (CR 704.5a).")
+	assert_ne(engine.submit([2, 0]), "", "CR 601.2d: each target gets at least one.")
+	assert_eq(engine.submit([1, 1]), "")
+	assert_eq(Scenario.auto_pay(engine), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(engine.game_state().object(bears).damage_marked, 1)
+	assert_eq(engine.villain().life, 19)
+	var batches: Array[int] = []
+	for event: MmEvent in Scenario.events_of(engine, DamageEvent):
+		if not batches.has((event as DamageEvent).batch):
+			batches.append((event as DamageEvent).batch)
+	assert_eq(batches.size(), 1, "Dealt at once, as one batch.")
+
+
+func test_a_lone_player_is_given_it_all_unasked_and_a_players_lethal_is_the_life_they_have() -> void:
+	var engine: MmEngine = _hero_main([], [_bears()], [Scenario.free_forked_bolt(), Scenario.free_forked_bolt("Second Bolt")])
+	var bears: int = Scenario.permanent_named(engine, engine.villain().id, "Bears")
+	var villain: MmReference = _player(engine.villain().id)
+
+	assert_eq(engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision, _hand(engine, "Forked Bolt"))), "")
+	assert_eq(Scenario.choose_targets(engine, [villain]), "")
+	assert_false(engine.pending_decision() is DivideAmongTargetsDecision)
+	assert_eq(Scenario.auto_pay(engine), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+	assert_eq(engine.villain().life, 18)
+	assert_eq(engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision, _hand(engine, "Second Bolt"))), "")
+	assert_eq(Scenario.choose_targets(engine, [villain, _ref(bears)]), "")
+
+	var division: DivideAmongTargetsDecision = engine.pending_decision() as DivideAmongTargetsDecision
+	assert_not_null(division)
+	if division == null:
+		return
+	assert_eq(division.lethal_amounts, [18, 2] as Array[int], "In the order chosen.")
+
+
+func test_both_players_may_be_its_two_targets() -> void:
+	var engine: MmEngine = _hero_main([_bears()], [], [Scenario.free_forked_bolt()])
+
+	assert_eq(Scenario.cast_divided(engine, "Forked Bolt", [_player(engine.hero().id), _player(engine.villain().id)], [1, 1]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq([engine.hero().life, engine.villain().life], [19, 19])
+
+
+func test_a_creature_gone_loses_its_share_and_the_player_keeps_theirs() -> void:
+	var engine: MmEngine = _hero_main([], [_bears()], [Scenario.free_forked_bolt(), Scenario.free_bounce("Bounce")])
+	var bears: int = Scenario.permanent_named(engine, engine.villain().id, "Bears")
+	assert_eq(Scenario.cast_divided(engine, "Forked Bolt", [_ref(bears), _player(engine.villain().id)], [1, 1]), "")
+
+	assert_eq(Scenario.cast(engine, _hand(engine, "Bounce"), [_ref(bears)]), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(engine.villain().life, 19, "CR 608.2b: the Bears' one is not given to the Villain.")
+
+
+func test_overloaded_it_deals_two_to_each_creature_and_each_player() -> void:
+	# Engine ADR 0115's addendum: overloaded, each thing it finds gets all of it.
+	var engine: MmEngine = _hero_main([_spider()], [_bears()], [Scenario.overloaded(Scenario.free_forked_bolt())])
+	var spider: int = _hero_permanent(engine, "Spider")
+
+	assert_eq(Scenario.cast(engine, _hand(engine, "Forked Bolt")), "", "Nothing is targeted or divided.")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq([engine.hero().life, engine.villain().life], [18, 18])
+	assert_eq(engine.game_state().object(spider).damage_marked, 2, "Its own creature too.")
+	assert_eq(Scenario.permanents_named(engine, engine.villain().id, "Bears").size(), 0)
+
+
 # --- A triggered ability divides as it is put on the stack (CR 603.3d) ---------------------
 
 
@@ -326,6 +433,10 @@ func test_a_copy_taken_while_a_trigger_divides_still_asks_it_and_divides_the_sam
 
 func _ref(object_id: int) -> MmReference:
 	return MmReference.to_object(object_id)
+
+
+func _player(player_id: int) -> MmReference:
+	return MmReference.to_player(player_id)
 
 
 func _hero_main(hero_permanents: Array[MmCardDefinition], villain_permanents: Array[MmCardDefinition],

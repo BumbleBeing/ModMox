@@ -2,7 +2,9 @@ extends GutTest
 ## The Agent divides what a spell divides among its targets (engine ADR 0115): one to each,
 ## then damage lethal to the most valuable first, and counters onto the most valuable. Which
 ## targets to choose is weighed by simulation, as any "up to" is. A triggered ability's
-## division is answered the same way (engine ADR 0115's second addendum).
+## division is answered the same way (engine ADR 0115's second addendum). A player may be among
+## the targets, as with Forked Bolt's "one or two targets": in a division a player counts after
+## every creature (engine ADR 0115's third addendum).
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const AiScenario := preload("res://addons/modmox_ai/tests/support/ai_scenario.gd")
@@ -101,6 +103,59 @@ func test_a_dying_creatures_counters_all_go_onto_its_controllers_own_creatures()
 	assert_eq(Scenario.counters_on(engine, giant, PLUS_ONE), 0)
 
 
+func test_forked_bolt_kills_a_one_toughness_creature_and_deals_the_rest_to_the_villain() -> void:
+	var engine: MmEngine = AiScenario.ready_with([], [Scenario.creature("Elves", 1, 1)], [Scenario.free_forked_bolt()])
+	assert_not_null(engine)
+	if engine == null:
+		return
+	var hero_life: int = engine.hero().life
+	var agent: AiAgent = AiAgent.new()
+
+	assert_true(_casts(engine, agent, "Forked Bolt"))
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	assert_eq(Scenario.permanents_named(engine, engine.villain().id, "Elves").size(), 0, "One is lethal to the Elves.")
+	assert_eq(engine.villain().life, 19, "The other goes to the Villain.")
+	assert_eq(engine.hero().life, hero_life, "None at itself.")
+
+
+func test_a_player_target_counts_after_every_creature_in_a_division() -> void:
+	var engine: MmEngine = Scenario.hero_main([], [_fork(3)], [Scenario.creature("Bears", 2, 2)])
+	assert_not_null(engine)
+	if engine == null:
+		return
+	var bears: int = Scenario.permanent_named(engine, engine.villain().id, "Bears")
+	assert_eq(engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision,
+		Scenario.card_in_hand(engine, engine.hero(), "Fork"))), "")
+	assert_eq(Scenario.choose_targets(engine, [MmReference.to_player(engine.villain().id), MmReference.to_object(bears)]), "")
+	var agent: AiAgent = AiAgent.new()
+
+	assert_eq(AiScenario.ask(engine, agent), [1, 2], "Lethal to the Bears first; the Villain keeps the one it must have.")
+	assert_eq(agent.explain(), AiAgent.Reason.KILL_MOST_VALUABLE)
+
+
+func test_a_cheap_agent_aims_divided_damage_at_the_other_sides_creatures_then_at_the_other_player() -> void:
+	var engine: MmEngine = Scenario.hero_main([Scenario.creature("Wurm", 6, 4)], [Scenario.free_forked_bolt()],
+		[Scenario.creature("Elves", 1, 1)])
+	assert_not_null(engine)
+	if engine == null:
+		return
+	assert_eq(engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision,
+		Scenario.card_in_hand(engine, engine.hero(), "Forked Bolt"))), "")
+	var choice: ChooseTargetsDecision = engine.pending_decision() as ChooseTargetsDecision
+	assert_not_null(choice)
+	if choice == null:
+		return
+
+	var answer: Array = AiScenario.ask(engine, AiAgent.new(AiProfile.new(), AiAgent.Mode.CHEAP))
+
+	var chosen: Array = []
+	for index: Variant in answer:
+		chosen.append(choice.candidates[index as int].describe())
+	var elves: int = Scenario.permanent_named(engine, engine.villain().id, "Elves")
+	assert_eq(chosen, [MmReference.to_object(elves).describe(), MmReference.to_player(engine.villain().id).describe()])
+
+
 ## Lets [param agent] play the Hero's priority until it casts [param card_name], answering
 ## every choice of the cast; false if it never does.
 func _casts(engine: MmEngine, agent: AiAgent, card_name: String) -> bool:
@@ -143,3 +198,10 @@ func _caller_killed() -> MmEngine:
 	assert_eq(Scenario.autoplay(engine, func(running: MmEngine) -> bool:
 		return running.pending_decision() is ChooseTargetsDecision), "")
 	return engine
+
+
+## A sorcery costing {0} after Forked Bolt with [param amount] in place of its 2: "Fork deals
+## [param amount] damage divided as you choose among one or two targets."
+func _fork(amount: int) -> MmCardDefinition:
+	return Scenario.sorcery("Fork", Scenario.mana_cost(0), [Scenario.divided(Scenario.one_or_two_targets(Scenario.any_target().filter),
+		Scenario.constant(amount))], [Scenario.divided_damage(Scenario.targeted(0))])

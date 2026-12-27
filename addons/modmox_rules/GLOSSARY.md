@@ -37,8 +37,8 @@ The identity of a physical card, which survives every zone change even though ea
 _Avoid_: Card ID (when an object is meant), instance ID
 
 **Token**:
-A permanent that is not a card, made by an effect from a Token Definition and owned and controlled by the player whose spell or ability made it. It has no Card Identity and is never a Run Card. It enters the battlefield like any permanent and, if it dies, goes to the graveyard long enough to be seen dying; once it is anywhere but the battlefield, it ceases to exist.
-_Avoid_: Card (a token never is one), copy (a token that copies something is a later kind), counter (a counter is a marker on a permanent)
+A permanent that is not a card, made by an effect from a Token Definition, or as a copy of a permanent or a spell, and owned and controlled by the player who creates it. It has no Card Identity and is never a Run Card. It enters the battlefield like any permanent and, if it dies, goes to the graveyard long enough to be seen dying; once it is anywhere but the battlefield, it ceases to exist.
+_Avoid_: Card (a token never is one), copy (only some tokens are copies of something), counter (a counter is a marker on a permanent)
 
 **Token Definition**:
 The Card Definition a token is made from: its name (its subtypes plus "Token", or the name the effect gives a predefined token, as the Wicked Role), color, types, power, toughness and abilities. Each is its own file in `content/tokens/`, so several cards can make the same token and its art is found by the file's name. A token's color comes from the definition's color indicator, since a token has no mana cost.
@@ -51,7 +51,7 @@ One complete game of Magic between the Hero and exactly one Villain. Run Cards c
 _Avoid_: Match, battle, duel
 
 **Encounter Setup**:
-The starting conditions of an encounter: both decks, each player's Emblems and Potions, starting life totals, opening hand sizes, free mulligans, who goes first, and the encounter seed.
+The starting conditions of an encounter: both decks, each player's Emblems and Potions, starting life totals, opening and maximum hand sizes, free mulligans, who goes first, and the encounter seed.
 _Avoid_: Game config, match settings
 
 **Starting Life**:
@@ -63,7 +63,7 @@ A mulligan that puts no cards on the bottom of the library. A player's first mul
 _Avoid_: Bonus mulligan, mulligan charge
 
 **Emblem**:
-A Game Object in the command zone that has abilities but no other characteristics, used to give an encounter or a player rules that last the whole game. Its abilities are static, triggered or activated, and an activated one may be limited to once each game; an Emblem is never used up and never leaves. "Emblem" is not a card type.
+A Game Object in the command zone that has a name and abilities but no other characteristics, used to give an encounter or a player rules that last the whole game. Its abilities are static, triggered or activated, and an activated one may be limited to once each game; an Emblem is never used up and never leaves. "Emblem" is not a card type.
 _Avoid_: Encounter rule, modifier, aura (unless an actual Aura is meant)
 
 **Potion**:
@@ -95,7 +95,7 @@ One instance of the word "target" on a spell or ability, with a Filter saying wh
 _Avoid_: Target slot, targeting rule
 
 **Division**:
-How a spell or triggered ability divides an amount among the targets of one Target Requirement, as "Distribute four +1/+1 counters among up to four target creatures you control" does: announced by its controller as it is cast or put on the stack, once those targets are chosen, each target given at least one, so no more targets may be chosen than there is to divide, and a trigger with nothing to divide chooses none, unasked (CR 601.2d, 603.3d, engine ADR 0115). The spell or ability keeps each target's share, and as it resolves each target still legal gets its own; a target gone loses its share. One target is given it all unasked, and an overloaded spell gives each thing it finds all of it, read as it is cast.
+How a spell or triggered ability divides an amount among the targets of one Target Requirement, as "Distribute four +1/+1 counters among up to four target creatures you control" does, or "deals 2 damage divided as you choose among one or two targets", whose targets may be players: announced by its controller as it is cast or put on the stack, once those targets are chosen, each target given at least one, so no more targets may be chosen than there is to divide, and a trigger with nothing to divide chooses none, unasked (CR 601.2d, 603.3d, engine ADR 0115). The spell or ability keeps each target's share, and as it resolves each target still legal gets its own; a target gone loses its share. One target is given it all unasked, and an overloaded spell gives each thing it finds all of it, read as it is cast.
 _Avoid_: Split, distribution (the card's verb, not the term), assignment (combat damage's)
 
 **Overload**:
@@ -143,7 +143,7 @@ To put the top cards of a library into its owner's graveyard (CR 701.17a). The s
 _Avoid_: Discard from the library, self-mill (as a term)
 
 **Discard**:
-To put a card from one's own hand into one's graveyard (CR 701.9a): discarding down to maximum hand size in cleanup (CR 514.1), or an effect's "discard a card". The player chooses which cards, and is asked only when there is a choice: holding that many cards or fewer, they discard them all.
+To put a card from one's own hand into one's graveyard (CR 701.9a): discarding down to maximum hand size in cleanup (CR 514.1), or an effect's or a cost's "discard a card". The player chooses which cards, and is asked only when there is a choice: holding that many cards or fewer, they discard them all.
 _Avoid_: Mill (which takes from the library), sacrifice (which takes from the battlefield)
 
 **Put onto the Battlefield**:
@@ -229,7 +229,7 @@ One source causing a player to gain life (CR 119.9): a gain life effect, or the 
 _Avoid_: Life gain event (lifelink's gain is part of its damage, not an Event of its own), lifegain trigger
 
 **Life Loss**:
-A player losing life (CR 119.3): from damage (CR 120.3a), from an effect such as "each opponent loses 1 life", or from paying life (CR 119.4). Losing 0 life is no life loss. The life a player lost this turn is kept on the player, every kind alike, for "if an opponent lost life this turn" (engine ADR 0082's second addendum).
+A player losing life (CR 119.3): from damage (CR 120.3a), from an effect such as "each opponent loses 1 life", or from paying life (CR 119.4). Losing 0 life is no life loss. The life a player lost this turn is kept on the player, every kind alike, for "if an opponent lost life this turn" (engine ADR 0082's third addendum).
 _Avoid_: Damage (which is one way to lose life, and which prevention stops), life payment (paying life is a life loss)
 
 **Legend Rule**:
@@ -237,11 +237,11 @@ A state-based action: a player who controls two or more legendary permanents wit
 _Avoid_: Legendary uniqueness, legend check
 
 **Known Card**:
-A card in a library or a hand that a player knows the identity of, because they saw it put there: one they put on the bottom from their hand, for instance, one they kept on top of their library with a surveil (ADR 0068), one the other player found with a search and revealed (ADR 0057), or one the other player drew from the top of a library played with its top card revealed (ADR 0054's addendum). A shuffle of that library makes every card in it unknown again. A Known Card in a hand stops being known when it leaves the hand, or when any card leaves a hand of two or more cards for the library without being revealed. A Player View shows Known Cards to the players who know them and nothing of the rest.
+A card in a library or a hand that a player knows the identity of, because they saw it put there: one they put on the bottom from their hand, for instance, one put there from a zone everyone sees, such as a graveyard (game ADR 0032), one they kept on top of their library with a surveil (ADR 0068), one the other player found with a search and revealed (ADR 0057), or one the other player drew from the top of a library played with its top card revealed (ADR 0054's addendum). A shuffle of that library makes every card in it unknown again. A Known Card in a hand stops being known when it leaves the hand, or when any card leaves a hand of two or more cards for the library without being revealed. A Player View shows Known Cards to the players who know them and nothing of the rest.
 _Avoid_: Revealed card, seen card, tracked card
 
 **Last-Known Information**:
-What an object was like the last time it was on the battlefield or in a graveyard, kept after it leaves so that "dies" triggers, "its power" and "if it was a permanent card" still have an answer.
+What an object was like the last time it was on the battlefield or in a graveyard, or a Potion as it was used up, kept after it leaves so that "dies" triggers, "its power" and "if it was a permanent card" still have an answer.
 _Avoid_: Ghost, snapshot (in rules talk), LKI (in code)
 
 **Flashback**:
@@ -253,7 +253,7 @@ A keyword, "Escape—[cost]", that lets its card be cast from its owner's gravey
 _Avoid_: Recast, flashback (which exiles it)
 
 **Cycling**:
-A keyword, "Cycling [cost]": "[Cost], Discard this card: Draw a card", an activated ability that works only while its card is in its owner's hand, whenever they have priority (CR 702.29). Discarding the card is part of the cost, paid once the mana is, so the card is gone even if the ability is countered (ADR 0059). Every other activated ability works anywhere but the hand. Typecycling, such as "Basic landcycling [cost]", is cycling that searches your library for a card of that quality, reveals it and puts it into your hand instead of drawing (CR 702.29e). "When you cycle this card" means "when you discard this card to pay a cycling cost", and triggers from the graveyard the card went to, so the card there is its source (CR 702.29c, ADR 0059's addendum).
+A keyword, "Cycling [cost]": "[Cost], Discard this card: Draw a card", an activated ability that works only while its card is in its owner's hand, whenever they have priority (CR 702.29). Discarding the card is part of the cost, paid once the mana is, so the card is gone even if the ability is countered (ADR 0059). Any other activated ability works from the hand, as reinforce does, or from the graveyard, as unearth does, only if it says so. Typecycling, such as "Basic landcycling [cost]", is cycling that searches your library for a card of that quality, reveals it and puts it into your hand instead of drawing (CR 702.29e). "When you cycle this card" means "when you discard this card to pay a cycling cost", and triggers from the graveyard the card went to, so the card there is its source (CR 702.29c, ADR 0059's addendum).
 _Avoid_: Cycle away, recycle, loot (a different action: draw, then discard)
 
 **Unearth**:
@@ -297,7 +297,7 @@ A keyword, "Kicker [cost]": "You may pay an additional [cost] as you cast this s
 _Avoid_: Bonus cost, overload (which changes "target" to "each"), multikicker
 
 **Alternative Cost**:
-A cost paid instead of a spell's mana cost (CR 118.9). Flashback's, bestow's and overload's are alternative costs that come with their keywords; "You may pay {3}{U} and tap an untapped artifact you control rather than pay this spell's mana cost" is one on its own, a static ability of the spell. Its card is then offered a second cast from the hand, for that cost, whose choices are asked before the mana is paid (ADR 0093). Cost reductions take mana off it as they do off a mana cost, and the spell's mana value is still its mana cost's.
+A cost paid instead of a spell's mana cost (CR 118.9). Flashback's, escape's, bestow's and overload's are alternative costs that come with their keywords; "You may pay {3}{U} and tap an untapped artifact you control rather than pay this spell's mana cost" is one on its own, a static ability of the spell. Its card is then offered a second cast from the hand, for that cost, whose choices are asked before the mana is paid (ADR 0093). Cost reductions take mana off it as they do off a mana cost, and the spell's mana value is still its mana cost's.
 _Avoid_: Free cast, replacement cost, optional cost (an additional one, such as kicker)
 
 **Cost Reduction**:
@@ -329,7 +329,7 @@ An effect its controller may choose not to do, "You may [effect]." (CR 603.5, 60
 _Avoid_: Optional trigger (the ability is not optional, only the effect is), may ability
 
 **Pay X Effect**:
-An effect that offers a cost to pay as it resolves, "You may pay {X}. If you do, [effect]." (CR 107.3, 608.2d, ADR 0061). As it begins its controller chooses an X, up to the most they could pay, or declines; X is then paid one step at a time as a cast's mana is, mana abilities included (CR 605.3a), and only then does the effect it wraps begin. Paying X = 0 is paying. Declining does nothing, and is not failing to resolve. For now only the Villain pays X: the Hero's screen has no input for choosing X yet, so it declines for them. The Hero does pay costs on resolution, as ward's.
+An effect that offers a cost to pay as it resolves, "You may pay {X}. If you do, [effect]." (CR 107.3, 608.2d, ADR 0061). As it begins its controller chooses an X, up to the most they could pay, or declines; X is then paid one step at a time as a cast's mana is, mana abilities included (CR 605.3a), and only then does the effect it wraps begin. Paying X = 0 is paying. Declining does nothing, and is not failing to resolve. The Hero chooses X with a stepper in the Info Panel (game ADR 0063).
 _Avoid_: X cost (an X in a mana cost is chosen as the spell is cast), kicker
 
 **Ward**:
@@ -354,7 +354,7 @@ One step in the fixed order in which continuous effects apply: copy, control, te
 _Avoid_: Pass, stage
 
 **Control Effect**:
-A continuous effect in the control layer that gives a permanent to another player, as Mind Flayer's "gain control of target creature for as long as you control this creature" (CR 613.1b, ADR 0109). Otherwise a permanent's controller is its owner; with control effects, the newest decides, and when it ends the next newest does. A permanent whose controller changes is summoning sick for its new controller and leaves combat. Its owner never changes, so it goes to its owner's graveyard or hand when it leaves.
+A continuous effect in the control layer that gives a permanent to another player, as Mind Flayer's "gain control of target creature for as long as you control this creature" (CR 613.1b, ADR 0109). Otherwise a permanent's controller is the player it entered the battlefield under, its owner unless an effect put it there "under your control"; with control effects, the newest decides, and when it ends the next newest does. A permanent whose controller changes is summoning sick for its new controller and leaves combat. Its owner never changes, so it goes to its owner's graveyard or hand when it leaves.
 _Avoid_: Steal (as a rules term), ownership change, mind control (an Aura's own name)
 
 **Timestamp**:
@@ -396,7 +396,7 @@ A replacement or prevention effect that is used up as it applies, such as "preve
 _Avoid_: Buffer, barrier, charge
 
 **Protection**:
-"Protection from [quality]": a permanent with it can't be dealt damage, blocked, or targeted by anything with that quality, which is a Filter, such as "black" or "creatures".
+"Protection from [quality]": a permanent with it can't be dealt damage, blocked, targeted, enchanted or equipped by anything with that quality, which is a Filter, such as "black" or "creatures".
 _Avoid_: Immunity, ward (a different keyword), hexproof (a different keyword)
 
 **Hexproof**:
@@ -513,7 +513,7 @@ A keyword, "Bestow [cost]" (CR 702.103): its card, an enchantment creature, may 
 _Avoid_: Aura mode, bestowed creature (bestowed, it is no creature), "falls off"
 
 **Damage Division**:
-An attacker's controller choosing how its combat damage is split among the creatures blocking it, and with trample the player it attacks. There is no damage assignment order. The GUI shows it as a damage-split popup.
+A creature's controller choosing how its combat damage is split: an attacker's among the creatures blocking it, and with trample the player it attacks, or a blocker's among the attackers it blocks. There is no damage assignment order. The GUI shows it as a Damage Stepper on each recipient.
 _Avoid_: Damage assignment order (removed from the rules), damage ordering
 
 ## Randomness
@@ -557,15 +557,15 @@ What answers "if these attack and these block, what happens?" by running the eng
 _Avoid_: Combat math, damage predictor
 
 **Timing Tag**:
-When a spell or ability is worth considering, worked out from what its effects do: a combat trick only in a fight or a response, evasion (a trick that only grants abilities) from the declare attackers step so it can change who blocks whom, removal (damage, fights, destruction and -1/-1 counters) also in its controller's main phases and the other player's end step, a counter, or a spell that returns a target spell to its owner's hand, only with the other player's spell or ability on top of the stack. A permanent spell has none, unless it has flash and its own "enters" trigger is removal or a trick: then it has that trigger's; or its own "enters" trigger works only if its controller attacked this turn (raid): then it is considered only in their postcombat main phase. Unearth is considered only in its controller's precombat main phase, while its creature can still attack. It never decides whether a play is good.
+When a spell or ability is worth considering, worked out from what its effects do: a combat trick only in a fight or a response, evasion (a trick that only grants abilities) from the declare attackers step so it can change who blocks whom, removal (damage, fights, destruction, exile, shuffling into a library, gaining control and -1/-1 counters) also in its controller's main phases and the other player's end step, a counter, or a spell that returns a target spell to its owner's hand, only with the other player's spell or ability on top of the stack. A permanent spell has none, unless it has flash and its own "enters" trigger is removal or a trick: then it has that trigger's; or its own "enters" trigger works only if its controller attacked this turn (raid) or an opponent lost life this turn: then it is considered only in their postcombat main phase. Unearth is considered only in its controller's precombat main phase, while its creature can still attack. An activated ability not held to sorcery timing that only draws cards, searches for them into the hand or returns its own card from the graveyard to the hand, or that has no other tag and exerts its creature as a cost, is considered only in the other player's end step, when its mana would go unused, or in response. It never decides whether a play is good.
 _Avoid_: AI hint, card flag, AILogic
 
 **AI Profile**:
-An AI Agent's temperament as a saved, moddable resource: whether it plays first, its mulligan land range, how readily it trades in combat, when its life is in danger, what the Board Evaluator thinks things are worth, and how much more or less than its AI Difficulty it searches. Its defaults are what the last accepted Calibration found; a Villain's own AI Profile holds only where its temperament differs from them.
+An AI Agent's temperament as a saved, moddable resource: whether it plays first, its mulligan land range, how readily it trades in combat, when its life is in danger, what the Board Evaluator thinks things are worth, and how much more or less than its AI Difficulty it searches. Its defaults change only through a Calibration the user accepts; a Villain's own AI Profile holds only where its temperament differs from them.
 _Avoid_: Villain Profile, difficulty, personality file
 
 **AI Difficulty**:
-A global, game-side setting for how hard the AI plays, as a saved, moddable resource. It only sets how much the AI searches: whether it uses Rollouts, how many candidates and samples, whether a combat trick is judged after it has worn off, and how long a Repeat Plan may be. It never adds mistakes or lets the AI cheat.
+A global, game-side setting for how hard the AI plays, as a saved, moddable resource. It only sets how much the AI searches: whether it uses Rollouts, how many candidates and samples, how long a Repeat Plan may be, and whether it makes each of its finer judgments, such as judging a combat trick after it has worn off or weighing a land play against holding the land. It never adds mistakes or lets the AI cheat.
 _Avoid_: Skill level, AI level, handicap
 
 **Rollout**:
@@ -601,7 +601,7 @@ A Tournament in which both contenders play the same deck, so the deck matchup ca
 _Avoid_: Mirror match, self-play (the Doppelganger's copied deck is unrelated)
 
 **Calibration**:
-The search for the AI Profile's default worths: challengers play Mirror Tournaments against the Calibration Pool, those that clearly beat its Nash Mixture join it, and the member that does best against the Nash Mixture is offered as the new defaults. Nothing changes until the user accepts it.
+The search for the AI Profile's default worths: challengers play Mirror Tournaments against the Calibration Pool, those that clearly beat its Nash Mixture join it, and the member that does best against the Nash Mixture is offered as the new defaults if it passes two final checks against the old ones: a gain at Easy and no loss at Normal. Nothing changes until the user accepts it.
 _Avoid_: Tuning (unqualified), training, optimization
 
 **Calibration Pool**:

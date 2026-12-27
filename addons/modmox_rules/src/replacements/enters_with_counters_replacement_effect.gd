@@ -31,10 +31,8 @@ func applies_to(state: MmGameState, event: MmEvent, active: ActiveReplacementEff
 		return false
 	if not is_for_each_entering:
 		return active.is_locked_to(MmReference.to_object(entering.object_id))
-	# CR 614.12: what it is as it would enter. A spell's controller, or a card's owner, is who
-	# it enters under.
-	# Later: a card put onto the battlefield under another player's control, once a card does that.
-	return moving.controller_id == active.controller_id and state.characteristics_of(moving).has_card_type(card_type)
+	# CR 614.12: what it is as it would enter, and who it would enter under.
+	return entering.arriving_controller_id(state) == active.controller_id and state.characteristics_of(moving).has_card_type(card_type)
 
 
 func replace(state: MmGameState, event: MmEvent, _active: ActiveReplacementEffect) -> Array[MmEvent]:
@@ -46,7 +44,7 @@ func replace(state: MmGameState, event: MmEvent, _active: ActiveReplacementEffec
 		return [made]
 	var entering: ZoneChangeEvent = event as ZoneChangeEvent
 	var moving: MmGameObject = state.object(entering.object_id)
-	var more: int = maxi(0, amount.evaluate(state, MmEffectContext.new(moving.controller_id, moving.id)))
+	var more: int = maxi(0, amount.evaluate(state, MmEffectContext.new(entering.arriving_controller_id(state), moving.id)))
 	var with_counters: ZoneChangeEvent = entering.copy(state)
 	with_counters.counters_on_arrival = entering.counters_on_arrival.duplicate()
 	with_counters.counters_on_arrival[kind] = with_counters.counters_on_arrival.get(kind, 0) + more

@@ -715,6 +715,210 @@ func _snarecaster_target_asked(giant_tapped: bool = false) -> MmEngine:
 	return engine
 
 
+func test_a_cheap_agent_returns_the_other_players_best_creature_to_hand_not_its_own() -> void:
+	var engine: MmEngine = _asked_target(Scenario.free_bounce("Bounce"))
+
+	assert_eq(_cheap_target_name(engine), "Giant")
+
+
+func test_a_cheap_agent_still_returns_its_own_best_card_from_the_graveyard() -> void:
+	var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Mouse", 1, 1), Scenario.creature("Bear", 2, 2)], [],
+		[Scenario.free_destroy("Doom"), Scenario.free_destroy("Gloom"), Scenario.free_raise("Raise")])
+	assert_not_null(engine)
+	for pair: Array in [["Doom", "Mouse"], ["Gloom", "Bear"]]:
+		assert_eq(Scenario.cast_and_resolve(engine, pair[0],
+			[MmReference.to_object(Scenario.permanent_named(engine, engine.hero().id, pair[1]))]), "")
+	assert_eq(engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision,
+		Scenario.card_in_hand(engine, engine.hero(), "Raise"))), "")
+
+	assert_eq(_cheap_target_name(engine), "Bear")
+
+
+func test_a_cheap_agent_that_can_only_return_its_own_creature_returns_the_least_valuable() -> void:
+	# "Return target creature you control to its owner's hand."
+	var mine: ControlledByFilter = ControlledByFilter.new()
+	mine.whose = MmTrigger.Whose.YOU
+	var recall: MmCardDefinition = Scenario.instant("Recall", Scenario.mana_cost(0),
+		[Scenario.target(Scenario.all_of([Scenario.of_type(MmCardTypes.CardType.CREATURE), mine]))],
+		[Scenario.return_to_hand(Scenario.targeted(0))])
+	var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Mouse", 1, 1), Scenario.creature("Bear", 2, 2)],
+		[Scenario.creature("Giant", 4, 4)], [recall])
+	assert_not_null(engine)
+	assert_eq(engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision,
+		Scenario.card_in_hand(engine, engine.hero(), "Recall"))), "")
+
+	assert_eq(_cheap_target_name(engine), "Mouse")
+
+
+func test_a_cheap_agent_holds_a_return_to_hand_that_could_only_reach_its_own_creature() -> void:
+	for giants: Array[MmCardDefinition] in [[] as Array[MmCardDefinition], [Scenario.creature("Giant", 4, 4)] as Array[MmCardDefinition]]:
+		var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Bear", 2, 2)], giants, [Scenario.free_bounce("Bounce")])
+		assert_not_null(engine)
+		assert_true(Scenario.offers_cast(engine, Scenario.card_in_hand(engine, engine.hero(), "Bounce")))
+
+		var play: int = AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.CHEAP))
+
+		assert_eq(AiScenario.cast_name(engine, play) == "Bounce", giants.size() == 1, "It casts another card or passes.")
+
+
+func test_a_cheap_agent_holds_shrinking_that_could_only_reach_its_own_creature() -> void:
+	# After Savor: "Target creature gets -2/-2 until end of turn." and something more, so it is
+	# no combat trick.
+	for giants: Array[MmCardDefinition] in [[] as Array[MmCardDefinition], [Scenario.creature("Giant", 4, 4)] as Array[MmCardDefinition]]:
+		var savor: MmCardDefinition = Scenario.pump_spell("Morsel", -2, -2)
+		(savor.abilities[0] as SpellAbility).effects.append(Scenario.gain_life(1, Scenario.you()))
+		var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Bear", 2, 2)], giants, [savor])
+		assert_not_null(engine)
+
+		var play: int = AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.CHEAP))
+
+		assert_eq(AiScenario.cast_name(engine, play) == "Morsel", giants.size() == 1, "It casts another card or passes.")
+
+
+func test_up_to_one_return_to_hand_reaches_no_creature_of_its_own() -> void:
+	# After Proctor's Gaze: "Return up to one target creature to its owner's hand."
+	for giants: Array[MmCardDefinition] in [[] as Array[MmCardDefinition], [Scenario.creature("Giant", 4, 4)] as Array[MmCardDefinition]]:
+		var gaze: MmCardDefinition = Scenario.free_bounce("Gaze")
+		(gaze.abilities[0] as SpellAbility).targets[0].is_up_to = true
+		var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Bear", 2, 2)], giants, [gaze])
+		assert_not_null(engine)
+		assert_eq(engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision,
+			Scenario.card_in_hand(engine, engine.hero(), "Gaze"))), "")
+		var decision: ChooseTargetsDecision = engine.pending_decision() as ChooseTargetsDecision
+
+		var chosen: Array = AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.CHEAP))
+
+		assert_eq(chosen.size(), giants.size())
+		if not chosen.is_empty():
+			assert_eq(decision.candidates[chosen[0]].id, Scenario.permanent_named(engine, engine.villain().id, "Giant"))
+
+
+func test_a_cheap_agent_says_yes_to_returning_its_own_permanent_for_what_it_gets() -> void:
+	# After Stockpiling Celebrant: "you may return another target creature you control to its
+	# owner's hand. If you do, scry 2."
+	var may: MayEffect = MayEffect.new()
+	may.effect = Scenario.return_to_hand(Scenario.targeted(0))
+	var mine: ControlledByFilter = ControlledByFilter.new()
+	mine.whose = MmTrigger.Whose.YOU
+	var celebrant: MmCardDefinition = Scenario.creature("Celebrant", 3, 2, [Scenario.triggered(Scenario.enters(IsSourceFilter.new()),
+		[may], [Scenario.target(Scenario.all_of([Scenario.another_creature(), mine]))])])
+	var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Mouse", 1, 1), Scenario.creature("Bear", 2, 2)], [], [celebrant])
+	assert_not_null(engine)
+	assert_eq(engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision,
+		Scenario.card_in_hand(engine, engine.hero(), "Celebrant"))), "")
+	assert_eq(AiScenario.pass_to(engine, engine.hero().id, ChooseTargetDecision), "")
+	assert_eq(_cheap_target_name(engine), "Mouse")
+	assert_eq(engine.submit(AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.CHEAP))), "")
+	assert_eq(AiScenario.pass_to(engine, engine.hero().id, ChooseYesOrNoDecision), "")
+
+	assert_eq(AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.CHEAP)), ChooseYesOrNoDecision.Choice.YES)
+
+
+func test_a_cheap_agent_judges_each_target_by_what_happens_to_it() -> void:
+	# After Monoist Circuit Feeder: "target creature you control gets +2/+0 and target creature
+	# an opponent controls gets -0/-3", each requirement here "target creature".
+	var creature: MmFilter = Scenario.of_type(MmCardTypes.CardType.CREATURE)
+	var feed: MmCardDefinition = Scenario.instant("Feed", Scenario.mana_cost(0), [Scenario.target(creature), Scenario.target(creature)],
+		[Scenario.until_end_of_turn(Scenario.modify_pt(2, 0, Scenario.targeted(0))),
+			Scenario.until_end_of_turn(Scenario.modify_pt(0, -3, Scenario.targeted(1)))])
+	var engine: MmEngine = _asked_target(feed)
+
+	assert_eq(_cheap_target_name(engine), "Wurm")
+	assert_eq(engine.submit(AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.CHEAP))), "")
+	assert_eq(_cheap_target_name(engine), "Elk")
+
+
+func test_a_cheap_agent_shrinks_the_other_players_best_creature_that_dies_of_it() -> void:
+	var engine: MmEngine = _asked_target(Scenario.pump_spell("Grasp", -3, -3))
+
+	assert_eq(_cheap_target_name(engine), "Elk", "The Giant would live.")
+
+
+func test_shrinking_kills_an_indestructible_creature_only_at_no_toughness() -> void:
+	# CR 704.5f: a creature with 0 toughness is put into the graveyard, not destroyed.
+	var wall: MmCardDefinition = Scenario.creature("Wall", 1, 4, [IndestructibleAbility.new()])
+	var statue: MmCardDefinition = Scenario.creature("Statue", 3, 3, [IndestructibleAbility.new()])
+	var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Bear", 2, 2)], [wall, statue, Scenario.creature("Wurm", 6, 6)],
+		[Scenario.pump_spell("Grasp", -3, -3)])
+	assert_not_null(engine)
+	assert_eq(engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision,
+		Scenario.card_in_hand(engine, engine.hero(), "Grasp"))), "")
+
+	assert_eq(_cheap_target_name(engine), "Statue")
+
+
+func test_a_cheap_agent_takes_power_from_the_other_players_best_creature() -> void:
+	var engine: MmEngine = _asked_target(Scenario.pump_spell("Daze", -2, 0))
+
+	assert_eq(_cheap_target_name(engine), "Giant")
+
+
+func test_shrinking_is_harmful_but_keeps_its_timing_tag() -> void:
+	var shrink: Array[MmEffect] = [Scenario.until_end_of_turn(Scenario.modify_pt(-3, -3, Scenario.targeted(0)))]
+	var trade: Array[MmEffect] = [Scenario.until_end_of_turn(Scenario.modify_pt(1, -1, Scenario.targeted(0)))]
+
+	assert_true(AiTiming.is_harmful(shrink))
+	assert_eq(AiTiming.tag_of_effects(shrink), AiTiming.Tag.COMBAT_TRICK)
+	assert_false(AiTiming.is_harmful(trade), "+1/-1, as Desperate Measures gives, may be for its own.")
+
+
+func test_a_cheap_agent_makes_the_other_player_sacrifice() -> void:
+	var edict: MmCardDefinition = Scenario.instant("Edict", Scenario.mana_cost(0), [Scenario.target_player()],
+		[Scenario.sacrifice(Scenario.targeted(0))])
+	var engine: MmEngine = _asked_target(edict)
+
+	assert_eq(AiScenario.chosen_target(engine, AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.CHEAP))).id, engine.villain().id)
+
+
+func test_a_cheap_agent_says_yes_to_returning_the_other_players_creature() -> void:
+	var may: MayEffect = MayEffect.new()
+	may.effect = Scenario.return_to_hand(Scenario.targeted(0))
+	var eater: MmCardDefinition = Scenario.creature("Eater", 2, 2, [Scenario.triggered(Scenario.enters(IsSourceFilter.new()),
+		[may], [Scenario.target(Scenario.of_type(MmCardTypes.CardType.CREATURE))])])
+	var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Bear", 2, 2)], [Scenario.creature("Giant", 4, 4)], [eater])
+	assert_not_null(engine)
+	assert_eq(Scenario.cast_and_resolve(engine, "Eater"), "")
+	assert_eq(Scenario.choose_target(engine, MmReference.to_object(Scenario.permanent_named(engine, engine.villain().id, "Giant"))), "")
+	assert_eq(AiScenario.pass_to(engine, engine.hero().id, ChooseYesOrNoDecision), "")
+
+	assert_eq(AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.CHEAP)), ChooseYesOrNoDecision.Choice.YES)
+
+
+func test_burn_that_may_deal_more_instead_is_aimed_by_what_it_deals_now() -> void:
+	# After Brimstone Volley: "3 damage. If a creature died this turn, 5 damage instead." The
+	# Giant has 4 toughness, so only the 5 kills it.
+	var died: DiedThisTurnCondition = Scenario.died_this_turn(Scenario.of_type(MmCardTypes.CardType.CREATURE), MmTrigger.Whose.ANY)
+	var volley: MmCardDefinition = Scenario.instant("Volley", Scenario.mana_cost(0),
+		[Scenario.target(Scenario.of_type(MmCardTypes.CardType.CREATURE))],
+		[Scenario.instead(died, Scenario.deal_damage(3, Scenario.targeted(0)), Scenario.deal_damage(5, Scenario.targeted(0)))])
+
+	assert_eq(_cheap_target_name(_asked_target(volley)), "Elk", "3 damage would not kill the Giant.")
+	assert_eq(_cheap_target_name(_asked_target(volley, true)), "Giant", "5 damage kills it, once the Mouse has died.")
+	assert_eq(AiTiming.tag_of_effects((volley.abilities[0] as SpellAbility).effects), AiTiming.Tag.REMOVAL)
+
+
+## [param spell]'s target asked of the Hero, who controls a 5/5 Wurm and a 1/1 Mouse, with the
+## Villain's 1/1 Rat, 3/3 Elk and 4/4 Giant beside it. With [param has_mouse_died] the Mouse
+## was destroyed this turn.
+func _asked_target(spell: MmCardDefinition, has_mouse_died: bool = false) -> MmEngine:
+	var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Wurm", 5, 5), Scenario.creature("Mouse", 1, 1)],
+		[Scenario.creature("Rat", 1, 1), Scenario.creature("Elk", 3, 3), Scenario.creature("Giant", 4, 4)],
+		[spell, Scenario.free_destroy("Doom")])
+	assert_not_null(engine)
+	if has_mouse_died:
+		assert_eq(Scenario.cast_and_resolve(engine, "Doom",
+			[MmReference.to_object(Scenario.permanent_named(engine, engine.hero().id, "Mouse"))]), "")
+	assert_eq(engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision,
+		Scenario.card_in_hand(engine, engine.hero(), spell.name))), "")
+	assert_true(engine.pending_decision() is ChooseTargetDecision)
+	return engine
+
+
+func _cheap_target_name(engine: MmEngine) -> String:
+	var target: MmReference = AiScenario.chosen_target(engine, AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.CHEAP)))
+	return engine.game_state().characteristics_of(engine.game_state().object(target.id)).name
+
+
 func test_untapping_is_helpful_and_keeps_no_timing_tag() -> void:
 	var untap: Array[MmEffect] = [Scenario.untap(Scenario.targeted(0))]
 

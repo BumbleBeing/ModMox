@@ -37,7 +37,9 @@ enum Among { PLAYERS_AND_PERMANENTS = 0, SPELLS = 1, GRAVEYARD_CARDS = 2, ABILIT
 ## among up to four target creatures you control" (CR 601.2d, engine ADR 0115): read once its
 ## targets are chosen, and divided then among them by the caster, each given at least one, so
 ## no more targets may be chosen than it is. A divided PutCountersEffect or DealDamageEffect
-## gives each target its share. Null for anything not divided.
+## gives each target its share, a player as well as a permanent, as Forked Bolt's "2 damage
+## divided as you choose among one or two targets" (engine ADR 0115's third addendum). Null
+## for anything not divided.
 @export var divided: MmValue = null
 # Later: whether a spell can be cast at all counts the targets its earlier requirements
 # would take, once a card could have too few to choose from; every "any target" has both

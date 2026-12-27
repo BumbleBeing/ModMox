@@ -19,6 +19,6 @@ An Armor is a resource on the game's side of the boundary (`Armor`, in `run/`), 
 
 Armor is added to Content with `/add-armor` (`.claude/skills/add-armor/`), which composes the Emblem, saves both files, and checks the words against the user's.
 
-Left for later: Barred Armor Slots, which come with Statuses (milestone 33); the Satchel that puts Armor on and takes it off (milestone 24); and the Store, Spoils and Trove handing Armor out (milestones 24 and 26).
+Left for later: Barred Armor Slots, which come with Statuses (milestone 33). The Satchel that puts Armor on and takes it off, and the Store, Spoils and Trove handing Armor out, have come since (milestones 24 and 26).
 
 The alternative was a Starting Condition that is one resource with a kind and an amount. It was rejected for the engine's own way of composing: each kind applies itself, so a new kind is a new class with its words, and nothing that applies them has to change.

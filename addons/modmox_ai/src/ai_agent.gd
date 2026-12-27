@@ -388,20 +388,23 @@ func _plan_repeats(decision: PriorityDecision, world: MmGameState, source: MmSim
 
 ## Weighs each spell among [param options] that waits for another play this turn, as Sage
 ## of the Skies's own cast trigger waits for another spell (_waits_for_another_spell(), engine
-## ADR 0083) and Voracious Wurm's counters for life gained (_waits_for_life_gain(), engine ADR
-## 0082's third addendum), as the second of a pair: each other play among [param options]
-## first, then that spell, on the same re-dealt worlds as the plays alone. One-step scoring
-## stops once the first play has resolved, so it never sees the second spell's reward. Where
-## a pair beats both its plays alone, [param scores] gives the first play the pair's score, so
-## it is made first; the waiting spell is weighed again at the next priority, with what the
-## first play did by then. A waiting spell is never the first of a pair.
+## ADR 0083), Codespell Cleric's enters trigger to be the second spell
+## (_waits_to_be_nth_spell(), its fifth addendum) and Voracious Wurm's counters for life
+## gained (_waits_for_life_gain(), engine ADR 0082's third addendum), as the second of a pair:
+## each other play among [param options] first, then that spell, on the same re-dealt worlds
+## as the plays alone. One-step scoring stops once the first play has resolved, so it never
+## sees the second spell's reward. Where a pair beats both its plays alone, [param scores]
+## gives the first play the pair's score, so it is made first; the waiting spell is weighed
+## again at the next priority, with what the first play did by then. A waiting spell is never
+## the first of a pair.
 func _plan_follow_ups(decision: PriorityDecision, world: MmGameState, source: MmSimulationSource,
 		options: Array[int], scores: Array[int], horizon: AiSimulation.Horizon) -> void:
 	var me: int = decision.player_id
 	var waiting: Array[int] = []
 	for index: int in range(1, options.size()):
 		var action: MmAction = decision.actions[options[index]]
-		if _waits_for_another_spell(world, action, me) or _waits_for_life_gain(world, action):
+		if _waits_for_another_spell(world, action, me) or _waits_to_be_nth_spell(world, action, me) \
+				or _waits_for_life_gain(world, action):
 			waiting.append(index)
 	if waiting.is_empty():
 		return
@@ -434,6 +437,25 @@ func _waits_for_another_spell(world: MmGameState, action: MmAction, player_id: i
 		var triggered: TriggeredAbility = ability as TriggeredAbility
 		if triggered != null and triggered.trigger != null and triggered.trigger.functions_on_the_stack() \
 				and triggered.condition is CastAnotherSpellThisTurnCondition:
+			return true
+	return false
+
+
+## Whether [param action] casts a spell with a triggered ability whose intervening "if" asks
+## that it was the Nth spell [param player_id] cast this turn, as Codespell Cleric's enters
+## trigger does (engine ADR 0083's fifth addendum), while one more spell cast first would make
+## it the Nth: cast now, the "if" would not hold (CR 603.4).
+func _waits_to_be_nth_spell(world: MmGameState, action: MmAction, player_id: int) -> bool:
+	var cast: CastSpellAction = action as CastSpellAction
+	if cast == null or cast.as_adventure:
+		return false
+	var cast_so_far: int = world.player(player_id).spells_cast_this_turn
+	for ability: MmAbility in world.characteristics_of(world.object(cast.object_id)).abilities:
+		var triggered: TriggeredAbility = ability as TriggeredAbility
+		if triggered == null:
+			continue
+		var nth: NthSpellCastThisTurnCondition = triggered.condition as NthSpellCastThisTurnCondition
+		if nth != null and nth.nth == cast_so_far + 2:
 			return true
 	return false
 
@@ -543,11 +565,11 @@ func _play_key(action: MmAction) -> String:
 ## A CHEAP Agent's priority: with the other player's spell on top of the stack, counter it
 ## if it costs at least as much as the counter. Otherwise, in its own main phase with
 ## nothing on the stack, cast the most expensive spell that is neither a combat trick nor a
-## source of mana, removal only with something of the other player's to aim at; of two that
-## cost the same, one cast from the top of the library, which keeps a card in hand
-## (ADR 0054). (A counter cannot be
-## cast then: there is no spell to aim it at.) It never activates abilities, and never
-## counters one. A play the engine rewound at this same decision is never given again.
+## source of mana, removal, a harmful Aura and a spell that returns a permanent to its
+## owner's hand only with something of the other player's to aim at; of two that cost the
+## same, one cast from the top of the library, which keeps a card in hand (ADR 0054). (A
+## counter cannot be cast then: there is no spell to aim it at.) It never activates
+## abilities, and never counters one. A play the engine rewound at this same decision is never given again.
 func _cheap_priority(decision: PriorityDecision, world: MmGameState, passing: int) -> int:
 	if decision == _answered_priority:
 		_rewound_plays.append(_priority_answer)  # ADR 0015: handed back, so that play was rewound.
@@ -580,7 +602,7 @@ func _cheap_play(decision: PriorityDecision, world: MmGameState, passing: int) -
 		var tag: AiTiming.Tag = AiTiming.tag_of_action(world, cast)
 		if AiTiming.is_trick(tag) or _adds_mana(effects):
 			continue
-		if tag == AiTiming.Tag.REMOVAL and not _has_something_to_remove(world, cast, me):
+		if (tag == AiTiming.Tag.REMOVAL or _harms_a_permanent(world, cast)) and not _has_something_to_remove(world, cast, me):
 			continue
 		if _life_it_would_pay(world, cast) >= world.player(me).life:
 			continue  # Never pay the life it has left.
@@ -610,12 +632,30 @@ static func _life_it_would_pay(world: MmGameState, cast: CastSpellAction) -> int
 	return life
 
 
-## Whether removal cast by [param me] has something of the other player's to aim at: a
-## permanent its first target requirement accepts, so that it is never left with only its
-## own. Removal that targets nothing needs only an opposing creature.
+## Whether [param cast] casts an Aura that harms what it enchants, or a spell that must
+## return a target permanent to its owner's hand or shrink one, as Savor does: harm that no Timing Tag names, though with
+## only its own permanents to aim at it would be no better than removal.
+static func _harms_a_permanent(world: MmGameState, cast: CastSpellAction) -> bool:
+	var characteristics: MmCharacteristics = AiTiming.characteristics_of_cast(world, cast)
+	if _harms_what_it_enchants(characteristics):
+		return true
+	var spell: SpellAbility = CastProcedure.spell_ability_of(characteristics)
+	if spell == null or spell.is_modal():
+		return false
+	for index: int in spell.targets.size():
+		var requirement: TargetRequirement = spell.targets[index]
+		if requirement.among == TargetRequirement.Among.PLAYERS_AND_PERMANENTS and not requirement.is_up_to \
+				and (AiTiming.returns_target(spell.effects, index) or AiTiming.shrinks_target(spell.effects, index)):
+			return true
+	return false
+
+
+## Whether removal cast by [param me], or an Aura that harms, has something of the other
+## player's to aim at: a permanent its first target requirement accepts, so that it is never
+## left with only its own. Removal that targets nothing needs only an opposing creature.
 func _has_something_to_remove(world: MmGameState, cast: CastSpellAction, me: int) -> bool:
 	for ability: MmAbility in AiTiming.characteristics_of_cast(world, cast).abilities:
-		var spell: SpellAbility = ability as SpellAbility
+		var spell: SpellAbility = (ability as EnchantAbility).aura_spell() if ability is EnchantAbility else ability as SpellAbility
 		if spell == null:
 			continue
 		var first_targets: Array[TargetRequirement] = []
@@ -717,7 +757,7 @@ func _best_land(decision: PriorityDecision, world: MmGameState) -> int:
 		var rank: int = 0
 		if any_enters_tapped:
 			var paid_for: bool = characteristics.has_ability(AsEntersPayOrEntersTappedAbility)
-			if characteristics.has_ability(EntersTappedAbility) or (paid_for and not _pays_to_enter(world, land)):
+			if characteristics.has_ability(EntersTappedAbility) or (paid_for and not _pays_to_enter(world, land, decision.player_id)):
 				rank = 1
 			elif _unlocks_a_spell(world, decision.player_id, made):
 				rank = 2 if paid_for else 3
@@ -777,7 +817,9 @@ static func _less_one(cost: MmManaCost, type: MmMana.Type) -> MmManaCost:
 ## FULL: simulates each target; a tap, through the turn, with the CHEAP pick the default.
 ## CHEAP: harmful effects at the most valuable opposing creature they would kill, never by
 ## damage or "destroy" an indestructible one, unless they take its indestructible away
-## (CR 702.12b), else the opponent; a tap at the most valuable untapped one; helpful ones
+## (CR 702.12b), else the opponent; a tap at the most valuable untapped one; a return of a
+## permanent to its owner's hand at the most valuable, or with only its own to choose from at
+## the least valuable of those (_returns_a_permanent()); helpful ones
 ## at its own best creature; a counter, or a return of a spell to its owner's hand, at the
 ## other player's most
 ## expensive spell; a copy effect at the most
@@ -830,10 +872,13 @@ func _cheap_target(decision: ChooseTargetDecision, world: MmGameState) -> int:
 	var returns_a_spell: bool = _returns_a_spell(world, decision.stack_object_id)
 	if returns_a_spell:
 		tag = AiTiming.Tag.COUNTER
-	var harmful: bool = AiTiming.is_harmful(effects) or returns_a_spell or _is_harmful_aura(world, decision.stack_object_id)
+	var returns_a_permanent: bool = _returns_a_permanent(effects, decision.target_index, decision.candidates, world)
+	var harmful: bool = AiTiming.is_harmful(effects, decision.target_index) or returns_a_spell or returns_a_permanent \
+		or _is_harmful_aura(world, decision.stack_object_id)
 	var taps: bool = AiTiming.taps(effects)
 	var untaps: bool = AiTiming.untaps(effects)
 	var damage: int = _damage_of(effects, world, decision.stack_object_id, decision.target_index)
+	var toughness_lost: int = _toughness_lost(effects, world, decision.stack_object_id, decision.target_index)
 	var fight: FightEffect = _fight_of(effects)
 	if fight != null:
 		if _is_target(fight.creature, decision.target_index):
@@ -873,6 +918,7 @@ func _cheap_target(decision: ChooseTargetDecision, world: MmGameState) -> int:
 			or _leaves_it_unpaid(world, me, decision.stack_object_id, candidate) \
 			or (harmful and damage > 0 and not is_favored \
 				and world.characteristics_of(target).toughness - target.damage_marked > damage) \
+			or (harmful and toughness_lost > 0 and not is_favored and not _dies_of_shrinking(world, target, toughness_lost)) \
 			or (stopped_by_indestructible and world.characteristics_of(target).has_ability(IndestructibleAbility)) \
 			or (taps and target.is_tapped) \
 			or (untaps and not target.is_tapped) \
@@ -893,7 +939,54 @@ func _cheap_target(decision: ChooseTargetDecision, world: MmGameState) -> int:
 	if player_index != -1:
 		return player_index
 	# Wasted on the right side is still better than landing on the wrong one.
+	if wasted == -1 and returns_a_permanent:
+		return _least_valuable_of_its_own(decision.candidates, world, me)
 	return wasted if wasted != -1 else 0
+
+
+## Whether [param effects] return the target of requirement [param target_index], or of any
+## with -1, to its owner's hand from the battlefield, where one of [param references] is, as
+## Unsummon does, and not from a graveyard, as Raise Dead does.
+static func _returns_a_permanent(effects: Array[MmEffect], target_index: int, references: Array[MmReference],
+		world: MmGameState) -> bool:
+	if not AiTiming.returns_target(effects, target_index):
+		return false
+	for reference: MmReference in references:
+		var returned: MmGameObject = world.object(reference.id) if reference != null and reference.is_object() else null
+		if returned != null and returned.zone() == world.battlefield:
+			return true
+	return false
+
+
+## How much toughness the target of requirement [param target_index] would lose to
+## [param effects] until end of turn, or to the Aura spell [param stack_object_id] once it is
+## enchanted: the 4 of Grasp of Darkness's -4/-4. 0 when it loses none.
+static func _toughness_lost(effects: Array[MmEffect], world: MmGameState, stack_object_id: int, target_index: int) -> int:
+	var item: MmGameObject = world.object(stack_object_id)
+	if item == null:
+		return 0
+	var shrinking: Array[MmContinuousEffect] = []
+	for effect: MmEffect in effects:
+		var created: CreateContinuousEffect = effect as CreateContinuousEffect
+		if created != null and AiTiming.shrinks(created.continuous) and _is_target(created.continuous.affected, target_index):
+			shrinking.append(created.continuous)
+	if item.is_card():
+		shrinking.append_array(_shrinks_what_it_enchants(world.characteristics_of(item)))
+	var lost: int = 0
+	for continuous: MmContinuousEffect in shrinking:
+		lost -= (continuous as ModifyPowerToughnessContinuousEffect).toughness.evaluate(world, MmEffectContext.of_stack_object(item))
+	return lost
+
+
+## Whether [param target] dies with [param toughness_lost] less toughness: at 0 or less even
+## if it is indestructible (CR 704.5f), and otherwise of the damage already marked on it,
+## which an indestructible creature survives (CR 704.5g, 702.12b).
+static func _dies_of_shrinking(world: MmGameState, target: MmGameObject, toughness_lost: int) -> bool:
+	var characteristics: MmCharacteristics = world.characteristics_of(target)
+	if not characteristics.has_card_type(MmCardTypes.CardType.CREATURE):
+		return false  # Only a creature dies of its toughness.
+	var left: int = characteristics.toughness - toughness_lost
+	return left <= 0 or (target.damage_marked >= left and not characteristics.has_ability(IndestructibleAbility))
 
 
 ## Whether one of [param effects] puts the target of requirement [param target_index] on
@@ -1108,16 +1201,21 @@ static func _is_helpful_aura(world: MmGameState, stack_object_id: int) -> bool:
 ## 509.1a), keeps it tapped, as Dramatic Accusation's "Enchanted creature doesn't untap
 ## during its controller's untap step." does (CR 502.3), or takes away all its abilities, as
 ## Eaten by Piranhas's "Enchanted creature loses all abilities and is a black Skeleton
-## creature with base power and toughness 1/1." does, so it is aimed at the other player's
-## permanents, as any harmful effect is.
-# Later: an Aura that only shrinks what it enchants, once a card has one.
+## creature with base power and toughness 1/1." does, or only takes power or toughness away,
+## as Dead Weight's "Enchanted creature gets -2/-2." does (CR 613.4c), so it is aimed at the
+## other player's permanents, as any harmful effect is.
 static func _is_harmful_aura(world: MmGameState, stack_object_id: int) -> bool:
 	var item: MmGameObject = world.object(stack_object_id)
-	if item == null or not item.is_card():
-		return false
-	var characteristics: MmCharacteristics = world.characteristics_of(item)
+	return item != null and item.is_card() and _harms_what_it_enchants(world.characteristics_of(item))
+
+
+## Whether [param characteristics] are those of an Aura that harms what it enchants, in one
+## of the ways _is_harmful_aura() lists.
+static func _harms_what_it_enchants(characteristics: MmCharacteristics) -> bool:
 	if not characteristics.has_ability(EnchantAbility):
 		return false
+	if not _shrinks_what_it_enchants(characteristics).is_empty():
+		return true
 	for ability: MmAbility in characteristics.abilities:
 		var anthem: ContinuousStaticAbility = ability as ContinuousStaticAbility
 		if anthem == null:
@@ -1133,6 +1231,22 @@ static func _is_harmful_aura(world: MmGameState, stack_object_id: int) -> bool:
 						or granted is DoesntUntapAbility:
 					return true
 	return false
+
+
+## The effects of an Aura with [param characteristics] that only take power or toughness away
+## from what it enchants (AiTiming.shrinks()), or none.
+static func _shrinks_what_it_enchants(characteristics: MmCharacteristics) -> Array[MmContinuousEffect]:
+	var found: Array[MmContinuousEffect] = []
+	if not characteristics.has_ability(EnchantAbility):
+		return found
+	for ability: MmAbility in characteristics.abilities:
+		var anthem: ContinuousStaticAbility = ability as ContinuousStaticAbility
+		if anthem == null:
+			continue
+		for continuous: MmContinuousEffect in anthem.effects:
+			if continuous.affected is AttachedToSelection and AiTiming.shrinks(continuous):
+				found.append(continuous)
+	return found
 
 
 ## Whether [param candidate] is a permanent [param player_id] controls.
@@ -1184,19 +1298,28 @@ func _up_to_targets(decision: ChooseTargetsDecision, world: MmGameState, source:
 
 
 ## The candidates of [param decision] _cheap_target() would aim at, most valuable first:
-## harmful effects at the other player's creatures, helpful ones at its own.
+## harmful effects at the other player's creatures, helpful ones at its own, and then at the
+## player on that side, when players may be chosen too (engine ADR 0115's third addendum).
 func _cheap_up_to_targets(decision: ChooseTargetsDecision, world: MmGameState) -> Array:
 	var me: int = decision.player_id
 	var effects: Array[MmEffect] = _effects_of_stack_object(world, decision.stack_object_id)
 	if _deals_damage_from_targets(effects, decision.target_index):
 		return _strongest_own_fighters(decision, world)
-	var harmful: bool = AiTiming.is_harmful(effects)
+	var harmful: bool = AiTiming.is_harmful(effects, decision.target_index) \
+		or _returns_a_permanent(effects, decision.target_index, decision.candidates, world)
 	var taps: bool = AiTiming.taps(effects)
 	var untaps: bool = AiTiming.untaps(effects)
 	var ranked: Array[int] = []
+	var players: Array[int] = []
 	var values: Dictionary[int, int] = {}
 	for index: int in decision.candidates.size():
-		var target: MmGameObject = world.object(decision.candidates[index].id)
+		var candidate: MmReference = decision.candidates[index]
+		if candidate.is_player():
+			# After every creature, as _cheap_target() falls back to the player.
+			if (candidate.id != me) == harmful:
+				players.append(index)
+			continue
+		var target: MmGameObject = world.object(candidate.id)
 		if (target.controller_id != me) != harmful or (taps and target.is_tapped) \
 				or (untaps and not target.is_tapped):
 			continue
@@ -1205,6 +1328,7 @@ func _cheap_up_to_targets(decision: ChooseTargetsDecision, world: MmGameState) -
 		values[index] = AiBoardEvaluator.creature_value(world, target, profile)
 		ranked.append(index)
 	ranked.sort_custom(func(a: int, b: int) -> bool: return values[a] > values[b] or (values[a] == values[b] and a < b))
+	ranked.append_array(players)
 	if ranked.size() < decision.least:
 		# Engine ADR 0014's third addendum: "one or two targets" must choose one, though its
 		# effects read as harmful, as Coordinated Clobbering's tap of the creatures that deal
@@ -1212,7 +1336,7 @@ func _cheap_up_to_targets(decision: ChooseTargetsDecision, world: MmGameState) -
 		var rest: Array[int] = []
 		for index: int in decision.candidates.size():
 			if not ranked.has(index):
-				values[index] = AiBoardEvaluator.creature_value(world, world.object(decision.candidates[index].id), profile)
+				values[index] = _reference_value(world, decision.candidates[index])
 				rest.append(index)
 		rest.sort_custom(func(a: int, b: int) -> bool: return values[a] > values[b] or (values[a] == values[b] and a < b))
 		ranked.append_array(rest.slice(0, decision.least - ranked.size()))
@@ -1267,11 +1391,17 @@ func _choose_object(decision: ChooseObjectDecision, world: MmGameState, source: 
 	var first: MmGameObject = world.object(decision.candidates[0].id)
 	if first != null and first.zone() != world.battlefield:
 		return _greatest_mana_value(decision.candidates, world)
+	return _least_valuable_of_its_own(decision.candidates, world, decision.player_id)
+
+
+## The index of the permanent in [param candidates] controlled by [param player_id] that the
+## Board Evaluator values least, the first of those tied; with none of theirs, the first.
+func _least_valuable_of_its_own(candidates: Array[MmReference], world: MmGameState, player_id: int) -> int:
 	var least: int = 0
 	var least_value: int = -1
-	for index: int in decision.candidates.size():
-		var candidate: MmGameObject = world.object(decision.candidates[index].id)
-		if candidate == null or candidate.controller_id != decision.player_id:
+	for index: int in candidates.size():
+		var candidate: MmGameObject = world.object(candidates[index].id) if candidates[index].is_object() else null
+		if candidate == null or candidate.controller_id != player_id:
 			continue
 		var value: int = AiBoardEvaluator.permanent_value(world, candidate, profile)
 		if least_value == -1 or value < least_value:
@@ -1613,7 +1743,7 @@ func _yes_or_no(decision: ChooseYesOrNoDecision, world: MmGameState, source: MmS
 	_reason = Reason.BEST_SCORE
 	var cheap: int = ChooseYesOrNoDecision.Choice.YES
 	if decision.entry_cost != null:
-		var pays: bool = _pays_to_enter(world, world.object(decision.entering_object_id))
+		var pays: bool = _pays_to_enter(world, world.object(decision.entering_object_id), decision.player_id)
 		cheap = ChooseYesOrNoDecision.Choice.YES if pays else ChooseYesOrNoDecision.Choice.NO
 	elif decision.enters_as_copy:
 		cheap = ChooseYesOrNoDecision.Choice.YES  # Asked only with something to copy.
@@ -1679,19 +1809,19 @@ static func xs_worth_paying(decision: ChooseXToPayDecision, world: MmGameState) 
 	return worth
 
 
-## Whether to pay for [param land] to enter untapped, as Temple Garden's 2 life (engine
-## ADR 0052): only when its mana lets a spell in hand be cast this turn and its controller
-## keeps at least MIN_LIFE_AFTER_PAYING life.
-func _pays_to_enter(world: MmGameState, land: MmGameObject) -> bool:
+## Whether [param player_id] is to pay for [param land] to enter untapped under their
+## control, as Temple Garden's 2 life (engine ADR 0052): only when its mana lets a spell in
+## hand be cast this turn and they keep at least MIN_LIFE_AFTER_PAYING life.
+func _pays_to_enter(world: MmGameState, land: MmGameObject, player_id: int) -> bool:
 	var characteristics: MmCharacteristics = world.characteristics_of(land)
 	var cost: PayLifeCost = null
 	for ability: MmAbility in characteristics.abilities:
 		if ability is AsEntersPayOrEntersTappedAbility:
 			cost = (ability as AsEntersPayOrEntersTappedAbility).cost as PayLifeCost
-	if cost == null or not cost.can_pay(world, land, land.controller_id):
+	if cost == null or not cost.can_pay(world, land, player_id):
 		return false  # Later: an entry cost other than life, once a card has one.
-	return world.player(land.controller_id).life - cost.amount >= MIN_LIFE_AFTER_PAYING \
-		and _unlocks_a_spell(world, land.controller_id, _mana_made_by_land(characteristics))
+	return world.player(player_id).life - cost.amount >= MIN_LIFE_AFTER_PAYING \
+		and _unlocks_a_spell(world, player_id, _mana_made_by_land(characteristics))
 
 
 func _cheap_yes_or_no(decision: ChooseYesOrNoDecision, world: MmGameState) -> int:
@@ -1712,6 +1842,10 @@ func _cheap_yes_or_no(decision: ChooseYesOrNoDecision, world: MmGameState) -> in
 			reaches_mine = true
 		else:
 			reaches_theirs = true
+	# Returning its own permanent is a cost it was offered, as Stockpiling Celebrant's is, and
+	# returning the other player's a gain.
+	if reaches_theirs and _returns_a_permanent([decision.effect], -1, chosen_targets, world):
+		harmful = true
 	var says_yes: bool = reaches_theirs if harmful else (reaches_mine or not reaches_theirs)
 	return ChooseYesOrNoDecision.Choice.YES if says_yes else ChooseYesOrNoDecision.Choice.NO
 
@@ -1929,8 +2063,10 @@ func _divide_damage(decision: DivideCombatDamageDecision, world: MmGameState) ->
 
 ## Engine ADR 0115: one to each target, as each must have. Damage is then lethal to each,
 ## the most valuable first, as combat damage is, and the rest goes onto the most valuable
-## still standing; counters all go onto the most valuable. Which targets to choose was weighed
-## already, with the cast played out by CHEAP Agents, which divide the same.
+## still standing; counters all go onto the most valuable. A target player counts after every
+## creature, so what is left once each creature has lethal damage goes onto the player (its
+## third addendum). Which targets to choose was weighed already, with the cast played out by
+## CHEAP Agents, which divide the same.
 func _divide_among_targets(decision: DivideAmongTargetsDecision, world: MmGameState) -> Array[int]:
 	var shares: Array[int] = []
 	var order: Array[int] = []
@@ -2105,8 +2241,6 @@ func _pass_index(decision: PriorityDecision) -> int:
 	return 0
 
 
-## What the spell or ability [param object_id] on the stack does, each "you may" read as
-## what it offers (CR 603.5).
 ## Whether the spell [param object_id] returns a target spell to its owner's hand
 ## (AiTiming.returns_a_spell()).
 static func _returns_a_spell(world: MmGameState, object_id: int) -> bool:
@@ -2119,6 +2253,8 @@ static func _returns_a_spell(world: MmGameState, object_id: int) -> bool:
 	return false
 
 
+## What the spell or ability [param object_id] on the stack does, each "you may" read as
+## what it offers (CR 603.5), and each "instead" as the effect that would happen now.
 func _effects_of_stack_object(world: MmGameState, object_id: int) -> Array[MmEffect]:
 	var effects: Array[MmEffect] = []
 	var item: MmGameObject = world.object(object_id)
@@ -2126,11 +2262,11 @@ func _effects_of_stack_object(world: MmGameState, object_id: int) -> Array[MmEff
 		return effects
 	if item.ability is ActivatedAbility:
 		effects.append_array((item.ability as ActivatedAbility).effects)
-		return AiTiming.unwrapped(effects)
+		return AiTiming.unwrapped(effects, world, MmEffectContext.of_stack_object(item))
 	if item.ability is TriggeredAbility:
 		# A modal triggered ability does what its chosen mode does (ADR 0046).
 		effects.append_array((item.ability as TriggeredAbility).effects_for(item.chosen_mode))
-		return AiTiming.unwrapped(effects)
+		return AiTiming.unwrapped(effects, world, MmEffectContext.of_stack_object(item))
 	for ability: MmAbility in world.characteristics_of(item).abilities:
 		if ability is SpellAbility and item.chosen_modes.size() > 1:
 			for mode_index: int in item.chosen_modes:  # Engine ADR 0046's addendum: each, in order.
@@ -2138,7 +2274,7 @@ func _effects_of_stack_object(world: MmGameState, object_id: int) -> Array[MmEff
 		elif ability is SpellAbility:
 			# A modal spell does what its chosen mode does (ADR 0046).
 			effects.append_array((ability as SpellAbility).effects_for(item.chosen_mode))
-	return AiTiming.unwrapped(effects)
+	return AiTiming.unwrapped(effects, world, MmEffectContext.of_stack_object(item))
 
 
 ## Whether [param player_id] could pay both what [param stack_object_id] still costs and
@@ -2219,6 +2355,8 @@ func _creatures_of(world: MmGameState, player_id: int) -> Array[MmGameObject]:
 
 
 func _reference_value(world: MmGameState, reference: MmReference) -> int:
+	if reference.is_player():
+		return 0  # Engine ADR 0115's third addendum: a player counts after every creature.
 	var creature: MmGameObject = world.object(reference.id)
 	return 0 if creature == null else AiBoardEvaluator.creature_value(world, creature, profile)
 

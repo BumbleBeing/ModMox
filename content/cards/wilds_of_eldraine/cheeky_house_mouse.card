@@ -1,0 +1,37 @@
+name: Cheeky House-Mouse
+mana_cost: {W}
+types: Creature — Mouse
+power: 2
+toughness: 1
+rarity: uncommon
+
+adventure:
+  name: Squeak By
+  mana_cost: {W}
+  types: Sorcery — Adventure
+  rarity: common
+  ability: Spell
+    target:
+      filter: AllOf
+        filter: HasCardType
+          card_type: creature
+        filter: ControlledBy
+          whose: you
+      among: players_and_permanents
+    effect: CreateContinuous
+      continuous: ModifyPowerToughness
+        power: 1
+        toughness: 1
+        affected: Target
+      duration: until_end_of_turn
+    effect: CreateContinuous
+      continuous: GainAbilities
+        ability: CantBeBlockedBy
+          blockers: AllOf
+            filter: HasCardType
+              card_type: creature
+            filter: Power
+              comparison: or_greater
+              amount: 3
+        affected: Target
+      duration: until_end_of_turn

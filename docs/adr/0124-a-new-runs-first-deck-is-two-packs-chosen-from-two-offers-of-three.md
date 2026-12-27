@@ -22,7 +22,7 @@ Until now, a new run's Collection was dealt from the Starting Pool (milestone 22
 - **Rejected alternatives:**
   - Arena shapes the second offer by the colors of the first pick; that was not chosen.
   - Giving a Hero with no Hero Color three Packs of different colors was not chosen either.
-- **The words:** the title reads "Choose your Packs" through both offers. The first Deck is named for the first Pack, " & ", then the second ("Goblins & Angels"). The screen's Hint reads "Each Pack holds 20 cards built around a theme. Choose one of these three, then one of three more: together they are your first Deck." Nothing else on the screen has words but the Packs' names.
+- **The words:** the title reads "Choose your Packs" through both offers. The first Deck is named for the first Pack, " & ", then the second ("Goblins & Angels"). The screen's Hint, to be built with the roadmap's other Hints, reads "Each Pack holds 20 cards built around a theme. Choose one of these three, then one of three more: together they are your first Deck." Nothing else on the screen has words but the Packs' names.
 
 **How a Pack looks, signed off from `prototypes/choose_packs/` (2026-12-06).**
 - **The wrapper:** a Pack is drawn Tall, as a booster is, as a sealed wrapper in blocks of three pixels.

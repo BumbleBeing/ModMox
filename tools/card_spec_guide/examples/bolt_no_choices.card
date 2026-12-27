@@ -1,0 +1,14 @@
+name: Lightning Bolt
+mana_cost: {R}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+      filter: HasCardType
+        card_type: creature
+  effect: DealDamage
+    amount: 3
+    recipients: Target

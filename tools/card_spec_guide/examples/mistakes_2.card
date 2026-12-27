@@ -1,0 +1,8 @@
+name: Tabbed
+types: Instant
+rarity: common
+
+ability: Spell
+	effect: DrawCards
+    amount: 1
+   players: You

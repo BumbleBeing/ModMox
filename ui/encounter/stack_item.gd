@@ -17,8 +17,11 @@ var target_object_ids: Array[int] = []
 var target_player_ids: Array[int] = []
 var target_stack_ids: Array[int] = []
 ## For a spell or ability that divides among its targets (engine ADR 0115): each target
-## permanent's share, by its ID, and whether damage is divided rather than counters.
+## permanent's share, by its ID, each target player's, by player ID, kept apart since a
+## player's ID may be a Game Object's too (its third addendum), and whether damage is
+## divided rather than counters.
 var target_shares: Dictionary[int, int] = {}
+var player_shares: Dictionary[int, int] = {}
 var divides_damage: bool = false
 ## For an ability: the permanent or Emblem it came from, or NONE once that has gone.
 var source_object_id: int = NONE
@@ -72,8 +75,11 @@ static func of(seen: MmObjectView, view: MmPlayerView, names: PlayerNames = null
 		var target: MmReference = seen.targets[place]
 		if target == null:
 			continue
-		if place < seen.divided_shares.size() and seen.divided_shares[place] > 0 and target.is_object():
-			item.target_shares[target.id] = seen.divided_shares[place]
+		if place < seen.divided_shares.size() and seen.divided_shares[place] > 0:
+			if target.is_object():
+				item.target_shares[target.id] = seen.divided_shares[place]
+			else:
+				item.player_shares[target.id] = seen.divided_shares[place]
 		if target.is_player():
 			item.target_player_ids.append(target.id)
 			target_names.append(called.of(target.id))

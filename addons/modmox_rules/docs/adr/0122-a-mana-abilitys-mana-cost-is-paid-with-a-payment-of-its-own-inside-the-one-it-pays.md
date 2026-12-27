@@ -1,9 +1,10 @@
 # A mana ability's mana cost is paid with a payment of its own, inside the one it pays
 
-Two things in Content have a mana ability with mana in its cost (CR 605.1a):
+Three things in Content have a mana ability with mana in its cost (CR 605.1a):
 
 - Prophetic Prism: "{1}, {T}: Add one mana of any color."
 - The land Mod Chromatic, since the 0.1.1 demo: "{4}, {T}: Add {W}{U}{B}{R}{G}."
+- The land Mod Prismatic: "{1}, {T}: Add one mana of any color."
 
 ADR 0105 left such an ability out until a card needed it. Until now the engine never offered one, at priority or while paying, but `ManaPayment.can_afford()` still counted its mana as free, so an untapped Prism made a one-mana spell look castable that could not be paid.
 
@@ -25,6 +26,6 @@ ADR 0105 left such an ability out until a card needed it. Until now the engine n
 
 Improvise's and convoke's mana pays only the cost asked about, never such an ability's (`PAYS_COST_ONLY`). The search is cut short by the most mana there could still be, and by what was already tried, by the mana left and which were activated. A board without such an ability never reaches it.
 
-**The Agent pays with one last but a sacrifice.** `AiPaymentSearch` never weighs one: it looks for a way without, and finds none or a way. `AiPaymentPlanner` ranks it after a mana ability that pays life and before one that sacrifices its source, and, for a color, after every other source of that color. Every ranked step is taken only if what would still be owed, with that step's source counted as tapped and its mana cost added, could then be paid; otherwise the next best is. That is what keeps a land with Chromatic from being tapped for its own {W} when only its five colors could pay the {U} owed too. Since the Prism comes after every other source of a color, by the time it is activated what is left is the color only it makes, and generic mana, and its {1} can be paid with whatever is left. Auto-tap pays with the same planner (game ADR 0031's addendum).
+**The Agent pays with one last but a sacrifice.** `AiPaymentSearch` never weighs one: it looks for a way without, and finds none or a way. `AiPaymentPlanner` ranks it after a mana ability that pays life and before one that sacrifices its source, and in the same place among the sources of a color. Every ranked step is taken only if what would still be owed, with that step's source counted as tapped and its mana cost added, could then be paid; otherwise the next best is. That is what keeps a land with Chromatic from being tapped for its own {W} when only its five colors could pay the {U} owed too. Since the Prism comes after every cheaper source of a color, by the time it is activated what is left is a color none of those makes, and generic mana, and its {1} can be paid with whatever is left. Auto-tap pays with the same planner (game ADR 0031's addendum).
 
 **Left out until a card needs them** (ADR 0001): a mana ability with mana in its cost whose cost also asks a choice; one without {T} activated again while its own cost is paid; weighing one in the search, and counting the colors an untapped Prism could make among the mana a payment leaves; and telling the payment of an ability's mana what the payment around it still owes, which the planner's order makes needless for the cards there are.

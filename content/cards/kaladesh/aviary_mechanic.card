@@ -1,0 +1,21 @@
+name: Aviary Mechanic
+mana_cost: {1}{W}
+types: Creature — Dwarf Artificer
+power: 2
+toughness: 2
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: IsSource
+    whose: any
+  effect: May
+    effect: ReturnToHand
+      selection: Chosen
+        filter: AllOf
+          filter: Not
+            filter: IsSource
+          filter: ControlledBy
+            whose: you

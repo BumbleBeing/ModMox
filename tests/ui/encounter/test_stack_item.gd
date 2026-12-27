@@ -296,3 +296,20 @@ func test_a_spell_that_divides_among_its_targets_gives_each_its_share() -> void:
 	assert_eq(damage.target_shares, {BEARS: 2} as Dictionary[int, int])
 	assert_true(damage.divides_damage)
 	assert_eq(StackItem.of(_spell(22, "Bolt", VILLAIN, [MmReference.to_object(BEARS)]), view).target_shares, {} as Dictionary[int, int])
+
+
+func test_a_target_players_share_is_kept_apart_from_a_permanents() -> void:
+	# Engine ADR 0115's third addendum, game ADR 0113's addendum: Forked Bolt's share for the
+	# Villain, player 1, is never taken for object 1's.
+	var view: MmPlayerView = _view()
+	var bolt: MmObjectView = _spell(20, "Forked Bolt", HERO, [MmReference.to_player(VILLAIN), MmReference.to_object(BEARS)])
+	bolt.card_types = [MmCardTypes.CardType.SORCERY]
+	bolt.abilities = [Scenario.free_forked_bolt().abilities[0]]
+	bolt.divided_shares = [1, 1]
+	view.stack = [bolt]
+
+	var item: StackItem = StackItem.of(bolt, view)
+
+	assert_eq(item.player_shares, {VILLAIN: 1} as Dictionary[int, int])
+	assert_eq(item.target_shares, {BEARS: 1} as Dictionary[int, int])
+	assert_true(item.divides_damage)

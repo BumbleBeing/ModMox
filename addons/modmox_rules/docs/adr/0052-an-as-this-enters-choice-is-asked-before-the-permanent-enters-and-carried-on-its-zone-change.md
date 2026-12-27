@@ -14,7 +14,7 @@
 
 **The AI Agent chooses among the types of its own creatures.** Only those are worth anything to it: the types of creatures it controls, then of creature cards it owns in its hand, graveyard and library, ranked by how many it controls, then how many it owns elsewhere, then the list's order. A FULL Agent simulates the best `MOST_TYPES_SIMULATED` (3), a CHEAP one takes the best, and with no creature anywhere it answers the first type with nothing simulated.
 
-Left out until a card needs it (ADR 0001): other ways onto the battlefield asking the choice (`ReturnToBattlefieldEffect`, flicker), choosing a color or a card name, "choose a creature type other than Wall", and changelings.
+Left out until a card needs it (ADR 0001): other ways onto the battlefield asking the choice (`ReturnToBattlefieldEffect`, flicker), choosing a color or a card name, and "choose a creature type other than Wall". Changelings came with ADR 0075.
 
 ## Addendum: "As this land enters, you may pay 2 life. If you don't, it enters tapped."
 
@@ -28,7 +28,9 @@ Temple Garden, a land of the Villain deck `zar_ojanen_scion_of_efrava` that the 
 
 **The AI pays only when it is worth it.** CHEAP pays when the untapped mana lets a spell in its hand be cast this turn and it keeps at least `AiAgent.MIN_LIFE_AFTER_PAYING` (6) life; FULL simulates both, with that answer the default. Choosing which land to play, a land it would not pay for counts as entering tapped, and among lands that let a spell be cast, one that costs no life comes first.
 
-Left out until a card needs it (ADR 0001): asking it when such a land enters some other way (`SearchLibraryEffect`, `ReturnToBattlefieldEffect`); unasked, it enters tapped. An entry cost other than life.
+**It is asked however the land enters** (CR 614.1c, 614.12), and whoever it would enter under is asked. When an effect would put such a land onto the battlefield, as Wood Elves and Renegade Rallier may, `ResolutionProcedure` holds the effect's batch of moves, asks about each such land in it in turn, pays for a yes, and then performs the batch with the answers on its moves. A land the effect itself puts in tapped isn't asked about, since paying would do nothing. While the question waits, the cards found stay where they are, and the player asked sees them (`ChooseYesOrNoDecision.moving_object_ids`). Until 2026-12-27 only playing the land asked, and it entered tapped any other way.
+
+Left out until a card needs it (ADR 0001): an entry cost other than life, and two known gaps: a Temple Garden made a creature, exiled "until" something leaves (Banisher Priest) and returned by `ExileUntilRules` enters tapped unasked, and a token that is a copy of one enters untapped unasked.
 
 ## Addendum: "You may have this enchantment enter as a copy"
 

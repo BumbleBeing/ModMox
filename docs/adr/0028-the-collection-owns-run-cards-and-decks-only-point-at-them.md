@@ -10,13 +10,13 @@ Applying a Mod changes the Collection, not the Deck being edited. That is why it
 
 A Deck is legal at 40 cards or more. It has no maximum size (A540), and there is no copy limit: copies are limited only by how many Run Cards the Hero owns (A541). A limit can be added later as one more legality rule if a card proves abusive. An illegal Deck can be saved, and the Active Deck can become illegal when a card leaves the Collection. Legality is enforced in one place only, the Start button of the Deckbox that opens before an encounter (ADR 0037).
 
-When a Run Card is sold or lost it drops out of every saved Deck at once, since a pointer to a card that is gone cannot stay (A542). The warning comes before the sale, where the Hero can still back out: it names the Decks the card is in and marks the Active Deck with "(Active)". It does not say whether a Deck would become illegal.
+When a Run Card is sold or lost it drops out of every saved Deck at once, since a pointer to a card that is gone cannot stay (A542). The warning comes before the sale, where the Hero can still back out: it names the Decks the card is in ("Currently in Aggro and Control"). It does not say whether a Deck would become illegal.
 
 There is no undo for moves within the Working Deck (A545). Every move is reversed by one drag or double-click, and leaving without saving discards them all.
 
-How the Collection and the Deckbox are saved, and where a Run Card's identity comes from in a real run, are left to the first run milestone (A548). What is fixed now is that deckbuilder edits and Mod applications are saved as run state. They are not logged decisions: the decision log of ADR 0010 replays an encounter, and deckbuilding happens outside one. Building the encounter's setup from the Active Deck is also that milestone's (A549).
+The Collection and the Deckbox are saved in the run's snapshot (ADR 0074), and a Run Card's identity is a number the Collection gives it as it joins (A548). Deckbuilder edits and Mod applications are saved as run state. They are not logged decisions: the decision log of ADR 0010 replays an encounter, and deckbuilding happens outside one. The encounter's setup is built from the Active Deck by `Run.hero_setup()` (A549).
 
-The engine is unchanged and still takes an `MmPlayerSetup` that holds Run Cards directly (ADR 0004). When an encounter starts, the game builds that setup from the Active Deck: the Run Cards it points at, and a fresh Run Card for each basic land. Villain decks stay as they are, setups that hold their own cards, since a Villain has no Collection.
+The engine is unchanged and still takes an `MmPlayerSetup` that holds Run Cards directly (ADR 0004). When an encounter starts, the game builds that setup from the Active Deck: the Run Cards it points at, and a fresh Run Card for each basic land. Villain decks stay as they are, setups that hold their own cards, since a Villain has no Collection, but for The Doppelganger's, a copy of the Active Deck (ADR 0024).
 
 The alternative was for each Deck to hold its own Run Cards, as the files in `content/decks/` do. It needs no identities and no step to build a setup. It was rejected because the same owned card in two Decks would be two records that could carry different Mods, and something would have to keep them in step.
 

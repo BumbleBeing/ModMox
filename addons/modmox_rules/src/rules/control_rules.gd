@@ -2,12 +2,12 @@ class_name ControlRules
 extends RefCounted
 ## Layer 2, control (CR 613.1b, ADR 0109). Control is not a characteristic: each permanent
 ## keeps its controller on its Game Object, which the rest of the engine reads. A permanent is
-## controlled by its owner (CR 110.2), unless control effects say otherwise, the one with the
-## latest timestamp winning (CR 613.7). MmGameState asks changes() right after each batch and
+## controlled by the player it entered the battlefield under (CR 110.2), who is its owner but
+## for an effect that said "under your control". Control effects override that, the one with
+## the latest timestamp winning (CR 613.7). MmGameState asks changes() right after each batch and
 ## performs what it returns as a batch of its own, so control is up to date before anything
 ## else happens, as ExileUntilRules's returns are.
-# Later: a permanent put onto the battlefield under a player other than its owner's control,
-# and control effects static abilities generate, once a card has one.
+# Later: control effects static abilities generate, once a card has one.
 
 
 ## The events that bring control up to date: each "for as long as you control [source]"
@@ -28,7 +28,7 @@ static func changes(state: MmGameState) -> Array[MmEvent]:
 		for affected_id: int in active.affected_ids:
 			given[affected_id] = active.controller_id
 	for permanent: MmGameObject in state.battlefield.objects():
-		var controller: int = given.get(permanent.id, permanent.owner_id)
+		var controller: int = given.get(permanent.id, permanent.default_controller_id)
 		if controller == permanent.controller_id:
 			continue
 		events.append(ControlChangedEvent.new(permanent.id, controller))

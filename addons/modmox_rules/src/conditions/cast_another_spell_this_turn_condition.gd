@@ -8,8 +8,9 @@ extends MmCondition
 ## them. With [member filter] it is "If you've cast another [filter] spell this turn", as Mage
 ## Duel's "another instant or sorcery spell" (engine ADR 0050's fourth addendum): only a
 ## spell that matched it as it was cast counts, though it has left the stack since.
-## Later: a permanent cast this turn with this condition would count itself, once a card
-## puts it on a permanent's ability.
+## Later: a permanent cast this turn with this condition would count the spell it was, once a
+## card puts it on a permanent's ability; it would leave out the spell
+## MmGameState.cast_spell_of() finds for its source as well (engine ADR 0083's fifth addendum).
 
 ## What the other spell must be, such as an instant or sorcery; null for any spell.
 @export var filter: MmFilter = null

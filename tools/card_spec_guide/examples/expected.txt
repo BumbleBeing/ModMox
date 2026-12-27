@@ -1,0 +1,56 @@
+res://content/cards/alpha/lightning_bolt.card: Lightning Bolt
+    Lightning Bolt deals 3 damage to any target.
+res://content/cards/modern_horizons_3/molten_gatekeeper.card: Molten Gatekeeper
+    Whenever another creature you control enters, this creature deals 1 damage to each opponent.
+    Unearth {R}
+bevel_in_riches.card: Bevel in Riches
+    At the beginning of your upkeep, create a Treasure token.
+    {1}, Sacrifice an artifact: This enchantment deals 1 damage to any target.
+bevel_step_3.card: Bevel in Riches
+    At the beginning of your upkeep, create a Treasure token.
+bolt_no_target.card: Lightning Bolt
+    Lightning Bolt deals 3 damage to that target.
+gatekeeper_no_another.card: Molten Gatekeeper
+    Whenever a creature you control enters, this creature deals 1 damage to each opponent.
+    Unearth {R}
+gatekeeper_whose_any.card: Molten Gatekeeper
+    Whenever another creature enters, this creature deals 1 damage to each opponent.
+    Unearth {R}
+bevel_guess.card: line 6: StepBegan leaves out "whose", one of: any, you, opponent. Every choice is written
+bevel_guess.card: line 9: there is no card definition called "Treasure".
+bevel_guess.card: line 13: there is no cost called "Sacrifice". Did you mean SacrificeThis or SacrificePermanents or SacrificeGrantingPermanent?
+bevel_guess.card: line 18: there is no selection called "AnyTarget". Did you mean Target?
+bevel_guess.card: line 1: The card leaves out "rarity", one of: common, uncommon, rare, mythic, power_nine. Every choice is written
+bolt_no_choices.card: line 9: IsPlayer leaves out "whose", one of: any, you, opponent. Every choice is written
+bolt_no_choices.card: line 7: TargetRequirement leaves out "among", one of: players_and_permanents, spells, graveyard_cards, abilities. Every choice is written
+gatekeeper_guess.card: line 9: there is no trigger called "Enters". Did you mean CountersPut?
+gatekeeper_guess.card: line 16: there is no selection called "each opponent". Did you mean EachOpponent or Each?
+gatekeeper_guess.card: line 18: there is no ability called "Unearth {R}". Did you mean Unearth?
+gatekeeper_no_origin.card: line 9: ZoneChange leaves out "origin", one of: library, hand, graveyard, battlefield, stack, exile, command, any. Every choice is written
+gatekeeper_no_origin.card: line 9: ZoneChange leaves out "destination", one of: library, hand, graveyard, battlefield, stack, exile, command, any. Every choice is written
+mistakes_1.card: line 2: a mana cost is written in braces, as {1}{W}, not "R"
+mistakes_1.card: line 3: "Wizard" is not a card type or supertype (card types: artifact, creature, enchantment, instant, land, sorcery, kindred; supertypes: basic, legendary)
+mistakes_1.card: line 8: IsPlayer leaves out "whose", one of: any, you, opponent. Every choice is written
+mistakes_1.card: line 10: write "card type" as card_type: a name of more than one word is written as one, joined by underscores
+mistakes_1.card: line 9: HasCardType leaves out "card_type", one of: artifact, creature, enchantment, instant, land, sorcery, kindred. Every choice is written
+mistakes_1.card: line 6: TargetRequirement leaves out "among", one of: players_and_permanents, spells, graveyard_cards, abilities. Every choice is written
+mistakes_1.card: line 11: there is no effect called "DealDamge". Did you mean DealDamage?
+mistakes_1.card: line 1: The card leaves out "rarity", one of: common, uncommon, rare, mythic, power_nine. Every choice is written
+mistakes_2.card: line 6: indent with spaces, not tabs
+mistakes_2.card: line 7: indented further than the line above it allows
+mistakes_2.card: line 8: indent by two spaces at a time
+mistakes_2.card: line 7: Spell has no field "amount". Its fields are: target, effect, overloaded_target, mode, most_modes
+mistakes_2.card: line 8: Spell has no field "players". Its fields are: target, effect, overloaded_target, mode, most_modes
+mistakes_3.card: line 28: expected "field: value", found "just some words"
+mistakes_3.card: line 2: {Q} is not a mana symbol (use {2}, {X}, {W}, {U}, {B}, {R}, {G}, {C} or {W/U})
+mistakes_3.card: line 4: "power" is a whole number, not "two"
+mistakes_3.card: line 6: "rarity" is one of: common, uncommon, rare, mythic, power_nine; not "Legendary"
+mistakes_3.card: line 8: "ability:" names no kind of ability
+mistakes_3.card: line 15: "whose" is given twice
+mistakes_3.card: line 16: ZoneChange has no field "colour". Its fields are: origin, destination, except_to_zone, one_or_more, filter, whose, sacrifice_only
+mistakes_3.card: line 19: there is no selection called "each opponent". Did you mean EachOpponent or Each?
+mistakes_3.card: line 20: "divided" is yes or no, not "true"
+mistakes_3.card: line 22: there is no file res://content/tokens/tresure.card
+mistakes_3.card: line 24: write "once each turn" as once_each_turn: a name of more than one word is written as one, joined by underscores
+mistakes_3.card: line 25: there is no cost called "Tapp". Did you mean Tap?
+mistakes_3.card: line 27: Flying has no field "amount". Its fields are: 

@@ -1,0 +1,17 @@
+name: Harried Spearguard
+mana_cost: {R}
+types: Creature — Human Soldier
+power: 1
+toughness: 1
+rarity: common
+
+ability: Haste
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: battlefield
+    destination: graveyard
+    filter: IsSource
+    whose: any
+  effect: CreateToken
+    token: res://content/tokens/rat_1_1_black_cant_block.card

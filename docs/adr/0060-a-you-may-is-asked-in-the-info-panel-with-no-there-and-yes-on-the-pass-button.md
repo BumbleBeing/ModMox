@@ -5,7 +5,7 @@
 **The Info Panel asks, and the Pass Button says yes.** No window opens and nothing new is drawn on the board. The words are the user's, checked before they were built:
 - the Info Panel asks "Leonin Snarecaster's ability: tap target creature?": the stack name `InfoPrompt` gives any spell or ability, then what yes does as `AbilityText.offered_words()` words it, without "you may", then a question mark;
 - it holds "No" where Cancel and "Declare All" sit, made as they are: a plain button, pressed with the mouse alone, with no key of its own;
-- the Pass Button reads "Yes [SPACE]", and it and the pass key answer yes.
+- the Pass Button reads "Yes" over "SPACE", and it and the pass key answer yes.
 
 **Space says yes.** The prototype showed that the same key passes priority, so a Hero pressing Space through priority, or twice in a row, says yes without reading the question. The user kept it: Space says yes, with no pause before it can. "No" on the Pass Button, so Space always does nothing, was the proposal it replaced.
 
@@ -13,7 +13,7 @@
 
 **Nothing glows and no click on the board answers it.** A click on the target to say yes would be a second way to do one thing (A393), and a "you may" with no target would have nothing to click.
 
-Left out until a card needs them: a yes or no that is not an effect's, such as Temple Garden's "As this land enters, you may pay 2 life" (`docs/waiting_cards.md`); the Villain's answer shown in any way beyond what it does.
+Left out until a card needs it: the Villain's answer shown in any way beyond what it does. A yes or no that is not an effect's, such as Temple Garden's "As this land enters, you may pay 2 life", came with ADR 0067.
 
 ## Addendum: a ward cost is asked the same way, but no key pays it
 

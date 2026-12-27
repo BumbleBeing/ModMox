@@ -1,5 +1,6 @@
 """The main purpose of each noncreature card in the pool that is not removal, sorted by hand
-from its Oracle text, for count.py. A card not named here is misc.
+from its Oracle text, for count.py, which imports it. A card not named here is misc. The pool is
+the five core sets that count.py counts, not the Starting Pool, which is retired (game ADR 0124).
 
 Each card counts once, under its main job. Card draw / advantage: draw spells and engines, card
 selection, tutors and getting cards back from the graveyard. Pump / trick: pump and protection

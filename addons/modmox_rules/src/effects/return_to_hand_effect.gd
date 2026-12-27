@@ -6,7 +6,8 @@ extends MmEffect
 ## A spell is not countered, so "can't be countered" doesn't stop it (ADR 0014's seventh
 ## addendum): a copy of a spell ceases to exist in the hand (CR 707.10a, 704.5e), and a spell
 ## cast with flashback is exiled instead (CR 702.34a). An ability on the stack is never
-## returned.
+## returned. It remembers what it returned, for a later "If a permanent was returned this way"
+## (ReturnedThisWayCondition, engine ADR 0080's sixth addendum).
 
 @export var selection: MmSelection
 
@@ -31,6 +32,10 @@ func next_batch(state: MmGameState, context: MmEffectContext, step: int, _number
 				continue
 		events.append(ZoneChangeEvent.new(card, to_zone, MmZone.BOTTOM, ZoneChangeEvent.Reason.RETURN_TO_HAND))
 	return events
+
+
+func remembers_moved_cards() -> bool:
+	return true
 
 
 func selections() -> Array[MmSelection]:

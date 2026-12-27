@@ -4,8 +4,8 @@ extends GutTest
 ## Evaluator values an enchanted land as any land, so a land's new types score the same on
 ## either side, and without that rule its own land would be a coin flip. One that keeps what
 ## it enchants from attacking or blocking, as Cooped Up does, keeps it tapped, as Dramatic
-## Accusation does, or takes away its abilities, as Eaten by Piranhas does, is aimed at the
-## other player's.
+## Accusation does, takes away its abilities, as Eaten by Piranhas does, or only shrinks it,
+## as Dead Weight does, is aimed at the other player's.
 
 const Scenario := preload("res://addons/modmox_rules/tests/support/scenario.gd")
 const AiScenario := preload("res://addons/modmox_ai/tests/support/ai_scenario.gd")
@@ -132,6 +132,64 @@ func test_an_aura_that_keeps_a_creature_tapped_goes_on_the_other_players_best_cr
 		var target: MmReference = AiScenario.chosen_target(engine, AiScenario.ask(engine, agent))
 
 		assert_eq(target.id, Scenario.permanent_named(engine, engine.villain().id, "Ogre"), agent.explain_detail())
+
+
+func test_an_aura_that_shrinks_goes_on_the_other_players_best_creature_it_kills_at_every_level() -> void:
+	var weight: MmCardDefinition = Scenario.aura("Weight", Scenario.of_type(CardType.CREATURE),
+		[Scenario.continuous_static([Scenario.modify_pt(-2, -2, Scenario.attached())])])
+	for agent: AiAgent in [AiAgent.new(null, AiAgent.Mode.CHEAP), AiAgent.new(null, AiAgent.Mode.FULL, AiDifficulty.easy()),
+			AiAgent.new()]:
+		var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Bear", 2, 2)],
+			[Scenario.creature("Mouse", 1, 1), Scenario.creature("Elk", 3, 2), Scenario.creature("Giant", 4, 5)], [weight])
+		assert_not_null(engine)
+		engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision,
+			Scenario.card_in_hand(engine, engine.hero(), "Weight")))
+
+		var target: MmReference = AiScenario.chosen_target(engine, AiScenario.ask(engine, agent))
+
+		assert_eq(target.id, Scenario.permanent_named(engine, engine.villain().id, "Elk"), "-2/-2 kills it.")
+
+
+func test_a_shrinking_aura_goes_on_a_creature_before_an_artifact_that_is_none() -> void:
+	# After Clawing Torment, "Enchant artifact or creature": an artifact has no toughness to
+	# lose, so -1/-1 doesn't kill it.
+	var rock: MmCardDefinition = Scenario.creature("Rock", 0, 0)
+	rock.card_types = [CardType.ARTIFACT]
+	var torment: MmCardDefinition = Scenario.aura("Torment", IsPermanentFilter.new(),
+		[Scenario.continuous_static([Scenario.modify_pt(-1, -1, Scenario.attached())])])
+	var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Bear", 2, 2)], [rock, Scenario.creature("Giant", 4, 4)], [torment])
+	assert_not_null(engine)
+	engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision,
+		Scenario.card_in_hand(engine, engine.hero(), "Torment")))
+
+	var target: MmReference = AiScenario.chosen_target(engine, AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.CHEAP)))
+
+	assert_eq(target.id, Scenario.permanent_named(engine, engine.villain().id, "Giant"))
+
+
+func test_a_cheap_agent_holds_a_harmful_aura_with_only_its_own_creature_to_enchant() -> void:
+	var weight: MmCardDefinition = Scenario.aura("Weight", Scenario.of_type(CardType.CREATURE),
+		[Scenario.continuous_static([Scenario.modify_pt(-2, -2, Scenario.attached())])])
+	for mice: Array[MmCardDefinition] in [[] as Array[MmCardDefinition], [Scenario.creature("Mouse", 1, 1)] as Array[MmCardDefinition]]:
+		var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Bear", 2, 2)], mice, [weight])
+		assert_not_null(engine)
+
+		var play: int = AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.CHEAP))
+
+		assert_eq(AiScenario.cast_name(engine, play) == "Weight", mice.size() == 1, "It casts another card or passes.")
+
+
+func test_an_aura_that_gives_power_for_toughness_still_goes_on_its_own_creature() -> void:
+	var rage: MmCardDefinition = Scenario.aura("Rage", Scenario.of_type(CardType.CREATURE),
+		[Scenario.continuous_static([Scenario.modify_pt(3, -1, Scenario.attached())])])
+	var engine: MmEngine = AiScenario.ready_with([Scenario.creature("Bear", 2, 2)], [Scenario.creature("Giant", 4, 4)], [rage])
+	assert_not_null(engine)
+	engine.submit(Scenario.cast_index(engine.pending_decision() as PriorityDecision,
+		Scenario.card_in_hand(engine, engine.hero(), "Rage")))
+
+	var target: MmReference = AiScenario.chosen_target(engine, AiScenario.ask(engine, AiAgent.new(null, AiAgent.Mode.CHEAP)))
+
+	assert_eq(target.id, Scenario.permanent_named(engine, engine.hero().id, "Bear"))
 
 
 func test_shuffling_a_creature_into_a_library_is_removal() -> void:

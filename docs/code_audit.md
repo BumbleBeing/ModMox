@@ -56,7 +56,7 @@ Traced and found sound: undo and rewind bookkeeping in `MmEngine`, including Sim
 
 ### Duplicated code
 
-**1.D1. Sort-by-object-ID lambda written out 12 times.** `sort_custom(func(a: MmGameObject, b: MmGameObject) -> bool: return a.id < b.id)` at:
+**1.D1 [gone 2026-11-30]. Sort-by-object-ID lambda written out 12 times.** `sort_custom(func(a: MmGameObject, b: MmGameObject) -> bool: return a.id < b.id)` at:
 
 - `rules/state_based_actions.gd:174`, `187`, `199`, `218`, `228`
 - `mana/mana_payment.gd:98`, `101`, `111`
@@ -68,7 +68,7 @@ Traced and found sound: undo and rewind bookkeeping in `MmEngine`, including Sim
 
 **1.D3. "Every ability of every observer the player controls" loop written three times.** LIKELY (each is 5 to 8 lines). `rules/turn_procedure.gd:357-362` (`_abilities_controlled_by`, the helper); `rules/cast_procedure.gd:126-135`; `core/mm_game_state.gd:169-172`.
 
-**1.D4. The mana-ability activation sequence written twice.** `rules/turn_procedure.gd:518-525` and `mana/mana_payment_progress.gd:110-117`: `AbilitySpentEvent` if once each game, `pay_costs`, a context from the source's controller, `resolve_effects` with the chosen mana type.
+**1.D4 [gone 2026-11-26]. The mana-ability activation sequence written twice.** `rules/turn_procedure.gd:518-525` and `mana/mana_payment_progress.gd:110-117`: `AbilitySpentEvent` if once each game, `pay_costs`, a context from the source's controller, `resolve_effects` with the chosen mana type.
 
 **1.D5. The list of locked references joined into text, twice in one class.** `replacements/active_replacement_effect.gd:91-93` and `:98-100`. Small.
 
@@ -140,9 +140,9 @@ No bug here is reachable from current Content; every one is latent.
 
 ### Duplicated code
 
-**2.D1. `PowerFilter`, `ToughnessFilter` and `ManaValueFilter` are three copies.** `filters/power_filter.gd`, `toughness_filter.gd`, `mana_value_filter.gd`: the same `enum Comparison { OR_LESS = 0, OR_GREATER = 1 }`, the same exports and the same compare line. They have already drifted: Toughness and ManaValue take `amount_value`, Power does not.
+**2.D1. `PowerFilter`, `ToughnessFilter` and `ManaValueFilter` are three copies.** `filters/power_filter.gd`, `toughness_filter.gd`, `mana_value_filter.gd`: the same `enum Comparison { OR_LESS = 0, OR_GREATER = 1 }`, the same exports and the same compare line. They have already drifted: Toughness and ManaValue take `amount_value`, Power does not. Since 2026-11-24 Power takes it too; the three copies remain.
 
-**2.D2. The "reference to a Game Object, or no match" prologue is written out in 16 filters.** `controlled_by:10-13`, `has_ability:10-13`, `has_card_type:9-12`, `has_color:9-12`, `has_counters:12-15`, `has_original_name:12-16`, `has_subtype:9-12`, `has_supertype:10-13`, `is_of_chosen_type:9-15`, `is_permanent:8-11`, `is_tapped:7-10`, `is_token:8-11`, `mana_value:21-25`, `owned_by:11-14`, `power:17-21`, `toughness:23-27`. `MmFilter` has no helper for it.
+**2.D2. The "reference to a Game Object, or no match" prologue is written out in 16 filters.** `controlled_by:10-13`, `has_ability:10-13`, `has_card_type:9-12`, `has_color:9-12`, `has_counters:12-15`, `has_original_name:12-16`, `has_subtype:9-12`, `has_supertype:10-13`, `is_of_chosen_type:9-15`, `is_permanent:8-11`, `is_tapped:7-10`, `is_token:8-11`, `mana_value:21-25`, `owned_by:11-14`, `power:17-21`, `toughness:23-27`. `MmFilter` has no helper for it. Since 2026-11-30 it has `object_of()`, which all of these but `is_of_chosen_type` use.
 
 **2.D3. `state.object(found.id) if found.is_object() else null` followed by an on-the-battlefield test, in 12 effects and 3 values.** `effects/attach_effect.gd:20`, `counter_effect.gd:70`, `create_continuous_effect.gd:20`, `destroy_effect.gd:17`, `double_counters_effect.gd:16`, `exile_effect.gd:28`, `put_counters_effect.gd:21`, `regenerate_effect.gd:16`, `return_to_battlefield_effect.gd:33`, `return_to_hand_effect.gd:15`, `tap_effect.gd:14`, `unattach_effect.gd:14`; `values/power_value.gd:11`, `basic_land_type_count_value.gd:14`, `counter_count_value.gd:15`. Three more as private one-offs: `deal_damage_effect.gd:49-52`, `fight_effect.gd:48-55`, `prevent_damage_effect.gd:68-70`.
 
@@ -215,7 +215,7 @@ Checked and clean: file name equals class name in all 242 files; no `:=`, no unt
 
 **3.B5. The block planner's second round does not do what its doc says.** LIKELY (which of doc or code is intended is unknown). `ai_block_planner.gd:43-48` against `:4-8`. Doc: "if still in danger, trades and chump blocks lead". Code: `_good_blocks()` leads, then trades, then chumps; and the reset at `:45` throws away the round-one gang blocks.
 
-**3.B6 (latent). `unwrapped()` does not look inside `InsteadEffect`.** LIKELY. `ai_timing.gd:43-55` unwraps May, MayPayX, MayPay and If only. An "X. If [condition], Y instead" around damage or destroy would be tagged `NONE` and `is_harmful()` false. The only authored user today wraps +1/+1 counters.
+**3.B6 (latent). `unwrapped()` does not look inside `InsteadEffect`.** LIKELY. `ai_timing.gd:43-55` unwraps May, MayPayX, MayPay and If only. An "X. If [condition], Y instead" around damage or destroy would be tagged `NONE` and `is_harmful()` false. The only authored user today wraps +1/+1 counters. Since 2026-11-30 it is no longer latent: Lofty Denial wraps a counter, and later cards such as Galvanize wrap damage. Fixed 2026-12-27: `unwrapped()` reads the effect that would happen.
 
 Found sound: every answer shape against each decision's `validate()`; all simulation goes through `source.simulation_copy()`; CHEAP paths never simulate; randomness comes only from the one `source.ai_rng()` at `ai_agent.gd:133`; the only clock reads are the slow-decision warning.
 
@@ -285,7 +285,7 @@ Other: `AiFightResult.damage_to_defender` is computed and read nowhere. `AiSimul
 - **4.D10. Presenter card lookup.** `encounter_presenter.gd:845-848` and `:860-863`; `:864` rewrites `_file_name()` (`:837-838`).
 - **4.D11. Fanned hand rests.** `encounter_layout.gd:360-367` and `:447-454`.
 - **4.D12. `CardPicks._init`.** `card_picks.gd:33-53`: five parallel branches.
-- **4.D13. Identical accessors.** `inspection.gd:42-47`: `shown()` and `pinned()` return the same thing.
+- **4.D13 [gone 2026-12-07]. Identical accessors.** `inspection.gd:42-47`: `shown()` and `pinned()` return the same thing.
 - **4.D14. Banner buttons.** `encounter_screen.gd:3643-3649`, `:3651-3655`, `:3656-3660`.
 
 ### Convention breaks
@@ -359,7 +359,7 @@ No card in Content triggers a bug here today, apart from 6.B1 and 6.C1.
 
 **6.B1 [checked]. Dither block beside the tiled middle is 5 px wide, not 3.** CONFIRMED by arithmetic, not rendered. `ui/dither_shading.gd:161` (`posmod(x / BLOCK, 2)`), called from `:178` with `x - corner`. GDScript integer division truncates toward zero, so `x - corner` in -2..2 all map to block 0, and every block left of it is shifted 2 px. Affects every `DitherShading.plate()`; `SteelFrame` passes x from 0 and is not affected.
 
-**6.B2 (latent). `ModText` names the card from the Mod's accepted types as if one card had them all.** LIKELY. `ui/cards/mod_text.gd:28`. `Mod.card_types` is "must have one of"; `self_noun` returns the first of creature, artifact, enchantment, land. A Mod accepting [ARTIFACT, CREATURE] with an ability that names its source reads "this creature" on a noncreature artifact.
+**6.B2 (latent) [fixed 2026-12-03]. `ModText` names the card from the Mod's accepted types as if one card had them all.** LIKELY. `ui/cards/mod_text.gd:28`. `Mod.card_types` is "must have one of"; `self_noun` returns the first of creature, artifact, enchantment, land. A Mod accepting [ARTIFACT, CREATURE] with an ability that names its source reads "this creature" on a noncreature artifact. Still open: a Mod that also accepts instants or sorceries is named by the first type.
 
 **6.B3 (latent). `FrameSpec.key()` leaves out what picks the crown and P/T box of a colorless artifact land.** LIKELY. `ui/cards/frame_spec.gd:64` adds ":artifact" only when not a land, but `:135` and `:146` choose by `is_artifact` for lands too, so two different frames share a cache key. Content has no artifact land.
 
@@ -368,7 +368,7 @@ No card in Content triggers a bug here today, apart from 6.B1 and 6.C1.
 - `:833-835`: "It can't be regenerated." after any `DestroyEffect`. Wrath of God would read "Destroy each creature. It can't be regenerated."
 - `:1252-1253`: `_verb()` adds "s" for everything but "you": "up to two target creatures gets +1/+1".
 - `:1298-1299`: plural is noun + "s" except Equipment and Plains: "Elfs", "Wolfs", "sorcerys".
-- `:1626-1630`: `_with_article()` picks by first letter: "a 8/8", "a 11/11", "an Unicorn".
+- `:1626-1630`: `_with_article()` picks by first letter: "a 8/8", "a 11/11", "an Unicorn". Since 2026-11-26 the numbers read right; "an Unicorn" is still written.
 - `:1271-1276`: the AnyOf branch of `_noun_phrase()` returns before `whose` is added, dropping "you control".
 - `:843-844`: "it deals" for a triggering-object source does not set `_says_triggering_object`.
 - `ui/cards/mod_text.gd:78-79`: `_signed()` writes "-1/+0" where `AbilityText` writes "-1/-0".
@@ -394,7 +394,7 @@ No card in Content triggers a bug here today, apart from 6.B1 and 6.C1.
 
 ### Convention breaks
 
-- **6.C1. The Emblem Face prints mana symbols as braces.** CONFIRMED in code; not looked at on screen. `ui/cards/emblem_face.gd:69-78`: a `RichTextLabel` given `rules_bbcode(look)`. Rule (Game-side code): "Interface text that names a cost is written with a `SymbolLabel`". All three authored Emblems have an activated ability with a mana cost.
+- **6.C1 [gone 2026-11-30, with the face's rules text, game ADR 0112]. The Emblem Face prints mana symbols as braces.** CONFIRMED in code; not looked at on screen. `ui/cards/emblem_face.gd:69-78`: a `RichTextLabel` given `rules_bbcode(look)`. Rule (Game-side code): "Interface text that names a cost is written with a `SymbolLabel`". All three authored Emblems have an activated ability with a mana cost.
 - **6.C2. `CardWarmup` does not warm tokens.** LIKELY (not measured). `ui/cards/card_warmup.gd:17-28`, `:39-60`. Pip textures are not warmed either.
 - **6.C3. 49 public functions with no `##` doc comment.** `card_face` 7, `rules_text` 7, `card_look` 4, `frame_layer` 4, `inspector_parts` 4. Stranded comment at `ui/cards/card_look.gd:223-225`.
 - **6.C4. 223 lines past 100 characters, 56 past 120.** `ui/cards/ability_text.gd` has 94 over 100.
@@ -434,20 +434,20 @@ No card in Content triggers a bug here today, apart from 6.B1 and 6.C1.
 
 **7.B10. Dead condition.** CONFIRMED (harmless). `ui/deckbuilder/deckbuilder_screen.gd:1556`: `not _fan_places.has(card.id)` is always false.
 
-**7.B11. The filter bar tells the player cards have no rarity.** CONFIRMED (stale text). `ui/deckbuilder/filter_bar.gd:301-305`; `collection_filter.gd:5-6`.
+**7.B11 [fixed 2026-12-03]. The filter bar tells the player cards have no rarity.** CONFIRMED (stale text). `ui/deckbuilder/filter_bar.gd:301-305`; `collection_filter.gd:5-6`.
 
 ### Duplicated code
 
 - **7.D1. The window look is written out again beside `WindowLook`.** `ui/spoils/spoils_screen.gd:21-23`, `:33-35`, `:293-297`; `ui/menu/main_menu.gd:38`, `:391-397`; `ui/stage_map/run_bar.gd:13-14`, `:21`, `:39-40`.
 - **7.D2 [gone 2026-12-07, with the Modify Window, ADR 0029 amended]. `ModifyWindow._shade` repeats `InspectorParts.shade_background`.** `ui/deckbuilder/modify_window.gd:371-396`.
 - **7.D3. The reveal's arithmetic exists twice.** `ui/spoils/spoils_reveal.gd:79-84`, `:40-42`, `:29-31` and `ui/run_end/run_end_reveal.gd:61-66`, `:40-42`, `:20-22`; the screens' `is_revealing`/`advance`/`finish_reveal` at `spoils_screen.gd:242-256` and `run_end_screen.gd:241-255`.
-- **7.D4. "Wait some frames, save a PNG, quit" is written seven times.** `deckbuilder_screen.gd:209-216`; `deckbox_screen.gd:72-77`; `stage_map_screen.gd:126-132`; `stage_intro.gd:49-55`; `spoils_screen.gd:100-111`; `run_end_screen.gd:104-114`; `credits_screen.gd:63-69`. An eighth at `ui/encounter/encounter_screen.gd:454-466`.
+- **7.D4 [gone 2026-11-30]. "Wait some frames, save a PNG, quit" is written seven times.** `deckbuilder_screen.gd:209-216`; `deckbox_screen.gd:72-77`; `stage_map_screen.gd:126-132`; `stage_intro.gd:49-55`; `spoils_screen.gd:100-111`; `run_end_screen.gd:104-114`; `credits_screen.gd:63-69`. An eighth at `ui/encounter/encounter_screen.gd:454-466`.
 - **7.D5. The frame that draws only a drop shadow, four times.** `spoils_screen.gd:418-429`; `main_menu.gd:401-411`; `run_end_screen.gd:457-468`; `credits_screen.gd:279-288`.
 - **7.D6. The bold, steel-framed 56 px button, five times.** `spoils_screen.gd:402-409`; `stage_intro.gd:94-101`; `run_end_screen.gd:442-450`; `credits_screen.gd:270-278`; `main_menu.gd:283-292`.
 - **7.D7. A dim veil with a centered window, four times.** `modify_window.gd:70-78`; `choice_prompt.gd:25-44`; `menu_dialog.gd:48-56`; `deckbox_screen.gd:499-514`.
 - **7.D8. Framing a button again when it resizes, hand-written beside `SteelFrame.frame_as_sized`.** `deckbuilder_screen.gd:1648-1660`; `modify_window.gd:404-411`; `run_bar.gd:154-166`.
 - **7.D9. `StageIntro.begin` builds its ground inline though its own `ground_panel()` builds the same.** `ui/stage_map/stage_intro.gd:64-70` against `:139-151`.
-- **7.D10. `DeckbuilderSample` lists Content's cards itself.** `ui/deckbuilder/deckbuilder_sample.gd:11`, `:130-143`, against `ContentCards.all()`.
+- **7.D10 [gone 2026-12-14]. `DeckbuilderSample` lists Content's cards itself.** `ui/deckbuilder/deckbuilder_sample.gd:11`, `:130-143`, against `ContentCards.all()`.
 - **7.D11. Small builders repeated across screens.** Pixel icon `TextureRect` (`run_bar.gd:119-128`, `run_end_screen.gd:471-480`, `spoils_screen.gd:316-322`); rounded Portrait frame (`deckbox_screen.gd:250-264`, `run_end_screen.gd:421-439`); the centered label helper in eight screens; `_gap` in three.
 - **7.D12. The deckbuilder draws its own hover Glow and selection ring beside `BorderEffects`.** LIKELY. `deckbuilder_screen.gd:899-917`, `:836-841`, `:1003-1028`. Not checked: whether `BorderEffects`' Glow looks as the deckbuilder wants.
 - **7.D13. Constants retyped.** Brass #e8cf8a in four places beside `DeckbuilderLook.BRASS`; red #e5484d in three; the screen size in four; the main menu scene path beside `Screens.MENU`.
@@ -466,7 +466,7 @@ No card in Content triggers a bug here today, apart from 6.B1 and 6.C1.
 - **7.C10. A doc comment on the wrong method.** `deckbuilder_screen.gd:568-569`.
 - **7.C11. Long lines: 22 over 120 characters, in 12 files.**
 
-Other: `BossDisc.fit_scale` (`ui/stage_map/boss_disc.gd:84`, `:110-122`) calls `portrait.get_image()` and walks every pixel on every draw, and the Stage Map redraws every frame. ADRs 0070 and 0071 (prices, stores) and ADR 0037's amended Begin Run button are not built yet.
+Other: `BossDisc.fit_scale` (`ui/stage_map/boss_disc.gd:84`, `:110-122`) calls `portrait.get_image()` and walks every pixel on every draw, and the Stage Map redraws every frame. ADRs 0070 and 0071 (prices, stores) and ADR 0037's amended Begin Run button are not built yet. Since then prices and stores are built (milestone 24), and milestone 22's design round dropped that button (ADR 0037).
 
 ---
 
@@ -476,7 +476,7 @@ Other: `BossDisc.fit_scale` (`ui/stage_map/boss_disc.gd:84`, `:110-122`) calls `
 
 ### Bugs
 
-**8.B1 [checked]. A fresh `.godot/` makes the parallel and `--quick` test runs deal out zero test files, and it never recovers.** CONFIRMED (the awk behavior was run on scratch data; the rest traced). `tools/test.sh:145-149`. Line 145 touches an empty `.godot/test_times.tsv`. The dealing awk uses `FNR == NR` to mean "first file", which stays true for every line of the second file when the first is empty. No shard list is written, so the glob at `:160` stays literal and the script errors under `set -e`. Times are only written from a successful run, so the file stays empty. Reachable on any fresh clone or new worktree. Fix shape: test `FILENAME == ARGV[1]`.
+**8.B1 [checked] [fixed 2026-12-02]. A fresh `.godot/` makes the parallel and `--quick` test runs deal out zero test files, and it never recovers.** CONFIRMED (the awk behavior was run on scratch data; the rest traced). `tools/test.sh:145-149`. Line 145 touches an empty `.godot/test_times.tsv`. The dealing awk uses `FNR == NR` to mean "first file", which stays true for every line of the second file when the first is empty. No shard list is written, so the glob at `:160` stays literal and the script errors under `set -e`. Times are only written from a successful run, so the file stays empty. Reachable on any fresh clone or new worktree. Fix shape: test `FILENAME == ARGV[1]`.
 
 **8.B2. A Run Log with a `continued` line not preceded by `quit` does not replay.** CONFIRMED by trace. `tools/run_log/run_replay.gd:106-109`. The game saves at points that write no log line (`run/run_flow.gd:106`, `:112`, `:118`, `:169`, `:232`); the replay only calls those lazily.
 
@@ -486,7 +486,7 @@ Other: `BossDisc.fit_scale` (`ui/stage_map/boss_disc.gd:84`, `:110-122`) calls `
 
 **8.B3. An unreadable list file overwrites the deck with an empty one and reports success.** CONFIRMED. `.claude/skills/add-enemy-deck/scripts/write_deck.gd:46`, `:73-83`. `FileAccess.get_file_as_string()` returns "" for a missing path, so an empty `MmPlayerSetup` is saved over the deck and "Wrote …: 0 cards" is printed.
 
-**8.B4 [checked]. `Mod.problems()` still enforces a rule ADR 0029 withdrew.** CONFIRMED. `run/mod.gd:67-68`: "A Mod that accepts lands accepts nothing else." ADR 0029: "Amended in the Store's design round: a Mod that accepted Land once accepted no other type. An Omni Mod accepts every card type, lands included". An Omni Mod therefore fails `problems()` and the content test. The stale rule is also pinned by `tests/run/test_mod.gd:124` and repeated in `.claude/skills/add-mod/SKILL.md:35`.
+**8.B4 [checked] [fixed 2026-11-28]. `Mod.problems()` still enforces a rule ADR 0029 withdrew.** CONFIRMED. `run/mod.gd:67-68`: "A Mod that accepts lands accepts nothing else." ADR 0029: "Amended in the Store's design round: a Mod that accepted Land once accepted no other type. An Omni Mod accepts every card type, lands included". An Omni Mod therefore fails `problems()` and the content test. The stale rule is also pinned by `tests/run/test_mod.gd:124` and repeated in `.claude/skills/add-mod/SKILL.md:35`.
 
 **8.B5. A run that leaks exactly one object passes the leak check.** CONFIRMED from the binary's strings; not executed. `tools/leak_check.sh:9` requires "ObjectDB instances were leaked"; Godot prints "1 ObjectDB instance was leaked at exit" for one.
 
@@ -494,14 +494,14 @@ Other: `BossDisc.fit_scale` (`ui/stage_map/boss_disc.gd:84`, `:110-122`) calls `
 
 **8.B7. A missing build folder exits `push.sh` silently.** CONFIRMED. `tools/export/push.sh:42-46`: the `find` fails under `set -euo pipefail` before the intended message at `:44`. Reachable after `export.sh --linux-only`, which removes `build/windows`.
 
-**8.B8 (latent). `tokens_made_by()` misses tokens inside a wrapping effect or an Adventure half.** LIKELY. `tools/art/token_art.gd:12-25` walks only top-level `effects` and modes. The first "you may create a token" card will get no token art, with no message.
+**8.B8 (latent). `tokens_made_by()` misses tokens inside a wrapping effect or an Adventure half.** LIKELY. `tools/art/token_art.gd:12-25` walks only top-level `effects` and modes. The first "you may create a token" card will get no token art, with no message. Since 2026-11-25 it looks inside May, MayPay, MayPayX and If and at the Adventure half, and since 2026-11-29 `fetch_art.gd` finds a token it misses by the token's name. Still missed: tokens inside `InsteadEffect`, a delayed trigger or a granted ability.
 
 **8.B9. `write --anyway` on a two-faced card saves a name-only definition into the root of `content/cards/`.** LIKELY. `tools/cards/card_tool.gd:140-147`. `ContentCards.all()` never lists that folder.
 
 ### Duplicated code
 
 - **8.D1. Listing `.tres` files with the `.remap` suffix trimmed, five times.** `run/content_cards.gd:15-21`; `content_decks.gd:13-19`; `content_mods.gd:13-19`; `content_stages.gd:29-37` (the only one made a helper); `ui/deckbuilder/deckbuilder_sample.gd:132-142`. Since engine ADR 0130, `content_cards.gd` lists Card Specs (`.card`, exported as they are, never remapped) and `deckbuilder_sample.gd` asks `ContentCards.all()`, which leaves three of these five; `content_heroes.gd`, `content_dilemmas.gd`, `content_armor.gd` and `content_packs.gd` have repeated it since.
-- **8.D2. Recursive "every card file under content/cards/".** Identical at `tools/art/fetch_art.gd:128-137`, `tools/cards/card_tool.gd:345-354`, `tools/card_gallery/card_gallery.gd:162-171`; a variant at `write_deck.gd:87-97`. `ContentCards.all()` already exists.
+- **8.D2 [gone 2026-11-30, the variant 2026-12-14]. Recursive "every card file under content/cards/".** Identical at `tools/art/fetch_art.gd:128-137`, `tools/cards/card_tool.gd:345-354`, `tools/card_gallery/card_gallery.gd:162-171`; a variant at `write_deck.gd:87-97`. `ContentCards.all()` already exists.
 - **8.D3. Card name to file map.** `tools/cards/card_tool.gd:336-342` and `write_deck.gd:87-97`; one lower-cases the name, the other does not.
 - **8.D4. Scryfall "card, then printings, then `FirstPrinting.choose`".** `tools/art/fetch_art.gd:93-105`; `fetch_reference.gd:35-45`; `tools/cards/card_tool.gd:225-245`. The art-crop download is also twice.
 - **8.D5. Card name to snake-case key, written twice with different results.** `tools/art/reference_art.gd:14-27` and `tools/cards/oracle_reading.gd:183-191`. "Lim-Dûl's Vault" becomes `lim_d_ls_vault` in one and `lim_duls_vault` in the other.

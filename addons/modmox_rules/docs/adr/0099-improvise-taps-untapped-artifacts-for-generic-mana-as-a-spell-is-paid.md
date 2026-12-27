@@ -14,4 +14,4 @@ The Agent needs no rule to choose such a spell, since the engine offers its cast
 
 In the GUI, an artifact that can improvise glows blue, as a mana source does, and a click taps it (`DecisionClicks`). One that also has a mana ability offers both in the Option Menu; the improvise row reads "Improvise", and the Info Panel "Improvise: Tap this artifact to pay {1}.", as the user chose. `AbilityText` prints the keyword alone, "Improvise". It has no Keyword Chip, the user's choice, as cycling has none: it works only while its card is cast.
 
-Left out until a card needs them (ADR 0001): convoke (creatures, and colored mana), delve (exiling cards from the graveyard), and improvise for anything but a spell.
+Left out until a card needs them (ADR 0001): delve (exiling cards from the graveyard), and improvise for anything but a spell. Convoke (creatures, and colored mana) came later (ADR 0113).

@@ -1,0 +1,27 @@
+name: Bevel in Riches
+mana_cost: {2}{R}
+types: Enchantment
+rarity: uncommon
+
+ability: Triggered
+  trigger: StepBegan
+    step: upkeep
+    whose: you
+  effect: CreateToken
+    token: res://content/tokens/treasure.card
+
+ability: Activated
+  mana_cost: {1}
+  cost: SacrificePermanents
+    filter: HasCardType
+      card_type: artifact
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+        whose: any
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  effect: DealDamage
+    amount: 1
+    recipients: Target

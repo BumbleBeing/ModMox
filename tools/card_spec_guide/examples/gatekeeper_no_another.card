@@ -1,0 +1,20 @@
+name: Molten Gatekeeper
+mana_cost: {2}{R}
+types: Artifact Creature — Golem
+power: 2
+toughness: 3
+rarity: common
+
+ability: Triggered
+  trigger: ZoneChange
+    origin: any
+    destination: battlefield
+    filter: HasCardType
+      card_type: creature
+    whose: you
+  effect: DealDamage
+    amount: 1
+    recipients: EachOpponent
+
+ability: Unearth
+  mana_cost: {R}

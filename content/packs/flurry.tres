@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Pack" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="1_5gctj"]
+[ext_resource type="Resource" path="res://content/cards/kaladesh/aviary_mechanic.card" id="2_b6of5"]
+[ext_resource type="Resource" path="res://content/cards/wilds_of_eldraine/cheeky_house_mouse.card" id="3_gaeo5"]
+[ext_resource type="Resource" path="res://content/cards/kaldheim/clarion_spirit.card" id="4_oikcr"]
+[ext_resource type="Resource" path="res://content/cards/kaldheim/codespell_cleric.card" id="5_ttkhu"]
+[ext_resource type="Resource" path="res://content/cards/tarkir_dragonstorm/coordinated_maneuver.card" id="6_qdeb2"]
+[ext_resource type="Resource" path="res://content/cards/edge_of_eternities/honor.card" id="7_ypsno"]
+[ext_resource type="Resource" path="res://content/cards/alpha/plains.card" id="8_6ppux"]
+[ext_resource type="Resource" path="res://content/cards/tarkir_dragonstorm/poised_practitioner.card" id="9_3pt8s"]
+[ext_resource type="Resource" path="res://content/cards/tarkir_dragonstorm/sage_of_the_skies.card" id="10_gjrbs"]
+[ext_resource type="Resource" path="res://content/cards/edge_of_eternities/seam_rip.card" id="11_xe5u1"]
+[ext_resource type="Resource" path="res://content/cards/kamigawa_neon_dynasty/spirited_companion.card" id="12_hk8dr"]
+[ext_resource type="Resource" path="res://content/cards/wilds_of_eldraine/stroke_of_midnight.card" id="13_8hetl"]
+[ext_resource type="Resource" path="res://content/cards/salvat_2005/terramorphic_expanse.card" id="14_wq65g"]
+[ext_resource type="Resource" path="res://content/cards/tarkir_dragonstorm/wayspeaker_bodyguard.card" id="15_byt5w"]
+[ext_resource type="Script" path="res://run/pack.gd" id="16_g65k4"]
+
+[resource]
+script = ExtResource("16_g65k4")
+name = "Flurry"
+face = ExtResource("9_3pt8s")
+cards = Array[ExtResource("1_5gctj")]([ExtResource("2_b6of5"), ExtResource("3_gaeo5"), ExtResource("4_oikcr"), ExtResource("5_ttkhu"), ExtResource("6_qdeb2"), ExtResource("7_ypsno"), ExtResource("8_6ppux"), ExtResource("8_6ppux"), ExtResource("8_6ppux"), ExtResource("8_6ppux"), ExtResource("8_6ppux"), ExtResource("8_6ppux"), ExtResource("8_6ppux"), ExtResource("9_3pt8s"), ExtResource("10_gjrbs"), ExtResource("11_xe5u1"), ExtResource("12_hk8dr"), ExtResource("13_8hetl"), ExtResource("14_wq65g"), ExtResource("15_byt5w")])

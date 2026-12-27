@@ -3,7 +3,7 @@ extends MmEffect
 ## "Put [selection] on the bottom of its owner's library", as Landscaper Colos's "put target
 ## card from an opponent's graveyard on the bottom of their library": each selected card in a
 ## graveyard is put under every card of its owner's library, all at once. It becomes a new
-## object there (ADR 0008), hidden as every card in a library is. Several go in the order
+## object there (ADR 0008), known to both players, who saw it go there. Several go in the order
 ## [member selection] finds them, the first highest.
 ## Later: a permanent, "on top of", and several ordered by their owner (CR 401.4), once a card
 ## says so.

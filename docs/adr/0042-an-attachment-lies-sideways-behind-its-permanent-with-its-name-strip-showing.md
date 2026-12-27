@@ -20,4 +20,4 @@ Equipment came on the card track with Short Sword (engine ADR 0041), and an atta
 
 **An Aura on a land lies behind it in that land's row** (engine ADR 0064). It is drawn as an Equipment is behind its creature: sideways, at the land's height, with its name strip and Attached Mark past the land's right edge. The lands row gives that land the room of the strip (`EncounterLayout.row()` and `row_face_height()` take how many attachments each land has) and shrinks its faces sooner, as it does for more lands. This holds whoever controls the land, so an Aura the Hero puts on the Villain's land lies in the Villain's row. No prototype was needed: the user chose to reuse this look.
 
-Left for when it is wanted: an attachment on another player's creature, which no card can make yet, is drawn among its own controller's other permanents.
+Left for when it is wanted: an attachment on another player's creature, such as the Hero's Dead Weight on a creature of the Villain's, is drawn among its own controller's other permanents.

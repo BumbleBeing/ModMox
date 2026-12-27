@@ -25,7 +25,7 @@ A lasting condition on the Hero's character that holds one or more Starting Cond
 _Avoid_: Trait, perk, buff, condition
 
 **Starting Condition**:
-One change to how the Hero starts an encounter: more or less starting life, a smaller opening hand, an extra free mulligan, or an Emblem that is theirs for that encounter. A Status holds one or more, and so does an Armor, whose Starting Conditions count only while it is Worn.
+One change to how the Hero starts an encounter: more or less starting life, a smaller opening hand, an extra free mulligan, or an Emblem that is theirs for that encounter. A Status holds one or more, and so does an Armor, whose Starting Conditions count only while it is Worn. A Dilemma's Consequence may hold one too, for the next encounter only.
 _Avoid_: Condition (alone), effect (a rules term), bonus, modifier
 
 **Boon**:
@@ -155,7 +155,7 @@ What a Choice may bring, shown on its button under its words: a part for each wa
 _Avoid_: Forecast, preview, outcome bar
 
 **Unique Villain**:
-A Villain listed in no Stage, met only through a Dilemma's Choice, at whatever Tier the Hero has reached.
+A Villain listed in no Stage, met only through a Dilemma's Choice, at whatever Tier the Hero has reached. Beating one pays an Elite's gold and an Item only it gives, and no cards.
 _Avoid_: Secret boss, rare Villain
 
 **Rank**:
@@ -175,7 +175,7 @@ Anything the Hero holds between encounters and can buy, sell or win other than a
 _Avoid_: Gear, equipment (an Equipment is a card), inventory object
 
 **Potion**:
-An Item that is used up when it is used. It is used only in the middle of an encounter, never between them, and does there what a spell would, such as "gain 2 life" or "each opponent discards a card". Every Potion held in the Satchel is the Hero's in each encounter, and one used there is gone afterwards, whether the encounter is won or lost. A Potion has no mana cost, and has a Rarity and a Potion Icon. The Hero's panel counts them on its Potions button, which glows while one could be used, is purple with any and gray with none, and opens the Potions window, where a click on a Potion uses it. Whatever is gone for good once used is a Potion and never an Emblem: an Emblem's ability is static or triggered, or can be activated, sometimes only once each game, and the Emblem itself stays (A491 to A493). The Potions so far are Big Gulp, a mock ("Target creature gets +2/+2 until end of turn."), Fogbrew ("Prevent all damage that would be dealt to and dealt by target creature this turn.") and Mind Hazy ("Each opponent discards a card. Activate only as a sorcery.").
+An Item that is used up when it is used. It is used only in the middle of an encounter, never between them, and does there what a spell would, such as "gain 2 life" or "each opponent discards a card". Every Potion held in the Satchel is the Hero's in each encounter, and one used there is gone afterwards, whether the encounter is won or lost. A Potion has no mana cost, and has a Rarity and a Potion Icon. The Hero's panel counts them on its Potions button, which glows while one could be used, is purple with any and gray with none, and opens the Potions window, where a click on a Potion uses it. Whatever is gone for good once used is a Potion and never an Emblem: an Emblem's ability is static or triggered, or can be activated, sometimes only once each game, and the Emblem itself stays (A491 to A493). The Potions so far are in `content/potions/`, among them Big Gulp ("Target creature gets +2/+2 until end of turn."), Fogbrew ("Prevent all damage that would be dealt to and dealt by target creature this turn.") and Mind Hazy ("Each opponent discards a card. Activate only as a sorcery.").
 _Avoid_: Consumable, single-use Emblem, single-use Boon, charge
 
 **Held**:
@@ -311,7 +311,7 @@ The screen a run ends on when its last Heart is lost, titled "Trial lost": the V
 _Avoid_: Game over, defeat screen, death screen
 
 **Run Bar**:
-The strip along the Stage Map that shows the Stage, its Tier, the Hearts left and the gold held, with the Satchel button and the Deckbox button.
+The strip along the top of the Stage Map, and of a Chaos Node's scene, that shows the Stage, its Tier, the Hearts left, the gold held and a marker for each Starting Condition held for the next encounter, with the Satchel button and the Deckbox button.
 _Avoid_: HUD, status bar, top bar
 
 **Satchel**:
@@ -323,7 +323,7 @@ The single number from which all randomness in a run is derived: each Stage's ma
 _Avoid_: Random seed, world seed
 
 **Run Log**:
-The record a run writes as it goes of every choice the Hero makes, in order, each with the options it was chosen from: the Nodes walked, what is bought and sold, each Removal and Duplication, the Mods applied, the Armor put on and taken off, the Decks saved, every answer given in an encounter, the Villain's as well as the Hero's, how each encounter ended, and whether to go on after a Boss with Next Stage or End Run. With the Run Seed it replays the run exactly, without running the AI. It is kept for the game's makers to study and is never shown in the game.
+The record a run writes as it goes of every choice the Hero makes, in order, each with the options it was chosen from: the Packs taken, the Nodes walked, each Dilemma's Choice, the Item taken at each Trove, what is bought and sold, each Removal and Duplication, the Mods applied, the Armor put on and taken off, the Decks saved, every answer given in an encounter, the Villain's as well as the Hero's, how each encounter ended, and whether to go on after a Boss with Next Stage or End Run. With the Run Seed it replays the run exactly, without running the AI. It is kept for the game's makers to study and is never shown in the game.
 _Avoid_: History, replay, telemetry, saved run (what Continue resumes)
 
 **Bug Report**:
@@ -369,7 +369,7 @@ A named list of Run Cards from the Collection, each at most once, plus any numbe
 _Avoid_: Decklist, loadout, build
 
 **Deckbox**:
-The Decks the Hero has saved in the run, and the screen that lists them, sets the Active Deck and is the only way into the deckbuilder, but for the one time the deckbuilder opens by itself, on the first Deck, after Choose your Packs. It can be opened from the Stage Map, and it opens from the Encounter Reveal before an encounter, with a Start button that is disabled while the Active Deck is illegal.
+The Decks the Hero has saved in the run, and the screen that lists them, sets the Active Deck and is the only way into the deckbuilder, but for the one time the deckbuilder opens by itself, on the first Deck, after Choose your Packs. It can be opened from the Stage Map, a Store, a Workshop or a Chaos Node, and it opens from the Encounter Reveal before an encounter, with a Start button that is disabled while the Active Deck is illegal.
 _Avoid_: Deck list, deck slots, saved decks
 
 **Active Deck**:
@@ -389,7 +389,7 @@ The cards the Hero has gathered in the deckbuilder to move together. A left-clic
 _Avoid_: Selection (a Combat Selection is the combat one), multi-select, marked cards, Pinned card (the right-click's)
 
 **Collection Window**:
-The window where cards of the Collection are chosen: at a Store or a Workshop for a sale, as many at once as are clicked, or one card for a Removal or a Duplication, and over the Satchel, wherever it is open, one card for a held Mod to go on. It lays the Collection out as the deckbuilder's Collection column does, with an Inspector, marks each card that is in a Deck, grays those it cannot take, lets every selected card go at a right-click, and gives the price on the one button that confirms. Applying a Mod, it is headed by Apply and the Mod's name, with what the Mod does under it, and shows only the cards the Mod is applicable to, and after them one free basic land of each type if the Mod accepts lands, which stands for a fresh copy. Its cards are drawn as they are, and the Inspector shows the one under the cursor, or the one selected, as the Mod would make it. Opened from the deckbuilder, a card in the Working Deck is marked "In this Deck". Apply puts the Mod on the selected card and closes the window, back to the Satchel, even while another copy of the Mod is held.
+The window where cards of the Collection are chosen: at a Store or a Workshop for a sale, as many at once as are clicked, or one card for a Removal or a Duplication, at a Chaos Node one card for a Choice to take or put a Hex on, and over the Satchel, wherever it is open, one card for a held Mod to go on. It lays the Collection out as the deckbuilder's Collection column does, with an Inspector, marks each card that is in a Deck, grays those it cannot take, lets every selected card go at a right-click, and gives the price on the one button that confirms. Applying a Mod, it is headed by Apply and the Mod's name, with what the Mod does under it, and shows only the cards the Mod is applicable to, and after them one free basic land of each type if the Mod accepts lands, which stands for a fresh copy. Its cards are drawn as they are, and the Inspector shows the one under the cursor, or the one selected, as the Mod would make it. Opened from the deckbuilder, a card in the Working Deck is marked "In this Deck". Apply puts the Mod on the selected card and closes the window, back to the Satchel, even while another copy of the Mod is held.
 _Avoid_: Card picker, sell window, Deckbox (the window of Decks), Modify Window (the deckbuilder's window for applying a Mod, now gone), Mod popup, mod dialog
 
 **Hall of Fame**:
@@ -403,7 +403,7 @@ What shows an encounter to the human and takes their answers.
 _Avoid_: Battle screen, game view, board
 
 **Backdrop**:
-The one picture behind an Encounter Screen, set by the encounter's Stage: 320 × 180 pixels, drawn six screen pixels to each of its own with hard edges, never tiled, and dimmed by the game so the board reads over it. There is one for each color and a plain one with no picture. Until Stages exist the encounter's request names it, and until each has its own art a placeholder is drawn in its place.
+The one picture behind an Encounter Screen, set by the encounter's Stage: 320 × 180 pixels, drawn six screen pixels to each of its own with hard edges, never tiled, and dimmed by the game so the board reads over it. There is one for each color and a plain one with no picture. Outside a run the encounter's request names it, and until each has its own art a placeholder is drawn in its place.
 _Avoid_: Background (the plain slate behind a screen), wallpaper, scene, biome
 
 **Zone Plate**:
@@ -423,7 +423,7 @@ A window over the Encounter Screen that shows what is in a zone. It can be dragg
 _Avoid_: Popup, dialog, zone viewer
 
 **Pile Window**:
-The Zone Window of a pile: a graveyard, an exile or a library. A click on the pile opens it and a second closes it. A graveyard or exile is a grid of Card Faces, the newest card first; a library is one row, its top card on the left, with a card back for each card the Hero does not know. A card in one that a decision can choose glows and is clicked there, and while one can be, its pile glows too. A Pile Window opened to choose a target closes once the target is chosen.
+The Zone Window of a pile: a graveyard, an exile or a library. A click on the pile opens it and a second closes it. A graveyard or exile is a grid of Card Faces, the newest card first; a library is one row, its top card on the left, with a card back for each card the Hero does not know. While the Hero searches their library it is a grid with every card face up, those the search may find first (game ADR 0058). A card in one that a decision can choose glows and is clicked there, and while one can be, its pile glows too. A Pile Window opened to choose a target closes once the target is chosen.
 _Avoid_: Zone viewer, graveyard viewer, pile popup
 
 **Player Panel**:
@@ -443,7 +443,7 @@ The window over the battlefield that asks which Mode of a Modal Spell is cast, o
 _Avoid_: Mode menu, charm picker, choose-one dialog
 
 **Surveil Window**:
-The window where the Hero surveils (game ADR 0069), titled "Surveil N" for the number of cards surveilled. It opens by itself left of the piles, three cards wide, with the cards face up in one row, leftmost on top of the library, and "Graveyard" baked into its bottom edge (game ADR 0085); it has no close button. A drag orders the row, a click selects a card (white, the others green), and Graveyard flies the selected card to the Hero's Graveyard pile. Only Done on the Pass Button answers. A scry opens it too, titled "Scry N", its button reading "Bottom", which flies the selected card onto the Library pile instead, each card sent going under everything (game ADR 0069's addendum).
+The window where the Hero surveils (game ADR 0069), titled "Surveil N" for the number of cards surveilled. It opens by itself left of the piles, three cards wide, with the cards face up in one row, leftmost on top of the library, and "Graveyard" baked into its bottom edge (game ADR 0085); it has no close button. A drag orders the row, a click selects a card (white, the others green), and Graveyard flies the selected card to the Hero's Graveyard pile. Only Done on the Pass Button answers. A scry opens it too, titled "Scry N", its button reading "Bottom", which flies the selected card onto the Library pile instead, each card sent going under everything (game ADR 0069's addendum). An explore that reveals a nonland card opens it as well, titled "Explore", with that one card (engine ADR 0090).
 _Avoid_: Surveil dialog, scry window (it is the same window), Library window (that shows the whole library)
 
 **Look Window**:
@@ -501,7 +501,7 @@ The layer of the Encounter Screen, over every window, where Card Flights are dra
 _Avoid_: Flight director, flight manager, animation layer
 
 **Pacing**:
-The wait before the Villain's next answer is shown, so the Hero can read the last one: at the Blazing Game Speed, half a second after an action, about a quarter after tapping for mana, and none after a pass that showed nothing. Thinking counts toward it. A step of the turn is also shown for at least a tenth of a second, again at Blazing, before the game leaves it, whoever is passing. And nothing leaves the stack sooner than the Hangtime after it was first shown there.
+The wait before the Villain's next answer is shown, so the Hero can read the last one: at the Blazing Game Speed, half a second after an action, a fifth after tapping for mana, and none after a pass that showed nothing. Thinking counts toward it. A step of the turn is also shown for at least a tenth of a second, again at Blazing, before the game leaves it, whoever is passing. And nothing leaves the stack sooner than the Hangtime after it was first shown there.
 
 **Hangtime**:
 The least time a spell or ability, either player's, cast, activated or triggered, is shown on the stack before it resolves or otherwise leaves: half a second at the Blazing Game Speed, twice the time a land takes to tap. It holds back only what would take something off the stack, so the Villain thinks during it and a pass that resolves nothing is made at once.
@@ -572,15 +572,15 @@ The words on a card for what its abilities do. They are generated from the abili
 _Avoid_: Oracle text (the real card's), description, tooltip
 
 **Glow**:
-The colored outline on everything a Pending Decision can choose: orange-red for targets, blue for mana sources, gold for attackers and blockers to choose, purple for abilities to activate, green for anything else (cards that can be cast or played, among others). What Auto-tap would tap, in the Tap Preview, or has still to tap while it pays glows pink, and takes no click for it. Something that offers two kinds of thing glows in both colors, split: the first along the top and left, the second along the bottom and right. A permanent with a mana ability and another ability is purple and blue; a card in hand that can be cast and has an ability used from there is green and purple. Whatever a click answers something on always glows. A creature that is attacking or blocking glows gold too, until combat ends, though no decision offers it and it takes no click for it; where a decision offers something on it as well, its Glow is split, that color first and gold second. It eases in and out rather than popping.
+The colored outline on everything a Pending Decision can choose: orange-red for targets, blue for mana sources, gold for attackers and blockers to choose, purple for abilities to activate, green for anything else (cards that can be cast or played, among others). A thing among the Hero's Card Picks glows white, and so does the card selected in a Surveil Window or a Look Window. What Auto-tap would tap, in the Tap Preview, or has still to tap while it pays glows pink, and takes no click for it. Something that offers two kinds of thing glows in both colors, split: the first along the top and left, the second along the bottom and right. A permanent with a mana ability and another ability is purple and blue; a card in hand that can be cast and has an ability used from there is green and purple. Whatever a click answers something on always glows. A creature that is attacking or blocking glows gold too, until combat ends, though no decision offers it and it takes no click for it; where a decision offers something on it as well, its Glow is split, that color first and gold second. It eases in and out rather than popping.
 _Avoid_: Highlight, selection, halo
 
 **Info Panel**:
-The bordered, Dither Shaded box at the left end of the hand's strip, between the Hero's panel and the Hand Strip, 360 wide and as tall as the strip (ADR 0066). Centered in it, it says what the Hero is being asked and what is still owed while paying, and, in red above its Answer Row, why their last answer was refused. Its Answer Row holds the answers of a question or one action. While a "you may" is asked it reads "[ability]: [what yes does]?" (ADR 0060); while a ward cost is asked, and while it is paid, "Pay ward for [the warded permanent]:" with the cost still to pay after it on the same line (ADR 0062); while an X is asked, "Pay {X} for [the source]?" (ADR 0063); while a land being played may be paid for to enter untapped, "Have [the land] enter untapped?", with the cost, "Pay 2 life", as the left answer of its Answer Row (ADR 0067); while a spell resolving asks a color or odd or even, "Choose a color for [the spell]" or "Choose odd or even for [the spell]", and while a spell being cast asks one Mode or both, "Choose one or both for [the spell]" (game ADR 0120). It is dim while nothing is asked, and its border flashes white once when a question other than priority arrives. While the cursor is on an Option Menu row it shows that row in full in place of everything else.
+The bordered, Dither Shaded box at the left end of the hand's strip, between the Hero's panel and the Hand Strip, 360 wide and as tall as the strip (ADR 0066). Centered in it, it says what the Hero is being asked and what is still owed while paying, and, in red above its Answer Row, why their last answer was refused. Its Answer Row holds the answers of a question or one action. While a "you may" is asked it reads "[ability]: [what yes does]?" (ADR 0060); while a ward cost is asked, and while it is paid, "Pay ward for [the warded permanent]:" with the cost still to pay after it on the same line (ADR 0062); while an X is asked, "Pay {X} for [the source]?" (ADR 0063), or "Choose {X} for [the spell]" as a spell with X is cast (engine ADR 0076); while a land being played may be paid for to enter untapped, "Have [the land] enter untapped?", with the cost, "Pay 2 life", as the left answer of its Answer Row (ADR 0067); while a spell resolving asks a color or odd or even, "Choose a color for [the spell]" or "Choose odd or even for [the spell]", and while a spell being cast asks one Mode or both, "Choose one or both for [the spell]" (game ADR 0120). It is dim while nothing is asked, and its border flashes white once when a question other than priority arrives. While the cursor is on an Option Menu row it shows that row in full in place of everything else.
 _Avoid_: Prompt bar, status line, message box
 
 **Pass Button**:
-The gray, shaded button at the right end of the hand's strip, opposite the Info Panel and as wide, which is always there (ADR 0066). It reads what it does in large type with the key that presses it under it, smaller: "Pass Priority" over "SPACE". With priority it passes; while attackers, blockers, a division of damage, an order of triggers or cards to discard are being chosen it confirms that choice instead ("Attack with 2"); while the Modes of a spell that may choose more than one are picked it reads "Confirm modes" and gives them; while a question with a Selected Answer is asked it reads that answer ("Yes", "No", "Pay {2}", "Red", "Even") and gives it; while such a question has no Selected Answer it reads "Choose an answer", with no key, and cannot be pressed; at any other time it cannot be pressed, and is gray and blank. Its border flashes white once whenever it becomes one that can be pressed. It was over the Info Panel until 13l, and on the Hero's panel until 13g.
+The gray, shaded button at the right end of the hand's strip, opposite the Info Panel and as wide, which is always there (ADR 0066). It reads what it does in large type with the key that presses it under it, smaller: "Pass Priority" over "SPACE". With priority it passes; while attackers, blockers, a division of damage or counters, an order of triggers, cards to discard or find, up to some number of targets, or permanents to pay a cost with or untap are being chosen it confirms that choice instead ("Attack with 2"); while the Hero surveils, scries, explores or looks at cards it reads "Done" and gives what they chose; while a new target for a copied spell is asked it reads "Keep" and keeps the one it has; while the Modes of a spell that may choose more than one are picked it reads "Confirm modes" and gives them; while a question with a Selected Answer is asked it reads that answer ("Yes", "No", "Pay {2}", "Red", "Even") and gives it; while such a question has no Selected Answer it reads "Choose an answer", with no key, and cannot be pressed; at any other time it cannot be pressed, and is gray and blank. Its border flashes white once whenever it becomes one that can be pressed. It was over the Info Panel until 13l, and on the Hero's panel until 13g.
 _Avoid_: Confirm button, OK button, next button
 
 **Steel Frame**:
@@ -588,7 +588,7 @@ How a button is drawn: a ring of light steel three pixels thick with a dark line
 _Avoid_: Border, outline, bevel, button skin
 
 **Steel Rim**:
-How a window with no border of its own is edged: three bands three pixels wide, near-black outside and in with dark steel between, its corners stepped four deep as a Steel Frame's are and never rounded, round a face Dither Shaded in the window's warm dark gray. The main menu's window and its dialogs, the Spoils window, the Pause Menu and the encounter's ending banner have it. A Zone Window keeps its border in its zone's tint, and the deckbuilder's question prompt its thin gray edge.
+How a window with no border of its own is edged: three bands three pixels wide, near-black outside and in with dark steel between, its corners stepped four deep as a Steel Frame's are and never rounded, round a face Dither Shaded in the window's warm dark gray. The main menu's window and its dialogs, the windows of Choose your Hero and Choose your Packs, the Spoils window, the Trove's, the Collection Window, the Pause Menu and the encounter's ending banner have it, and so do the panes of a Workshop and of a Chaos Node's scene. A Zone Window keeps its border in its zone's tint, and the deckbuilder's question prompt its thin gray edge.
 _Avoid_: Window border, window frame (a Steel Frame is a button's), outline
 
 **Answer Row**:
@@ -600,7 +600,7 @@ The answer of a "you may", a ward cost, an X, a color or odd or even that is lit
 _Avoid_: Default answer, highlighted answer, focus
 
 **Portrait**:
-The 32 × 32 pixel picture of a player on their panel, drawn six screen pixels to each of its own with hard edges, with the life total in its corner. It is what glows and is clicked when its player can be chosen. Every Portrait but a placeholder has a Pain Portrait, and one drawn after a Magic character a Blink Portrait too. A Villain's is drawn after a character in a Magic card's art, turned to face the front, and a Named Hero's after its planeswalker in the same way; the Custom Hero's are a set of their own. Until Heroes have their own, the Hero's is Urza, Academy Headmaster's; for testing, every Villain without a Portrait of its own, and one met outside a run, has Charmed Stray's.
+The 32 × 32 pixel picture of a player on their panel, drawn six screen pixels to each of its own with hard edges, with the life total in its corner. It is what glows and is clicked when its player can be chosen. Every Portrait but a placeholder has a Pain Portrait, and one drawn after a Magic character a Blink Portrait too. A Villain's is drawn after a character in a Magic card's art, turned to face the front, and a Named Hero's after its planeswalker in the same way; the Custom Hero's are a set of their own. Outside a run the Hero's is Urza, Academy Headmaster's; for testing, every Villain without a Portrait of its own, and one met outside a run, has Charmed Stray's.
 _Avoid_: Avatar, icon, face (a Card Face or Battlefield Face is a card's)
 
 **Pain Portrait**:
@@ -640,7 +640,7 @@ The box at the top left of the battlefield, above the Info Panel and as wide, th
 _Avoid_: Hold indicator, priority badge
 
 **Combat Selection**:
-The Hero's half-made answer to declaring attackers, declaring blockers or dividing combat damage: what they have clicked so far, before they confirm it. It is thrown away when the decision changes.
+The Hero's half-made answer to declaring attackers, declaring blockers, dividing combat damage or making a Division among targets (ADR 0113): what they have clicked so far, before they confirm it. It is thrown away when the decision changes.
 _Avoid_: Pending attack, draft, staging
 
 **Block Line**:
@@ -652,7 +652,7 @@ The "− 3 +" on a creature, or on a player's portrait, that says how much comba
 _Avoid_: Spinner, counter (a rules term), slider
 
 **Share Chip**:
-The dark chip on a target of a spell on the stack that divides among its targets, saying what that target was given: "+2" for counters, "3" for damage (ADR 0113). It comes and goes with the target's dashed Stack Mark.
+The dark chip on a target of a spell on the stack that divides among its targets, saying what that target was given: "+2" for counters, "3" for damage (ADR 0113). It comes and goes with the target's dashed Stack Mark, and a target player's is on their portrait.
 _Avoid_: Share badge, division tag
 
 **Option Menu**:
@@ -660,7 +660,7 @@ The dropdown that opens where a card was clicked when the click could mean more 
 _Avoid_: Ability menu, context menu, popup
 
 **Pause Menu**:
-The fixed window that Escape opens and closes on every screen but the main menu, over the battlefield in an encounter. While it is open nothing in the encounter moves or can be clicked. It offers Resume, Concede, Settings, Report a Bug, Report Dumb AI, Quit to main menu and Abandon Run. Away from an encounter it has no Concede; outside a run, on Choose your Hero and once a run has ended, it has no Abandon Run; Report Dumb AI shows only once the run has played an encounter; and only a playtest build has the two reports. Where a window that Escape closes is open, Escape closes that first. Quitting keeps the run saved, and an encounter quit starts over on Continue; Abandon Run, once confirmed, ends the run as lost and deletes its save. In a run, the Run Seed is shown at its foot. Settings is a page of its own, which holds the Game Speed, Auto-pass and Auto-tap, the Fullscreen box, the dropdown of the Window Sizes, and the Controls button that opens the Controls Page.
+The fixed window that Escape opens and closes on every screen but the main menu, over the battlefield in an encounter. While it is open nothing in the encounter moves or can be clicked. It offers Resume, Concede, Settings, Report a Bug, Report Dumb AI, Quit to main menu and Abandon Run. Away from an encounter it has no Concede; outside a run, on Choose your Hero and once a run has ended, it has no Abandon Run; Report Dumb AI shows only once the run has played an encounter; and only a playtest build has the two reports. Where a window that Escape closes is open, Escape closes that first. Quitting keeps the run saved, and an encounter quit starts over on Continue; Abandon Run, once confirmed, ends the run as lost and deletes its save. In a run, the Run Seed is shown at its foot. Settings is a page of its own, which holds the Game Speed, Auto-pass and Auto-tap, the Fullscreen box, the dropdown of the Window Sizes, the Controls button that opens the Controls Page, a button that opens the Run Logs' folder and, in a playtest build, the box that shares Run Logs.
 _Avoid_: Escape menu, options screen, system menu
 
 **Window Size**:
@@ -672,7 +672,7 @@ The scrim over everything right of the sidebar through the pregame, with the Her
 _Avoid_: Mulligan screen, pregame dialog, hand viewer
 
 **Card Picks**:
-The Hero's half-made choice of cards from their hand, before they confirm it: which to put on the bottom after keeping, or which to discard. The cards are given in the order picked. It is thrown away when the decision changes.
+The Hero's half-made choice of one or more things, before they confirm it: cards of their hand to put on the bottom after keeping or to discard, permanents a cost or an effect asks for, cards a search finds, or up to some number of targets, players included. They are given in the order picked. It is thrown away when the decision changes.
 _Avoid_: Selection (a Combat Selection is the combat one), checklist, picked cards
 
 **Card Face**:
@@ -708,7 +708,7 @@ The 16 × 16 pixel picture on a Keyword Chip that identifies its keyword.
 _Avoid_: Sprite, glyph, symbol (mana symbols are a different thing)
 
 **Inspector**:
-Where one card is read in full, down the side of the screen, in an encounter (the pregame included) and in the deckbuilder, laid out alike in both. It shows the card's Card Face and, under it, its Card Text and a second panel: its State Information in an encounter, its Mods in the deckbuilder. While Reminders is pressed, its Reminders stand in place of both. In an encounter it takes the sidebar's place while a card is pinned, or while nothing is pinned and the cursor has stayed on a face-up card a moment, held a moment after the cursor leaves it; in the deckbuilder it is always there and shows the Pinned card, or the card under the cursor while none is pinned. An ability on the stack is read as the card it came from. A pinned Emblem is shown on its Emblem Face, its name and Emblem Picture with no border, and a pinned Potion as its Potion Icon enlarged, with its name and a type line of its Rarity and "Potion", such as "Rare Potion"; either has its Card Text under it and Reminders, but no View Original or State Information.
+Where one card is read in full, down the side of the screen, in an encounter (the pregame included) and in the deckbuilder, laid out alike in both. A Store and the Collection Window have the deckbuilder's. It shows the card's Card Face and, under it, its Card Text and a second panel: its State Information in an encounter, its Mods in the deckbuilder. While Reminders is pressed, its Reminders stand in place of both. In an encounter it takes the sidebar's place while a card is pinned, or while nothing is pinned and the cursor has stayed on a face-up card a moment, held a moment after the cursor leaves it; in the deckbuilder it is always there and shows the Pinned card, or the card under the cursor while none is pinned. An ability on the stack is read as the card it came from. A pinned Emblem is shown on its Emblem Face, its name and Emblem Picture with no border, and a pinned Potion as its Potion Icon enlarged, with its name and a type line of its Rarity and "Potion", such as "Rare Potion"; either has its Card Text under it and Reminders, but no View Original or State Information.
 _Avoid_: Card viewer, tooltip, preview (a Tap Preview is a different thing), zoom
 
 **Pinned card**:
@@ -736,7 +736,7 @@ How scarce a card, a Potion or a Mod is: Common, Uncommon, Rare, Mythic, then Po
 _Avoid_: Tier (a part of a run), quality, grade
 
 **Rarity Odds**:
-How likely each Rarity is to come up at a Tier: one table, from Common to Mythic, that a Store's cards, its Potions and the Mods its cards carry all share, and that the Spoils' Items and the Trove draw from too. A later Tier makes rarer things likelier. Power-9 and Unique never come up by them.
+How likely each Rarity is to come up at a Tier: one table, from Common to Mythic, that a Store's cards, its Potions and the Mods its cards carry all share, and that a Workshop's Mods, the Spoils' Items and the Trove draw from too. A later Tier makes rarer things likelier. Power-9 and Unique never come up by them.
 _Avoid_: Drop rates, loot table
 
 **Divider**:

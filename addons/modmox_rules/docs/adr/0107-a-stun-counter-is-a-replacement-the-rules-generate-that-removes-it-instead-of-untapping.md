@@ -14,4 +14,4 @@ Two alternatives were rejected. Checking for stun counters where the untap step 
 
 `AbilityText` says "put a stun counter on it" from `MmCounter.label()`, as for the other kinds. How a stun counter is drawn is game ADR 0108.
 
-Left out until a card needs them (ADR 0001): counters of other kinds, counters on players, and stun counters put on a permanent that is not tapped by the same effect, though they already work.
+Left out until a card needs them (ADR 0001): counters of other kinds, and counters on players. The Hex Sleepy puts one on a permanent the same effect does not tap: "Whenever this creature becomes tapped, put a stun counter on this creature."

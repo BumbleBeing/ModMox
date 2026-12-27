@@ -8,7 +8,7 @@ Tokens came on the card track with Prideful Parent (engine ADR 0044), and a toke
 
 **A token that leaves the battlefield fades where it stood.** It ceases to exist (CR 704.5d), so it has nowhere to fly to: Card Flights makes no route for a zone change with no card (`MmGameObject.NO_CARD`), and Face Motion's ghost fades it in its place, as for any permanent that leaves with nowhere to fly (ADR 0027). The graveyard pile never counts it. Flying it to the graveyard and fading it there was the other choice, which shows a dying token as a card that went somewhere. A new token fades in at its place, as any new permanent does, with nothing added.
 
-Left for when a card needs it: a token with rules text of its own, which its Card Face already prints, and drawing the creating card's link to its tokens.
+Left for when a card needs it: drawing the creating card's link to its tokens. A token with rules text of its own, such as a Treasure, has come since, and its Card Face prints it.
 
 ## Addendum: a flip token's art is cut to its art panel
 
@@ -18,7 +18,7 @@ Scryfall prints Role tokens two to a flip card, such as "Wicked // Cursed", and 
 
 The Sorcerer Role came with Seer's Greaves, whose Emblem makes it, and Scryfall prints it only below the Monster Role, on "Monster // Sorcerer". A flip card's art crop holds only its upper face, so for a token that is the lower face (`TokenArt.is_lower_face()`) the art tool downloads the whole card (Scryfall's "png"), turns it upside down so that face reads upright, and cuts its art panel (`TokenArt.lower_face_art_of()`, `FLIP_LOWER_ART_PANEL`, measured from Monster // Sorcerer as fractions of the whole card). The lower face is not printed quite as the upper is turned over: its panel lies 5 pixels left of the upper face's and 32 below it, so it has a constant of its own rather than the upper face's.
 
-A token's art was found through the first printing of a card that makes it, and an Emblem has no printing. So the art tool also reads every Token Definition in `content/tokens/` that no card makes, searches Scryfall for tokens holding the name it is printed under (`TokenArt.search_query()`: a Role's less "Role"), keeps those named as it is (`TokenArt.named_as()`, the same match a card's related parts get), and takes the first printing of those (FirstPrinting). The name settles which token it is only for a predefined token (CR 111.10), such as a Role; a creature token no card makes would be matched by its name alone, so its power, toughness and color are left to be checked by eye until one comes.
+A token's art was found through the first printing of a card that makes it, and an Emblem has no printing. So the art tool also reads every Token Definition in `content/tokens/` that no card makes, searches Scryfall for tokens holding the name it is printed under (`TokenArt.search_query()`: a Role's less "Role"), keeps those named as it is (`TokenArt.named_as()`, the same match a card's related parts get), and takes the first printing of those (FirstPrinting). The name settles which token it is only for a predefined token (CR 111.10), such as a Role; a creature token no card makes, such as the Spirit the Mod Haunted makes, is matched by its name alone, so its power, toughness and color are checked by eye.
 
 ## Addendum: a printing that swapped its faces' pictures
 

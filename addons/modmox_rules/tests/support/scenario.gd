@@ -3669,6 +3669,22 @@ static func clarion(card_name: String = "Clarion") -> MmCardDefinition:
 	return creature(card_name, 2, 2, [triggered(nth_spell(2), [gain_life(1, you())])])
 
 
+## "If it was the [param nth] spell you cast this turn" (CR 601.2i, 603.4), as Codespell
+## Cleric's enters trigger says of the spell its permanent was.
+static func nth_spell_cast(nth: int) -> NthSpellCastThisTurnCondition:
+	var condition: NthSpellCastThisTurnCondition = NthSpellCastThisTurnCondition.new()
+	condition.nth = nth
+	return condition
+
+
+## A 1/1 creature costing {0} with Codespell Cleric's ability: "When this creature enters, if
+## it was the second spell you cast this turn, put a +1/+1 counter on target creature."
+static func cleric(card_name: String = "Cleric") -> MmCardDefinition:
+	return creature(card_name, 1, 1, [triggered(enters(IsSourceFilter.new()),
+		[put_counters(MmCounter.Kind.PLUS_ONE_PLUS_ONE, 1, targeted(0))],
+		[target(of_type(MmCardTypes.CardType.CREATURE))], nth_spell_cast(2))])
+
+
 # --- Card track: casting this spell, and copying spells -----------------------------------
 
 
@@ -4950,6 +4966,14 @@ static func free_onslaught(card_name: String = "Onslaught") -> MmCardDefinition:
 		[divided_damage(targeted(0))])
 
 
+## A sorcery costing {0} after Forked Bolt: "Forked Bolt deals 2 damage divided as you choose
+## among one or two targets." Its targets are any target, players too (engine ADR 0115's
+## third addendum).
+static func free_forked_bolt(card_name: String = "Forked Bolt") -> MmCardDefinition:
+	return sorcery(card_name, mana_cost(0), [divided(one_or_two_targets(any_target().filter), constant(2))],
+		[divided_damage(targeted(0))])
+
+
 ## Answers the pending division with [param shares], one for each target in the order
 ## chosen.
 static func divide(engine: MmEngine, shares: Array[int]) -> String:
@@ -5171,3 +5195,27 @@ static func put_from_hand_on_bottom() -> PutFromHandOnBottomCost:
 static func free_prophecy(card_name: String = "Prophecy", amount: int = 3) -> MmCardDefinition:
 	return instant(card_name, mana_cost(0), [target(of_type(MmCardTypes.CardType.CREATURE))],
 		[deal_damage(amount, targeted(0)), may_pay(put_from_hand_on_bottom(), draw_cards(1, you()))])
+
+
+# --- Card track: "If a permanent was returned this way" -----------------------------------------
+
+
+## "A permanent was returned this way" (CR 608.2c, engine ADR 0080's sixth addendum).
+static func returned_this_way() -> ReturnedThisWayCondition:
+	return ReturnedThisWayCondition.new()
+
+
+## A 1/1 Faerie Rogue flier costing {0} after Nurturing Pixie: "When this creature enters,
+## return up to one target non-Faerie, nonland permanent you control to its owner's hand. If a
+## permanent was returned this way, put a +1/+1 counter on this creature."
+static func pixie(card_name: String = "Pixie") -> MmCardDefinition:
+	var mine: ControlledByFilter = ControlledByFilter.new()
+	mine.whose = MmTrigger.Whose.YOU
+	var returnable: AllOfFilter = all_of([IsPermanentFilter.new(), is_not(has_subtype("Faerie")),
+		is_not(of_type(MmCardTypes.CardType.LAND)), mine])
+	var returning: TriggeredAbility = triggered(enters(IsSourceFilter.new()), [return_to_hand(targeted(0)),
+		if_then(returned_this_way(), put_counters(MmCounter.Kind.PLUS_ONE_PLUS_ONE, 1, SourceSelection.new()))],
+		[up_to_targets(returnable, 1)])
+	var definition: MmCardDefinition = creature(card_name, 1, 1, [FlyingAbility.new(), returning])
+	definition.subtypes = ["Faerie", "Rogue"]
+	return definition

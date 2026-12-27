@@ -68,6 +68,7 @@ const PRINTED: Dictionary[String, String] = {
 	"augury_owl": "Flying\nWhen this creature enters, scry 3.",
 	"auriok_glaivemaster": "As long as this creature is equipped, it gets +1/+1 and has first strike.",
 	"auspicious_arrival": "Target creature gets +2/+2 until end of turn. Create a Clue token.",
+	"aviary_mechanic": "When this creature enters, you may return another permanent you control to its owner's hand.",
 	"awaken_the_inferno": "Awaken the Inferno deals 6 damage to target creature an opponent controls. Put a +1/+1 counter on up to one target creature you control.\nBasic landcycling {2}",
 	"bake_into_a_pie": "Destroy target creature. Create a Food token.",
 	"baleful_eidolon": "Bestow {4}{B}\nDeathtouch\nEnchanted creature gets +1/+1. Enchanted creature has deathtouch.",
@@ -76,12 +77,14 @@ const PRINTED: Dictionary[String, String] = {
 	"bark_of_doran": "Equipped creature gets +0/+1.\n"
 		+ "As long as equipped creature's toughness is greater than its power, it assigns combat damage equal to its toughness rather than its power.\n"
 		+ "Equip {1}",
+	"barrage_of_expendables": "{R}, Sacrifice a creature: This enchantment deals 1 damage to any target.",
 	"bastion_of_remembrance": "When this enchantment enters, create a 1/1 white Human Soldier creature token.\nWhenever a creature you control dies, each opponent loses 1 life. You gain 1 life.",
 	"bat_whisperer": "When this creature enters, if an opponent lost life this turn, create a 1/1 black Bat creature token with flying.",
 	"battlegrowth": "Put a +1/+1 counter on target creature.",
 	"bayou_groff": "As an additional cost to cast this spell, sacrifice a creature or pay {3}.",
 	"beanstalk_wurm": "Reach",
 	"become_brutes": "One or two target creatures each gain haste until end of turn. For each of those creatures, create a Monster Role token attached to it.",
+	"beetleback_chief": "When this creature enters, create two 1/1 red Goblin creature tokens.",
 	"benalish_marshal": "Each other creature you control gets +1/+1.",
 	"betrayers_bargain": "As an additional cost to cast this spell, sacrifice a creature or enchantment or pay {2}.\nBetrayer's Bargain deals 5 damage to target creature. If it would die this turn, exile it instead.",
 	"bishop_of_rebirth": "Vigilance\nWhenever this creature attacks, you may return target creature card with mana value 3 or less from your graveyard to the battlefield.",
@@ -104,6 +107,7 @@ const PRINTED: Dictionary[String, String] = {
 	"brimaz_king_of_oreskos": "Vigilance\n"
 		+ "Whenever this creature attacks, create a 1/1 white Cat Soldier creature token with vigilance that's attacking.\n"
 		+ "Whenever this creature blocks a creature, create a 1/1 white Cat Soldier creature token with vigilance that's blocking that creature.",
+	"brimstone_volley": "Brimstone Volley deals 3 damage to any target. If a creature died this turn, Brimstone Volley deals 5 damage to that player or creature instead.",
 	"brinebarrow_intruder": "Flash\nWhen this creature enters, target creature an opponent controls gets -2/-0 until end of turn.",
 	"brineborn_cutthroat": "Flash\nWhenever you cast a spell during an opponent's turn, put a +1/+1 counter on this creature.",
 	"bring_to_trial": "Exile target creature with power 4 or greater.",
@@ -129,6 +133,7 @@ const PRINTED: Dictionary[String, String] = {
 		+ "Enchanted creature doesn't untap during its controller's untap step.",
 	"carapace_forger": "This creature gets +2/+2 as long as you control three or more artifacts.",
 	"caravan_vigil": "Search your library for a basic land card, reveal it, put it into your hand, then shuffle. You may put that card onto the battlefield instead of putting it into your hand if a creature died this turn.",
+	"cartouche_of_solidarity": "Enchant creature you control\nWhen this Aura enters, create a 1/1 white Warrior creature token with vigilance.\nEnchanted creature gets +1/+1. Enchanted creature has first strike.",
 	"cast_out": "Flash\nWhen this enchantment enters, exile target nonland permanent an opponent controls until this enchantment leaves the battlefield.\nCycling {W}",
 	"celebrity_fencer": "Whenever another creature you control enters, put a +1/+1 counter on this creature.",
 	"celestial_ancient": "Flying\nWhenever you cast an enchantment spell, put a +1/+1 counter on each creature you control.",
@@ -155,6 +160,7 @@ const PRINTED: Dictionary[String, String] = {
 	"closing_statement": "This spell costs {2} less to cast during your end step.\nDestroy target creature you don't control. Put a +1/+1 counter on up to one target creature you control.",
 	"cloud_of_faeries": "Flying\nWhen this creature enters, untap up to two lands.\nCycling {2}",
 	"cloudfin_raptor": "Flying, evolve",
+	"codespell_cleric": "Vigilance\nWhen this creature enters, if it was the second spell you cast this turn, put a +1/+1 counter on target creature.",
 	"cogwork_wrestler": "Flash\nWhen this creature enters, target creature an opponent controls gets -2/-0 until end of turn.",
 	"combat_courier": "{2}, Sacrifice this creature: Draw a card.\nUnearth {U}",
 	"commune_with_spirits": "Look at the top four cards of your library. You may reveal an enchantment or land card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.",
@@ -297,6 +303,7 @@ const PRINTED: Dictionary[String, String] = {
 	"fog": "Prevent all combat damage that would be dealt this turn.",
 	"food_coma": "When this enchantment enters, exile target creature an opponent controls until this enchantment leaves the battlefield. Create a Food token.",
 	"forgeborn_oreads": "Whenever this creature or another enchantment you control enters, this creature deals 1 damage to any target.",
+	"forked_bolt": "Forked Bolt deals 2 damage divided as you choose among one or two targets.",
 	"foul_play": "Destroy target creature with power 2 or less. Create a Clue token.",
 	"foulmire_knight": "Deathtouch",
 	"freeze_in_place": "Tap target creature an opponent controls. Put three stun counters on it. Scry 2.",
@@ -320,6 +327,7 @@ const PRINTED: Dictionary[String, String] = {
 	"generous_pup": "Vigilance\nWhenever one or more +1/+1 counters are put on this creature, put a +1/+1 counter on each other creature you control. This ability triggers only once each turn.",
 	"generous_visitor": "Whenever you cast an enchantment spell, put a +1/+1 counter on target creature.",
 	"geothermal_bog": "This land enters tapped.\n{T}: Add {B}.\n{T}: Add {R}.",
+	"ghirapur_gearcrafter": "When this creature enters, create a 1/1 colorless Thopter artifact creature token with flying.",
 	"ghost_lantern": "Whenever a creature you control dies, put a +1/+1 counter on equipped creature.\nEquip {1}",
 	"giant_growth": "Target creature gets +3/+3 until end of turn.",
 	"giant_spider": "Reach",
@@ -359,6 +367,7 @@ const PRINTED: Dictionary[String, String] = {
 	"hard_hitting_question": "Target creature you control deals damage to target creature an opponent controls equal to its power.",
 	"hardened_tactician": "{1}, Sacrifice a token: Draw a card.",
 	"harried_dronesmith": "At the beginning of combat on your turn, create a 1/1 colorless Thopter artifact creature token with flying. It gains haste until end of turn. Sacrifice it at the beginning of your next end step.",
+	"harried_spearguard": "Haste\nWhen this creature dies, create a 1/1 black Rat creature token with \"This token can't block.\"",
 	"harvester_of_souls": "Deathtouch\nWhenever another nontoken creature dies, you may draw a card.",
 	"haunt_the_network": "Create two 1/1 colorless Thopter artifact creature tokens with flying. Target opponent loses X life, where X is the number of artifacts you control. You gain X life, where X is the number of artifacts you control.",
 	"haunted_mire": "This land enters tapped.\n{T}: Add {B}.\n{T}: Add {G}.",
@@ -385,6 +394,7 @@ const PRINTED: Dictionary[String, String] = {
 	"impact_tremors": "Whenever a creature you control enters, this enchantment deals 1 damage to each opponent.",
 	"iroass_blessing": "Enchant creature you control\nWhen this Aura enters, this Aura deals 4 damage to target creature an opponent controls.\nEnchanted creature gets +1/+1.",
 	"krenkos_command": "Create two 1/1 red Goblin creature tokens.",
+	"kruin_striker": "Whenever another creature you control enters, this creature gets +1/+0 and gains trample until end of turn.",
 	"lava_coil": "Lava Coil deals 4 damage to target creature. If it would die this turn, exile it instead.",
 	"lilysplash_mentor": "Reach\n{1}{G}{U}: Exile another target creature you control. Return the exiled card to the battlefield under its owner's control with a +1/+1 counter on it. Activate only as a sorcery.",
 	"lorescale_coatl": "Whenever you draw a card, put a +1/+1 counter on this creature.",
@@ -542,7 +552,8 @@ const PRINTED: Dictionary[String, String] = {
 	"myr_scrapling": "Sacrifice this creature: Put a +1/+1 counter on target creature.",
 	"myrsmith": "Whenever you cast an artifact spell, you may pay {1}. If you do, create a 1/1 colorless Myr artifact creature token.",
 	"mystic_monastery": "This land enters tapped.\n{T}: Add {U}, {R}, or {W}.",
-	"nephalia_smuggler": "{3}{U}, {T}: Exile another target creature you control. Return the exiled card to the battlefield under its owner's control.",
+	"neighborhood_guardian": "Whenever another creature you control with power 2 or less enters, target creature you control gets +1/+1 until end of turn.",
+	"nephalia_smuggler": "{3}{U}, {T}: Exile another target creature you control. Return the exiled card to the battlefield under your control.",
 	"network_disruptor": "Flying\nWhen this creature enters, tap target permanent.",
 	"neutralize": "Counter target spell.\nCycling {2}",
 	"niblis_of_frost": "Flying, prowess\nWhenever you cast an instant or sorcery spell, tap target creature an opponent controls. That creature doesn't untap during its controller's next untap step.",
@@ -551,6 +562,7 @@ const PRINTED: Dictionary[String, String] = {
 	"nishoba_brawler": "Trample\nThis creature's power is equal to the number of basic land types among lands you control.",
 	"no_one_left_behind": "This spell costs {3} less to cast if it targets a creature with mana value 3 or less.\nReturn target creature card from your graveyard to the battlefield.",
 	"nomad_outpost": "This land enters tapped.\n{T}: Add {R}, {W}, or {B}.",
+	"novice_inspector": "When this creature enters, create a Clue token.",
 	"nyleas_presence": "Enchant land\nWhen this Aura enters, draw a card.\nEnchanted land is every basic land type in addition to its other types.",
 	"nyxborn_rollicker": "Bestow {1}{R}\nEnchanted creature gets +1/+1.",
 	"nyx_herald": "At the beginning of combat on your turn, target enchanted creature or enchantment creature you control gets +1/+1 and gains trample until end of turn.",
@@ -601,6 +613,7 @@ const PRINTED: Dictionary[String, String] = {
 	"plundering_pirate": "When this creature enters, create a Treasure token.",
 	"pointed_discussion": "Draw two cards. You lose 2 life. Create a Blood token.",
 	"poisoners_apprentice": "When this creature enters, target creature an opponent controls gets -4/-4 until end of turn if you gained life this turn.",
+	"poised_practitioner": "Whenever you cast your second spell each turn, put a +1/+1 counter on this creature. Scry 1.",
 	"portable_hole": "When this artifact enters, exile target nonland permanent an opponent controls with mana value 2 or less until this artifact leaves the battlefield.",
 	"powerstone_fracture": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nDestroy target creature.",
 	"prey_upon": "Target creature you control fights target creature you don't control.",
@@ -643,6 +656,9 @@ const PRINTED: Dictionary[String, String] = {
 	"samite_healer": "{T}: Prevent the next 1 damage that would be dealt to any target this turn.",
 	"sanctum_gargoyle": "Flying\nWhen this creature enters, you may return target artifact card from your graveyard to your hand.",
 	"sandsteppe_citadel": "This land enters tapped.\n{T}: Add {W}, {B}, or {G}.",
+	"sandsteppe_outcast": "When this creature enters, choose one —\n"
+		+ "• Put a +1/+1 counter on this creature.\n"
+		+ "• Create a 1/1 white Spirit creature token with flying.",
 	"sanguine_evangelist": "Battle cry\n"
 		+ "When this creature enters, create a 1/1 black Bat creature token with flying.\n"
 		+ "When this creature dies, create a 1/1 black Bat creature token with flying.",
@@ -661,6 +677,7 @@ const PRINTED: Dictionary[String, String] = {
 	"scythecat_cub": "Trample\nWhenever a land you control enters, put a +1/+1 counter on target creature you control. "
 		+ "If this is the second time this ability has resolved this turn, double the number of +1/+1 counters on that creature instead.",
 	"seam_rip": "When this enchantment enters, exile target nonland permanent an opponent controls with mana value 2 or less until this enchantment leaves the battlefield.",
+	"sear": "Sear deals 4 damage to target creature.",
 	"seaside_citadel": "This land enters tapped.\n{T}: Add {G}, {W}, or {U}.",
 	"secrets_of_the_key": "Create a Clue token. If this spell was cast from a graveyard, create two Clue tokens instead.\n"
 		+ "Flashback {3}{U}",
@@ -680,6 +697,7 @@ const PRINTED: Dictionary[String, String] = {
 	"shimmer_dragon": "Flying\nThis creature has hexproof as long as you control four or more artifacts.\nTap two untapped artifacts you control: Draw a card.",
 	"shivan_dragon": "Flying\n{R}: This creature gets +1/+0 until end of turn.",
 	"shock": "Shock deals 2 damage to any target.",
+	"shocking_sharpshooter": "Reach\nWhenever another creature you control enters, this creature deals 1 damage to target opponent.",
 	"shore_up": "Target creature you control gets +1/+1 and gains hexproof until end of turn. Untap it.",
 	"short_sword": "Equipped creature gets +1/+1.\nEquip {1}",
 	"silent_departure": "Return target creature to its owner's hand.\nFlashback {4}{U}",
@@ -708,8 +726,10 @@ const PRINTED: Dictionary[String, String] = {
 	"starport_security": "{3}{W}, {T}: Tap another target creature. This ability costs {2} less to activate if you control a creature with a +1/+1 counter on it.",
 	"steppe_lynx": "Whenever a land you control enters, this creature gets +2/+2 until end of turn.",
 	"stifle": "Counter target activated or triggered ability.",
+	"stockpiling_celebrant": "When this creature enters, you may return another target nonland permanent you control to its owner's hand. If you do, scry 2.",
 	"strangle": "Strangle deals 3 damage to target creature.",
 	"strength_of_the_coalition": "Kicker {2}{W}\nTarget creature you control gets +2/+2 until end of turn. If it was kicked, put a +1/+1 counter on each creature you control.",
+	"stroke_of_midnight": "Destroy target nonland permanent. Its controller creates a 1/1 white Human creature token.",
 	"sunlit_marsh": "This land enters tapped.\n{T}: Add {W}.\n{T}: Add {B}.",
 	"sunspear_shikari": "As long as this creature is equipped, it has first strike and lifelink.",
 	"supply_drop": "Flash\nWhen this artifact enters, target creature you control gets +2/+2 until end of turn.\n{4}, {T}, Sacrifice this artifact: Draw a card.",
@@ -835,6 +855,7 @@ const PRINTED_ADVENTURES: Dictionary[String, String] = {
 	"belunas_gatekeeper": "Return target creature you don't control with mana value 3 or less to its owner's hand.",
 	"bonecrusher_giant": "Damage can't be prevented this turn. Stomp deals 2 damage to any target.",
 	"callous_sell_sword": "Target creature you control deals damage to any other target equal to its power. Sacrifice it.",
+	"cheeky_house_mouse": "Target creature you control gets +1/+1 and gains \"This creature can't be blocked by creatures with power 3 or greater.\" until end of turn.",
 	"conceited_witch": "Create a Wicked Role token attached to target creature you control.",
 	"faerie_guidemother": "Target creature gets +2/+1 and gains flying until end of turn.",
 	"fell_horseman": "Return target creature card from your graveyard to your hand.",
@@ -874,6 +895,7 @@ const OVERLOADED: Dictionary[String, String] = {
 	"deep_analysis": "Each player draws two cards.\nFlashback—{1}{U}, Pay 3 life",
 	"defiant_strike": "Each creature gets +1/+0 until end of turn. Draw a card.",
 	"destroy_evil": "Choose one —\n• Destroy each creature with toughness 4 or greater.\n• Destroy each enchantment.",
+	"forked_bolt": "Forked Bolt deals 2 damage to each creature and each player.",
 	"gaeas_might": "Each creature gets +X/+X until end of turn, where X is the number of basic land types among lands you control.",
 	"giant_growth": "Each creature gets +3/+3 until end of turn.",
 	"gideons_reproach": "Gideon's Reproach deals 4 damage to each attacking or blocking creature.",
@@ -1482,6 +1504,15 @@ func test_one_or_two_targets_that_each_deal_damage_equal_to_their_power() -> voi
 	assert_eq(_text(clobber), "Tap one or two target untapped creatures you control. They each deal damage to target creature an opponent controls equal to their power.")
 	assert_eq(AbilityText.up_to_targets_words(2, 1), "one or two targets")
 	assert_eq(AbilityText.up_to_targets_words(2), "up to two targets")
+
+
+func test_damage_divided_among_one_or_two_of_any_target_names_no_noun() -> void:
+	# Forked Bolt's Oracle wording (CR 115.4, engine ADR 0115's third addendum): "any target"
+	# has no noun, so neither has "one or two targets".
+	var bolt: MmCardDefinition = Scenario.free_forked_bolt()
+
+	assert_eq(_text(bolt), "Forked Bolt deals 2 damage divided as you choose among one or two targets.")
+	assert_eq(_text(Scenario.overloaded(bolt)), "Forked Bolt deals 2 damage to each creature and each player.")
 
 
 func test_undying_is_a_keyword_each_instance_of_which_is_printed() -> void:

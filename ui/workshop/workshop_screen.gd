@@ -17,7 +17,7 @@ extends GoodsScreen
 ## Choose a Card, off while its price cannot be paid, and Duplication's open the Collection
 ## Window for their use; once the visit's Duplication is used, its panel reads Sold. Sell
 ## Cards opens the Collection Window for a sale, as the Store's does (changed after milestone
-## 29); Satchel the Satchel over the Workshop, which buys every Item from it; Deckbox the
+## 29); Satchel the Satchel over the Workshop, which buys every Item but a Unique Mod from it; Deckbox the
 ## Deckbox, which closes back here; and Leave the Stage Map. It takes the mouse only.
 ##
 ## --workshop opens the Workshop of a debug run (--run-seed=N, --stage=red, --tier=N as the

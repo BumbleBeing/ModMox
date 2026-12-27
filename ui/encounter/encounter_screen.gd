@@ -372,6 +372,7 @@ func _ready() -> void:
 		var panel: PlayerPanel = PlayerPanel.new(player_id, "Hero" if player_id == HERO else "Villain")
 		panel.mana_pressed.connect(_answer)
 		panel.player_clicked.connect(_answer)
+		panel.player_picked.connect(_on_player_picked)
 		panel.emblems_pressed.connect(_toggle_emblems.bind(player_id))
 		panel.potions_pressed.connect(_toggle_potions)
 		panel.stop_toggled.connect(func(step: MmTurn.Step) -> void: _presenter.toggle_stop(player_id, step))
@@ -2209,6 +2210,32 @@ func _concede() -> void:
 	set_paused(false)
 
 
+## A player's portrait was clicked while "up to" targets are picked, as Forked Bolt's "one or
+## two targets": that player is picked or let go, as a permanent is, and the pick that leaves
+## nothing more to pick answers (game ADR 0022's addendum).
+func _on_player_picked(player_id: int) -> void:
+	if _is_paused or not _picks.is_targeting():
+		return
+	var was_picked: bool = _picks.is_player_picked(player_id)
+	if _picks.toggle_player(player_id):
+		if not was_picked and _picks.has_nothing_left_to_pick():
+			_confirm_picks()
+		else:
+			_redraw()
+
+
+## While "up to" targets are picked, a player picked glows white on their portrait, and one
+## that can no longer be picked not at all, as a permanent does (game ADR 0022's addendum).
+func _mark_picked_players(glow: DecisionClicks) -> void:
+	if not _picks.is_targeting():
+		return
+	for player_id: int in glow.pickable_players:
+		if _picks.is_player_picked(player_id):
+			glow.picked_players.append(player_id)
+		elif not _picks.can_pick_player(player_id):
+			glow.players.erase(player_id)
+
+
 ## A permanent that a click answers something on was clicked: one answer is given at once,
 ## and several open the Option Menu where the cursor is (A285, A286).
 func _on_object_clicked(object_id: int) -> void:
@@ -2334,6 +2361,7 @@ func _redraw() -> void:
 		for permanent: MmObjectView in view.battlefield:
 			if _is_fighting(permanent):
 				glow.glow_in_combat(permanent.id)
+	_mark_picked_players(glow)
 	_clicks = glow
 	var regions: Dictionary[String, Rect2] = EncounterLayout.regions(size)
 	_regions = regions
@@ -2947,12 +2975,26 @@ func _change_amount(index: int, change: int) -> void:
 
 
 ## With trample the attacked player is given damage too: their stepper is on their portrait.
+## So is a target player's, while a spell's division among its targets is answered, with the
+## white outline each of its targets has (game ADR 0113's addendum).
 func _add_player_stepper() -> void:
+	if _selection.is_dividing_targets():
+		var targets: Array[MmReference] = _selection.recipients()
+		for index: int in targets.size():
+			if targets[index].is_player():
+				var target_portrait: Panel = _panels[targets[index].id].portrait()
+				BorderEffects.add_pointer(target_portrait, target_portrait.size)
+				_add_portrait_stepper(targets[index].id, index)
+		return
 	var divide: DivideCombatDamageDecision = _snapshot.decision as DivideCombatDamageDecision
 	if divide == null or not _selection.is_active() or not divide.includes_player():
 		return
 	var index: int = divide.recipients.size() - 1
-	var player_id: int = divide.recipients[index].id
+	_add_portrait_stepper(divide.recipients[index].id, index)
+
+
+## A stepper for recipient [param index] of the division, on [param player_id]'s portrait.
+func _add_portrait_stepper(player_id: int, index: int) -> void:
 	var portrait: Panel = _panels[player_id].portrait()
 	var stepper: DamageStepper = _stepper(index, EncounterLayout.stepper_rect(portrait.size))
 	portrait.add_child(stepper)
@@ -3392,7 +3434,7 @@ func _show_picks() -> void:
 	if _picks.is_targeting():
 		_panels[HERO].show_undo(_picks.can_undo() or (_snapshot.can_undo and not _snapshot.is_villain_thinking))
 		_show_confirm(_picks.targets_confirm_text(), _picks.is_complete(), _picks.can_undo())
-		_info.show_prompt("%s (%d of %d)" % [InfoPrompt.of(_snapshot.decision, _snapshot.view).text, _picks.picked().size(),
+		_info.show_prompt("%s (%d of %d)" % [InfoPrompt.of(_snapshot.decision, _snapshot.view).text, _picks.picked_count(),
 			_picks.count()])
 		return
 	if _picks.is_picking_permanents():
@@ -3724,7 +3766,7 @@ func _mark_asked_targets() -> void:
 
 
 ## Where a spell's targets carry its Stack Mark, each it divides among carries a chip with
-## its share too (game ADR 0113).
+## its share too (game ADR 0113), a target player on their portrait (its addendum).
 func _show_shares(item: StackItem) -> void:
 	for target_id: int in item.target_shares:
 		if _faces.has(target_id):
@@ -3733,6 +3775,12 @@ func _show_shares(item: StackItem) -> void:
 				item.target_shares[target_id], item.divides_damage))
 			if not _marked.has(face):
 				_marked.append(face)
+	for player_id: int in item.player_shares:
+		var portrait: Panel = _panels[player_id].portrait()
+		portrait.add_child(DamageStepper.share_chip(EncounterLayout.stepper_rect(portrait.size),
+			item.player_shares[player_id], item.divides_damage))
+		if not _marked.has(portrait):
+			_marked.append(portrait)
 
 
 ## While each player sacrifices, or keeps one, in turn, what the effect is already bound to

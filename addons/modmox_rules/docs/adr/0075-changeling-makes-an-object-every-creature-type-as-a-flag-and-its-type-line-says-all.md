@@ -8,7 +8,7 @@ Universal Automaton brings changeling: "Changeling (This card is every creature 
 
 **Its type line says (All).** `CardLook.type_line_texts()` gives the type line in runs: any subtypes that are not creature types, then "(All)" in a run of its own, drawn in `CardLook.EVERY_CREATURE_TYPE_COLOR` rather than black, as the user asked. Universal Automaton reads "Artifact Creature — (All)": Shapeshifter is a creature type, so it is part of the All. Changeling needs no Keyword Chip, by the user's choice, so it has no Keyword Icon and no Reminder. It prints "Changeling" in the rules text.
 
-Left out until a card needs it (ADR 0001): an effect that gives an object every creature type, or changeling, for a while (Amoeboid Changeling, Maskwood Nexus), which would be a layer 4 continuous effect that sets the flag (built for the Mutable Mod: see the addendum on every creature type for a while); and Kindred cards with changeling, since the engine has no Kindred type.
+Left out until a card needs it (ADR 0001): an effect that gives an object every creature type, or changeling, for a while (Amoeboid Changeling, Maskwood Nexus), which would be a layer 4 continuous effect that sets the flag (built for the Mutable Mod: see the addendum on every creature type for a while); and Kindred cards with changeling (Kindred has been a card type since ADR 0114).
 
 
 ## Addendum: devoid

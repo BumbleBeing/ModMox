@@ -212,7 +212,8 @@ func villain_agent(log_folder: String = "") -> MmAgent:
 	var agent: AiAgent = AiAgent.new(profile, AiAgent.Mode.FULL, level)
 	if log_folder == "":
 		return agent
-	return AiLoggingAgent.begin(log_folder, encounter_seed, agent, Time.get_datetime_string_from_system())
+	return AiLoggingAgent.begin(log_folder, encounter_seed, agent, Time.get_datetime_string_from_system(),
+		Time.get_ticks_msec)
 
 
 ## An Emblem with the abilities of a card in Content, and nothing else (ADR 0011).

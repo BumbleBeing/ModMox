@@ -69,6 +69,13 @@ var players: Dictionary[int, Kind] = {}
 var pool_answers: Dictionary[MmMana.Type, int] = {}
 ## Player ID → the answer clicking that player's panel gives.
 var player_answers: Dictionary[int, int] = {}
+## The players a click on whose portrait picks them, or lets them go, as one of several
+## targets rather than answering: Forked Bolt's "one or two targets" (engine ADR 0115's third
+## addendum, game ADR 0022's addendum). Each glows as a target in [member players].
+var pickable_players: Array[int] = []
+## Of [member pickable_players], those the Hero has picked so far: the screen fills them in
+## from its CardPicks, and each glows white, as a picked permanent does.
+var picked_players: Array[int] = []
 
 ## Mana types whose pool button glows without taking a press: what Auto-tap is about to
 ## spend from the pool.
@@ -162,10 +169,16 @@ static func of(decision: MmPendingDecision, view: MmPlayerView) -> DecisionClick
 		# pick that leaves nothing more to pick or by the pass button. Cards in a graveyard,
 		# as Blood Fountain's, are picked in its window, which opens by itself (game ADR
 		# 0032's addendum).
+		# A player, as Forked Bolt's "one or two targets" may be, is picked on their portrait
+		# (game ADR 0022's addendum), and never taken for the object with the same ID number.
 		var candidates: Array[MmReference] = (decision as ChooseTargetsDecision).candidates
 		var targetable: Array[int] = []
 		for candidate: MmReference in candidates:
-			targetable.append(candidate.id)
+			if candidate.is_player():
+				clicks.players[candidate.id] = Kind.TARGET
+				clicks.pickable_players.append(candidate.id)
+			else:
+				targetable.append(candidate.id)
 		clicks._add_ids(targetable, Kind.TARGET)
 		clicks._find_piles(candidates, view)
 	elif decision is ChoosePermanentsDecision:

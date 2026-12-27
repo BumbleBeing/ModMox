@@ -39,6 +39,22 @@ func test_it_goes_under_every_card_already_in_the_library() -> void:
 	assert_eq(engine.game_state().characteristics_of(bottom).name, "Ogre")
 
 
+func test_both_players_know_the_card_they_saw_go_there() -> void:
+	# Game ADR 0032: a card put into a library from a zone everyone sees is known to everyone.
+	var engine: MmEngine = _engine()
+	var ogre: int = _kill_ogre(engine)
+
+	assert_eq(_colos_aimed_at(engine, ogre), "")
+	assert_eq(Scenario.resolve_stack(engine), "")
+
+	var bottom: MmGameObject = engine.villain().library.objects().back()
+	assert_true(bottom.is_known_to(engine.villain().id))
+	assert_true(bottom.is_known_to(engine.hero().id))
+	engine.game_state().perform(ShuffleEvent.new(engine.villain().library))
+	assert_false(bottom.is_known_to(engine.villain().id), "A shuffle forgets it.")
+	assert_false(bottom.is_known_to(engine.hero().id))
+
+
 func test_the_card_is_a_new_object_in_the_library_and_keeps_what_it_last_looked_like() -> void:
 	# ADR 0008, CR 608.2h.
 	var engine: MmEngine = _engine()

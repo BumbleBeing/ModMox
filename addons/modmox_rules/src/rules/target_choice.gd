@@ -90,6 +90,11 @@ static func division_decision(state: MmGameState, player_id: int, stack_object_i
 	var lethal: Array[int] = []
 	if is_damage:
 		for target: MmReference in chosen:
+			if target.is_player():
+				# CR 704.5a, engine ADR 0115's third addendum: a player with 0 life or less
+				# loses, so what is lethal to them is the life they have.
+				lethal.append(maxi(state.player(target.id).life, 1))
+				continue
 			var creature: MmGameObject = state.object(target.id)
 			lethal.append(maxi(state.characteristics_of(creature).toughness - creature.damage_marked, 1))
 	return DivideAmongTargetsDecision.new(player_id, stack_object_id, index, amount, chosen, is_damage, lethal, kind)

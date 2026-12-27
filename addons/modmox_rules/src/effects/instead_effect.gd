@@ -14,11 +14,17 @@ extends MmEffect
 @export var instead: MmEffect
 
 
+## The effect that happens: [member instead] while the condition holds, [member effect]
+## otherwise.
+func happening(state: MmGameState, context: MmEffectContext) -> MmEffect:
+	return instead if condition.is_true(state, context) else effect
+
+
 ## The decision of the effect that happens, as that effect asks it, as Lofty Denial's
 ## "counter that spell unless its controller pays {4} instead" asks the spell's controller
 ## whether to pay {4}. The other effect's decision is never asked.
 func decision_as_it_begins(state: MmGameState, context: MmEffectContext, stack_object_id: int) -> MmPendingDecision:
-	return _happening(state, context).decision_as_it_begins(state, context, stack_object_id)
+	return happening(state, context).decision_as_it_begins(state, context, stack_object_id)
 
 
 ## Which effect happens, then that effect's own numbers (CR 608.2h). The first number is 1
@@ -63,9 +69,3 @@ func adds_mana() -> bool:
 ## happens is asked, so a payment of the other is never made.
 func is_unless_paid() -> bool:
 	return effect.is_unless_paid() or instead.is_unless_paid()
-
-
-## The effect that happens: [member instead] while the condition holds, [member effect]
-## otherwise.
-func _happening(state: MmGameState, context: MmEffectContext) -> MmEffect:
-	return instead if condition.is_true(state, context) else effect

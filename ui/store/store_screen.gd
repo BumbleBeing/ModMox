@@ -13,7 +13,7 @@ extends GoodsScreen
 ## A click on a good selects it: it rises and its Buy shows under it, off while it cannot be
 ## afforded; a click on it again, or on nothing, lets it go. Buy buys it: the gold counts
 ## down, a Sold space takes its place, and nothing else moves. Sell Cards opens the Collection
-## Window, Satchel the Satchel over the Store, where the Store buys every Item from it,
+## Window, Satchel the Satchel over the Store, where the Store buys every Item but a Unique Mod from it,
 ## Deckbox the Deckbox, which closes back here, and Leave the Stage Map. There is no
 ## shopkeeper, and it takes the mouse only.
 ##

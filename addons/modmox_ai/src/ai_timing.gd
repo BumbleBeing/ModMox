@@ -50,14 +50,20 @@ const COMBAT_STEPS: Array[MmTurn.Step] = [
 ## [param effects] with each "you may" (MayEffect), "you may pay {X}" (MayPayXEffect,
 ## ADR 0061), "you may [cost]" (MayPayEffect, ADR 0076) and "if [condition]" (IfEffect)
 ## replaced by the effect it offers, so a spell or ability is read as doing what it may do
-## (CR 603.5).
-static func unwrapped(effects: Array[MmEffect]) -> Array[MmEffect]:
+## (CR 603.5). "[effect]. If [condition], [instead] instead." (InsteadEffect) is replaced by
+## the one that would happen in [param state], for a [param context] read from the stack, and
+## without a state by its plain effect, whose Timing Tag is the same on every card so far.
+static func unwrapped(effects: Array[MmEffect], state: MmGameState = null, context: MmEffectContext = null) -> Array[MmEffect]:
 	var found: Array[MmEffect] = []
 	for effect: MmEffect in effects:
 		var offered: MmEffect = effect
-		while offered is MayEffect or offered is MayPayXEffect or offered is MayPayEffect or offered is IfEffect:
+		while offered is MayEffect or offered is MayPayXEffect or offered is MayPayEffect or offered is IfEffect \
+				or offered is InsteadEffect:
 			if offered is IfEffect:
 				offered = (offered as IfEffect).effect
+			elif offered is InsteadEffect:
+				var either: InsteadEffect = offered as InsteadEffect
+				offered = either.effect if state == null else either.happening(state, context)
 			elif offered is MayPayEffect:
 				offered = (offered as MayPayEffect).effect
 			else:
@@ -104,10 +110,72 @@ static func lasts_the_turn(effects: Array[MmEffect]) -> bool:
 
 ## Whether [param effects] harm what they reach, so they are aimed at the other player's
 ## permanents: removal, a counter, or a tap, which keeps a creature from blocking or
-## attacking. A tap keeps its tag: it is not removal.
-static func is_harmful(effects: Array[MmEffect]) -> bool:
+## attacking. So is taking power or toughness away from the target of requirement
+## [param target_index], or of any with -1, as Grasp of Darkness does, and making the player it
+## targets sacrifice, as Chainer's Edict does. Those and a tap keep their tag: they are not
+## removal. Returning a permanent to its owner's hand depends on whose it may be
+## (returns_target()).
+static func is_harmful(effects: Array[MmEffect], target_index: int = -1) -> bool:
 	var tag: Tag = tag_of_effects(effects)
-	return tag == Tag.REMOVAL or tag == Tag.COUNTER or taps(effects)
+	if tag == Tag.REMOVAL or tag == Tag.COUNTER or taps(effects):
+		return true
+	if shrinks_target(effects, target_index):
+		return true
+	for effect: MmEffect in unwrapped(effects):
+		var forced: SacrificeEffect = effect as SacrificeEffect
+		if forced != null and _reaches_target(forced.players, target_index):
+			return true
+	return false
+
+
+## Whether [param effects] only take power or toughness away (shrinks()) from the target of
+## requirement [param target_index], or of any with -1.
+static func shrinks_target(effects: Array[MmEffect], target_index: int = -1) -> bool:
+	for effect: MmEffect in unwrapped(effects):
+		var created: CreateContinuousEffect = effect as CreateContinuousEffect
+		if created != null and shrinks(created.continuous) and _reaches_target(created.continuous.affected, target_index):
+			return true
+	return false
+
+
+## Whether [param effects] return the target of requirement [param target_index], or of any
+## with -1, to its owner's hand. A permanent returned is a loss for whoever controls it, and a
+## card returned from a graveyard, as by Raise Dead, a gain, so what it is worth is read from
+## what may be chosen (AiAgent._returns_a_permanent()).
+static func returns_target(effects: Array[MmEffect], target_index: int = -1) -> bool:
+	for effect: MmEffect in unwrapped(effects):
+		var returning: ReturnToHandEffect = effect as ReturnToHandEffect
+		if returning != null and _reaches_target(returning.selection, target_index):
+			return true
+	return false
+
+
+## Whether [param selection] is the target chosen for requirement [param target_index], or
+## for any with -1.
+static func _reaches_target(selection: MmSelection, target_index: int) -> bool:
+	var targeted: TargetSelection = selection as TargetSelection
+	return targeted != null and (target_index == -1 or targeted.target_index == target_index)
+
+
+## Whether [param continuous] only takes power or toughness away (layer 7c, CR 613.4c), as
+## -4/-4 and -2/-0 do. +1/-1, as Desperate Measures gives, is a trade that may be for its
+## controller's own creature.
+static func shrinks(continuous: MmContinuousEffect) -> bool:
+	var change: ModifyPowerToughnessContinuousEffect = continuous as ModifyPowerToughnessContinuousEffect
+	if change == null:
+		return false
+	var power: int = _direction_of(change.power)
+	var toughness: int = _direction_of(change.toughness)
+	return mini(power, toughness) < 0 and maxi(power, toughness) <= 0
+
+
+## Whether adding [param value] lowers a number (-1), leaves it as it is (0) or raises it (1).
+## "-X", as in Black Sun's Twilight, is 0 minus a value (DifferenceValue).
+static func _direction_of(value: MmValue) -> int:
+	if value is ConstantValue:
+		return signi((value as ConstantValue).value)
+	var difference: DifferenceValue = value as DifferenceValue
+	return -1 if difference != null and _direction_of(difference.minuend) <= 0 else 1
 
 
 ## Whether any of [param effects] taps: worth something only in a fight this turn or the

@@ -1,0 +1,24 @@
+name: Brimstone Volley
+mana_cost: {2}{R}
+types: Instant
+rarity: common
+
+ability: Spell
+  target:
+    filter: AnyOf
+      filter: IsPlayer
+        whose: any
+      filter: HasCardType
+        card_type: creature
+    among: players_and_permanents
+  effect: Instead
+    condition: DiedThisTurn
+      filter: HasCardType
+        card_type: creature
+      whose: any
+    effect: DealDamage
+      amount: 3
+      recipients: Target
+    instead: DealDamage
+      amount: 5
+      recipients: Target

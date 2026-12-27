@@ -1,6 +1,6 @@
 # Updates without a new download: a proposal
 
-Proposed on 2026-12-14, for agreement. The version rule and `PatchLoader` are agreed and recorded (game ADR 0132, the roadmap's "Updates without a new download", and Release, Patch and Base Version in `GLOSSARY.md`), and `PatchLoader` is being built. The rest, how a Patch is fetched, waits for agreement here; once agreed, it moves into those documents and this file is deleted.
+Proposed on 2026-12-14, for agreement. The version rule and `PatchLoader` are agreed and recorded (game ADR 0132, the roadmap's "Updates without a new download", and Release, Patch and Base Version in `GLOSSARY.md`), and `PatchLoader` is built (`run/patch_loader.gd`). The rest, how a Patch is fetched, waits for agreement here; once agreed, it moves into those documents and this file is deleted.
 
 ## What the test showed
 

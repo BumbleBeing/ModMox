@@ -28,7 +28,7 @@ extends Control
 ## through the Run itself for a sale.
 ##
 ## Opened at a shop, each entry the shop buys has a sell button at its right, "Sell" with the
-## coin and what the shop pays: either shop buys every Item (ADR 0070; a Store bought no Mod
+## coin and what the shop pays: either shop buys every Item but a Unique Mod (ADR 0070; a Store bought no Mod
 ## until the change after milestone 29). The first click turns it into "Confirm", the cursor leaving turns it back, and the
 ## second click sells one of the Item: its count drops, or its entry goes with the last of it,
 ## and the last of a Worn Armor sold leaves its Armor Slot empty. A click on a sell button

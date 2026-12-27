@@ -362,11 +362,21 @@ func test_selling_the_last_of_a_worn_armor_takes_it_off() -> void:
 	assert_null(run.held_armor.worn_in(cuirass.slot))
 
 
-## Agreed at the milestone's start: a Workshop pays for a Unique Mod what it pays for a Mythic
-## one, until milestone 27 gives a Unique Mod a price.
-func test_a_unique_mod_sells_as_a_mythic() -> void:
-	assert_eq(Prices.sale_of_item(Sample.mod("Unique Mod", Mod.Rarity.UNIQUE)),
-		Prices.sale_of_item(Sample.mod("Mythic Mod", Mod.Rarity.MYTHIC)))
+## Milestone 27 (ADRs 0029 and 0070): a Unique Mod has no price, so neither shop buys one.
+func test_neither_shop_buys_a_unique_mod() -> void:
+	var mirroring: Mod = load(MODS % "mirroring") as Mod
+	assert_eq(mirroring.rarity, Mod.Rarity.UNIQUE)
+
+	for run: Run in [_at_a_store(4), _at_a_workshop(4)] as Array[Run]:
+		var held: int = run.held_mods.count_of(mirroring)
+		assert_gt(held, 0, "a debug run holds one")
+		var gold: int = run.gold
+
+		assert_false(run.can_sell_item(mirroring))
+		assert_ne(run.sell_item(mirroring), "")
+
+		assert_eq(run.held_mods.count_of(mirroring), held)
+		assert_eq(run.gold, gold)
 
 
 ## WR7: moving on forgets the Workshop; the next one rolls a stock of its own, with its own

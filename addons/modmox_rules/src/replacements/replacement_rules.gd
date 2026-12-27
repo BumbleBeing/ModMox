@@ -44,7 +44,8 @@ static func automatic_choice(choices: Array[ActiveReplacementEffect]) -> ActiveR
 
 
 ## CR 616.1: the player affected by [param event] chooses: a player being dealt damage, or
-## the controller of the object being dealt damage or destroyed.
+## the controller of the object being dealt damage or destroyed, or of the permanent an object
+## entering the battlefield would be.
 static func affected_player_id(state: MmGameState, event: MmEvent) -> int:
 	var damage: DamageEvent = event as DamageEvent
 	if damage != null:
@@ -59,7 +60,13 @@ static func affected_player_id(state: MmGameState, event: MmEvent) -> int:
 		return created.player_id  # CR 616.1: the controller of the token it would be.
 	var moved: ZoneChangeEvent = event as ZoneChangeEvent
 	assert(moved != null, "No player is affected by %s." % event.describe())
-	return state.object(moved.object_id).controller_id
+	return moved.arriving_controller_id(state)
+
+
+## The ability that asks whether to pay for [param entering] to enter untapped, read where it
+## is now, standing for what it would have on the battlefield (CR 614.12, ADR 0052), or null.
+static func entry_payment_of(state: MmGameState, entering: MmGameObject) -> AsEntersPayOrEntersTappedAbility:
+	return state.characteristics_of(entering).ability_of(AsEntersPayOrEntersTappedAbility) as AsEntersPayOrEntersTappedAbility
 
 
 ## The effects the game rules generate for [param event]: a stun counter's, for a permanent

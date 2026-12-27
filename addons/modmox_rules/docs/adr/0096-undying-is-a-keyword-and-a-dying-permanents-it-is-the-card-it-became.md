@@ -10,7 +10,7 @@ Butcher Ghoul brought undying (CR 702.93a): "When this creature dies, if it had 
 
 The Agent's block planner counts a blocker that would come back as it died, one with undying and no +1/+1 counters, as surviving the block (`AiBoardEvaluator.comes_back_when_it_dies()`): the Combat Oracle stops at combat damage and never resolves the trigger, so it sees the creature die. The answer is worked out from the creature's abilities, a "dies" ability of its own that returns the card it became, whose "if" holds now, so a Modification that gives or takes undying changes it. Attacking with such a creature is left to the attack planner as it is.
 
-Left out until a card needs them (ADR 0001): persist (the same with -1/-1 counters), "return it to the battlefield under your control", and the Attack Planner counting an attacker that would come back.
+Left out until a card needs them (ADR 0001): persist (the same with -1/-1 counters), and the Attack Planner counting an attacker that would come back.
 
 ## Addendum: "this" is also the card a source became
 

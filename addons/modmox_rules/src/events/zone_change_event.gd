@@ -54,6 +54,10 @@ var exiled_on_adventure: bool = false
 var is_bestowed: bool = false
 ## For a card cast for its overload cost (CR 702.96a, engine ADR 0126): marks the spell.
 var is_overloaded: bool = false
+## For a card entering the battlefield: the player it enters under (CR 110.2), when an effect
+## puts it there "under your control", or MmGameState.NO_PLAYER for the usual one. Read it
+## through arriving_controller_id().
+var controller_on_arrival: int = MmGameState.NO_PLAYER
 ## For a card entering the battlefield: the counters it enters with (CR 122.6), on it as it
 ## arrives so that its "enters" abilities see them.
 var counters_on_arrival: Dictionary[MmCounter.Kind, int] = {}
@@ -115,6 +119,7 @@ func copy(state: MmGameState) -> ZoneChangeEvent:
 	same.exiled_on_adventure = exiled_on_adventure
 	same.is_bestowed = is_bestowed
 	same.is_overloaded = is_overloaded
+	same.controller_on_arrival = controller_on_arrival
 	same.counters_on_arrival = counters_on_arrival.duplicate()
 	same.tapped_on_arrival = tapped_on_arrival
 	same.attacking_on_arrival = attacking_on_arrival
@@ -125,6 +130,13 @@ func copy(state: MmGameState) -> ZoneChangeEvent:
 	same.entry_cost_paid = entry_cost_paid
 	same.revealed = revealed
 	return same
+
+
+## Who will control what this move puts onto the battlefield (CR 110.2, 614.12): the player
+## [member controller_on_arrival] names, or else a spell's controller, or a card's owner. Ask
+## only before the move is performed.
+func arriving_controller_id(state: MmGameState) -> int:
+	return state.object(object_id).controller_id if controller_on_arrival == MmGameState.NO_PLAYER else controller_on_arrival
 
 
 func apply(state: MmGameState) -> void:
@@ -161,6 +173,8 @@ func apply(state: MmGameState) -> void:
 	to_zone.insert(arriving, position)
 	new_object_id = arriving.id
 	leaving.record_became(arriving.id)  # Engine ADR 0096: "return it".
+	if controller_on_arrival != MmGameState.NO_PLAYER and to_zone_kind == MmZone.Kind.BATTLEFIELD:
+		arriving.enter_under(controller_on_arrival)
 	if leaving.is_token:
 		# CR 111.7: a token that leaves the battlefield moves like a card, and is still a
 		# token where it lands until state-based actions see it there (CR 704.5d).
@@ -175,10 +189,13 @@ func apply(state: MmGameState) -> void:
 		arriving.become_copy()
 	if to_zone_kind == MmZone.Kind.EXILE and exiled_with_object_id != 0:
 		arriving.record_exiled_with(exiled_with_object_id, exiled_until_source_leaves)
-	if to_zone_kind == MmZone.Kind.LIBRARY and from_zone_kind == MmZone.Kind.HAND:
-		# Whoever held the card knows where it went, until the library is shuffled.
-		# Later: a card put there from a zone everyone sees, when a card does that.
-		arriving.make_known_to(from_owner_id)
+	if to_zone_kind == MmZone.Kind.LIBRARY and from_zone_kind != MmZone.Kind.LIBRARY:
+		# Until the library is shuffled, whoever saw the card go there knows where it is:
+		# the player whose hand held it, or, from a zone everyone sees, every player (game
+		# ADR 0032).
+		for player: MmPlayer in state.players:
+			if from_zone_kind != MmZone.Kind.HAND or player.id == from_owner_id:
+				arriving.make_known_to(player.id)
 	if (revealed or was_revealed_top) and to_zone_kind == MmZone.Kind.HAND:
 		for player: MmPlayer in state.players:
 			if player.id != to_owner_id:
@@ -201,6 +218,11 @@ func apply(state: MmGameState) -> void:
 		arriving.record_cast_from(from_zone_kind)  # CR 601.2a
 	if reason == Reason.CAST and from_zone_kind == MmZone.Kind.LIBRARY:
 		arriving.record_cast_from_library()  # ADR 0054
+	if reason == Reason.RESOLVED and from_zone_kind == MmZone.Kind.STACK and to_zone_kind == MmZone.Kind.BATTLEFIELD \
+			and leaving.cast_from_zone_kind != MmGameObject.NOT_CAST:
+		# CR 608.3, engine ADR 0083's fifth addendum: the permanent a cast spell becomes keeps
+		# which spell it was. A copy was never cast (CR 707.10), so its token keeps none.
+		arriving.record_cast_spell(leaving.id)
 	for kind: MmCounter.Kind in counters_on_arrival:
 		arriving.put_counters(kind, counters_on_arrival[kind])
 	if tapped_on_arrival and to_zone_kind == MmZone.Kind.BATTLEFIELD:
@@ -236,5 +258,6 @@ func describe() -> String:
 	return "%s%s: object %d (card %d) from %s to %s%s%s%s%s as object %d" % [
 		Reason.find_key(reason), "" if can_be_regenerated else " (can't be regenerated)", object_id, card_id,
 		MmZone.describe_zone(from_zone_kind, from_owner_id), MmZone.describe_zone(to_zone_kind, to_owner_id),
-		(" tapped" if tapped_on_arrival else "") + (" attacking" if attacking_on_arrival else ""), chosen, attached,
+		(" tapped" if tapped_on_arrival else "") + (" attacking" if attacking_on_arrival else "")
+			+ ("" if controller_on_arrival == MmGameState.NO_PLAYER else " under player %d" % controller_on_arrival), chosen, attached,
 		exiled_with, new_object_id]

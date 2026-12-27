@@ -183,7 +183,7 @@ func apply_answer(decision: MmPendingDecision, answer: Variant) -> void:
 		_legends_kept.append((decision as ChooseLegendToKeepDecision).candidate_ids[answer as int])  # next_decision() carries on.
 	elif decision is ChooseReplacementEffectDecision:
 		_state.choose_replacement_effect(answer as int)  # next_decision() carries on from here.
-	elif decision is ChooseYesOrNoDecision and (decision as ChooseYesOrNoDecision).entering_object_id != 0:
+	elif _land_entering_id != 0:
 		_finish_playing_land(answer as int == ChooseYesOrNoDecision.Choice.YES)
 	elif decision is ChooseObjectDecision and _cast != null:
 		_cast.apply_answer(decision, answer)  # Engine ADR 0086: a cost's choice, such as which card to exile.
@@ -575,32 +575,40 @@ func _may_cast(player: MmPlayer, card: MmGameObject, as_adventure: bool = false,
 		return false
 	# CR 601.2g-h, engine ADR 0093's addendum: a permanent tapped for a cost can't be tapped
 	# for its mana too, so the cast is offered only if both can be paid together.
+	var taps: Array[TapCreaturesCost] = _taps_among(costs)
+	var kept: Array[int] = []
+	return taps.is_empty() or _pays_mana_beside_taps(player.id, card, to_pay, taps, 0, improvises, convokes, kept)
+
+
+## Each cost of [param costs] that taps permanents, once for every permanent it taps.
+static func _taps_among(costs: Array[MmCost]) -> Array[TapCreaturesCost]:
 	var taps: Array[TapCreaturesCost] = []
 	for cost: MmCost in costs:
 		var tapping: TapCreaturesCost = cost as TapCreaturesCost
 		if tapping != null:
 			for _picked: int in tapping.count:
 				taps.append(tapping)
-	var kept: Array[int] = []
-	return taps.is_empty() or _pays_mana_beside_taps(player.id, card, to_pay, taps, improvises, convokes, kept)
+	return taps
 
 
-## Whether [param to_pay] can be paid with permanents of [param player_id]'s other than
-## those [param taps] tap: [param taps] holds each tap cost once for every permanent it taps,
-## and [param kept] the permanents chosen for the first of them so far. Every choice is tried,
-## in ID order within each cost, until one leaves the mana payable (ManaPayment.can_afford()).
-func _pays_mana_beside_taps(player_id: int, card: MmGameObject, to_pay: MmManaCost, taps: Array[TapCreaturesCost],
-		improvises: bool, convokes: bool, kept: Array[int]) -> bool:
+## Whether [param to_pay], for [param source] being cast or activated, can be paid with
+## permanents of [param player_id]'s other than those [param taps] tap (_taps_among()) and
+## the one whose {T} is part of the cost, [param tapping_source_id], or 0 without one.
+## [param kept] holds the permanents chosen for the first of [param taps] so far. Every choice
+## is tried, in ID order within each cost, until one leaves the mana payable
+## (ManaPayment.can_afford()).
+func _pays_mana_beside_taps(player_id: int, source: MmGameObject, to_pay: MmManaCost, taps: Array[TapCreaturesCost],
+		tapping_source_id: int, improvises: bool, convokes: bool, kept: Array[int]) -> bool:
 	if kept.size() == taps.size():
-		return ManaPayment.can_afford(_state, player_id, to_pay, 0, improvises, convokes, kept)
+		return ManaPayment.can_afford(_state, player_id, to_pay, tapping_source_id, improvises, convokes, kept)
 	var tapping: TapCreaturesCost = taps[kept.size()]
 	var same_cost: bool = not kept.is_empty() and taps[kept.size() - 1] == tapping
 	var after_id: int = kept[kept.size() - 1] if same_cost else 0  # Each set of one cost's picks is tried once.
-	for candidate_id: int in tapping.candidates(_state, card, player_id):
-		if candidate_id <= after_id or kept.has(candidate_id):
+	for candidate_id: int in tapping.candidates(_state, source, player_id):
+		if candidate_id <= after_id or candidate_id == tapping_source_id or kept.has(candidate_id):
 			continue
 		kept.push_back(candidate_id)
-		var pays: bool = _pays_mana_beside_taps(player_id, card, to_pay, taps, improvises, convokes, kept)
+		var pays: bool = _pays_mana_beside_taps(player_id, source, to_pay, taps, tapping_source_id, improvises, convokes, kept)
 		kept.pop_back()
 		if pays:
 			return true
@@ -626,10 +634,15 @@ func _may_activate(player: MmPlayer, source: MmGameObject, ability: ActivatedAbi
 	if ability.mana_cost != null:
 		if ability.is_mana_ability() and ability.cost_choice(_state, source) != null:
 			return false  # Later: a mana ability with mana in its cost whose cost asks a choice too.
-		# Later: a tap cost and the mana are each checked alone here, as a cast's were before
-		# engine ADR 0093's addendum; no ability has both yet.
 		var mana: MmManaCost = ability.mana_to_pay(_state, source)
-		if not ManaPayment.can_afford(_state, player.id, mana, ability.tapping_source_id(source)):
+		var tapping_id: int = ability.tapping_source_id(source)
+		if not ManaPayment.can_afford(_state, player.id, mana, tapping_id):
+			return false
+		# CR 602.2b, engine ADR 0093's addendum: as for a cast, a permanent tapped for the cost
+		# can't be tapped for its mana too.
+		var taps: Array[TapCreaturesCost] = _taps_among(ability.costs)
+		var kept: Array[int] = []
+		if not taps.is_empty() and not _pays_mana_beside_taps(player.id, source, mana, taps, tapping_id, false, false, kept):
 			return false
 	return ability.is_mana_ability() \
 		or TargetRequirement.all_can_be_chosen(ability.targets, _state, MmEffectContext.new(player.id, source.id))
@@ -642,7 +655,7 @@ func _may_activate(player: MmPlayer, source: MmGameObject, ability: ActivatedAbi
 ## tapped.
 func _play_land(action: PlayLandAction) -> void:
 	var land: MmGameObject = _state.object(action.object_id)
-	var asking: AsEntersPayOrEntersTappedAbility = _entry_cost_ability(land)
+	var asking: AsEntersPayOrEntersTappedAbility = ReplacementRules.entry_payment_of(_state, land)
 	_land_entering_id = land.id
 	if asking == null or not asking.cost.can_pay(_state, land, land.controller_id):
 		_finish_playing_land(false)  # Otherwise next_decision() asks, and the answer finishes it.
@@ -657,7 +670,7 @@ func _finish_playing_land(pays: bool) -> void:
 	assert(land != null, "No land is being played.")
 	var move: ZoneChangeEvent = ZoneChangeEvent.new(land, _state.battlefield, MmZone.BOTTOM, ZoneChangeEvent.Reason.PLAY_LAND)
 	if pays:
-		_entry_cost_ability(land).cost.pay(_state, land, land.controller_id, [])
+		ReplacementRules.entry_payment_of(_state, land).cost.pay(_state, land, land.controller_id, [])
 		move.entry_cost_paid = true
 	_state.perform(move)
 	_passes_in_succession = 0
@@ -666,13 +679,8 @@ func _finish_playing_land(pays: bool) -> void:
 ## Whether to pay for the land being played to enter untapped.
 func _entry_choice() -> ChooseYesOrNoDecision:
 	var land: MmGameObject = _state.object(_land_entering_id)
-	return ChooseYesOrNoDecision.as_entering(land.controller_id, land.id, _entry_cost_ability(land).cost)
-
-
-## [param land]'s AsEntersPayOrEntersTappedAbility, read where it is now, standing for what
-## it would have on the battlefield (CR 614.12), or null.
-func _entry_cost_ability(land: MmGameObject) -> AsEntersPayOrEntersTappedAbility:
-	return _state.characteristics_of(land).ability_of(AsEntersPayOrEntersTappedAbility) as AsEntersPayOrEntersTappedAbility
+	return ChooseYesOrNoDecision.as_entering(land.controller_id, land.id,
+		ReplacementRules.entry_payment_of(_state, land).cost, [land.id])
 
 
 ## CR 605.3: a mana ability resolves immediately without using the stack, and the player

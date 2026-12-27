@@ -3,7 +3,8 @@ extends RefCounted
 ## What everything costs at a shop, a Store or a Workshop, and what a shop pays (ADR 0070):
 ## one price for each kind of good and Rarity, worked out by one formula and never varied. A card's Store price
 ## starts from its Rarity's price, each Hex on it takes 40% off what is left, then half of each
-## Mod's Workshop price is added, rounded to the nearest 5 and never below 5. An Armor has no
+## Mod's Workshop price is added, rounded to the nearest 5 and never below 5. A Unique Mod has
+## no price: it adds nothing to its card's, and no shop buys one. An Armor has no
 ## Rarity and carries its own price. Either shop buys an Item at a third of what a shop sells
 ## it for, and a card at a quarter of its Store price, each rounded down. A Removal is one flat
 ## price, and a Duplication costs the card's Store price as it is. The numbers are
@@ -49,10 +50,10 @@ static func of_armor(armor: Armor) -> int:
 	return armor.price
 
 
-## What the Workshop asks for [param mod]. Later (milestone 27): a Unique Mod, which is never
-## sold, has no price of its own yet and is priced as a Mythic, as a Workshop pays for one.
+## What the Workshop asks for [param mod], or 0 for a Unique Mod, which has no price: no shop
+## sells or buys one, and a card that carries one is priced as if it did not (ADR 0070).
 static func of_mod(mod: Mod) -> int:
-	return MOD[mini(mod.rarity, MOD.size() - 1)]
+	return 0 if mod.rarity == Mod.Rarity.UNIQUE else MOD[mod.rarity]
 
 
 ## What a shop pays for an Item it would sell for [param price].
@@ -70,7 +71,7 @@ static func of_item(item: Resource) -> int:
 
 
 ## What a shop pays for [param item] from the Satchel: a third of what the shop that sells it
-## asks (milestone 25). A Unique Mod is paid for as a Mythic until milestone 27 prices it.
+## asks (milestone 25). No shop buys a Unique Mod (Run.can_sell_item()).
 static func sale_of_item(item: Resource) -> int:
 	return sale_of(of_item(item))
 

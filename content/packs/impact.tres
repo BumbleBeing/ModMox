@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Pack" format=3]
+
+[ext_resource type="Script" path="res://addons/modmox_rules/src/cards/mm_card_definition.gd" id="1_uifb0"]
+[ext_resource type="Resource" path="res://content/cards/magic_2014/barrage_of_expendables.card" id="2_xbdnh"]
+[ext_resource type="Resource" path="res://content/cards/planechase_2012/beetleback_chief.card" id="3_gvxhj"]
+[ext_resource type="Resource" path="res://content/cards/innistrad/brimstone_volley.card" id="4_htlws"]
+[ext_resource type="Resource" path="res://content/cards/rise_of_the_eldrazi/forked_bolt.card" id="5_v5lir"]
+[ext_resource type="Resource" path="res://content/cards/magic_origins/ghirapur_gearcrafter.card" id="6_7pd4x"]
+[ext_resource type="Resource" path="res://content/cards/core_set_2019/goblin_instigator.card" id="7_lypin"]
+[ext_resource type="Resource" path="res://content/cards/wilds_of_eldraine/harried_spearguard.card" id="8_eor3v"]
+[ext_resource type="Resource" path="res://content/cards/avacyn_restored/kruin_striker.card" id="9_w4rv3"]
+[ext_resource type="Resource" path="res://content/cards/modern_horizons_3/molten_gatekeeper.card" id="10_7vhjf"]
+[ext_resource type="Resource" path="res://content/cards/alpha/mountain.card" id="11_5b2fg"]
+[ext_resource type="Resource" path="res://content/cards/magic_2014/ogre_battledriver.card" id="12_4rudh"]
+[ext_resource type="Resource" path="res://content/cards/lorwyn_eclipsed/sear.card" id="13_3cwk8"]
+[ext_resource type="Resource" path="res://content/cards/tarkir_dragonstorm/shocking_sharpshooter.card" id="14_p5xc7"]
+[ext_resource type="Resource" path="res://content/cards/salvat_2005/terramorphic_expanse.card" id="15_oasqe"]
+[ext_resource type="Script" path="res://run/pack.gd" id="16_5xcjv"]
+
+[resource]
+script = ExtResource("16_5xcjv")
+name = "Impact"
+face = ExtResource("14_p5xc7")
+cards = Array[ExtResource("1_uifb0")]([ExtResource("2_xbdnh"), ExtResource("3_gvxhj"), ExtResource("4_htlws"), ExtResource("5_v5lir"), ExtResource("6_7pd4x"), ExtResource("7_lypin"), ExtResource("8_eor3v"), ExtResource("9_w4rv3"), ExtResource("10_7vhjf"), ExtResource("11_5b2fg"), ExtResource("11_5b2fg"), ExtResource("11_5b2fg"), ExtResource("11_5b2fg"), ExtResource("11_5b2fg"), ExtResource("11_5b2fg"), ExtResource("11_5b2fg"), ExtResource("12_4rudh"), ExtResource("13_3cwk8"), ExtResource("14_p5xc7"), ExtResource("15_oasqe")])
